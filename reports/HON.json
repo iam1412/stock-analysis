@@ -7,20 +7,20 @@
   "meta": {
     "company": "Honeywell Technologies, Inc.",
     "exchange": "NASDAQ",
-    "sub": "Honeywell Process Solutions • Warehouse & Supply Chain Automation (Intelligrated) • Building Automation • Productivity Solutions & Sensing (IoT)",
+    "sub": "Building Automation • Process Automation & Technology (รวม Catalyst Technologies) • Industrial Automation (เครื่องมือวัดอุตสาหกรรมและสาธารณูปโภค)",
     "headerTags": [
       "Industrial Automation",
-      "Warehouse & Process Automation / Robotics"
+      "Building & Process Automation"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Honeywell Q2/2026 earnings release (SEC 8-K)",
-      "Honeywell Investor Relations"
+      "Honeywell Technologies Q3/2026 earnings release (SEC 8-K)",
+      "Honeywell Q2/2026 earnings release (SEC 8-K)"
     ],
-    "priceNote": "StockAnalysis.com, ตรงกับ Yahoo Finance · StockAnalysis.com/Yahoo ตรงกัน — ครอบคลุมช่วงก่อน-หลัง Solstice Advanced Materials spin-off 30 ต.ค. 2568 และ Honeywell Aerospace spin-off 29 มิ.ย. 2569 จึงเทียบราคาก่อนแยกธุรกิจโดยตรงไม่ได้",
+    "priceNote": "StockAnalysis.com ตรวจเทียบกับ Yahoo Finance · แยก Solstice (30 ต.ค. 2568) และ Aerospace (29 มิ.ย. 2569) พร้อมรวมหุ้น 1 ต่อ 2 จึงเทียบราคาและงบก่อนแยกธุรกิจโดยตรงไม่ได้",
     "migratedFrom": {
       "updated": "2026-09-21T16:19:45+07:00",
       "v2Hash": "8b709262d6b7",
@@ -86,29 +86,34 @@
   },
   "fundamentals": {
     "dps": 2.8,
-    "shares": 316940010,
-    "epsForward": 8.2,
-    "peAvg5y": 13.2,
-    "eps": 25.73,
+    "shares": 317358518,
+    "epsForward": 8.425,
+    "eps": 22.14,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง)",
+      "label": "P/E เทียบกลุ่ม (มัธยฐานย้อนหลังของ 4 บริษัท)",
+      "family": "market",
       "inputs": {
-        "multiple": 13.2,
-        "multipleSource": "median5y"
+        "multiple": 29.6,
+        "multipleSource": "peer",
+        "multipleRange": [
+          25.2,
+          33.5
+        ]
       },
       "override": {
-        "eps": 8.2,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "eps": 7.87,
+        "why": "EPS ฐาน GAAP ที่ตัดรายการพิเศษ ประกอบจาก guidance FY2026"
       },
-      "family": "market"
+      "note": "ตัวคูณ = ค่ากลางของมัธยฐาน P/E 5 ปีของ EMR, JCI, ROK, AME (กำหนดรายชื่อก่อนคำนวณ · การที่ออกมาใกล้ตัวคูณปัจจุบันของ HON เป็นผลของการวัด ไม่ได้ตั้งตามราคา) · เป็นกำไร GAAP จึงใช้ EPS ฐานเดียวกันที่ผู้วิเคราะห์ประกอบเอง: adjusted กลาง guidance หักค่าตัดจำหน่ายสินทรัพย์จากการซื้อกิจการ ต้นทุนซื้อกิจการ ต้นทุน ERP แล้วบวกรายได้บำนาญ"
     },
     {
       "method": "dcf",
       "label": "DCF (Free Cash Flow to Equity)",
+      "family": "rg",
       "inputs": {
         "g1": 8,
         "years1": 10,
@@ -117,11 +122,11 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 2000000000,
+        "fcf": 2100000000,
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "FCF guidance FY2026 ล่าสุด (Q3/2026) · เป็นกระแสหลังดอกเบี้ยแล้ว"
       },
-      "family": "rg"
+      "note": "FCF ฐานเป็นนิยามของบริษัท ไม่รวมเงินจ่ายจากการแยกกิจการ (ราว $0.5B) และกระแสเงินสดของ Quantinuum · FCF 12 เดือนล่าสุดที่ vendor รายงานเป็นบวกแต่ต่ำกว่ามาก เพราะมีรายการจากการแยกกิจการ · มูลค่าปลายทางราว 65% ของมูลค่ารวม · r 8.5% และอัตราโตเป็นสมมติฐานของผู้วิเคราะห์ (คงจากรอบก่อน ไม่ได้คำนวณจาก CAPM)"
     }
   ],
   "fvWeights": null,
@@ -130,13 +135,13 @@
       "mcap",
       "pe",
       "peForward",
-      "peAvg5y",
-      "custom:0",
       "eps",
+      "custom:0",
       "custom:1",
       "custom:2",
       "custom:3",
       "custom:4",
+      "custom:5",
       "yield",
       {
         "key": "analystTarget",
@@ -145,43 +150,48 @@
     ],
     "custom": [
       {
-        "label": "กำไรสุทธิปรับปรุง FY2026E",
-        "value": "~$2.55B–$2.65B",
-        "note": "อิง adjusted EPS guidance $8.05–$8.35 × ~316.94M หุ้น"
-      },
-      {
-        "label": "รายได้ FY2026E (Guidance)",
-        "value": "$19.8B–$20.0B",
-        "note": "Organic growth คาด 3–4% (ครึ่งหลัง 4–6%)",
-        "tone": "neu"
-      },
-      {
-        "label": "Segment Margin FY2026E",
-        "value": "20.1–20.5%",
-        "note": "ขยายตัว 250–290bps จากปีก่อน",
+        "label": "Adjusted EPS FY2026E (Guidance)",
+        "value": "$8.40–$8.45",
+        "note": "ปรับขึ้นจาก $8.05–$8.35 · FY2025 ฐานเดียวกัน $6.46",
         "tone": "pos"
       },
       {
-        "label": "Operating Cash Flow FY2026E",
-        "value": "~$2.1B",
-        "note": "Guidance บริษัท (Q2/2026 8-K)",
+        "label": "รายได้ FY2026E (Guidance)",
+        "value": "$20.0B–$20.1B",
+        "note": "Organic growth 4–5% (เดิม 3–4%)",
         "tone": "neu"
       },
       {
+        "label": "Segment Margin Q3/2026",
+        "value": "21.3%",
+        "note": "ทั้งปี FY2026E ราว 20.5%",
+        "tone": "pos"
+      },
+      {
         "label": "Free Cash Flow FY2026E",
-        "value": "~$2.0B",
-        "note": "FCF margin ~10% ของรายได้ (Guidance Q2/2026 8-K)"
+        "value": "~$2.1B",
+        "note": "นิยามบริษัท · capex ราว $0.6B"
+      },
+      {
+        "label": "Backlog Q3/2026",
+        "value": "~$19B",
+        "note": "+7% YoY ไม่รวมธุรกิจที่ขายออก",
+        "tone": "pos"
+      },
+      {
+        "label": "หนี้รวม / เงินสดและเงินลงทุนระยะสั้น",
+        "value": "$16.6B / $6.2B",
+        "note": "ณ 30 ก.ย. 2569 · หนี้รวมสิ้นปี 2568 อยู่ที่ $34.6B"
       }
     ],
     "notes": {
-      "mcap": "~316.94M หุ้นคงเหลือ (StockAnalysis.com /statistics/) หลัง reverse split และ spin-off",
-      "pe": "GAAP EPS TTM {{eps}} รวมกำไรพิเศษจาก Quantinuum deconsolidation ($15.87/หุ้น) และงบก่อนแยก Aerospace — ไม่ใช้เป็นฐานประเมิน",
-      "peAvg5y": "FY2021–25 ช่วง 11.4–14.5x · ราคาเฉลี่ยรายปี ÷ GAAP diluted EPS ของ conglomerate ก่อนแยกธุรกิจ (รวม Aerospace) — ฐานต่างจากธุรกิจปัจจุบัน ใช้เป็นสัญญาณเทียบเท่านั้น",
-      "eps": "⚠️ GAAP รวมกำไรพิเศษ Quantinuum $15.87/หุ้น (Q2/2026 8-K) — ใช้ adjusted EPS FY26E $8.05–$8.35 (กลาง $8.20) ประเมิน FV แทน",
-      "yield": "{{dps}}/หุ้น/ปี — ไตรมาสละ $0.70 (ประกาศ 24 ก.ค. 2569 จ่าย 4 ก.ย. 2569) ต่ำลงจากปันผลเดิมก่อนแยกธุรกิจ · payout ราว 34% ของ adjusted EPS กลาง guidance",
-      "analystTarget": "{{analyst.pct}} จากราคาปัจจุบัน • Consensus Buy (23 ราย) • ช่วง $186–$303"
+      "mcap": "~317.36M หุ้นคงเหลือ (StockAnalysis.com) หลังรวมหุ้น 1 ต่อ 2",
+      "pe": "GAAP EPS 12 เดือน {{eps}} รวมกำไรครั้งเดียวจากการ deconsolidate Quantinuum และกำไรของ Aerospace ก่อนแยก — ไม่ใช้ประเมิน",
+      "eps": "FY2025 + 9 เดือนแรกปี 2569 − 9 เดือนแรกปี 2568 (GAAP ปรับลด) · Q3/2569 จากการดำเนินงานต่อเนื่อง $2.40 · adjusted $2.27",
+      "yield": "{{dps}}/หุ้น/ปี · payout ราว 33% ของ adjusted EPS กลาง guidance",
+      "analystTarget": "{{analyst.pct}} จากราคาปัจจุบัน • Consensus Buy (23 ราย)"
     },
-    "hint": "ณ 21 ก.ย. 2569"
+    "hint": "ณ 24 ธ.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -189,172 +199,155 @@
     "perYear": "cagr",
     "driver": "eps",
     "exitMetric": "pe",
+    "exitDp": 0,
+    "baseOverride": {
+      "value": 8.425,
+      "why": "adjusted EPS FY2026E กลาง guidance"
+    },
     "cases": [
       {
-        "growth": 2,
-        "exitMultiple": 13.2,
+        "growth": 3,
+        "exitMultiple": 19,
         "divCum": 8.4,
-        "desc": "ดีมานด์ automation ชะลอ margin ขยายน้อยกว่าคาด EPS โตเพียง 2%/ปี ปันผลคงที่ {{dps}}/ปี ตลาด de-rate กลับสู่มัธยฐาน P/E ย้อนหลังของ HON (13.2x)"
+        "desc": "ดีมานด์โครงการ LNG/ปิโตรเคมีชะลอ margin ไม่ขยาย ปันผลคงที่ และตลาดให้ตัวคูณต่ำกว่าช่วงมัธยฐานของกลุ่มเทียบอย่างชัดเจน"
       },
       {
-        "growth": 8,
-        "exitMultiple": 16,
+        "growth": 9,
+        "exitMultiple": 25,
         "divCum": 8.82,
-        "desc": "รายได้/margin โตตาม guidance EPS โต 8%/ปี ปันผลโต ~5%/ปี multiple ขยับเป็น 16x เหนือมัธยฐานย้อนหลัง (13.2x) เพราะเป็น pure-play automation แต่ต่ำกว่าตลาดปัจจุบันมาก (สมมติฐานผู้วิเคราะห์ ไม่ได้อิงราคาปัจจุบัน)"
+        "desc": "โตจาก organic growth ระดับกลางหลักเดียว margin ขยาย และดอกเบี้ยจ่ายลดลง ปันผลโตราว 5%/ปี ตัวคูณขาออกใกล้ปลายล่างของมัธยฐานกลุ่มเทียบ"
       },
       {
         "growth": 12,
-        "exitMultiple": 24,
+        "exitMultiple": 29,
         "divCum": 9.27,
-        "desc": "สตอรี่ pure-play automation ได้รับการยอมรับเต็มที่ Intelligrated/Process Solutions ขยายมาร์จิ้นเกิน guidance EPS โต 12%/ปี ปันผลโต ~10%/ปี ตลาดยังให้ ~24x adjusted EPS ใกล้ระดับ forward P/E ปัจจุบัน (บริบทเทียบ ไม่ใช่ที่มาของ FV)"
+        "desc": "backlog แปลงเป็นรายได้เร็ว margin ขยายต่อเนื่อง ปันผลโตราว 10%/ปี และตลาดให้ตัวคูณใกล้ค่ากลางของกลุ่มเทียบ"
       }
     ],
-    "exitDp": 1,
-    "baseOverride": {
-      "value": 8.2,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "คำนวณจาก adjusted EPS FY2026E กลาง guidance {{baseEps}} เติบโตตามอัตราของแต่ละสถานการณ์เป็นเวลา 3 ปี คูณ P/E ขาออก 13.2x (มัธยฐานย้อนหลัง) / 16x / 24x ซึ่งเป็นสมมติฐานของผู้วิเคราะห์ รวมปันผลสะสม 3 ปี (ฐาน {{dps}}/ปี — คงที่ใน Bear, โต 5%/ปี ใน Base, โต 10%/ปี ใน Bull) ผลลัพธ์กว้างมากเพราะตลาดปัจจุบันให้ multiple สูงกว่ามัธยฐานย้อนหลังเกือบสองเท่า"
+    "note": "EPS ฐาน = adjusted FY2026E กลาง guidance {{baseEps}} · อัตราโตและ P/E ขาออกเป็นสมมติฐานของผู้วิเคราะห์ · consensus adjusted EPS FY2027 อยู่ราว $9.87 (StockAnalysis) · รวมปันผลสะสม 3 ปี (ฐาน {{dps}}/ปี)"
   },
   "analyst": {
-    "target": 263.27,
-    "n": null,
+    "target": 255.39,
+    "n": 23,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา (ปรับตาม reverse split 1-for-2 และการแยกธุรกิจตามที่ Yahoo ปรับย้อนหลังให้) เริ่มที่ $211.15 (ต.ค. 2568 ช่วง Solstice Advanced Materials spin-off 30 ต.ค. 2568) แล้วไต่ขึ้นสู่จุดสูงสุดของกราฟรายเดือนที่ $255.47 (ก.พ. 2569) แกว่งระหว่าง $223.90–$249.46 ในช่วง มี.ค.–ก.ค. 2569 ซึ่งรวมการที่ Honeywell Aerospace spin-off เสร็จสมบูรณ์ (29 มิ.ย. 2569) ก่อนอ่อนตัวลงสู่ $213.53 (สิ้นเดือน ส.ค. 2569) และ {{px}} ณ {{priceDate}} — ⚠️ ข้อมูลย้อนหลังก่อนการแยกธุรกิจอาจไม่สะท้อนฐานธุรกิจปัจจุบันทั้งหมด เทียบกับราคาปัจจุบันโดยตรงต้องระมัดระวัง กรอบ 52 สัปดาห์แบบ intraday ที่แหล่งข้อมูลรายงาน ($195.87–$260.28) จึงกว้างกว่ากราฟรายเดือนนี้",
-    "valuation": "สองขามาจากคนละตระกูลสมมติฐาน — DCF ใช้ (r, g) กับ FCF guidance ส่วน P/E ใช้ตัวคูณมัธยฐานย้อนหลังที่วัดจากราคาตลาดจริง (ไม่ใช่ r/g) ห่างกัน ~1.6 เท่า (ไม่เกิน 2.0 เท่า) จึงเฉลี่ยได้ = {{fv}} · ⚠️ ส่วนต่างจากราคาเกิน 40% จึงถือว่ายังยืนยันไม่ได้เต็มที่: ขา P/E ใช้ตัวคูณของ conglomerate เดิมกับ EPS ของธุรกิจ pure-play ส่วนขา DCF ขึ้นกับสมมติฐาน r/g/อัตราโต FCF ที่ผู้วิเคราะห์กำหนดเอง ขณะที่ตลาดปัจจุบันจ่าย ~25x adjusted EPS และ ~33x FCF (สูงกว่ามัธยฐานย้อนหลังเกือบสองเท่า) = ตลาดให้พรีเมียมการเติบโต/re-rating · เป้านักวิเคราะห์ไม่ใช่ขาของ FV (เป็นเพียงบริบท) · ไม่ใช้ DDM/Justified P/BV (ปันผล yield ต่ำ ~1.4% และ BVPS หลังแยกธุรกิจยังไม่เชื่อถือได้)",
-    "gauge": "ราคาปัจจุบัน ({{px}}) อยู่เหนือมูลค่าเหมาะสม ({{fv}}) และกรอบบนของ Fair Value ({{fvHigh}}) แต่ยังต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ ({{analyst.target}}) — ฝั่ง sell-side ให้ราคาสตอรี่ pure-play automation หลังแยกธุรกิจสูงกว่าทั้งขา DCF (ที่สมมติโต FCF 8%/ปี) และตัวคูณมัธยฐานย้อนหลัง",
-    "mos": "<b>ไม่มี Margin of Safety (ราคาแพงกว่ามูลค่าเหมาะสม)</b><br>ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} ตามการประเมินนี้ (MOS {{mos}}) — ⚠️ ประมาณการยืนยันไม่ได้เต็มที่ เพราะ FV มาจากสองตระกูลสมมติฐานที่ต่ำกว่าตลาดทั้งคู่ และขา P/E ใช้ตัวคูณของธุรกิจเดิม ตลาดกำลังให้พรีเมียมสูงกับสตอรี่ pure-play automation หลังแยก Aerospace และ Solstice ทั้งที่ EPS TTM ที่รายงาน ({{eps}}) รวมกำไรพิเศษจาก Quantinuum นักลงทุนสาย value ควรรอราคาปรับฐานลงมาใกล้โซน MOS20/MOS30 หรือรอผลไตรมาส 3/2569 (คาดประกาศ 22 ต.ค. 2569) เพื่อยืนยัน EPS/FCF ของธุรกิจ pure-play",
-    "verdictHeadline": "ธุรกิจใหม่มีศักยภาพ แต่ราคายังไม่มี Margin of Safety",
-    "verdictBody": "หลังแยก Solstice Advanced Materials (30 ต.ค. 2568) และ Honeywell Aerospace (29 มิ.ย. 2569) ออกไป บริษัทที่เหลือภายใต้ ticker HON กลายเป็น pure-play industrial automation เน้น warehouse/process automation (Intelligrated, Honeywell Process Solutions) ซึ่งเป็นธีมที่ตลาดให้ความสนใจสูง แต่ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสมที่ประเมินได้ ({{fv}} จากเฉลี่ย DCF FCF $2.0B กับ P/E มัธยฐานย้อนหลัง) — ⚠️ ส่วนต่างเกิน 40% จึงยังยืนยันไม่ได้เต็มที่ เพราะขา P/E ใช้ตัวคูณของ conglomerate เดิม และ DCF ขึ้นกับสมมติฐาน r/g/อัตราโต FCF ของผู้วิเคราะห์เอง ขณะที่ตลาดจ่าย ~25x adjusted EPS · EPS TTM แบบ GAAP ({{eps}}) รวมกำไรพิเศษ Quantinuum จึงไม่ใช้ · ปันผลปัจจุบัน {{dps}}/ปี (yield ~1.4%) เหมาะกับนักลงทุนที่เชื่อมั่นธีม automation ระยะยาวและรับความเสี่ยงช่วงเปลี่ยนผ่านได้ มากกว่านักลงทุนสาย value ที่ต้องการส่วนเผื่อความปลอดภัย",
-    "strategy": "รอราคาย่อลงมาใกล้โซน MOS20 ({{mos20}}) หรือรอผลไตรมาส 3/2569 (คาดประกาศ 22 ต.ค. 2569) เพื่อยืนยัน adjusted EPS/FCF ของ pure-play ก่อนทยอยสะสม ติดตาม guidance และเงินปันผลเป็นตัวชี้วัดหลัก",
-    "disclaimerSources": "ราคา ณ {{priceDate}} จาก StockAnalysis.com (cross-check กับ Yahoo Finance ตรงกัน) • guidance FY2026 และงบ Q2/2026 จาก Honeywell Q2/2026 earnings release (SEC 8-K) • ปันผลจากประกาศ Honeywell 24 ก.ค. 2569 • ข้อมูล EPS TTM/P/E/เป้านักวิเคราะห์จาก StockAnalysis.com และ Yahoo Finance"
+    "chart": "ราคาย้อนหลังในกราฟถูกปรับตามการแยกธุรกิจและการรวมหุ้น 1 ต่อ 2 แล้ว จึงไม่ใช่ราคาซื้อขายจริง ณ วันนั้น · กรอบ 52 สัปดาห์ของซีรีส์ที่ปรับแล้วคือ {{range52w.lo}}–{{range52w.hi}} และราคาล่าสุด {{px}} ณ {{priceDate}} · ช่วงก่อนสิ้นเดือน มิ.ย. 2569 ยังสะท้อนบริษัทที่รวม Aerospace จึงใช้ดูแนวโน้มได้อย่างจำกัด",
+    "valuation": "FV {{fv}} = ค่าเฉลี่ยของ P/E เทียบกลุ่ม {{leg1}} (ขายึดตลาด) กับ DCF {{leg2}} (สมมติฐาน r/g) ห่างกันราว 1.3 เท่า · <b>FV เปลี่ยนจากรอบก่อนมาก</b> เพราะเลิกใช้ P/E มัธยฐานย้อนหลังของ HON เอง: ราคาย้อนหลังถูกปรับลงตามการแยกกิจการ แต่ EPS ยังเป็นของกลุ่มบริษัทเดิมที่รวม Aerospace จึงได้ตัวคูณต่ำผิดจริง · ขา P/E ให้ค่าใกล้ราคาตลาดมาก เพราะตัวคูณกลุ่มเทียบบังเอิญใกล้ตัวคูณที่ตลาดให้ HON บนฐานกำไรเดียวกัน สัญญาณว่าแพงจึงมาจากขา DCF เป็นหลัก · <b>ความไวของ FV (เปลี่ยนทีละตัวแปร)</b>: r 8.0%/9.0% → ราว +5%/−4% · FCF ฐาน $2.5B/$1.5B → ราว +8%/−13% ($1.5B คือฐานที่ไม่บวกเงินจ่ายแยกกิจการกลับ) · ตัวคูณ 33.5x/25.2x → ราว +7%/−8% · ใช้ adjusted EPS แทนฐาน GAAP → ราว +4% · หากกำไรของธุรกิจที่ขายออกใน Q3 ยังฝังใน guidance ราว $0.40/หุ้น (ตัวเลขสมมติของผู้วิเคราะห์) → ราว −3% · หากบวกเงินลงทุนแบบส่วนได้เสียตามบัญชี $7.3B (บริษัทไม่ได้แจกแจงว่าเป็น Quantinuum เท่าใด) → ราว +11% · ณ ราคาวันวิเคราะห์ ทุกกรณีเดี่ยวข้างต้น FV ยังไม่สูงกว่าราคา",
+    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} โดยอยู่ระหว่างขา DCF {{leg2}} กับขา P/E {{leg1}} และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}}",
+    "mos": "<b>ยังไม่มี Margin of Safety</b><br>ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) — ส่วนต่างไม่ใหญ่และไวต่อสมมติฐาน จึงอ่านว่าราคาเต็มถึงแพงเล็กน้อย ไม่ใช่แพงรุนแรง · โซนที่มีส่วนเผื่อคือ MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "verdictHeadline": "ธุรกิจหลังปรับพอร์ตดูแข็งแรงขึ้น แต่ราคายังไม่เผื่อความผิดพลาด",
+    "verdictBody": "Q3/2569 เป็นไตรมาสแรกหลังแยก Aerospace: รายได้ $4,994M organic +7%, adjusted EPS $2.27 (+34%) และปรับ guidance ทั้งปีขึ้น · บริษัทขายธุรกิจ Warehouse and Workflow Solutions กับ Productivity Solutions and Services ออกใน Q3 และซื้อ Catalyst Technologies ของ Johnson Matthey เข้ามา จึงเหลือ Building Automation, Process Automation & Technology และ Industrial Automation · ราคา {{px}} สูงกว่า FV {{fv}} (MOS {{mos}}) · GAAP EPS 12 เดือน {{eps}} มีกำไรครั้งเดียวจำนวนมาก ไม่ควรใช้ดู P/E",
+    "strategy": "รอราคาใกล้โซน MOS 20% ({{mos20}}) หรือรอผล Q4/2569 (คาดประกาศ 28 ม.ค. 2570 ตาม StockAnalysis) และ guidance ปี 2570 ซึ่งจะเป็นปีแรกที่ตัวเลขสะท้อนพอร์ตใหม่เต็มปี ติดตาม margin ของ Process Automation and Technology และกระแสเงินสดหลังรายการแยกกิจการหมดลง",
+    "disclaimerSources": "ราคา ณ {{priceDate}} จาก StockAnalysis.com (ตรวจเทียบกับ Yahoo Finance) • งบและ guidance จาก Q3/2026 earnings release ของ Honeywell Technologies (SEC 8-K) • ฐาน FY2025 ของธุรกิจต่อเนื่องและดีล Catalyst Technologies จาก Q2/2026 release • ตัวคูณกลุ่มเทียบจาก StockAnalysis.com และ Yahoo Finance • ปันผล เป้านักวิเคราะห์ และ consensus จาก StockAnalysis.com"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี",
     "chartHint": "(รายเดือน)"
   },
   "catalysts": [
-    "<b>Pure-play re-rating:</b> การเป็นบริษัท automation ล้วนหลังแยก Aerospace/Solstice อาจทำให้ตลาดให้ multiple ใกล้เคียง peer เติบโตสูงอย่าง Rockwell Automation มากกว่าที่เคยเป็น conglomerate discount",
-    "<b>Segment margin expansion:</b> guidance ขยายมาร์จิ้น 250–290bps ในปี 2569 จาก scale ของ warehouse/process automation และ cost synergy หลังปรับโครงสร้าง",
-    "<b>ดีมานด์ warehouse & supply chain automation:</b> Intelligrated ได้อานิสงส์จากการลงทุนหุ่นยนต์คลังสินค้า/อีคอมเมิร์ซที่ขยายตัวต่อเนื่อง",
-    "<b>วงจร replacement ของ process automation:</b> โรงงาน/โรงกลั่นทั่วโลกลงทุนอัปเกรดระบบอัตโนมัติเพื่อประหยัดพลังงาน/ลดคาร์บอน หนุน Honeywell Process Solutions",
-    "<b>งบดุล/การจัดสรรทุนเรียบง่ายขึ้น:</b> มุ่งทรัพยากรเต็มที่ไปที่ automation ไม่ต้องแบ่งเงินทุนข้ามธุรกิจที่ไม่เกี่ยวข้องกันแบบ conglomerate เดิม",
-    "<b>Analyst consensus ยังบวก:</b> เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) และ rating Buy (23 ราย) สะท้อนความเชื่อมั่นระยะกลางของ sell-side ต่อสตอรี่หลังปรับโครงสร้าง"
+    "<b>Backlog สูง:</b> เกือบ $19B เพิ่ม 7% (ไม่รวมธุรกิจที่ขายออก) และบริษัทให้ organic growth Q4 ที่ 5–6%",
+    "<b>Building Automation:</b> Q3 organic +8% segment margin 27.0% นำโดยผลิตภัณฑ์ด้านอัคคีภัยและความปลอดภัย",
+    "<b>Process Automation and Technology:</b> ยอดขายงานโครงการ +14% จากงาน LNG และปิโตรเคมี เสริมด้วย Catalyst Technologies ที่ซื้อเข้ามา",
+    "<b>งบดุลเบาลง:</b> หนี้รวมลดจาก $34.6B สิ้นปี 2568 เหลือ $16.6B ณ 30 ก.ย. 2569 ช่วยลดดอกเบี้ยจ่าย",
+    "<b>กระแสเงินสดหลังแยกกิจการ:</b> เมื่อเงินจ่ายเกี่ยวกับการแยกธุรกิจหมดลง กระแสเงินสดที่รายงานควรเข้าใกล้นิยาม FCF ของบริษัทมากขึ้น"
   ],
   "risks": [
-    "<b>ปันผลรีเซ็ตต่ำลงหลังแยกธุรกิจ:</b> ปันผลไตรมาสละ $0.70 (ประกาศ 24 ก.ค. 2569) ต่ำกว่าระดับเดิมก่อนแยก Aerospace มาก yield ราว 1.4% จึงไม่เหมาะกับผู้ถือที่หวังรายได้ปันผลสูง แม้ payout ราว 34% ของ adjusted EPS จะยั่งยืน",
-    "<b>Valuation ยังแพงเทียบ FV:</b> เทรดสูงกว่า FV ที่ประเมินมาก (เฉลี่ยขา DCF กับ P/E มัธยฐานย้อนหลัง) หากตลาดไม่ให้เครดิต premium re-rating เต็มที่ ราคามีความเสี่ยง de-rate",
-    "<b>ตัวเลขการเงินยังไม่นิ่งหลังปรับโครงสร้าง 2 ครั้งในปีเดียว:</b> TTM figures ผสมช่วงก่อน-หลังแยกธุรกิจ ยากต่อการเปรียบเทียบ Y/Y ที่แท้จริงจนกว่าจะมีงบเต็มไตรมาสแรกในฐานะ pure-play",
-    "<b>การแข่งขันสูงในตลาด automation:</b> Rockwell, Emerson, Siemens, ABB, Schneider Electric แข่งขันรุนแรงทั้งด้านราคาและเทคโนโลยี AI/หุ่นยนต์",
-    "<b>ฐานรายได้เล็กลงจากเดิมมาก:</b> หลังตัด Aerospace (มาร์จิ้นสูง) และ Solstice ออก เหลือรายได้เพียง ~$20B อาจกระทบอำนาจต่อรอง/economies of scale บางส่วนเทียบบริษัทเดิม",
-    "<b>ความเสี่ยง execution ช่วงเปลี่ยนผ่าน:</b> ต้นทุน one-time จากการแยกธุรกิจ (stand-up cost, IT separation) อาจกดดันกำไร/กระแสเงินสดระยะสั้นมากกว่าที่ guidance สะท้อน"
+    "<b>ไม่มีส่วนเผื่อความปลอดภัย:</b> หากตลาดลดตัวคูณลงต่ำกว่ากลุ่มเทียบ ราคามีความเสี่ยง de-rate",
+    "<b>Margin ของ Process Automation and Technology:</b> Q3 ลดลง 210bps เหลือ 22.2% โดยการซื้อ Catalyst Technologies มีส่วนกดมาร์จิ้น และงานโครงการผันผวนตามวัฏจักรพลังงาน",
+    "<b>กระแสเงินสดที่รายงานยังต่ำ:</b> 9 เดือนแรกปี 2569 กระแสเงินสดจากการดำเนินงานต่อเนื่องอยู่ที่ $932M เทียบ capex $369M ต้องพึ่ง Q4 อย่างมากเพื่อให้ถึง guidance",
+    "<b>ตัวเลขเปรียบเทียบยังไม่นิ่ง:</b> ปี 2569 มีทั้งการแยกกิจการ การขายธุรกิจ และการซื้อกิจการ งบย้อนหลังหลายปีเทียบกับพอร์ตปัจจุบันโดยตรงไม่ได้",
+    "<b>มูลค่าเงินลงทุนใน Quantinuum ผันผวน:</b> บันทึกแบบส่วนได้เสียและรับรู้ส่วนแบ่งขาดทุน $147M ก่อนภาษีใน Q3",
+    "<b>การแข่งขัน:</b> ตลาดอาคารอัตโนมัติและระบบควบคุมกระบวนการมีผู้เล่นรายใหญ่หลายราย กดดันราคาและเทคโนโลยี"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $8.20 (adjusted FY2026E, กลาง guidance $8.05–$8.35) × 13.2x = มัธยฐาน P/E ย้อนหลัง FY2021–25 (5 จุด ช่วง 11.4–14.5x) ที่วัดจากราคาเฉลี่ยรายปี ÷ GAAP diluted EPS — ตัวคูณมาจากประวัติของ HON เดิม ไม่ได้มาจาก P/E ปัจจุบัน (~25x) · ⚠️ ฐานต่างกัน: ตัวคูณมาจากงบ conglomerate ที่รวม Aerospace แต่ EPS ที่คูณเป็น adjusted ของ pure-play automation จึงใช้เป็นสัญญาณตลาดเชิงประวัติที่ค่อนข้างต่ำ ไม่ใช่ค่าประเมินตรง",
-      "FCF ฐาน FY2026E ~$2.0B (guidance Q2/2026 8-K) โต 8%/ปี 10 ปี → FCF ปี 1–10 = 2.16 / 2.33 / 2.52 / 2.72 / 2.94 / 3.17 / 3.43 / 3.70 / 4.00 / 4.32 พันล้านดอลลาร์ · r 8.5% · g ระยะยาว 3% → TV = 4.32 × 1.03 ÷ (8.5% − 3%) = $80.9B · PV ของ FCF 10 ปี $19.5B + PV ของ TV $35.8B = $55.3B (TV = 65% ของมูลค่ารวม) ÷ 316.94M หุ้น = $174.37 · FCF เป็นกระแสหลังดอกเบี้ยแล้วจึงไม่หักหนี้สุทธิซ้ำ (หนี้รวม $33.7B เงินสด $8.75B ณ 30 มิ.ย. 2569) · อัตราโต 8% / r / g เป็นสมมติฐานของผู้วิเคราะห์เอง (r,g ชุดเดียว = ตระกูล DCF)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~{{analyst.target}} (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.70"
-          ],
-          [
-            "P/E ออก",
-            "13.2x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.40"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "กลุ่มเทียบ: มัธยฐาน P/E ย้อนหลัง (ราคาเฉลี่ยของปีงบ ÷ GAAP EPS)",
+      "headers": [
+        "บริษัท",
+        "มัธยฐาน P/E",
+        "ช่วง",
+        "จำนวนปีที่ใช้"
+      ],
+      "rows": [
+        [
+          "EMR (ตัดปีกำไรพิเศษ 1 ปี)",
+          "30.1x",
+          "16.4–31.1x",
+          "4"
+        ],
+        [
+          "JCI",
+          "25.2x",
+          "18.1–28.6x",
+          "5"
+        ],
+        [
+          "ROK",
+          "33.5x",
+          "24.2–39.2x",
+          "5"
+        ],
+        [
+          "AME",
+          "29.1x",
+          "25.4–30.9x",
+          "5"
         ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.33"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.82"
+      ],
+      "note": "ค่ากลางของ 4 บริษัท = 29.6x · เป็นตัวคูณประวัติของบริษัทอื่น ไม่ได้อิงราคา HON"
+    },
+    {
+      "after": "valuation",
+      "title": "EPS ฐานของขา P/E (FY2026E · ผู้วิเคราะห์ประกอบจากรายการใน guidance)",
+      "headers": [
+        "รายการ",
+        "ต่อหุ้น"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 3,
+          "unit": "ccy"
+        }
+      ],
+      "sumCol": 1,
+      "rows": [
+        [
+          "Adjusted EPS กลาง guidance",
+          8.425
+        ],
+        [
+          "หัก ค่าตัดจำหน่ายจากการซื้อกิจการ",
+          -1.2
+        ],
+        [
+          "หัก ต้นทุนซื้อกิจการ",
+          -0.12
+        ],
+        [
+          "หัก ต้นทุนติดตั้ง ERP",
+          -0.08
+        ],
+        [
+          "บวก รายได้บำนาญ (Q3 $0.21 × 4)",
+          0.84
+        ],
+        {
+          "kind": "total",
+          "cells": [
+            "EPS ฐาน GAAP ที่ตัดรายการพิเศษ",
+            7.865
           ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$11.52"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.27"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      114.87,
-      165.28,
-      276.49
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (FY26E Guidance) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา HON",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 141.31,
-    "cards": {
-      "peForward": {
-        "v": "~25.5x",
-        "d": "อิง adjusted EPS FY2026E กลาง guidance $8.20 (ช่วง $8.05–$8.35, Q2/2026 8-K) · vendor forward EPS $9.94 เป็น FY2027E จึงไม่ใช้",
-        "op": "pxOverBase",
-        "base": 8.35
-      }
+        }
+      ],
+      "note": "ไม่ใช่ตัวเลขที่บริษัทรายงาน · ไม่รวมกำไร/ขาดทุนครั้งเดียวและส่วนแบ่งขาดทุน Quantinuum"
     }
-  },
-  "_sig": "sha256:85cf61e3522fdd8d5ad59673ba53e1d5d8d00f13d00d359fde2dd167b5beaafc"
+  ],
+  "_sig": "sha256:50180db3cebe7de7d3f06d1ba10a0dae186c14e95203d1605e7f15e10f6a1e10"
 }
