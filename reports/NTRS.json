@@ -7,17 +7,18 @@
   "meta": {
     "company": "Northern Trust Corporation",
     "exchange": "NASDAQ",
-    "sub": "Asset Servicing: AUC/A ~$20T (custody, fund admin, securities lending สำหรับสถาบัน/กองทุน) • Wealth Management: AUM ~$2T สำหรับ Ultra-High-Net-Worth families/individuals • Asset Management (Northern Trust Asset Management) • เน้นลูกค้าองค์กร/ครอบครัวรวยระดับโลก มากกว่า retail banking",
+    "sub": "Asset Servicing: AUC/A ~$19.9T (custody, fund admin, securities lending สำหรับสถาบัน/กองทุน) • Wealth Management สำหรับครอบครัวและบุคคลที่มีความมั่งคั่งสูงมาก • Asset Management (AUM รวม ~$1.96T) • เน้นลูกค้าองค์กร/ครอบครัวรวยระดับโลก มากกว่า retail banking",
     "headerTags": [
       "Financial Services",
       "Custody Banking & Wealth Management"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Opus 5.6",
     "sources": [
+      "SEC 8-K/EX-99.1 (งบ Q3 2026, Q2 2026, Q1 2026, Q4 2025)",
+      "SEC XBRL (10-Q Q3 2026)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "SEC 8-K (Q2 2026)"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#00693e",
@@ -94,41 +95,39 @@
   },
   "fundamentals": {
     "dps": 3.52,
-    "bvps": 68.41,
-    "shares": 183000000,
-    "peAvg5y": 15.6,
-    "eps": 10.37,
-    "roe": 15.8,
-    "beta": 1.15,
+    "bvps": 68.89,
+    "shares": 181117806,
+    "peAvg5y": 13.3,
+    "eps": 11.58,
+    "roe": 17.7,
+    "beta": 1.2,
     "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
       "label": "P/E Valuation",
+      "family": "market",
       "inputs": {
-        "multiple": 15.6,
-        "multipleSource": "median5y"
+        "multiple": 13.3,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "note": "EPS TTM ที่ตัดรายการพิเศษแล้ว × มัธยฐาน P/E 5 ปีบนฐานเดียวกัน (ราคาเฉลี่ยของปี ÷ EPS ที่ตัดรายการพิเศษของปีนั้น · ช่วง 11.7–15.4x) · บนฐาน GAAP ดิบมัธยฐานคือ 15.6x แต่ปี 2565–2566 ถูกกดด้วยขาดทุนขายหลักทรัพย์ จึงใช้คู่กับ EPS ปรับไม่ได้ · ตัวคูณนี้มาจากประวัติ ไม่ได้มาจากราคาวันนี้ แม้จะออกมาใกล้ P/E ปัจจุบัน"
     },
     {
       "method": "pbv",
       "label": "Justified P/BV",
+      "family": "rg",
       "inputs": {
-        "g": 4.5,
-        "r": 9
+        "g": 4,
+        "r": 10
       },
-      "family": "rg"
-    },
-    {
-      "method": "declared",
-      "label": "Justified P/TBVPS (ROTCE)",
-      "inputs": {
-        "value": 176,
-        "basis": "other"
+      "override": {
+        "roe": 16,
+        "why": "ROE ยั่งยืน 16% = ระหว่างเป้าระยะกลางของบริษัท (mid-teens) กับ ROE TTM ปรับ 17.7%"
       },
-      "family": "rg"
+      "note": "(ROE ยั่งยืน 16% − g 4%) ÷ (r 10% − g 4%) = 2.0 เท่าของ BVPS ณ 30 ก.ย. 2569 · r อิงพันธบัตรสหรัฐ 10 ปี ~5.0% บวกส่วนชดเชยความเสี่ยงหุ้นที่ beta ~1.2"
     }
   ],
   "fvWeights": null,
@@ -149,38 +148,38 @@
     ],
     "custom": [
       {
-        "label": "กำไรสุทธิ Q2 2569",
-        "value": "$792.2M",
-        "note": "+88% YoY (GAAP) — รวม Visa gain one-time $525.4M pre-tax; core ~$560M"
+        "label": "กำไรสุทธิ Q3 2569",
+        "value": "$642.9M",
+        "note": "+40% YoY (GAAP) · รวมกำไรพิเศษหลังภาษี $36.8M"
       },
       {
-        "label": "BVPS / TBVPS",
-        "value": "{{bvps}} / ~$64.4",
-        "note": "ณ 30 มิ.ย. 2569 · TBVPS ประมาณการ"
+        "label": "EPS Q3 2569",
+        "value": "$3.40",
+        "note": "GAAP +48% YoY · ตัดรายการพิเศษ ~$3.20 (+40%)"
       },
       {
-        "label": "AUC / AUM",
-        "value": "$20T / $2T",
-        "note": "AUC/A +11% YoY · AUM +16% YoY (Q2 2569)",
+        "label": "AUC/A · AUM",
+        "value": "$19.9T · $1.96T",
+        "note": "+9% · +11% YoY (30 ก.ย. 2569)",
         "tone": "neu"
       },
       {
-        "label": "Fee Revenue Q2",
-        "value": "$1.349B",
-        "note": "+10% YoY · trust & servicing fee"
+        "label": "Trust & Servicing Fee Q3",
+        "value": "$1.373B",
+        "note": "+8% YoY · NII (FTE) $679.1M +14% YoY"
       }
     ],
     "notes": {
-      "mcap": "~183M shares (หลัง buyback Q2 2569)",
-      "pe": "EPS ex-Visa gain · P/E ดิบ GAAP ~15.3x ต่ำผิดปกติ",
-      "peAvg5y": "มัธยฐาน · ช่วง 9.3–16.3x · ราคาเฉลี่ยรายปี ÷ EPS FY2021–FY2025 (5 ปี)",
-      "pbv": "P/TBVPS ~2.83x (ประมาณ)",
-      "eps": "ex-Visa gain Q2/69 · GAAP TTM ดิบ $11.63 บิดเบือนจาก one-time gain",
-      "roe": "ปกติ · GAAP Q2 annualized 25.9% บิดเบือนจาก Visa gain · core ~18.3%",
-      "yield": "$0.88/ไตรมาส (+10% QoQ) · fwd {{dps}}/ปี",
-      "beta": "sensitive ต่อระดับตลาดหุ้น/อัตราดอกเบี้ย"
+      "mcap": "181.1M หุ้น ณ 30 ก.ย. 2569 (−4% YoY จากการซื้อหุ้นคืน)",
+      "pe": "บน EPS ที่ตัดรายการพิเศษ · บน GAAP ต่ำกว่านี้เพราะมีกำไร Visa",
+      "peAvg5y": "ตัดรายการพิเศษ · ช่วง 11.7–15.4x (FY2021–FY2025) · GAAP ดิบ 15.6x",
+      "pbv": "BVPS {{bvps}} · หักค่าความนิยมแล้ว ~$65.0 ต่อหุ้น",
+      "eps": "TTM ตัดรายการพิเศษ · GAAP TTM $12.76",
+      "roe": "TTM ปรับ (ROE common) · GAAP Q3 = 20.1%",
+      "yield": "$0.88/ไตรมาส · {{dps}}/ปี",
+      "beta": "ไวต่อตลาดหุ้นและดอกเบี้ย"
     },
-    "hint": "ข้อมูล ณ Q2 2569 · TTM adjusted ex-Visa gain"
+    "hint": "งบ Q3 2569 (30 ก.ย. 2569) · TTM ตัดรายการพิเศษ"
   },
   "scenarios": {
     "years": 3,
@@ -190,164 +189,113 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": -2,
-        "exitMultiple": 13,
-        "divCum": 9.9,
-        "desc": "ตลาดหุ้นปรับฐาน + fee rev หด"
+        "growth": -5,
+        "exitMultiple": 11,
+        "divCum": 10.6,
+        "desc": "ตลาดหุ้นปรับฐานแรง ค่าธรรมเนียมและ NII ลดพร้อมกัน"
       },
       {
-        "growth": 8,
-        "exitMultiple": 16,
-        "divCum": 11.4,
-        "desc": "AUC/AUM โต + fee rev แข็ง"
+        "growth": 7,
+        "exitMultiple": 13.3,
+        "divCum": 11.3,
+        "desc": "ค่าธรรมเนียมโตต่อ คุมต้นทุนได้ และซื้อหุ้นคืน"
       },
       {
-        "growth": 14,
-        "exitMultiple": 18,
-        "divCum": 12.5,
-        "desc": "ตลาดหุ้นโลกพุ่ง + wealth mgmt mandate ใหม่"
+        "growth": 11,
+        "exitMultiple": 15.4,
+        "divCum": 11.8,
+        "desc": "ตลาดหุ้นแข็งแรง ได้ลูกค้าใหม่ และ margin เหนือเป้า"
       }
     ],
-    "exitDp": 0,
-    "note": "การคาดการณ์ใช้ EPS TTM adjusted {{eps}} (ex-Visa gain) เป็นฐาน — ไม่ใช่ EPS TTM ดิบ GAAP $11.63 ที่บิดเบือนจาก one-time gain ในไตรมาส Q2 2569 · Base case คิด EPS growth +8%/ปี สอดคล้องกับ trust fee growth ~10% YoY ที่เห็นใน Q2 2569 หัก drag จากดอกเบี้ยที่อาจลดลง · ผลตอบแทน Base {{scn.base.ret}} ใน 3 ปี (รวมปันผล · P/E ออก 16x ใกล้มัธยฐานประวัติ 15.6x) เหมาะกับผู้ถือระยะยาวที่เชื่อมั่นใน AUC/AUM ที่โตต่อเนื่อง · Bull case เกิดเมื่อตลาดหุ้นโลกพุ่งแรงต่อเนื่อง (AUC/AUM fee ผูกกับมูลค่าสินทรัพย์โดยตรง) และ wealth management ชนะ mandate UHNW ใหม่จำนวนมาก · Bear case หากตลาดปรับฐานรุนแรง AUC/AUM ลดฮวบ กระทบ fee revenue ทันที"
+    "exitDp": 1,
+    "note": "ฐาน EPS = {{eps}} (TTM ตัดรายการพิเศษ) ไม่ใช่ GAAP TTM $12.76 · <b>Base +7%/ปี</b>: ค่าธรรมเนียม trust โต 8% YoY ใน Q3 และจำนวนหุ้นลดราว 4%/ปี แต่หักผลจากฐานกำไรที่สูงแล้ว อัตราภาษีที่จะกลับไปใกล้ 25% และ ROE ที่ควรไหลกลับสู่เป้า mid-teens · P/E ออก 13.3x = มัธยฐาน 5 ปีฐานเดียวกัน · ผลตอบแทนรวมปันผล {{scn.base.ret}} ใน 3 ปี · <b>Bear</b>: EPS ลด 5%/ปี และ P/E 11x ต่ำกว่าจุดต่ำสุดของช่วงที่วัดได้ (11.7x) เพราะรายได้ผูกกับมูลค่าสินทรัพย์โดยตรง · <b>Bull</b>: EPS โต 11%/ปี และ P/E 15.4x = ขอบบนของช่วงที่วัดได้ ไม่ใช้ตัวคูณเกินประวัติ"
   },
   "analyst": {
-    "target": 184.27,
-    "n": 13,
+    "target": 179.07,
+    "n": 14,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "NTRS ปรับตัวขึ้นราว 38% ในรอบปี ทรงตัวช่วง $128–$150 ตลอดครึ่งหลังปี 2025 ถึงต้นปี 2026 ก่อนพุ่งแรงในเดือน เม.ย. 2569 (+19% MoM จาก $139.57 สู่ $166.34) หลังผลประกอบการ Q1 2569 เหนือคาด (EPS +43% YoY, fee revenue +11% YoY) และดำเนินต่อขึ้นแตะระดับ $173–$184 ในเดือน มิ.ย.–ก.ค. 2569 ก่อนแตะจุดสูงสุด 52 สัปดาห์ที่ $195.78 หลังงบ Q2 2569 (ประกาศ 22 ก.ค. 2569) รายงาน diluted EPS $4.23 (+40% YoY แบบ core ex-notable items) ซึ่งรวม one-time gain ~$525.4M pre-tax จากดีล Visa Class B share exchange สะท้อนตลาดหุ้นโลกฟื้นตัวหนุน AUC/AUM และความเชื่อมั่นต่อ capital return (buyback + dividend ขึ้น 10%) ที่แข็งแกร่ง",
-    "valuation": "ทั้ง 3 วิธีใช้ EPS/ROE แบบ <b>core (ตัด one-time gain ออก)</b> — Q2 2569 NTRS รายงาน net income GAAP $792.2M รวม gain จากดีล Visa ~$525.4M pre-tax (ตรวจกับ 8-K/EX-99.2 ลง SEC 22 ก.ค. 2569: ตาราง notable items รวมรายการอื่น เช่น ขาดทุนขายหลักทรัพย์ $73.9M, ค่า severance $51.0M ฝั่งลบ) ผลสุทธิหลังภาษีต่อกำไร ~$232M หรือ ~$1.26/หุ้น จึงใช้ EPS adj. {{eps}} (= GAAP TTM $11.63 − $1.26 — การปรับนี้ตัดเฉพาะผลสุทธิของ notable items ตามที่บริษัทแยกแสดง) · <b>โครง FV:</b> Justified P/BV กับ Justified P/TBVPS ใช้ (r, g) ชุดเดียวกัน จึงนับเป็นเสียงเดียว (เฉลี่ย ~$174) แล้วถ่วงเท่ากับ P/E ที่ยึดมัธยฐานตลาดย้อนหลัง 15.6x ($162) → FV = ($162 + $174)/2 = $168 · ขาเป้านักวิเคราะห์ไม่นับเป็นขา FV (ใช้เป็นเส้นเทียบใน section 4) · P/E ปรับใหม่จากเดิม 17x เพื่อยึดมัธยฐานที่วัดจริง ไม่อิงตัวคูณปัจจุบัน · FV {{fv}} ต่ำกว่าราคาปัจจุบัน {{px}} ({{mos}}) บ่งชี้ว่า NTRS ซื้อขายแพงกว่ามูลค่าเหมาะสมเล็กน้อย · ความอ่อนไหว: หากใช้ P/E 17x แทนมัธยฐาน ขา P/E = $176 และ FV ≈ $175 (ราคาแพงกว่า FV ราว 2%) — ข้อสรุป \"แพงเล็กน้อย\" ไม่เปลี่ยน · งบ Q3 คาดประกาศ 21 ต.ค. 2569",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} เล็กน้อย แต่ต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}; 13 ราย · ฉันทามติ Hold) แสดงว่า NTRS ซื้อขายแพงกว่ามูลค่าเหมาะสมเล็กน้อย ไม่มี margin of safety ในขณะนี้ · โซนน่าสนใจสำหรับสะสมเพิ่มคือช่วง MOS 20% ที่ {{mos20}} ลงไป ซึ่งใกล้ระดับราคาช่วงต้นปี 2569",
-    "mos": "ราคาปัจจุบันสูงกว่า Fair Value เล็กน้อย — ไม่มี Margin of Safety · รอโซน MOS 20% ที่ {{mos20}} จะน่าสนใจกว่าสำหรับ value investor",
-    "verdictHeadline": "NTRS — Fairly Valued (แพงกว่าเล็กน้อย) · Quality Custodian/Wealth Bank",
-    "verdictBody": "Northern Trust เป็นธนาคารเฉพาะทาง custody + wealth management ระดับโลก ให้บริการลูกค้าสถาบัน (AUC/A ~$20T) และครอบครัวรวย Ultra-High-Net-Worth (AUM ~$2T) ซึ่งเป็นธุรกิจ fee-based ที่มีความมั่นคงสูงและ switching cost สูง Q2 2569 บริษัทรายงาน net income GAAP $792.2M (+88% YoY) และ diluted EPS $4.23 แต่ตัวเลขนี้รวม one-time gain ~$525.4M pre-tax จากดีล Visa Class B share exchange — เมื่อตัด item นี้ออก <b>core EPS อยู่ที่ ~$2.97 (+40% YoY)</b> สะท้อนธุรกิจหลักที่ยังโตแข็งแกร่งจริง (trust fee +10% YoY, AUC/AUM โตต่อเนื่อง) ไม่ใช่แค่ noise จากรายการพิเศษ ราคาปัจจุบัน {{px}} แซง Fair Value เฉลี่ย {{fv}} (คำนวณจาก EPS TTM adjusted {{eps}} ex-Visa gain และ P/E มัธยฐาน 15.6x) ไปเล็กน้อย ({{mos}}) เหมาะสำหรับผู้ถือระยะยาวที่ต้องการ dividend stability + exposure ต่อการเติบโตของ AUC/AUM แต่นักลงทุนใหม่อาจรอ pullback สู่โซน MOS 20% ที่ {{mos20}} เพื่อ MOS ที่มีนัยสำคัญกว่า",
-    "strategy": "ราคาปัจจุบัน {{px}} แซง Fair Value {{fv}} ไปเล็กน้อย ไม่มี MOS ที่มีนัยสำคัญ — <b>รอ pullback สู่โซน MOS 20% ที่ {{mos20}}</b> เพื่อ MOS 10–20% ก่อนเข้าซื้อใหม่ หรือถ้าถืออยู่แล้วสามารถถือต่อได้ (dividend yield ~1.98% หลังปรับขึ้น 10% + buyback หนุน EPS growth ต่อเนื่อง) · เหมาะกับพอร์ตที่ต้องการ stability และ income มากกว่า capital gain เร่งด่วน · หากตลาดหุ้นโลก correction แรง เป็นโอกาสสะสมเพิ่ม · ⚠️ อย่าตีมูลค่าจาก headline GAAP EPS/ROE ของ Q2 2569 ตรงๆ เพราะรวม one-time Visa gain อยู่",
-    "disclaimerSources": "แหล่งที่มา: StockAnalysis.com (ราคา ณ {{priceDate}} {{px}}, P/E TTM ดิบ 15.30x, EPS TTM ดิบ $11.63, Dividend/share fwd $3.52, Yield 1.98%, 52W $121.12–$195.78, target {{analyst.target}}), Yahoo Finance (ราคายืนยัน {{px}} Δ0.00%, EPS TTM ดิบ $11.64 Δ0.1%, P/E TTM 15.3x, target mean {{analyst.target}} (n=13), ROE TTM 17.07%), Northern Trust Q2 2026 Earnings Release/8-K SEC filing (22 ก.ค. 2569: Net income GAAP $792.2M +88% YoY, Diluted EPS GAAP $4.23, EPS excluding notable items ~$2.97 +40% YoY, Visa Class B Exchange Offer gain $525.4M pre-tax, AFS securities repositioning loss $73.9M pre-tax, Net income impact from notable items ~+$232M, ROE 25.9%, BVPS $68.41, Common equity $12,516.7M, Diluted shares avg 184.9M, AUC/A $20T +11% YoY, AUM $2T +16% YoY, Trust & servicing fee $1.349B +10% YoY, Quarterly dividend raised to $0.88 from $0.80 +10%) · EPS TTM adjusted ($10.37) และ FV คำนวณโดยผู้จัดทำรายงาน โดยหัก one-time Visa gain per-share impact ($1.26) ออกจาก EPS TTM ดิบ"
+    "chart": "NTRS อยู่ที่ {{px}} ({{chg}}) ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · ราคาขึ้นต่อเนื่องถึงกลางปี 2569 ตามกำไรที่โตแรงและค่าธรรมเนียมที่เพิ่มขึ้น แล้วย่อลงในครึ่งหลัง · วันที่ 9 ธ.ค. 2569 หุ้นลดลงราว 6.5% ในวันเดียว (รายงานของ Trefis) ซึ่งเป็นวันเดียวกับที่ Fed ขึ้นดอกเบี้ย 0.25% และผู้บริหารไปพูดในงานสัมมนานักลงทุน · ไม่พบคำยืนยันจากบริษัทว่าสาเหตุคืออะไร จึงถือว่ายังไม่ทราบสาเหตุแน่ชัด",
+    "valuation": "<b>ฐาน EPS:</b> GAAP 4 ไตรมาสล่าสุดรวม $12.76 (2.42 + 2.71 + 4.23 + 3.40) แต่มีรายการพิเศษ จึงตัดออกหลังภาษีตามที่บริษัทแยกไว้ในงบ: Q4 2568 ค่าใช้จ่ายพิเศษ $51.8M · Q2 2569 กำไรสุทธิพิเศษ $232.1M (กำไร Visa $396.4M หักขาดทุนหลักทรัพย์ ค่าตัดจำหน่ายซอฟต์แวร์ ค่าชดเชยพนักงาน และหุ้นที่ให้พนักงาน) · Q3 2569 กำไรพิเศษ $36.8M (ขายธุรกิจ guardianship และ Visa) ⇒ 2.69 + 2.71 + 2.97 + 3.20 = <b>{{eps}}</b> · <b>ตัวคูณ:</b> ปรับ EPS ย้อนหลังด้วยวิธีเดียวกัน ได้มัธยฐาน 13.3x (ตารางด้านล่าง) · <b>โครง FV:</b> P/E {{leg1}} (ยึดประวัติตลาด) กับ Justified P/BV {{leg2}} (ยึด ROE/r/g) คนละตระกูล ถ่วงเท่ากัน ⇒ FV {{fv}} · ห่างกันราว 12% เพราะขา P/BV ใช้ ROE ยั่งยืน 16% ต่ำกว่า ROE ปัจจุบัน 17.7% · <b>ความอ่อนไหวของ FV:</b> r 9.5% → ~$152 · r 10.5% → ~$141 · ROE 14% → ~$134 · ROE 17.7% → ~$156 · ใช้ P/E GAAP ดิบ 15.6x → ~$159 · อัตราภาษี Q3 ที่ 19.3% ต่ำกว่าปกติ ถ้าใช้ 25% EPS ฐานลดราว $0.23 และ FV → ~$144 · ทุกกรณียกเว้น ROE 14% ให้ค่าใกล้ราคาตลาดในระยะราว ±11% · <b>ทำไม FV ลดจากรอบก่อน ($168):</b> EPS ฐานสูงขึ้น แต่ตัวคูณเปลี่ยนมาใช้ฐานเดียวกับ EPS และ r ปรับขึ้นตามพันธบัตร 10 ปีที่ ~5.0% · ไม่ใช้ DCF เพราะกระแสเงินสดของธนาคารแกว่งตามงบดุล (ปี 2567 ติดลบ) ไม่สะท้อนกำไรที่จ่ายได้",
+    "gauge": "ราคา {{px}} สูงกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}} · 14 ราย · Hold) · โซนที่มีส่วนเผื่อ 20% อยู่ที่ {{mos20}}",
+    "mos": "ราคาสูงกว่า Fair Value เล็กน้อย จึงยังไม่มี Margin of Safety · จุดที่มีส่วนเผื่อ 20% คือ {{mos20}} และ 30% คือ {{mos30}}",
+    "verdictHeadline": "NTRS — ใกล้มูลค่าเหมาะสม (แพงกว่าเล็กน้อย) · ธนาคาร Custody/Wealth คุณภาพสูง",
+    "verdictBody": "Northern Trust ทำธุรกิจดูแลทรัพย์สินให้สถาบันและบริหารความมั่งคั่งให้ครอบครัวรวย รายได้ส่วนใหญ่เป็นค่าธรรมเนียมและลูกค้าย้ายออกยาก · Q3 2569 กำไรสุทธิ $642.9M และ EPS $3.40 <b>ตัดรายการพิเศษแล้วราว $3.20 (+40% YoY)</b> รายได้ตัดรายการพิเศษโต 11% ส่วนค่าใช้จ่ายโต 5% · แต่ส่วนหนึ่งมาจากอัตราภาษีที่ต่ำผิดปกติ (19.3%) · CET1 อยู่ที่ 12.4% และคืนเงินผู้ถือหุ้นสามัญ $514M ในไตรมาสเดียว · ราคา {{px}} เทียบ FV {{fv}} ให้ MOS {{mos}} แปลว่าตลาดคิดราคาคุณภาพและกำไรที่ดีขึ้นไปแล้ว · หุ้นไม่ได้แพงมาก แต่ก็ยังไม่มีส่วนเผื่อ",
+    "strategy": "<b>ถืออยู่:</b> ถือต่อได้ รับปันผล {{yield}} และผลจากการซื้อหุ้นคืน · <b>ยังไม่มี:</b> รอราคาใกล้ {{mos20}} หรือรอหลักฐานว่า ROE ยืนเหนือ 16% ได้โดยไม่พึ่งรายการพิเศษและภาษีต่ำ · งบ Q4 2569 คาดออก 21 ม.ค. 2570 ควรทบทวน FV อีกครั้งหลังงบ · ⚠️ อย่าใช้ EPS หรือ ROE แบบ GAAP ของ Q2–Q3 2569 ตีมูลค่าตรง ๆ เพราะมีกำไร Visa และการขายธุรกิจรวมอยู่",
+    "disclaimerSources": "แหล่งที่มา: ราคา {{px}} ณ {{priceDate}} (StockAnalysis และ Yahoo Finance ตรงกัน) · GAAP EPS TTM: Yahoo $12.81, StockAnalysis $12.74, รวมรายไตรมาสจากงบบริษัท $12.76 · งบและรายการพิเศษ: Northern Trust earnings release (SEC 8-K/EX-99.1) งวด Q4 2568, Q1–Q3 2569 และงวดปี 2564–2567 · จำนวนหุ้น กำไร และส่วนผู้ถือหุ้น: SEC XBRL (10-Q งวด 30 ก.ย. 2569) · เป้าระยะกลาง: บันทึก earnings call Q4 2568 (Motley Fool) · แนวโน้ม Q4 2569: สรุป earnings call ของ Quartr · เป้านักวิเคราะห์ {{analyst.target}} (14 ราย · Yahoo และ StockAnalysis) · EPS ที่ตัดรายการพิเศษ ROE ปรับ P/E ย้อนหลังปรับ และ FV คำนวณโดยผู้จัดทำ (รายการพิเศษปี 2564–2565 และ 2567 บางส่วนใช้อัตราภาษีสมมติ 25%)"
   },
   "text": {
-    "valHint": "P/E + Justified P/BV (2 ตระกูล)",
-    "chartHint": "ต.ค. 2025 – ก.ย. 2026"
+    "valHint": "P/E (ประวัติ) + Justified P/BV · 2 ตระกูล"
   },
   "catalysts": [
-    "<b>AUC/A Scale ~$20T:</b> สินทรัพย์ภายใต้การดูแลระดับ Top 10 โลก — ตลาดหุ้นขึ้น → fee revenue เพิ่มอัตโนมัติโดยไม่ต้องหา client ใหม่",
-    "<b>Wealth Management UHNW:</b> AUM ~$2T (+16% YoY) กลุ่มลูกค้า Ultra-High-Net-Worth เป็น niche ที่มี margin สูงและ switching cost สูง (sticky relationships)",
-    "<b>Fee Growth แข็งแกร่ง:</b> Trust & servicing fee +10% YoY ใน Q2 2569 สะท้อนทั้งตลาดฟื้นตัวและ net new business",
-    "<b>Core EPS โตแรงต่อเนื่อง:</b> EPS core (ex-notable items) +40% YoY ใน Q2 2569 เป็นไตรมาสที่ 2 ติดต่อกันที่โตแรงกว่า 40% ไม่ใช่แค่ผลจาก one-time gain",
-    "<b>Dividend Raise 10%:</b> ปรับปันผลรายไตรมาสขึ้นเป็น $0.88 จาก $0.80 (บอร์ดอนุมัติ 21 ก.ค. 2569) สะท้อนความเชื่อมั่นต่อกระแสเงินสด",
-    "<b>Dividend Aristocrat-like:</b> ไม่เคยลดปันผลใน 10 ปีที่ผ่านมา เพิ่มต่อเนื่องหลายปีติด เหมาะกับ income investor"
+    "<b>กำไรหลักโตแรง:</b> EPS ตัดรายการพิเศษ Q3 2569 โต 40% YoY ต่อจาก +40% ใน Q2",
+    "<b>ค่าธรรมเนียมโตทั้งสองธุรกิจ:</b> Asset Servicing $761.5M (+8% YoY) และ Wealth Management $611.5M (+9% YoY)",
+    "<b>รายได้ดอกเบี้ยสุทธิ:</b> NII (FTE) $679.1M โต 14% YoY · NIM ขยับเป็น 1.83% จาก 1.70% ปีก่อน",
+    "<b>ซื้อหุ้นคืนต่อเนื่อง:</b> Q3 ใช้ $352M · หุ้นคงเหลือลด 4% ใน 1 ปี หนุน EPS และเงินปันผลต่อหุ้น",
+    "<b>เป้าระยะกลางสูงขึ้น:</b> ต้นปี 2569 บริษัทยกเป้า pretax margin เป็น 33% และ ROE เป็น mid-teens · Q3 ทำ pretax margin ได้ 34.9% (FTE)",
+    "<b>ปันผลเพิ่ม 10%:</b> รายไตรมาสเป็น $0.88 จาก $0.80 ตั้งแต่ Q3 2569"
   ],
   "risks": [
-    "<b>Revenue ผูกกับตลาดหุ้น:</b> AUC/AUM fee คิดจากมูลค่าสินทรัพย์ ณ ขณะนั้น — ตลาดหุ้นโลกปรับฐานรุนแรงกระทบรายได้ทันที ไม่ต้องรอ client ถอนเงิน",
-    "<b>NII Sensitivity:</b> Net Interest Margin (1.75%) พึ่งพา spread อัตราดอกเบี้ย — Fed ลดดอกเบี้ยเร็วกว่าคาดจะกดดัน NII",
-    "<b>Fee Compression:</b> การแข่งขันจาก State Street, BNY Mellon กดดันอัตราค่าธรรมเนียม custody ระยะยาว",
-    "<b>Valuation แซง Fair Value:</b> ราคาปัจจุบันสูงกว่า FV เล็กน้อย ({{mos}}) — หากผลประกอบการไตรมาสถัดไปพลาดคาด มีโอกาสปรับฐาน",
-    "<b>One-time Item บดบังกำไรจริง:</b> GAAP EPS Q2 2569 พุ่งจาก Visa Class B gain ~$525.4M ซึ่งไม่เกิดซ้ำ — นักลงทุนที่ดู headline EPS/ROE เฉยๆ อาจตีมูลค่าสูงเกินจริง",
-    "<b>Regulatory Capital:</b> ธนาคารขนาดใหญ่ต้องถือทุนตาม Basel IV/liquidity requirements สูงขึ้น อาจจำกัด buyback capacity ในอนาคต",
-    "<b>Concentration ลูกค้าสถาบัน/UHNW:</b> พึ่งพา relationship กับกองทุนบำนาญและครอบครัวรวยขนาดใหญ่ การเสีย mandate รายใหญ่กระทบรายได้อย่างมีนัยสำคัญ"
+    "<b>รายได้ผูกกับตลาดหุ้น:</b> ค่าธรรมเนียมคิดจากมูลค่าสินทรัพย์ ถ้าตลาดปรับฐานแรง รายได้ลดเร็วโดยที่ต้นทุนไม่ลดตาม",
+    "<b>กำไรล่าสุดสูงกว่าปกติบางส่วน:</b> อัตราภาษี Q3 อยู่ที่ 19.3% ขณะที่สรุป earnings call ระบุว่า Q4 น่าจะใกล้ 25%",
+    "<b>การเติบโตอาจช้าลง:</b> สรุป earnings call Q3 ให้กรอบรายได้ Q4 โต 6–7% YoY ช้ากว่า 11% ใน Q3",
+    "<b>ดอกเบี้ยและเงินฝาก:</b> NII ขึ้นกับทิศทางดอกเบี้ยและยอดเงินฝาก ซึ่งแกว่งได้แรงในธุรกิจ custody",
+    "<b>เปลี่ยนตัว CFO:</b> David Fox แจ้งว่าจะเกษียณราว 31 มี.ค. 2570 และบริษัทกำลังสรรหาคนแทน",
+    "<b>การแข่งขันด้านราคา:</b> BNY และ State Street แข่งในงาน custody เดียวกัน กดอัตราค่าธรรมเนียมระยะยาว",
+    "<b>ไม่มีส่วนเผื่อที่ราคานี้:</b> MOS {{mos}} หาก ROE กลับไป 14% มูลค่าเหมาะสมจะลดลงชัดเจน"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS adj. $10.37 × P/E 15.6x — EPS TTM ปรับ exclude one-time Visa gain (Q2/69) × มัธยฐาน P/E ย้อนหลัง 5 ปีที่วัดจริง 15.6x (มาจากประวัติ ไม่ได้อ้างอิง P/E ปัจจุบัน)",
-      "P/BV เหมาะสม = (ROE core 15.8% − g 4.5%)/(r 9% − g 4.5%) ≈ 2.51x × BVPS $68.41 (ตระกูล r/g ชุดเดียวกับวิธี 3 — นับรวมเป็น 1 เสียง)",
-      "P/TBVPS เหมาะสม = (ROTCE core ~16.8% − g 4.5%)/(r 9% − g 4.5%) ≈ 2.73x × TBVPS ~$64.4 (ประมาณการ; ตระกูล r/g เดียวกับวิธี 2) — ROTCE core คำนวณจากกำไรหลังตัด one-time Visa gain ออก"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$184 (Hold · 13 analysts)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.76"
-          ],
-          [
-            "P/E ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.90"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "P/E ย้อนหลังบนฐานที่ตัดรายการพิเศษ",
+      "headers": [
+        "ปีงบ",
+        "ราคาเฉลี่ย ($)",
+        "EPS GAAP ($)",
+        "EPS ปรับ ($)",
+        "P/E ปรับ"
+      ],
+      "rows": [
+        [
+          "2564",
+          "111.46",
+          "7.14",
+          "7.24",
+          "15.4x"
+        ],
+        [
+          "2565",
+          "100.39",
+          "6.14",
+          "7.23",
+          "13.9x"
+        ],
+        [
+          "2566",
+          "79.98",
+          "5.08",
+          "6.02",
+          "13.3x"
+        ],
+        [
+          "2567",
+          "90.45",
+          "9.77",
+          "7.73",
+          "11.7x"
+        ],
+        [
+          "2568",
+          "120.10",
+          "8.74",
+          "9.01",
+          "13.3x"
         ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$13.06"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.40"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +14%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$15.36"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.50"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      127,
-      209,
-      276
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (TTM adj. ex-Visa gain) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา NTRS",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 168,
-    "fvRange": [
-      162,
-      174
-    ]
-  },
-  "_sig": "sha256:bf34ba0301f58aeb4062e3990d18bded9daafd9481026374786272c5335ac47b"
+      ],
+      "note": "มัธยฐาน 13.3x · รายการที่ตัด: 2564 ค่าใช้จ่าย pension settlement · 2565 ขาดทุนหลักทรัพย์ ค่าชดเชยพนักงาน ค่าออกจากสัญญาเช่า และ pension settlement · 2566 ขาดทุนหลักทรัพย์และ FDIC special assessment · 2567 กำไร Visa และขายเงินลงทุน หักขาดทุนหลักทรัพย์และค่าใช้จ่ายพิเศษ · 2568 ค่าชดเชยพนักงานและ Visa swap หัก FDIC ที่ได้คืน · ผู้จัดทำคำนวณจากงบบริษัท"
+    }
+  ],
+  "_sig": "sha256:9be8ebabb565a889f878b5481d641e0a7a49837a5a9d2f5245748c612f18e9ee"
 }
