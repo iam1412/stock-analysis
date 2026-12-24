@@ -7,17 +7,17 @@
   "meta": {
     "company": "Everest Group Ltd",
     "exchange": "NYSE",
-    "sub": "Global P&C Reinsurance (Reinsurance segment) • Specialty & Commercial Insurance (Insurance segment) • Cat-exposed global platform • Bermuda-domiciled NYSE-listed",
+    "sub": "Global P&C Reinsurance (Reinsurance Treaty) • Global Wholesale & Specialty Insurance • ธุรกิจประกันพาณิชย์รายย่อยอยู่ในกลุ่ม Legacy • Bermuda-domiciled NYSE-listed",
     "headerTags": [
       "Insurance & Reinsurance",
       "Bermuda Domicile"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Digrin.com"
+      "Everest Q3 2026 earnings release (StockAnalysis / City A.M.)"
     ],
     "themeLegacy": {
       "accent": "#1B6CA8",
@@ -33,6 +33,10 @@
       "updated": "2026-09-21T14:08:46+07:00",
       "v2Hash": "fca057ea1bd9",
       "prevHash": "ed59ef522857"
+    },
+    "litReasons": {
+      "$6.12": "EPS diluted Q3 2026 จากงบบริษัท เป็นตัวเลขประวัติ",
+      "$414.00": "BVPS ไม่รวมกำไรขาดทุนยังไม่รับรู้ ณ 30 ก.ย. 2026 จากงบบริษัท"
     }
   },
   "market": {
@@ -94,12 +98,11 @@
   },
   "fundamentals": {
     "dps": 8,
-    "bvps": 373.18,
-    "shares": 38342734,
+    "bvps": 381.04,
+    "shares": 37042996,
     "peAvg5y": 9.1,
-    "eps": 46.96,
-    "roe": 12.6,
-    "roa": 3.3,
+    "eps": 47.55,
+    "roe": 12.8,
     "beta": 0.31,
     "fy": {
       "period": "FY2025",
@@ -111,20 +114,34 @@
     {
       "method": "pe",
       "label": "P/E Valuation",
+      "family": "market",
+      "role": "fv",
       "inputs": {
         "multiple": 9.1,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "EPS GAAP diluted TTM {{eps}} (ถึง 30 ก.ย. 2569) × P/E มัธยฐาน FY2021–FY2025 ของ EG เอง (ราคาเฉลี่ยรายปี ÷ EPS ของปีนั้น · ช่วง 6.1–19.2x) ฐาน GAAP เดียวกันทั้งตัวตั้งและตัวคูณ"
     },
     {
       "method": "pbv",
       "label": "Justified P/BV",
+      "family": "rg",
+      "role": "fv",
       "inputs": {
         "g": 4,
         "r": 10.5
       },
-      "family": "rg"
+      "note": "(ROE 12.8% − g 4%) ÷ (r 10.5% − g 4%) × BVPS {{bvps}} ณ 30 ก.ย. 2569 · ROE TTM ใกล้ค่าเฉลี่ย FY2021–FY2025 ราว 12.9% · r และ g เป็นสมมติฐานของผู้วิเคราะห์"
+    },
+    {
+      "method": "pe",
+      "label": "P/E เทียบ Arch Capital (บริบท)",
+      "role": "context",
+      "inputs": {
+        "multiple": 7.9,
+        "multipleSource": "peer"
+      },
+      "note": "มัธยฐาน P/E 5 ปีของ ACGL 7.9x (ช่วง 6.5–13.1x) ใช้เทียบเท่านั้น ไม่เข้า FV · RenaissanceRe มีปีกำไรใช้ได้เพียง 3 ปี (มัธยฐาน 4.4x) จึงไม่นำมาคำนวณ"
     }
   ],
   "fvWeights": null,
@@ -145,30 +162,31 @@
     ],
     "custom": [
       {
-        "label": "Combined Ratio",
-        "value": "91.2%",
-        "note": "Q1 2026 (ดีมาก; <100%)",
-        "tone": "pos"
+        "label": "Combined Ratio (Core)",
+        "value": "105.8%",
+        "note": "Q3 2026 · 9 เดือน 94.7%",
+        "tone": "neg"
       },
       {
-        "label": "GWP ปี 2025",
-        "value": "~$18B",
-        "note": "Reins. + Ins. รวมกัน",
-        "tone": "neu"
+        "label": "ซื้อหุ้นคืน 9M26",
+        "value": "$1.2B",
+        "note": "Q3 เพียงไตรมาสเดียว $474M",
+        "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~38.34M shares",
-      "pe": "ต่ำกว่ามัธยฐาน 5 ปี ~9.1x",
-      "peAvg5y": "มัธยฐาน FY21–25 · ช่วง 6.1–19.2x (cat volatile)",
-      "pbv": "ต่ำกว่า BV (BVPS {{bvps}})",
-      "eps": "TTM diluted (StockAnalysis · Yahoo $47.31)",
-      "bvps": "Q1 2026 / ทุน $15.3B",
-      "roe": "สม่ำเสมอ; ปีดีถึง 20%+",
-      "yield": "{{dps}}/yr · เติบโต 10yr 8.4%",
-      "beta": "ผันผวนต่ำ; defensive"
+      "mcap": "~37.04M shares คงเหลือ",
+      "pe": "มัธยฐาน 5 ปีของ EG ~9.1x",
+      "peAvg5y": "FY2021–FY2025 · ช่วง 6.1–19.2x (ผันผวนตาม cat)",
+      "pbv": "BVPS {{bvps}} ณ 30 ก.ย. 2569",
+      "netIncomeFy": "FY2025 · รวมค่าใช้จ่ายสำรองก้อนใหญ่ใน Q3 2025",
+      "eps": "GAAP diluted TTM ถึง Q3 2026",
+      "bvps": "ทุนรวม $14.25B · ไม่รวม URA(D) {{lit:$414.00}}",
+      "roe": "TTM · บริษัทรายงาน 9M annualized 12.5%",
+      "yield": "{{dps}}/ปี · จ่ายคงที่ปี 2025–2026",
+      "beta": "ผันผวนต่ำกว่าตลาด (ข้อมูล vendor)"
     },
-    "hint": "ณ 30 มิ.ย. 2569 / TTM"
+    "hint": "ณ 30 ก.ย. 2569 / TTM"
   },
   "scenarios": {
     "years": 3,
@@ -179,170 +197,58 @@
     "cases": [
       {
         "growth": -5,
-        "exitMultiple": 8,
+        "exitMultiple": 7.3,
         "divCum": 24,
-        "desc": "Cat losses ใหญ่ซ้ำ; ROE ลด; reserve strengthening"
+        "desc": "Cat รุนแรงซ้ำ ต้องเติมสำรอง casualty อีก และราคาเบี้ยต่ออ่อนตัว ตลาดลดตัวคูณลงใกล้ระดับต่ำในอดีต"
       },
       {
-        "growth": 8,
+        "growth": 6,
         "exitMultiple": 8.4,
-        "divCum": 26,
-        "desc": "Pricing cycle แข็งแกร่ง; cat losses ปกติ; combined ratio <94%"
+        "divCum": 25,
+        "desc": "Cat ระดับปกติ สำรองนิ่งขึ้น เบี้ยหดแต่การซื้อหุ้นคืนช่วยพยุง EPS"
       },
       {
-        "growth": 15,
+        "growth": 12,
         "exitMultiple": 9.3,
-        "divCum": 28,
-        "desc": "Hard reinsurance market ยาวนาน; ปีที่ไม่มี mega-cat; ROE ดีดขึ้น 17%+"
+        "divCum": 26,
+        "desc": "ปี cat เบา ไม่มีสำรองเพิ่ม รายได้ลงทุนสูง และซื้อหุ้นคืนต่อเนื่อง"
       }
     ],
     "exitDp": 1,
-    "note": "Base case ใช้ EPS growth 8%/ปี ซึ่งอนุรักษ์นิยมกว่า consensus FY2026 $53.77 (+14.5% vs TTM) และ FY2027 $59.75 · P/E ออกใช้ 8.0/8.4/9.3x ต่ำกว่าหรือใกล้มัธยฐานย้อนหลัง 9.1x Bear case คำนึงถึงความเสี่ยง mega-catastrophe ที่อาจกด EPS ลงอย่างมี (Q3 2025 EPS เหลือ $6.09 เป็นตัวอย่าง) ปันผลรวม 3 ปีคำนวณจากอัตราเติบโตปันผล 5%/ปี เริ่มจาก {{dps}} ปัจจุบัน"
+    "note": "ฐานคือ EPS GAAP TTM {{baseEps}} ซึ่งรวมไตรมาส Q3 2026 ที่ cat และสำรองหนัก กับสามไตรมาสก่อนหน้าที่ดีกว่า · Base ลดอัตราเติบโตลงเหลือ 6%/ปี เพราะเบี้ยรับของธุรกิจหลักหดตัวและผู้บริหารคาดตลาดต่ออายุ ม.ค. 2027 แข่งขันสูง · ปันผลสมมติทรงตัวหรือเพิ่มเล็กน้อย เป็นสมมติฐานของผู้วิเคราะห์"
   },
   "analyst": {
-    "target": 408,
-    "n": 15,
+    "target": 440.69,
+    "n": 16,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "กราฟรายเดือนแสดงว่า EG ซื้อขายราว $314 ในช่วง ต.ค.–พ.ย. 2568 ก่อนขยับเป็นช่วง $326–357 ในต้นปี 2569 หลัง Q1 2026 combined ratio 91.2% และ EPS $16.21 แสดงถึงพลัง underwriting ที่แข็งแกร่ง จากนั้นทรงตัวแถว $374 ตั้งแต่ ก.ค. ถึง ก.ย. 2569 โดยกรอบ 52 สัปดาห์ของ vendor อยู่ที่ $302.44–$401.07 ผลตอบแทนรอบปีดูที่ป้ายใต้ราคาด้านบน",
-    "valuation": "FV เฉลี่ยจาก 2 ตระกูลสมมติฐานที่ต่างกัน: (1) P/E มัธยฐานย้อนหลัง (ให้ $427) และ (2) Justified P/BV (ให้ $492) ซึ่งใช้ r/g ของตัวเอง — สองวิธีห่างกันราว 1.15 เท่า จึงเฉลี่ยตรง ๆ ได้ เป้าเฉลี่ยนักวิเคราะห์ $408 (15 ราย) ไม่ได้เป็นส่วนหนึ่งของ FV ใช้เป็นเส้นเทียบความสอดคล้องเท่านั้น · ฐาน EPS ที่ใช้เป็น TTM ไม่ใช่ forward EPS $59.75 ของ vendor ซึ่งเป็น FY2027 ไม่ใช่ปีงบถัดไป",
-    "gauge": "ราคา {{px}} ต่ำกว่า Fair Value {{fv}} โดยมี MOS {{mos}} แต่ยังสูงกว่าจุด MOS 20% ที่ {{mos20}} เล็กน้อย จึงอยู่ในโซนทยอยสะสมได้ แต่ยังไม่ถึงโซน MOS 20% ตามเกณฑ์ เป้าเฉลี่ยนักวิเคราะห์ $408 อยู่ต่ำกว่า FV เนื่องจากคำนึงถึง near-term cat risk มากกว่า",
-    "mos": "ทยอยสะสมได้แต่ MOS ยังต่ำกว่า 20% บน Fair Value {{fv}} · ราคาใกล้ Book Value (P/BV {{pbv}}x)",
-    "verdictHeadline": "Global Reinsurer คุณภาพสูง — ราคาต่ำกว่า Fair Value แต่ยังไม่ถึงโซน MOS 20%",
-    "verdictBody": "Everest Group (EG) คือ reinsurer ชั้นนำระดับโลกที่มีคะแนน A+ จากทุกสำนักจัดอันดับ ซื้อขายที่ P/BV ราว {{pbv}}x และ P/E ~7.98x ซึ่งต่ำกว่ามัธยฐานย้อนหลัง 5 ปีที่ 9.1x Combined ratio Q1 2026 ที่ 91.2% บ่งชี้ว่า underwriting คุณภาพสูง และ hard market cycle ยังหนุน GWP ให้เติบโต Fair Value {{fv}} เฉลี่ยจาก P/E 9.1x (มัธยฐานย้อนหลัง) และ Justified P/BV 1.32x ให้ MOS {{mos}} จากราคาปัจจุบัน {{px}} ความเสี่ยงหลักคือ catastrophe loss ในปีที่ภัยธรรมชาติรุนแรงอาจกด EPS ลงอย่างมีนัยสำคัญในระยะสั้น",
-    "strategy": "ทยอยสะสมได้ที่ {{px}} ({{mos}}) · โซนเพิ่มน้ำหนักที่ <{{mos20}} (MOS 20%) · ระวัง cat season (มิ.ย.–พ.ย.) ที่อาจกดราคาชั่วคราว · เหมาะสำหรับนักลงทุนที่ต้องการ defensive dividend growth ควบคู่กับ valuation upside ระยะกลาง–ยาว",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (stockanalysis.com/stocks/eg/), Yahoo Finance (finance.yahoo.com/quote/EG/), Digrin (digrin.com/stocks/detail/EG/), Everest Group Investor Relations (investors.everestglobal.com), ราคา ณ {{priceDate}}"
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} · บริษัทประกาศงบ Q3 2026 ปลาย ต.ค. 2569 ซึ่งมีทั้งความเสียหายจากภัยพิบัติที่สูงขึ้นและการเติมสำรอง casualty ของธุรกิจ reinsurance ผลตอบแทนรอบปีดูที่ป้ายใต้ราคาด้านบน",
+    "valuation": "FV {{fv}} เฉลี่ยจาก 2 ตระกูลสมมติฐาน: (1) P/E มัธยฐานของ EG เอง ให้ {{leg1}} และ (2) Justified P/BV ให้ {{leg2}} สองขาห่างกันไม่ถึง 1.3 เท่าจึงเฉลี่ยได้ · กำไรของ reinsurer ผันตาม cat และสำรอง จึงตรวจฐานกำไรด้วยการเทียบ ROE TTM 12.8% กับค่าเฉลี่ย 5 ปีงบ (ราว 12.9%) ซึ่งใกล้กัน · ความไว: r สูงขึ้น 0.5pp ทำให้ขา P/BV ลดราว 7% · r ลดลง 0.5pp เพิ่มราว 8% · ถ้า ROE เหลือ 11% FV จะลดราว 11% · มุมมองเทียบคู่แข่ง: P/E มัธยฐานของ Arch Capital ให้เพียง {{leg3}} (ไม่เข้า FV) สะท้อนว่าหากตลาดตีมูลค่า EG แบบกลุ่ม ส่วนต่างจะแคบลงหรือหายไป · เป้านักวิเคราะห์ {{analyst.target}} (16 ราย) ใช้เทียบเท่านั้น",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} คิดเป็น MOS {{mos}} · จุด MOS 20% อยู่ที่ {{mos20}} และ MOS 30% อยู่ที่ {{mos30}}",
+    "mos": "MOS {{mos}} บน Fair Value {{fv}} · P/BV {{pbv}}x · ส่วนต่างนี้พึ่งสมมติฐานว่าการเติมสำรอง casualty จะไม่บานปลาย",
+    "verdictHeadline": "Reinsurer ซื้อหุ้นคืนหนัก แต่ Q3 ถูกกดด้วย cat และสำรอง casualty",
+    "verdictBody": "งบ Q3 2026 มีกำไรสุทธิ $233M (EPS {{lit:$6.12}}) และ combined ratio ธุรกิจหลัก 105.8% เกิน 100% จากความเสียหายภัยพิบัติก่อนภาษีของธุรกิจหลัก $302M กับสำรองย้อนหลังสุทธิ $253M ในธุรกิจ reinsurance แต่ 9 เดือนแรกยังกำไร $1,445M และธุรกิจหลักมี combined ratio 94.7% · ที่ราคา {{px}} (P/E {{pe}}x · P/BV {{pbv}}x) เทียบ Fair Value {{fv}} ได้ MOS {{mos}} ความเสี่ยงสำคัญคือสำรอง casualty ของสัญญา reinsurance ซึ่งไม่อยู่ในความคุ้มครอง ADC",
+    "strategy": "ที่ {{px}} (MOS {{mos}}) เหมาะทยอยสะสมเฉพาะผู้ที่รับความผันผวนของ cat และสำรองได้ · โซนมีส่วนเผื่อมากขึ้นคือต่ำกว่า {{mos20}} (MOS 20%) · ติดตามงบ Q4 2026 (กำหนดราว 3 ก.พ. 2570) ว่าต้องเติมสำรองอีกหรือไม่ และผลต่ออายุสัญญาวันที่ 1 ม.ค. 2570",
+    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com, Yahoo Finance, งบ Q3 2026 ของ Everest (ฉบับเผยแพร่ซ้ำบน stockanalysis.com และ cityam.com), งบ Q2 2026 (cityam.com), Insurance Business, Bernews (Q4 2025) · ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี"
+    "valHint": "เฉลี่ย 2 ตระกูล: กำไร และมูลค่าทางบัญชี"
   },
   "catalysts": [
-    "<b>Hard reinsurance market:</b> อัตราเบี้ยประกันภัยต่อยังสูงทั่วโลกหลัง Ida, Ian, Turkey quake และ 2023 cat losses — Everest กำลังได้ประโยชน์เต็มที่จาก pricing cycle",
-    "<b>Q1 2026 combined ratio 91.2%:</b> ต่ำกว่า 100% อย่างมากแสดงถึงอำนาจ underwriting ที่แข็งแกร่ง สร้าง underwriting profit จริง",
-    "<b>P/BV ราว 1.0x:</b> ซื้อในราคาใกล้ book สำหรับ reinsurer คุณภาพ A+ ที่ ROE ~12.6% — market อาจประเมิน cat risk สูงเกินจริง",
-    "<b>Credit rating A+ ทุกสำนัก:</b> A.M. Best A+, S&P A+, Moody's A1 — สนับสนุนความสามารถรับ large risk และเข้าถึงลูกค้า Tier 1",
-    "<b>Analyst consensus Buy:</b> 15 นักวิเคราะห์, เป้าเฉลี่ย $408 — มีแรงซื้อสถาบันขนาดใหญ่หากผลงานดี",
-    "<b>GWP growth แข็งแกร่ง:</b> รายได้ GWP ทะลุ $18B ปี 2025 เติบโตจาก capacity expansion และ pricing power"
+    "<b>ซื้อหุ้นคืนต่อเนื่อง:</b> Q3 2026 ซื้อคืน $474M และ 9 เดือนรวม $1.2B บริษัทระบุว่าการซื้อหุ้นคืนยังเป็นลำดับความสำคัญสูงสุด",
+    "<b>รายได้ลงทุน:</b> Q3 2026 ได้ $634M เทียบ $540M ปีก่อน หนุนจากผลตอบแทนการลงทุนทางเลือกที่สูงขึ้น",
+    "<b>มูลค่าทางบัญชี:</b> BVPS ไม่รวมกำไรขาดทุนยังไม่รับรู้เพิ่มราว 12.4% จากปีก่อน",
+    "<b>ปรับพอร์ต:</b> ลดเบี้ย casualty ใน reinsurance (XOL −24.8% · pro-rata −15.8% YoY ใน Q3 ตาม Insurance Business) และเน้น reinsurance กับ wholesale & specialty"
   ],
   "risks": [
-    "<b>Catastrophe risk:</b> ปีที่มี mega-cat (เช่น hurricane season รุนแรง, earthquake) กด EPS ต่ำมากในไตรมาสเดียว — Q3 2025 EPS เหลือ $6.09 เป็นตัวอย่าง",
-    "<b>Climate change:</b> secondary perils (wildfire, flood, severe convective storm) เพิ่มขึ้น — model cat loss ยากขึ้น reserve อาจไม่เพียงพอ",
-    "<b>Reserve adequacy risk:</b> reinsurer มักต้องตั้ง reserve สำหรับ long-tail claims ที่ประเมินได้ยาก — unexpected development กระทบ P&L ได้ทันที",
-    "<b>Soft market cycle:</b> หากอุตสาหกรรมเริ่ม soften (เพิ่ม capacity) เบี้ยต่อจะลดลง กดดัน margin; P/E อาจ re-rate ลง",
-    "<b>Equity market volatility:</b> investment portfolio มีผลต่อ comprehensive income; rising rates ช่วยระยะยาวแต่กด unrealized loss ระยะสั้น",
-    "<b>US casualty risk:</b> litigation trends ใน US casualty (social inflation) อาจกด combined ratio; Everest มี exposure ผ่าน insurance segment"
+    "<b>สำรอง casualty:</b> Q3 2026 เติมสำรอง casualty ก่อนหักประกันต่อราว $600M (สุทธิของ Reinsurance Treaty $253M) Insurance Business รายงานว่าเป็นไตรมาสที่สามติดต่อกันที่เพิ่มสำรองก้อนสำคัญในพอร์ตความรับผิดของสหรัฐ",
+    "<b>ขอบเขต ADC:</b> สัญญาคุ้มครองสำรองย้อนหลัง (เข้าทำ ต.ค. 2568) ครอบคลุมหนี้สินอเมริกาเหนือของ Global Wholesale & Specialty และ Legacy สำหรับความเสียหายก่อนปี 2025 ไม่ครอบคลุมพอร์ต Treaty",
+    "<b>ภัยพิบัติ:</b> ความเสียหาย cat ก่อนภาษี Q3 2026 รวม $322M เทียบ $50M ปีก่อน ทำให้กำไรรายไตรมาสแกว่งมาก",
+    "<b>วงจรราคาอ่อนตัว:</b> เบี้ยรับรวมธุรกิจหลัก Q3 ลดลง 3.2% และผู้บริหารเคยระบุว่าคาดตลาดต่ออายุ 1 ม.ค. 2027 ยังแข่งขันสูง หากไม่มีภัยใหญ่",
+    "<b>การออกจากธุรกิจ retail:</b> ธุรกิจประกันพาณิชย์รายย่อยถูกย้ายไปกลุ่ม Legacy มีค่าใช้จ่ายปรับโครงสร้างหลังภาษี 9 เดือน $108M และการขายยังมีความเสี่ยงเรื่องการอนุมัติของหน่วยงานกำกับ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $46.96 (TTM) × P/E เป้าหมาย 9.1x — เป็นมัธยฐานย้อนหลัง 5 ปีของ EG เอง (FY2021–FY2025 ช่วง 6.1–19.2x วัดจากราคาเฉลี่ยรายปี ÷ EPS) มาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน",
-      "P/BV เหมาะสม = (ROE 12.57% − g 4%)/(r 10.5% − g 4%) ≈ 1.32 × BVPS $373.18 — market ซื้อขายที่ P/BV ราว 1.0x จึงต่ำกว่า P/BV ที่ ROE นี้ควรได้เล็กน้อย"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$408 (Buy — 15 analysts)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$40.3"
-          ],
-          [
-            "P/E ออก",
-            "8.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$24.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$59.2"
-          ],
-          [
-            "P/E ออก",
-            "8.4x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$26.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$71.4"
-          ],
-          [
-            "P/E ออก",
-            "9.3x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$28.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      322,
-      497,
-      664
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา EG",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 460,
-    "fvRange": [
-      427,
-      492
-    ],
-    "legValues": [
-      null,
-      492
-    ],
-    "cards": {
-      "netIncomeFy": {
-        "v": "$1,573M",
-        "d": "+15.8% YoY (จาก $1,358M)"
-      }
-    }
-  },
-  "_sig": "sha256:6a3e7b85066824a0a2c36a4f08f6a4908882f6e946f083c0988ec921bf5c56e1"
+  "_sig": "sha256:3ea4f8d7890a33a1c8a7e5447e8091cd2a4f530135c65a085d302f5b1c6cd763"
 }
