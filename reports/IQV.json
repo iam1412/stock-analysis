@@ -7,17 +7,18 @@
   "meta": {
     "company": "IQVIA Holdings Inc.",
     "exchange": "NYSE",
-    "sub": "World's largest CRO + healthcare data platform (IMS Health × Quintiles 2016) • Clinical trials management (R&D Solutions) • TAS: pharma data, real-world evidence, AI analytics • Backlog $34.2B record high • IQVIA.ai — 192 AI agents deployed • ไม่จ่ายปันผล (reinvests FCF)",
+    "sub": "World's largest CRO + healthcare data platform (IMS Health × Quintiles 2016) • Clinical trials management (R&D Solutions) • pharma data, real-world evidence, AI analytics • R&D backlog $32.6B (30 ก.ย. 2026) • ไม่จ่ายปันผล (reinvests FCF)",
     "headerTags": [
       "Healthcare Technology",
       "CRO / Data Analytics"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "IQVIA Q3 2026 earnings release (SEC 8-K, 27 ต.ค. 2569)",
+      "IQVIA full-year earnings releases FY2022–FY2025",
       "Yahoo Finance",
-      "StockAnalysis.com",
-      "IQVIA Investor Relations (ir.iqvia.com)"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#00355F",
@@ -93,17 +94,17 @@
     }
   },
   "fundamentals": {
-    "bvps": 37.27,
-    "shares": 164600000,
-    "peAvg5y": 30,
-    "eps": 12.46,
-    "roe": 22.8,
-    "revenue": 17000000000,
-    "ebitda": 3430000000,
+    "bvps": 40.41,
+    "shares": 164800000,
+    "peAvg5y": 20.6,
+    "eps": 12.8,
+    "roe": 21.4,
+    "revenue": 17311000000,
+    "ebitda": 4004000000,
     "beta": 1.21,
-    "backlog": 34200000000,
-    "fcf": 2190000000,
-    "netDebt": 14100000000,
+    "backlog": 32600000000,
+    "fcf": 2079000000,
+    "netDebt": 13818000000,
     "fy": {
       "period": "FY2025",
       "netIncome": 1360000000
@@ -114,16 +115,18 @@
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP EPS × มัธยฐานย้อนหลัง)",
+      "label": "P/E Valuation (adj. EPS TTM × มัธยฐานย้อนหลัง)",
       "inputs": {
-        "multiple": 30.1,
-        "multipleSource": "median5y"
+        "multiple": 20.6,
+        "multipleSource": "median5y",
+        "multipleRange": [
+          15.8,
+          26.1
+        ],
+        "medianWindow": "FY2021–FY2025"
       },
-      "override": {
-        "eps": 8.08,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "family": "market",
+      "note": "adj. EPS TTM $12.80 (FY2025 $11.92 − 9M2025 $8.50 + 9M2026 $9.38) × 20.6x = มัธยฐาน P/E ฐาน adj. ของ IQV เอง (ราคาเฉลี่ยรายปี ÷ adj. diluted EPS ของปีนั้น FY2021–25 = 26.1x / 21.5x / 20.6x / 20.3x / 15.8x) · adj. EPS เป็นตัวเลข non-GAAP ของบริษัท (GAAP TTM อยู่ที่ราว $8.22)"
     },
     {
       "method": "dcf",
@@ -163,7 +166,8 @@
         "netDebt": 0,
         "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "สมมติฐานของผู้วิเคราะห์เอง: FCF TTM $2,079M (หลังดอกเบี้ย จึงเป็นกระแสเงินสดส่วนผู้ถือหุ้น ไม่หัก net debt ซ้ำ) โต 8%/ปี ปี 1–5 แล้วชะลอ 6 / 5.5 / 5 / 4.5 / 4% ปี 6–10 · r 9.5% · g ปลาย 3% · TV ประมาณ 57% ของมูลค่ารวม"
     }
   ],
   "fvWeights": null,
@@ -200,28 +204,28 @@
       },
       {
         "label": "Book-to-Bill",
-        "value": "1.22x",
-        "note": "Q2 2026 — clean quarter ดีขึ้นจาก 1.04x ใน Q1",
+        "value": "1.2x",
+        "note": "Q3 2026 — net new bookings $3.2B (+15% YoY)",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~164.6M shares outstanding (คงเหลือ)",
-      "pe": "GAAP TTM 33.0x · Fwd FY2026e 20.5x (FY2027e 18.4x)",
-      "peAvg5y": "มัธยฐาน GAAP FY2021–25 · ช่วง 24x–48x",
+      "mcap": "~164.8M shares outstanding",
+      "pe": "ฐาน adj. TTM · P/E บน GAAP TTM สูงกว่านี้มาก (GAAP EPS ~$8.22)",
+      "peAvg5y": "มัธยฐานฐาน adj. FY2021–25 · ช่วง 15.8x–26.1x",
       "pbv": "BVPS ~{{bvps}} (leverage สูง)",
-      "netIncomeFy": "GAAP · Adj. Net Income $2,068M (+1.3% YoY)",
-      "eps": "GAAP TTM $8.08 · FY2025 adj. $11.92 · FY2026 guide $12.80–13.00 (raised)",
-      "bvps": "Equity ต่ำจาก goodwill IMS/Quintiles",
-      "roe": "ROE (TTM GAAP) · FY2025 21.4% — equity base ต่ำจาก buyback + goodwill",
-      "revenue": "FY2025 $16.31B · FY2026 guide $17.275–17.475B",
-      "ebitdaMargin": "EBITDA TTM est. ~$3,430M · FY2026 guide $4.0–4.05B",
+      "netIncomeFy": "GAAP FY2025 · Adjusted Net Income $2,068M",
+      "eps": "adj. TTM · FY2025 $11.92 · guide FY2026 $12.90–13.00 (raised)",
+      "bvps": "Equity ส่วนของ IQVIA $6,660M (30 ก.ย. 2026)",
+      "roe": "GAAP TTM · equity base ต่ำจากการซื้อหุ้นคืน",
+      "revenue": "TTM · guide FY2026 $17.35–17.50B",
+      "ebitdaMargin": "Adjusted EBITDA LTM $4,004M · guide FY2026 $4.025–4.055B",
       "beta": "ผันผวนมากกว่าตลาด — CRO cyclical",
-      "backlog": "คงระดับ ATH · Next-12mo revenue $9.23B (+7.5% YoY)",
-      "fcf": "FCF/share ~$13.27 · Q2 FCF $360M (+23.3% YoY)",
-      "netDebt": "Cash $1,909M · Debt $15,999M (30 มิ.ย. 69) · ~3.5x fwd EBITDA guide"
+      "backlog": "หลังปรับออก ~$2.1B (trial ที่ไม่ active) · คาดรับรู้ใน 12 เดือน ~$9.4B",
+      "fcf": "TTM · 9M2026 $1,518M (+1.9% YoY) · Q3 $667M ลดจาก $772M",
+      "netDebt": "Cash $2,249M · Debt $16,067M (30 ก.ย. 2026) · net leverage 3.45x"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 (หลังงบ Q2 2026)"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 (หลังงบ Q3 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -234,162 +238,59 @@
         "growth": 3,
         "exitMultiple": 15,
         "divCum": 0,
-        "desc": "momentum จาก Q2 beat จางหาย + CRO ซบเซาอีกรอบ P/E de-rate"
+        "desc": "ความต้องการของ pharma/biotech ชะลอ และตลาดให้ตัวคูณต่ำกว่ามัธยฐาน"
       },
       {
         "growth": 8,
         "exitMultiple": 20,
         "divCum": 0,
-        "desc": "CRO ฟื้นต่อเนื่อง + AI analytics ขยาย TAS margin ตาม guidance ที่ raise"
+        "desc": "EPS โตตามจังหวะใกล้ guidance ปีนี้ และตัวคูณอยู่แถวมัธยฐาน adj. ของตัวเอง"
       },
       {
         "growth": 13,
         "exitMultiple": 24,
         "divCum": 0,
-        "desc": "AI drug discovery + biotech boom + re-rating ต่อเนื่องจาก book-to-bill 1.22x"
+        "desc": "bookings แข็งต่อเนื่อง AI analytics หนุน และ re-rating เข้าใกล้กรอบบนของประวัติ"
       }
     ],
     "exitDp": 0,
-    "note": "Projection ทั้ง 3 scenarios ไม่รวมปันผล (IQV ไม่จ่ายปันผล ใช้ FCF ซื้อหุ้นคืน ~$1.9B/ปี และลดหนี้) Base case {{scn.base.ret}} ใน 3 ปีขึ้นอยู่กับ: (1) backlog $34.2B + book-to-bill 1.22x convert เป็น revenue ตามแผน (2) TAS/AI analytics เป็น margin driver (3) P/E คงที่ที่ 20x · Bear case เสี่ยงถ้า momentum Q2 2026 เป็น one-off ไม่ต่อเนื่อง + pharma M&A wave ทำให้ลูกค้าลด trial ชั่วคราว Bull case โอกาสดีถ้า FDA accelerate AI-assisted trial approval + IQVIA.ai กลายเป็น platform ที่ pharma ยอมจ่าย premium + organic growth 6% ยั่งยืนต่อเนื่อง"
+    "note": "ไม่รวมปันผล (IQV ไม่จ่ายปันผล) ฐานคือ adj. EPS TTM {{baseEps}} Base case {{scn.base.ret}} ใน 3 ปี ต้องอาศัย (1) backlog $32.6B แปลงเป็นรายได้ตามแผน (2) adj. EPS โต 8%/ปี (3) P/E ออกที่ 20x ใกล้มัธยฐาน adj. 20.6x · ปีล่าสุด (FY2025) ตลาดให้เฉลี่ยเพียง 15.8x จึงมีความเสี่ยงตัวคูณหด"
   },
   "analyst": {
-    "target": 276,
-    "n": null,
+    "target": 311.45,
+    "n": 20,
     "rating": "Strong Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "IQV ทรงตัวช่วง $216–230 ปลายปี 2568 ไปแตะจุดสูงสุดรายเดือน <b>$230.15</b> ในเดือน ม.ค. 69 หนุนด้วยสัญญาณการฟื้นตัวของการระดมทุน biotech และ AI tailwind จาก IQVIA.ai จากนั้นปรับลงแรงสู่ <b>$158.37</b> ในเดือน เม.ย. 69 กดดันจากผลประกอบการ Q4 2025 ที่เติบโตช้ากว่าคาดในบางตัวชี้วัด + Morgan Stanley ปรับลด outlook อ้างแรงกดดันส่วนแบ่งตลาด CRO ผลประกอบการ Q1 2026 ที่ออกมาเกินคาด (adj. EPS $2.90 vs คาด $2.83) พา IQV ฟื้นตัวสู่ <b>$193.22</b> ในเดือน มิ.ย. 69 จากนั้น Q2 2026 (ประกาศ 28 ก.ค. 69) beat-and-raise ชัดเจน — รายได้ $4,368M (+8.7% YoY, organic เร่งเป็น 6%) adj. EPS $3.15 (+12.1% YoY) R&D bookings $3.15B book-to-bill 1.22x พาราคาขึ้นต่อเนื่องเป็น <b>$235.02</b> (ก.ค.) <b>$261.19</b> (ส.ค.) และ {{px}} ณ {{priceDate}} ผลตอบแทนรอบปี <b>+23.1%</b> สะท้อนตลาดให้เครดิตกับการฟื้นตัวของ CRO sector และ AI monetization thesis",
-    "valuation": "ปรับโครงสร้าง FV รอบนี้: ตัดขา EV/EBITDA 18x และ FCF yield 6% เดิมออก เพราะเป็นตัวคูณที่ตั้งเองโดยไม่มีมัธยฐานที่วัดได้รองรับ และตัดขาเป้านักวิเคราะห์ออกจาก FV (เหลือเป็นบริบทเปรียบเทียบเท่านั้น) — เหลือ 2 ตระกูลอิสระคือ P/E ที่ยึดมัธยฐาน GAAP ของ IQV เอง ($243) กับ DCF ที่แสดงตารางครบ ($278) FV = เฉลี่ยสองขา ≈ $260.5 ปัดเป็น <b>$260</b> · กรอบ $243–$278 · ความไวของ DCF: r 8.5% → ~$331 · r 10.5% → ~$239 (การกระจายกว้าง ต้องอ่าน MOS ด้วยความระมัดระวัง) ฐาน EPS ของขา P/E เป็น GAAP ($8.08) ต่ำกว่า adj. ({{eps}}) เพราะรวมค่าตัดจำหน่ายและรายการที่ไม่ใช่เงินสด — ตัวคูณมัธยฐานวัดจาก EPS ฐานเดียวกันจึงเทียบกันได้ ราคาปัจจุบัน {{px}} สูงกว่า Fair Value ({{fv}}) เล็กน้อย ({{mos}}) ยังไม่ถึงโซน \"น่าสนใจ\" ต้องรออ่อนตัวสู่โซน MOS 20% ({{mos20}})",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value ({{fv}}) เล็กน้อย และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ (~$276) — ยังไม่เข้าโซน \"<b>น่าสนใจสำหรับ value</b>\" (MOS 20% อยู่ที่ {{mos20}}) Analyst consensus (StockAnalysis.com, Strong Buy) ~$276 สูงกว่า FV ที่ประเมินไว้ เป็นเพียงบริบทเปรียบเทียบ ไม่ได้เป็นส่วนของ FV นักลงทุนที่รอ MOS 30% ({{mos30}}) อาจต้องรอจุดอ่อนตัวจาก macro risk หรือ CRO order softness อีกรอบ กรอบ 52 สัปดาห์ $154.50–$273.88 สะท้อนความผันผวนสูง (beta 1.21) ของ CRO sector",
-    "mos": "MOS ต่ำ — ราคาใกล้เคียง Fair Value หลัง Q2 beat-and-raise ยังไม่มีส่วนเผื่อความปลอดภัยเพียงพอ; รอราคาอ่อนตัวสู่โซน MOS 20% ({{mos20}}) ก่อนเข้าซื้อ",
-    "verdictHeadline": "เจ้าตลาด CRO โลก — Q2 beat-and-raise ยืนยัน sector recovery แต่ราคาวิ่งนำไปแล้ว",
-    "verdictBody": "IQVIA คือผู้นำอันดับ 1 ของโลก (world's largest CRO + pharma data platform) ที่รายงานผลประกอบการ Q2 2026 (28 ก.ค. 69) เกินคาดชัดเจน — รายได้ $4,368M (+8.7% YoY) organic เร่งเป็น 6% adj. EPS $3.15 (+12.1% YoY) และ raise guidance ทั้งกระดาน Book-to-bill พุ่งเป็น 1.22x (จาก 1.04x ใน Q1) ช่วยหักล้างความกังวลเรื่องส่วนแบ่งตลาดที่ Morgan Stanley เตือนไว้เมื่อ มิ.ย. 2569 ได้บางส่วน อย่างไรก็ตาม ราคาหุ้นตอบรับข่าวดีไปมากแล้ว (+23.1% รอบปี) ทำให้ P/E ล่วงหน้า FY2026e ขยับเป็น ~20.5x (adj.) ขณะที่ P/E GAAP TTM ~33x ใกล้มัธยฐาน 5 ปีของตัวเอง ~30x FV {{fv}} (เฉลี่ย P/E มัธยฐาน GAAP กับ DCF) ให้ {{mos}} (ราคาสูงกว่า FV เล็กน้อย) — <b>\"ยังไม่เข้าโซนน่าสนใจ\"</b> สำหรับนักลงทุนที่เน้น margin of safety แม้ fundamentals จะแข็งแกร่งขึ้นจริง นักลงทุน conservative ควรรอแนวรับ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%) ก่อนทยอยสะสม",
-    "strategy": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value ({{fv}}) เล็กน้อยแล้ว — <b>รอย่อสู่โซน MOS 20% ({{mos20}}) ก่อนทยอยสะสม</b> แม้ fundamentals (Q2 beat-and-raise, book-to-bill 1.22x) จะแข็งแกร่งขึ้นจริง Backlog $34.2B + next-12mo revenue $9.23B = revenue visibility 2–3 ปีข้างหน้า · book-to-bill กลับมา >1.2x แล้วใน Q2 2026 (1.22x) ยืนยัน signal บวก ถ้าเน้น deep value รอแถว {{mos30}} (MOS 30%)",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com/Google Finance (ราคา/EPS/statistics), IQVIA Investor Relations ir.iqvia.com (Q2 2026 earnings release 28 ก.ค. 2569), TradingView/Investing.com (Q2 2026 earnings recap, guidance)"
+    "chart": "ราคาปัจจุบัน {{px}} ณ {{priceDate}} อยู่ในครึ่งบนของกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ฟื้นตัวแรงจากจุดต่ำของรอบปี งบ Q3 2026 (ประกาศ 27 ต.ค. 2569) รายได้ $4,428M (+8.0% YoY) adj. diluted EPS $3.34 (+11.3%) GAAP diluted EPS $2.10 และบริษัทปรับเพิ่มประมาณการ FY2026",
+    "valuation": "FV ใช้ 2 ตระกูลอิสระ บนฐานกำไร adjusted: (1) adj. EPS TTM {{eps}} × มัธยฐาน P/E ฐาน adj. 5 ปี 20.6x = {{leg1}} (2) DCF จาก FCF = {{leg2}} สองขาออกมาใกล้กันมาก FV = <b>{{fv}}</b> · กรอบ {{fvLow}}–{{fvHigh}} มาจากการเลื่อนตัวคูณตามช่วงที่วัดได้จริง 15.8x–26.1x (ขา P/E ตัวเดียวประมาณ $202–$334) แล้วเฉลี่ยกับ DCF · ตัวคูณมัธยฐานใกล้ P/E ปัจจุบัน แต่ที่มาคือประวัติของหุ้นเอง ไม่ใช่ราคาวันนี้ · ความไวของ DCF: r 8.5% → ~$315, r 10.5% → ~$228 · อัตราโตช่วงปี 1–5 ที่ 4–11% → ~$223–$299 รอบก่อนขา P/E ใช้ฐาน GAAP รอบนี้เปลี่ยนเป็น adj. ทั้งตัวตั้งและตัวคูณ (ฐานเดียวกัน) · adj. ตัดค่าตัดจำหน่ายจากการซื้อกิจการ ค่าปรับโครงสร้าง และรายการอื่นออก จึงสูงกว่า GAAP ชัดเจน นักลงทุนที่ยึด GAAP ควรมองว่ามูลค่านี้ค่อนข้างเอื้อบริษัท ราคา {{px}} เทียบ FV ให้ MOS {{mos}}",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (StockAnalysis.com, 20 ราย) ซึ่งเป็นเพียงบริบท ไม่ได้อยู่ใน FV · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% อยู่ที่ {{mos30}}",
+    "mos": "ยังไม่มีส่วนเผื่อความปลอดภัย — ราคาอยู่แถว Fair Value รอโซน MOS 20% ({{mos20}}) ก่อนเข้าซื้อ",
+    "verdictHeadline": "เจ้าตลาด CRO โลก — Q3 ดีและยกเป้า แต่ราคาสะท้อนแล้ว",
+    "verdictBody": "งบ Q3 2026 รายได้ $4,428M (+8.0% YoY) adj. EPS $3.34 (+11.3%) net new bookings $3.2B (+15%) book-to-bill 1.2x และ guidance FY2026 ขยับเป็นรายได้ $17.35–17.50B, adj. EPS $12.90–13.00 ข้อที่ต้องจับตา: backlog $32.6B เป็นตัวเลขหลังปรับออกราว $2.1B จาก trial ที่ไม่ active (บริษัทระบุว่าไม่กระทบผลในอดีตหรือ guidance ปี 2026), FCF ไตรมาสลดเหลือ $667M จาก $772M และ net leverage 3.45x ที่ราคา {{px}} P/E ฐาน adj. ~{{pe}}x เทียบมัธยฐาน 20.6x ให้ FV {{fv}} และ MOS {{mos}} — <b>\"ยังไม่เข้าโซนน่าสนใจ\"</b> สำหรับผู้เน้น margin of safety",
+    "strategy": "<b>รอย่อสู่โซน MOS 20% ({{mos20}}) ก่อนทยอยสะสม</b> ผู้เน้น deep value รอแถว {{mos30}} · ติดตามงบ Q4 2026 และ guidance ปี 2027 (bookings, การแปลง backlog, FCF, leverage)",
+    "disclaimerSources": "แหล่งข้อมูล: IQVIA Q3 2026 earnings release (SEC 8-K, 27 ต.ค. 2569), earnings releases รายปี FY2022–FY2025 (adj. EPS), StockAnalysis.com และ Yahoo Finance (ราคา/เป้านักวิเคราะห์)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (P/E มัธยฐาน + DCF)"
+    "valHint": "เฉลี่ย 2 วิธี (P/E มัธยฐาน adj. + DCF)"
   },
   "catalysts": [
-    "<b>Backlog ทำ All-Time High $34.2B:</b> R&D backlog สูงสุดในประวัติศาสตร์ต่อเนื่อง → $9.23B convertible ใน 12 เดือนหน้า (+7.5% YoY) สร้าง revenue visibility สูง",
-    "<b>AI Transformation — IQVIA.ai:</b> 192 AI agents deployed ใน Q1 2026; บริษัทระบุ AI เพิ่ม demand จากลูกค้าแทนที่จะลด เป็น differentiator สำคัญจาก CRL/PPD",
-    "<b>Biotech Funding Recovery:</b> VC funding สำหรับ biotech/clinical trials กลับมา 2025–2026 หลังจากซบเซา 2022–2024 → trial starts เพิ่ม → CRO demand เพิ่ม",
-    "<b>Real-World Evidence (RWE) Growth:</b> ฐานข้อมูล pharma สุขภาพ >1B ราย ใน 100+ ประเทศ → regulatory agencies ต้องการ RWE มากขึ้น = TAS segment เติบโต",
-    "<b>EPS Guidance Raised อีกรอบ:</b> IQV raise FY2026 adj. EPS guidance สู่ $12.80–13.00 หลัง Q2 beat (adj. EPS $3.15 +12.1% YoY) → ยืนยัน thesis การฟื้นตัวต่อเนื่อง 2 ไตรมาสติด",
-    "<b>Book-to-Bill พุ่ง 1.22x:</b> R&D net new bookings $3.15B (+19% YoY) ไตรมาส \"clean\" ไม่มี chunky award — สัญญาณ demand แข็งแกร่งกว่าที่ Morgan Stanley กังวล"
+    "<b>Bookings แข็ง:</b> Q3 2026 net new bookings $3.2B (+15% YoY), book-to-bill 1.2x · LTM $11.7B (+14%)",
+    "<b>Revenue visibility:</b> R&D backlog $32.6B และคาดรับรู้ใน 12 เดือนหน้าราว $9.4B (+10%)",
+    "<b>Guidance ยกขึ้น:</b> FY2026 adj. EPS $12.90–13.00 รายได้ $17.35–17.50B",
+    "<b>AI — IQVIA.ai:</b> การนำ AI agents เข้าไปใน workflow ของลูกค้าเป็นจุดต่างที่บริษัทผลักดัน",
+    "<b>ซื้อกิจการเสริม:</b> guidance รายได้รวมผลจาก acquisitions ราว 250 bps (รวมดีลที่คาดปิดก่อนสิ้นปี)",
+    "<b>Real-World Evidence:</b> ความต้องการหลักฐานจากข้อมูลจริงของผู้กำกับดูแลหนุนธุรกิจข้อมูล"
   ],
   "risks": [
-    "<b>แรงกดดันส่วนแบ่งตลาด CRO:</b> Morgan Stanley ปรับลด outlook มิ.ย. 2569 อ้าง \"market share pressure\" — แม้ Q2 2026 bookings/book-to-bill 1.22x จะช่วยหักล้างบางส่วน แต่ Labcorp/Syneos/Thermo Fisher ยังแข่งราคาดุ ต้องติดตามต่อ",
-    "<b>Leverage สูงขึ้น Net Debt $14.1B:</b> เพิ่มจากการซื้อหุ้นคืน H1 2026 $950M; leverage ratio ~3.5x fwd EBITDA guide จำกัด flexibility ถ้า revenue เติบโตช้าลง",
-    "<b>Pharma M&A Disruption:</b> M&A คลื่นใหญ่ใน pharma/biotech อาจให้ลูกค้าชะลอหรือยุบ trial programs ชั่วคราว → cancel/delay bookings",
-    "<b>CRO Sector Cyclicality:</b> รายได้ผูกกับงบ R&D ของ pharma/biotech ซึ่ง cyclical; FDA approval rate + PDUFA timeline ผลต่อ trial demand",
-    "<b>ความยั่งยืนของการเร่งตัว:</b> organic growth เร่งจาก 2% (Q2 2025) เป็น 6% (Q2 2026) — ต้องพิสูจน์ต่อเนื่องหลายไตรมาสก่อนเชื่อว่าเป็น trend ถาวรไม่ใช่ one-off จาก easy comps",
-    "<b>AI Disruption ในระยะยาว:</b> AI-driven drug discovery อาจเปลี่ยนรูปแบบการทำ trial ในอนาคต → กระทบ CRO model ระยะ 5–10 ปี"
+    "<b>Backlog ถูกปรับ:</b> ตัดออกราว $2.1B จาก trial ที่ไม่ active — คุณภาพ backlog ต้องติดตาม",
+    "<b>Leverage สูง:</b> net debt $13.8B, net leverage 3.45x จำกัดความยืดหยุ่นถ้ารายได้ชะลอ",
+    "<b>ช่องว่าง GAAP–adjusted:</b> adj. EPS สูงกว่า GAAP มาก และค่าปรับโครงสร้าง 9M2026 เพิ่มเป็น $161M จาก $114M",
+    "<b>โตจากการซื้อกิจการ:</b> ส่วนหนึ่งของการเติบโตรายได้มาจาก acquisitions ไม่ใช่ organic",
+    "<b>ความเป็นวัฏจักรของงบ R&D pharma/biotech:</b> M&A ของลูกค้าหรือเงินทุน biotech ที่หดอาจทำให้ trial ถูกเลื่อน/ยกเลิก",
+    "<b>AI Disruption ระยะยาว:</b> AI อาจเปลี่ยนรูปแบบการทำ trial และกระทบโมเดล CRO"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $8.08 (GAAP diluted TTM) × P/E 30.1x = $243 — 30.1x คือมัธยฐาน 5 ปีของ IQV เอง (ราคาเฉลี่ยรายปี ÷ EPS diluted FY2021–25 = 47.7x / 38.2x / 28.8x / 30.1x / 24.0x) มาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน (33.0x); ตัวคูณกับ EPS เป็นฐาน GAAP เดียวกัน (ไม่ผสมกับ adj. EPS $12.46)",
-      "สมมติฐานของผู้วิเคราะห์เอง: FCF TTM $2,184M (หลังดอกเบี้ย จึงได้มูลค่าส่วนผู้ถือหุ้นโดยตรง ไม่หัก net debt) โต 8%/ปี ปี 1–5 แล้วชะลอ 6% / 5.5% / 5% / 4.5% / 4% ปี 6–10; FCF ปี 1–10 = 2,359 / 2,547 / 2,751 / 2,971 / 3,209 / 3,402 / 3,589 / 3,768 / 3,938 / 4,095 ($M); r 9.5% · g ปลาย 3.0%; PV ของ FCF 10 ปี $19,569M + TV $64,892M (PV $26,185M, สัดส่วน TV 57%) = $45,754M ÷ 164.6M หุ้น = $278 — ไม่ใช้ตัวคูณและไม่ใช้เป้านักวิเคราะห์ (ตระกูลอิสระจากขา P/E)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$276 (Strong Buy — StockAnalysis.com)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$13.62"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$15.70"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +13%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$17.98"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      204,
-      314,
-      432
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (adj. TTM) • ไม่มีปันผล",
-    "legend": [
-      {
-        "text": "ราคา IQV",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 260,
-    "fvRange": [
-      243,
-      278
-    ],
-    "legValues": [
-      null,
-      278
-    ]
-  },
-  "_sig": "sha256:a8299f329bf82ce98a510ad67032ec25a184e003e3db43ba06e3ef9b0531f54a"
+  "_sig": "sha256:91c655c33e1f0811f4e9cfaab93527d39eb398d97168a479342383ff22bb9092"
 }
