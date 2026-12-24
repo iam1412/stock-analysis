@@ -12,13 +12,18 @@
       "Consumer Staples",
       "Dividend King"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "MarketBeat"
+      "Colgate Q3 2026 earnings release (SEC 8-K)"
     ],
+    "migratedFrom": {
+      "updated": "2026-09-21T12:28:00+07:00",
+      "v2Hash": "9a86abb12cbc",
+      "prevHash": "7ca9de282c9a"
+    },
     "themeLegacy": {
       "accent": "#E31837",
       "accentDark": "#B0102A",
@@ -28,11 +33,6 @@
       "headerMuted": "rgba(255,255,255,0.65)",
       "verdictText": "#fff",
       "vcellLabel": "rgba(255,255,255,0.75)"
-    },
-    "migratedFrom": {
-      "updated": "2026-09-21T12:28:00+07:00",
-      "v2Hash": "9a86abb12cbc",
-      "prevHash": "7ca9de282c9a"
     }
   },
   "market": {
@@ -94,29 +94,32 @@
   },
   "fundamentals": {
     "dps": 2.12,
-    "shares": 797172829,
-    "peAvg5y": 31,
-    "eps": 2.53,
-    "grossMargin": 60.4,
-    "opMargin": 20.6,
-    "revenue": 21000000000,
-    "fcf": 3860000000,
+    "shares": 794920513,
+    "peAvg5y": 24.6,
+    "eps": 3.89,
+    "grossMargin": 60.6,
+    "opMargin": 20.7,
+    "revenue": 21285000000,
+    "fcf": 3789000000,
     "beta": 0.32,
     "fy": {
       "period": "FY2025",
       "netIncome": 2132000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "epsForward": 3.92
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (หลัก)",
+      "label": "P/E × Base Business EPS",
       "inputs": {
-        "multiple": 31,
-        "multipleSource": "median5y"
+        "multiple": 24.6,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS Base Business TTM {{eps}} (FY2025 3.69 − 9M2025 2.74 + 9M2026 2.94 ดอลลาร์) × มัธยฐาน P/E บนฐาน Base Business เดียวกัน {{leg1.multiple}} (ราคาเฉลี่ยของปี ÷ Base EPS ของปีนั้น ดูตาราง) · P/E ปัจจุบันบนฐานนี้บังเอิญเท่ากับมัธยฐาน ตัวคูณมาจากประวัติ 5 ปี ไม่ได้ตั้งตามราคาวันนี้"
     },
     {
       "method": "ddm",
@@ -125,7 +128,8 @@
         "g": 3.5,
         "r": 6.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D₁ = ปันผล {{dps}} × 1.035 · g 3.5% · r 6.5% (สมมติฐานของผู้วิเคราะห์ คงเดิมจากรอบก่อน)"
     }
   ],
   "fvWeights": null,
@@ -152,26 +156,26 @@
     ],
     "custom": [
       {
-        "label": "P/BV",
-        "value": "~147x",
-        "note": "ทุนสุทธิต่ำมาก (buyback เชิงรุก + leverage สูง)",
+        "label": "หนี้สุทธิ",
+        "value": "$6.19B",
+        "note": "หนี้ $7.72B − เงินสด $1.53B ณ 30 ก.ย. 2569 · ส่วนของผู้ถือหุ้นบริษัทเพียง $288M จึงไม่ใช้ P/BV",
         "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "797.2M หุ้น (คงเหลือ)",
-      "pe": "EPS GAAP TTM {{eps}} (มี non-cash impairment skin health) · forward P/E ~22.5x บน FY2026e $3.88",
-      "peAvg5y": "มัธยฐาน (ช่วง 26.9–36.3x) บน EPS GAAP ปีงบ 2021–2025",
-      "netIncomeFy": "รวมค่าด้อยค่า skin health $919M (non-cash)",
-      "eps": "FY2025 diluted $2.63 · consensus FY2026e $3.88 (adj.)",
-      "grossMargin": "ระดับสูงสุดในกลุ่ม consumer staples ชั้นนำ",
-      "opMargin": "TTM · FY2025 20.8% · ROE >200% เพราะ equity ต่ำมาก (buyback)",
-      "revenue": "+5.2% YoY (FY2025 +1.4%)",
-      "fcf": "FY2025 $3.63B · FCF margin ~18%",
+      "mcap": "794.9M หุ้น (คงเหลือ)",
+      "pe": "บน EPS Base Business TTM {{eps}} · บน GAAP TTM 2.57 ดอลลาร์ จะสูงราว 37 เท่า (ณ วันวิเคราะห์)",
+      "peAvg5y": "มัธยฐาน FY2021–2025 บนฐาน Base Business (ช่วง 23.3–26.2x)",
+      "netIncomeFy": "GAAP FY2025 · รวมค่าด้อยค่าธุรกิจ skin health (non-cash)",
+      "eps": "Base Business TTM ถึง Q3 2026 · GAAP TTM 2.57 ดอลลาร์",
+      "grossMargin": "TTM · Q3 2026 อยู่ที่ 60.2% (GAAP)",
+      "opMargin": "TTM (GAAP) · ถูกกดด้วยค่าใช้จ่ายปรับโครงสร้างปี 2026",
+      "revenue": "TTM · Q3 2026 $5,369M (+4.6% YoY)",
+      "fcf": "TTM · 9M2026 $2,513M",
       "yield": "{{dps}}/หุ้น/ปี · เพิ่มต่อเนื่อง 63 ปี",
       "beta": "ผันผวนต่ำมาก · defensive staple ชั้นนำโลก"
     },
-    "hint": "ข้อมูล TTM / FY2025 (สิ้นสุด ธ.ค. 2568)"
+    "hint": "ข้อมูล TTM ถึง Q3 2026 (30 ก.ย. 2569) / FY2025"
   },
   "scenarios": {
     "years": 3,
@@ -200,27 +204,24 @@
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 3.88,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "ใช้ consensus FY2026e EPS adj. $3.88 (vendor) เป็นจุดตั้งต้น — เป็นฐาน adjusted ต่างจาก EPS GAAP TTM ที่ใช้ในสูตร FV · bear case สมมติว่า EM FX อ่อนค่าและต้นทุนพุ่ง ทำ margin compression รุนแรง, multiple de-rate ลง 20x base case: EPS โตต่ำ–กลางหลักเดียวต่อปี ออกที่ 24x · bull case: Hill's Pet Nutrition ฟื้นตัว + โครงการ productivity ขยาย margin ออกที่ 27x · ราคาเป้าเป็นสมมติฐาน ไม่ได้มาจากตัวคูณปัจจุบัน ผลตอบแทนรวมปันผลของ base case ราว 27% (CAGR ราว 8%) · CL เหมาะสำหรับ portfolio ส่วน defensive/dividend"
+    "baseOverride": null,
+    "note": "จุดตั้งต้นคือ EPS Base Business TTM {{baseEps}} (ฐานเดียวกับขา P/E) · bear: ค่าเงินตลาดเกิดใหม่อ่อนและต้นทุนพุ่ง ตัวคูณลดเหลือ 20x ต่ำกว่าช่วงประวัติ · base: EPS โต 4% ต่อปี ออกที่ 24x ใกล้มัธยฐาน · bull: EPS โต 7% ต่อปี ออกที่ 27x ซึ่งสูงกว่าช่วงประวัติเล็กน้อย จึงเป็นกรณีมองบวกเต็มที่ · ราคาเป้าเป็นสมมติฐาน"
   },
   "analyst": {
-    "target": 98.95,
-    "n": null,
+    "target": 102.35,
+    "n": 20,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ตามกราฟรายเดือน CL เริ่มที่ราว $77 ใน ต.ค. 2568 ขยับขึ้นแตะ $99.14 ในเดือน ก.พ. 2569 ซึ่งเป็นระดับสูงสุดของกราฟ (ใกล้ 52 สัปดาห์สูงสุด $99.33) แล้วย่อลงมาแถว $85 ในเดือน มี.ค.–เม.ย. 2569 ก่อนแกว่งในกรอบ $88–$92 ช่วง พ.ค.–ส.ค. 2569 และปิดเดือน ก.ย. 2569 ใกล้ $87 ยังอยู่ในกรอบล่างของช่วงที่ผ่านมาเล็กน้อย · ปันผล ~2.4%/ปี เป็นส่วนเสริมผลตอบแทนรอบปี",
-    "valuation": "<b>โครงสร้าง FV (ปรับใหม่ 21 ก.ย. 2569):</b> เหลือ 2 ตระกูลสมมติฐานที่เป็นอิสระต่อกัน — (1) P/E ยึดตลาดด้วยมัธยฐานย้อนหลังที่วัดจริง $78 และ (2) DDM/Gordon Growth ตระกูล r/g $73 ห่างกันไม่ถึง 2× จึงเฉลี่ยเท่ากัน FV = ($78 + $73)/2 = <b>$75.8</b> ขาเดิมที่ตัดออก: EV/EBITDA 19x (peer PG/KMB เป็นตัวเลขที่ไม่ได้วัดใหม่ และ EBITDA TTM ไม่มีในชุดข้อมูลที่ตรวจแล้ว) และการอิงเป้านักวิเคราะห์/ตัวคูณ forward ปัจจุบัน — เป้านักวิเคราะห์ใช้เป็นบริบทเทียบเท่านั้น <b>ข้อจำกัด:</b> P/E 31.0x วัดบน EPS GAAP ย้อนหลัง จึงไม่นำไปคูณ EPS adj. FY2026e $3.88 (ผลจะได้ราว $120 แต่เป็นการผสมฐานที่ต่างกัน) · ฐาน GAAP TTM ถูกกดโดย impairment จึงเอนไปทางอนุรักษ์ · ณ ราคา {{px}} CL ซื้อขายสูงกว่า Fair Value ({{fv}}) ยังไม่เข้าโซน MOS ที่น่าสนใจ (MOS {{mos}})",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่า Fair Value {{fv}} (MOS {{mos}}) แต่ยังต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ราว 13% (ใช้เป็นบริบท ไม่เข้าสูตร FV) CL อยู่ในโซน \"แพงกว่าพื้นฐาน\" · โซนน่าสนใจเริ่มต่ำกว่า {{fv}} (เท่ากับ Fair Value) โซน MOS 20% ที่ {{mos20}} คือโอกาสดีสำหรับ value investor · โซน {{mos30}} (MOS 30%) เกิดได้เฉพาะช่วง market crash หรือวิกฤตรุนแรง",
-    "mos": "ราคาสูงกว่าพื้นฐาน — CL ซื้อขายเหนือ Fair Value ยังไม่มี MOS รอย่อก่อนเริ่มสะสม",
-    "verdictHeadline": "คุณภาพระดับโลก แต่ราคาตึงกว่าพื้นฐาน — ถือยาวได้ รอย่อก่อนเพิ่มสัดส่วน",
-    "verdictBody": "Colgate-Palmolive เป็นหนึ่งในบริษัทคุณภาพสูงสุดในโลก: กระจายใน 200 ประเทศ, oral care market share #1 globally, Hill's Pet เป็น premium high-margin segment, และ Dividend King 63 ปีติดต่อกันคือสัญญาณของ durability พิเศษ FCF margin ราว 18% สะท้อนคุณภาพกระแสเงินสด อย่างไรก็ตาม ณ ราคา {{px}} CL ซื้อขายที่ forward P/E ราว 22.5x (GAAP TTM ~34.6x) ซึ่งเป็น premium ที่เหมาะสมแต่ไม่ถูก และราคาสูงกว่า Fair Value ({{fv}}) บ่งชี้ (MOS {{mos}}) ว่ายังไม่ใช่โอกาสเข้าซื้อ ความเสี่ยงหลักคือ EM FX และต้นทุน raw material ที่กดดันระยะสั้น",
-    "strategy": "สำหรับนักลงทุนเน้น defensive dividend — ถือยาวได้ที่ราคาปัจจุบัน ผลตอบแทนรวม (capital gain + dividend) ราว 8%/ปี base case · หากเป้าหมายคือ MOS ที่แท้จริง รอโซน {{mos20}} (MOS 20%) จะน่าสนใจกว่า · เหมาะกับนักลงทุนเน้นคุณภาพธุรกิจและปันผลที่เติบโตสม่ำเสมอ ไม่ใช่ growth stock ที่จะ outperform ตลาดในระยะสั้น",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคาปิด 24 ก.ย. 2569 $87.47 / chart รายเดือน), StockAnalysis.com (financials/EPS/forecast ยืนยันราคาเดียวกัน · เป้านักวิเคราะห์เฉลี่ย $98.95 n=20)"
+    "chart": "ราคารอบปี {{chg}} ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} และปัจจุบันอยู่ค่อนไปทางด้านบนของกรอบ · อัตราปันผล {{yield}} เป็นส่วนเสริมผลตอบแทน",
+    "valuation": "<b>โครงสร้าง FV:</b> สองตระกูลสมมติฐานน้ำหนักเท่ากัน — (1) P/E ยึดตลาด {{leg1}} และ (2) DDM/Gordon Growth {{leg2}} ได้ Fair Value <b>{{fv}}</b> (กรอบ {{fvLow}}–{{fvHigh}}) <b>เปลี่ยนฐาน EPS จากรอบก่อน:</b> GAAP TTM 2.57 ดอลลาร์ ถูกกดด้วยค่าด้อยค่า skin health ใน Q4 2025 และค่าใช้จ่ายโครงการ Strategic Growth and Productivity ปี 2026 ($327M ก่อนภาษี 9 เดือน) จึงใช้ Base Business (non-GAAP ของบริษัท) ทั้งตัวตั้งและตัวคูณ <b>ความไวต่อฐาน:</b> ถ้าใช้ GAAP ทั้งคู่ (มัธยฐาน 31.0x × 2.57 ดอลลาร์) ขา P/E จะเหลือราว 80 ดอลลาร์ และ Fair Value ราว 76 ดอลลาร์ ข้อสรุปว่าราคาสูงกว่าพื้นฐานไม่เปลี่ยน · <b>ความไวของ DDM:</b> r 6.0% ได้ราว 88 ดอลลาร์ · r 7.0% ได้ราว 63 ดอลลาร์ (ส่วนต่าง r − g แคบ ค่าจึงไวมาก) · ไม่ใช้ P/BV เพราะส่วนของผู้ถือหุ้นน้อยมาก",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) ใช้เป็นบริบท ไม่เข้าสูตร · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาสูงกว่าพื้นฐาน — ยังไม่มี MOS ควรรอราคาย่อก่อนเริ่มสะสม",
+    "verdictHeadline": "ธุรกิจคุณภาพสูง งบ Q3 ดีขึ้น แต่ราคายังเกินพื้นฐาน",
+    "verdictBody": "Q3 2026 ยอดขาย $5,369M เพิ่ม 4.6% (organic 3.6%) อัตรากำไรขั้นต้น GAAP 60.2% จาก 59.4% และ Base Business EPS 0.97 ดอลลาร์ เพิ่ม 7% (GAAP 0.94 ดอลลาร์) บริษัทให้กรอบทั้งปี 2026 ว่ายอดขายโต 4–5% และ Base Business EPS โต 5–7% 9 เดือนแรกมีกระแสเงินสดอิสระก่อนปันผล $2,513M อย่างไรก็ตาม ณ ราคา {{px}} หุ้นซื้อขายที่ P/E {{pe}} บนฐาน Base Business และสูงกว่า Fair Value {{fv}} (MOS {{mos}})",
+    "strategy": "ผู้ถือเพื่อปันผลและความมั่นคงถือต่อได้ · ผู้ที่ต้องการส่วนเผื่อความปลอดภัยรอบริเวณ {{mos20}} · ฉาก Base ให้ผลตอบแทนรวม 3 ปีราว {{scn.base.ret}} จากราคาปัจจุบันก่อนภาษี",
+    "disclaimerSources": "แหล่งข้อมูล: งบ Q3 2026 ของ Colgate-Palmolive (SEC 8-K, 30 ต.ค. 2569) และงบปี 2021–2025 (Base Business EPS), Yahoo Finance, StockAnalysis.com (ราคา ณ {{priceDate}} และเป้านักวิเคราะห์)"
   },
   "text": {
     "valHint": "2 ตระกูลสมมติฐาน",
@@ -230,112 +231,62 @@
     "<b>Hill's Pet Nutrition:</b> เซกเตอร์อาหารสัตว์เลี้ยง premium โตต่อเนื่อง Hill's มีส่วนแบ่งตลาดสูง เน้น vet-recommended มีความภักดีของลูกค้าสูงมาก เป็น high-margin driver สำคัญ",
     "<b>Dividend King 63 ปี:</b> ประวัติเพิ่มปันผลต่อเนื่องยาวนานที่สุดในกลุ่ม consumer staples สร้าง investor loyalty และ price floor ระดับหนึ่ง",
     "<b>Emerging Market Penetration:</b> Latin America, Africa, Asia — ยังมี underpenetrated markets ขนาดใหญ่ oral care ใน EM เป็น long-term growth runway",
-    "<b>Strategic Productivity Program:</b> เป้าประหยัด $200–300M/ปี ภายใน FY2571 ผ่าน AI supply chain, Promo AI, Revenue Growth Management — margin expansion driver",
+    "<b>Strategic Growth and Productivity Program:</b> บันทึกค่าใช้จ่าย $327M ใน 9 เดือนแรกปี 2026 หากได้ผลตามแผนจะช่วยหนุน margin ในปีถัดไป",
     "<b>Pricing Power:</b> Colgate เป็น brand ที่ผู้บริโภคภักดีสูง (oral care = daily essential) สามารถขึ้นราคาได้แม้ใน inflation โดยไม่สูญเสียส่วนแบ่งตลาดมาก",
-    "<b>Record Operating Cash Flow:</b> $4.2B ใน FY2568 แม้มี impairment charge → สภาพคล่องดีเยี่ยม รองรับ buyback + dividend growth ต่อเนื่อง"
+    "<b>กระแสเงินสดแข็งแรง:</b> กระแสเงินสดจากการดำเนินงาน 9 เดือนแรกปี 2026 อยู่ที่ $2,913M รองรับปันผลและการซื้อหุ้นคืน"
   ],
   "risks": [
     "<b>EM Currency Risk:</b> ~50% รายได้จาก EM; ดอลลาร์แข็งหรือ FX volatility ใน Brazil, Mexico, India ส่งผลรุนแรงต่อ reported earnings แม้ organic growth ดี",
-    "<b>Raw Material Inflation:</b> Q1 FY2569 เผชิญ headwind $300M เพิ่มเติม กด gross margin ลง 60 bps → full-year margin guidance ถูกปรับลง",
-    "<b>Valuation Premium:</b> P/E TTM GAAP ~34.6x (forward ~22.5x) ไม่ถูก; หาก earnings miss หรือ sentiment เปลี่ยน multiple de-rate ทำราคาปรับแรงได้แม้พื้นฐานดี",
+    "<b>ต้นทุนและภาษีนำเข้า:</b> ต้นทุนวัตถุดิบและภาษีนำเข้าอาจกด margin แม้บริษัทคาดว่าอัตรากำไรขั้นต้นปี 2026 จะเพิ่มขึ้น",
+    "<b>Valuation Premium:</b> P/E {{pe}} บน Base Business และสูงกว่ามากบนฐาน GAAP หากกำไรพลาดเป้าตัวคูณอาจลดลงแรง",
     "<b>Hill's Growth Slowdown:</b> หลังโตเร็วช่วง COVID, momentum ชะลอ การแข่งขันจาก Royal Canin (Mars), Purina Pro Plan (Nestlé) รุนแรงขึ้น",
-    "<b>Skin Health Segment:</b> ตัดค่าด้อยค่า $919M ใน FY2568 สะท้อน segment ที่ยังหาทิศทางไม่ชัด อาจกด GAAP earnings ต่อไปหากต้องปรับ portfolio",
+    "<b>Skin Health:</b> Q4 2025 บันทึกค่าด้อยค่า goodwill และสินทรัพย์ไม่มีตัวตนแบบ non-cash หลังภาษี $794M อาจมีการด้อยค่าเพิ่มหากธุรกิจยังอ่อนแอ",
     "<b>Private Label Competition:</b> ใน EM และ economic downturn ผู้บริโภคอาจหันไปใช้ private label ราคาถูกกว่า โดยเฉพาะในตลาดที่ brand loyalty ต่ำกว่า developed market"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.53 (TTM GAAP) × P/E 31.0x = $78 — 31.0x คือมัธยฐานย้อนหลัง 5 ปีงบ (ราคาเฉลี่ยของปี ÷ EPS diluted ปีนั้น ช่วง 26.9–36.3x) วัดบนฐาน GAAP เดียวกับ EPS ที่ใช้คูณ · EPS TTM มี non-cash impairment ของ skin health จึงเป็นฐานค่อนข้างอนุรักษ์",
-      "D₁ = ปันผล $2.12 × 1.035 = $2.19; g 3.5%, r 6.5% → (r−g)=3.0% → $2.19/0.03 = $73 — r/g เป็นสมมติฐาน (CAPM: risk-free 4.3% + β0.32×ERP 5.5% ≈ 6.1% ปัดขึ้นเป็น 6.5% ให้อนุรักษ์) ไม่ผูกกับราคาตลาดวันนี้"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$98.95 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา CL",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +1%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.00"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.50"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "P/E ย้อนหลังบนฐาน Base Business",
+      "headers": [
+        "ปีงบ",
+        "Base EPS (ดอลลาร์)",
+        "ราคาเฉลี่ยทั้งปี (ดอลลาร์)",
+        "P/E"
+      ],
+      "rows": [
+        [
+          "2021",
+          "3.21",
+          "78.95",
+          "24.59x"
+        ],
+        [
+          "2022",
+          "2.97",
+          "77.38",
+          "26.05x"
+        ],
+        [
+          "2023",
+          "3.23",
+          "75.72",
+          "23.44x"
+        ],
+        [
+          "2024",
+          "3.60",
+          "94.45",
+          "26.24x"
+        ],
+        [
+          "2025",
+          "3.69",
+          "85.99",
+          "23.30x"
         ]
-      },
-      {
-        "head": "EPS +4%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.36"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.60"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.75"
-          ],
-          [
-            "P/E ออก",
-            "27x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.70"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      79.95,
-      104.75,
-      128.34
-    ]
-  },
-  "_sig": "sha256:0a4ba5779e91ea6be3710b9e1cf778e6c6b2f37f615ff1f48135a74d483d8e6b"
+      ],
+      "note": "ราคาเฉลี่ยจากราคารายเดือนของปีปฏิทิน · EPS จากรายงานผลประกอบการประจำปีของบริษัท · มัธยฐาน {{leg1.multiple}}"
+    }
+  ],
+  "_sig": "sha256:f08759bf5d1c191be99b1b4d25881e10266237825e9d1184389c74cbe52e146d"
 }
