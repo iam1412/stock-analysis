@@ -7,17 +7,17 @@
   "meta": {
     "company": "The Cigna Group",
     "exchange": "NYSE",
-    "sub": "Evernorth Health Services (Express Scripts PBM + specialty pharmacy + behavioral health + infusion therapy) • Cigna Healthcare (commercial insurance + international health) • PBM leader ประมวลผลใบสั่งยากว่า 1 พันล้านใบ/ปี • Express Scripts (เข้าซื้อ 2018 ~$54B) • ขาย Medicare Advantage ให้ HCSC เสร็จ มี.ค. 2025 ($3.3B) • ปรับตัวเป็น health-services platform • PBM regulatory headwinds (drug pricing reform)",
+    "sub": "Evernorth Health Services (Express Scripts PBM + specialty pharmacy + behavioral health + infusion therapy) • Cigna Healthcare (commercial insurance + international health) • PBM leader ประมวลผลใบสั่งยากว่า 1 พันล้านใบ/ปี • Express Scripts (เข้าซื้อ 2018 ~$54B) • ขาย Medicare Advantage ให้ HCSC เสร็จ มี.ค. 2025 • ปรับตัวเป็น health-services platform • PBM regulatory headwinds (drug pricing reform)",
     "headerTags": [
       "Healthcare / Managed Care",
       "PBM & Health Services"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "The Cigna Group Q3 2026 earnings release (5 พ.ย. 2569)",
       "StockAnalysis.com",
-      "SEC EDGAR"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#009ea0",
@@ -93,31 +93,32 @@
     }
   },
   "fundamentals": {
-    "eps": 24.18,
+    "eps": 31.63,
     "dps": 6.24,
-    "bvps": 161.62,
-    "shares": 264240486,
-    "peAvg5y": 14.2,
-    "roe": 16.8,
+    "bvps": 164.7,
+    "shares": 263502561,
+    "peAvg5y": 11.2,
+    "roe": 15.6,
     "roa": 4.8,
-    "revenue": 282400000000,
-    "fcf": 9110000000,
+    "revenue": 286317000000,
+    "fcf": 8266000000,
     "beta": 0.3,
     "fy": {
       "period": "FY2025",
-      "netIncome": 6000000000
+      "netIncome": 5957000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP EPS)",
+      "label": "P/E Valuation (Adjusted EPS)",
       "inputs": {
-        "multiple": 14.2,
+        "multiple": 11.2,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "Adjusted EPS TTM {{eps}} (FY2025 $29.84 − 9M2025 $21.76 + 9M2026 $23.55) × 11.2x · P/E บนฐาน adjusted ของ FY2021–FY2025 = 10.95/11.79/11.21/12.25/9.98x (ราคาเฉลี่ยรายปี ÷ adj EPS $20.47/$23.36/$25.09/$27.33/$29.84) มัธยฐาน 11.2x"
     },
     {
       "method": "fcfyield",
@@ -125,7 +126,8 @@
       "inputs": {
         "yield": 9.5
       },
-      "family": "market"
+      "family": "market",
+      "note": "FCF TTM $8,266M ÷ 263.50M หุ้น ÷ FCF yield 9.5% (มัธยฐาน FY2021–FY2025 ของ CI เอง: 7.9/8.5/12.3/9.5/10.5%) · เป็นวิธียึดตลาดเช่นเดียวกับ P/E แต่ตั้งบนกระแสเงินสด"
     }
   ],
   "fvWeights": null,
@@ -145,20 +147,20 @@
       "beta"
     ],
     "notes": {
-      "mcap": "264.24M หุ้น · NYSE: CI",
-      "pe": "Forward P/E (adj) ~9.0x · EPS GAAP TTM {{eps}}",
-      "peAvg5y": "มัธยฐาน 5 ปี (ช่วง 12.9–27.6x) · ปัจจุบันต่ำกว่า · PBM regulatory discount",
-      "pbv": "equity $42.9B (รวม goodwill สูง)",
-      "netIncomeFy": "GAAP · Adj income from ops $8.0B · adj EPS $29.84 (+9% yoy)",
-      "eps": "Adj EPS FY2025 $29.84 · FY2026 guidance ≥$30.45 (raised Q2'26)",
-      "bvps": "equity $42.9B / 264.24M shares · goodwill สูงจาก Express Scripts",
-      "roe": "ROIC 14.3% · แข็งแกร่งสำหรับเซกเตอร์",
-      "revenue": "+7.8% yoy · Evernorth ~80% / Cigna Healthcare ~20%",
-      "fcf": "FCF/share ~$34.48 · FCF yield สูงเด่น",
-      "yield": "{{dps}}/share/yr · จ่ายปันผลสม่ำเสมอ + buyback",
-      "beta": "ผันผวนต่ำมาก · healthcare defensive"
+      "mcap": "263.50M หุ้น · NYSE: CI",
+      "pe": "ฐาน Adjusted TTM {{eps}} · P/E บน GAAP EPS สูงกว่านี้ (GAAP TTM diluted $22.66)",
+      "peAvg5y": "มัธยฐาน FY2021–FY2025 บนฐาน adjusted (ช่วง 10.0–12.3x)",
+      "pbv": "equity $43.4B ณ 30 ก.ย. 2569 (รวม goodwill/สินทรัพย์ไม่มีตัวตน)",
+      "netIncomeFy": "GAAP FY2025 · 9M2026 $4.76B",
+      "eps": "Adjusted TTM · outlook ปี 2026 อย่างน้อย $30.60",
+      "bvps": "equity $43,383M ÷ 263.40M หุ้น ณ 30 ก.ย. 2569",
+      "roe": "GAAP TTM",
+      "revenue": "TTM +6.8% เทียบ FY2025",
+      "fcf": "TTM · ราว $31.37/หุ้น",
+      "yield": "{{dps}}/หุ้น/ปี",
+      "beta": "ผันผวนต่ำ · healthcare defensive"
     },
-    "hint": "ข้อมูล ณ ก.ย. 2569 — ใช้ Adjusted EPS (Non-GAAP) สำหรับ P/E เพราะ GAAP มีค่าตัดจำหน่าย goodwill Express Scripts สูง"
+    "hint": "ข้อมูลงบถึง Q3 2026 (30 ก.ย. 2569) — P/E ใช้ Adjusted EPS ซึ่งตัดค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตนจากการซื้อกิจการและรายการพิเศษ"
   },
   "scenarios": {
     "years": 3,
@@ -168,157 +170,62 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 2,
-        "exitMultiple": 10,
+        "growth": 0,
+        "exitMultiple": 8,
         "divCum": 19.5,
-        "desc": "PBM reform รุนแรง กด margin Evernorth"
+        "desc": "การเปลี่ยนโมเดล PBM กดกำไรจนไม่โต และตลาดให้ตัวคูณต่ำกว่าช่วง 5 ปี"
       },
       {
-        "growth": 5,
-        "exitMultiple": 14.2,
+        "growth": 7,
+        "exitMultiple": 11.2,
         "divCum": 20.7,
-        "desc": "Evernorth เติบโตต่อ + regulatory สงบ"
+        "desc": "กำไรโต 7% ต่อปี ต่ำกว่าช่วง 2021–2025 (ราว 10% ต่อปี) + ตัวคูณกลับสู่มัธยฐาน"
       },
       {
-        "growth": 8,
-        "exitMultiple": 16,
+        "growth": 10,
+        "exitMultiple": 12.2,
         "divCum": 21.9,
-        "desc": "re-rating หลัง regulatory clarity + buyback เร่ง"
+        "desc": "Specialty โตเด่น + ความไม่แน่นอนด้าน PBM คลี่คลาย ตัวคูณกลับไประดับ FY2024"
       }
     ],
     "exitDp": 1,
-    "note": "Scenario อิง GAAP EPS TTM {{eps}} เป็นฐาน · Base ใช้ P/E ออก 14.2x = มัธยฐาน 5 ปี · Bull 16x (ระดับ FY2023) · Bear สมมติ PBM reform รุนแรงกด multiple ต่ำกว่าช่วงประวัติ (ต่ำสุด 12.9x) เหลือ 10x แต่ยังได้ปันผล — downside จาก {{px}} ค่อนข้างจำกัด · ตัวเลขเป้าเป็นสมมติฐาน ไม่ได้ผูกกับราคาวันนี้ · อัตราเติบโต EPS ที่ใช้เป็นสมมติฐานของรายงาน · ไม่รวม buyback yield ซึ่งบริษัทใช้เงินจากขาย MA ($3.3B) ซื้อหุ้นคืนเพิ่ม — buyback จะช่วยเพิ่ม EPS/share อีกทาง · ความเสี่ยงหลัก = รัฐสภาสหรัฐฯ ผ่านกฎหมาย PBM reform กระทบ spread pricing / rebate model"
+    "note": "ฐานคือ Adjusted EPS TTM {{eps}} · อัตราเติบโตและตัวคูณออกเป็นสมมติฐานของรายงาน · Bear 8x ต่ำกว่าช่วงที่วัดได้ (10.0–12.3x) · ไม่ได้บวกผลซื้อหุ้นคืนแยกจากอัตราเติบโต EPS · ยังไม่สะท้อนผลของการขาย/ร่วมทุน eviCore ซึ่งยังไม่มีข้อตกลง"
   },
   "analyst": {
-    "target": 339.36,
-    "n": null,
+    "target": 342.24,
+    "n": 25,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคา CI ในรอบ 1 ปีเคลื่อนไหวในกรอบ $244–$291 มีจุดต่ำสุดที่ $244.41 (ต.ค. 2568) หลังความกังวลการ reform PBM และ utilization สูงในฝั่ง Cigna Healthcare ราคาฟื้นตัวแข็งแกร่งสู่ $290.58 (เม.ย. 2569) หลัง Q1 2026 adj EPS $7.79 (+16% yoy) เกิน consensus และ raise guidance — ก่อนแกว่งตัวแคบช่วง $275–279 ตลอด 5 เดือนหลัง (พ.ค.–ก.ย. 2569) ราคาปัจจุบัน {{px}} ยังอยู่ต่ำกว่า FV {{fv}} อย่างมีนัยสำคัญ ({{mos}}) เป็น entry point ที่น่าสนใจสำหรับ value investor ที่ยอมรับ regulatory overhang ระยะกลาง",
-    "valuation": "2 วิธีให้ค่าใกล้เคียงกัน ($343–$363) สะท้อนธุรกิจที่มี FCF แข็งแกร่งแต่ถูกกด multiple จาก PBM regulatory overhang — หากกฎหมาย PBM reform รุนแรง P/E อาจตกไปที่ราวต่ำสุดของช่วง 5 ปี (12.9x) → ขา P/E ราว $312 ในทางกลับกันหากผ่อนคลาย P/E กลับสู่ 16x → ขา P/E ราว $387 | หมายเหตุ: ใช้ GAAP EPS ทุกขา (ตรวจได้จากงบ) ไม่ใช้ adj EPS/EBITDA ที่ตรวจซ้ำจากแหล่งในรอบนี้ไม่ได้ · ขา EV/EBITDA และ analyst target เดิมถูกถอดออกจาก FV (ไม่มีมัธยฐานที่วัดจริง / เป้านักวิเคราะห์เป็นบริบทเท่านั้น)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า FV {{fv}} ราว {{mos}} และต่ำกว่าเป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ราว {{analyst.pct}} ซึ่งสอดคล้องกับ consensus \"Buy\" จาก 25 นักวิเคราะห์ ราคาปัจจุบันต่ำกว่าโซน MOS 20% ({{mos20}}) แล้ว เข้าใกล้โซน MOS 30% ({{mos30}}) — จุดเข้าสะสมที่ดีสำหรับ value investor ที่ยอมรับ regulatory overhang ระยะกลาง",
-    "mos": "MOS สูง — ราคาต่ำกว่า FV มีนัยสำคัญ · ส่วนเผื่อกว้างพอรองรับ regulatory risk",
-    "verdictHeadline": "CI ราคาต่ำกว่า FV · FCF yield 12%+ · PBM regulatory risk เป็นตัวกด multiple",
-    "verdictBody": "The Cigna Group กำลังเปลี่ยนผ่านจาก managed care insurer สู่ health-services & PBM platform หลังขาย Medicare Advantage ให้ HCSC เสร็จในมี.ค. 2568 — Evernorth (Express Scripts) คือเครื่องยนต์หลักที่สร้าง FCF TTM $9.11B และ adj EPS เติบโตต่อเนื่อง (FY2024→FY2025 +9%, guidance FY2026 ยกขึ้นทุกไตรมาส) Valuation ถูก compress ลงสู่ Forward P/E ~9.0x จาก PBM regulatory overhang แต่ตัวเลข fundamental แข็งแกร่ง: FCF yield >12%, adj EPS guidance ≥$30.45 FY2026 (ยกจาก $30.35 หลัง Q2 2026), ROE 16.8%, buyback เร่งจากเงิน HCSC เป็น \"กันชน\" ป้องกัน downside ที่ดี ราคา {{px}} ยังอยู่ต่ำกว่า FV {{fv}} และเป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) จาก 25 นักวิเคราะห์",
-    "strategy": "ราคาปัจจุบันต่ำกว่าโซน MOS 20% ({{mos20}}) แล้ว เหมาะกับ value investor ที่ยอมรับ PBM regulatory risk ระยะกลาง 1–2 ปี — FCF yield >12% และ buyback เป็นกันชนดาวน์ไซด์ · เป้าระยะกลาง (Base case) {{scn.base.tgt}} ใน 3 ปี · สังเกตระดับ {{mos30}} (MOS 30%) หาก regulatory environment เสื่อมลง",
-    "disclaimerSources": "แหล่งข้อมูล: (1) Yahoo Finance / StockAnalysis.com — ราคา {{px}} ณ {{priceDate}}, chart data รายเดือน ต.ค. 2568–ก.ย. 2569 (2) StockAnalysis.com — fundamentals: ROE 16.8%, BVPS $161.62, FCF (TTM) $9.11B, analyst target {{analyst.target}} avg (25 analysts, Buy) (3) SEC EDGAR (Form 8-K Exhibit 99.1) / Cigna newsroom — adj EPS $29.84 FY2025, guidance ≥$30.45 FY2026 (ยกจาก Q2 2026 earnings 30 ก.ค. 2569), Q2 2026 adj EPS $7.78 (Q1 2026 $7.79, +16% yoy), HCSC deal $3.3B completed Mar 2025"
+    "chart": "ในรอบ 52 สัปดาห์ ราคา CI เคลื่อนไหวในกรอบ {{range52w.lo}}–{{range52w.hi}} ในช่วงที่ธุรกิจ PBM อยู่ระหว่างเปลี่ยนโมเดล · ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} (ส่วนเผื่อ {{mos}})",
+    "valuation": "สองวิธีให้ค่าใกล้กัน (P/E adjusted {{leg1}} · FCF yield {{leg2}}) แต่ทั้งคู่เป็นวิธียึดตลาดจากประวัติของ CI เอง จึงไม่ใช่พยานอิสระเต็มที่ · ความไว: ใช้ P/E ปลายช่วง 10.0x หรือ 12.3x ขา P/E อยู่ราว $316–$389 · ใช้ FCF yield ปลายช่วง 12.3% หรือ 7.9% ขา FCF อยู่ราว $255–$397 · ใช้ outlook ปี 2026 $30.60 แทน TTM ขา P/E ราว $343 · ใช้ GAAP EPS TTM $22.66 กับมัธยฐาน GAAP 14.2x ขา P/E ราว $322 · เป้านักวิเคราะห์เป็นบริบทเท่านั้น ไม่เข้า FV",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} (ส่วนเผื่อ {{mos}}) · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) จาก 25 ราย consensus \"Buy\"",
+    "mos": "ส่วนเผื่อระดับปานกลางถึงดี แต่แคบลงได้มากหากตัวคูณหรือ FCF ถอยไปปลายช่วงล่าง",
+    "verdictHeadline": "CI ต่ำกว่า FV · adjusted EPS Q3 2026 สูงกว่าปีก่อนและยก outlook แต่กำไรฝั่ง PBM ลดลงจากการเปลี่ยนโมเดล",
+    "verdictBody": "งบ Q3 2026 (ประกาศ 5 พ.ย. 2569): รายได้ $73.7B · adjusted EPS $7.98 (ปีก่อน $7.83) · GAAP EPS $5.47 (ปีก่อน $6.98 ซึ่งมีกำไรจากการขายธุรกิจ) · บริษัทยก outlook adjusted EPS ปี 2026 เป็นอย่างน้อย $30.60 · ในกลุ่มธุรกิจ Pharmacy Benefit Services กำไรก่อนภาษีแบบ adjusted ลดเหลือ $765M จาก $975M ขณะที่ Specialty and Care Services เพิ่มเป็น $1,064M จาก $928M และ Cigna Healthcare เพิ่มเป็น $1,193M จาก $1,038M · ราคา {{px}} เทียบ FV {{fv}} ให้ส่วนเผื่อ {{mos}}",
+    "strategy": "ทยอยสะสมได้สำหรับผู้ที่รับความเสี่ยงการเปลี่ยนโมเดล PBM 1–2 ปีได้ โดยใช้ {{mos20}} (MOS 20%) และ {{mos30}} (MOS 30%) เป็นระดับอ้างอิง · เป้า Base 3 ปี {{scn.base.tgt}} เป็นสมมติฐาน · ติดตาม guidance ปี 2027 ในการประกาศงบ Q4",
+    "disclaimerSources": "แหล่งข้อมูล: (1) The Cigna Group — ผลประกอบการ Q3 2026 ประกาศ 5 พ.ย. 2569 (ฉบับเผยแพร่ต่อที่ finviz) (2) StockAnalysis.com และ Yahoo Finance — ราคา {{px}} ณ {{priceDate}}, FCF TTM, ปันผล, เป้านักวิเคราะห์ {{analyst.target}} (25 ราย) (3) ผลประกอบการรายปีของบริษัท FY2021–FY2025 สำหรับ adjusted EPS (ปี 2022 ใช้ตัวเลขปรับใหม่ $23.36 จากประกาศปี 2023) (4) FTC ประกาศ 4 ก.พ. 2569 และ Healthcare Dive"
   },
   "text": {
-    "valIntro": "เฉลี่ย 2 วิธีคนละตระกูล (P/E · FCF yield) — ตัวคูณทั้งคู่วัดจากมัธยฐานย้อนหลัง 5 ปีของ CI เอง",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "valIntro": "เฉลี่ย 2 วิธีต่างชนิด (P/E บน adjusted EPS · FCF yield) — ทั้งคู่ยึดมัธยฐานย้อนหลัง 5 ปีของ CI เอง",
+    "chartHint": "ราคารายเดือนรอบ 1 ปี"
   },
   "catalysts": [
-    "<b>Evernorth / Express Scripts ครองตลาด PBM:</b> 1 ใน 3 PBM ใหญ่สหรัฐฯ ประมวลผลใบสั่งยา >1 พันล้านใบ/ปี ลูกค้า long-term contracts ให้ revenue visibility สูง",
-    "<b>FCF แข็งแกร่ง & Buyback:</b> FCF $7.66B/ปี, FCF yield >10% ที่ราคาปัจจุบัน — ใช้เงินจากขาย MA ($3.3B) + FCF ซื้อหุ้นคืนเร่ง เพิ่ม EPS/share",
-    "<b>ขาย MA ให้ HCSC เสร็จ (มี.ค. 2568):</b> ลด medical loss ratio risk, focus กลับ Evernorth/health services ที่มี margin สูงกว่า — portfolio simplification ที่ตลาดชื่นชอบ",
-    "<b>FY2026 guidance ≥$30.45 adj EPS:</b> Q2 2026 adj EPS $7.78 (+8% yoy) ต่อเนื่องจาก Q1 2026 ที่ +16% yoy — บริษัท raise guidance ต่อเนื่องทุกไตรมาสปี 2026",
-    "<b>Valuation compressed ต่ำกว่า peer:</b> Forward P/E ~9x เทียบ UNH/ELV ที่ >12x ก่อน sector selloff — re-rating potential หาก regulatory สงบ",
-    "<b>International & specialty pharma growth:</b> Cigna Healthcare international + Evernorth specialty infusion therapy เป็นกลุ่มเติบโตสูงที่มักไม่ถูก PBM reform target โดยตรง"
+    "<b>Specialty and Care Services โตต่อ:</b> กำไรก่อนภาษีแบบ adjusted Q3 2026 $1,064M จาก $928M ในปีก่อน",
+    "<b>Cigna Healthcare ดีขึ้น:</b> กำไรก่อนภาษีแบบ adjusted Q3 2026 $1,193M จาก $1,038M · บริษัทคาด MCR ปี 2026 ที่ 84.2% (±25 bps)",
+    "<b>ยก outlook ปี 2026:</b> adjusted EPS อย่างน้อย $30.60 (จากอย่างน้อย $30.45)",
+    "<b>งบดุลและการคืนทุน:</b> debt-to-capitalization 41.8% ณ 30 ก.ย. 2569 (43.0% ณ สิ้นปี 2025) · ซื้อหุ้นคืน 1.8 ล้านหุ้น ราว $500M ตั้งแต่ต้นปีถึง 4 พ.ย.",
+    "<b>ทบทวนทางเลือกของ eviCore:</b> Healthcare Dive รายงานว่าบริษัทกำลังพิจารณาทางเลือกเชิงกลยุทธ์ ยังไม่พบข้อตกลง"
   ],
   "risks": [
-    "<b>PBM Regulatory Reform (ความเสี่ยงสูงสุด):</b> รัฐสภาสหรัฐฯ & FTC กำลัง scrutinize spread pricing, rebate model, pharmacy network practices — กฎหมาย PBM reform อาจกด Evernorth margin อย่างรุนแรง",
-    "<b>Goodwill สูงจาก Express Scripts:</b> goodwill >$40B จากการเข้าซื้อปี 2018 ($54B) — impairment risk หาก PBM business deteriorates; ทำให้ GAAP EPS ต่ำกว่า adj EPS มาก",
-    "<b>Medical Care Ratio (MCR) ผันผวน:</b> Cigna Healthcare MCR Q2 2026 อยู่ที่ 84.5% (เทียบ 83.2% ใน Q2 2025) — utilization สูงขึ้นต่อเนื่อง หากเร่งกว่าคาดจะกดกำไร Cigna Healthcare",
-    "<b>ลูกค้า PBM ต่อรองมากขึ้น:</b> large employer / health plan ต่อรอง contract terms มากขึ้น — pricing pressure อาจกด margin Evernorth ระยะยาว",
-    "<b>Net debt $24.6B:</b> leverage สูง (D/E 0.74x) — ดอกเบี้ยสูงจาก Express Scripts acquisition debt ยังเป็นภาระต่อ GAAP EPS",
-    "<b>Competition จาก Amazon/Walmart ใน PBM:</b> Amazon Pharmacy & Walmart Health ขยาย — disruption risk ระยะยาวแม้ยังไม่กระทบ near-term อย่างมีนัย"
+    "<b>การเปลี่ยนโมเดล PBM (ความเสี่ยงหลัก):</b> กำไรก่อนภาษีแบบ adjusted ของ Pharmacy Benefit Services Q3 2026 ลดลง 22% · Healthcare Dive รายงานแรงกดดันจากการเลิกพึ่ง rebate การลงทุนสู่โมเดลใหม่ Signature (เริ่มปี 2028) และนายจ้างครอบคลุมยา GLP-1 เพื่อลดน้ำหนักน้อยลง",
+    "<b>ข้อตกลงกับ FTC:</b> FTC ประกาศ 4 ก.พ. 2569 ข้อตกลง (เสนอเพื่อรับฟังความเห็นในขณะประกาศ) กับ Express Scripts ในคดีราคาอินซูลิน กำหนดให้ปรับแนวปฏิบัติด้าน formulary ราคา และความโปร่งใส",
+    "<b>ต้นทุนการแพทย์:</b> Cigna Healthcare MCR Q3 2026 อยู่ที่ 85.0% (ปีก่อน 84.8%)",
+    "<b>จำนวนลูกค้าร้านยาลดลง:</b> pharmacy customers 117.7 ล้าน ณ 30 ก.ย. 2569 จาก 122.5 ล้านปีก่อน",
+    "<b>ออกจากตลาด ACA รายบุคคล:</b> มีผล 1 ม.ค. 2570 รายได้ส่วนนี้จะหายไป",
+    "<b>กำไร GAAP ต่ำกว่า adjusted มาก:</b> ค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตนและรายการพิเศษยังมีนัยสำคัญ ($449M และ $146M หลังภาษีใน Q3 2026)"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $24.18 (TTM, GAAP diluted) × P/E 14.2x = $343 — P/E 14.2x คือมัธยฐานย้อนหลัง 5 ปีของ CI (FY2021–FY2025: 14.2/12.9/16.2/27.6/13.4x · ราคาเฉลี่ยรายปี ÷ EPS diluted) ไม่ได้อิงตัวคูณปัจจุบัน",
-      "FCF/share $34.49 (FCF TTM $9,113M ÷ 264.24M หุ้นคงเหลือ) ÷ FCF yield 9.5% = $363 — 9.5% คือมัธยฐานย้อนหลัง 5 ปีของ CI เอง (FY2021–FY2025: 7.9/8.5/12.3/9.5/10.5% = FCF ต่อหุ้นถัวเฉลี่ย ÷ ราคาเฉลี่ยรายปี)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (GAAP TTM)",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "{{analyst.target}} (Buy — 25 นักวิเคราะห์)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา CI",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$25.66"
-          ],
-          [
-            "P/E ออก",
-            "10x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$19.50"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$27.99"
-          ],
-          [
-            "P/E ออก",
-            "14.2x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$20.70"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$30.46"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$21.90"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      256.6,
-      397.48,
-      487.36
-    ]
-  },
-  "_sig": "sha256:b350e183a0070ba8ddb8aaa367b7afc134ab5ff19592c17d04b6e8d4c922cab7"
+  "_sig": "sha256:3e6b20098ccf63b91fe7117a3b6a4838dc8ff4ca85778048e10e87d4442f8df0"
 }
