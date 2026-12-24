@@ -7,18 +7,19 @@
   "meta": {
     "company": "U.S. Bancorp",
     "exchange": "NYSE",
-    "sub": "5th largest US bank (~$701B assets) • Union Bank acquisition (MUFG, 2022, integrated 2024) • Payment services (Elavon/Talech) • Wealth management & corporate trust • Diversified fee revenue • ~3.4% dividend • NIM-sensitive to rate cycle",
+    "sub": "U.S. Bank parent • Large US bank • Union Bank acquired 2022 • Payments (Elavon) • Wealth management & corporate trust • Capital markets (BTIG, 2026)",
     "headerTags": [
       "Financials · Banking",
       "Large Cap · S&P 500"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "U.S. Bancorp Q3 2026 release (15 Oct 2026)",
+      "U.S. Bancorp 3Q26 investor presentation",
+      "Q3 2026 earnings call transcript (Motley Fool)",
       "StockAnalysis.com",
-      "Finviz",
-      "SEC 8-K Q1 2026"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#CE1126",
@@ -94,19 +95,19 @@
     }
   },
   "fundamentals": {
-    "eps": 5.01,
+    "eps": 5.14,
     "dps": 2.16,
-    "bvps": 42.26,
-    "shares": 1559000000,
+    "bvps": 37.9,
+    "shares": 1558208825,
     "peAvg5y": 11.6,
-    "roe": 12.6,
-    "roa": 1.15,
+    "roe": 13.6,
+    "roa": 1.25,
     "fy": {
       "period": "FY2025",
       "netIncome": 7190000000
     },
     "bank": {
-      "nim": 2.77
+      "nim": 2.84
     },
     "epsBasis": "gaap-ttm"
   },
@@ -118,7 +119,8 @@
         "multiple": 11.6,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "มัธยฐาน P/E ของ USB เอง FY2021–25 (ช่วง 10.1–13.1x, ราคาเฉลี่ยของปี ÷ EPS diluted) × EPS TTM GAAP"
     },
     {
       "method": "pbv",
@@ -127,7 +129,8 @@
         "g": 5,
         "r": 10
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "(ROE 13.6% งวด 9 เดือน 2026 − g 5%) ÷ (r 10% − g 5%) × BVPS ~$37.9 (BVPS คำนวณเองจาก TBVPS + goodwill/intangibles) · ใช้ (r, g) เป็นตระกูลเดียวกับ DDM"
     },
     {
       "method": "ddm",
@@ -136,7 +139,8 @@
         "g": 6,
         "r": 10
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผล $2.16 ต่อปี ($0.54/ไตรมาส), g 6%, r 10% · นับรวมเป็นหนึ่งเสียงกับ Justified P/BV"
     }
   ],
   "fvWeights": null,
@@ -162,29 +166,29 @@
       {
         "label": "CET1 Ratio",
         "value": "10.8%",
-        "note": "เหนือระดับ well-capitalized",
+        "note": "รวม AOCI = 9.1% (30 ก.ย. 2569)",
         "tone": "pos"
       },
       {
         "label": "Efficiency Ratio",
-        "value": "58.2%",
-        "note": "Q1 2026 · ปรับดีขึ้น 260bp YoY",
+        "value": "55.9%",
+        "note": "Q3 2026 · ปีก่อน 57.1%",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~1,559 ล้านหุ้น",
-      "pe": "ต่ำกว่า Big 4",
+      "mcap": "~1,558 ล้านหุ้น",
+      "pe": "EPS TTM GAAP",
       "peAvg5y": "มัธยฐาน FY2021–25 · ช่วง 10.1–13.1x",
-      "pbv": "P/TBV 1.96x",
+      "pbv": "TBVPS $29.34 (Q3 2026)",
       "netIncomeFy": "+21.7% YoY (FY2024: $5.91B)",
-      "eps": "FY2025: $4.62 · FY2024: $3.79",
-      "bvps": "TBV $31.07 · Total equity $66.2B",
-      "roe": "ROTE 17.0% · Q1 2026",
-      "nim": "Q1 2026 · +5bp YoY",
-      "yield": "$0.54/ไตรมาส · Payout 43%"
+      "eps": "TTM ถึง Q3 2026 · FY2025: $4.62",
+      "bvps": "คำนวณเองจาก TBVPS $29.34 + goodwill/intangibles (ไม่รวม preferred)",
+      "roe": "ต่อส่วนของผู้ถือหุ้นสามัญ 9 เดือน 2026 · ROTCE Q3 18.5%",
+      "nim": "Q3 2026 · +5bp QoQ",
+      "yield": "$0.54/ไตรมาส · Payout ~42%"
     },
-    "hint": "Q1 2026 · TTM · ข้อมูล ณ 22 ก.ย. 2569"
+    "hint": "Q3 2026 · TTM · ข้อมูล ณ 25 ธ.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -197,155 +201,60 @@
         "growth": -2,
         "exitMultiple": 10,
         "divCum": 6.5,
-        "desc": "เศรษฐกิจถดถอย NIM กดดัน NPL พุ่ง credit cost สูง"
+        "desc": "เศรษฐกิจถดถอย NIM กดดัน ต้นทุนเครดิตสูง"
       },
       {
         "growth": 8,
         "exitMultiple": 11.6,
         "divCum": 6.8,
-        "desc": "EPS เติบโตต่อเนื่อง Union Bank synergy เต็มรูปแบบ NIM ทรงตัว"
+        "desc": "EPS โตจาก operating leverage, BTIG และพอร์ตบัตร Amazon · NIM ขยับสู่ ~3%"
       },
       {
         "growth": 14,
         "exitMultiple": 13,
         "divCum": 7,
-        "desc": "Fed ลดดอก NIM ขยาย fee income โต Elavon+payments มีส่วนแบ่งตลาดเพิ่ม"
+        "desc": "NIM ขยายเร็ว ค่าธรรมเนียมตลาดทุนและ payments โตแรง กลับมาซื้อหุ้นคืนเต็มที่"
       }
     ],
     "exitDp": 1,
-    "note": "Base case อิง EPS TTM {{eps}} เติบโต 8%/ปี (ต่ำกว่าคาดการณ์ FY2026E $5.24 → FY2027E $5.79 ที่โต ~10% ต่อปีเล็กน้อย เพื่อเผื่อ NIM/credit) P/E ออก base 11.6x = มัธยฐานย้อนหลัง · bear 10.0x ≈ ต่ำสุดในประวัติ (10.1x) · bull 13.0x ≈ สูงสุดในประวัติ (13.1x) ปันผล ~{{dps}}/ปี คิดเป็นผลตอบแทน ~3.6% ในระหว่างรอ capital gain · payout ratio 43% มีพื้นที่เพิ่มปันผลได้ หมายเหตุ: ผลตอบแทน bear รวมปันผลแล้ว ({{scn.bear.ret}}) จึง defensive สำหรับหุ้นธนาคาร"
+    "note": "Base ใช้ EPS TTM {{eps}} เติบโต 8%/ปี (คาดการณ์ vendor: FY2026E $5.34 → FY2027E $5.87 โต ~10%) และ P/E ออก 11.6x = มัธยฐาน · bear 10.0x ใกล้ต่ำสุดในประวัติ · bull 13.0x ใกล้สูงสุด · ตัวเลขฉากเป็นสมมติฐานของเรา รวมปันผลสะสมแล้ว"
   },
   "analyst": {
-    "target": 70.33,
-    "n": 21,
+    "target": 68.14,
+    "n": 22,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "USB ทยอยฟื้นตัวต่อเนื่องในรอบปี (ดูป้ายผลตอบแทนรอบปีที่หัวรายงาน) ตามกราฟรายเดือน ต.ค. 2568 – ก.ย. 2569 ขับเคลื่อนโดยการบูรณาการ Union Bank เสร็จสมบูรณ์ การปรับปรุง efficiency ratio และ EPS ที่เติบโต 14.6% YoY ใน Q1 2026 กรอบ 52 สัปดาห์อยู่ที่ $45.02 – $66.08 (Yahoo Finance / StockAnalysis) ราคาปัจจุบัน {{px}} เทียบกับ Fair Value {{fv}} — ส่วนต่างอยู่ที่ {{mos}} สะท้อนว่าตลาดรับรู้การฟื้นตัวไปแล้วส่วนใหญ่ และยังรอดูทิศทาง NIM และ credit quality",
-    "valuation": "FV = เฉลี่ย 2 ตระกูล: (1) P/E ที่ยึดมัธยฐานย้อนหลัง $58.12 และ (2) ตระกูล (r, g) ที่เฉลี่ย Justified P/BV {{fvHigh}} กับ DDM {{fvLow}} = $60.74 (นับเสียงเดียว ไม่ถ่วง 2 ต่อ 1) → FV {{fv}} · กรอบ {{fvLow}}–{{fvHigh}} เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (Buy · 21 ราย) ใช้เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่ใช่ขาของ FV · ความไว: หากใช้ P/E 13.1x (สูงสุดในประวัติ) FV จะขยับเป็น ~$63 ส่วน 10.1x (ต่ำสุด) ~$56 หมายเหตุ: goodwill สูง $12.6B จาก Union Bank ทำให้ TBV ต่ำกว่า BVPS อย่างมีนัยสำคัญ — ใช้ BVPS ในการ Justified P/BV เพื่อความครอบคลุม · vendor \"forward EPS\" $5.79 เป็น FY2027E (ไม่ใช่ FY2026E $5.24) จึงไม่ใช้เป็นฐาน FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ใกล้ Fair Value {{fv}} (MOS {{mos}}) จึงอยู่ใน <b>โซน Hold</b> ไม่มีส่วนเผื่อความปลอดภัยที่มีนัยสำคัญ จุดเข้าซื้อที่ดี (MOS 20%) คือ <b>{{mos20}}</b> และ deep value (MOS 30%) ที่ <b>{{mos30}}</b> นักวิเคราะห์ 21 ราย เป้าเฉลี่ย {{analyst.target}} (Buy consensus) สูงกว่า FV ของเราซึ่งยึดตัวคูณย้อนหลัง — ส่วนต่างนี้คือความเห็นของตลาดที่ไม่ได้นำมาเป็นขาของ FV แนะนำรอ pullback ลงโซน MOS 20% ก่อนเพิ่มน้ำหนัก",
-    "mos": "MOS ต่ำ/ติดลบเล็กน้อย — ราคาปัจจุบันใกล้ Fair Value · รอ Pullback ก่อนเพิ่มสถานะ",
-    "verdictHeadline": "USB: ธนาคารคุณภาพสูง • MOS ต่ำ • รอ Pullback ก่อนสะสม",
-    "verdictBody": "U.S. Bancorp เป็นธนาคารอันดับ 5 ของสหรัฐฯ (~$701B assets) ที่มีจุดแข็งโดดเด่นด้านธุรกิจ payments (Elavon) wealth management และ corporate trust ทำให้มี fee revenue หลากหลายต่างจาก pure-play lending bank กำไรในปี 2025 เติบโต 21.7% YoY และ Q1 2026 โต 14.6% YoY การบูรณาการ Union Bank สำเร็จลุล่วง ส่ง synergy เต็มรูปแบบในปี 2569 ขณะที่ efficiency ratio ปรับดีขึ้นอย่างต่อเนื่อง อย่างไรก็ตามราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} ให้ MOS {{mos}} — upside จำกัดจากระดับนี้ เหมาะกับนักลงทุนระยะกลาง-ยาวที่ถือรับปันผล ~3.6% ระหว่างรอ pullback ลงโซน MOS 20% ({{mos20}}) เพื่อ risk/reward ที่ดีขึ้น",
-    "strategy": "ถือหากมีอยู่แล้ว รับปันผล ~3.6% ระหว่างรอ · เพิ่มน้ำหนักเมื่อราคาลงถึงโซน MOS 20% ({{mos20}}) · สะสมหนักที่โซน MOS 30% ({{mos30}}) · ตั้ง stop หากราคาหลุด $40 พร้อมกับ EPS cut นักวิเคราะห์",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา ณ {{priceDate}}) · StockAnalysis.com (EPS TTM $5.01 · BVPS $42.26 · ตารางงบ FY2021–25) · Finviz (ROA 1.13% · ROE 12.33%) · SEC 8-K Q1 2026 (NIM 2.77% · CET1 10.8% · efficiency 58.2% · ROE 12.6%) · StockAnalysis.com Forecast (เป้าเฉลี่ย $70.33 · 21 นักวิเคราะห์ · FY2026E EPS $5.24)"
+    "chart": "กรอบ 52 สัปดาห์ {{range52w.lo}} – {{range52w.hi}} (StockAnalysis) ราคาล่าสุด {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) ผลประกอบการ Q3 2026 (ประกาศ 15 ต.ค. 2569) รายได้สุทธิ $7.97B สูงสุดเป็นประวัติการณ์ EPS $1.34 (+9.8% YoY) NIM 2.84% และ efficiency ratio 55.9%",
+    "valuation": "FV = เฉลี่ย 2 ตระกูล: (1) P/E มัธยฐานของ USB เอง และ (2) ตระกูล (r, g) ที่เฉลี่ย Justified P/BV {{fvHigh}} กับ DDM {{fvLow}} (นับเสียงเดียว) → FV {{fv}} ไม่ใช้ DCF เพราะกระแสเงินสดอิสระของธนาคารไม่สะท้อนกำไร · บริบท: มัธยฐาน P/E ของ PNC 12.3x, TFC 11.9x, FITB 11.2x (FY2021–25) ค่ากลาง 11.9x จะให้ ~$61 ต่อหุ้น ซึ่งเป็นวิธีเดียวกับขา P/E จึงไม่นับเพิ่ม · ความไว (ตัวเลขสมมติของเรา): ถ้า ROE เป็น 12.6% FV ~$58.5 ถ้า r = 11% FV ~$55 · BVPS เป็นค่าประมาณที่คำนวณเอง · เป้านักวิเคราะห์ {{analyst.target}} เป็นบริบท ไม่ใช่ขาของ FV",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} ให้ MOS {{mos}} จุดซื้อที่มี MOS 20% คือ <b>{{mos20}}</b> และ MOS 30% คือ <b>{{mos30}}</b> นักวิเคราะห์ 22 ราย เป้าเฉลี่ย {{analyst.target}} (Buy) สูงกว่า FV ของเราซึ่งยึดตัวคูณย้อนหลัง",
+    "mos": "ส่วนเผื่อความปลอดภัย {{mos}} เทียบ Fair Value {{fv}}",
+    "verdictHeadline": "USB: ผลดำเนินงานดีขึ้นชัด แต่ส่วนเผื่อความปลอดภัยยังไม่กว้าง",
+    "verdictBody": "U.S. Bancorp รายงาน Q3 2026 กำไรสุทธิ $2.20B (+10% YoY) EPS $1.34 แม้กันสำรองเพิ่ม (ราว $0.07 ต่อหุ้นตามที่ผู้บริหารระบุ) ROTCE 18.5% ROA 1.25% และปรับเป้ารายได้สุทธิทั้งปี 2026 ขึ้นเป็น +8% ถึง +9% (ไม่รวม BTIG +6% ถึง +7%) ราคา {{px}} เทียบ Fair Value {{fv}} ให้ MOS {{mos}} เหมาะกับผู้ถือรับปันผลระยะกลาง-ยาว และรอจังหวะโซน MOS 20% ({{mos20}}) สำหรับเพิ่มน้ำหนัก",
+    "strategy": "ถือต่อได้ รับปันผล $2.16 ต่อปี · เพิ่มน้ำหนักที่โซน MOS 20% ({{mos20}}) · สะสมมากขึ้นที่โซน MOS 30% ({{mos30}}) · ทบทวนสมมติฐานหลังประกาศงบ Q4 2026 (คาด 15 ม.ค. 2570)",
+    "disclaimerSources": "แหล่งข้อมูล: U.S. Bancorp Q3 2026 release และ investor presentation (15 ต.ค. 2569) · earnings call transcript Q3 2026 (Motley Fool — TBVPS, buyback) · StockAnalysis.com และ Yahoo Finance (ราคา ณ {{priceDate}} · EPS TTM $5.14 · เป้านักวิเคราะห์ · คาดการณ์ EPS)"
   },
   "text": {
     "valHint": "2 ตระกูล: P/E + (P/BV·DDM นับเป็น 1 เสียง)",
-    "chartHint": "รายเดือน · ต.ค. 2568 – ก.ย. 2569"
+    "chartHint": "รายเดือน · ราว 1 ปีล่าสุด"
   },
   "catalysts": [
-    "<b>Union Bank Synergies:</b> รับรู้ประโยชน์เต็มจากการควบรวม Union Bank (MUFG) มูลค่า $8B — ประหยัดต้นทุน $0.9B+/ปี และขยายฐานลูกค้าในแคลิฟอร์เนีย",
-    "<b>Fee Revenue Diversification:</b> Elavon (merchant processing ลำดับต้นๆ ของสหรัฐฯ) + Talech POS + corporate trust + wealth management รายได้ค่าธรรมเนียมรวม ~40% ของ revenue ลดการพึ่งพา NIM",
-    "<b>Efficiency Improvement:</b> Efficiency ratio ปรับจาก >65% เหลือ 58.2% ใน Q1 2026 → positive operating leverage 440bp YoY · เป้าหมาย top-quartile ในกลุ่ม regional bank",
-    "<b>Rate Cut Tailwind (ระยะกลาง):</b> เมื่อ Fed เริ่มลดดอกเบี้ย ธนาคาร asset-sensitive อย่าง USB ได้ประโยชน์จาก repricing สินเชื่อ + ลดต้นทุน funding ล่าช้า",
-    "<b>Capital Return:</b> CET1 10.8% เหนือเป้า → เพิ่มปันผล Q3 2026 $0.54 (+3.8%) + มีพื้นที่ buyback เพิ่มเติม ส่งคืน shareholder value ต่อเนื่อง",
-    "<b>Credit Quality:</b> NPL และ credit cost ยังอยู่ในระดับที่บริหารจัดการได้แม้หลังรับ Union Bank loan portfolio — underwriting standard ของ USB อยู่ในระดับ conservative"
+    "<b>แนวโน้มรายได้:</b> บริษัทปรับเป้า FY2026 รายได้สุทธิเป็น +8% ถึง +9% จากเดิม +5% ถึง +7% และคาด operating leverage ~300bp",
+    "<b>ค่าธรรมเนียม:</b> fee revenue Q3 $3,545M (+14.9% YoY) โดย BTIG (ปิดดีล มิ.ย. 2569) เพิ่ม $226M · ไม่รวม BTIG โต 7.6%",
+    "<b>NIM:</b> 2.84% (+5bp QoQ) ผู้บริหารมองเส้นทางสู่ราว 3% ในช่วงปี 2027 ขึ้นกับการ reprice สินทรัพย์ ต้นทุนเงินฝาก และเส้นอัตราผลตอบแทน",
+    "<b>สินเชื่อและเงินฝาก:</b> สินเชื่อเฉลี่ย +8.0% YoY เงินฝากเฉลี่ย +2.9% รวมพอร์ตบัตรธุรกิจขนาดเล็กของ Amazon",
+    "<b>คืนทุน:</b> พักซื้อหุ้นคืนใน Q3 ผู้บริหารคาดกลับมาใน 1–2 ไตรมาส โดยมีเป้า payout 70–75%",
+    "<b>เป้าระยะกลาง 2026–27:</b> ROA 1.15–1.35% · ROTCE ระดับ high teens · efficiency ratio กลางถึงปลาย 50%"
   ],
   "risks": [
-    "<b>NIM Compression:</b> ดอกเบี้ยขึ้นนาน (higher-for-longer) กดดันต้นทุนเงินฝาก → NIM ปัจจุบัน 2.77% ยังต่ำกว่าระดับ pre-2022 ที่ ~3.0–3.2% · ระยะเวลา normalization ยังไม่แน่นอน",
-    "<b>Goodwill & Integration Risk:</b> Goodwill $12.6B + intangibles $4.8B (รวม 26% ของ equity) จาก Union Bank → ถ้า impairment test ล้มเหลว กระทบงบกำไรขาดทุนทันที · TBV ต่ำกว่า BVPS มาก",
-    "<b>Commercial Real Estate (CRE):</b> ความกังวลสินเชื่อ office/retail CRE ที่ยังกดดันอุตสาหกรรม → USB มี CRE exposure ผ่าน Union Bank legacy portfolio",
-    "<b>Regulatory Pressure:</b> ธนาคารขนาด $500B+ เผชิญข้อกำหนด Basel III endgame และ GSIB surcharge ที่อาจสูงขึ้น → บีบอัด ROE และเพิ่ม cost of capital",
-    "<b>FinTech & Payments Competition:</b> Elavon เผชิญการแข่งขันจาก Stripe, Square, Adyen ใน merchant processing · margin compression จาก disruptive payments player",
-    "<b>Economic Slowdown:</b> ถ้าสหรัฐฯ เข้าสู่ภาวะถดถอย → credit loss พุ่ง + loan demand ลด + trading income ลดลง → กระทบ EPS แบบ multiplier effect"
+    "<b>NIM และเส้นอัตราผลตอบแทน:</b> การขยับสู่ ~3% ไม่รับประกัน ขึ้นกับต้นทุนเงินฝากและเส้นอัตราผลตอบแทน",
+    "<b>AOCI และเงินกองทุน:</b> CET1 รวม AOCI ลดเหลือ 9.1% จาก 9.4% ใน Q2 เมื่อผลตอบแทนพันธบัตรสูงขึ้น อาจจำกัดการซื้อหุ้นคืน",
+    "<b>คุณภาพสินเชื่อ:</b> มีการกันสำรองเพิ่มใน Q3 (provision $654M) แม้ net charge-off 0.51% ลดลง 2bp",
+    "<b>สินเชื่ออสังหาฯ เชิงพาณิชย์:</b> สินเชื่อ office/retail ยังเป็นความเสี่ยงของอุตสาหกรรมที่ต้องติดตาม",
+    "<b>การรวมกิจการและต้นทุน:</b> ค่าใช้จ่าย Q4 คาดโต ~8% YoY (ราว 4% ไม่รวม BTIG) · รายได้ตลาดทุนผันผวนตามภาวะตลาด",
+    "<b>การแข่งขัน payments:</b> Elavon เผชิญผู้เล่นฟินเทค กดดันมาร์จิน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $5.01 (TTM) × P/E 11.6x — 11.6x คือมัธยฐาน P/E ย้อนหลัง FY2021–25 (5 จุด ช่วง 10.1–13.1x) มาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน",
-      "P/BV เหมาะสม = (ROE 12.6% − g 5%)/(r 10% − g 5%) ≈ 1.52x × BVPS $42.26 — ตระกูลเดียวกับ DDM (r 10% ชุดเดียวกัน) นับเป็นหนึ่งเสียง",
-      "D₁ = ปันผล $2.16 × (1+6%) = $2.29; g 6%, r 10% → $2.29/0.04 — ตระกูลเดียวกับ Justified P/BV (นับเป็นหนึ่งเสียง)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$70.33 (Buy · 21 ราย)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา USB",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.72"
-          ],
-          [
-            "P/E ออก",
-            "10.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.50"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.31"
-          ],
-          [
-            "P/E ออก",
-            "11.6x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.80"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +14%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.42"
-          ],
-          [
-            "P/E ออก",
-            "13.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      47.15,
-      73.21,
-      96.49
-    ]
-  },
-  "_sig": "sha256:cbac6e7eb41bf29eaca5e1f6296f1d4c2d872b23a8ad0313ef2338cf8297ee95"
+  "_sig": "sha256:5702f9798d770229e48340650baadb40a5ef829fe1387ebae3fa477e9df377ff"
 }
