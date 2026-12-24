@@ -7,17 +7,19 @@
   "meta": {
     "company": "Entergy Corporation",
     "exchange": "NYSE",
-    "sub": "Gulf South electric utility · 3M customers · AR/LA/MS/TX · Nuclear generation (50% mix, 11 units ~6,200 MW) · 8%/yr rate base growth · Data center/LNG industrial load · Hurricane exposure · New Orleans LA",
+    "sub": "Gulf South electric utility • AR/LA/MS/TX • Nuclear fleet • Data center / LNG industrial load • Hurricane exposure • New Orleans LA",
     "headerTags": [
       "Utilities — Regulated Electric",
       "Gulf South"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "Digrin.com"
+      "Entergy Q3 2026 earnings release (2 พ.ย. 2569)",
+      "Entergy Q3 2026 earnings call",
+      "Investing.com"
     ],
     "themeLegacy": {
       "accent": "#007A5E",
@@ -33,6 +35,10 @@
       "updated": "2026-09-21T14:08:46+07:00",
       "v2Hash": "a64a2a971821",
       "prevHash": "3c810ed23e07"
+    },
+    "litReasons": {
+      "$102": "FV sensitivity ที่ r 7.0% คำนวณจากสูตรเดียวกับขา",
+      "$86": "FV sensitivity ที่ r 8.0% คำนวณจากสูตรเดียวกับขา"
     }
   },
   "market": {
@@ -93,14 +99,13 @@
     }
   },
   "fundamentals": {
-    "eps": 3.91,
-    "dps": 2.56,
-    "bvps": 37.59,
-    "shares": 477777482,
+    "eps": 4.37,
+    "dps": 2.72,
+    "bvps": 41.44,
+    "shares": 477821012,
     "epsForward": 4.4,
-    "roe": 10.3,
-    "roa": 2.5,
-    "revenue": 13500000000,
+    "roe": 11.2,
+    "revenue": 14035000000,
     "beta": 0.5,
     "fy": {
       "period": "FY2025",
@@ -116,7 +121,8 @@
         "multiple": 21,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "มัธยฐาน P/E ย้อนหลัง FY2021–2025 ของ ETR เอง (ราคาเฉลี่ยของปี ÷ EPS ปีนั้น · ช่วง 9.1–24.9x) · EPS = GAAP diluted TTM ถึง 30 ก.ย. 2569 · เทียบบริบท: มัธยฐานของค่ามัธยฐาน P/E ย้อนหลัง 11 utility (SO DUK AEP XEL D WEC CMS DTE PPL EXC AEE) = 20.0x (ช่วง 17.0–25.8x)"
     },
     {
       "method": "ddm",
@@ -125,7 +131,8 @@
         "g": 4.5,
         "r": 7.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผลต่อปี {{dps}} (ไตรมาสละ 68 เซนต์) · g 4.5% และ r 7.5% เป็นสมมติฐานของผู้วิเคราะห์ · ตระกูลเดียวกับ Justified P/BV"
     },
     {
       "method": "pbv",
@@ -134,7 +141,8 @@
         "g": 4.5,
         "r": 7.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ROE LTM 11.2% และ BVPS จากส่วนผู้ถือหุ้น $19,800.9M ÷ หุ้นคงเหลือ 477.8M ณ 30 ก.ย. 2569 · ใช้ r, g ชุดเดียวกับ DDM"
     }
   ],
   "fvWeights": null,
@@ -158,26 +166,26 @@
     ],
     "custom": [
       {
-        "label": "Rate Base Growth",
-        "value": "~8%/ปี",
-        "note": "Data center + LNG load ใน LA/TX",
+        "label": "EPS growth ที่บริษัทตั้งเป้า",
+        "value": ">8%/ปี",
+        "note": "adjusted EPS ถึงปี 2030",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~478M shares outstanding (StockAnalysis /statistics/)",
-      "pe": "(GAAP)",
-      "peForward": "EPS ประมาณการ $4.40 (analyst)",
-      "pbv": "(FY2025)",
-      "netIncomeFy": "+66% YoY (FY2024 กดด้วยพายุ)",
-      "eps": "NI TTM $1,797M ÷ ~461M หุ้นถัวเฉลี่ยปรับลด",
-      "bvps": "BVPS FY2025 จากรอบวิเคราะห์ก่อน (ไม่ได้ตรวจซ้ำกับงบดุลรอบนี้)",
-      "roe": "ระดับปกติ regulated utility",
-      "revenue": "FY2025 $12.95B (+9% YoY)",
-      "yield": "{{dps}}/share · DGR5 5.0%/ปี · 39 ปีต่อเนื่อง",
+      "mcap": "~478M หุ้นคงเหลือ ณ 30 ก.ย. 2569",
+      "pe": "(GAAP TTM)",
+      "peForward": "แนวทาง FY2026 adj. $4.35–$4.45",
+      "pbv": "(ส่วนผู้ถือหุ้น 30 ก.ย. 2569)",
+      "netIncomeFy": "FY2025 เทียบฐาน FY2024 ที่ต่ำ",
+      "eps": "GAAP diluted TTM ถึง Q3 2026 (adj. TTM $4.40)",
+      "bvps": "$19,800.9M ÷ 477.8M หุ้น (คำนวณเอง)",
+      "roe": "LTM as-reported (adj. 11.3%)",
+      "revenue": "TTM ถึง Q3 2026",
+      "yield": "{{dps}}/share · ปรับขึ้นราว 6% ล่าสุด",
       "beta": "ความผันผวนต่ำ — defensive utility"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -189,155 +197,59 @@
       {
         "growth": 3,
         "exitMultiple": 18,
-        "divCum": 7.99,
-        "desc": "พายุรุนแรง/ดอกเบี้ยสูงนาน"
+        "divCum": 8.4,
+        "desc": "พายุรุนแรง ดอกเบี้ยสูงนาน หรือโหลด data center ล่าช้า"
       },
       {
-        "growth": 7,
+        "growth": 8,
         "exitMultiple": 20,
-        "divCum": 8.39,
-        "desc": "Rate base 8%/ปี + data center ตามเป้า"
+        "divCum": 8.66,
+        "desc": "EPS โตตามกรอบล่างของเป้าบริษัท (>8%/ปี)"
       },
       {
         "growth": 10,
         "exitMultiple": 22,
-        "divCum": 8.64,
-        "desc": "Data center/LNG boom + ไม่มีพายุใหญ่"
+        "divCum": 8.75,
+        "desc": "ดีลโหลดใหม่ปิดได้ตามแผน และไม่มีพายุใหญ่"
       }
     ],
     "exitDp": 0,
-    "note": "จากจุดเข้า {{px}} Base Case ให้ผลตอบแทนราคา {{scn.base.ret}} ใน 3 ปี และ Bear {{scn.bear.ret}} สะท้อนว่า premium ที่ตลาดให้ ETR อยู่ในระดับสูง เฉพาะ Bull Case (EPS โต 10%/ปี P/E ออก 22x) จึงจะได้ {{scn.bull.ret}} (ยังไม่รวมปันผล) ทั้งนี้ปันผล {{dps}}/share (yield ~2.51%) ช่วยชดเชยบางส่วน สำหรับนักลงทุนระยะยาวควรรอราคาปรับลงใกล้ Fair Value {{fv}} ก่อนสะสม"
+    "note": "จากจุดเข้า {{px}} Base Case ให้ผลตอบแทนราคา {{scn.base.ret}} ใน 3 ปี · Bear {{scn.bear.ret}} · Bull {{scn.bull.ret}} (ยังไม่รวมปันผล) Base ใช้ EPS โต 8%/ปีจากฐาน GAAP TTM {{baseEps}} ซึ่งปรับขึ้นจาก 7% ในรอบก่อน เพราะบริษัทยืนยันเป้าเติบโตเกิน 8% และเพิ่มแผนลงทุน"
   },
   "analyst": {
-    "target": 123.03,
-    "n": null,
+    "target": 122.9,
+    "n": 21,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนไต่ขึ้นจาก $96.09 (ต.ค. 2568) ไปสูงสุดที่ $117.91 ในเดือน เม.ย. 2569 (กรอบ 52 สัปดาห์ $87.38 – $118.44) สะท้อนความสนใจของนักลงทุนใน utility ที่มีนิวเคลียร์และโหลดอุตสาหกรรมเติบโตสูง ก่อนย่อตัวลงต่อเนื่องตั้งแต่ พ.ค. 2569 จนถึงราคาล่าสุด ราคาปัจจุบัน {{px}} ยังสูงกว่า Fair Value {{fv}} ชัดเจน บ่งชี้ว่าตลาดยังให้ growth premium อยู่",
-    "valuation": "FV = เฉลี่ยของ 2 ตระกูล: P/E ($82.11) กับ DDM/Justified P/BV ({{fvHigh}} และ {{fvLow}} ใช้ r,g ชุดเดียวกัน จึงเฉลี่ยกันก่อนเป็น $80.92) = {{fv}} ขา P/E ยึดมัธยฐานย้อนหลัง 21x ส่วนขา DDM/P/BV ยึดสมมติฐาน r 7.5% / g 4.5% · เป้านักวิเคราะห์ไม่ถูกนับเป็นขาของ FV FV {{fv}} ต่ำกว่าราคาตลาดปัจจุบัน (MOS {{mos}}) สะท้อนว่าราคาปัจจุบันรวม growth premium ไว้มากแล้ว",
-    "gauge": "ราคา ETR ปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} และต่ำกว่าเป้า Analyst {{analyst.target}} (SA · Yahoo $122.67) นักลงทุนกำลังจ่าย premium เหนือมูลค่าพื้นฐานราวหนึ่งในสี่ เพื่อรับ rate base growth ~8%/ปี และ data center tailwind โซน MOS 20% ({{mos20}}) และ MOS 30% ({{mos30}}) ห่างจากราคาปัจจุบันพอสมควร สะท้อนว่าตลาดให้ราคา ETR ในฐานะ \"growth utility\" ที่มี nuclear advantage มากกว่า value utility แบบดั้งเดิม",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม — Premium สูง ควรรอจังหวะ",
-    "verdictHeadline": "ETR — \"Growth Utility\" คุณภาพสูง แต่ราคาแพงกว่า Fair Value ราวหนึ่งในสี่",
-    "verdictBody": "Entergy เป็น utility คุณภาพสูงที่ได้ประโยชน์จาก megatrend สองอย่างพร้อมกัน: Data Center/AI ใน Louisiana–Texas และ nuclear revival ที่ให้ ETR มี competitive advantage ด้าน carbon-free baseload อย่างไรก็ตาม ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) สะท้อนว่าตลาดได้ pricing in growth story ไปมากแล้ว ผลตอบแทน 3 ปีแม้แต่ Base Case ยังติดลบ นักลงทุนควรรอจังหวะราคาย่อตัวก่อนเข้าสะสม",
-    "strategy": "ETR เป็น utility fundamentally แข็งแกร่ง แต่ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าพื้นฐาน แนะนำ <b>รอจังหวะ</b> ซื้อเมื่อราคาปรับลงใกล้ Fair Value {{fv}} หรือโซน MOS 20% ({{mos20}}) สำหรับนักลงทุนระยะยาว ปันผล {{dps}}/share ที่เติบโต 5%/ปี ยังน่าสนใจในฐานะ income stream ถ้ารับ valuation risk ได้",
-    "disclaimerSources": "ที่มา: Yahoo Finance, StockAnalysis.com, Digrin.com"
+    "chart": "ในรอบปีราคาเปลี่ยนแปลง {{chg}} โดยกรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}} – {{range52w.hi}} ราคาปัจจุบัน {{px}} ยังสูงกว่า Fair Value {{fv}} บ่งชี้ว่าตลาดยังให้ growth premium อยู่",
+    "valuation": "FV {{fv}} = เฉลี่ย 2 ตระกูล: P/E ({{leg1}}) กับตระกูล (r,g) คือ DDM ({{leg2}}) และ Justified P/BV ({{leg3}}) ซึ่งเฉลี่ยกันก่อนเป็นหนึ่งเสียง · ความไวต่อ r: ถ้า r = 7.0% FV ราว {{lit:$102}} และถ้า r = 8.0% FV ราว {{lit:$86}} (คง g 4.5%) เพราะส่วนต่าง r−g แคบ · ไม่ใช้ DCF เพราะ FCF TTM ติดลบ (-$3.8B) จากรอบลงทุนหนัก · เป้านักวิเคราะห์ไม่ถูกนับเป็นขาของ FV",
+    "gauge": "ราคา ETR {{px}} อยู่เหนือ Fair Value {{fv}} แต่ต่ำกว่าเป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) โซน MOS 20% ({{mos20}}) และ MOS 30% ({{mos30}}) ยังห่างจากราคาปัจจุบันพอสมควร",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม — ควรรอจังหวะ",
+    "verdictHeadline": "ETR — utility ที่โตจากโหลดใหม่ แต่ราคายังสูงกว่ามูลค่าเหมาะสม",
+    "verdictBody": "งบ Q3 2026 ออกมาดี: EPS ไตรมาส $1.98 (ปีก่อน $1.53) แนวทาง adj. EPS ปี 2026 แคบลงเป็น $4.35–$4.45 และบริษัทระบุว่าการเพิ่มแผนลงทุนทำให้ผลประกอบการ 2027–2030 อยู่ครึ่งบนของกรอบเป้า มูลค่าเหมาะสมปรับขึ้นจากรอบก่อนตามกำไร ปันผล และมูลค่าทางบัญชีที่ใหม่กว่า แต่ราคา {{px}} ยังสูงกว่า {{fv}} (MOS {{mos}}) ผลตอบแทนราคา 3 ปีใน Base Case อยู่ที่ {{scn.base.ret}} จึงยังไม่มีส่วนเผื่อความปลอดภัย",
+    "strategy": "พื้นฐานแข็งแรง แต่แนะนำ <b>รอจังหวะ</b> ทยอยสะสมเมื่อราคาลงใกล้ {{fv}} หรือโซน MOS 20% ({{mos20}}) · ติดตามการอนุมัติของหน่วยงานกำกับ (Arkansas, Louisiana) และการออกหุ้นเพิ่มเพื่อรองรับแผนลงทุน",
+    "disclaimerSources": "ที่มา: Entergy Q3 2026 earnings release และ earnings call, Yahoo Finance, StockAnalysis.com, Investing.com"
   },
   "text": {
     "valHint": "2 ตระกูลสมมติฐาน (P/E · DDM+P/BV)"
   },
   "catalysts": [
-    "<b>Data Center Load Growth:</b> Louisiana และ Texas เป็นปลายทางหลักของ Hyperscaler (Microsoft, Google, Meta) ทำให้ demand ไฟฟ้าใน territory ของ ETR เติบโตเร็วกว่าค่าเฉลี่ยประเทศ",
-    "<b>LNG Industrial Load:</b> โรงงาน LNG Export ใน Gulf Coast ต้องการไฟฟ้าจำนวนมาก เพิ่ม industrial load base ให้ ETR อย่างต่อเนื่อง เสริม revenue visibility",
-    "<b>Rate Base Growth ~8%/ปี:</b> การลงทุนด้านโครงข่ายและ transmission ถูกอนุมัติผ่าน rate case ในทุกรัฐ สร้าง predictable earnings growth",
-    "<b>Nuclear Capacity Advantage:</b> 11 หน่วยนิวเคลียร์ ~6,200 MW (~50% ของ mix) ให้ carbon-free baseload ต้นทุนต่ำ ตรงกับ clean energy commitment ของ hyperscaler",
-    "<b>EPS Growth Visibility:</b> Analyst consensus FY2026 $4.40 และ FY2027 $5.10 (+16%) สะท้อนการมองเห็น growth ชัดเจน 20 analysts (Yahoo) เฉลี่ยระดับ Buy",
-    "<b>Dividend Stability:</b> จ่ายปันผลต่อเนื่อง 39 ปี DGR5 ที่ 5.0%/ปี เหมาะกับ income investor และ pension fund ที่มองหา regulated income"
+    "<b>Data Center Load:</b> บริษัทระบุความสนใจจาก data center อีก 7–12 GW และอุตสาหกรรมอื่น 3–5 GW นอกแผนฐาน ซึ่งอาจเซ็นสัญญาได้ภายใน 24 เดือน",
+    "<b>Google West Memphis:</b> Entergy Arkansas แก้ไขสัญญาบริการกับ Google เพื่อรองรับการขยาย (เพิ่มแผนลงทุนแบตเตอรี่ราว $600M) รอคณะกรรมการอนุมัติใน 1H 2027",
+    "<b>แผนลงทุนใหญ่ขึ้น:</b> แผนปี 2027–2030 เพิ่มขึ้นราว $1.5B และยังไม่รวมโครงการส่งไฟ Louisiana ราว $1.4B ที่รอการอนุมัติ",
+    "<b>EPS Outlook:</b> adj. EPS จาก $3.91 (FY2025) สู่กรอบ $7.05–$7.35 ในปี 2030 บริษัทคาดอยู่ครึ่งบนของกรอบ",
+    "<b>ฐานอุตสาหกรรม:</b> บริษัทยืนยันเป้ายอดขายไฟอุตสาหกรรมโต 16% ในช่วง 2026–2030",
+    "<b>ปันผล:</b> ปรับเงินปันผลรายไตรมาสขึ้นราว 6% เป็น 68 เซนต์"
   ],
   "risks": [
-    "<b>Hurricane Exposure:</b> ETR ให้บริการในพื้นที่เสี่ยงพายุ Gulf Coast สูงสุดในบรรดา utility ใหญ่ของสหรัฐฯ ค่าซ่อมพายุในปี 2024 ดึง EPS ลงเหลือ $2.45 (จาก $5.55 ในปี 2023)",
-    "<b>Valuation Premium สูง:</b> P/E TTM ~26x สูงกว่ามัธยฐานย้อนหลัง 5 ปีของ ETR เอง (21x) ถ้า growth story ชะลอ re-rating ลงอาจกดราคาได้มาก",
-    "<b>Interest Rate Risk:</b> Utility leveraged สูง (D/E 1.87, Total Debt $34.6B) ดอกเบี้ยสูงนานกระทบ refinancing cost และ valuation multiples",
-    "<b>Nuclear Decommissioning Cost:</b> ต้นทุนปลดระวางนิวเคลียร์สูงมาก อาจกระทบ EPS ระยะยาวถ้า regulatory ไม่อนุญาตให้ pass through ค่าใช้จ่าย",
-    "<b>Regulatory Risk (Multi-state):</b> ดำเนินงานใน 4 รัฐ (AR, LA, MS, TX) แต่ละรัฐมี regulatory body แยก ผลลัพธ์ rate case ไม่แน่นอน",
-    "<b>EPS Volatility:</b> GAAP EPS ผันผวนสูงตาม storm cost: FY2023=$5.55, FY2024=$2.45, FY2025={{eps}} ทำให้ P/E valuation และ planning ยาก"
+    "<b>Hurricane Exposure:</b> พื้นที่ให้บริการริมอ่าว Gulf Coast เสี่ยงพายุ ค่าซ่อมแซมต้องรอการกู้คืนผ่านหน่วยงานกำกับ",
+    "<b>Interest Rate Risk:</b> หนี้รวม $34.9B ณ 30 ก.ย. 2569 และ FCF ติดลบต่อเนื่องจากการลงทุน ดอกเบี้ยสูงนานกระทบต้นทุนและตัวคูณ",
+    "<b>Valuation:</b> P/E TTM {{pe}} เท่า สูงกว่ามัธยฐานย้อนหลังของหุ้นเอง {{leg1.multiple}} ถ้าโหลดใหม่ล่าช้าอาจถูก de-rate",
+    "<b>Regulatory Risk:</b> ดำเนินงานหลายรัฐ ผลการพิจารณาอัตราค่าไฟและโครงการลงทุนไม่แน่นอน",
+    "<b>EPS ผันผวนจากรายการพิเศษ:</b> GAAP EPS FY2023=$5.55, FY2024=$2.45, FY2025=$3.91 และปี 2026 มีด้อยค่าสุทธิ $14M จากการขายส่วนได้เสียโรงไฟฟ้า Independence"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $3.91 (FY2025) × P/E 21x — 21x คือมัธยฐาน P/E ย้อนหลัง 5 ปี (2021–2025, ราคาเฉลี่ยปี ÷ EPS ปีนั้น, ช่วง 9.1–24.9x) มาจากประวัติของ ETR เอง ไม่ได้มาจาก P/E ปัจจุบัน",
-      "D₁ = ปันผล $2.56 × (1+4.5%) = $2.675; g 4.5%, r 7.5% — g อนุรักษ์นิยม (DGR5=5.0%); r สะท้อน cost of equity utility beta 0.50 · ใช้ (r,g) ชุดเดียวกับ P/BV จึงนับเป็นตระกูลเดียว",
-      "P/BV เหมาะสม = (ROE 10.3% − g 4.5%)/(r 7.5% − g 4.5%) ≈ 1.93 × BVPS $37.59 — ROE ปานกลาง regulated utility; leverage สูง D/E 1.87"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$123.03 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา ETR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.27"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.99"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.79"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.39"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.20"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.64"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      76.91,
-      95.8,
-      114.49
-    ]
-  },
-  "_sig": "sha256:8a805d43e49155c6f54a7af604c723464f1bb91c32c6899c083b2027ca024257"
+  "_sig": "sha256:2b69abf934df5fd0f7109cdb747334439011d05a2174765705fd701950bc89ee"
 }
