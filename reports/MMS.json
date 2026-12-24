@@ -7,17 +7,18 @@
   "meta": {
     "company": "Maximus Inc.",
     "exchange": "NYSE",
-    "sub": "Government health & human services outsourcing • Medicaid/Medicare enrollment & appeals • Federal/state/international programs • Long-term sticky contracts • $5.3B revenue • Tysons, VA",
+    "sub": "Government health & human services outsourcing • Medicaid/Medicare enrollment & appeals • Federal/state/international programs • รายได้ FY2026 $5.23B • Tysons, VA",
     "headerTags": [
       "Government Services",
       "Healthcare IT Outsourcing"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Maximus FY2026 earnings release (8-K, 19 พ.ย. 2569)",
+      "Maximus Agile Defense announcement (19 ต.ค. 2569)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "MarketBeat (รอบก่อน)"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#003B71",
@@ -94,34 +95,47 @@
   },
   "fundamentals": {
     "dps": 1.32,
-    "bvps": 33.4,
-    "shares": 52357763,
-    "peAvg5y": 17.7,
-    "netIncome": 371000000,
-    "eps": 6.74,
-    "roe": 21.1,
-    "revenue": 5250000000,
-    "grossMargin": 25.6,
+    "bvps": 34.84,
+    "shares": 52545106,
+    "peAvg5y": 17.1,
+    "netIncome": 392600000,
+    "eps": 7.27,
+    "roe": 22.4,
+    "revenue": 5230800000,
+    "grossMargin": 26.3,
+    "opMargin": 11.7,
+    "ebitda": 715300000,
+    "netDebt": 1410000000,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (มัธยฐาน 5 ปีของ MMS)",
+      "family": "market",
       "inputs": {
-        "multiple": 17.7,
-        "multipleSource": "median5y"
+        "multiple": 17.1,
+        "multipleSource": "median5y",
+        "multipleRange": [
+          13.7,
+          21.7
+        ]
       },
-      "family": "market"
+      "note": "EPS GAAP diluted FY2026 × มัธยฐาน P/E FY2022–26 (ราคาเฉลี่ยของปีงบ ÷ EPS ของปีนั้น · ช่วง 9.7–29.4x)"
     },
     {
-      "method": "declared",
-      "label": "DCF (5 ปี · ตั้งสมมติฐานเอง)",
+      "method": "evebitda",
+      "label": "EV/EBITDA (มัธยฐาน peer)",
+      "family": "market",
       "inputs": {
-        "value": 96.83,
-        "basis": "other"
+        "multiple": 11,
+        "multipleSource": "peer",
+        "multipleRange": [
+          9.5,
+          13.8
+        ]
       },
-      "family": "rg"
+      "note": "peer BAH 13.8x · CACI 16.7x · LDOS 9.5x · SAIC 11.0x · ICFI 9.6x (StockAnalysis 24 ธ.ค. 2569) มัธยฐาน 11.0x · EBITDA TTM $715M หัก net debt $1.41B"
     }
   ],
   "fvWeights": null,
@@ -130,6 +144,7 @@
       "mcap",
       "pe",
       "peAvg5y",
+      "evEbitda",
       "pbv",
       "netIncome",
       "eps",
@@ -142,26 +157,26 @@
     ],
     "custom": [
       {
-        "label": "หนี้สิน / เงินสด",
-        "value": "D/E 0.99",
-        "note": "Debt $1.73B · Cash $57M",
+        "label": "FCF FY2026",
+        "value": "$69M",
+        "note": "ถูกกดจากลูกหนี้ค้าง (DSO 93 วัน) · บริษัทให้กรอบ FY2027 $700–800M",
         "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "52.36 ล้านหุ้น · NYSE",
-      "pe": "GAAP diluted EPS {{eps}} (Yahoo $6.76)",
-      "peAvg5y": "มัธยฐาน FY2021–25 · ช่วง 13.7–29.4x",
-      "pbv": "BVPS ~{{bvps}} · ประมาณจาก Debt ÷ D/E",
-      "netIncome": "Net margin ~7.1% · FY2025 $319M",
-      "eps": "diluted · FY2026e (consensus) $8.01",
-      "bvps": "Equity ~$1.75B (Debt $1.73B ÷ D/E 0.99)",
-      "roe": "TTM · FY2025 18.1%",
-      "revenue": "FY2025: $5.43B · TTM −3.3% YoY",
-      "grossMargin": "Operating margin 11.0%",
-      "yield": "จ่ายสม่ำเสมอ"
+      "mcap": "52.55 ล้านหุ้น · NYSE",
+      "pe": "GAAP diluted FY2026 {{eps}}",
+      "peAvg5y": "มัธยฐาน FY2022–26 · ช่วง 9.7–29.4x",
+      "pbv": "BVPS {{bvps}} ณ 30 ก.ย. 2569",
+      "netIncome": "FY2026 · FY2025 $319M",
+      "eps": "diluted FY2026 · adjusted $8.24",
+      "bvps": "Equity $1.83B ÷ 52.54M หุ้น",
+      "roe": "กำไร FY2026 ÷ equity เฉลี่ย",
+      "revenue": "FY2026 · −3.7% YoY",
+      "grossMargin": "Operating margin 11.7%",
+      "yield": "ไตรมาสละ $0.33"
     },
-    "hint": "TTM ล่าสุด (งบ Q3 FY26 ประกาศ 6 ส.ค. 2569) · ยืนยัน ≥2 แหล่ง"
+    "hint": "งบ FY2026 (สิ้นสุด 30 ก.ย. 2569) ประกาศ 19 พ.ย. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -171,26 +186,26 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
-        "exitMultiple": 10,
+        "growth": -5,
+        "exitMultiple": 8,
         "divCum": 3.96,
-        "desc": "Medicaid cuts ต่อเนื่อง"
+        "desc": "รายได้ไม่ฟื้น + incentive VA หาย"
+      },
+      {
+        "growth": 3,
+        "exitMultiple": 11,
+        "divCum": 3.96,
+        "desc": "ฟื้นตัวช้า + รวม Agile Defense"
       },
       {
         "growth": 8,
-        "exitMultiple": 13,
+        "exitMultiple": 14,
         "divCum": 3.96,
-        "desc": "ฟื้นตัว + contract ใหม่"
-      },
-      {
-        "growth": 12,
-        "exitMultiple": 15,
-        "divCum": 3.96,
-        "desc": "ขยาย AI/digital gov"
+        "desc": "ชนะสัญญาใหม่ + margin ดีขึ้น"
       }
     ],
     "exitDp": 0,
-    "note": "แม้แต่ Bear case (EPS growth +3%/ปี, exit P/E 10x ต่ำกว่าช่วงประวัติ 13.7–29.4x) ยังให้ผลตอบแทนรวม ~+39% จากราคาปัจจุบัน Base case (EPS +8%/ปี, P/E 13x ใกล้ต่ำสุดของประวัติ) สอดคล้องกับ FV ของรายงานนี้ ฐาน EPS คือ GAAP diluted {{eps}} ส่วน consensus FY2026e $8.01 (StockAnalysis.com) เป็นฐาน adjusted จึงไม่เทียบตรง ๆ"
+    "note": "สมมติฐานของรายงานนี้: ฐาน EPS คือ GAAP diluted FY2026 {{eps}} ซึ่งรวมผล incentive ของ VA ไว้ด้วย บริษัทให้กรอบ GAAP diluted EPS FY2027 ที่ $6.15–6.65 จึงตั้ง growth เฉลี่ย 3 ปีต่ำ และตั้งตัวคูณออกต่ำกว่ามัธยฐานประวัติ 17.1x ทุกฉาก"
   },
   "analyst": {
     "target": 92.5,
@@ -199,129 +214,34 @@
     "asOf": null
   },
   "prose": {
-    "chart": "ราคา MMS ปรับลงจาก ~$83 (ต.ค. 2568) มาอยู่ที่ {{px}} ปัจจุบัน โดยยอดปิดรายเดือนสูงสุดในกราฟคือ ~$94 (ม.ค. 2569) และกรอบ 52 สัปดาห์อยู่ที่ $52.73–$100.00 รายได้ TTM ลด 3.3% YoY (FY2025 $5.43B → TTM $5.25B) ขณะที่ margin ดีขึ้น (operating margin TTM 11.0% เทียบ 9.7% ใน FY2025) กำไรสุทธิ TTM $371M งบ Q3 FY2026 ประกาศ 6 ส.ค. 2569 ตลาดยังกังวลเรื่องงบ Medicaid/นโยบายภาครัฐ (ประเด็นเดิมของรายงาน ไม่ได้ตรวจซ้ำรอบนี้) จึงให้ตัวคูณต่ำกว่าประวัติมาก",
-    "valuation": "FV = ค่าเฉลี่ยของ 2 วิธีคนละตระกูล: P/E ที่สมอด้วยมัธยฐานประวัติ 5 ปีที่วัดจริง (ไม่ใช้ r,g) และ DCF ที่ตั้งสมมติฐานเอง (r 10% · g 2% · FCF โตศูนย์) สองขาห่างกัน ~1.2 เท่า (ไม่เกิน 2.0x) FV กลาง {{fv}} · MOS ปัจจุบัน {{mos}} สูงกว่า 40% จึงอ่านเป็นประมาณการที่ไวต่อสมมติฐาน: พยานที่ไม่ใช้ (r,g) คือ P/E ประวัติซึ่งชี้ทิศทางเดียวกัน · ความอ่อนไหว: ถ้าใช้ P/E ต่ำสุดในประวัติ 13.7x (→ ~$92) ค่าเฉลี่ยเหลือ ~$95 ยังสูงกว่าราคาปัจจุบันชัดเจน · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (2 ราย, Buy) เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่ได้เป็นขาของ FV (เป้า $105 ในรายงานเดิมตกยุคแล้ว) · forward EPS $8.36 ของ vendor คือ FY2027e จึงไม่ใช้ใน FV · ที่มา: StockAnalysis.com (ราคาปิดวันที่ 18 ก.ย. 2569, EPS diluted TTM {{eps}}), Yahoo Finance (EPS TTM $6.76, กรอบ 52 สัปดาห์ $52.73–$100.00)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่าจุดซื้อ MOS 30% ({{mos30}}) อย่างมีนัยสำคัญ ส่วนเผื่อ {{mos}} สูงกว่า 40% จึงเป็นประมาณการที่ไวต่อสมมติฐาน (ดูความอ่อนไหวในหมวด 3) เป้านักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) ต่ำกว่า FV ของรายงานนี้ แต่ก็ยังสูงกว่าราคาตลาดมาก",
-    "mos": "Deep Value — ราคาต่ำกว่ามูลค่าเหมาะสมอย่างมีนัยสำคัญ · เป็นประมาณการที่ไวต่อสมมติฐาน",
-    "verdictHeadline": "Deep Value ที่ผิดปกติ — ตลาด Overreact ต่อ Medicaid Headwinds",
-    "verdictBody": "Maximus Inc. (MMS) เป็นบริษัท government health & human services outsourcing รายใหญ่ในสหรัฐ รายได้ TTM $5.25B (−3.3% YoY) กำไรสุทธิ TTM $371M และ FCF $433M ตัวคูณปัจจุบัน ~8.3x ต่ำกว่ามัธยฐานประวัติ 5 ปี 17.7x มาก มูลค่าเหมาะสม {{fv}} มาจาก 2 ตระกูล (P/E ประวัติ + DCF) บ่งชี้ upside {{upside}} ส่วนเผื่อ {{mos}} สูงกว่า 40% จึงเป็นประมาณการที่ไวต่อสมมติฐาน (ใช้ P/E ต่ำสุดในประวัติยังได้ FV ~$95) แม้ Bear case ยังให้ผลตอบแทนรวม ~+39% เป้านักวิเคราะห์ {{analyst.target}} (Buy, 2 ราย) ต่ำกว่า FV ของรายงานนี้ ความเสี่ยงหลักคือรายได้ที่หดตัวและนโยบายภาครัฐ",
-    "strategy": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า MOS 30% ({{mos30}}) — เหมาะสำหรับ value investor ที่มี time horizon 2–3 ปี ทยอยสะสมได้ที่ระดับนี้และต่ำกว่า โดยเฉพาะหากรายได้หยุดหดตัวหรือมีสัญญาใหม่ใหญ่ ปันผล ~2.36% ช่วย cushion ระหว่างรอ",
-    "disclaimerSources": "ที่มา: StockAnalysis.com (EPS diluted TTM $6.74, เป้านักวิเคราะห์ $92.50 จาก 2 ราย), Yahoo Finance (EPS TTM $6.76, กรอบ 52 สัปดาห์ $52.73–$100.00), MarketBeat (รอบก่อน)"
+    "chart": "ราคา MMS อยู่ที่ {{px}} ในกรอบ 52 สัปดาห์ $51.04–$100.00 ผลประกอบการ FY2026: รายได้ $5.23B (−3.7%) กำไรสุทธิ $393M operating margin 11.7% (FY2025 9.7%) กระแสเงินสดอิสระเหลือ $69M จากลูกหนี้ที่ค้างเก็บ (DSO 93 วัน) โดยบริษัทระบุว่าเก็บเงินจากลูกค้ารายใหญ่ได้มากกว่า $330M ถึง 13 พ.ย. 2569",
+    "valuation": "FV = ค่าเฉลี่ยของ 2 วิธีที่ยึดตลาดทั้งคู่ (ไม่ใช้ r,g): P/E มัธยฐานประวัติ 5 ปีของ MMS และ EV/EBITDA มัธยฐานของ peer 5 ราย ได้ {{fv}} · MOS {{mos}} สูงกว่า 40% จึงต้องอ่านคู่กับความอ่อนไหวต่อไปนี้ (ตัวเลขสมมติฐานเป็นของรายงานนี้): (1) ตัดผล incentive ของ VA ออก (EPS 7.27 − 1.05 = 6.22 และสมมติให้รายได้ incentive ~$75M หายจาก EBITDA ทั้งหมด) → FV ราว $107 (2) ใช้กรอบ FY2027 รวม Agile Defense (GAAP EPS กลาง $6.40 · adjusted EBITDA กลาง ~$708M ซึ่งนิยามต่างจาก EBITDA ของ peer · บวกหนี้ดีล $660M · หุ้น 52.1M) → ราว $110 (3) ใช้ตัวคูณต่ำ 13.7x และ 9.5x → ราว $101 (4) ถ้าตลาดให้ P/E 9.7x เท่า FY2026 ต่อไป มูลค่าจะอยู่ราว $71 ใกล้ราคาตลาด — ส่วนลดนี้จะปิดได้ก็ต่อเมื่อตัวคูณกลับขึ้น · DCF ไม่ใช้เป็นขา: FCF TTM เป็นบวกแต่ถูกกดจากลูกหนี้ และถ้าเปลี่ยนฐาน FCF จาก $69M เป็นกรอบ FY2027 มูลค่าจะต่างกันเกิน 2 เท่า · ดีล Agile Defense (ราคาประกาศ $660M เป็นเงินสด บวกเงินจ่ายเพิ่มตามผลงาน ปิดดีล 18 พ.ย. 2569) ยังไม่อยู่ในตัวเลขงบ FY2026 ที่ใช้คำนวณ บริษัทคาด leverage pro forma ราว 2.3x · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (2 ราย) เป็นบริบทเท่านั้น",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบจุดซื้อ MOS 30% ({{mos30}}) ส่วนเผื่อ {{mos}} เป็นประมาณการที่ไวต่อตัวคูณที่ตลาดยอมให้ (ดูหมวด 3) เป้านักวิเคราะห์ {{analyst.target}} ({{analyst.pct}})",
+    "mos": "ราคาต่ำกว่ามูลค่าเหมาะสมที่อิงตัวคูณประวัติและ peer · ไวต่อสมมติฐานตัวคูณ",
+    "verdictHeadline": "ถูกเมื่อเทียบตัวคูณ แต่ต้องพิสูจน์กระแสเงินสดและรายได้ FY2027",
+    "verdictBody": "Maximus (MMS) ให้บริการ government health & human services outsourcing รายได้ FY2026 $5.23B (−3.7%) กำไรสุทธิ $393M GAAP diluted EPS {{eps}} (adjusted $8.24) มูลค่าเหมาะสม {{fv}} จาก P/E ประวัติและ EV/EBITDA peer คิดเป็น upside {{upside}} แต่บริษัทให้กรอบ adjusted EPS FY2027 $7.50–8.00 ต่ำกว่า FY2026 เพราะไม่รวม incentive ของ VA ความเสี่ยงหลักคือรายได้หลัก กระแสเงินสดที่ต้องกลับมาตามกรอบ และหนี้ที่เพิ่มจากการซื้อ Agile Defense",
+    "strategy": "ราคา {{px}} อยู่ต่ำกว่าจุดซื้อ MOS 30% ({{mos30}}) เหมาะกับผู้ลงทุนที่ถือ 2–3 ปีและรับความเสี่ยงนโยบายภาครัฐได้ ทยอยสะสมและติดตามงบไตรมาสถัดไป (คาด 4 ก.พ. 2570) ว่า DSO ลดลงและ FCF เดินตามกรอบ $700–800M หรือไม่",
+    "disclaimerSources": "ที่มา: Maximus FY2026 earnings release (19 พ.ย. 2569) · ประกาศดีล Agile Defense (19 ต.ค. 2569) · StockAnalysis.com (EBITDA, net debt, ตัวคูณ peer, เป้านักวิเคราะห์) · Yahoo Finance"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (คนละตระกูล)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "valHint": "เฉลี่ย 2 วิธีที่ยึดตลาด",
+    "chartHint": "ราคารายเดือนย้อนหลังราว 1 ปี"
   },
   "catalysts": [
-    "<b>Medicaid ฟื้นตัว:</b> หลัง continuous enrollment ถูก unwind เสร็จ งาน redetermination และ enrollment ใหม่จะกลับมา สร้าง revenue ระลอกใหม่",
-    "<b>AI/Digital Government Transformation:</b> รัฐบาลสหรัฐเร่ง modernize ระบบ IT ขนาดใหญ่ MAXIMUS มีตำแหน่งที่ดีรับงานดิจิทัล human services ที่ซับซ้อน",
-    "<b>Medicare/Federal Programs แข็งแกร่ง:</b> งาน Medicare enrollment, appeals และ Quality Improvement Organization (QIO) เป็นรายได้ recurring ระยะยาว ไม่ผันผวนตาม Medicaid",
-    "<b>ขยายต่างประเทศ:</b> UK, Australia, Canada ให้ geographic diversification และ revenue ที่เติบโตสม่ำเสมอ ลดความเสี่ยง US policy",
-    "<b>Valuation ถูกมาก:</b> P/E (GAAP) ~8.3x เทียบมัธยฐาน 5 ปี 17.7x (ช่วง 13.7–29.4x) บ่งชี้ตลาดให้ตัวคูณต่ำมากเทียบประวัติ",
-    "<b>Free Cash Flow แข็งแกร่ง:</b> FCF $433M TTM (FCF yield ~15% ของ market cap) เปิดโอกาสซื้อหุ้นคืน (หุ้นถัวเฉลี่ยลดจาก 62.4M เหลือ 55.0M ใน FY2021–TTM) จ่ายปันผล และลดหนี้"
+    "<b>กระแสเงินสดกลับมา:</b> บริษัทให้กรอบ FCF FY2027 $700–800M เทียบ $69M ใน FY2026 โดยสมมติ DSO กลับสู่ 60–70 วัน",
+    "<b>Agile Defense:</b> ปิดดีล 18 พ.ย. 2569 ขยายงานด้านกลาโหมและความมั่นคง กรอบรายได้ FY2027 $5.45–5.65B รวมรายได้ราว 10 เดือนแล้ว",
+    "<b>Pipeline:</b> มูลค่ารวม $44.8B และอัตราชนะ recompete ราว 89%",
+    "<b>Margin สูงขึ้น:</b> operating margin FY2026 11.7% จาก 9.7% โดยเฉพาะ U.S. Federal Services (18.1%)",
+    "<b>คืนเงินผู้ถือหุ้น:</b> วงเงินซื้อหุ้นคืนคงเหลือ $400M (13 พ.ย. 2569) และปันผลไตรมาสละ $0.33"
   ],
   "risks": [
-    "<b>Medicaid Budget Cuts:</b> ความเสี่ยงหลักที่ตลาดกังวล หากรัฐบาลกลางลดงบ Medicaid อย่างถาวร ปริมาณงาน enrollment ลดลงถาวร กระทบรายได้ระยะยาว",
-    "<b>Contract Concentration:</b> รายได้กระจุกตัวกับรัฐบาลกลางสหรัฐ การสูญเสียสัญญาใหญ่หรือ re-bid ราคาต่ำกว่า อาจกระทบรายได้ทันที",
-    "<b>Political/Policy Risk:</b> การเปลี่ยนรัฐบาล นโยบาย privatization หรือ insourcing บริการรัฐ สร้างความไม่แน่นอนระยะยาว",
-    "<b>Margin Pressure:</b> สัญญาต้นทุนบวกกำไรคงที่ (cost-plus) ถูกแทนด้วยสัญญา fixed-price มากขึ้น เพิ่มความเสี่ยงต้นทุนเกิน",
-    "<b>Labor/Inflation:</b> ธุรกิจ labor-intensive ต้นทุนพนักงานเพิ่มขึ้น โดยเฉพาะ back-office processing อาจกดดัน margin",
-    "<b>การแข่งขัน:</b> Leidos, SAIC, Accenture Federal และ IT service providers รายใหญ่แข่งขันชิงสัญญา digital transformation ภาครัฐ"
+    "<b>Incentive ของ VA ไม่อยู่ในกรอบ:</b> FY2026 มีส่วน adjusted EPS ราว $1.05 จาก VA MDE incentive ซึ่งกรอบ FY2027 ไม่รวมไว้",
+    "<b>ยอดสัญญาใหม่ต่ำ:</b> book-to-bill ย้อนหลัง 12 เดือน 0.5x (Q4 ราว 1.0x) เสี่ยงต่อการเติบโตรายได้หลัก",
+    "<b>การเก็บเงินและลูกหนี้:</b> ลูกหนี้ $1.34B (ปีก่อน $898M) หากเก็บช้าต่อ FCF จะพลาดกรอบ",
+    "<b>หนี้หลังซื้อกิจการ:</b> บริษัทคาด leverage pro forma ราว 2.3x (กรอบเป้าหมาย 2–3x) และดอกเบี้ย FY2027 ราว $110M",
+    "<b>นโยบายและงบประมาณภาครัฐ:</b> รายได้พึ่งโครงการรัฐบาลกลางและรัฐ การเปลี่ยนงบ Medicaid หรือการ insource กระทบปริมาณงาน",
+    "<b>ต่างประเทศ:</b> ส่วน Outside the U.S. ขาดทุนจากการดำเนินงาน $5.6M ใน FY2026"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $6.74 (GAAP diluted TTM) × P/E 17.7x — 17.7x คือมัธยฐานย้อนหลัง FY2021–25 (ราคาเฉลี่ยของปี ÷ EPS ของปี, ช่วง 13.7–29.4x) มาจากประวัติของหุ้นเอง ไม่ได้ลอกจาก P/E ปัจจุบัน",
-      "FCF TTM $433M (ตาราง [3]) คงที่ 0%/ปี 5 ปี (สมมติฐานเอง เพราะรายได้ TTM −3.3%) · r 10% · terminal g 2% (สมมติฐานเอง) — PV ของ FCF ปี 1–5 = $433M × 3.7908 = $1,641M · TV = $433M × 1.02 ÷ (10%−2%) = $5,521M → PV $3,428M (TV = 67.6% ของมูลค่า) · รวม $5,069M ÷ 52.36M หุ้น = $96.83 (FCF หลังดอกเบี้ยแล้ว จึงไม่หักหนี้สุทธิซ้ำ)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$92.50 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา MMS",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.37"
-          ],
-          [
-            "P/E ออก",
-            "10x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.96"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.49"
-          ],
-          [
-            "P/E ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.96"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.47"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.96"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      73.65,
-      110.38,
-      142.04
-    ]
-  },
-  "_sig": "sha256:b258da1e6ef452f45e1caa7f143f1adc71f0983e530ae6462429888669652798"
+  "_sig": "sha256:e95887507a13dfedee367efe52046519a55c3c766268479b8ad83e8cd4846b1c"
 }
