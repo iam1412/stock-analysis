@@ -13,12 +13,12 @@
       "Industrials",
       "Factory Automation"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Macrotrends"
+      "Rockwell Automation FY2026 earnings release (SEC 8-K ex99)"
     ],
     "themeLegacy": {
       "accent": "#C8341E",
@@ -34,6 +34,9 @@
       "updated": "2026-09-21T23:32:21+07:00",
       "v2Hash": "4dd90f92ce85",
       "prevHash": "c94c752a42d3"
+    },
+    "litReasons": {
+      "$12.54": "GAAP diluted EPS FY2026 จากรายงานผลประกอบการ เป็นเลขประวัติ"
     }
   },
   "market": {
@@ -94,54 +97,78 @@
     }
   },
   "fundamentals": {
-    "dps": 5.52,
-    "bvps": 27.3,
-    "shares": 114000000,
-    "peAvg5y": 28,
-    "eps": 10.53,
-    "revenue": 8340000000,
-    "opMargin": 20.4,
+    "dps": 5.8,
+    "bvps": 32.36,
+    "shares": 109758673,
+    "peAvg5y": 28.3,
+    "eps": 13.42,
+    "revenue": 8989000000,
+    "opMargin": 23.4,
     "beta": 1.25,
     "fy": {
-      "period": "FY2025",
-      "netIncome": 875000000
+      "period": "FY2026",
+      "netIncome": 1409000000
     },
-    "epsForward": 11.7,
-    "epsBasis": "gaap-ttm"
+    "epsForward": 15,
+    "epsBasis": "adj-ttm",
+    "netDebt": 2847000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (TTM adj EPS)",
+      "label": "P/E ย้อนหลัง 5 ปี (adj EPS FY2026)",
+      "family": "market",
       "inputs": {
-        "multiple": 32,
-        "multipleSource": "author"
+        "multiple": 28.3,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2026"
       },
-      "family": "market"
-    },
-    {
-      "method": "pe",
-      "label": "Forward P/E (FY26E)",
-      "inputs": {
-        "multiple": 32,
-        "multipleSource": "author",
-        "base": "epsForward"
-      },
-      "baseLabel": "FY26E",
-      "family": "market"
+      "note": "มัธยฐานของ ราคาเฉลี่ยทั้งปีงบ ÷ adj EPS ปีเดียวกัน: FY22 28.2x · FY23 23.9x · FY24 28.3x · FY25 28.6x · FY26 31.3x (adj EPS จากรายงานผลประกอบการของบริษัท · ราคาเฉลี่ยจาก median-multiples ของรีโป) · มัธยฐานนี้อยู่ใกล้ P/E ปัจจุบันโดยบังเอิญ ที่มาคือค่าย้อนหลังที่คำนวณได้ ไม่ได้ตั้งจากราคาวันนี้"
     },
     {
       "method": "pfcf",
-      "label": "P/FCF Valuation",
+      "label": "P/FCF ย้อนหลัง 5 ปี (FY2026 ไม่รวมเงินคืนภาษีนำเข้า)",
+      "family": "market",
       "inputs": {
-        "multiple": 30,
-        "multipleSource": "author"
+        "multiple": 27.6,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2026"
       },
       "override": {
-        "fcf": 1369140000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 1561121126,
+        "why": "FCF FY2026 $1,701M หักเงินสดครั้งเดียวจากเงินคืนภาษีนำเข้าและดอกเบี้ย $108M แล้วคิดต่อหุ้นปรับลด 112.0M (ฐานเดียวกับตัวคูณย้อนหลัง)"
       },
-      "family": "market"
+      "note": "มัธยฐานของราคาเฉลี่ยทั้งปีงบ ÷ FCF ต่อหุ้นปรับลด FY22–FY26 ค่ารายปีแกว่งกว้าง (ต่ำสุดราว 25 สูงสุดราว 50 เท่า) ตามเงินทุนหมุนเวียน จึงใช้มัธยฐาน"
+    },
+    {
+      "method": "pe",
+      "role": "context",
+      "label": "Forward P/E (กลางกรอบคาดการณ์ FY2027)",
+      "baseLabel": "FY27E",
+      "inputs": {
+        "multiple": 28.3,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2026",
+        "base": "epsForward"
+      },
+      "note": "บริบทเท่านั้น: ใช้กลางกรอบ adj EPS ที่บริษัทคาด $14.50–15.50 — ไม่นับเข้า FV เพราะเป็นวิธี P/E ซ้ำ"
+    },
+    {
+      "method": "dcf",
+      "role": "context",
+      "label": "DCF (ดูประกอบ)",
+      "inputs": {
+        "g1": 8,
+        "years1": 5,
+        "tg": 3,
+        "r": 9.5,
+        "rfCurrency": "USD"
+      },
+      "override": {
+        "fcf": 1561121126,
+        "why": "ใช้ FCF ฐานเดียวกับขา P/FCF"
+      },
+      "note": "ไม่นับเข้า FV เพราะมูลค่าปลายงวดเกิน 75% ของมูลค่าปัจจุบันรวม"
     }
   ],
   "fvWeights": null,
@@ -162,26 +189,26 @@
     ],
     "custom": [
       {
-        "label": "ROE / ROIC",
-        "value": "~27.2% / 14.6%",
-        "note": "ROA ~8.2% · capital-light services",
+        "label": "ROE / Adj. ROIC",
+        "value": "38.7% / 20.4%",
+        "note": "ROE จาก StockAnalysis · ROIC ปรับปรุงตามบริษัท (FY25 14.6%)",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~114M shares",
-      "pe": "adj EPS {{eps}} · GAAP EPS $7.67",
-      "peAvg5y": "ปัจจุบันแพงกว่าค่าเฉลี่ยมาก",
-      "pbv": "BVPS ~$27.3 · ROE สูงมาก",
-      "netIncomeFy": "adj $1.20B · GAAP ฟื้นจาก FY24",
-      "eps": "adj; GAAP $7.67 · FY25",
-      "bvps": "equity ~$3.1B",
-      "revenue": "FY25 (ก.ย.) +1% YoY จาก FY24",
-      "opMargin": "FCF/Share $12.01",
-      "yield": "grower 17 ปีต่อเนื่อง",
+      "mcap": "หุ้นคงเหลือราว 109.8M หุ้น",
+      "pe": "adj EPS {{baseEps}} · GAAP EPS FY26 {{lit:$12.54}}",
+      "peAvg5y": "ฐาน adj EPS ราคาเฉลี่ยรายปีงบ",
+      "pbv": "ซื้อหุ้นคืนทำให้ส่วนทุนเล็ก",
+      "netIncomeFy": "GAAP (ส่วนของ ROK) · adj $1,507M",
+      "eps": "adj FY26 (ก.ย.) โต 27% จาก FY25",
+      "bvps": "ส่วนของผู้ถือหุ้น $3,552M",
+      "revenue": "FY26 โต 8% (organic 8%)",
+      "opMargin": "segment margin รวม · FY25 20.4%",
+      "yield": "ปันผลรายไตรมาสเพิ่มเป็น $1.45 จาก $1.38",
       "beta": "cyclical industrial · ผันผวนกว่าตลาด"
     },
-    "hint": "ข้อมูล FY2025 (ก.ย.) · adj EPS {{eps}}"
+    "hint": "ข้อมูล FY2026 (สิ้นสุด ก.ย. 2026) · adj EPS {{baseEps}}"
   },
   "scenarios": {
     "years": 3,
@@ -191,162 +218,61 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 5,
-        "exitMultiple": 26,
-        "divCum": 17.7,
-        "desc": "cycle ชะลอ/ลูกค้าชะลอ capex"
+        "growth": 3,
+        "exitMultiple": 23.9,
+        "divCum": 17.9,
+        "desc": "การเติบโตชะลอแรง ลูกค้าเลื่อน capex และตัวคูณลงไปที่ต่ำสุด 5 ปี"
       },
       {
-        "growth": 8,
-        "exitMultiple": 30,
-        "divCum": 18,
-        "desc": "ฟื้น cycle + reshoring ปกติ"
+        "growth": 10,
+        "exitMultiple": 28.3,
+        "divCum": 18.3,
+        "desc": "ทำได้ตามคาดการณ์ FY2027 แล้วโตราว 9% ต่อปี ตัวคูณกลับสู่มัธยฐาน"
       },
       {
-        "growth": 11,
-        "exitMultiple": 33,
-        "divCum": 18.5,
-        "desc": "reshoring เร่ง + AI factory demand พุ่ง"
+        "growth": 14,
+        "exitMultiple": 31.3,
+        "divCum": 18.9,
+        "desc": "reshoring และ data center เร่งตัว ตัวคูณทรงที่ระดับ FY2026"
       }
     ],
-    "exitDp": 0,
-    "note": "แม้แต่ Bull case (+11%/ปี + P/E ออก 33x) ให้ผลตอบแทนจำกัดใน 3 ปี จากราคาปัจจุบัน {{px}} สะท้อนว่าราคาตีมูลค่าล่วงหน้าไว้สูง ผลตอบแทนแต่ละฉากดูในการ์ดด้านบน ความเสี่ยงขาลงมากกว่าขาขึ้น"
+    "exitDp": 1,
+    "note": "จากราคา {{px}} ฉาก Base ให้ผลตอบแทนราว {{scn.base.ret}} ใน 3 ปี ส่วนฉาก Bear ให้ {{scn.bear.ret}} ความเสี่ยงหลักคือ EPS ของ FY2026 ฟื้นตัวมาแรงและธุรกิจเป็นวัฏจักร"
   },
   "analyst": {
-    "target": 464,
-    "n": null,
-    "rating": "Hold",
-    "asOf": null
+    "target": 441.4,
+    "n": 25,
+    "rating": "Buy",
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา ROK ปรับตัวขึ้นแรงในรอบปี สะท้อนการเก็งการฟื้นตัวของ automation cycle รวมถึง reshoring tailwind และโครงการ electrification ในสหรัฐฯ ราคาทะลุขึ้นอย่างรวดเร็วช่วง ม.ค.–มิ.ย. 2569 แตะราว $495 ปลายเดือนมิ.ย. แล้วย่อลงช่วง ส.ค.–ก.ย. 2569 ปัจจุบันอยู่ที่ {{px}} ต่ำกว่า 52w high ที่ $497.36 แต่ยังสูงกว่า Fair Value {{fv}} ชี้ว่าตลาดยังเก็งการฟื้นตัวไว้สูง",
-    "valuation": "วิธี P/E (TTM adj) ให้ค่าต่ำสุดที่ $336.96 สะท้อน EPS ฐาน FY25 ที่ยังอยู่ระดับ cyclical trough ฟื้นตัว · วิธี Forward P/E ให้ค่าสูงสุดที่ $374.40 เก็งกำไรการเติบโตต่อ FY26 · P/FCF ที่ $360.30 เป็นตัวกลางที่สมดุล · DDM ให้ yield เพียง 1.15% ซึ่งต่ำเกินไปจึงไม่นำมาเฉลี่ย เป็นแค่ floor · เฉลี่ย 3 วิธี = $357.22 ปัดเป็น {{fv}} ราคาปัจจุบัน {{px}} สูงกว่า FV ตามส่วนต่างที่แสดงในกล่องสรุป",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่า Fair Value {{fv}} อย่างมีนัยสำคัญ (MOS {{mos}}) แม้ต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ 24 ราย ที่ $479 ชี้ว่าตลาดตีราคา \"ฟื้นตัวสมบูรณ์\" ไว้ล่วงหน้าแล้ว จุดซื้อที่น่าสนใจคือใกล้ MOS 20% ที่ {{mos20}} หรือ MOS 30% ที่ {{mos30}} (deep value)",
-    "mos": "ราคาแพงกว่ามูลค่าเหมาะสมมาก — ไม่มี Margin of Safety · ความเสี่ยงสูง",
-    "verdictHeadline": "Rockwell Automation — ของดีคุณภาพสูง แต่ราคาแพงสุดในประวัติศาสตร์ · รอย่อใกล้ $286",
-    "verdictBody": "ROK เป็นผู้นำ industrial automation ของสหรัฐฯ ที่มี moat แข็งแกร่งจาก PLC Logix, FactoryTalk software และ Lifecycle Services ได้รับ tailwind จาก reshoring, electrification และ AI data-center อย่างไรก็ตาม ราคาที่ปรับขึ้นในรอบปีทำให้ P/E สูงกว่ามัธยฐาน 5 ปี (33.2x) สำหรับ cyclical ที่โต 5–8% normalized Fair Value {{fv}} บ่งชี้ MOS {{mos}} และแม้แต่ Bull case ก็แทบไม่ให้ผลตอบแทนจากราคานี้",
-    "strategy": "หลีกเลี่ยงที่ราคาปัจจุบัน {{px}} (P/E ~39x แพงกว่า FV {{mos}}) · รอย่อเข้าโซน MOS 20% ที่ {{mos20}} หรือ MOS 30% ที่ {{mos30}} จึงจะน่าสนใจ · ผู้ถือหุ้นระยะยาวอาจทยอย Take profit บางส่วน",
-    "disclaimerSources": "ที่มาข้อมูล: StockAnalysis.com / Yahoo Finance / Rockwell Automation Investor Relations / Macrotrends"
+    "chart": "ราคา ROK อยู่ที่ {{px}} ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} หลังบริษัทรายงานผล FY2026 ที่ยอดขายโต 8% และ adj EPS โต 27% เทียบกับมูลค่าเหมาะสมรอบใหม่ {{fv}}",
+    "valuation": "FV {{fv}} เฉลี่ยเท่ากันจาก 2 วิธีที่อิงตัวคูณย้อนหลังของ ROK เอง คือ P/E บน adj EPS ({{leg1}}) และ P/FCF ({{leg2}}) ทั้งสองวิธีเป็นวิธีอิงราคาตลาดในอดีต จึงบอกได้ว่าถูกหรือแพงเทียบกับที่ตลาดเคยให้ ไม่ใช่มูลค่าจากกระแสเงินสดโดยตรง · บริบท: Forward P/E บนกลางกรอบ FY2027 ให้ {{leg3}} และ DCF (r 9.5% · โต 8% 5 ปี · ระยะยาว 3%) ให้ {{leg4}} ซึ่งไม่นับเข้า FV เพราะมูลค่าปลายงวดเกิน 75% · ฐานรอบนี้เปลี่ยนจาก FY2025 เป็น FY2026 และตัวคูณเปลี่ยนจากค่าที่ผู้เขียนกำหนดเป็นมัธยฐานที่วัดจริง · รายการจากการยุบ Sensia และเงินคืนภาษีนำเข้า: กำไรและภาษีจาก Sensia ถูกตัดออกจาก adj EPS แล้ว ส่วนผลสุทธิของภาษีนำเข้าราว 11 เซนต์ต่อหุ้นยังอยู่ใน adj EPS",
+    "gauge": "ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} จากราว 25 ราย จุดซื้อที่มีส่วนเผื่อความปลอดภัยคือ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%)",
+    "mos": "ราคาตลาดสูงกว่ามูลค่าเหมาะสมเล็กน้อย — ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "Rockwell Automation — ธุรกิจคุณภาพดีในรอบฟื้นตัว ราคาใกล้มูลค่าแต่ยังไม่มีส่วนเผื่อ",
+    "verdictBody": "FY2026 ยอดขาย $8,989M โต 8% · segment margin รวม 23.4% (FY25 20.4%) · adj EPS {{baseEps}} โต 27% · FCF $1,701M และบริษัทคาด adj EPS FY2027 ไว้ที่ $14.50–15.50 FV {{fv}} ให้ MOS {{mos}} โดยตลาดตั้งราคาบนการเติบโตของ FY2027 ไปแล้วบางส่วน",
+    "strategy": "ที่ราคา {{px}} ควรรอมากกว่าไล่ซื้อ · โซนสะสมที่น่าสนใจคือ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%) · ผู้ถืออยู่แล้วถือต่อได้โดยติดตามคำสั่งซื้อและมาร์จิ้นรายไตรมาส",
+    "disclaimerSources": "ที่มาข้อมูล: StockAnalysis.com / Yahoo Finance / Rockwell Automation earnings releases FY2023, FY2024, FY2026 (SEC 8-K ex99)"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธี · adj EPS {{eps}}"
+    "valHint": "เฉลี่ย 2 วิธี (อิงตลาดทั้งคู่) · adj EPS {{baseEps}}"
   },
   "catalysts": [
-    "<b>Reshoring tailwind:</b> นโยบาย reshoring/nearshoring ในสหรัฐฯ หนุนความต้องการ automation โรงงานระยะยาว",
-    "<b>Electrification & EV:</b> โรงงานแบตเตอรี่ EV และ gigafactory ใช้ระบบ automation ของ ROK สูง",
-    "<b>Data-center automation:</b> โครงสร้างพื้นฐาน AI/data center ต้องการ power management และ control systems",
-    "<b>Cycle recovery:</b> คำสั่งซื้อฟื้นตัวจาก trough FY24 backlog เริ่มดีขึ้น FY25–26",
-    "<b>Dividend grower 17 ปี:</b> สร้างความเชื่อมั่นระยะยาว ปันผลเติบโตสม่ำเสมอ",
-    "<b>FactoryTalk / Software:</b> recurring revenue จาก software/SaaS ช่วยลด cyclicality"
+    "<b>คาดการณ์ FY2027:</b> organic sales โต 6–9% และ adj EPS $14.50–15.50",
+    "<b>Software & Control:</b> ยอดขาย FY26 $2,818M จาก $2,383M และ segment margin 33.8% จาก 29.7%",
+    "<b>Intelligent Devices:</b> ยอดขาย $4,185M จาก $3,756M margin 20.0% จาก 18.0%",
+    "<b>คืนเงินผู้ถือหุ้น:</b> ซื้อหุ้นคืน FY26 ราว 3.1M หุ้น ($1,254M) วงเงินเหลือ $673M และเพิ่มปันผลรายไตรมาสเป็น $1.45",
+    "<b>Reshoring และ data center:</b> ความต้องการระบบอัตโนมัติในโรงงานและโครงสร้างพื้นฐานระยะยาว"
   ],
   "risks": [
-    "<b>Valuation สูงสุดในประวัติศาสตร์:</b> P/E 45.6x สำหรับ cyclical industrial ที่โต 5–8% normalized ถือว่าแพงมาก",
-    "<b>Cyclical downturn risk:</b> ถ้า capex ลูกค้าชะลอ/recession EPS ร่วงแรงมาก (FY24 ลง −19% YoY)",
-    "<b>GAAP vs adj gap:</b> GAAP EPS $7.67 ต่ำกว่า adj {{eps}} อย่างมีนัย ส่วนต่างใหญ่จากค่าใช้จ่าย restructuring/amortization",
-    "<b>เป้านักวิเคราะห์ใกล้ราคา:</b> เป้าเฉลี่ย $479 (24 ราย) ใกล้ราคาปัจจุบัน {{px}} แต่สูงกว่า FV ของเรามาก สะท้อนว่าตลาดเก็งไว้สูง",
-    "<b>Competition ทวีความรุนแรง:</b> Siemens, ABB, Emerson แข่งขันสูง และผู้ผลิต PLC จากเอเชีย",
-    "<b>Tariff/trade risk:</b> ห่วงโซ่อุปทานโลก สงครามการค้า อาจกระทบ margin"
+    "<b>วัฏจักรลูกค้า:</b> adj EPS ของ FY24 เคยลดลง 20% จาก FY23",
+    "<b>ฐานกำไรสูง:</b> FY2026 โตแรง ถ้าคำสั่งซื้อชะลอ ตัวคูณและกำไรอาจหดพร้อมกัน",
+    "<b>Lifecycle Services:</b> ยอดขายลดจาก $2,203M เหลือ $2,071M และคาดการณ์ FY2027 มีผลจากการขายกิจการออกราว 1.5% ของยอดขายรวม (ปี FY2026 บริษัทยุบกิจการร่วมทุน Sensia)",
+    "<b>ภาษีนำเข้า:</b> FY26 มีรายการเงินคืนภาษีครั้งเดียว และนโยบายการค้ายังเปลี่ยนได้",
+    "<b>หนี้:</b> หนี้ระยะสั้นและยาวรวม $3,280M เทียบเงินสด $433M",
+    "<b>การแข่งขัน:</b> ผู้เล่นระบบอัตโนมัติรายใหญ่ของโลก เช่น Siemens ABB และ Emerson"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "adj EPS (TTM) $10.53 × P/E เป้าหมาย ~32x — P/E เฉลี่ย 5 ปีระดับ normalized สำหรับ cyclical industrial คุณภาพสูง",
-      "FY26E adj EPS คาดการณ์ $11.70 × P/E เป้าหมาย ~32x — อิงการฟื้นตัว cycle และ consensus estimate midpoint",
-      "FCF/Share $12.01 × P/FCF เป้าหมาย ~30x — สะท้อน free cash flow ที่แข็งแกร่งและความสามารถในการจ่ายปันผลต่อเนื่อง"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$464 (Hold/Neutral)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.19"
-          ],
-          [
-            "P/E ออก",
-            "26x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$17.70"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$13.26"
-          ],
-          [
-            "P/E ออก",
-            "30x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$18.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +11%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$14.40"
-          ],
-          [
-            "P/E ออก",
-            "33x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$18.50"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      316.94,
-      397.8,
-      475.2
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา ROK",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 357,
-    "fvRange": [
-      337,
-      374
-    ]
-  },
-  "_sig": "sha256:a515b790dfd23b9e06465e15e51d8878dde4eed968892bda8c40b5307af1b915"
+  "_sig": "sha256:83287f4f1cd1f2ce93fbb0ec3ba0f04b492c31578a39b06a515415b9425eac1e"
 }
