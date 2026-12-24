@@ -12,12 +12,13 @@
       "Healthcare",
       "Hospital Operator"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis",
-      "งบ TTM (StockAnalysis)"
+      "HCA Q3 2026 earnings release (27 ต.ค. 2026)",
+      "HCA Q2 2026 earnings release (guidance 14 ก.ค. 2026)"
     ],
     "themeLegacy": {
       "accent": "#003087",
@@ -93,39 +94,40 @@
     }
   },
   "fundamentals": {
-    "eps": 29.87,
+    "eps": 28.79,
     "dps": 3.12,
-    "shares": 216500000,
-    "epsForward": 29.49,
-    "revenue": 78000000000,
-    "netIncome": 6800000000,
-    "roic": 15.9,
-    "grossMargin": 42.6,
-    "beta": 1.13,
-    "epsBasis": "gaap-ttm"
+    "shares": 208892500,
+    "epsForward": 30.08,
+    "revenue": 78701000000,
+    "netIncome": 6776000000,
+    "grossMargin": 42.8,
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E Valuation (กำไรตัดรายการย้อนงวด)",
       "inputs": {
         "multiple": 13.9,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS {{eps}} = EPS diluted TTM $30.22 หักผลสุทธิของโครงการ Florida ส่วนที่เป็นงวดก่อนปี 2026 (รายได้ ~$980M หักค่าใช้จ่าย ~$557M ใน Q2/2026 = ~$423M ก่อนภาษี) โดยสมมติอัตราภาษี 24% ของผู้วิเคราะห์ (~$1.43/หุ้น ไม่ได้หักส่วนของผู้มีส่วนได้เสียน้อย) × P/E {{leg1.multiple}} = มัธยฐาน 5 ปีงบของ HCA เอง (ราคาเฉลี่ยของปี ÷ EPS GAAP ช่วง 10.3x–15.4x)"
     },
     {
       "method": "pfcf",
-      "label": "P/FCF Valuation (ตระกูลเดียวกับ P/E — นับเป็นเสียงเดียว)",
+      "label": "P/FCF Valuation (อิงตลาดเหมือน P/E)",
       "inputs": {
         "multiple": 15.5,
         "multipleSource": "median5y"
       },
       "override": {
-        "fcf": 5670135000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 5973000000,
+        "shares": 224200000,
+        "why": "FCF TTM และหุ้นถัวเฉลี่ยปรับลด TTM ฐานเดียวกับมัธยฐานย้อนหลัง"
       },
-      "family": "market"
+      "family": "market",
+      "note": "FCF/หุ้น $26.64 (FCF TTM หารหุ้นถัวเฉลี่ยปรับลด 224.2M) × {{leg2.multiple}} = มัธยฐาน 5 ปีงบ FY2021–25 (ราคาเฉลี่ยของปี ÷ FCF ต่อหุ้น ช่วง 12.2 ถึง 15.8 เท่า) ไม่ได้ปรับกระแสเงินสดของโครงการ Florida เพราะไม่ทราบงวดรับเงินจากเอกสารที่อ่าน"
     }
   ],
   "fvWeights": null,
@@ -141,38 +143,34 @@
       "revenue",
       "custom:1",
       "netIncome",
-      "roic",
       "eps",
       "grossMargin",
-      "yield",
-      "beta"
+      "yield"
     ],
     "custom": [
       {
         "label": "FCF Yield (TTM)",
-        "value": "~6.5%",
-        "note": "FCF $6.0B ÷ Market Cap",
+        "value": "~5.6%",
+        "note": "FCF $5.97B ÷ Market Cap ~$106B",
         "tone": "neu"
       },
       {
-        "label": "กำไรจากการดำเนินงาน TTM",
-        "value": "~$12.1B",
-        "note": "Operating margin ~15.5%"
+        "label": "Adj. EBITDA guidance 2026",
+        "value": "$15.4–16.1B",
+        "note": "บริษัทคาดอยู่ครึ่งบนของกรอบ (ณ Q3)"
       }
     ],
     "notes": {
-      "mcap": "คงเหลือ",
-      "pe": "(diluted)",
-      "peForward": "EPS FY2026e consensus $29.49",
-      "revenue": "+7.3% YoY (FY25: $75.6B)",
-      "netIncome": "FY25: $6.78B • Net margin ~8.8%",
-      "roic": "ROE N/A (equity ติดลบจาก buybacks)",
-      "eps": "FY24 $22.00 → FY25 $28.33",
-      "grossMargin": "FY24 40.6% → FY25 41.5%",
-      "yield": "{{dps}}/sh ต่อปี",
-      "beta": "ความผันผวนใกล้เคียงตลาด"
+      "mcap": "หุ้นคงเหลือ 208.9M",
+      "pe": "EPS ตัดรายการย้อนงวด",
+      "peForward": "EPS FY2026e consensus $30.08 (รวมรายการย้อนงวด)",
+      "revenue": "TTM +5.8% • Q3/26 +3.6% YoY",
+      "netIncome": "TTM ถึง Q3/26 • Net margin ~8.6%",
+      "eps": "GAAP TTM $30.22 ก่อนปรับ",
+      "grossMargin": "FY24 40.6% → FY25 41.5% → TTM 42.8%",
+      "yield": "{{dps}}/sh ต่อปี ($0.78 ต่อไตรมาส)"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 • งบ TTM"
+    "hint": "งบถึง Q3/2026 (30 ก.ย. 2026) • TTM"
   },
   "scenarios": {
     "years": 3,
@@ -182,158 +180,63 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
-        "exitMultiple": 12,
+        "growth": 1,
+        "exitMultiple": 11.5,
         "divCum": 9.36,
-        "desc": "Medicaid ตัดหนัก + GLP-1 กด volume"
+        "desc": "payer mix แย่ลง + เงินอุดหนุน Medicaid ลด + de-rate"
       },
       {
-        "growth": 10,
+        "growth": 8,
         "exitMultiple": 14,
         "divCum": 9.36,
-        "desc": "Same-facility growth ต่อเนื่อง + buyback"
+        "desc": "volume โต + คุมต้นทุน + ซื้อหุ้นคืน"
       },
       {
-        "growth": 14,
-        "exitMultiple": 16,
+        "growth": 13,
+        "exitMultiple": 15.4,
         "divCum": 9.36,
-        "desc": "M&A ขยาย + margin expansion + re-rate"
+        "desc": "payer mix นิ่ง + margin ฟื้น + re-rate ถึงขอบบนประวัติ"
       }
     ],
-    "exitDp": 0,
-    "note": "EPS ฐาน {{eps}} (TTM) Base ใช้ EPS growth 10%/ปี และ P/E ออก 14x (ใกล้มัธยฐาน 13.9x) อิง: (1) รายได้โต ~7%/ปีล่าสุด (2) operating leverage จาก fixed-cost structure (3) หุ้นถัวเฉลี่ยลดจาก 329M (FY21) เหลือ 229M (TTM) จาก buyback ความเสี่ยงหลักใน Bear คือการตัด Medicaid (ACA Enhanced Premium Tax Credits หมดอายุ) ที่อาจ เพิ่ม uncompensated care และ uninsured population กดรายได้ ตัวเลขไม่รวมภาษีและค่าใช้จ่ายส่วนตัว ใช้เป็นกรอบอ้างอิงเท่านั้น ไม่ใช่การรับประกันผลตอบแทน"
+    "exitDp": 1,
+    "note": "EPS ฐาน {{eps}} (TTM ตัดรายการย้อนงวด) สมมติฐานการเติบโตและตัวคูณออกเป็นของผู้วิเคราะห์: Base โต 8%/ปีและ P/E ใกล้มัธยฐาน 13.9x, Bear สะท้อนแรงกด payer mix และเงินอุดหนุน Medicaid, Bull ใช้ขอบบนของ P/E ประวัติ 15.4x ตัวเลขไม่รวมภาษีและค่าใช้จ่ายส่วนตัว เป็นกรอบอ้างอิงเท่านั้น ไม่รับประกันผลตอบแทน"
   },
   "analyst": {
-    "target": 453,
-    "n": null,
+    "target": 489.14,
+    "n": 22,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนเริ่มที่ ~$460 (ต.ค. 2568) ขึ้นแตะ ~$508 (พ.ย. 2568) แล้วแกว่งขึ้นสู่จุดสูงสุดของกราฟ ~$530 (ก.พ. 2569) ก่อนปรับฐานลงต่ำสุดของช่วง ~$379 (พ.ค. 2569) และฟื้นตัวต่อเนื่องทุกเดือนตั้งแต่ มิ.ย. จนปิดล่าสุดที่ราคาปัจจุบัน {{px}} กราฟนี้แสดงเฉพาะราคา ไม่ได้อธิบายสาเหตุของการเคลื่อนไหว",
-    "valuation": "ทั้งสองวิธีใช้ตัวคูณมัธยฐานย้อนหลังของ HCA เอง (ตระกูล \"กำไร/กระแสเงินสดต่อหุ้น × ตัวคูณ\") จึงนับเป็นเสียงเดียว เฉลี่ยเท่ากันได้ Fair Value {{fv}} — นี่คือการประเมินตระกูลเดียว ความไวต่อสมมติฐาน: หาก P/E 12x FV ราว $358 (ราคาปัจจุบันสูงกว่า FV ราว 19%) หาก P/E 15x FV ราว $448 (ราคาต่ำกว่า FV ราว 4%) ขา EV/EBITDA 11x และ FCF yield 5.5% ของรอบก่อนถูกถอด เพราะไม่มีมัธยฐานที่วัดได้รองรับ ส่วนเป้านักวิเคราะห์เฉลี่ย ~$453 (21 คน) ใช้เป็นบริบทเทียบเท่านั้น ไม่ใช่ขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) จึงยังไม่มีส่วนเผื่อความปลอดภัย ราคาต้องปรับลงถึงโซน MOS 20% ที่ {{mos20}} หรือ MOS 30% ที่ {{mos30}} จึงเข้าเกณฑ์ value เป้าเฉลี่ยนักวิเคราะห์ ~$453 อยู่ใกล้ราคาปัจจุบันมากกว่า Fair Value ของรายงานนี้ ซึ่งเป็นการประเมินตระกูลเดียว ตัวเลขจึงไวต่อตัวคูณ P/E ที่เลือก (ดูความไวในหมวด 3)",
-    "mos": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} เล็กน้อย — ยังไม่มีส่วนเผื่อความปลอดภัย (ต้องรอโซน MOS 20% ที่ {{mos20}})",
-    "verdictHeadline": "HCA Healthcare — โรงพยาบาล Scale ใหญ่สุดในโลก ราคา Discount จาก Policy Fear",
-    "verdictBody": "HCA Healthcare เป็นผู้นำอันดับ 1 ของธุรกิจโรงพยาบาลเอกชนในสหรัฐฯ ด้วย scale ที่ใหญ่ที่สุด (~186 โรงพยาบาล, ~2,400 care sites) สร้าง competitive moat จาก network effect, purchasing power และ brand ที่แพทย์เลือก ราคาปัจจุบัน {{px}} ใกล้ Fair Value fundamentals ยังแข็งแกร่ง: EPS TTM {{eps}}, operating margin ~15.5%, FCF ~$6B/ปี และ buyback ที่หนุน EPS per share ระยะยาว มูลค่าเหมาะสม {{fv}} คิดจาก P/E 13.9x และ P/FCF 15.5x (ตัวคูณมัธยฐาน 5 ปีของ HCA เอง ตระกูลเดียวกัน) สะท้อน MOS {{mos}} ซึ่งใกล้เคียงราคาตลาดมากกว่ารอบก่อน เป้านักวิเคราะห์เฉลี่ย ~$453 (21 คน, rating Buy) เป็นบริบทเทียบเท่านั้น",
-    "strategy": "ราคา {{px}} ใกล้ Fair Value จึงยังไม่มีส่วนเผื่อ — รอทยอยสะสมเมื่อราคาลงสู่โซน MOS 20% ({{mos20}}) หรือต่ำกว่า ติดตามงบไตรมาสถัดไป (ประมาณ 23 ต.ค. 2569 ตาม StockAnalysis) และ policy uncertainty ที่ยังสูง",
-    "disclaimerSources": "ราคา ณ {{priceDate}} อ้างอิงจาก Yahoo Finance และ StockAnalysis — ยืนยันจาก ≥2 แหล่งอิสระ ราคาตรงกัน (ต่างกัน 0%)"
+    "chart": "กราฟแสดงราคารายเดือนรอบ 1 ปี กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} และราคาล่าสุด {{px}} กราฟแสดงเฉพาะราคา ไม่ได้อธิบายสาเหตุของการเคลื่อนไหว",
+    "valuation": "งบใหม่ที่ใช้คือผลประกอบการ Q3/2026: รายได้ $19.85B (+3.6% YoY), EPS diluted $7.27 (adjusted $7.22), Adjusted EBITDA $3.92B (+1.2%) และ admissions แบบ same-facility +2.7% บริษัทประเมินว่า payer mix (ผู้ป่วยไม่มีประกันเพิ่มหลังเสียสิทธิจาก exchange) กดกำไรก่อนภาษี Q3 ราว $400M ทั้งสองขาเป็นการประเมินอิงตัวคูณตลาดของ HCA เอง (คนละวิธี แต่ไม่ใช่พยานอิสระจากตลาด) เฉลี่ยเท่ากันได้ {{fv}} ความไว: P/E 12x ให้ขา P/E ราว $345, 15x ราว $432 หากไม่ตัดรายการย้อนงวด (ใช้ EPS $30.22) ค่า Fair Value รวมราว $417 ข้อสรุปยังเป็นราคาสูงกว่ามูลค่า DCF ไม่ได้ใช้เป็นขา",
+    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} สูงกว่า Fair Value ของรายงานนี้ ซึ่งยึดตัวคูณประวัติและไวต่อตัวคูณที่เลือก",
+    "mos": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} จึงไม่มีส่วนเผื่อความปลอดภัย (MOS {{mos}})",
+    "verdictHeadline": "HCA Healthcare — ปริมาณคนไข้ยังโต แต่ payer mix กดกำไร และราคาสูงกว่ามูลค่าประเมิน",
+    "verdictBody": "HCA เป็นผู้ให้บริการโรงพยาบาลเอกชนรายใหญ่ของสหรัฐฯ Q3/2026 รายได้และ admissions ยังโต และบริษัทคาดผลทั้งปีอยู่ครึ่งบนของกรอบ guidance ที่ปรับเมื่อ 14 ก.ค. (EPS $28.70–30.50) แต่กรอบนั้นถูกปรับลงจากเดิมเพราะ payer mix จาก health insurance exchange มูลค่าเหมาะสม {{fv}} คิดจาก P/E {{leg1.multiple}} และ P/FCF {{leg2.multiple}} (มัธยฐาน 5 ปีของ HCA) ได้ MOS {{mos}} หนี้รวม $50.5B เงินสด $0.9B และส่วนของผู้ถือหุ้นติดลบจากการซื้อหุ้นคืน จึงไม่ใช้ book value",
+    "strategy": "ที่ราคา {{px}} ยังไม่มีส่วนเผื่อ รอโซน MOS 20% ({{mos20}}) หรือต่ำกว่า ติดตามงบ Q4/2026 (คาด 26 ม.ค. 2027 ตาม StockAnalysis) โดยเฉพาะ guidance ปี 2027 ผลของ payer mix และเงินอุดหนุน Medicaid",
+    "disclaimerSources": "ราคา ณ {{priceDate}} จาก Yahoo Finance และ StockAnalysis • งบจากข่าวผลประกอบการ Q3 และ Q2/2026 ของบริษัท"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูลเดียว)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " EV/EBITDA เป้าหมาย, อัตราเติบโต (g), FCF yield เป้า และ net debt ที่เปลี่ยนได้"
+    "valHint": "เฉลี่ย 2 วิธี (อิงตัวคูณตลาด)",
+    "chartHint": "รอบ 1 ปี",
+    "disclaimerAssump": " อัตราภาษีที่ใช้ปรับ EPS, ตัวคูณ P/E และ P/FCF, อัตราเติบโตของฉาก"
   },
   "catalysts": [
-    "<b>Same-facility volume growth:</b> admissions เติบโต 2–3%/ปี ขับเคลื่อนจาก aging population และบริการ surgical/cardiac ที่ปรับขึ้นราคาได้",
-    "<b>Buyback ต่อเนื่อง:</b> diluted shares ลดจาก 329M (FY21) เหลือ 229M (TTM) หนุน EPS growth เกินกว่า revenue growth",
-    "<b>Margin expansion:</b> gross margin ขยับจาก 38.3% (FY21) เป็น 42.6% (TTM) → operating leverage หนุนกำไร",
-    "<b>GLP-1 impact เกินกังวล:</b> บริษัทระบุ weight-loss drug ยังไม่กระทบ volume อย่างมีนัย และ metabolic disease ที่เพิ่มขึ้นอาจสร้าง demand ใหม่",
-    "<b>M&A growth:</b> HCA ขยายเครือข่ายผ่านการซื้อกิจการ อาศัย balance sheet + FCF $5–6B/ปี ขยาย footprint ใน high-growth markets",
-    "<b>FCF แข็งแรง:</b> FCF TTM ~$6.0B (FY25 $7.7B) รองรับ buyback ปันผล และการลงทุนขยายเครือข่าย"
+    "<b>ปริมาณคนไข้:</b> Q3/2026 admissions แบบ same-facility +2.7% และ equivalent admissions +3.0% YoY",
+    "<b>ซื้อหุ้นคืน:</b> 9 เดือนแรกของ 2026 ซื้อคืน $6.6B เหลือวงเงินอนุมัติ $4.24B (ณ 30 ก.ย.)",
+    "<b>กระแสเงินสด:</b> OCF Q3/2026 $4.46B และ FCF TTM ~$6.0B รองรับการลงทุนและปันผล",
+    "<b>ลงทุนขยายเครือข่าย:</b> guidance capex ปี 2026 ที่ $5.0–5.5B ไม่รวมการซื้อกิจการ",
+    "<b>คุมต้นทุน:</b> ฝ่ายบริหารระบุ resiliency initiatives และ operating leverage เป็นตัวช่วย (ตามสรุปของ StockStory)"
   ],
   "risks": [
-    "<b>Medicaid policy risk:</b> หาก Enhanced Premium Tax Credits หมดอายุ (2026) จะเพิ่ม uninsured population → bad debt สูงขึ้น กด revenue และ margin",
-    "<b>High leverage:</b> หนี้รวม ~$51.6B เทียบเงินสด ~$1.1B (TTM) ต้นทุนดอกเบี้ยสูง — ดอกเบี้ยขึ้นต่อเนื่องกระทบ refinancing cost และ FCF",
-    "<b>Labor cost pressures:</b> shortage พยาบาล + contract labor เป็น structural challenge สำหรับ hospital operators ทุกราย อาจกด margin",
-    "<b>Negative equity:</b> book value ติดลบจาก aggressive buybacks ทำให้ P/BV ไม่ meaningful และ leverage ratio ดูเลวร้ายกว่าความเป็นจริง",
-    "<b>GLP-1 long-term risk:</b> หาก obesity drug ลด elective surgery (bariatric, orthopedic, cardiac) ในระยะ 5–10 ปี อาจกระทบ revenue mix",
-    "<b>Regulatory & reimbursement:</b> CMS reimbursement rate ที่ไม่ตามทัน inflation + ความไม่แน่นอน ACA → risk ที่ประเมินล่วงหน้าได้ยาก"
+    "<b>Payer mix จาก exchange:</b> ประมาณการ 14 ก.ค. ของบริษัทคือกระทบกำไรก่อนภาษีปี 2026 ราว $1.0–1.2B และ StockStory สรุปว่าฝ่ายบริหารมองแรงกดดันนี้ยังต่อเนื่องถึงปีหน้า",
+    "<b>เงินอุดหนุน Medicaid:</b> ประมาณการผลบวกสุทธิส่วนเพิ่มปี 2026 ราว $300–500M และ Q2 มีรายการ Florida ย้อนงวด จึงอาจไม่เกิดซ้ำ",
+    "<b>หนี้สูง:</b> หนี้รวม $50.5B เทียบเงินสด $0.9B (30 ก.ย. 2026) ต้นทุนดอกเบี้ยและ refinancing มีผลต่อกำไร",
+    "<b>ส่วนของผู้ถือหุ้นติดลบ:</b> ส่วนของบริษัทใหญ่ติดลบ $8.1B จึงใช้ P/BV ไม่ได้",
+    "<b>ผ่าตัดลดลง:</b> Q2/2026 ผ่าตัดผู้ป่วยใน same-facility −2.3% และผู้ป่วยนอก −3.4% YoY",
+    "<b>แรงงานและอัตราเบิกจ่าย:</b> ค่าแรงบุคลากรและนโยบายการเบิกจ่ายภาครัฐอาจกด margin"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $29.87 (TTM diluted) × P/E 13.9x = $415.2 — 13.9x คือมัธยฐาน P/E ย้อนหลัง 5 ปีงบของ HCA เอง (ราคาเฉลี่ยของปี ÷ EPS ของปี: 10.3x–15.4x) มาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน",
-      "FCF/หุ้น $26.19 × P/FCF 15.5x = $406 (FCF TTM $5,997M ÷ 229M หุ้นถัวเฉลี่ยปรับลด) — 15.5x คือมัธยฐาน 5 ปีงบที่คำนวณจากตารางงบ (ราคาเฉลี่ยของปี ÷ FCF ต่อหุ้น: 12.2x, 13.4x, 15.5x, 15.6x, 15.8x)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$453 (Buy — 21 นักวิเคราะห์)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา HCA",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$32.64"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.36"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$39.76"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.36"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +14%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$44.25"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.36"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      391.68,
-      556.6,
-      708.06
-    ]
-  },
-  "_sig": "sha256:ef2cfb52d5a5e7ed97bf9031878475389dbc94fadf527e83df2ce0d5700f5c0b"
+  "_sig": "sha256:09e1b4233402d936e37a80624ef1fbf89938abdc478db87b791f9027558c34b7"
 }
