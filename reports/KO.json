@@ -7,20 +7,21 @@
   "meta": {
     "company": "The Coca-Cola Company",
     "exchange": "NYSE",
-    "sub": "เครื่องดื่มไม่มีแอลกอฮอล์รายใหญ่สุดโลก • Coca-Cola/Sprite/Fanta/Minute Maid • น้ำ/กีฬา/กาแฟ/ชา (Dasani, Powerade, Costa) • โมเดล asset-light (concentrate+bottler) • Dividend King 63 ปี",
+    "sub": "เครื่องดื่มไม่มีแอลกอฮอล์รายใหญ่สุดโลก • Coca-Cola/Sprite/Fanta/Minute Maid • น้ำ/กีฬา/กาแฟ/ชา (Dasani, Powerade, Costa) • โมเดล asset-light (concentrate+bottler) • Dividend King",
     "sectorLine": "KO · The Coca-Cola Company",
     "headerTags": [
       "Consumer Staples",
       "Beverages"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Coca-Cola Q3 2026 earnings release",
+      "Coca-Cola Form 10-Q (SEC)",
       "StockAnalysis.com",
-      "Google Finance",
-      "Coca-Cola Investor Relations"
+      "Yahoo Finance"
     ],
-    "priceNote": "งบ FY2025 + TTM ล่าสุด",
+    "priceNote": "งบ Q3 2026 (สิ้นสุด 2 ต.ค. 2026) · EPS แบบ comparable (non-GAAP) TTM",
     "themeLegacy": {
       "accent": "#E61A27",
       "accentDark": "#A8121C",
@@ -96,26 +97,27 @@
   },
   "fundamentals": {
     "dps": 2.12,
-    "bvps": 7.5,
-    "shares": 4300000000,
-    "peAvg5y": 24.2,
-    "netIncome": 14300000000,
-    "eps": 3.33,
-    "roe": 42.1,
-    "revenue": 50100000000,
-    "opMargin": 31.8,
+    "bvps": 8.69,
+    "shares": 4301900000,
+    "peAvg5y": 23.2,
+    "netIncome": 14629000000,
+    "eps": 3.32,
+    "roe": 40.6,
+    "revenue": 51054000000,
+    "opMargin": 32.2,
     "beta": 0.6,
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง)",
+      "label": "P/E Valuation (comparable EPS × มัธยฐาน 5 ปี)",
+      "family": "market",
       "inputs": {
-        "multiple": 24.2,
+        "multiple": 23.2,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "EPS comparable TTM $3.32 = FY2025 $3.00 + 9 เดือนปี 2026 $2.74 − 9 เดือนปี 2025 $2.42 · 23.2x = มัธยฐาน FY2021–2025 ของราคาเฉลี่ยปี ÷ comparable EPS (23.2/25.0/22.3/22.3/23.3x)"
     },
     {
       "method": "ddm",
@@ -125,7 +127,8 @@
         "r": 7.5,
         "d1": 2.12
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D₁ ใช้ปันผลต่อปีปัจจุบัน $2.12 · r 7.5% และ g 5% เป็นสมมติฐานของเราเอง"
     }
   ],
   "fvWeights": null,
@@ -146,19 +149,19 @@
     ],
     "notes": {
       "mcap": "หุ้นหมุนเวียน ~4.3B หุ้น",
-      "pe": "FY25 $3.04",
-      "peAvg5y": "มัธยฐาน 5 ปี ช่วง 22.9–28.4x; ปัจจุบันสูงกว่า",
-      "pbv": "BVPS ~{{bvps}}; intangible-heavy brand",
-      "netIncome": "FY25 $13.1B · Net Margin TTM 28.6%",
-      "eps": "TTM (vendor) · FY25 $3.04",
-      "bvps": "goodwill/brand หนุน equity",
-      "roe": "ROE สูงจาก asset-light + leverage",
-      "revenue": "+6.5% YoY; FX headwind",
-      "opMargin": "Net Margin ~28.6%; ขยายตัวได้ดี",
-      "yield": "Dividend King 63 ปีต่อเนื่อง",
+      "pe": "ฐาน comparable EPS TTM",
+      "peAvg5y": "ฐาน comparable · ช่วง 22.3–25.0x",
+      "pbv": "BVPS ~{{bvps}} ณ 2 ต.ค. 2026",
+      "netIncome": "GAAP TTM · FY2025 $13.1B",
+      "eps": "comparable (non-GAAP) TTM · GAAP TTM $3.39",
+      "bvps": "ส่วนของผู้ถือหุ้น $37.4B ณ 2 ต.ค. 2026",
+      "roe": "ROE สูงจากโมเดล asset-light และ leverage",
+      "revenue": "Q3 2026 +7% YoY",
+      "opMargin": "GAAP TTM · Q3 2026 comparable 32.9%",
+      "yield": "Dividend King จ่ายต่อเนื่อง",
       "beta": "defensive · ต่ำกว่าตลาด · safe haven"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569"
+    "hint": "ข้อมูล ณ 24 ธ.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -171,154 +174,59 @@
         "growth": 5,
         "exitMultiple": 21,
         "divCum": 5.73,
-        "desc": "FX/GLP-1 กดดัน volume"
+        "desc": "volume อ่อน/ค่าเงินกดดัน และตัวคูณหดต่ำกว่าช่วง 5 ปี"
       },
       {
         "growth": 7,
-        "exitMultiple": 24,
+        "exitMultiple": 23,
         "divCum": 6.36,
-        "desc": "organic +5–7% ต่อเนื่อง"
+        "desc": "โตตาม organic + ราคา ตัวคูณกลับเข้าใกล้มัธยฐาน"
       },
       {
         "growth": 9,
         "exitMultiple": 25,
         "divCum": 6.36,
-        "desc": "pricing power ขยายตัว EM"
+        "desc": "pricing power และตลาดเกิดใหม่หนุน ตัวคูณขอบบนของช่วง 5 ปี"
       }
     ],
     "exitDp": 0,
-    "note": "Scenario Base อิง EPS ฐาน {{eps}} (TTM) × growth +7%/ปี 3 ปี = $4.08 × P/E 24x (ใกล้มัธยฐาน 5 ปี 24.2x) = {{scn.base.tgt}} → ผลตอบแทนราคา ~+11% (3 ปี) ≈ +3.5%/ปี เทียบจุดเข้า {{px}} (ยังไม่รวมปันผลสะสม ~$6.36) สังเกตว่า upside ยังจำกัดเพราะเริ่มจากราคาที่ตึงหลังราคาวิ่งขึ้นมามาก Bull case (EPS +9%, P/E 25x) ให้ upside ดีขึ้นที่ ~+22%; Bear (EPS +5%, P/E 21x) มี downside ~−8% (ก่อนปันผล) ปันผล defensive ที่สม่ำเสมอ ({{dps}}/ปี) เป็นตัวรองรับเพิ่ม"
+    "note": "ฉากใช้ comparable EPS TTM {{eps}} เป็นฐาน · Base โต 7%/ปี 3 ปี → EPS {{scn.base.end}} × P/E {{scn.base.exit}} (ใกล้มัธยฐาน 5 ปี 23.2x) = {{scn.base.tgt}} ผลตอบแทนราคา {{scn.base.ret}} จากจุดเข้า {{px}} (ยังไม่รวมปันผลสะสมราว {{scn.base.div}}) · Bull {{scn.bull.ret}} · Bear {{scn.bear.ret}} — อัตราโตและตัวคูณออกเป็นสมมติฐานของเรา ไม่ใช่ guidance"
   },
   "analyst": {
-    "target": 94.7,
-    "n": null,
+    "target": 101.04,
+    "n": 25,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา KO ปรับตัวขึ้นราว 28% ในรอบปีที่ผ่านมา (ต.ค. 68 → ก.ย. 69) สะท้อน defensive rotation จากนักลงทุนที่หลีกเลี่ยงความผันผวนในตลาดหุ้นเติบโต เดือนที่ปิดต่ำสุดในกราฟคือ ต.ค. 68 ที่ ~$69 ก่อนที่ราคาจะฟื้นตัวและทำจุดสูงสุดรอบปีในกรอบ 52 สัปดาห์ที่ $92.49 ราคาล่าสุด {{px}} <b>สูงกว่า Fair Value {{fv}}</b> ของเรา (MOS {{mos}}) บ่งชี้ว่า defensive premium ถูก price-in ไปมากแล้ว",
-    "valuation": "วิธี P/E มัธยฐาน ({{fvLow}}) และ DDM ({{fvHigh}}) เป็นคนละตระกูลสมมติฐาน (ตลาดย้อนหลัง vs r/g ที่เราตั้งเอง) และห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยตรงได้ DDM อ่อนไหวต่อ r/g มาก (r−g = 2.5 จุด: ขยับ g ±0.5 จุด ทำให้ค่าเปลี่ยนราว ±20%) จึงถือเป็นขาที่เดาได้น้อยกว่า · วิธี forward P/E เดิมและเป้านักวิเคราะห์ถูกถอดออกจาก FV (ตระกูล P/E เดียวกัน / ไม่ใช่การประเมินอิสระ) และใช้เป็นบริบทเท่านั้น เฉลี่ย 2 วิธี = <b>{{fv}}</b> เป็น Fair Value · ราคาปัจจุบัน {{px}} <b>สูงกว่า FV</b> (MOS {{mos}})",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ <b>เหนือ Fair Value {{fv}}</b> → ไม่มี Margin of Safety โซนน่าสนใจเริ่มต้นที่ใกล้ {{fv}} (fair) และโซน MOS 20% อยู่ที่ {{mos20}} นักวิเคราะห์ให้เป้าเฉลี่ย {{analyst.target}} ซึ่งยังเหนือราคาปัจจุบันเล็กน้อย เป็นบริบทเปรียบเทียบ ไม่ได้เป็นส่วนของ FV",
-    "mos": "<b>ไม่มี Margin of Safety</b><br>ราคาปัจจุบัน {{px}} <b>สูงกว่า Fair Value {{fv}}</b> → ตามเกณฑ์ value investor ถือว่า <b>แพงกว่ามูลค่า</b> ยังไม่ใช่จุดซื้อที่ปลอดภัย แต่ Dividend King 63 ปียังคุ้มค่าสะสมในระยะยาว",
-    "verdictHeadline": "Coca-Cola — ของดี Defensive แต่ราคาเต็ม รอย่อเข้าโซน MOS 20%",
-    "verdictBody": "Coca-Cola คือเครื่องดื่มอันดับ 1 โลกที่มีคุณภาพธุรกิจระดับ best-in-class: asset-light concentrate model, pricing power สูง, Dividend King 63 ปีต่อเนื่อง และ brand ที่ทรงพลังที่สุดในโลก ราคาหุ้นวิ่งขึ้นราว +28% ในรอบปี หนุนโดย defensive rotation ทำให้ P/E ขยับมาอยู่ที่ ~26.5x สูงกว่ามัธยฐาน 5 ปี 24.2x Fair Value เฉลี่ย 2 วิธี (P/E มัธยฐาน + DDM) อยู่ที่ {{fv}} ราคาปัจจุบัน {{px}} มี MOS {{mos}} (แพงกว่ามูลค่า) นักวิเคราะห์ให้เป้าเฉลี่ย {{analyst.target}} เป็นบริบทเท่านั้น แนะนำรอย่อลงใกล้ {{mos20}} (MOS 20%) แล้วค่อยทยอยสะสม รับปันผล Dividend King 2.4% ระหว่างรอ",
-    "strategy": "รอย่อใกล้ {{fv}} (fair value) หรือดีกว่าคือ {{mos20}} (MOS 20%) แล้วค่อยทยอยสะสม · รับปันผล Dividend King 2.4% ระหว่างรอ · หากซื้อที่ราคาปัจจุบัน {{px}} upside จำกัด base scenario ให้ผลตอบแทนราคา 3 ปีเพียง ~11%",
-    "disclaimerSources": "ที่มา: StockAnalysis.com / Google Finance / Coca-Cola Investor Relations / Macrotrends"
+    "chart": "ราคา KO เปลี่ยนแปลง {{chg}} และอยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} โดยค่อนมาทางขอบบน ราคาล่าสุด {{px}} <b>สูงกว่า Fair Value {{fv}}</b> ของเรา (MOS {{mos}}) สะท้อนว่าตลาดให้ค่าพรีเมียมกับหุ้นคุณภาพเชิงรับมากกว่าที่สองวิธีของเรารองรับ",
+    "valuation": "<b>งบล่าสุด (Q3 2026):</b> รายได้ +7% เป็น $13.4B · comparable EPS +11% เป็น $0.91 (GAAP $0.93) · 9 เดือนมีกระแสเงินสดอิสระ $11.4B<br>วิธี P/E ให้ {{leg1}} (ใช้ comparable EPS ทั้งตัวตั้งและตัวคูณย้อนหลัง) และ DDM ให้ {{leg2}} เป็นคนละตระกูลสมมติฐานและห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยตรงได้เป็น <b>{{fv}}</b> · DDM อ่อนไหวมาก: g 4.5% ให้ราว $71 · g 5.5% ให้ราว $106 (หากใช้ D₁ = ปันผลปัจจุบัน × 1.05 จะได้ราว $89 เราคงวิธีเดิม) เป้านักวิเคราะห์ใช้เป็นบริบทเท่านั้น<br><b>ดีล CCBA:</b> ปิดเมื่อ 27 พ.ย. 2026 โดยขาย 41.52% และยังถือ 25% ตัวเลข TTM ยังรวมธุรกิจนี้เต็ม และเราไม่บวกเงินรับจากการขาย หากสมมติว่า EPS ลดลง 3% (สมมติฐานของเรา) FV จะเหลือราว $80<br><b>คดีภาษี IRS:</b> ตาม 10-Q บริษัทวางเงิน $6.0B แล้ว และประเมินภาระเพิ่มสำหรับปีภาษี 2010–2025 ราว $14B (ณ สิ้นปี 2025) บวกอีก $1.4B ใน 9 เดือนปี 2026 ศาลอุทธรณ์ภาค 11 ฟังคำแถลงเมื่อ 25 มิ.ย. 2026 บริษัทเห็นว่ามีโอกาสชนะมากกว่าแพ้ หากสมมติว่าแพ้ (EPS ลด ~4.8% และหักภาระราว $3.6/หุ้น ซึ่งเป็นการคำนวณของเรา) FV จะเหลือราว $76 ทั้งสองกรณีไม่เปลี่ยนข้อสรุปว่าราคาสูงกว่ามูลค่า",
+    "gauge": "ราคาปัจจุบัน {{px}} อยู่ <b>เหนือ Fair Value {{fv}}</b> → ไม่มี Margin of Safety โซน MOS 20% อยู่ที่ {{mos20}} นักวิเคราะห์ให้เป้าเฉลี่ย {{analyst.target}} สูงกว่า FV ของเรา เป็นบริบทเปรียบเทียบ ไม่ใช่ส่วนของ FV",
+    "mos": "<b>ไม่มี Margin of Safety</b><br>ราคาปัจจุบัน {{px}} <b>สูงกว่า Fair Value {{fv}}</b> → ตามเกณฑ์ value investor ถือว่าแพงกว่ามูลค่า แม้ธุรกิจคุณภาพสูงและผลประกอบการล่าสุดดี",
+    "verdictHeadline": "Coca-Cola — ธุรกิจแข็งแรง แต่ราคาเกินมูลค่า รอย่อ",
+    "verdictBody": "Q3 2026 ออกมาดี: รายได้ +7% และ comparable EPS +11% แต่ราคาปัจจุบันคิดเป็น P/E {{pe}} บนฐาน comparable สูงกว่ามัธยฐาน 5 ปี 23.2x Fair Value จากสองวิธี (P/E มัธยฐาน + DDM) อยู่ที่ {{fv}} ให้ MOS {{mos}} จึงแนะนำรอใกล้ {{mos20}} (MOS 20%) ก่อนทยอยสะสม ความเสี่ยงเฉพาะตัวที่ต้องติดตามคือคำตัดสินคดีภาษี IRS และผลของการขาย CCBA ต่อกำไรปี 2027",
+    "strategy": "รอราคาย่อเข้าใกล้ {{fv}} หรือดีกว่าคือ {{mos20}} (MOS 20%) · ผู้ถือเดิมรับปันผล {{yield}} ระหว่างรอ · ที่ราคา {{px}} ฉาก Base ให้ผลตอบแทนราคา 3 ปี {{scn.base.ret}}",
+    "disclaimerSources": "ที่มา: Coca-Cola Investor Relations (earnings release) / Form 10-Q (SEC) / StockAnalysis.com / Yahoo Finance"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (2 ตระกูล)"
   },
   "catalysts": [
-    "<b>Dividend King 63 ปี:</b> ขึ้นปันผลต่อเนื่องมากกว่า 6 ทศวรรษ ดึงดูด income investor และ pension fund ระยะยาว",
-    "<b>Pricing Power แข็งแกร่ง:</b> organic revenue growth +5% แม้ volume เกือบ flat สะท้อนว่า KO ขึ้นราคาได้โดยไม่สูญเสีย loyalty",
-    "<b>Asset-light Model:</b> รายได้จาก concentrate ขายให้ bottler ~300 ราย margin สูง ความเสี่ยงจากต้นทุน commodity ต่ำ",
-    "<b>Defensive Rotation:</b> สภาพแวดล้อม macro ไม่แน่นอน (tariff/inflation) ทำให้ consumer staples เป็นที่หลบภัย",
-    "<b>Emerging Market Growth:</b> EM >60% ของรายได้ — ตลาด Africa/Asia มีพื้นที่เติบโตสูง เมื่อ FX stabilize",
-    "<b>นักวิเคราะห์เป้า {{analyst.target}}:</b> consensus (Buy, 23 ราย) ให้ราคาเป้าเหนือปัจจุบันราว 7% สะท้อนความเชื่อมั่นต่อธุรกิจ (ไม่ได้ใช้เป็นส่วนของ FV)"
+    "<b>Q3 2026:</b> unit case volume โลก +5% และ comparable operating margin 32.9% (ปีก่อน 31.9%)",
+    "<b>กระแสเงินสด:</b> 9 เดือนแรกมีกระแสเงินสดอิสระ $11.4B และหนี้รวมลดเหลือราว $41.6B ณ 2 ต.ค. 2026",
+    "<b>Refranchising:</b> ขายส่วนใหญ่ของ CCBA แล้ว (27 พ.ย. 2026) เดินหน้าโมเดล asset-light",
+    "<b>Dividend King:</b> ขึ้นปันผลต่อเนื่องยาวนานกว่า 6 ทศวรรษ ปันผลปัจจุบัน {{dps}}/ปี",
+    "<b>ค่าเงิน:</b> Q3 2026 ค่าเงินหนุน comparable EPS 2 จุด",
+    "<b>งบ Q4/ปี 2026 (กำหนด 9 ก.พ. 2027):</b> ติดตามกรอบปี 2027"
   ],
   "risks": [
-    "<b>Valuation ตึง:</b> P/E ~26.5x สูงกว่ามัธยฐาน 5 ปี 24.2x สำหรับการเติบโต ~7%/ปี ถือว่าตึง เสี่ยง re-rating ลงหาก sentiment เปลี่ยน",
-    "<b>FX Headwind:</b> รายได้ EM >60% กระทบทุกครั้ง USD แข็ง — ฉุด reported revenue/EPS หนักในระยะสั้น",
-    "<b>Volume Flat:</b> volume ไม่เติบโต พึ่งการขึ้นราคาเป็นหลัก มีขีดจำกัด โดยเฉพาะในตลาดที่ consumer ราคาไว",
-    "<b>GLP-1/Health Trend:</b> ยาลดน้ำหนัก GLP-1 และกระแส healthy eating กดดันความต้องการ soda ระยะยาวในตลาด developed",
-    "<b>Tariff อลูมิเนียม:</b> มาตรการ tariff ของสหรัฐฯ กดดันต้นทุน packaging ซึ่ง bottler อาจส่งผ่านบางส่วนมายัง KO",
-    "<b>BODYARMOR Impairment:</b> การซื้อกิจการ BODYARMOR มูลค่าสูงยังไม่ได้ผลตามเป้า มีความเสี่ยง impairment เพิ่มเติม"
+    "<b>Valuation ตึง:</b> P/E {{pe}} เทียบมัธยฐาน 5 ปี 23.2x เสี่ยง re-rating ลง",
+    "<b>คดีภาษี IRS:</b> หากแพ้อุทธรณ์ อาจไม่ได้เงินที่วางไว้ $6.0B คืน และมีภาระปีภาษีหลังจากนั้นอีกมาก พร้อมอัตราภาษีจริงที่สูงขึ้น",
+    "<b>ผลของการขาย CCBA:</b> รายได้และกำไรส่วนที่ขายจะหายจากงบตั้งแต่ปิดดีล",
+    "<b>ค่าเงิน:</b> รายได้กระจายทั่วโลก ดอลลาร์แข็งกดดันตัวเลขรายงาน",
+    "<b>เทรนด์สุขภาพ/GLP-1:</b> อาจกดความต้องการน้ำอัดลมระยะยาว",
+    "<b>ต้นทุนและสินทรัพย์ไม่มีตัวตน:</b> ต้นทุนบรรจุภัณฑ์/วัตถุดิบ และความเสี่ยง impairment ของแบรนด์ที่ซื้อมา"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $3.33 (TTM) × P/E เป้าหมาย 24.2x — 24.2x คือมัธยฐาน P/E 5 ปี (FY2021–FY2025: 24.0/28.4/24.2/26.1/22.9x; ราคาเฉลี่ยปี ÷ EPS ปีนั้น) ที่วัดจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน",
-      "D₁ = $2.12 / (r 7.5% − g 5%) = 2.12 ÷ 0.025 — g=5% (organic+pricing), r=7.5% (ปลอดภัย+risk premium สำหรับ large-cap defensive)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$94.70 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.86"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.73"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.08"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.36"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.31"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.36"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      80.95,
-      97.91,
-      107.81
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา KO",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 82.7
-  },
-  "_sig": "sha256:f0f5de025c211448e4950c1bcf5188ce8ba65f642ccd8c2480ed74db44978296"
+  "_sig": "sha256:94585e1d31f20d0eba27fc5299d24da29856e98fb4f53dce35ca6e26f2201833"
 }
