@@ -13,13 +13,13 @@
       "Public Safety Technology",
       "LMR · Video Security · Software"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Motorola Solutions IR",
-      "Macrotrends"
+      "Motorola Solutions ผลประกอบการ Q3/2026 (4 พ.ย. 2026)",
+      "Motorola Solutions ผลประกอบการ Q4/2022–Q4/2025"
     ],
     "themeLegacy": {
       "accent": "#0066B3",
@@ -95,35 +95,37 @@
     }
   },
   "fundamentals": {
-    "eps": 12.7,
-    "dps": 4.84,
-    "shares": 165493788,
-    "peAvg5y": 30.4,
-    "roic": 20.9,
-    "opMargin": 26.2,
-    "backlog": 15700000000,
-    "debtToEquity": 3.58,
+    "eps": 17.04,
+    "dps": 5.36,
+    "shares": 165333940,
+    "peAvg5y": 23.9,
+    "opMargin": 24.4,
+    "backlog": 16600000000,
+    "debtToEquity": 3.46,
     "beta": 0.7,
     "fy": {
       "period": "FY25",
       "eps": 15.38,
       "revenue": 11680000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (TTM)",
+      "label": "P/E Valuation (adj. TTM)",
+      "family": "market",
       "inputs": {
-        "multiple": 30.4,
-        "multipleSource": "median5y"
+        "multiple": 23.9,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "note": "adj. (non-GAAP) EPS TTM {{eps}} = FY25 $15.38 − 9M25 $10.80 + 9M26 $12.46 · ตัวคูณ = มัธยฐาน P/E บน adj. EPS ของ MSI เอง (ราคาเฉลี่ยรายปีงบ ÷ adj. EPS ปีนั้น: 23.8 / 22.7 / 23.9 / 28.9 / 27.9x)"
     },
     {
       "method": "dcf",
       "label": "DCF (FCF 10 ปี)",
+      "family": "rg",
       "inputs": {
         "g1": 8,
         "years1": 10,
@@ -132,11 +134,11 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 2677000000,
-        "netDebt": 8909000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 2534000000,
+        "netDebt": 9337000000,
+        "why": "FCF TTM ถึง 3 ต.ค. 2026 (2,572 − 1,430 + 1,392 ล้าน) · หนี้สุทธิ ณ 3 ต.ค. 2026 = 750 + 9,361 − 774 ล้าน"
       },
-      "family": "rg"
+      "note": "สมมติฐานของรายงาน: FCF โต 8%/ปี 10 ปี · r 9% · g ปลาย 3% · terminal value ~62% ของมูลค่ารวม"
     }
   ],
   "fvWeights": null,
@@ -150,7 +152,6 @@
         "tone": "neu"
       },
       "eps",
-      "roic",
       {
         "key": "opMargin",
         "tone": "pos"
@@ -168,20 +169,19 @@
       "beta"
     ],
     "notes": {
-      "mcap": "หุ้นคงเหลือ ~165.5 ล้านหุ้น",
-      "pe": "(GAAP dil.)",
-      "peAvg5y": "มัธยฐาน 5 ปี (ช่วง 28.8–43.3x) · ปัจจุบันสูงกว่า",
-      "epsFy": "GAAP EPS FY25 $12.75",
-      "eps": "adj. EPS {{epsFy}} (FY25)",
-      "roic": "Equity ติดลบจาก buyback → ใช้ ROIC แทน ROE",
-      "opMargin": "FCF/Share $15.22 · FCF $2.6B (+21%)",
-      "backlog": "~1.3× รายได้ปี · สัญญายาว",
-      "revenueFy": "CAGR ~9% ย้อน 5 ปี",
-      "yield": "จ่ายสม่ำเสมอ",
-      "debtToEquity": "Leverage สูง · Equity ติดลบ",
-      "beta": "ผันผวนต่ำกว่าตลาด · ลูกค้าภาครัฐ"
+      "mcap": "หุ้นคงเหลือ ~165.3 ล้านหุ้น",
+      "pe": "(adj. TTM)",
+      "peAvg5y": "มัธยฐาน 5 ปีบน adj. EPS (ช่วง 22.7–28.9x)",
+      "epsFy": "adj. EPS FY25 · GAAP $12.75",
+      "eps": "adj. TTM · GAAP TTM $12.43",
+      "opMargin": "GAAP TTM · non-GAAP Q3/26 32.5%",
+      "backlog": "สถิติสูงสุด +14% YoY (Q3/26)",
+      "revenueFy": "FY25 +8% · คาด FY26 ~$13.05B",
+      "yield": "ปันผลต่อปี $5.36",
+      "debtToEquity": "Leverage สูง · ส่วนทุนบางจากการซื้อหุ้นคืน",
+      "beta": "ผันผวนต่ำกว่าตลาด"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 • งบ FY2025 + TTM • แหล่ง: StockAnalysis.com / Yahoo Finance / Motorola Solutions IR / Macrotrends"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 • งบ Q3/2026 (สิ้น 3 ต.ค. 2026) + TTM • EPS ฐาน adjusted (non-GAAP)"
   },
   "scenarios": {
     "years": 3,
@@ -192,156 +192,61 @@
     "cases": [
       {
         "growth": 7,
-        "exitMultiple": 25,
-        "divCum": 14.52,
-        "desc": "งบภาครัฐถูกตัด/การเปลี่ยนเทคโนโลยี"
+        "exitMultiple": 22.7,
+        "divCum": 16.08,
+        "desc": "งบภาครัฐชะลอ · ตัวคูณกลับไปขอบล่างของช่วง 5 ปี"
       },
       {
-        "growth": 10,
-        "exitMultiple": 28,
-        "divCum": 14.52,
-        "desc": "LMR+Software โตต่อเนื่อง backlog แข็งแกร่ง"
+        "growth": 11,
+        "exitMultiple": 23.9,
+        "divCum": 16.08,
+        "desc": "โตใกล้อดีต · ตัวคูณกลับสู่มัธยฐาน 5 ปี"
       },
       {
-        "growth": 13,
-        "exitMultiple": 30,
-        "divCum": 14.52,
-        "desc": "Software & Services เร่งตัว AI/NG911 หนุน"
+        "growth": 14,
+        "exitMultiple": 28.9,
+        "divCum": 16.08,
+        "desc": "โตใกล้ CAGR 4 ปีของ adj. EPS · ตัวคูณคงอยู่ขอบบนของช่วง"
       }
     ],
-    "exitDp": 0,
-    "note": "การคาดการณ์อิงการเติบโต EPS ฐาน 10%/ปี จาก EPS {{eps}} สอดคล้องกับ CAGR รายได้ ~9% ในช่วง 5 ปีที่ผ่านมา สถานการณ์ Base ให้ผลตอบแทน {{scn.base.ret}} ใน 3 ปี ซึ่งน้อยกว่า S&P 500 ระยะยาว สะท้อนว่าราคาปัจจุบัน \"เต็มมูลค่า\" แล้ว — upside จะมาจาก multiple expansion หรือการเติบโตที่เร็วกว่าคาด ปันผลรวม 3 ปี ~$14.52 (yield ~1.2%/ปี) ช่วยเสริมผลตอบแทนรวม"
+    "exitDp": 1,
+    "note": "ฐาน adj. EPS TTM {{eps}} · adj. EPS โตเฉลี่ย ~14%/ปี ช่วง FY2021–FY2025 · บริษัทคาด FY2026 ที่ $17.94–$17.99 · Base (11%/ปี, P/E 23.9x) ให้ผลตอบแทน {{scn.base.ret}} ใน 3 ปี เพราะตัวคูณที่หดกลับสู่มัธยฐานหักล้างการเติบโตของกำไร · ปันผลรวม 3 ปีคิดแบบคงที่ ~$16.08"
   },
   "analyst": {
-    "target": 526.82,
-    "n": null,
+    "target": 563.7,
+    "n": 10,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนของ MSI ในรอบ 1 ปีเคลื่อนไหวระหว่าง $369.68 (พ.ย. 2568) ถึง $485.30 (ส.ค. 2569) โดยมียอดสูงอีกช่วงหนึ่งที่ $482.26 (ก.พ. 2569) ก่อนย่อลงมาปิดเดือน ก.ย. 2569 ใกล้ราคาปัจจุบัน ผลตอบแทนรอบปีดูที่ป้ายใต้ชื่อบริษัท ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} (MOS {{mos}}) บ่งชี้ว่าราคาตึงตัวและไม่มี Margin of Safety",
-    "valuation": "วิธี P/E (TTM) ให้ {{fvHigh}} และ DCF ให้ $353.20 (ต่างกันไม่ถึง 2 เท่า) เฉลี่ยสองตระกูลอิสระ = {{fv}} · กรอบ {{fvLow}}–{{fvHigh}} · ปรับใหม่รอบนี้: ตัดขา Forward P/E และ P/FCF เดิมออก (ตัวคูณเป้าหมายเป็นค่าที่ยืนยันหรือคำนวณซ้ำไม่ได้) และไม่นับเป้านักวิเคราะห์เป็นขา FV · เป้าเฉลี่ยนักวิเคราะห์ 11 ราย {{analyst.target}} เป็นเพียงบริบทเทียบเท่านั้น · Equity ติดลบจาก buyback ทำให้ใช้ Justified P/BV ไม่ได้ · ความไว: ถ้า P/E เป้าหมายเปลี่ยน ±2x FV เปลี่ยนราว ±$12.7 · ถ้า r เปลี่ยน ±1 จุด DCF เปลี่ยนมาก จึงต้องอ่านเป็นกรอบ ไม่ใช่ตัวเลขเดี่ยว",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} (MOS {{mos}}) บ่งชี้ว่าราคา \"เต็มมูลค่า-ตึง\" จุดซื้อที่มี MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} — ต่ำกว่าราคาปัจจุบันมาก นักวิเคราะห์ 11 รายมีเป้าเฉลี่ย {{analyst.target}} (ระดับสูงกว่า FV มาก สะท้อนมุมมอง bull ที่รวม software growth premium และ multiple expansion — ใช้เป็นบริบทเท่านั้น)",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม — ไม่มี Margin of Safety · รอย่อ",
-    "verdictHeadline": "คุณภาพยอดเยี่ยม · ราคาเต็มมูลค่า — รอจุดเข้าที่ดีกว่า",
-    "verdictBody": "Motorola Solutions เจ้าตลาด LMR สำหรับความปลอดภัยสาธารณะ (~70% ส่วนแบ่งตลาด US) ด้วยระบบ ASTRO/P25 ที่เป็นมาตรฐานหน่วยงานฉุกเฉิน moat แข็งแกร่งมาก กอปรกับ Software & Services ที่โตเร็ว ~13%/ปี และ backlog $15.7B สร้างรายได้ที่มองเห็นล่วงหน้าสูงผิดปกติ ธุรกิจคุณภาพสูง FCF แข็งแกร่ง ROIC ~21% แต่ราคาปัจจุบัน {{px}} เต็มมูลค่า — FV {{fv}} บ่งชี้ MOS {{mos}} ซื้อที่ราคานี้ได้ผลตอบแทน Base {{scn.base.ret}} ใน 3 ปี ความเสี่ยง/ผลตอบแทนไม่น่าดึงดูดเท่ารอให้ย่อสู่โซนต่ำกว่า FV ก่อน",
-    "strategy": "MSI เป็นธุรกิจคุณภาพสูงที่ควรมีในพอร์ต แต่ราคาปัจจุบัน {{px}} เต็มมูลค่า — รอย่อใกล้ Fair Value {{fv}} หรือต่ำกว่าก่อน (กรอบ {{fvLow}}–{{fvHigh}}) เหมาะสะสม · ถ้าต้องการ MOS 20% รอจุดเข้าที่ {{mos20}} · เป้านักวิเคราะห์ {{analyst.target}} อิง software growth premium ที่สูงกว่า base case",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com · Yahoo Finance · Motorola Solutions Investor Relations · Macrotrends · ราคา ณ {{priceDate}}"
+    "chart": "ช่วง 52 สัปดาห์ของ MSI อยู่ที่ {{range52w.lo}}–{{range52w.hi}} และราคาปัจจุบัน {{px}} อยู่ใกล้ขอบบน สูงกว่า Fair Value {{fv}} (MOS {{mos}})",
+    "valuation": "สองวิธีต่างตระกูลให้น้ำหนักเท่ากัน: P/E บน adj. EPS TTM ให้ {{leg1}} และ DCF ให้ {{leg2}} → FV {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) · ใช้ adj. EPS ทั้งตัวตั้งและตัวคูณย้อนหลัง (adj. ตัดค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตน ค่าตอบแทนหุ้น และรายการพิเศษ เช่น ค่าใช้จ่าย earnout ของ Silvus ใน Q3/26) · ความไว: P/E 22.7–28.9x ให้ขา P/E ราว $387–$492 · r 8.5–9.5% ให้ DCF ราว $297–$367 · FCF โต 5–11% ให้ DCF ราว $250–$429 · adj. EPS 9 เดือนแรกมีผลบวกจากเงินคืนภาษีนำเข้า IEEPA ราว $70M ถ้าตัดออก (ประมาณโดยรายงานนี้ ~$0.33/หุ้น) ขา P/E จะเหลือราว $399 · r 9% เป็นสมมติฐานของรายงาน · ส่วนทุนที่บางมากทำให้ไม่ใช้วิธีอิง P/BV",
+    "gauge": "ราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · ขา P/E ซึ่งอิงตลาดและไม่ใช้ r/g ก็ให้ค่าต่ำกว่าราคาเช่นกัน ({{leg1}}) · เป้าเฉลี่ยนักวิเคราะห์ 10 ราย {{analyst.target}} เป็นบริบท ไม่ได้นับเป็นขา FV",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสมมาก — ไม่มี Margin of Safety · รอย่อ",
+    "verdictHeadline": "ธุรกิจคุณภาพดี backlog ทำสถิติ แต่ราคาเกินมูลค่าเหมาะสมมาก",
+    "verdictBody": "Q3/2026 ยอดขายโต 12% adj. EPS $4.69 (+16%) แต่ GAAP EPS $3.06 (−8%) โดยมีค่าใช้จ่าย earnout ของ Silvus ที่ไม่ใช่เงินสด · backlog สถิติ $16.6B และบริษัทปรับเพิ่มคาดการณ์ adj. EPS ปี 2026 เป็น $17.94–$17.99 · อย่างไรก็ตาม ราคา {{px}} สูงกว่า FV {{fv}} (MOS {{mos}}) โดยทั้ง P/E มัธยฐานของตัวเองและ DCF ชี้ทางเดียวกัน · ฉาก Base ให้ผลตอบแทน {{scn.base.ret}} ใน 3 ปี",
+    "strategy": "ผู้ที่สนใจธุรกิจนี้ควรรอราคาย่อเข้าใกล้ Fair Value {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) หรือจุด MOS 20% ที่ {{mos20}} · ติดตามผล Q4/2026 (คาดประกาศ 10 ก.พ. 2027) การรวมกิจการ D-Fend และระดับหนี้",
+    "disclaimerSources": "ข้อมูลอ้างอิง: ผลประกอบการ Q3/2026 และรายปีของ Motorola Solutions · StockAnalysis.com · Yahoo Finance · ราคา ณ {{priceDate}}"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (2 ตระกูล)",
     "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ ROIC ในอนาคต"
   },
   "catalysts": [
-    "<b>LMR Near-Monopoly:</b> ~70% ตลาด US ระบบ ASTRO/P25 เป็นมาตรฐานหน่วยงานฉุกเฉิน — moat แข็งแกร่งมาก สัญญา lifecycle ยาว 10–20 ปี",
-    "<b>Software & Services โตเร็ว:</b> สัดส่วน 38% ของรายได้ เติบโต ~13%/ปี margin สูงกว่า Products — mix shift ดีต่อ profitability",
-    "<b>Backlog $15.7B (~1.3× รายได้):</b> รายได้ที่มองเห็นล่วงหน้าสูง กันความผันผวน — visibility ดีกว่าบริษัทเทคทั่วไป",
-    "<b>FCF แข็งแกร่ง:</b> FCF $2.6B (+21% YoY) · FCF/Share $15.22 สนับสนุน buyback และเงินปันผล · capital allocation discipline ชัดเจน",
-    "<b>Avigilon / Video AI:</b> Video Security & Access Control ผสาน AI วิเคราะห์ภาพ ขยายโอกาสขาย cross-sell กับ LMR",
-    "<b>NG911 / First Responder Tech:</b> รัฐบาลลงทุนระบบ CAD/NG911 ถัดไป เป็น addressable market ใหม่สำหรับ Command Center Software"
+    "<b>Backlog สถิติ $16.6B:</b> +14% YoY ณ Q3/26 (Products +18% · Software and Services +13%) ช่วยให้มองเห็นรายได้ล่วงหน้า",
+    "<b>ปรับเพิ่มคาดการณ์ปี 2026:</b> รายได้ ~$13.05B · adj. EPS $17.94–$17.99 (เดิม $17.62–$17.72)",
+    "<b>Software and Services:</b> 37.9% ของรายได้ FY25 เติบโต 13% ทั้ง FY25 และ Q3/26",
+    "<b>D-Fend Solutions:</b> ปิดดีลใน Q3/26 (~$1.3B สุทธิจากเงินสด) ขยายพอร์ตด้านความมั่นคง",
+    "<b>กระแสเงินสด:</b> FCF TTM ~$2.53B · เพิ่มวงเงินซื้อหุ้นคืนอีก $2B"
   ],
   "risks": [
-    "<b>พึ่งงบภาครัฐ/ตำรวจ:</b> รายได้ ~60–70% มาจากภาครัฐ — งบประมาณถูกตัด/ล่าช้า (เช่น ช่วง Sequestration) กระทบรายได้โดยตรง",
-    "<b>Valuation P/E ตึง:</b> สำหรับบริษัทโต ~10%/ปี P/E ปัจจุบันสูงกว่ามัธยฐานย้อนหลัง 30.4x — downside risk ถ้า multiple compress",
-    "<b>Negative Book Equity (Leverage สูง):</b> D/E 3.58x จาก buyback เชิงรุก — ดอกเบี้ยสูงขึ้นกระทบ EPS; equity ติดลบทำให้ financial ratios บางตัวบิดเบือน",
-    "<b>การเปลี่ยนเทคโนโลยี (Broadband/FirstNet):</b> AT&T FirstNet ขยายฐานลูกค้าความปลอดภัยสาธารณะด้วย LTE/5G — แม้ LMR ยังคงอยู่ระยะยาว แต่เป็น secular headwind",
-    "<b>GAAP vs Adj. EPS Gap:</b> adj. EPS {{epsFy}} vs GAAP $12.75 (FY25) — ส่วนต่าง $2.63 มาจาก SBC+amortization สูง นักลงทุน value อาจประเมินต่ำกว่า P/E adj.",
-    "<b>ความเสี่ยงการแข่งขัน:</b> Hytera (จีน) กดราคา LMR ต่างประเทศ; Microsoft/Motorola Software อาจมีคู่แข่งรายใหม่ในด้าน CAD/911"
+    "<b>ตัวคูณสูงกว่าอดีต:</b> P/E บน adj. TTM {{pe}} เทียบมัธยฐาน 5 ปี 23.9x — เสี่ยงตัวคูณหด",
+    "<b>หนี้เพิ่มจากการซื้อกิจการ:</b> หนี้รวม ~$10.1B เงินสด $774M ณ Q3/26 · ออกหุ้นกู้ใหม่ $950M เพื่อซื้อ D-Fend",
+    "<b>ส่วนต่าง GAAP กับ adj.:</b> GAAP TTM $12.43 เทียบ adj. {{eps}} — ค่าตัดจำหน่าย ค่าตอบแทนหุ้น และ earnout ของ Silvus (อาจปรับเพิ่มได้อีกตามผลงาน)",
+    "<b>FCF 9 เดือนอ่อนลง:</b> $1,392M เทียบ $1,430M ปีก่อน แม้ยอดขายโต",
+    "<b>พึ่งงบภาครัฐ:</b> ลูกค้าหลักเป็นหน่วยงานความปลอดภัยสาธารณะ งบล่าช้าหรือถูกตัดกระทบคำสั่งซื้อ",
+    "<b>เทคโนโลยีและการแข่งขัน:</b> เครือข่าย broadband สาธารณภัย (LTE/5G) และคู่แข่งด้าน LMR/ซอฟต์แวร์ 911 อาจกดดันการเติบโตระยะยาว"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $12.70 (TTM, GAAP dil.) × P/E 30.4x — มัธยฐาน P/E ย้อนหลัง 5 ปีของ MSI เอง (ราคาเฉลี่ยรายปี ÷ EPS ปีนั้น ช่วง 28.8–43.3x) ไม่ได้มาจาก P/E ปัจจุบัน",
-      "สมมติฐานของรายงานนี้เอง: FCF ฐาน TTM $2,677M เติบโต 8%/ปี 10 ปี (FCF ปีที่ 1–10 ล้านดอลลาร์: 2,891 · 3,122 · 3,372 · 3,642 · 3,933 · 4,248 · 4,588 · 4,955 · 5,351 · 5,779) · r = 9% · g ปลาย 3% → PV ของ FCF 10 ปี $25,456M + TV $99,214M (PV $41,909M, สัดส่วน 62% ของ EV) = EV $67,365M − หนี้สุทธิ $8,909M (debt 9,619 − cash 710) = equity $58,456M ÷ หุ้นคงเหลือ 165.49M = $353.2/หุ้น · ตระกูลต่างจาก P/E (แยกเป็นอีกเสียงหนึ่ง)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$526.82 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา MSI",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$15.56"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.52"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$16.90"
-          ],
-          [
-            "P/E ออก",
-            "28x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.52"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +13%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$18.32"
-          ],
-          [
-            "P/E ออก",
-            "30x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.52"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      388.95,
-      473.3,
-      549.74
-    ]
-  },
-  "_sig": "sha256:fdf2d7f8743a96adf2a474fd84a853c0f0d89b4b30d10cbda0c9d81385992a80"
+  "_sig": "sha256:cb9d1d8e437bfc1317516531a97b80ae0c2309abaea040cc7d3b8f14ae59232e"
 }
