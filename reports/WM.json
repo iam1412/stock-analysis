@@ -12,13 +12,13 @@
       "Industrials",
       "Waste Management"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Waste Management IR",
-      "Macrotrends"
+      "WM Q3 2026 earnings release (SEC 8-K Ex.99.1)",
+      "WM dividend/buyback release 14 ธ.ค. 2026"
     ],
     "themeLegacy": {
       "accent": "#0E9D4E",
@@ -95,41 +95,43 @@
   },
   "fundamentals": {
     "dps": 3.78,
-    "shares": 399715184,
-    "eps": 7.07,
-    "bvps": 24.2,
-    "roe": 29.8,
-    "roa": 5.8,
-    "revenue": 25700000000,
+    "shares": 397634916,
+    "eps": 7.62,
+    "bvps": 24.81,
+    "roe": 31.7,
+    "roa": 6.6,
+    "revenue": 26070000000,
     "beta": 0.72,
     "fy": {
       "period": "FY2025",
       "netIncome": 2710000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "gaap-ttm",
+    "ebitda": 7888000000,
+    "netDebt": 23165000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (TTM)",
+      "label": "P/E (TTM GAAP)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 30.6,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "EPS diluted TTM ถึง 30 ก.ย. 2026 คูณมัธยฐาน P/E 5 ปีของ WM เอง (ราคาเฉลี่ยของปีงบ ÷ EPS ปีนั้น FY2021–FY2025 ช่วง 28.8–33.6x) · เป็นวิธีอิงตลาด · ตัวคูณปัจจุบันใกล้มัธยฐานโดยบังเอิญ ขานี้จึงได้ค่าใกล้ราคาตลาด ที่มาของตัวคูณคือประวัติ"
     },
     {
-      "method": "pe",
-      "label": "P/E Valuation (FY2025)",
+      "method": "evebitda",
+      "label": "EV/EBITDA (TTM)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 30.6,
+        "multiple": 14.96,
         "multipleSource": "median5y"
       },
-      "override": {
-        "eps": 6.7,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "มัธยฐาน 5 ปีที่คำนวณเอง = (ราคาเฉลี่ยของปีงบ × หุ้น diluted ถัวเฉลี่ย + หนี้ − เงินสดสิ้นปี) ÷ EBITDA ปีนั้น (EBITDA ถอดจาก EV ÷ EV/EBITDA ของ StockAnalysis) ได้ 14.02–16.52x · ตั้งต้นด้วย EBITDA TTM ฐาน vendor และหนี้สุทธิ ณ 30 ก.ย. 2026 · เป็นวิธีอิงตลาดเช่นกัน · ตัวคูณปัจจุบันบังเอิญใกล้มัธยฐานนี้ ที่มาของตัวคูณคือประวัติ ไม่ใช่ราคาวันนี้"
     }
   ],
   "fvWeights": null,
@@ -151,28 +153,28 @@
     "custom": [
       {
         "label": "P/E เฉลี่ย ~5 ปี",
-        "value": "~29–33x",
-        "note": "ช่วงปกติ WM"
+        "value": "28.8–33.6x",
+        "note": "มัธยฐาน 30.6x"
       },
       {
-        "label": "Operating/EBITDA Margin",
-        "value": "18.9% / >30%",
-        "note": "FCF/Share ~$8.94"
+        "label": "Adj. Operating EBITDA Margin",
+        "value": "31.0%",
+        "note": "Q3 2026 (ปีก่อน 31.1%)"
       }
     ],
     "notes": {
-      "mcap": "399.72M shares",
-      "pe": "Premium defensive sector",
-      "pbv": "ROE สูง leverage moderate",
-      "netIncomeFy": "EPS ~$6.70 (FY25)",
-      "eps": "FY26E ~$8.13",
-      "bvps": "Goodwill จาก Stericycle",
-      "roe": "ROIC ~11.3%",
-      "revenue": "CAGR ~9% (5Y)",
-      "yield": "Aristocrat 23 ปี",
-      "beta": "Defensive / Recession-resistant"
+      "mcap": "397.63M หุ้นคงเหลือ",
+      "pe": "GAAP TTM",
+      "pbv": "ส่วนทุนเล็กเมื่อเทียบหนี้",
+      "netIncomeFy": "FY2025 · EPS $6.70",
+      "eps": "FY2026E ~$8.10 (consensus)",
+      "bvps": "ส่วนทุน ณ 30 ก.ย. 2026",
+      "roe": "leverage ช่วยดัน",
+      "revenue": "TTM ถึง Q3 2026",
+      "yield": "แผนปี 2027 $4.13/หุ้น",
+      "beta": "ธุรกิจ defensive"
     },
-    "hint": "ข้อมูล ณ ก.ย. 2569 · TTM"
+    "hint": "ข้อมูล ณ ธ.ค. 2569 · งบถึง Q3 2026"
   },
   "scenarios": {
     "years": 3,
@@ -184,154 +186,58 @@
       {
         "growth": 6,
         "exitMultiple": 23,
-        "divCum": 11.52,
-        "desc": "Stericycle drag + P/E compress"
+        "divCum": 13.15,
+        "desc": "ปริมาณขยะอ่อนและตลาดลด P/E ลงจากช่วงประวัติ"
       },
       {
         "growth": 9,
         "exitMultiple": 27,
-        "divCum": 11.97,
-        "desc": "Stericycle ผนึกสำเร็จ + RNG ramp"
+        "divCum": 13.45,
+        "desc": "ราคาค่าบริการเหนือต้นทุน และ Healthcare Solutions กลับมาโตต่อ"
       },
       {
         "growth": 12,
         "exitMultiple": 30,
-        "divCum": 12.42,
-        "desc": "RNG EBITDA >$1B + pricing power"
+        "divCum": 13.75,
+        "desc": "margin ขยายต่อ กระแสเงินสดสูงและซื้อหุ้นคืนหนุน EPS"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์อิงสมมติฐาน EPS ฐาน {{eps}} (TTM) เติบโตตาม scenario · ปันผลสะสม 3 ปี ~$11.52–$12.42 (อิงอัตราเติบโตปันผล ~3%/ปี) · P/E ออก 23x/27x/30x เป็นสมมติฐาน ต่ำกว่ามัธยฐานย้อนหลัง 30.6x ในฉาก Bear/Base เพราะการเติบโตชะลอลง · Base case ให้ผลตอบแทนราคา {{scn.base.ret}} ตลอด 3 ปี"
+    "note": "สมมติฐานของผู้วิเคราะห์ · EPS ฐาน {{eps}} (TTM GAAP) · ปันผลสะสม 3 ปีเริ่มจากอัตรา $4.13 ของปี 2027 ที่บริษัทประกาศแผนไว้ แล้วสมมติโตต่อ (ไม่ใช่ guidance) · P/E ออกของ Bear/Base ต่ำกว่ามัธยฐานย้อนหลัง · Base ให้ผลตอบแทนราคา {{scn.base.ret}} ใน 3 ปี"
   },
   "analyst": {
-    "target": 260,
-    "n": null,
+    "target": 261.88,
+    "n": 26,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "ราคา WM ทรงตัวในกรอบ $200–$241 ตลอดปีที่ผ่านมา โดยจุดต่ำสุดที่ <b>$199.77 ใน ต.ค. 2568</b> (ต่ำกว่า Fair Value เล็กน้อย) ก่อนจะฟื้นตัวขึ้นในช่วง ก.พ. 2569 ที่ $240.84 จากผลประกอบการ Q4 ที่แข็งแกร่ง จากนั้นปรับตัวลงอีกครั้งในช่วง เม.ย.–พ.ค. 2569 จากแรงกดดัน Stericycle integration ล่าสุดกราฟอยู่ที่ {{px}} ณ ก.ย. 2569 เปลี่ยนแปลง +5.7% จากจุดเริ่มกราฟ ~1 ปีก่อน",
-    "valuation": "Fair Value นี้อิงตระกูล P/E ตระกูลเดียว (ไม่มีตระกูลอิสระที่วัดได้ครบ) จึงไวต่อตัวคูณ: ถ้าใช้ 27x แทนมัธยฐาน FV ~$186 ส่วนที่ 33x ~$227 (ช่วงเทียบราคา −14% ถึง +7%) · ราคาปัจจุบัน {{px}} ใกล้ Fair Value {{fv}} (MOS {{mos}}) · เป้านักวิเคราะห์ 25 ราย เฉลี่ย ~$260 ใช้เป็นบริบทเทียบเท่านั้น ไม่ได้เป็นขาของ FV · EPS FY2026E ~$8.13 (vendor consensus) เป็นบริบทข้างเคียง ไม่ใช้เป็นขา",
-    "gauge": "ราคา WM ที่ {{px}} อยู่ใกล้ Fair Value {{fv}} (MOS {{mos}}) สะท้อน moat แน่น, ความมั่นคงระยะยาว และ dividend aristocrat ที่ตลาดตีราคาเต็มแล้ว · จุดซื้อที่น่าสนใจที่ MOS 20% คือ {{mos20}} ซึ่งห่างจากราคาปัจจุบันพอสมควร · นักวิเคราะห์ 25 ราย เป้า $260 สูงกว่า Fair Value ตามการเติบโตระยะยาวและ RNG แต่ไม่ได้ใช้เป็นขาของ FV",
-    "mos": "ราคาเต็มมูลค่า (ใกล้ Fair Value) — ยังไม่มี Margin of Safety · รอจังหวะย่อ",
-    "verdictHeadline": "ธุรกิจชั้นเลิศ · ราคาเต็มมูลค่า · รอโอกาส",
-    "verdictBody": "Waste Management คือผู้นำขยะอเมริกาเหนือที่มี moat แน่นที่สุดในอุตสาหกรรม — landfill barrier สูงระดับ decade, pricing power เหนือเงินเฟ้อ, dividend aristocrat 23 ปีต่อเนื่อง, และ recession-resistant ที่แท้จริง ธุรกิจคุณภาพสูงมาก แต่ราคา {{px}} ที่ P/E ~30x ใกล้เคียง Fair Value {{fv}} ทำให้ยังไม่มี margin of safety สำหรับนักลงทุน value · โอกาสที่ดีคือรอราคาย่อมาใกล้ {{mos20}} (MOS 20%) ก่อนเข้าสะสม",
-    "strategy": "ถือ/รอ — ธุรกิจยอดเยี่ยมแต่ราคาแพง ไม่มี margin of safety ที่ราคานี้ สำหรับ value investor · รอราคาย่อถึงโซน MOS 20% ที่ {{mos20}} · นักวิเคราะห์ยังมองเป้า $260 แต่ไม่ได้ใช้เป็นขาของ FV",
-    "disclaimerSources": "ที่มา: StockAnalysis.com / Yahoo Finance / Waste Management Investor Relations / Macrotrends (ข้อมูล ณ ก.ย. 2569)"
+    "chart": "ในรอบปีราคาหุ้นเปลี่ยน {{chg}} กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} และราคาล่าสุด {{px}}",
+    "valuation": "FV {{fv}} เป็นค่าเฉลี่ยของ 2 วิธีคือ P/E {{leg1}} และ EV/EBITDA {{leg2}} <b>ทั้งคู่อิงตลาด</b> (ตัวคูณประวัติของหุ้นเอง) จึงไม่ใช่การยืนยันมูลค่าที่แท้จริงแบบอิสระ · ความไว: ใช้ P/E 28.8–33.6x ได้ราว $219–$256 และ EV/EBITDA 14.02–16.52x ได้ราว $220–$270 · DCF ไม่นับเป็นขา เพราะมูลค่าส่วนปลายเกิน 75% ของมูลค่ารวม · FV สูงกว่ารอบก่อนเพราะ EPS TTM ขยับขึ้นจากงบ Q3 2026 และเปลี่ยนขาที่สองจาก P/E ซ้ำเป็น EV/EBITDA",
+    "gauge": "ราคา {{px}} เทียบ FV {{fv}} ได้ MOS {{mos}} จุดซื้อแบบมีส่วนเผื่อ 20% อยู่ที่ {{mos20}} · เป้านักวิเคราะห์ {{analyst.target}} เป็นบริบท ไม่เข้าใน FV",
+    "mos": "ราคาใกล้มูลค่าเหมาะสม ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "ธุรกิจแข็งแรง · ราคาใกล้มูลค่าเหมาะสม · รอส่วนเผื่อ",
+    "verdictBody": "Q3 2026 รายได้ $6,846M (+6.3%) EPS GAAP $2.05 (adjusted $2.15) และกระแสเงินสดอิสระ 9 เดือน $3,009M เพิ่มจาก $2,114M บริษัทคงกรอบ adjusted operating EBITDA ปี 2026 ที่ $8.15–8.25B และคาดรายได้กับ FCF อยู่ปลายบนของกรอบ · ราคา {{px}} เทียบ FV {{fv}} ให้ MOS {{mos}} จึงยังไม่มีส่วนเผื่อ",
+    "strategy": "ถือ/รอ · ผู้ลงทุนเน้นส่วนเผื่อรอโซน MOS 20% ที่ {{mos20}} · ติดตามงบ Q4 2026 และ guidance ปี 2027",
+    "disclaimerSources": "ที่มา: งบ Q3 2026 ของ WM (SEC 8-K) · ประกาศปันผล/ซื้อหุ้นคืน 14 ธ.ค. 2026 · StockAnalysis.com · Yahoo Finance (ข้อมูล ณ ธ.ค. 2569)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูล P/E เดียว)"
+    "valHint": "เฉลี่ย 2 วิธีอิงตลาด (P/E และ EV/EBITDA)"
   },
   "catalysts": [
-    "<b>Landfill Barrier สูงมาก:</b> ขออนุญาตเปิด landfill ใหม่ยากระดับ decade — moat ป้องกันคู่แข่งแทบเป็นไปไม่ได้",
-    "<b>Pricing Power เหนือเงินเฟ้อ:</b> สัญญา long-term มีกลไก price escalation อัตโนมัติ ลูกค้าเปลี่ยนผู้ให้บริการยากเพราะ switching cost สูง",
-    "<b>Dividend Aristocrat 23 ปีต่อเนื่อง:</b> ปันผลเพิ่มต่อเนื่องทุกปีสร้างความเชื่อมั่นนักลงทุนระยะยาว",
-    "<b>Renewable Natural Gas (RNG):</b> แปลง landfill gas → RNG ขาย — EBITDA RNG ตั้งเป้า >$1B ภายในปี 2027 เป็น margin kicker สำคัญ",
-    "<b>Stericycle Synergy (2024):</b> การซื้อ WM Healthcare Solutions (ขยะการแพทย์) เปิดตลาดใหม่ healthcare waste ~$7B ของอเมริกา",
-    "<b>Recession-Resistant:</b> ขยะยังเกิดแม้เศรษฐกิจชะลอ — รายได้มั่นคงตลอดวัฏจักรเศรษฐกิจ"
+    "<b>แผนคืนเงินผู้ถือหุ้น:</b> ประกาศ 14 ธ.ค. 2026 แผนเพิ่มปันผลปี 2027 9.3% เป็น $4.13 ต่อหุ้น (ปีที่ 24 ติดต่อกัน ยังต้องรอบอร์ดประกาศจ่าย) และอนุมัติซื้อหุ้นคืนสูงสุด $3B",
+    "<b>กระแสเงินสด:</b> FCF 9 เดือนแรกปี 2026 $3,009M และบริษัทคาด FCF ทั้งปีปลายบนของกรอบ $3.75–3.85B",
+    "<b>อำนาจกำหนดราคา:</b> core price Q3 2026 อยู่ที่ 5.8% ขณะที่ปริมาณ collection &amp; disposal ลดลง 0.4%",
+    "<b>Healthcare Solutions:</b> รายได้ Q3 2026 $651M เพิ่ม 3.7% จากปีก่อน",
+    "<b>Landfill:</b> การขออนุญาตหลุมฝังกลบใหม่ทำได้ยาก เป็นแนวป้องกันคู่แข่ง"
   ],
   "risks": [
-    "<b>Valuation เต็ม P/E ~30x:</b> สำหรับธุรกิจเติบโต ~8%/ปี premium สูง — หาก P/E compress ราคาปรับลงได้มาก",
-    "<b>Stericycle Integration Risk:</b> การผสานกิจการใหม่ยังกด EPS FY2025–2026 ผลลัพธ์ต่ำกว่าคาดกระทบ sentiment",
-    "<b>อัตราดอกเบี้ยสูง:</b> D/E ~2.35 ต้นทุนดอกเบี้ยกระทบ net income โดยตรงในสภาพแวดล้อมดอกเบี้ยสูง",
-    "<b>ราคา Recycling Commodity:</b> รายได้ recycling (~6%) ขึ้นกับราคาตลาด scrap ผันผวนตาม commodity cycle",
-    "<b>ต้นทุนแรงงาน/เชื้อเพลิง:</b> driver/collector เป็น labor-intensive + น้ำมันดีเซลกระทบ margin อย่างมีนัยสำคัญ",
-    "<b>Environmental Liability:</b> landfill closure cost และ environmental remediation ถ้าเกิดเหตุรั่วไหล"
+    "<b>Valuation:</b> P/E {{pe}} ต้องอาศัยการเติบโตต่อเนื่อง ถ้าตัวคูณลดลงราคาปรับลงได้มาก",
+    "<b>หนี้สูง:</b> หนี้รวมราว $23.4B (D/E ~2.37) เสี่ยงต่อต้นทุนดอกเบี้ย",
+    "<b>ปริมาณงาน:</b> ปริมาณ collection &amp; disposal Q3 2026 ติดลบ 0.4% หากเศรษฐกิจชะลออาจอ่อนต่อ",
+    "<b>ต้นทุน:</b> แรงงานและเชื้อเพลิงกระทบ margin",
+    "<b>ราคาวัสดุรีไซเคิลและสิ่งแวดล้อม:</b> ราคา commodity ผันผวน และมีภาระปิด/ฟื้นฟูหลุมฝังกลบ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS (TTM) $7.07 × P/E 30.6x — 30.6x คือมัธยฐาน 5 ปีของ WM เอง (ราคาเฉลี่ยรายปี ÷ EPS ปีนั้น ช่วง 28.8–33.6x) มาจากประวัติ ไม่ได้ลอกจาก P/E ปัจจุบัน · ตระกูล P/E (นับ 1 เสียง)",
-      "EPS $6.70 (FY2025 งบปิดล่าสุด) × P/E 30.6x — ตัวคูณมัธยฐานเดียวกันบนฐานกำไรปีงบเต็ม · ตระกูล P/E เดียวกับวิธี 1 (นับรวมเป็น 1 เสียง)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$260 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา WM",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.42"
-          ],
-          [
-            "P/E ออก",
-            "23x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.52"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.16"
-          ],
-          [
-            "P/E ออก",
-            "27x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.97"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.93"
-          ],
-          [
-            "P/E ออก",
-            "30x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.42"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      193.67,
-      247.21,
-      297.99
-    ]
-  },
-  "_sig": "sha256:1cb163ecdea0ba0f8f9533ca811dcc64e1aff2a4bc9333758069cabcfce4f849"
+  "_sig": "sha256:0425b2df0da455ed073e79513a72889470bda53fcf4fc9ef61c4763d72e13ab2"
 }
