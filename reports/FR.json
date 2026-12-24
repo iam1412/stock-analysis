@@ -12,13 +12,13 @@
       "Industrial REIT",
       "คลังสินค้า / โลจิสติกส์"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "First Industrial Q3 2026 earnings release (SEC 8-K Ex.99.1)",
+      "First Industrial Q4 releases FY2021, FY2023, FY2025 (SEC)",
       "Yahoo Finance",
-      "StockAnalysis.com",
-      "Digrin.com",
-      "Motley Fool"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#3a5dcf",
@@ -96,24 +96,29 @@
   "fundamentals": {
     "dps": 2,
     "shares": 137030941,
-    "eps": 2.75,
-    "revenue": 744830000,
-    "bvps": 20.81,
+    "eps": 2.7,
+    "revenue": 775291000,
+    "bvps": 20.95,
     "beta": 1.07,
-    "epsForward": 2.14,
-    "epsBasis": "gaap-ttm"
+    "epsForward": 2.52,
+    "epsBasis": "gaap-ttm",
+    "ffoPerShare": 3.13,
+    "ffoBasis": "ffo"
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E (มัธยฐานย้อนหลัง 5 ปี)",
+      "method": "pffo",
+      "label": "P/FFO (มัธยฐานย้อนหลัง 5 ปี)",
       "inputs": {
-        "multiple": 24.5,
+        "multiple": 20.8,
         "multipleSource": "median5y",
-        "base": "epsForward"
+        "multipleRange": [
+          17.8,
+          26.6
+        ]
       },
-      "baseLabel": "FY2026E consensus",
-      "family": "market"
+      "family": "market",
+      "note": "NAREIT FFO 2026 กลางช่วง guidance $3.11–$3.15 = $3.13 × 20.8x · ตัวคูณ = ราคาเฉลี่ยรายปี ÷ FFO diluted ของปีเดียวกัน FY2021–FY2025: 26.6x, 23.1x, 20.8x, 19.5x, 17.8x (มัธยฐาน 20.8x · ตัวคูณลดลงต่อเนื่องตลอด 5 ปี)"
     },
     {
       "method": "ddm",
@@ -122,7 +127,8 @@
         "g": 5,
         "r": 8
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D0 = ปันผลอัตรารายปี $2.00 ($0.50 × 4) · r 8% และ g 5% เป็นสมมติฐานของเรา"
     }
   ],
   "fvWeights": null,
@@ -149,221 +155,107 @@
     ],
     "custom": [
       {
-        "label": "Nareit FFO/Share (guidance 2026)",
-        "value": "$3.08–$3.16",
-        "note": "กลางช่วง ~$3.12 · ปรับกลางช่วงขึ้น $0.02 ใน Q2 2026",
+        "label": "NAREIT FFO/Share (guidance 2026)",
+        "value": "$3.11–$3.15",
+        "note": "กลางช่วง $3.13 · รวมค่าใช้จ่าย proxy $0.04 (ไม่รวม = $3.15–$3.19) · TTM ~$3.07",
         "tone": "pos"
       },
       {
         "label": "P/FFO (2026E กลางช่วง)",
-        "value": "19.8x",
-        "note": "บริบทเท่านั้น — ไม่มีมัธยฐานย้อนหลังที่วัดได้ จึงไม่ใช้เป็นขา FV",
+        "value": "{{pffo}}",
+        "note": "ณ ราคาวันวิเคราะห์ · มัธยฐาน 5 ปี 20.8x (ช่วง 17.8–26.6x)",
         "tone": "neu"
       },
       {
         "label": "FFO Payout Ratio",
-        "value": "~64.1%",
-        "note": "{{dps}} / $3.12 FFO 2026E กลางช่วง — ปลอดภัย"
+        "value": "~63.9%",
+        "note": "{{dps}} / $3.13 FFO 2026E กลางช่วง"
       },
       {
-        "label": "Dividend Growth (1Y)",
-        "value": "~14.1%",
-        "note": "เติบโตต่อเนื่อง 12 ปี (StockAnalysis)",
+        "label": "Dividend (อัตรารายปี)",
+        "value": "+12.4%",
+        "note": "$2.00 เทียบ $1.78 ที่จ่ายจริงปี 2025",
         "tone": "pos"
       },
       {
-        "label": "Total Debt",
-        "value": "~$2,584M",
-        "note": "Net debt ~$2,538M · Net Debt/EV ~23%"
+        "label": "Total Debt (30 ก.ย. 2569)",
+        "value": "$2,641M",
+        "note": "ส่วนของผู้ถือหุ้นรวม $2,870M"
       }
     ],
     "notes": {
       "mcap": "หุ้น 137.03M หุ้น (รวมทุกคลาส) · NYSE: FR",
-      "eps": "รวมกำไรขายอสังหา · FY2026E consensus $2.14",
-      "yield": "{{dps}}/หุ้น/ปี · $0.50/ไตรมาส · ประกาศงวดสิ้น ก.ย. 2569",
-      "bvps": "P/BV ~2.9x · REIT — ดู NAV ดีกว่า BV",
-      "analystTarget": "16 ราย · Buy consensus · upside +16.9%",
+      "eps": "GAAP TTM รวมกำไรขายอสังหา · FY2026E consensus $2.52",
+      "yield": "{{dps}}/หุ้น/ปี · $0.50/ไตรมาส",
+      "bvps": "ส่วนของผู้ถือหุ้นรวม ÷ หุ้นทุกคลาส · REIT มูลค่าบัญชีต่ำกว่ามูลค่าทรัพย์สินได้มาก",
+      "analystTarget": "16 ราย · Buy consensus",
       "beta": "ความผันผวนใกล้เคียงตลาด · ทั่วไป REIT"
     },
-    "hint": "Industrial REIT — อิง Core FFO/Share แทน GAAP EPS"
+    "hint": "Industrial REIT — อิง NAREIT FFO/Share แทน GAAP EPS"
   },
   "scenarios": {
     "years": 3,
     "divIncluded": false,
     "perYear": null,
-    "driver": "eps",
-    "exitMetric": "pe",
+    "driver": "ffo",
+    "exitMetric": "pffo",
     "cases": [
       {
-        "growth": 3,
-        "exitMultiple": 19.4,
+        "growth": 2,
+        "exitMultiple": 16,
         "divCum": 6.6,
-        "desc": "ดอกเบี้ยสูง/demand ชะลอ",
+        "desc": "ดอกเบี้ยสูง/demand ชะลอ ตลาด de-rate",
         "retNote": "(ราคา) + ปันผล ~{{scn.bear.div}}"
       },
       {
         "growth": 6,
-        "exitMultiple": 24.5,
+        "exitMultiple": 20.8,
         "divCum": 7.2,
-        "desc": "mark-to-market rent + occupancy คงตัว",
+        "desc": "ค่าเช่าใหม่ปรับขึ้น + occupancy คงตัว",
         "retNote": "(ราคา) + ปันผล ~{{scn.base.div}}"
       },
       {
         "growth": 8,
-        "exitMultiple": 28.2,
+        "exitMultiple": 23.1,
         "divCum": 7.8,
-        "desc": "e-commerce/last-mile surge + rent premium",
+        "desc": "demand คลังสินค้าเร่งตัว + ดอกเบี้ยลง",
         "retNote": "(ราคา) + ปันผล ~{{scn.bull.div}}"
       }
     ],
     "exitDp": 1,
-    "baseOverride": {
-      "value": 2.14103,
-      "why": "EPS ฐานฉากถอดกลับจากราคาเป้าที่พิมพ์"
-    },
-    "note": "การฉายภาพอิง EPS GAAP ฐาน $2.14 (FY2026E) เติบโต 3–8%/ปี (สมมติฐานของเรา · รองรับด้วย same-store cash NOI +6.7% ใน Q2 2026 จากราคาเช่าใหม่/ต่ออายุที่สูงขึ้น) และใช้ P/E ออกจากช่วงประวัติ 5 ปีที่วัดได้ (ต่ำสุด 19.4x · มัธยฐาน 24.5x · สูงสุด 28.2x) — Base ผูกกับมัธยฐานเดียวกับขา P/E ของ FV ปันผลรวม 3 ปีประมาณ $6.60–$7.80 เป็นสมมติฐาน (ยังไม่รวมในผลตอบแทนรายฉาก) · Bear ให้ผลตอบแทนรวมติดลบตามการ de-rate และกำไรโตช้า"
+    "note": "ฉายภาพจาก NAREIT FFO ฐาน $3.13 (กลางช่วง guidance 2026) เติบโต 2–8%/ปี เป็นสมมติฐานของเรา (FFO ปี 2021–2025 โตจาก $1.97 เป็น $2.96) · ตัวคูณออก: Base 20.8x คือมัธยฐาน 5 ปี · Bull 23.1x คือระดับปี 2022 (ไม่ใช้ 26.6x ของปี 2021 ซึ่งเป็นช่วงดอกเบี้ยต่ำมาก) · Bear 16x เป็นสมมติฐานของเรา ต่ำกว่าจุดต่ำสุด 5 ปี (17.8x) · ปันผลรวม 3 ปี $6.60–$7.80 เป็นสมมติฐาน ยังไม่รวมในผลตอบแทนรายฉาก"
   },
   "analyst": {
-    "target": 72.25,
-    "n": null,
+    "target": 63.5,
+    "n": 16,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "ปลายเดือน ต.ค. 2568 อยู่ที่ $55.28 ก่อนไต่ขึ้นแตะ $63.14 ปลาย ก.พ. 2569 แล้วปรับฐานที่ $57.85 ปลาย มี.ค. 2569 จากนั้นทำจุดสูงสุดรายเดือนที่ $65.84 ปลาย ก.ค. 2569 (กรอบ 52 สัปดาห์ตามข้อมูลรวมระหว่างวันถึง $69.88) และกลับมาแถว $61.8 ในกลางเดือน ก.ย. 2569 ราคาปัจจุบันอยู่ใกล้ Fair Value {{fv}} มาก สะท้อนว่า valuation ไม่ถูกและไม่แพงชัดเจน",
-    "valuation": "FV = เฉลี่ยสองตระกูลอิสระ (P/E $52.43 และ DDM {{fvHigh}}) = $61.2 · ปรับโครงสร้างรอบนี้: ตัดเป้านักวิเคราะห์/ตัวคูณ P/FFO ที่ตั้งเองโดยไม่มีมัธยฐานวัดได้ และ NAV ที่พึ่ง margin/cap rate ซึ่งตรวจซ้ำไม่ได้ออกจากขา (P/FFO ปัจจุบัน 19.8x คงไว้เป็นบริบท) · DDM อ่อนไหวมาก: g 4.5% ให้ $59.7 (FV $56.1) · g 5.5% ให้ $84.4 (FV $68.4) — จึงถือว่าประมาณการนี้มีช่วงกว้าง",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} เล็กน้อย ({{mos}}) — หุ้นอยู่ในโซน \"ใกล้มูลค่าเหมาะสม\" ไม่มี margin of safety เหลือสำหรับนักลงทุนใหม่ เป้าเฉลี่ยนักวิเคราะห์อยู่เหนือกรอบบนของ FV เล็กน้อย (ใช้เป็นการตรวจความสอดคล้องเท่านั้น ไม่ใช่ขา FV) สำหรับผู้ต้องการ MOS 20% โซนซื้อคือ ≤{{mos20}} และ deep value ≤{{mos30}} (MOS 30%)",
-    "mos": "ราคาสูงกว่า Fair Value เล็กน้อย — ใกล้มูลค่าเหมาะสม รับปันผล 3.24% รอจังหวะ",
-    "verdictHeadline": "Pure-Play US Industrial REIT คุณภาพดี — ราคาใกล้ Fair Value รับปันผลระหว่างรอจังหวะ",
-    "verdictBody": "First Industrial Realty Trust เป็น pure-play US industrial REIT ที่มีพอร์ต 71.6M ตร.ฟุต ใน 15 ตลาดสำคัญ ครอบคลุมทั้ง bulk distribution, light industrial, และ last-mile logistics ทั้ง Sun Belt และ coastal markets ที่มีอุปสงค์โครงสร้างระยะยาวจาก e-commerce และโลจิสติกส์ Core FFO growth ระยะ 3–5 ปีถูกขับเคลื่อนด้วย rent mark-to-market tailwind ที่ยังมีอยู่มาก ปันผลเติบโตต่อเนื่อง 14 ปีในอัตรา 11%+ บ่งชี้ความแข็งแกร่ง ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} เล็กน้อย ({{mos}}) — ถือว่าเต็มมูลค่าแล้ว ไม่ใช่จังหวะเข้าใหม่ที่ดีที่สุดสำหรับ deep value investor จุดซื้อที่ดีกว่าคือ <{{mos20}} (MOS 20%) ในกรณีตลาดย่อจากดอกเบี้ยหรือ macro อ่อนตัว",
-    "strategy": "ถ้ามีอยู่แล้ว — ถือต่อ รับปันผล 3.24%/ปี + รอ Base scenario เผย · ถ้ายังไม่มี — ราคาปัจจุบัน ({{px}}) ใกล้เต็มมูลค่าแล้ว รอย่อก่อนเข้าใหม่ · โซน MOS 20% ที่ {{mos20}} และ deep value (MOS 30%) ที่ {{mos30}} คือโอกาสสะสมดี",
-    "disclaimerSources": "ที่มาข้อมูล: Yahoo Finance · StockAnalysis.com · Digrin.com · Motley Fool"
-  },
-  "text": {
-    "valHint": "เฉลี่ย 2 ตระกูล — Industrial REIT",
-    "disclaimerAssump": " P/E เป้าหมาย อัตราเติบโต (g) ผลตอบแทนที่ต้องการ (r) และ cap rate ในอนาคต"
+    "chart": "ราคาปีที่ผ่านมาเคลื่อนในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ล่าสุด {{px}} อยู่ในครึ่งล่างของกรอบและต่ำกว่า Fair Value {{fv}} ขณะที่ FFO ต่อหุ้นยังเติบโต",
+    "valuation": "FV {{fv}} = เฉลี่ยเท่ากันของสองตระกูล: P/FFO มัธยฐาน 5 ปี ({{leg1}}) และ DDM ({{leg2}}) · เปลี่ยนจากรอบก่อนซึ่งใช้ P/E GAAP เพราะกำไร GAAP ของ REIT รวมค่าเสื่อมและกำไรขายทรัพย์สิน (guidance ปีนี้มีกำไรขาย $0.90/หุ้น) จึงย้ายมาใช้ NAREIT FFO · ความไวขา P/FFO: 17.8x ให้ $55.7 (FV $62.9) และ 23.1x ให้ $72.3 (FV $71.2) · ตัวคูณ P/FFO ของบริษัทลดลงต่อเนื่อง ถ้าอยู่ที่ระดับปี 2025 ส่วนลดจะเหลือน้อย · ความไว DDM: g 4.5% ให้ $59.7 (FV $62.4) · g 5.5% ให้ $84.4 (FV $74.8) · ขา DDM อ่อนไหวต่อ r−g มาก",
+    "gauge": "ราคา {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) — มีส่วนลดระดับปานกลาง ยังไม่ถึง MOS 20% ({{mos20}}) · deep value ≤{{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ใช้ตรวจความสอดคล้องเท่านั้น ไม่ใช่ขา FV",
+    "mos": "ราคาต่ำกว่า Fair Value ปานกลาง — รับปันผล {{yield}} ระหว่างรอ",
+    "verdictHeadline": "Industrial REIT สหรัฐฯ ที่ FFO ยังโต — ราคามีส่วนลดปานกลาง",
+    "verdictBody": "First Industrial รายงาน Q3 2026 เมื่อ 21 ต.ค. 2569: FFO $0.81/หุ้น เทียบ $0.76 ปีก่อน (9 เดือน $2.31 เทียบ $2.20) และให้ guidance NAREIT FFO ทั้งปี $3.11–$3.15 · EPS GAAP 9 เดือน $2.10 สูงขึ้นมากจากปีก่อน ($1.27) โดย guidance ทั้งปีรวมกำไรจากการขายอสังหา $0.90/หุ้น จึงไม่ควรใช้เป็นฐานมูลค่า · ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) เป็นส่วนลดปานกลาง แต่พึ่งสมมติฐานว่าตัวคูณกลับเข้าใกล้มัธยฐานและ DDM ที่ g 5%",
+    "strategy": "ถ้ามีอยู่แล้ว — ถือต่อ รับปันผล {{yield}} · ถ้ายังไม่มี — ทยอยสะสมได้บางส่วนที่ {{px}} และเพิ่มน้ำหนักเมื่อถึงโซน MOS 20% ({{mos20}}) หรือ deep value ({{mos30}})",
+    "disclaimerSources": "ที่มาข้อมูล: เอกสารผลประกอบการบริษัท (SEC 8-K) · Yahoo Finance · StockAnalysis.com"
   },
   "catalysts": [
-    "<b>Rent growth:</b> Q2 2026 same-store cash NOI (ไม่รวมค่าธรรมเนียมยกเลิกสัญญา) โต 6.7% จากราคาเช่าใหม่/ต่ออายุที่สูงขึ้นและ free rent ที่ลดลง — บริษัทขยับกลางช่วง FFO guidance ขึ้น $0.02",
-    "<b>Same-store NOI growth:</b> ตลาดเป้าหมาย 15 แห่งในสหรัฐฯ มี supply ใหม่จำกัด ขณะที่ demand จาก e-commerce, logistics, และ last-mile delivery ยังแข็งแกร่ง",
-    "<b>US-only pure-play advantage:</b> ไม่มี FX risk ไม่มี geopolitical ต่างประเทศ — รายได้ทั้งหมดในดอลลาร์ ง่ายต่อการคาดเดา FFO และปันผล",
-    "<b>ปันผลเติบโตต่อเนื่อง 12 ปี:</b> ปันผลปีล่าสุดโต ~14% เหลือ payout ต่ำ (~64% ของ FFO กลางช่วง) — บ่งชี้ความแข็งแกร่งของ FFO generation",
-    "<b>Consensus Buy:</b> นักวิเคราะห์ 16 ราย เป้าเฉลี่ยสูงกว่าราคาปัจจุบันมาก — ใช้เป็นการตรวจความสอดคล้อง ไม่ใช่ขา FV",
-    "<b>Occupancy สูง & สม่ำเสมอ:</b> portfolio คุณภาพสูงใน 15 ตลาดเป้าหมาย — ลูกค้าหลากหลาย ไม่ concentrate risk เดียว"
+    "<b>FFO โตต่อเนื่อง:</b> Q3 2026 FFO/หุ้น $0.81 เทียบ $0.76 ปีก่อน · guidance ทั้งปี $3.11–$3.15 เทียบ $2.96 ปี 2025",
+    "<b>Same-store NOI:</b> guidance cash same-store NOI ทั้งปี 2026 โต 6.25–6.75% และ Q4 โต 4.0–6.0%",
+    "<b>Occupancy:</b> บริษัทคาด occupancy ณ สิ้นปีที่ 94.5–96.5%",
+    "<b>ปันผลเพิ่ม:</b> อัตรารายปี $2.00 เทียบ $1.78 ที่จ่ายในปี 2025 · payout ~64% ของ FFO",
+    "<b>US-only:</b> รายได้เป็นดอลลาร์ในตลาดสหรัฐฯ ไม่มีความเสี่ยงค่าเงิน"
   ],
   "risks": [
-    "<b>ดอกเบี้ยสูง:</b> REIT อ่อนไหวต่อ cost of capital — ถ้า Fed ยืดนโยบายดอกเบี้ยสูงนาน valuation P/FFO จะถูก re-rate ลง ดอกเบี้ยที่สูงยังเพิ่ม interest expense จาก debt $2.58B",
-    "<b>MOS ติดลบเล็กน้อย:</b> ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} ({{mos}}) — ไม่มี margin of safety เหลือ ถ้า FFO growth ต่ำกว่าคาดหรือเกิด re-rating downside มีนัย",
-    "<b>Supply ใหม่บางตลาด Sun Belt:</b> ตลาดเช่น Dallas, Phoenix, Atlanta มี supply industrial ใหม่เข้ามาสูงในช่วง 2023–2025 กดดัน rent growth และ lease spread ระยะสั้น",
-    "<b>E-commerce demand ชะลอ:</b> ถ้าการบริโภคออนไลน์ชะลอตัวหรือผู้ค้าออนไลน์ลดพื้นที่คลัง occupancy อาจลดลงกดดัน FFO",
-    "<b>Leverage สูง — Net Debt $2.54B:</b> อัตราส่วน Net Debt/Market Cap ~30% — การ refinance ตราสารหนี้ในดอกเบี้ยสูงจะกดดัน FFO หากไม่สามารถ lock อัตราต่ำได้",
-    "<b>ขนาดเล็กกว่า PLD/EGP:</b> Market cap ~$8.4B เทียบ PLD $129B — scaling และ negotiation power น้อยกว่า ทำให้ P/FFO premium ต่ำกว่า peer ระดับโลก"
+    "<b>ดอกเบี้ยสูง:</b> กระทบต้นทุนเงินทุนและตัวคูณ P/FFO ซึ่งลดลงจาก 26.6x (2021) เหลือ 17.8x (2025) · หนี้ $2.64B",
+    "<b>ตัวคูณไม่กลับสู่มัธยฐาน:</b> ถ้า P/FFO ค้างแถว 17.8x ส่วนลดของขาตลาดจะหายไป",
+    "<b>สมมติฐาน DDM:</b> FV ส่วนหนึ่งพึ่ง g 5% กับ r 8% ที่ห่างกันเพียง 3 จุด",
+    "<b>Supply ใหม่และ demand ชะลอ:</b> กดดัน occupancy และอัตราค่าเช่าใหม่",
+    "<b>กำไร GAAP ผันผวน:</b> กำไรจากการขายทรัพย์สินเป็นรายการไม่สม่ำเสมอ ปีที่ไม่มีการขาย EPS จะลดลง (consensus FY2027E $1.81)",
+    "<b>ขนาดเล็กกว่าผู้นำกลุ่ม:</b> อำนาจต่อรองและต้นทุนเงินทุนเสียเปรียบรายใหญ่"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.14 (FY2026E consensus GAAP, StockAnalysis) × P/E 24.5x = $52.43 — 24.5x คือมัธยฐานที่วัดจากประวัติ FY2021–FY2025 (ราคาเฉลี่ยรายปี ÷ EPS diluted · ช่วง 19.4–28.2x) ไม่ได้มาจาก P/E ปัจจุบัน · ตระกูลกำไร GAAP",
-      "D₁ = $2.00 × (1+g 5%) = $2.10; r = 8.0% และ g = 5% เป็นสมมติฐานของเราเอง (g ต่ำกว่าอัตราเติบโตปันผลย้อนหลังมาก); FV = $2.10 / (8% − 5%) = $70.00 · ตระกูลปันผล/(r,g)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$72.25 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.34"
-          ],
-          [
-            "P/E ออก",
-            "19.4x (ต่ำสุด 5 ปี)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.60"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.55"
-          ],
-          [
-            "P/E ออก",
-            "24.5x (มัธยฐาน)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.20"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.70"
-          ],
-          [
-            "P/E ออก",
-            "28.2x (สูงสุด 5 ปี)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.80"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      45.37,
-      62.45,
-      76.02
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS GAAP ฐาน ~$2.14 (FY2026E)",
-    "legend": [
-      {
-        "text": "ราคา FR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 61.2,
-    "fvRange": [
-      52,
-      70
-    ],
-    "cards": {
-      "revenue": {
-        "v": "$744.83M",
-        "d": "+8.6% YoY · Q1 2026 $194.83M"
-      }
-    }
-  },
-  "_sig": "sha256:a30fff3bad09fe922a1b23eac0bbaba4461d278fe896cdc79a8e8082fb9175f7"
+  "_sig": "sha256:04a14621efe72de35cb67da291b81fe67bf2484088d0aaf9eee75aab0b4eedf5"
 }
