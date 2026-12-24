@@ -7,17 +7,19 @@
   "meta": {
     "company": "Atmos Energy Corporation",
     "exchange": "NYSE",
-    "sub": "ผู้ให้บริการก๊าซธรรมชาติรายใหญ่สุดในสหรัฐฯ (pure-play) · 3.3 ล้านลูกค้า · 8 รัฐ (TX/LA/KY/MS/TN/CO/KS/VA) · ปันผลต่อเนื่อง 40+ ปี · 100% regulated · rate base +~10%/ปี · Dallas TX",
+    "sub": "ผู้ให้บริการก๊าซธรรมชาติแบบ regulated ล้วน · ราว 3.3 ล้านลูกค้าใน 8 รัฐ · ปีงบสิ้นสุด ก.ย. · rate base ~$25B ณ สิ้น FY2026 · สำนักงานใหญ่ Dallas TX",
     "headerTags": [
       "Utilities",
       "Natural Gas Distribution"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Atmos Energy FY2026 earnings release (SEC 8-K, 4 พ.ย. 2569)",
       "StockAnalysis.com",
-      "Macrotrends"
+      "Yahoo Finance",
+      "Finviz",
+      "FRED (DGS10)"
     ],
     "themeLegacy": {
       "accent": "#0072C6",
@@ -93,18 +95,18 @@
     }
   },
   "fundamentals": {
-    "eps": 8.43,
-    "dps": 4,
-    "bvps": 84.44,
-    "shares": 168988553,
-    "peAvg5y": 18.7,
-    "roe": 9.3,
-    "roa": 4.2,
-    "revenue": 4922000000,
-    "beta": 0.6,
+    "eps": 8.49,
+    "dps": 4.36,
+    "bvps": 90.78,
+    "shares": 170210681,
+    "peAvg5y": 19.4,
+    "roe": 9.8,
+    "roa": 4.7,
+    "revenue": 4980000000,
+    "beta": 0.55,
     "fy": {
-      "period": "FY2025",
-      "netIncome": 1198000000
+      "period": "FY2026",
+      "netIncome": 1426000000
     },
     "epsBasis": "gaap-ttm"
   },
@@ -113,28 +115,32 @@
       "method": "pe",
       "label": "P/E Valuation",
       "inputs": {
-        "multiple": 18.7,
+        "multiple": 19.4,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS GAAP FY2026 $8.49 × มัธยฐาน P/E ปีงบ 2022–2026 ของ ATO เอง (ราคาเฉลี่ยรายปี ÷ EPS ของปีนั้น · ช่วง 17.5–20.6x)"
     },
     {
       "method": "ddm",
       "label": "DDM / Gordon Growth",
       "inputs": {
         "g": 5.5,
-        "r": 7.5
+        "r": 7.75,
+        "d1": 4.36
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D₁ = ปันผลรายปีที่บริษัทระบุสำหรับ FY2027 $4.36 · g 5.5% (ต่ำกว่าเป้า EPS 6–8% ของบริษัท) · r 7.75% = 10Y UST 5.02% (FRED 22 ธ.ค. 2569) + β 0.55 × ERP 5% (สมมติฐานของผู้วิเคราะห์) · ตระกูล (r,g) เดียวกับ Justified P/BV นับเป็นเสียงเดียว"
     },
     {
       "method": "pbv",
       "label": "Justified P/BV",
       "inputs": {
         "g": 6,
-        "r": 7.5
+        "r": 7.75
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "(ROE 9.8% − g 6.0%)/(r 7.75% − g 6.0%) × BVPS $90.78 (ส่วนของผู้ถือหุ้น $15,431M ÷ 169.98 ล้านหุ้น ณ 30 ก.ย. 2569) · ตระกูลเดียวกับ DDM"
     }
   ],
   "fvWeights": null,
@@ -155,26 +161,26 @@
     ],
     "custom": [
       {
-        "label": "Rate Base Growth",
-        "value": "~10–11%/ปี",
-        "note": "Capex $19–20B (FY25–29E)",
+        "label": "เป้าเติบโต Rate Base",
+        "value": "12–14%/ปี",
+        "note": "เป้าบริษัทถึง FY2031 (ตาม Finviz)",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~169.0 ล้านหุ้น (คงเหลือ)",
-      "pe": "(GAAP)",
-      "peAvg5y": "มัธยฐาน 5 FY · ช่วง 17.5–20.6x",
-      "pbv": "(FY2025)",
-      "netIncomeFy": "EPS FY25 $7.46",
-      "eps": "FY2026E ~$8.46 (consensus)",
-      "bvps": "Equity $13.6B (FY2025)",
-      "roe": "ROE FY2025 (TTM 9.8%) · regulated utility",
-      "revenue": "FY2025: $4,703M",
-      "yield": "{{dps}}/หุ้น · Dividend Aristocrat 40+ ปี",
-      "beta": "ความเสี่ยงต่ำมาก vs ตลาด"
+      "mcap": "~170.2 ล้านหุ้น (คงเหลือ)",
+      "pe": "(GAAP FY2026)",
+      "peAvg5y": "มัธยฐาน 5 ปีงบ · ช่วง 17.5–20.6x",
+      "pbv": "(30 ก.ย. 2569)",
+      "netIncomeFy": "EPS FY2026 $8.49",
+      "eps": "ไกด์ FY2027 $9.05–$9.25",
+      "bvps": "Equity $15.4B (FY2026)",
+      "roe": "ค่าตาม StockAnalysis · regulated utility",
+      "revenue": "FY2026: $4,980M",
+      "yield": "{{dps}}/หุ้น (อัตราระบุ FY2027 เพิ่ม 9%)",
+      "beta": "β 5 ปี ตาม StockAnalysis"
     },
-    "hint": "FY2025 (ก.ย. 2025) + TTM"
+    "hint": "FY2026 (สิ้นสุด 30 ก.ย. 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -185,155 +191,61 @@
     "cases": [
       {
         "growth": 4,
-        "exitMultiple": 17,
-        "divCum": 12.99,
-        "desc": "อัตราดอกเบี้ยสูง กด P/E utility"
+        "exitMultiple": 16,
+        "divCum": 13.88,
+        "desc": "ดอกเบี้ยค้างสูง + rate case ได้ต่ำกว่าคาด + ออกหุ้นเจือจาง"
       },
       {
-        "growth": 8,
-        "exitMultiple": 19,
-        "divCum": 13.83,
-        "desc": "rate base +10%/ปี ต่อเนื่อง"
+        "growth": 7,
+        "exitMultiple": 19.4,
+        "divCum": 14.09,
+        "desc": "EPS เดินตามเป้าบริษัท 6–8%/ปี · P/E กลับมัธยฐาน"
       },
       {
-        "growth": 11,
-        "exitMultiple": 21,
-        "divCum": 14.69,
-        "desc": "rate cut + capex อนุมัติเร็ว"
+        "growth": 9,
+        "exitMultiple": 20.6,
+        "divCum": 14.29,
+        "desc": "กำกับดูแลเอื้อ + ดอกเบี้ยลง"
       }
     ],
-    "exitDp": 0,
-    "note": "P/E ออกทุกฉากผูกกับช่วงประวัติ 17.5–20.6x (Bear = ขอบล่าง, Base ≈ มัธยฐาน, Bull = ขอบบน) · Base case อ้างอิง EPS growth ~8%/ปี ตามแนวโน้ม rate base expansion ~10%/ปีของ ATO ซึ่งได้รับการอนุมัติอัตรา (rate case) สม่ำเสมอในรัฐ Texas (65% ของ revenue) · Bear case สมมติอัตราดอกเบี้ยสูงต่อเนื่องกดดัน P/E multiple ของ utility ทั้งกลุ่ม ยังได้ผลตอบแทนบวกจากปันผล · Bull case: Fed ลดดอกเบี้ยต่อเนื่อง + Texas infrastructure capex อนุมัติเร็ว + data center gas demand เสริม · ทุก scenario ยังได้ปันผล Dividend Aristocrat เป็น floor ป้องกันขาดทุนระยะยาว"
+    "exitDp": 1,
+    "note": "ฐาน EPS = FY2026 $8.49 (ปีที่ 3 = FY2029) · Base ใกล้เส้นทางไกด์ FY2027 กึ่งกลาง $9.15 ต่อด้วยการเติบโต 6–8%/ปี · P/E ออก: Base = มัธยฐาน 5 ปี, Bull = ขอบบนของช่วง 17.5–20.6x, Bear 16x ต่ำกว่าช่วงประวัติ (สมมติฐานผู้วิเคราะห์สำหรับภาวะ 10Y ราว 5%) · ปันผลรวม 3 ปีเริ่มจาก $4.36 โตปีละ 6% / 7.5% / 9% (สมมติฐานผู้วิเคราะห์)"
   },
   "analyst": {
-    "target": 185.55,
-    "n": null,
+    "target": 183.18,
+    "n": 14,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา ATO เริ่มต้นกราฟที่ ~$171.72 (ต.ค. 2568) ขึ้นสู่ ~$176 ใน พ.ย. 2568 ช่วงต้นปี 2569 เด้งขึ้นสู่จุดสูงสุดของกราฟที่ ~$189.98 ใน เม.ย. 2569 ก่อนย่อลงมา ~$169 ใน พ.ค. 2569 แล้วไหลต่อเนื่องจนแตะ ~$160 ใน ก.ย. 2569 (ใกล้ต่ำสุดของกรอบ 52 สัปดาห์) ผลตอบแทนรอบปีติดลบ ~6.7% จากจุดเริ่มกราฟ — ข้อมูลที่เปิดอ่านมีเพียงราคา ไม่ได้ยืนยันสาเหตุรายเหตุการณ์",
-    "valuation": "FV จัดเป็น 2 ตระกูลสมมติฐาน: (1) P/E ที่ยึดมัธยฐานตลาดจริงของ ATO 18.7x → {{fvLow}} (2) DDM ({{fvHigh}}) + Justified P/BV ($185.77) ใช้ (r,g) ชุดเดียวกันจึงนับเป็นเสียงเดียว ค่าเฉลี่ยตระกูล ≈ $198.39 · FV = (157.64 + 198.39)/2 ≈ 178 (กรอบ {{fvLow}}–{{fvHigh}}) — ตระกูล (r,g) อ่อนไหวมาก เพราะ r−g เหลือเพียง 1.5–2.0 จุด · เป้านักวิเคราะห์เฉลี่ยไม่ใช่ขาของ FV เป็นเพียงบริบทเปรียบเทียบ · ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} → MOS {{mos}}",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}}) — อยู่ในโซน \"ใกล้มูลค่าเหมาะสม\" ค่อนข้างบาง เป้า Analyst เฉลี่ย {{analyst.target}} (11 ราย, Hold) เป็นเพียงข้อมูลเทียบ ไม่ใช่ขาของ FV · กรอบบนของ FV {{fvHigh}} มาจากตระกูล DDM โซน MOS 20% ที่ {{mos20}} จะเป็นจุดสะสมที่น่าสนใจมากขึ้น หากตลาดปรับฐานต่อ",
-    "mos": "MOS น้อย — ราคาใกล้มูลค่าเหมาะสม เริ่มสะสมได้ แต่ยังไม่ deep value",
-    "verdictHeadline": "ราคาใกล้ Fair Value — เหมาะสะสมระยะยาวสำหรับ Income + Dividend Growth Investor",
-    "verdictBody": "Atmos Energy (ATO) คือ regulated utility คุณภาพสูงที่ \"น่าเบื่อแต่น่าเชื่อถือ\" — 100% regulated, rate base เติบโต ~10%/ปี, ปันผลต่อเนื่อง 40+ ปี, beta เพียง 0.60 ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}}) อยู่ในโซน \"ใกล้มูลค่าเหมาะสม\" เหมาะสำหรับนักลงทุนที่ต้องการ defensive holding ที่มี EPS growth สม่ำเสมอและปันผลเติบโตทุกปี เป้าหมาย Analyst เฉลี่ย {{analyst.target}} (Hold consensus จาก 11 analyst) แสดงเป็นบริบทเท่านั้น",
-    "strategy": "ราคาต่ำกว่า FV {{fv}} แล้ว ทยอยสะสมได้ สำหรับนักลงทุนระยะยาวที่เน้น total return (capital gain + dividend) โซนเพิ่มสัดส่วนมากขึ้น: MOS 20% ที่ {{mos20}} · Deep value entry: MOS 30% ที่ {{mos30}} หากอัตราดอกเบี้ยลด ATO จะ re-rate ขึ้นตาม utility sector — ถือยาวรับปันผล $4/ปี ระหว่างรอ",
-    "disclaimerSources": "ที่มาข้อมูล: Yahoo Finance (finance.yahoo.com) · StockAnalysis.com · Macrotrends.net · StockAnalysis Forecast (11 analysts, ก.ย. 2569)"
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} และราคาปัจจุบัน {{px}} อยู่ค่อนมาทางครึ่งล่างของกรอบ · ข้อมูลที่เปิดอ่านไม่ได้ยืนยันสาเหตุของการเคลื่อนไหวรายช่วง",
+    "valuation": "FV ถ่วงเป็น 2 ตระกูล: (1) P/E มัธยฐานของ ATO เอง 19.4x → {{leg1}} (2) DDM {{leg2}} และ Justified P/BV {{leg3}} ใช้ r ชุดเดียวกัน จึงนับเป็นเสียงเดียว · FV = ค่าเฉลี่ยของสองตระกูล = {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) · ตระกูล (r,g) ไวต่อ r มาก: r 7.25% → FV ราว $214, r 8.25% → FV ราว $160 · ถ้าใช้ ROE บนส่วนของผู้ถือหุ้นสิ้นปี 9.24% แทน 9.8% FV ราว $173 · DCF ไม่นำมาใช้เพราะ FCF ย้อนหลังติดลบ (−$2,098M ใน FY2026) จากการลงทุนสูง · r ปีนี้ปรับจาก 7.5% เป็น 7.75% ตาม 10Y UST ที่ราว 5%",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · ส่วนเผื่อบางเมื่อเทียบกับความไวของ FV ต่อ r · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (14 ราย, Hold) เป็นข้อมูลเทียบ ไม่ใช่ขาของ FV · โซน MOS 20% อยู่ที่ {{mos20}}",
+    "mos": "ส่วนเผื่อความปลอดภัยบาง ราคาใกล้มูลค่าเหมาะสม และผลประเมินพลิกได้หาก r ขยับ 0.5pp",
+    "verdictHeadline": "ราคาใกล้ Fair Value — ธุรกิจดี แต่ส่วนเผื่อบาง",
+    "verdictBody": "FY2026 (สิ้นสุด 30 ก.ย. 2026) EPS $8.49 เพิ่มจาก $7.46 และบริษัทให้ไกด์ FY2027 ที่ $9.05–$9.25 พร้อมปันผลรายปี $4.36 (+9%) · แต่ส่วนหนึ่งของแรงหนุน FY2026 มาจาก spread ของท่อส่ง APT และการตั้งพักค่าใช้จ่ายตาม Texas Rule ซึ่ง Finviz ระบุว่าจะไม่เพิ่มในอัตราเดิม และแผนลงทุนใหญ่ต้องพึ่งการออกหุ้นกับหนี้ · ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) จึงเหมาะกับผู้ถือระยะยาวเพื่อปันผลมากกว่าการหาของถูก",
+    "strategy": "ผู้ที่ถืออยู่ถือต่อรับปันผล {{dps}}/ปี ได้ · ผู้ที่จะซื้อใหม่ทยอยสะสมเล็กน้อยได้ และเพิ่มสัดส่วนเมื่อราคาเข้าใกล้ MOS 20% ที่ {{mos20}} (MOS 30% ที่ {{mos30}}) · ติดตามงบ FQ1 FY2027 (StockAnalysis ระบุวันประกาศ 2 ก.พ. 2027), ผลคดีอัตราใน Mississippi และการออกหุ้นผ่าน ATM",
+    "disclaimerSources": "ที่มาข้อมูล: Atmos Energy FY2026 earnings release (SEC 8-K) · StockAnalysis.com (งบ, สถิติ, forecast ณ 24 ธ.ค. 2569) · Yahoo Finance · Finviz · FRED DGS10"
   },
   "text": {
     "valHint": "P/E + DDM/JPBV (2 ตระกูล)"
   },
   "catalysts": [
-    "<b>Rate Base Expansion ~10%/ปี:</b> แผนลงทุนโครงสร้างพื้นฐาน $19–20B (FY2025–2029) ขับเคลื่อน EPS growth โดยตรง — 100% regulated ความเสี่ยงต่ำมาก เพราะ regulator อนุมัติ return ให้ล่วงหน้า",
-    "<b>Dividend Aristocrat 40+ ปี:</b> ATO ขึ้นปันผลติดต่อกันมากกว่า 40 ปี อัตราเติบโต ~7–8%/ปี สร้าง total return ที่น่าดึงดูดสำหรับ income investor ทุกสภาวะตลาด",
-    "<b>Texas Economic Growth:</b> ลูกค้า ~65% อยู่ใน Texas รัฐที่ประชากรและธุรกิจขยายตัวแรงสุดในสหรัฐฯ เพิ่มฐานลูกค้าใหม่และ allowed revenue อย่างต่อเนื่อง",
-    "<b>Energy Security Demand:</b> ก๊าซธรรมชาติยังเป็น baseload energy หลักของสหรัฐฯ; ATO ลงทุนเปลี่ยนท่อเก่า (safety capex) ได้รับ regulatory approval ง่าย เพราะเป็นเรื่องความปลอดภัย",
-    "<b>Interest Rate Decline:</b> หาก Fed ลดดอกเบี้ยต่อ utility sector จะได้รับ P/E re-rating ทันที — ATO beta 0.60 หมายถึงมีความยืดหยุ่นต่อ rate environment",
-    "<b>Data Center Gas Demand:</b> AI data centers ในรัฐ Texas ต้องการก๊าซธรรมชาติสำหรับ backup generation และ combined heat-and-power — โอกาส load growth นอกเหนือ residential"
+    "<b>แผนลงทุน:</b> FY2027 ราว $4.5B และรวมเกือบ $29B ถึง FY2031 โดยเน้นความปลอดภัยและความเชื่อถือได้ ตั้งเป้า rate base โต 12–14%/ปี (ตาม Finviz)",
+    "<b>ผลกำกับดูแล:</b> FY2026 มีผลการปรับอัตราแบบรายปี $395.4M และ Finviz รายงานว่ามีอีก $264M ที่มีผลแล้วช่วงต้น FY2027",
+    "<b>เป้าระยะยาว:</b> บริษัทตั้งเป้า EPS โต 6–8%/ปีจากกึ่งกลางไกด์ FY2027 และ EPS FY2031 ที่ $12.35–$12.55 (ตาม Finviz)",
+    "<b>ปันผล:</b> อัตราระบุรายปี FY2027 ที่ $4.36 สูงกว่า FY2026 9%",
+    "<b>ความต้องการจากลูกค้าอุตสาหกรรม:</b> FY2026 เพิ่มลูกค้าอุตสาหกรรมและโหลดขนาดใหญ่ 17 ราย (ราว 2 Bcf ตาม Finviz)",
+    "<b>โครงสร้างทุน:</b> สัดส่วนส่วนของผู้ถือหุ้น 60% และสภาพคล่อง $3.8B ณ สิ้น FY2026"
   ],
   "risks": [
-    "<b>Interest Rate Risk:</b> หาก Treasury yield สูงขึ้น P/E ของ utility จะถูกกดดัน เพราะ ATO แข่งกับ fixed income; rate hike cycle ใหม่จะกดหุ้น utility ทั้งกลุ่มทันที",
-    "<b>Regulatory / Rate Case Risk:</b> แม้ประวัติดี แต่ถ้า regulator ไม่ approve rate case เต็มจำนวน EPS growth จะต่ำกว่าคาด; โดยเฉพาะใน CO/KY ที่ regulatory ซับซ้อนกว่า TX",
-    "<b>Climate Transition Risk:</b> นโยบายลด methane emissions และผลักดัน electrification (heat pump) ระยะยาวอาจลด demand ก๊าซธรรมชาติ residential — ผลกระทบระยะ 10–20 ปี ไม่ใช่ระยะสั้น",
-    "<b>Capital Cost / Debt Dilution:</b> Debt สูงขึ้น (~$10.3B); capex ขนาดใหญ่ต้องออก equity ใหม่ dilute ผู้ถือหุ้น หาก financing cost สูง EPS อาจ underperform คาดการณ์",
-    "<b>Weather Dependency:</b> ปริมาณการใช้ก๊าซแปรตามสภาพอากาศ ฤดูหนาวอุ่นผิดปกติกระทบรายได้ระยะสั้น แม้ระบบ weather normalization ช่วยป้องกันบางส่วน"
+    "<b>อัตราดอกเบี้ย:</b> 10Y UST ราว 5% (FRED 22 ธ.ค. 2569) กด P/E และทำให้ต้นทุนทุนสูง",
+    "<b>การระดมทุน:</b> Finviz ระบุว่าต้องจัดหาเงินเพิ่มราว $17B มี ATM ใหม่ $1.7B และ forward equity $871M ครอบคลุมเกินครึ่งของความต้องการ FY2027 · หุ้นคงเหลือเพิ่มจาก 161.6 เป็น 170.0 ล้านหุ้นใน FY2026",
+    "<b>กำไรก้อนพิเศษ:</b> spread ของท่อส่ง APT กลับสู่ปกติใน Q4 และการเพิ่มขึ้นของการตั้งพักตาม Rule 77-102 สิ้นสุดแล้ว (ตาม Finviz)",
+    "<b>กำกับดูแล:</b> Finviz รายงานว่า Mississippi เปลี่ยนไปใช้ test year ย้อนหลัง และเรื่องนี้อยู่ระหว่างอุทธรณ์",
+    "<b>ภาษีและกระแสเงินสด:</b> Finviz ระบุการจ่ายภาษีขั้นต่ำ CAMT ราว $500M เริ่ม FY2027 ขณะที่ FCF ติดลบจากการลงทุน (หนี้รวม $10.9B)",
+    "<b>ระยะยาว:</b> นโยบายลดก๊าซมีเทนและการเปลี่ยนไปใช้ไฟฟ้าอาจลดความต้องการก๊าซในครัวเรือน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $8.43 (TTM) × P/E เป้าหมาย 18.7x — มัธยฐานย้อนหลัง 5 ปีงบของ ATO เอง (ช่วง 17.5–20.6x วัดจากราคาเฉลี่ยรายปี ÷ EPS)",
-      "D₁ = ปันผล $4.22 (= $4.00 × 1.055); g 5.5%, r 7.5% → เหมาะกับ regulated utility ปันผลสม่ำเสมอ 40+ ปี (ตระกูล r,g เดียวกับ Justified P/BV — นับเป็นเสียงเดียว)",
-      "P/BV เหมาะสม = (ROE 9.3% − g 6.0%)/(r 7.5% − g 6.0%) = 2.20 × BVPS $84.44"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (TTM)",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$185.55 (Hold)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา ATO",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +4%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.48"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.99"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.62"
-          ],
-          [
-            "P/E ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.83"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +11%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$11.53"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.69"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      161.2,
-      201.77,
-      242.11
-    ]
-  },
-  "_sig": "sha256:735eabcd8310bbf0828f3c8fa3d9816b670220be74d1815d8396079415fad206"
+  "_sig": "sha256:4622a558699e02848c686a35c939c9c6fc036f7af625c5869553a16839ff7a8f"
 }
