@@ -107,7 +107,7 @@ function postcheck(sym, opts) {
     issues.push(`manifest: ช่อง required อ่านไม่ได้ ${ctx.mf.missing.join(' ')} (W21 — worker เขียนโครงไม่ครบ)`);
 
   const verdict = issues.length ? 'review' : 'pass';
-  // ★ บันทึก "โมเดลที่รันจริง" จากป้ายในใบทับแผนของ prep — `state.model` เดิมเป็นแค่แผน (`--model || หุ้นยาก?opus:sonnet`)
+  // ★ บันทึก "โมเดลที่รันจริง" จากป้ายในใบทับแผนของ prep — `state.model` เดิมเป็นแค่แผน (`--model || sonnet`)
   //   ที่ไม่มีใครเขียนทับเมื่อ controller เปลี่ยนใจตอน spawn ⇒ trailer ของ ship ผิดมาแล้ว (GNRC/SSP 20 ก.ย. 69)
   //   ไม่บันทึกเมื่อ `--model` ที่สั่งมาขัดกับใบ — เคสนั้นขึ้นเป็น issue ให้คนตัดสินก่อน (ห้ามเลือกข้างเงียบ ๆ)
   const ran = parseAiModel(ctx.aiModel);

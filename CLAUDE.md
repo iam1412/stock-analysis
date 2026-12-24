@@ -46,7 +46,7 @@ invariant ที่ห้ามหลุดไม่ว่ากรณีใด:
 > **สรุปข้อที่ห้ามหลุด** (ย่อจากฉบับเต็ม — ถ้าเห็นว่าขัดกัน ให้เชื่อฉบับเต็มใน skill แล้วแจ้งเจ้าของให้แก้ stub):
 
 1. **(§3.1) ก่อนเริ่ม**: `git pull --rebase origin main` → อ่านวันที่ footer "ข้อมูล ณ" ของแต่ละใบ (ไม่ใช่ `reports.json.updated`) · สด ≤7 วัน **ไม่ทำซ้ำ** (ธีม→หาตัวแทน · ระบุชื่อ→ข้ามพร้อมแจ้ง) · เกิน 7 วัน = UPDATE · ยังไม่มี = NEW
-2. **(§3.2) โมเดล**: ❌ **Haiku ทุกขั้น** · Sonnet = default · Opus เฉพาะ "หุ้นยาก" (IPO <1 ปี / spinoff / split / cyclical / pre-profit / ราคา cross-source ต่าง >5%) · ★★ **pin `model` ทุก `analyze-wave`/`Agent` call เสมอ** — **ห้ามพึ่ง env var** (`CLAUDE_CODE_SUBAGENT_MODEL` **ตั้งผ่าน `settings.json` ไม่ได้**) · **เช็คก่อนเริ่มเวฟด้วย probe subagent จริง** (spawn ไม่ใส่ `model` แล้วให้ตอบบรรทัด "You are powered by the model named …" — `echo $CLAUDE_CODE_SUBAGENT_MODEL` **ใช้ไม่ได้**) · ป้าย `ai-model` ในรายงานต้องตรงกับโมเดลที่รันจริง → controller spot-check ทุกใบ · หุ้นยาก → worker effort **high** + controller วางแนวทางลง prompt ก่อน spawn · ตัดสิน publish/skip กำกวม → หยุด ping user
+2. **(§3.2) โมเดล**: ❌ **Haiku ทุกขั้น** · **Sonnet ทุกหุ้น** · ★★ **pin `model` ทุก `analyze-wave`/`Agent` call เสมอ** — **ห้ามพึ่ง env var** (`CLAUDE_CODE_SUBAGENT_MODEL` **ตั้งผ่าน `settings.json` ไม่ได้**) · **เช็คก่อนเริ่มเวฟด้วย probe subagent จริง** (spawn ไม่ใส่ `model` แล้วให้ตอบบรรทัด "You are powered by the model named …" — `echo $CLAUDE_CODE_SUBAGENT_MODEL` **ใช้ไม่ได้**) · ป้าย `ai-model` ในรายงานต้องตรงกับโมเดลที่รันจริง → controller spot-check ทุกใบ · หุ้นยาก (IPO <1 ปี / spinoff / split / cyclical / pre-profit / ราคา cross-source ต่าง >5%) → worker effort **high** + controller วางแนวทางลง prompt ก่อน spawn · ตัดสิน publish/skip กำกวม → หยุด ping user
 3. **(§3.3) โหมดขนาน**: 1 หุ้น/agent · `stocks[]` ต้องมี **1 ตัวเสมอ** (หลาย run ขนานได้ — **จำนวนที่ขนานเป็นดุลพินิจ ไม่ใช่ค่าตายตัว** เสี่ยง rate limit ทั้งชุด → ramp ขึ้นทีละขั้น เจอ rate limit ให้หาร N ครึ่ง · **verify/push รายแบตช์ ไม่ใช่รายตัว**)
 4. **(§3.4) โหมดทีละตัว**: worker เสร็จ 1 ตัว → controller ตรวจ → verify + push ทันที (Bash call เดียว §5) ก่อน spawn ตัวถัดไป · จำนวนหุ้นต่อรอบไม่จำกัด · **ห้าม agent push เอง** · ห้าม push ซ้อน session
 5. **(§3.5) โควตา**: ของดีไม่พอโควตา → ลดจำนวนเองได้ ไม่ต้องถาม แต่แจ้งเหตุผล
@@ -97,7 +97,7 @@ Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
 ## 7. ข้อห้าม / ข้อควรระวัง
 
 - ⏰ **Time Zone = Asia/Bangkok (UTC+7)** — ทุกการคิด "วันนี้"/ความสด (header · dedup 7 วัน · staleness 45/120 วัน) ใช้เวลาไทย · วันที่ในรายงานใช้ปี พ.ศ.
-- ❌ โมเดลนอกกติกา §3.2: **Haiku ทุกขั้น** · **ปล่อย default ไม่ pin `model`** (default ไม่แน่นอน) — Sonnet เป็น default, Opus escalate เฉพาะหุ้นยาก
+- ❌ โมเดลนอกกติกา §3.2: **Haiku ทุกขั้น** · **ปล่อย default ไม่ pin `model`** (default ไม่แน่นอน) — ใช้ Sonnet ทุกหุ้น
 - ❌ อย่า commit `dist/`, `node_modules/`, `.DS_Store` · อย่าแก้ไฟล์ใน `dist/` ตรง ๆ (แก้ต้นฉบับ)
 - ❌ ชื่อไฟล์รายงาน = `<SYMBOL>.html` (v2) / `<SYMBOL>.json` (v3) พิมพ์ใหญ่ ไม่มีเว้นวรรค — ห้ามมีทั้งสองไฟล์ของหุ้นเดียว
 - ✅ ทุกรายงานมี disclaimer "ไม่ใช่คำแนะนำการลงทุน" + "ราคา ณ วันที่ + แหล่งที่มา"

@@ -478,7 +478,7 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
 
   ok(Pp.hardStock({ bucket: 'FULL' }, ctx, v).hard === true, 'hardStock: suspect-split/bad-chart = ยาก');
   ok(Pp.hardStock({ bucket: 'LIGHT' }, { baseEPS: -1.2 }, v).hard === true && /pre-profit/.test(Pp.hardStock({ bucket: 'LIGHT' }, { baseEPS: -1.2 }, v).why), 'hardStock: EPS ฐาน ≤ 0 = pre-profit = ยาก');
-  ok(Pp.hardStock({ bucket: 'LIGHT' }, ctx, v).hard === false, 'hardStock: LIGHT ปกติ = ไม่ยาก (Sonnet/medium)');
+  ok(Pp.hardStock({ bucket: 'LIGHT' }, ctx, v).hard === false, 'hardStock: LIGHT ปกติ = ไม่ยาก (effort medium)');
 }
 
 // ── 8) postcheck (ส่วนบริสุทธิ์): ราคาเก่าค้างในเนื้อความ · ai-model · pe null เมื่อขาดทุน · footer วันนี้/พ.ศ. ──
@@ -1290,7 +1290,7 @@ const applyEditsRacePromise = testApplyEditsStdin(ok);
 }
 
 // ── 19i) ship: trailer Co-Authored-By ต้องมาจากป้าย <meta ai-model> ในใบ (บั๊ก 2 · รอบ 20 ก.ย. 69) ──
-//   `state.model` เป็นแค่ **แผน** ของ prep (`--model || หุ้นยาก?opus:sonnet`) ไม่มีใครเขียนทับเมื่อ controller เปลี่ยนใจตอน spawn
+//   `state.model` เป็นแค่ **แผน** ของ prep (`--model || sonnet`) ไม่มีใครเขียนทับเมื่อ controller เปลี่ยนใจตอน spawn
 //   ⇒ GNRC (แผน sonnet · รัน opus) ได้ trailer "Sonnet 5" · SSP (แผน opus · รัน sonnet) ได้ "Opus 5" — สลับกันพอดีโดยบังเอิญ
 {
   const Sh = require('../tools/queue/ship.js');
@@ -1305,7 +1305,7 @@ const applyEditsRacePromise = testApplyEditsStdin(ok);
   const gnrc = Sh.resolveTrailer('GNRC', 'Claude Opus 5', { model: 'sonnet' }, null);
   ok(gnrc.key === 'opus' && gnrc.trailer === 'Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>', 'resolveTrailer: เคส GNRC — ใบ Opus ชนะแผน sonnet ของ prep', JSON.stringify(gnrc));
   ok(/state บอกโมเดล "sonnet"/.test(gnrc.warn || '') && /Claude Opus 5/.test(gnrc.warn || ''), 'resolveTrailer: ไม่ตรงกับ state → เตือนให้เห็น ไม่เงียบ', String(gnrc.warn));
-  // เคส SSP: ใบบอก Sonnet 5 · state บอก opus (prep ตัดสินว่าหุ้นยาก) → ต้องได้ Sonnet
+  // เคส SSP: ใบบอก Sonnet 5 · state บอก opus → ต้องได้ Sonnet
   const ssp = Sh.resolveTrailer('SSP', 'Claude Sonnet 5', { model: 'opus' }, null);
   ok(ssp.key === 'sonnet' && ssp.trailer === 'Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>', 'resolveTrailer: เคส SSP — ใบ Sonnet ชนะแผน opus ของ prep', JSON.stringify(ssp));
   // รุ่นย่อยต้องลอกจากใบตรงตัว ไม่ใช่ MODEL_NAME (ไม่งั้นใบ 4.8 ได้ trailer 5)

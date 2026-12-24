@@ -15,9 +15,9 @@ description: กติกา controller ฉบับเต็ม (§3 หลา�
 
 1. **ก่อนเริ่ม (§3.1)**: `git pull --rebase origin main` → อ่านวันที่ footer "ข้อมูล ณ" ของแต่ละใบ (runbook `preflight` ทำให้) · **`reports.json.updated` ใช้ตัดสินความสดไม่ได้** (freshHash ชนกันได้) · สด ≤7 วัน **ไม่ทำซ้ำ** (ธีม→หาตัวแทน · ระบุชื่อ→ข้ามพร้อมแจ้ง) · เกิน 7 วัน = UPDATE · ยังไม่มี = NEW
 2. **โมเดล (§3.2)** — ❌ **Haiku ทุกขั้น** (ผลวัด/วันที่ที่มาของกฎข้อนี้ → `docs/decisions.md` §3.2)
-   - **Sonnet = default ของหุ้นส่วนใหญ่** · **Opus = escalate เฉพาะ "หุ้นยาก"** → ส่ง `model:"opus"` เฉพาะตัวนั้นใน `stocks[]`
-   - **เกณฑ์ "หุ้นยาก" (ชุดเดียว ใช้ทั้ง Opus escalate และ effort high)**: IPO <1 ปี / spinoff / split / cyclical / pre-profit / ราคา cross-source ต่าง >5%
-   - ★★ **บังคับ pin `model` ทุก `analyze-wave`/`Agent` call เสมอ** ("sonnet" หรือ "opus" ตามที่ตั้งใจ) — **ห้ามพึ่ง env var** เพราะ `CLAUDE_CODE_SUBAGENT_MODEL` **ตั้งผ่าน `settings.json` ไม่ได้** (harness กรองตัวแปรนี้ทิ้งเป็นการเฉพาะ ทั้งชั้น project และ local) ⇒ default ที่ไม่ pin **ไม่แน่นอน** · ผิดกติกาเพราะ "ไม่รู้ว่าได้อะไร" (ค่าใช้จ่าย + ป้าย `ai-model` ไม่ตรงแผน) ไม่ใช่เพราะ Opus ต้องห้าม · ทาง `analyze-wave` แน่นอนเพราะ script pin `'sonnet'` เองที่ `analyze-wave.js:20` · ทาง `Agent` tool ไม่แน่นอน
+   - **Sonnet ทุกหุ้น** → ส่ง `model:"sonnet"`
+   - **เกณฑ์ "หุ้นยาก" (ใช้กำหนด effort + แนวทาง)**: IPO <1 ปี / spinoff / split / cyclical / pre-profit / ราคา cross-source ต่าง >5%
+   - ★★ **บังคับ pin `model` ทุก `analyze-wave`/`Agent` call เสมอ** — **ห้ามพึ่ง env var** เพราะ `CLAUDE_CODE_SUBAGENT_MODEL` **ตั้งผ่าน `settings.json` ไม่ได้** (harness กรองตัวแปรนี้ทิ้งเป็นการเฉพาะ ทั้งชั้น project และ local) ⇒ default ที่ไม่ pin **ไม่แน่นอน** · ผิดกติกาเพราะ "ไม่รู้ว่าได้อะไร" (ค่าใช้จ่าย + ป้าย `ai-model` ไม่ตรงแผน) · ทาง `analyze-wave` แน่นอนเพราะ script pin `'sonnet'` เองที่ `analyze-wave.js:20` · ทาง `Agent` tool ไม่แน่นอน
    - **เช็คก่อนเริ่มเวฟด้วย probe subagent จริง** (spawn ไม่ใส่ `model` แล้วให้ตอบบรรทัด "You are powered by the model named …") — `echo $CLAUDE_CODE_SUBAGENT_MODEL` **ใช้ไม่ได้** มันเห็นแค่ env ของ Bash ไม่ใช่ของ spawner
    - ป้าย `ai-model` ในรายงานต้องตรงกับโมเดลที่รันจริง → controller spot-check ทุกใบ
    - หุ้นยาก → worker effort **high** + controller วางแนวทางลง prompt ก่อน spawn (`docs/orchestration.md` §2) · วางแนวทางไม่ได้ → หยุดถาม user
@@ -29,7 +29,7 @@ description: กติกา controller ฉบับเต็ม (§3 หลา�
 4. **(โหมดทีละตัว) push รายตัว (§3.4)**: worker เสร็จ 1 ตัว → controller ตรวจ → verify + push ทันที (Bash call เดียว §5) ก่อน spawn ตัวถัดไป · จำนวนหุ้นต่อรอบไม่จำกัด · **ห้าม agent push เอง** · ห้าม push ซ้อน session
 5. **โควตา (§3.5)**: ของดีไม่พอโควตา → ลดจำนวนเองได้ ไม่ต้องถาม แต่แจ้งเหตุผล (คุณภาพ > โควตา)
 
-- **ใบใหม่ = v3 (Plan 2c+)** ลำดับ controller: `npm run queue -- prep <SYM> --model opus` (หลังตลาดปิด — ราคาที่ prep เขียนเป็นราคาปิด · หลัง publish cron เขียน `market.*` ของใบ v3 ต่อทุกคืนตั้งแต่ Plan 3 · priceDate = session ล่าสุด) → spawn worker 1 ใบ (Opus · prompt = `.queue/prep/<SYM>.md` · บอกตรง ๆ ว่า §2 ที่ inject มาก่อน v3 · SKILL STEP 5V เป็นกติกา) → worker คืน `save ✓` + `TAGS:` → `node tools/tag-apply.js <SYM> <slug…>` → `npm run queue -- postcheck <SYM> --model opus` → **ตรวจชั้น 0 เองที่ gate ไม่ทำ**: `family` ครบทุกขา fv · `legs[i].inputs` ครบชุด · W32 · dispersion 0.4c >2x · หน้าต่าง/จุดของ `medians` (checkFyYears เงียบบน v3) · `meta.aiModel` ตรงรุ่นที่ spawn · TH กระดาน SET/mai → `npm run queue -- ship <SYM> --no-push` เมื่ออยู่บน branch (flow PR) หรือ `ship <SYM>` บน main
+- **ใบใหม่ = v3 (Plan 2c+)** ลำดับ controller: `npm run queue -- prep <SYM>` (หลังตลาดปิด — ราคาที่ prep เขียนเป็นราคาปิด · หลัง publish cron เขียน `market.*` ของใบ v3 ต่อทุกคืนตั้งแต่ Plan 3 · priceDate = session ล่าสุด) → spawn worker 1 ใบ (pin `model:"sonnet"` · prompt = `.queue/prep/<SYM>.md` · บอกตรง ๆ ว่า §2 ที่ inject มาก่อน v3 · SKILL STEP 5V เป็นกติกา) → worker คืน `save ✓` + `TAGS:` → `node tools/tag-apply.js <SYM> <slug…>` → `npm run queue -- postcheck <SYM> --model sonnet` → **ตรวจชั้น 0 เองที่ gate ไม่ทำ**: `family` ครบทุกขา fv · `legs[i].inputs` ครบชุด · W32 · dispersion 0.4c >2x · หน้าต่าง/จุดของ `medians` (checkFyYears เงียบบน v3) · `meta.aiModel` ตรงรุ่นที่ spawn · TH กระดาน SET/mai → `npm run queue -- ship <SYM> --no-push` เมื่ออยู่บน branch (flow PR) หรือ `ship <SYM>` บน main
 
 ---
 

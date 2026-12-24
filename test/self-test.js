@@ -412,7 +412,7 @@ expect('E28', 'error', (h) => h.replace(/content="Claude[^"]*"/i, 'content="{{AI
 expect('E28', 'error', (h) => h.replace(/content="Claude[^"]*"/i, 'content="Claude Sonnet"'), 'ai-model ไม่มีเลขเวอร์ชัน → ระบุรุ่นไม่ครบ');
 expect('E28', 'error', (h) => h.replace(/content="Claude[^"]*"/i, 'content="Claude 5"'), 'ai-model ไม่มีชื่อตระกูล (Opus/Sonnet/…) → ระบุรุ่นไม่ครบ');
 expect('E28', 'error', (h) => h.replace(/content="Claude[^"]*"/i, 'content="Claude Sonet 5"'), 'ai-model สะกดตระกูลผิด → ต้องจับได้');
-reject('E28', (h) => h.replace(/content="Claude[^"]*"/i, 'content="Claude Opus 5"'), 'ai-model = Claude Opus 5 (escalate หุ้นยาก) → ต้องไม่ฟ้อง');
+reject('E28', (h) => h.replace(/content="Claude[^"]*"/i, 'content="Claude Opus 5"'), 'ai-model = Claude Opus 5 → ต้องไม่ฟ้อง');
 reject('E28', (h) => h.replace(/content="Claude[^"]*"/i, 'content="Claude Sonnet 4.6"'), 'ai-model = รุ่นเก่าที่เคยใช้จริง (Sonnet 4.6) → ต้องไม่ฟ้อง');
 // ── E32: คำโปรยธุรกิจใต้ <h1> (.sub → desc การ์ด index) ──
 expect('E32', 'error', (h) => h.replace(/<div class="sub">[\s\S]*?<\/div>/i, '<div class="sub"></div>'), 'ลบคำโปรยธุรกิจ (.sub) → ต้องบังคับให้มี desc');

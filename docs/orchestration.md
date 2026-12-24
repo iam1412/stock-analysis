@@ -16,7 +16,7 @@
 
 ## 2. หุ้นยาก — วางแนวทางก่อน spawn
 
-> เกณฑ์หุ้นยาก + โมเดล/effort = skill `stock-controller` §3.2 (ที่เดียว · CLAUDE.md §3.2 = สรุปย่อ)
+> เกณฑ์หุ้นยาก + effort = skill `stock-controller` §3.2 (ที่เดียว · CLAUDE.md §3.2 = สรุปย่อ)
 
 - controller เขียนแนวทาง valuation ลง prompt worker ก่อน spawn (แทนบรรทัด `<ยังไม่ได้วาง …>` ที่ `prep` พิมพ์ไว้) จากตัวเลขที่ cross-verified แล้ว + ตารางงบย่อ · วางแนวทางไม่ได้ → หยุดถามผู้ใช้
 - worker เจอประเด็นยาก*ใหม่*กลางทาง → คืนคำถามกลับให้ controller
@@ -51,5 +51,5 @@
 
 - ต้นทุน worker อยู่ที่ **จำนวน turn × ~70k cache-read** ไม่ใช่ output (~3-4k/ตัวเท่านั้น) → เป้า: NEW/UPDATE ~15 turns · UPDATE-LIGHT ≤10 turns
 - ฝั่ง controller: cacheR/turn **ไม่คงที่** — โตตาม context (~70k session สั้น → ~139k เมื่อรัน 25 ตัวรวด) — รันยาวได้ ไม่มี chunk/session (CLAUDE.md §4) แต่คุม turn ตัวเองให้น้อย/ตอบสั้นระหว่างเวฟ
-- 3 หุ้นบน Sonnet ≈ 25k output + ~10M cache-read → เย็นเดียวเคลียร์ได้ ~15 ตัวสบาย ๆ · **Opus main เคยกิน ~15% ลิมิต/3 หุ้น** → นี่คือเหตุผลที่ Opus ใช้ escalate รายตัวเท่านั้น ไม่ใช่ default ทั้งเวฟ
+- 3 หุ้นบน Sonnet ≈ 25k output + ~10M cache-read → เย็นเดียวเคลียร์ได้ ~15 ตัวสบาย ๆ
 - ต้นทุน `npm run verify` เองต่ำมาก (วัดจริง ~3.5s @761 รายงาน) → นี่คือเหตุผลที่พุชรายตัว (§4) ทำได้โดยไม่แพง

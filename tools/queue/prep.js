@@ -411,12 +411,12 @@ async function prep(sym, opts) {
     if (lightRule === 'legacy' && !o.mode && mode === 'UPDATE-LIGHT' && epsScreen != null && epsScreen > EPS_SCREEN_PCT) { mode = 'UPDATE'; escalated = true; }
   }
 
-  // 5. tags · 6. ยาก/โมเดล/effort
+  // 5. tags · 6. ยาก/effort
   const tags = T.tagsOf(sym, T.loadTags()).join(' ');
   const hs = hardStock(rec, ctx, vend);
   const priceIso = ctx && ctx.priceAge && ctx.priceAge.iso, lastSession = lastSessionISO(th);
   const priceFresh = priceIso ? priceIso >= lastSession : null;
-  const model = o.model || (hs.hard ? 'opus' : 'sonnet');
+  const model = o.model || 'sonnet';
   const effort = hs.hard ? 'high' : 'medium';
   const marketOpen = th ? setSessionOpen() : usSessionOpen();   // ใช้ทั้ง extraBlock (worker) และบรรทัด controller ของใบ v3 (re-review R-1)
 

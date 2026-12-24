@@ -41,7 +41,7 @@ function resolveModel(sym, rec, override) {
 }
 /** โมเดล + ข้อความ trailer ที่จะใช้ commit (ส่วนบริสุทธิ์ — รับสตริง ai-model มาตรง ๆ ให้เทสยิงได้)
  *  ★ ความจริงอยู่ที่ **ใบ**: `<meta ai-model>` คือรุ่นที่ worker รันจริงแล้วประทับเอง · `state.model` เป็นแค่ **แผน** ของ prep
- *    (`--model || (หุ้นยาก ? opus : sonnet)`) ที่ไม่มีใครเขียนทับเมื่อ controller เปลี่ยนใจตอน spawn
+ *    (`--model || sonnet`) ที่ไม่มีใครเขียนทับเมื่อ controller เปลี่ยนใจตอน spawn
  *    ⇒ รอบ 20 ก.ย. 69: GNRC (แผน sonnet · รัน opus) ได้ trailer "Sonnet 5" · SSP (แผน opus · รัน sonnet) ได้ "Opus 5"
  *      — ไม่ใช่การหยิบ record สลับกัน แต่เป็นสองความคลาดเคลื่อนคนละใบที่บังเอิญสลับกันพอดี
  *  ลำดับความจริง: ใบ > --model > state.model

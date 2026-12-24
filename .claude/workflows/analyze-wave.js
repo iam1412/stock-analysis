@@ -26,7 +26,7 @@ for (const s of stocks) {
   const r = await agent(s.prompt, {
     label: s.label,
     phase: 'Analyze',
-    model: s.model || waveModel,     // escalate ตัวยาก: ส่ง model:"opus" มากับตัวนั้น
+    model: s.model || waveModel,
     effort: s.effort || waveEffort,  // งาน mechanical = medium พอ · ตัวยาก override เป็น high
   })
   results.push({ label: s.label, ok: r != null, report: r })
