@@ -7,17 +7,18 @@
   "meta": {
     "company": "Cencora, Inc.",
     "exchange": "NYSE",
-    "sub": "US pharmaceutical distribution (#2 by revenue, formerly AmerisourceBergen) • US Healthcare Solutions • International Healthcare Solutions (Alliance Healthcare EU) • ION Solutions oncology • GLP-1 distributor • Walgreens partner",
+    "sub": "US pharmaceutical distributor (formerly AmerisourceBergen) • US Healthcare Solutions • International Healthcare Solutions • Specialty / oncology services • GLP-1 volume",
     "headerTags": [
       "Healthcare Distribution",
       "Specialty Pharma"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Cencora 8-K (FY2026 Q4)",
+      "SEC Form 10-K FY2026",
       "StockAnalysis.com",
-      "Google Finance"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#461E96",
@@ -93,41 +94,56 @@
     }
   },
   "fundamentals": {
-    "eps": 17.87,
-    "dps": 2.4,
-    "bvps": 17.46,
-    "shares": 190827165,
-    "epsForward": 17.87,
-    "peAvg5y": 20,
-    "roe": 97,
-    "roa": 3.5,
-    "revenue": 332800000000,
-    "grossMargin": 4,
+    "eps": 17.97,
+    "dps": 2.64,
+    "bvps": 19.34,
+    "shares": 190379777,
+    "epsForward": 19.575,
+    "peAvg5y": 16.34,
+    "roe": 129,
+    "roa": 4.3,
+    "revenue": 337397300000,
+    "grossMargin": 4.1,
     "beta": 0.59,
     "fy": {
-      "period": "FY2025",
-      "netIncome": 1554000000
+      "period": "FY2026",
+      "netIncome": 3483900000
     },
     "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E บน EPS adj. FY2027E",
       "inputs": {
-        "multiple": 20,
-        "multipleSource": "median5y"
+        "multiple": 16.34,
+        "multipleSource": "median5y",
+        "base": "epsForward"
       },
-      "family": "market"
+      "family": "market",
+      "note": "16.34x = มัธยฐาน 5 ปี (FY2022–26) ของราคาเฉลี่ยรายปี ÷ adjusted EPS: 12.7 / 14.3 / 16.3 / 17.0 / 18.0x · คูณกับ adj. EPS ค่ากลาง guidance FY2027 $19.575 ($19.40–19.75)"
     },
     {
       "method": "declared",
-      "label": "DCF (FCF ต่อหุ้น)",
+      "label": "EV / Adjusted Operating Income",
+      "inputs": {
+        "value": 315.36,
+        "basis": "other",
+        "extrasRef": 0
+      },
+      "family": "market",
+      "note": "13.87x = มัธยฐาน 5 ปีของ EV ÷ adjusted operating income ของ COR (11.8 / 12.8 / 13.9 / 14.3 / 15.2x · EV รวมหนี้สุทธิและหนี้คดีความ ณ สิ้นปีงบ) × FY2027E $5,054M (FY2026 $4,813M โต 5% กลางกรอบ guidance 4–6%) · เป็นวิธีอิงตลาดเช่นเดียวกับ P/E"
+    },
+    {
+      "method": "declared",
+      "label": "DCF จาก adjusted FCF",
+      "role": "context",
       "inputs": {
         "value": 359,
         "basis": "other"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "FCF ฐาน $3.5B (guidance FY2027) โต 6%/ปี 5 ปี · r 9% · g 3% (สมมติฐานของเรา) · terminal value ราว 76% ของมูลค่ารวม เกินเกณฑ์ 75% จึงใช้เป็นบริบทเท่านั้น (ถ้าโต 8% ได้ราว $391)"
     }
   ],
   "fvWeights": null,
@@ -148,25 +164,25 @@
     ],
     "custom": [
       {
-        "label": "EPS adj. FY2026E",
-        "value": "~$17.87",
-        "note": "consensus 13 คน; GAAP diluted TTM $13.46"
+        "label": "EPS (TTM) adj. FY2026",
+        "value": "$17.97",
+        "note": "guidance FY2027 $19.40–19.75 (4 พ.ย. 2569) · GAAP FY2026 $17.95"
       }
     ],
     "notes": {
-      "mcap": "190.8M shares",
-      "peForward": "adj EPS FY2026E $17.87 (guidance $17.75–17.95); GAAP TTM P/E 22.9x",
-      "peAvg5y": "มัธยฐาน 5 ปี (GAAP EPS) ช่วง 15.0–34.2x",
-      "pbv": "(leverage-amplified)",
-      "netIncomeFy": "GAAP; adj. net income สูงกว่า",
-      "bvps": "ต่ำเพราะ buyback สะสม (equity เล็ก)",
-      "roe": "ROE สูงจาก leverage + buyback",
-      "revenue": "FY2025 $321.3B (+9.3% YoY)",
-      "grossMargin": "ธุรกิจ distribution margin บาง; operating margin ~1.4%",
-      "yield": "payout ratio ~18%",
+      "mcap": "หุ้น 190.38M (31 ต.ค. 2569)",
+      "peForward": "บน adj. EPS ค่ากลาง guidance FY2027 $19.575",
+      "peAvg5y": "มัธยฐาน FY2022–26 บน adjusted EPS ช่วง 12.7–18.0x",
+      "pbv": "equity เล็กมาก จึงไม่ใช้ประเมินมูลค่า",
+      "netIncomeFy": "GAAP FY2026 รวมกำไรปรับมูลค่า OneOncology $1,087M ก่อนภาษี",
+      "bvps": "equity $3,681M",
+      "roe": "สูงเพราะ equity เล็ก",
+      "revenue": "FY2026 $337.4B (+5.0% YoY)",
+      "grossMargin": "ธุรกิจกระจายยา margin บาง",
+      "yield": "เงินปันผลไตรมาสละ $0.66 (ขึ้น 10%)",
       "beta": "ความผันผวนต่ำกว่าตลาด"
     },
-    "hint": "งบล่าสุด Q3 FY2026 (สิ้นสุด 30 มิ.ย. 2569) | FY สิ้นสุด ก.ย."
+    "hint": "งบล่าสุด FY2026 (สิ้นสุด 30 ก.ย. 2569) · Form 10-K | ปีงบสิ้นสุด ก.ย."
   },
   "scenarios": {
     "years": 3,
@@ -177,111 +193,180 @@
     "cases": [
       {
         "growth": 5,
-        "exitMultiple": 15,
-        "divCum": 7.5,
-        "desc": "Drug pricing reform กด margin + Walgreens ลดคำสั่งซื้อ"
+        "exitMultiple": 12.7,
+        "divCum": 8.2,
+        "desc": "margin ถูกกด ลูกค้ารายใหญ่ลดคำสั่งซื้อ และตัวคูณกลับไปจุดต่ำของประวัติ"
       },
       {
-        "growth": 9,
-        "exitMultiple": 20,
-        "divCum": 7.5,
-        "desc": "GLP-1 + oncology volume โต; buyback หนุน EPS"
+        "growth": 10,
+        "exitMultiple": 16.3,
+        "divCum": 8.7,
+        "desc": "กำไรโตตามขอบล่างของเป้าระยะยาว ตัวคูณกลับสู่มัธยฐาน"
       },
       {
         "growth": 13,
-        "exitMultiple": 24,
-        "divCum": 8,
-        "desc": "OneOncology synergy + Alliance Healthcare expansion; multiple re-rate"
+        "exitMultiple": 18,
+        "divCum": 9,
+        "desc": "specialty โตเร็ว ตลาดยังให้ตัวคูณระดับสูงสุดของประวัติ"
       }
     ],
     "exitDp": 1,
-    "note": "ฐาน EPS = guidance FY2026 ~$17.87 · Bear โต 5%/ปี exit P/E 15.0x (ต่ำสุดของประวัติ 5 ปีที่วัดได้) = $310 · Base โต 9%/ปี exit 20.0x (มัธยฐานประวัติ) = $463 · Bull โต 13%/ปี exit 24x (ระหว่างมัธยฐานกับช่วงบนของประวัติ) = $619 อัตราเติบโตเป็นสมมติฐานของเรา ไม่ใช่ตัวเลข guidance ระยะยาวที่ยืนยันแล้ว ผลตอบแทนเป็นราคาเป้าเทียบจุดเข้า รวมปันผลสะสม (~$2.40/ปี) แล้ว Base ≈ +50% ใน 3 ปี (~14.5%/ปี) Bear ≈ ทรงตัวที่ราว +0% Bull ≈ +100% (~26%/ปี) ความเสี่ยงหลักคือ multiple ย้อนกลับมาที่ 15x และลูกค้ารายใหญ่ (Walgreens) ตามที่กล่าวในหมวด 7"
+    "note": "ฐาน = adj. EPS FY2026 $17.97 · เป้าระยะยาวของบริษัทคือ adj. EPS โต 10–14%/ปี ส่วนอัตราโตทั้งสามฉากเป็นสมมติฐานของเรา · ตัวคูณออก 12.7x / 16.3x / 18.0x คือต่ำสุด มัธยฐาน และสูงสุดของ P/E บน adjusted EPS ใน 5 ปี · เป้าและผลตอบแทนเทียบจุดเข้ายังไม่รวมปันผล"
   },
   "analyst": {
-    "target": 369,
-    "n": null,
+    "target": 392.08,
+    "n": 12,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ตามข้อมูลรายเดือน COR ทำจุดสูงสุดของปีที่ $372.14 ในเดือน ก.พ. 2569 แล้วลงมาแตะ $269.36 ในเดือน พ.ค. 2569 ก่อนฟื้นกลับมาอยู่ที่ {{px}} ณ {{priceDate}} (ผลตอบแทนรอบปีดูป้ายที่หัวรายงาน) กำไร GAAP ต่อหุ้นของ Q2 FY2026 อยู่ที่ $8.40 สูงกว่าฐานปกติมากจากรายการพิเศษ จึงทำให้ EPS GAAP TTM ($13.46) ไม่เหมาะใช้เป็นฐานตัวคูณตรง ๆ",
-    "valuation": "ตัวเลข FV มาจาก 2 ตระกูลอิสระ: (1) P/E ที่ตัวคูณวัดจากประวัติจริง 20.0x × EPS adj. FY2026E $17.87 และ (2) DCF จาก FCF เฉลี่ย 3 ปีที่ผ่านมา (r 9%, g 3% เป็นสมมติฐาน) ทั้งสองขาให้ค่าใกล้กันมาก จึงเฉลี่ยตรง ๆ = {{fv}} ข้อควรระวัง: มัธยฐาน 20.0x คำนวณบน EPS GAAP (ซึ่งถูกกดจากรายการพิเศษในอดีต) แต่ใช้กับ EPS adjusted จึงเอนไปทางสูง ขณะที่ DCF ใช้ FCF จริงที่ไม่พึ่งตัวคูณ ราคาเป้านักวิเคราะห์ $369 ใช้เป็นบริบทเทียบเท่านั้น ไม่ได้เป็นขาของ FV (ช่วงเป้า $330–$430)",
-    "gauge": "ณ ราคา {{px}} COR ซื้อขายต่ำกว่า Fair Value ของเรา ({{fv}}) โดยมี MOS {{mos}} และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ ($369.31) ราว 16% ราคาในโซน {{mos20}} (MOS 20%) ลงไปถึง {{mos30}} (MOS 30%) คือจุดสะสมที่ให้ส่วนเผื่อมากขึ้น ราคาต่ำสุดรอบปีอยู่ที่ $244.82 (กรอบ 52 สัปดาห์) ซึ่งเคยเข้าใกล้โซน MOS 30% ในช่วง พ.ค. 2569",
-    "mos": "MOS ระดับปานกลาง — ราคาต่ำกว่า Fair Value; โซน MOS 20% อยู่ที่ {{mos20}}",
-    "verdictHeadline": "Modestly Undervalued — ทยอยสะสม รอโซน MOS 20% เพื่อส่วนเผื่อที่มากขึ้น",
-    "verdictBody": "Cencora เป็น #2 pharma distributor ของสหรัฐ (รายได้ FY2025 $321.3B, TTM $332.8B) มี specialty oncology, GLP-1 และ Alliance Healthcare EU เป็นตัวหนุน Q3 FY2026 (งบ 30 มิ.ย. 2569) EPS adj. $4.48 (+12.0% YoY) และ management ยกกรอบ FY2026 เป็น $17.75–17.95 ณ ราคา {{px}} หุ้นซื้อขายที่ P/E adj. ~17.3x บน FY2026E เทียบมัธยฐานย้อนหลัง 20.0x (บนฐาน GAAP) นักวิเคราะห์ 13 คน consensus Buy เป้าเฉลี่ย $369.31 (ช่วง $330–$430) Fair Value ของเรา {{fv}} จาก P/E และ DCF ที่ให้ค่าใกล้กัน (MOS {{mos}}) ข้อควรระวังคือตัวคูณ 20.0x วัดบน EPS GAAP จึงอาจเอนสูง ประกอบกับ leverage สูงและความเสี่ยงลูกค้ารายใหญ่",
-    "strategy": "ราคา {{px}} ให้ MOS {{mos}} ต่ำกว่า Fair Value {{fv}} — เหมาะสำหรับนักลงทุนระยะยาวที่ต้องการ defensive pharma distribution ทยอยสะสมได้ และหากย่อมาโซน MOS 20% ที่ {{mos20}} จะมีส่วนเผื่อมากขึ้น โซน MOS 30% ที่ {{mos30}} คือ deep value ที่อาจไม่เกิดขึ้น Base case 3 ปี ≈ +50% (รวมปันผล) ที่ P/E exit 20.0x",
-    "disclaimerSources": "ราคา {{px}} ณ {{priceDate}} อ้างอิง: Yahoo Finance (https://finance.yahoo.com/quote/COR), StockAnalysis.com (https://stockanalysis.com/stocks/cor/), MarketBeat (https://www.marketbeat.com/stocks/NYSE/COR/), SEC Form 8-K FY2026 Q3 (investor.cencora.com), Morningstar/BusinessWire (4 ส.ค. 2569)"
+    "chart": "ราคาล่าสุด {{px}} ณ {{priceDate}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ค่อนไปทางด้านบน (ผลตอบแทนรอบปีดูป้ายที่หัวรายงาน) งบที่ใหม่ที่สุดคือ FY2026: adj. EPS $17.97 (+12.3%) และ GAAP EPS $17.95",
+    "valuation": "FV {{fv}} เป็นค่าเฉลี่ยของสองวิธีที่อิงตัวคูณย้อนหลังของ COR เอง คือ P/E {{leg1}} และ EV/adjusted operating income {{leg2}} ทั้งสองเป็นวิธีอิงตลาดจากราคาช่วงเดียวกัน จึงไม่ใช่หลักฐานอิสระเต็มที่ ใบนี้เปลี่ยนมาวัดตัวคูณบน adjusted EPS ให้ฐานตรงกับตัวตั้ง (ใบเดิมใช้ 20.0x ที่วัดบน GAAP ซึ่งต่ำกว่า adjusted มากใน FY2023–25 จากรายการพิเศษ) ส่วน DCF ใช้เป็นบริบทเพราะ terminal value เกิน 75% ของมูลค่ารวม",
+    "gauge": "ณ ราคา {{px}} หุ้นอยู่เหนือ Fair Value {{fv}} โดย MOS {{mos}} ขณะที่เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} สูงกว่าราคา โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% อยู่ที่ {{mos30}}",
+    "mos": "ราคาสูงกว่า Fair Value ที่อิงตัวคูณย้อนหลัง ยังไม่มีส่วนเผื่อความปลอดภัย รอราคาอ่อนลงก่อนเพิ่มน้ำหนัก",
+    "verdictHeadline": "ธุรกิจดี กำไรโตต่อเนื่อง แต่ราคาแพงกว่ามูลค่าตามประวัติ — ถือ/รอจังหวะ",
+    "verdictBody": "Cencora รายงานรายได้ FY2026 $337.4B (+5.0%) adj. EPS $17.97 และให้ guidance FY2027 ที่ $19.40–19.75 ณ ราคา {{px}} หุ้นซื้อขายที่ราว {{peForward}}x บน guidance เทียบมัธยฐาน 5 ปี 16.34x Fair Value ของเรา {{fv}} (MOS {{mos}}) ต่ำกว่าใบก่อน สาเหตุหลักคือปรับฐานตัวคูณให้เป็น adjusted ให้ตรงกับกำไรที่ใช้ แม้ guidance จะสูงขึ้น ประเด็นที่ต้องติดตามคือคดีของ FTC ที่ขอระงับการควบรวม MWI การซื้อ American Oncology Network และการพึ่งพาลูกค้ารายใหญ่",
+    "strategy": "ราคา {{px}} ให้ MOS {{mos}} เทียบ Fair Value {{fv}} ผู้ถืออยู่ถือต่อได้หากเชื่อในการเติบโตระยะยาว ผู้ที่ยังไม่มีควรรอใกล้ Fair Value หรือโซน MOS 20% ที่ {{mos20}} ฉาก Base ใน 3 ปีให้เป้า {{scn.base.tgt}} หรือ {{scn.base.ret}} จากจุดเข้า ยังไม่รวมปันผล",
+    "disclaimerSources": "ราคา {{px}} ณ {{priceDate}} อ้างอิง: Yahoo Finance (https://finance.yahoo.com/quote/COR), StockAnalysis.com (https://stockanalysis.com/stocks/cor/) · งบและ guidance: SEC Form 8-K Exhibit 99.1 งบ FY2026 Q4 (https://www.sec.gov/Archives/edgar/data/0001140859/000114085926000038/exhibit991-q42026.htm), Form 10-K FY2026 · ประวัติ adjusted EPS: 8-K Q4 FY2023 และ FY2025 · เงื่อนไขดีล MWI: 8-K กุมภาพันธ์ 2569"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ต่างตระกูลสมมติฐาน)"
+    "valHint": "เฉลี่ย 2 วิธีอิงตัวคูณย้อนหลัง · DCF เป็นบริบท"
   },
   "catalysts": [
-    "<b>GLP-1 tailwind:</b> Cencora เป็น distributor หลักของ Ozempic, Wegovy, Mounjaro — ยอดจ่ายยา GLP-1 ทั่วสหรัฐยังโตต่อเนื่อง ช่วยหนุน volume",
-    "<b>OneOncology acquisition (Feb 2026):</b> ได้ชิ้นส่วนที่เหลือของ ION Solutions network เสริมฐาน oncology specialty distribution ที่แข็งแกร่งอยู่แล้ว",
-    "<b>Alliance Healthcare EU:</b> ธุรกิจ International Healthcare Solutions ที่ได้มาจาก UK/EU expansion สร้าง geographic diversification และโตเร็ว",
-    "<b>Buyback + EPS ขยาย:</b> $2B buyback program ล่าสุด (May 2026) ช่วยลด share count → EPS เติบโตเร็วกว่า operating income",
-    "<b>Specialty distribution premium:</b> oncology, biosimilars, cold-chain specialty products มี margin สูงกว่า generic distribution; COR เน้น segment นี้มากกว่าคู่แข่ง",
-    "<b>Defensive nature:</b> healthcare spending ไม่ขึ้นกับวัฏจักรเศรษฐกิจ — beta 0.59 ต่ำกว่าตลาดมาก เหมาะเป็น core holding ช่วงตลาดผันผวน"
+    "<b>Guidance FY2027:</b> adj. EPS $19.40–19.75 รายได้โต 3–5% adj. operating income โต 4–6% และ adj. free cash flow ราว $3.5B",
+    "<b>Specialty:</b> ตั้งแต่ Q1 FY2027 แยกส่วน Specialty Pharmaceutical and Provider Services ซึ่งคาดกำไรดำเนินงานโต 18–21%",
+    "<b>Oncology:</b> ซื้อ OneOncology (ก.พ. 2569) และลงนามซื้อ American Oncology Network มูลค่ากิจการ $2.4B (รวม CVR สูงสุด $100M)",
+    "<b>เงินปันผลและการซื้อหุ้นคืน:</b> ขึ้นปันผลรายไตรมาส 10% เป็น $0.66 และซื้อหุ้นคืน $1.0B ใน FY2026",
+    "<b>เป้าระยะยาว:</b> adj. EPS โต 10–14% ต่อปี adj. operating income โต 7–10%"
   ],
   "risks": [
-    "<b>Drug pricing reform:</b> นโยบาย Medicare drug price negotiation + Inflation Reduction Act ของรัฐบาลสหรัฐ อาจกดดัน drug pricing chain → ผลกระทบต่อ distribution spread",
-    "<b>Walgreens concentration risk:</b> Walgreens Boots Alliance คือลูกค้ารายใหญ่ (~25% รายได้) ซึ่งกำลังปิดร้านและมีปัญหาทางการเงิน — การลด order หรือ default มีนัย",
-    "<b>Opioid litigation overhang:</b> แม้ส่วนใหญ่ settle แล้ว แต่ยังมีคดีค้างในบางรัฐ; opioid-related charges กดกำไร GAAP",
-    "<b>Thin margin ในธุรกิจ core:</b> gross margin ~3% ใน drug distribution — เปราะบางต่อ shift ในการต่อรอง contract หรือ competition จาก MCK และ CAH",
-    "<b>Leverage สูง:</b> net debt $8.2B vs equity ~$3.4B — ดอกเบี้ยสูงขึ้นหากต้อง refinance ในช่วง rate สูง",
-    "<b>Regulatory / tariff:</b> tariff ยาและ biosimilar นำเข้าจากจีน/ยุโรป อาจส่งผลต่อ supply chain และต้นทุน specialty distribution"
+    "<b>ลูกค้ากระจุกตัว:</b> ตาม Form 10-K FY2026 Walgreens คิดเป็นราว 23% ของรายได้ และ Evernorth ราว 11%",
+    "<b>ดีล MWI–Covetrus:</b> ตาม 10-K FTC ยื่นฟ้องเมื่อ 13 พ.ย. 2569 ขอระงับการควบรวม โดยมี 13 รัฐร่วมฟ้อง บริษัทปฏิเสธข้อกล่าวหาและจะต่อสู้คดี ส่วน guidance FY2027 ตั้งสมมติว่าดีลปิด 31 มี.ค. 2570",
+    "<b>หนี้คดีความ:</b> งบดุล ณ 30 ก.ย. 2569 มีหนี้คดีความค้างจ่าย $3.67B ซึ่งเรานับหักในวิธี EV",
+    "<b>Leverage:</b> หนี้ $11.27B เงินสด $4.88B equity $3.68B และดีล AON จะใช้เงินเพิ่ม",
+    "<b>Margin บาง:</b> gross margin ราว 4% ความเปลี่ยนแปลงของราคายาหรือสัญญาลูกค้ากระทบกำไรได้มาก",
+    "<b>Valuation:</b> ตัวคูณปัจจุบันอยู่เหนือมัธยฐาน 5 ปี หากหดกลับ ราคามีความเสี่ยงแม้กำไรยังโต"
   ],
-  "extras": [],
-  "v2Display": {
-    "targets": [
-      310,
-      463,
-      619
-    ],
-    "driverEnds": [
-      null,
-      null,
-      "~$25.79"
-    ],
-    "legValues": [
-      357,
-      null
-    ],
-    "legDescs": [
-      "EPS adj. $17.87 (FY2026E guidance $17.75–17.95, consensus 13 คน) × P/E 20.0x — ตัวคูณ = มัธยฐานย้อนหลัง 5 ปีของ COR เอง (15.0–34.2x วัดจากราคาเฉลี่ยรายปี ÷ EPS diluted; ฐาน GAAP จึงอาจสูงกว่าตัวคูณ adjusted จริง) → $357",
-      "FCF ฐาน $3,219M (เฉลี่ย FY2023–25: 3,453/2,998/3,207) โต 8%/ปี 5 ปี ($3,476M→$4,730M) · TV g 3% ที่ r 9% = $81,197M · PV FCF $15,656M + PV TV $52,773M = $68,429M ÷ 190.83M หุ้น → $359"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$17.87 (FY2026E) • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$369 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา COR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ]
-  },
-  "_sig": "sha256:c7f20be85a7e3e12edd76fcef618d4d94d29988177af41b996901f9f7682c78c"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "สะพานมูลค่า EV / Adjusted Operating Income (ดอลลาร์ต่อหุ้น)",
+      "headers": [
+        "รายการ (ณ 30 ก.ย. 2569)",
+        "ต่อหุ้น"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 2,
+          "unit": "ccy"
+        }
+      ],
+      "sumCol": 1,
+      "rows": [
+        [
+          "EV = 13.87x × adj. operating income FY2027E $5,054M",
+          368.18
+        ],
+        [
+          "หัก หนี้สุทธิ $6,386M (หนี้ $11,266M − เงินสด $4,880M)",
+          -33.54
+        ],
+        [
+          "หัก หนี้คดีความค้างจ่ายในงบดุล $3,670M",
+          -19.28
+        ],
+        {
+          "kind": "total",
+          "cells": [
+            "มูลค่าต่อหุ้น (หุ้น 190.38M)",
+            315.36
+          ]
+        }
+      ]
+    },
+    {
+      "after": "valuation",
+      "title": "ความไวของ Fair Value ต่อดีลและสมมติฐาน",
+      "headers": [
+        "กรณี",
+        "ขา P/E",
+        "ขา EV",
+        "FV",
+        "MOS ณ ราคาปิด 23 ธ.ค. 2569"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 1,
+          "unit": "ccy"
+        },
+        {
+          "dp": 1,
+          "unit": "ccy"
+        },
+        {
+          "dp": 1,
+          "unit": "ccy"
+        },
+        {
+          "dp": 1,
+          "unit": "pct",
+          "signed": true
+        }
+      ],
+      "rows": [
+        [
+          "ฐานที่ใช้ในใบนี้",
+          319.9,
+          315.4,
+          317.6,
+          -13.6
+        ],
+        [
+          "ไม่นับหนี้คดีความใน EV ทั้งประวัติและปัจจุบัน (12.69x)",
+          319.9,
+          303.3,
+          311.6,
+          -15.8
+        ],
+        [
+          "ดีล AON: จ่ายเงินสด $2.3B โดยยังไม่นับกำไรเพิ่ม",
+          319.9,
+          303.3,
+          311.6,
+          -15.8
+        ],
+        [
+          "ดีล MWI ปิด: รับเงินสด $1.25B · กำไรดำเนินงานหายเพิ่ม $150M และ EPS ลด $0.40 (สมมติของเรา)",
+          313.3,
+          311,
+          312.2,
+          -15.6
+        ],
+        [
+          "ใช้ตัวคูณสูงสุดของประวัติทั้งสองวิธี (18.0x / 15.15x)",
+          352.7,
+          349.3,
+          351,
+          -2.8
+        ],
+        [
+          "ใช้ P/E 20.0x (มัธยฐานบน EPS GAAP แบบใบเดิม)",
+          391.5,
+          315.4,
+          353.4,
+          -2.1
+        ]
+      ],
+      "note": "ตัวเลขผลของดีลต่อกำไรและ EPS เป็นสมมติฐานของเราเอง ไม่ใช่ guidance · กรณี MWI ยังไม่นับมูลค่าหุ้นบุริมสิทธิ $800M และหุ้นสามัญ 34.3% ที่จะถือในบริษัทรวม"
+    }
+  ],
+  "_sig": "sha256:da9d856b7bfeca3e368a91992e31533d1b0f7c0ab55ee99aee0a49f38d4d4bd9"
 }
