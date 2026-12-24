@@ -12,13 +12,12 @@
       "Aerospace & Defense",
       "Defense Prime"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "General Dynamics Q3 2026 release (SEC 8-K Ex.99.1)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "General Dynamics IR",
-      "Macrotrends"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#335E96",
@@ -95,40 +94,47 @@
   },
   "fundamentals": {
     "dps": 6.36,
-    "bvps": 88.38,
-    "shares": 270150000,
+    "bvps": 101.15,
+    "shares": 269816714,
     "peAvg5y": 19.1,
-    "eps": 16.4,
-    "revenue": 54900000000,
+    "eps": 16.99,
+    "revenue": 56520000000,
     "opMargin": 10.4,
     "beta": 0.55,
     "fy": {
       "period": "FY25",
       "netIncome": 4200000000
     },
-    "epsForward": 17,
-    "epsBasis": "gaap-ttm"
+    "epsForward": 17.38,
+    "epsBasis": "gaap-ttm",
+    "ebitda": 6823000000,
+    "netDebt": 4642000000,
+    "fcf": 5767000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (TTM)",
+      "label": "P/E มัธยฐาน 5 ปี (EPS TTM GAAP)",
       "inputs": {
         "multiple": 19.1,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "P/E = ราคาเฉลี่ยของปีงบ ÷ EPS diluted · FY2021–FY2025 ช่วง 16.3–21.0x · EPS TTM ถึง 4 ต.ค. 2569"
     },
     {
-      "method": "pe",
-      "label": "Forward P/E FY26E (ตระกูลเดียวกับวิธี 1)",
+      "method": "evebitda",
+      "label": "EV/EBITDA มัธยฐาน 5 ปี (TTM)",
       "inputs": {
-        "multiple": 19.1,
-        "multipleSource": "median5y",
-        "base": "epsForward"
+        "multiple": 14.11,
+        "multipleSource": "median5y"
       },
-      "baseLabel": "FY26E consensus",
-      "family": "market"
+      "family": "market",
+      "override": {
+        "shares": 273800000,
+        "why": "ใช้หุ้น diluted 273.8M ฐานเดียวกับตัวคูณย้อนหลัง"
+      },
+      "note": "คำนวณเอง: EV = ราคาเฉลี่ยของปีงบ × หุ้น diluted ถัวเฉลี่ย + หนี้สุทธิสิ้นปี (ฐาน StockAnalysis) ÷ EBITDA · FY2021–FY2025 = 12.35 / 13.71 / 15.93 / 15.64 / 14.11x · EBITDA TTM ~$6.82B และหนี้สุทธิ $4.64B (อนุมานจาก EV และ EV/EBITDA ของ StockAnalysis)"
     }
   ],
   "fvWeights": null,
@@ -149,26 +155,26 @@
     ],
     "custom": [
       {
-        "label": "ROE / ROIC",
-        "value": "~17.8% / 14.0%",
-        "note": "ผลตอบแทนเงินทุนแกร่ง",
+        "label": "ROE (TTM)",
+        "value": "18.0%",
+        "note": "ผลตอบแทนต่อส่วนผู้ถือหุ้น",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "หุ้น ~270M shares",
-      "pe": "P/E เฉลี่ย 5 ปี ~16–21x",
+      "mcap": "หุ้น ~269.8M",
+      "pe": "P/E รายปีช่วง 16.3–21.0x",
       "peAvg5y": "มัธยฐาน 5 ปี · ช่วง 16.3–21.0x",
       "pbv": "BVPS ~{{bvps}}",
-      "netIncomeFy": "+11% YoY",
-      "eps": "FY25 ~$15.45",
-      "bvps": "Book value ต่อหุ้น",
-      "revenue": "CAGR ~8% (FY21–FY25)",
-      "opMargin": "FCF/Share ~$23.49",
-      "yield": "Aristocrat 35 ปี",
+      "netIncomeFy": "FY25 +11% YoY",
+      "eps": "TTM · FY25 $15.45",
+      "bvps": "ส่วนผู้ถือหุ้น $27.3B ณ 4 ต.ค. 69",
+      "revenue": "TTM · +9.7% จาก FY25",
+      "opMargin": "FCF TTM ~$5.77B",
+      "yield": "ปันผล {{dps}}/ปี",
       "beta": "ความผันผวนต่ำกว่าตลาด"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · TTM = 12 เดือนย้อนหลัง"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 · TTM = 12 เดือนถึง 4 ต.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -197,136 +203,41 @@
       }
     ],
     "exitDp": 0,
-    "note": "Base case: EPS ฐาน {{eps}} โต 8%/ปี ตาม CAGR ประวัติ (~5 ปี) + Backlog record → EPS ปี 3 ~$20.66 × P/E 19x (ใกล้มัธยฐาน 19.1x) = $392.50 + ปันผล ~$20.52 รวม ~$413.02 · Bull case: Gulfstream G700/G800 delivery ramp + defense budget ขยาย → EPS +11%/ปี × P/E 20x · Bear case: งบกลาโหมชะลอหรือ Gulfstream execution พลาด → EPS +5%/ปี × P/E 17x · ผลตอบแทนปันผล ~1.8%/ปี เป็น floor เสถียร"
+    "note": "Base case: EPS ฐาน {{eps}} โต 8%/ปี (FY27E consensus $18.98 เทียบ FY26E $17.38) → EPS ปี 3 {{scn.base.end}} × P/E {{scn.base.exit}} (ใกล้มัธยฐาน 19.1x) = {{scn.base.tgt}} + ปันผลรวม {{scn.base.div}} · Bull: Aerospace และ Marine ส่งมอบตามแผน EPS +11%/ปี × P/E {{scn.bull.exit}} · Bear: งบกลาโหมชะลอหรือ margin Marine ไม่ฟื้น EPS +5%/ปี × P/E {{scn.bear.exit}}"
   },
   "analyst": {
-    "target": 422.3,
-    "n": null,
+    "target": 413.24,
+    "n": 22,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "ราคา GD ปรับขึ้น +2.4% ในรอบปี (ต.ค. 68 – ก.ย. 69) จาก $344.90 → {{px}} · ทรงตัวในกรอบ ~$337–$357 ตลอดครึ่งแรกของช่วง ก่อนพุ่งแตะ $383.42 (ราคาปิดรายเดือน) ในเดือน ก.ค. 69 แล้วปรับลดลง · ราคาปัจจุบัน {{px}} อยู่ในกรอบ 52 สัปดาห์ $306.77–$400.00",
-    "valuation": "⚠ Single-family valuation: ทั้งสองวิธีใช้ตัวคูณมัธยฐาน P/E 5 ปี 19.1x ที่วัดจริง (ต่างกันที่ EPS TTM vs FY26E) จึงนับเป็นเสียงเดียว · เฉลี่ย = {{fv}} ปัดเป็น $319 · Sensitivity: P/E 17x ให้ FV ~$284 (ราคาปัจจุบันสูงกว่า FV ราว 24%) และ P/E 21x ให้ ~$351 (ราคาสูงกว่า FV เล็กน้อย) · ตัดวิธี P/FCF เดิมออก (ตัวคูณ 15x ไม่มีมัธยฐานที่วัดได้) และไม่นำเป้านักวิเคราะห์มาเป็นขาของ FV · DDM อ้างอิงรองเท่านั้น เนื่องจาก yield ต่ำ GD เน้น buyback + growth มากกว่าปันผล",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} (MOS {{mos}}) สะท้อนว่าตลาดให้ premium ต่อ quality ของ defense prime · นักวิเคราะห์เป้าเฉลี่ย {{analyst.target}} (Buy, 21 ราย) สูงกว่า FV ของเรามาก แต่เป็นข้อมูลประกอบเท่านั้น ไม่ได้เป็นขาของ FV · โซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} เป็นโซนเข้าซื้อสำหรับ value investor รอจังหวะย่อ",
-    "mos": "ราคาปัจจุบันสูงกว่า Fair Value พอสมควร — ตึงตัวเกินมูลค่าเหมาะสม รอจังหวะย่อเพื่อ MOS ที่ดีขึ้น",
-    "verdictHeadline": "GD — คุณภาพดีราคาตึง รอย่อเพื่อ MOS",
-    "verdictBody": "General Dynamics เป็น defense prime คุณภาพสูงของสหรัฐ — ผสม Gulfstream business jets + เรือดำน้ำ + Combat Systems + GDIT · Record backlog $136.5B เป็น visibility รายได้ยาว · FCF/Share ~$23.49 แกร่ง · ราคา {{px}} ที่ P/E ~21.5x อยู่ระดับ \"ตึงตัวเกินมูลค่าเหมาะสม\" (MOS {{mos}} เทียบ FV {{fv}}) · FV มาจากตระกูล P/E ตระกูลเดียว (มัธยฐาน 19.1x) จึงมีความไม่แน่นอนสูงกว่าปกติ · นักวิเคราะห์เป้าเฉลี่ย {{analyst.target}} ใช้เป็นบริบทเท่านั้น · เหมาะสำหรับนักลงทุนระยะยาวที่ต้องการ quality + stability รอจังหวะย่อสู่ใกล้ {{fv}} เพื่อ MOS ที่ดีขึ้น",
-    "strategy": "GD คุณภาพดีแต่ราคาปัจจุบัน {{px}} เหนือ FV {{fv}} — สำหรับนักลงทุน value รอย่อมาในโซนใกล้ Fair Value เพื่อ MOS ที่เหมาะสม · ถ้า time horizon ≥3 ปีและยอมรับ premium สำหรับ quality ทยอยสะสมได้ · Stop loss แนะนำที่ $240 (เหนือ MOS 30% {{mos30}} เล็กน้อย)",
-    "disclaimerSources": "ที่มา: StockAnalysis.com / Yahoo Finance / General Dynamics Investor Relations (10-K FY2025, Q1 2026 Earnings) / Macrotrends"
+    "chart": "ราคา GD ในกราฟรอบปี {{chg}} · ราคาปัจจุบัน {{px}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}}",
+    "valuation": "FV = ค่าเฉลี่ยของ 2 วิธีคนละตัวตั้ง: P/E มัธยฐาน 19.1x ({{leg1}}) และ EV/EBITDA มัธยฐาน 14.11x ({{leg2}}) ได้ {{fv}} · ทั้งสองวิธีอิงตัวคูณตลาดในอดีตของ GD เอง จึงไม่ใช่หลักฐานอิสระจากกันเต็มที่ · Sensitivity (ช่วงตัวคูณ FY2021–FY2025): P/E 16.3–21.0x ให้ราว $277–$357 และ EV/EBITDA 12.35–15.93x ให้ราว $291–$380 · DCF เป็นบริบทเท่านั้น: ด้วยสมมติฐานของเรา (FCF TTM $5.77B โต 6% 5 ปี, r 8.5%, g 2.5%) terminal value กินราว 77% ของมูลค่า เกินเกณฑ์ 75% · FCF TTM สูงกว่า FY2021–FY2025 (~$3.2–3.9B) จึงไม่ควรถือเป็นระดับปกติ",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Buy, 22 ราย) เป็นข้อมูลประกอบ ไม่ได้เป็นขาของ FV · โซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาปัจจุบันสูงกว่า Fair Value — backlog ที่พุ่งขึ้นดูเหมือนถูกตลาดให้ค่าไปแล้วบางส่วน รอจังหวะย่อเพื่อ MOS ที่ดีขึ้น",
+    "verdictHeadline": "GD — ผลงาน Q3 แข็งแรง แต่ราคายังตึง",
+    "verdictBody": "Q3 2026 (สิ้นสุด 4 ต.ค. 2569) รายได้ $14.57B (+12.9%) EPS diluted $4.49 (+15.7%) backlog $220.3B และ book-to-bill 6.8 เท่า · EPS TTM {{eps}} · ที่ราคา {{px}} (P/E {{pe}}) สูงกว่ามัธยฐาน 5 ปีของตัวเอง เทียบ FV {{fv}} ได้ MOS {{mos}} · ธุรกิจคุณภาพดีและรายได้มองเห็นยาว แต่ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "strategy": "สำหรับนักลงทุน value รอราคาย่อเข้าใกล้ {{fv}} ก่อน และสะสมเพิ่มในโซน {{mos20}} ลงมา · ผู้ถือระยะยาว ≥3 ปีถือต่อได้ โดยติดตาม margin ของ Marine Systems และการส่งมอบ Gulfstream · หากหลุด {{mos30}} ควรทบทวนสมมติฐานก่อนซื้อเพิ่ม",
+    "disclaimerSources": "ที่มา: General Dynamics Q3 2026 results (SEC 8-K Exhibit 99.1) / StockAnalysis.com / Yahoo Finance"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูลเดียว)"
+    "valHint": "เฉลี่ย 2 วิธี (อิงตัวคูณตลาดทั้งคู่)"
   },
   "catalysts": [
-    "<b>Record Backlog:</b> Backlog สูงสุดเป็นประวัติการณ์ $136.5B (Q2 2026, ประกาศ 29 ก.ค. 2569) เป็น visibility รายได้หลายปีล่วงหน้า",
-    "<b>Gulfstream G700/G800 Ramp:</b> เครื่องบิน business jet รุ่นใหม่เริ่ม ramp ตอบสนอง demand ระดับ ultra-high-net-worth ทั่วโลก margin ขาขึ้น",
-    "<b>เรือดำน้ำ:</b> Electric Boat ได้รับสัญญาก่อสร้างเรือดำน้ำ 14 ลำ ภายใต้สัญญา Navy $76.6B (ก.ค. 2569) ความมั่นคงรายได้สูง",
-    "<b>FCF แกร่ง:</b> FCF TTM ~$6.4B (FCF/Share ~$23.49) รองรับ buyback + ปันผล {{dps}}/ปี",
-    "<b>Defense Spending Tailwind:</b> NATO 2% GDP target + geopolitical tensions หนุน defense budget ทั่วโลก GD อยู่ใน sweet spot ทั้ง submarines + combat vehicles",
-    "<b>นักวิเคราะห์เป้า {{analyst.target}}:</b> เฉลี่ย 21 ราย (Buy) สะท้อน market confidence ในการเติบโต — ใช้เป็นบริบทเท่านั้น"
+    "<b>Backlog ก้าวกระโดด:</b> $220.3B ณ สิ้น Q3 2026 (funded $111.8B) และประมาณการมูลค่าสัญญารวม $270.7B · book-to-bill ของไตรมาส 6.8 เท่า",
+    "<b>Aerospace (Gulfstream):</b> รายได้ Q3 $3.54B margin 14.5% สูงสุดในบรรดากลุ่มธุรกิจ",
+    "<b>Marine Systems:</b> กลุ่มรายได้ใหญ่สุด $4.96B ใน Q3 · ถ้า margin (7.9%) ดีขึ้นจะมีผลต่อกำไรมาก",
+    "<b>กระแสเงินสด:</b> FCF 9 เดือน $4.83B เงินสด $4.39B หนี้รวม $7.02B",
+    "<b>กำไรต่อเนื่อง:</b> EPS 9 เดือน $12.83 (+13.6%) · consensus FY26E $17.38 และ FY27E $18.98"
   ],
   "risks": [
-    "<b>Gulfstream Cyclicality:</b> demand business jet ผันผวนตาม economic cycle ของ wealthy individuals และ corporate spending — recession กระทบ Aerospace segment ได้มาก",
-    "<b>Defense Budget / Political Risk:</b> งบกลาโหมสหรัฐขึ้นอยู่กับ Congressional approval และนโยบาย administration ความไม่แน่นอนของ CR (Continuing Resolution) อาจชะลอสัญญาใหม่",
-    "<b>Submarine Execution Risk:</b> สัญญา Columbia class มี fixed-price element แรงกดดัน margin จาก cost overrun หรือ supply chain disruption",
-    "<b>Valuation ไม่ถูก:</b> P/E 21.5x สูงกว่ามัธยฐาน 5 ปี 19.1x ไม่ให้ MOS — ถ้า multiple contract ลง 10–15% ราคาหุ้นปรับฐานได้ โดยเฉพาะถ้า sentiment defense เปลี่ยน",
-    "<b>Supply Chain:</b> ชิ้นส่วนและวัตถุดิบสำหรับ combat vehicles + submarines บางอย่างมี single-source suppliers เสี่ยงต่อ disruption"
+    "<b>Gulfstream Cyclicality:</b> ดีมานด์เครื่องบินธุรกิจผันผวนตามเศรษฐกิจ กระทบ Aerospace ซึ่งเป็นกลุ่ม margin สูง",
+    "<b>Defense Budget / Political Risk:</b> งบกลาโหมสหรัฐขึ้นกับสภาคองเกรสและนโยบายรัฐบาล continuing resolution อาจชะลอสัญญาใหม่",
+    "<b>Marine Execution:</b> margin 7.9% ต่ำ · ปัญหา supply chain หรือต้นทุนบานในโครงการเรือดำน้ำกดกำไรได้",
+    "<b>Valuation ไม่ถูก:</b> P/E {{pe}} สูงกว่ามัธยฐาน 5 ปี 19.1x · ถ้า multiple หดกลับ ราคาปรับฐานได้",
+    "<b>FCF อาจกลับสู่ระดับปกติ:</b> FCF 9 เดือนสูงมาก ไตรมาส 3 เหลือ $1.23B · จังหวะรับเงินจากสัญญาทำให้ผันผวน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $16.40 (TTM) × P/E 19.1x — มัธยฐาน P/E 5 ปีที่วัดจริง (FY2021–FY2025 ช่วง 16.3–21.0x) ไม่ได้อิงจาก P/E ปัจจุบัน",
-      "EPS $17.00 (FY26E, consensus StockAnalysis) × P/E 19.1x มัธยฐานเดียวกัน — ตระกูล P/E เดียวกัน นับเป็นเสียงเดียว"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$422.30 (Buy consensus)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา GD",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$18.99"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$19.08"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$20.66"
-          ],
-          [
-            "P/E ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$20.52"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +11%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$22.43"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$21.60"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      322.75,
-      392.53,
-      448.58
-    ]
-  },
-  "_sig": "sha256:6f0d30b47a1004b3c04c1aaf7a675f6e355c2e09f6c3ac9efed60fcd505265c8"
+  "_sig": "sha256:0414f9a6c969d95ca09a7dd4d999c143c500a33ec2cab34a9b5341b1328b1631"
 }
