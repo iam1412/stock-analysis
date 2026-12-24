@@ -1,0 +1,81 @@
+'use strict';
+/**
+ * deal-notice.js — หุ้นที่มีดีลซื้อกิจการค้างอยู่ (deals.json): ป้ายแจ้งดีลแทน MOS ตอน build
+ *
+ * ราคาหุ้นกลุ่มนี้ขึ้นกับเงื่อนไขดีล ไม่ใช่มูลค่าของบริษัทแบบอิสระ ⇒ MOS ที่คำนวณอัตโนมัติชวนเข้าใจผิด
+ * แสดงที่มาเป็นชื่อโดเมน ไม่ใช่ลิงก์ (check-site ห้าม URL ภายนอกในหน้า)
+ * แตะเฉพาะ dist/ — ไม่เขียน reports/ (freshHash/`updated`/cron ไม่เปลี่ยน)
+ * ปิดดีล/ดีลล้ม = ลบ entry ใน deals.json
+ * จุดที่ต้องแทนทุกจุดต้องเจอ ไม่เจอ = throw (กัน MOS หลุดกลับมาเงียบ ๆ เมื่อ template เปลี่ยน)
+ */
+const fs = require('fs');
+const path = require('path');
+const FILE = path.join(__dirname, '..', 'deals.json');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function validateDeals(deals) {
+  const errs = [];
+  for (const [sym, d] of Object.entries(deals)) {
+    for (const k of ['acquirer', 'terms', 'status']) if (typeof d[k] !== 'string' || !d[k].trim()) errs.push(`${sym}.${k} ว่าง`);
+    if (!['cash', 'stock'].includes(d.basis)) errs.push(`${sym}.basis ต้องเป็น cash|stock`);
+    if (!/^https:\/\/[^\s"<>]+$/.test(d.source || '')) errs.push(`${sym}.source ต้องเป็น https`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.checked || '')) errs.push(`${sym}.checked ต้องเป็น YYYY-MM-DD`);
+  }
+  return errs;
+}
+function loadDeals(file) {
+  let raw;
+  try { raw = fs.readFileSync(file || FILE, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return {}; throw e; }
+  const deals = JSON.parse(raw);
+  const errs = validateDeals(deals);
+  if (errs.length) throw new Error('deals.json: ' + errs.join(' · '));
+  return deals;
+}
+
+const HIDDEN = 'ไม่แสดงระหว่างมีดีล';
+const why = (d) => d.basis === 'cash'
+  ? 'ราคาหุ้นตอนนี้ขึ้นกับราคาที่ผู้ซื้อเสนอและโอกาสที่ดีลจะสำเร็จ'
+  : `ราคาหุ้นตอนนี้ขึ้นกับราคาหุ้นของ ${d.acquirer} และโอกาสที่ดีลจะสำเร็จ`;
+
+function must(html, re, to, what, sym) {
+  const hits = html.match(new RegExp(re.source, 'g')) || [];
+  if (hits.length !== 1) throw new Error(`deal-notice ${sym}: หาจุด "${what}" เจอ ${hits.length} แห่ง (ต้อง 1)`);
+  return html.replace(re, to);
+}
+
+/** ใช้กับ source ก่อน expandReport (ยังเป็น token {{rd:…}}) */
+function applyDeal(src, d, sym) {
+  let h = src;
+  const banner = `
+<aside class="deal-notice" role="note" style="max-width:1080px;margin:18px auto 0;padding:16px 20px;border:1px solid #f0b429;border-left-width:6px;border-radius:14px;background:#fff8e1;color:#4a3500;line-height:1.7">
+  <b style="font-size:17px">กำลังถูกซื้อกิจการโดย ${esc(d.acquirer)}</b><br>
+  ${esc(d.terms)} · ${esc(d.status)}<br>
+  ${esc(why(d))} จึงไม่แสดง MOS · มูลค่าเหมาะสม ฉาก 3 ปี และบทสรุปในหน้านี้เขียนก่อนประกาศดีล และประเมินบริษัทแบบไม่มีดีล ·
+ที่มา: ${esc(new URL(d.source).hostname)} (ตรวจล่าสุด ${esc(d.checked)})
+</aside>`;
+  h = must(h, /<\/header>/, () => '</header>' + banner, 'header', sym);
+  h = must(h, /<div class="mos-verdict \{\{rd:mosClass\}\}">\s*<div class="big">\{\{rd:mos\}\}<\/div>\s*<div class="txt">[\s\S]*?<\/div>\s*<\/div>\s*<div class="grid g3">[\s\S]*?<\/div>\s*<div class="calc">/,
+    () => `<div class="mos-verdict ok">
+        <div class="big" style="font-size:26px">มีดีล</div>
+        <div class="txt"><b>ไม่แสดง MOS ระหว่างรอดีล</b><br>${esc(d.acquirer)} กำลังซื้อกิจการ ${esc(d.terms)} ${esc(why(d))}</div>
+      </div>
+      <div class="calc" hidden style="display:none">`, 'กล่อง MOS', sym);
+  h = must(h, /<div class="vcell"><div class="k">ส่วนต่างจากราคา<\/div><div class="v \{\{rd:mosClass\}\}">[^<]*<\/div><\/div>/,
+    () => `<div class="vcell"><div class="k">ส่วนต่างจากราคา</div><div class="v">${HIDDEN}</div></div>`, 'ช่องสรุปส่วนต่าง', sym);
+  h = must(h, /<div class="zone">[\s\S]*?<\/div>/,
+    () => `<div class="zone">\n        <b>กลยุทธ์:</b> ไม่ใช้จุดซื้อจาก MOS ระหว่างรอดีล ติดตามมติผู้ถือหุ้น การอนุมัติของหน่วยงานกำกับ และเงื่อนไขปิดดีลแทน\n      </div>`, 'กลยุทธ์', sym);
+  h = h.replace(/\{\{rd:mos(20|30)\}\}<br><small>MOS \1%<\/small>/g, '');   // ขีด MOS ใต้แถบราคา
+  return h.replace(/\{\{rd:mos(?:20|30)?\}\}/g, HIDDEN);                    // สำเนาใน prose
+}
+
+/** ใช้หลัง expandReport: การ์ดหน้าแรกกับ stock-meta ต้องตรงกัน (check-site) */
+function clearMeta(html, sym) {
+  return must(html, /(<script type="application\/json" id="stock-meta">)([\s\S]*?)(<\/script>)/, (_, a, j, z) => {
+    const m = JSON.parse(j);
+    m.mos = null; m.upside = null;
+    return a + '\n' + JSON.stringify(m, null, 2).replace(/</g, '\\u003c') + '\n' + z;
+  }, 'stock-meta', sym);
+}
+const clearMetrics = (m) => (m ? { ...m, mos: null, upside: null } : m);
+
+module.exports = { loadDeals, validateDeals, applyDeal, clearMeta, clearMetrics };

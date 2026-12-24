@@ -375,3 +375,12 @@ node tools/tag-apply.js --prune                # ลบ entry ที่ไม่
 - `brandtheme.js` — `makeTheme(seed)` → ธีมเต็มชุด · `preserve-dates.js` — คงวันที่ `updated` หลัง migrate (source เปลี่ยน → freshHash ขยับ → ดึงวันเดิมจาก git HEAD)
 - `tag-lib.js` — schema/validate ระบบ tag ที่เดียว (ใช้ร่วมโดย build.js/check-reports.js/tag-apply.js/tags-test.js) · `tag-apply.js` — CLI ทางเข้าเดียวที่เขียน `tags.json` (ดู "ระบบ tag" ด้านบน)
 - gate ครอบคลุม template: `check-reports.js` ตรวจ **หลัง** expand · `build-test.js` ทดสอบ `expandReport`/validate · `engine-exec.js` รัน engine จริง · `skeleton-test.js` กำกับโครงต้นแบบ
+
+## ป้ายดีลซื้อกิจการแทน MOS (`deals.json`)
+
+หุ้นที่มีดีลซื้อกิจการค้างอยู่ ราคาขึ้นกับเงื่อนไขดีล ไม่ใช่มูลค่าแบบบริษัทอิสระ ⇒ ใส่ entry ใน `deals.json` แล้ว `build` จะแสดงป้ายดีลบนหน้ารายงาน ซ่อน MOS/จุดซื้อ/กลยุทธ์ และติดป้าย "กำลังถูกซื้อกิจการ" บนการ์ดหน้าแรก
+
+- ช่องบังคับ: `acquirer` · `terms` · `status` · `basis` (`cash`|`stock`) · `source` (https ประกาศของบริษัทหรือเอกสาร SEC) · `checked` (วันที่ตรวจ)
+- แตะเฉพาะ `dist/` ไม่เขียน `reports/` ⇒ `updated`/cron/freshHash ไม่เปลี่ยน · โค้ด = `tools/deal-notice.js`
+- ปิดดีลหรือดีลล้ม → ลบ entry (ปิดดีลแล้วหุ้นออกจากตลาด = ลบรายงานตามทาง `not-on-exchange` ด้วย)
+- template ส่วน MOS เปลี่ยนจนหาจุดไม่เจอ = build ล้มทันที (ตั้งใจ — กัน MOS หลุดกลับมาเงียบ ๆ)
