@@ -12,12 +12,12 @@
       "Aerospace & Defense",
       "Jet Engines · Missiles · Avionics"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
-      "StockAnalysis.com (ข้อมูลงบ TTM + consensus)",
-      "ข่าว Morgan Stanley conference (backlog)"
+      "StockAnalysis.com (งบ TTM, consensus, เป้านักวิเคราะห์)",
+      "RTX — ใบประกาศผล Q3 2026 (20 ต.ค. 2569) และผลประกอบการปีงบ 2021–2025 (เอกสาร ex-99 บน SEC)"
     ],
     "themeLegacy": {
       "accent": "#003087",
@@ -93,40 +93,54 @@
     }
   },
   "fundamentals": {
-    "eps": 5.68,
+    "eps": 7.23,
     "dps": 2.92,
-    "bvps": 49.22,
-    "shares": 1347758144,
-    "epsForward": 7.24,
-    "netIncome": 7740000000,
-    "roe": 12.3,
-    "revenue": 93500000000,
-    "fcf": 11400000000,
-    "backlog": 289000000000,
-    "epsBasis": "gaap-ttm"
+    "bvps": 51.32,
+    "shares": 1349440548,
+    "epsForward": 7.72,
+    "netIncome": 8403000000,
+    "roe": 12.8,
+    "revenue": 95987000000,
+    "fcf": 9501000000,
+    "backlog": 340000000000,
+    "epsBasis": "adj-ttm",
+    "ebitda": 15369000000,
+    "netDebt": 29948000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP EPS TTM)",
+      "label": "P/E มัธยฐาน 5 ปี (adjusted EPS)",
+      "family": "market",
       "inputs": {
-        "multiple": 30.7,
-        "multipleSource": "median5y"
+        "multiple": 19.3,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          17.8,
+          24.2
+        ]
       },
-      "family": "market"
+      "note": "ตัวตั้ง = adjusted EPS TTM ถึง Q3 2026 (7.48 ดอลลาร์) หักเงินคืนภาษี IEEPA ที่บริษัทระบุ 0.25 ดอลลาร์ · ตัวคูณ = ราคาเฉลี่ยรายปี ÷ adjusted EPS ของปีนั้น (ช่วง 17.8–24.2x)"
     },
     {
-      "method": "pe",
-      "label": "P/E Valuation (EPS FY2568 ที่ปิดงบแล้ว)",
+      "method": "evebitda",
+      "label": "EV/EBITDA มัธยฐาน 5 ปี (adjusted)",
+      "family": "market",
       "inputs": {
-        "multiple": 30.7,
-        "multipleSource": "median5y"
+        "multiple": 15.5,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          14.7,
+          17.3
+        ]
       },
       "override": {
-        "eps": 4.96,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "shares": 1368100000,
+        "why": "ใช้หุ้นปรับลดของ Q3 2026 ฐานเดียวกับตัวคูณย้อนหลังที่คิดจากหุ้นปรับลดรายปี"
       },
-      "family": "market"
+      "note": "adjusted EBITDA TTM หักเงินคืน IEEPA ราว 410 ล้านดอลลาร์ · = กำไรดำเนินงาน adjusted + ค่าเสื่อมและตัดจำหน่าย − รายการบัญชีจากการเข้าซื้อ (กันนับซ้ำ) · หักหนี้สุทธิรวมส่วนได้เสียที่ไม่มีอำนาจควบคุม ณ 30 ก.ย. 2569 (ไม่รวมสัญญาเช่า)"
     }
   ],
   "fvWeights": null,
@@ -155,20 +169,20 @@
       }
     ],
     "notes": {
-      "mcap": "~1,348 ล้านหุ้นคงเหลือ (StockAnalysis)",
-      "pe": "อิง GAAP diluted EPS TTM {{eps}} (Yahoo + StockAnalysis ตรงกัน)",
-      "peForward": "FY2026e EPS $7.24 (consensus StockAnalysis; Yahoo fwd P/E 24.8x ใช้ EPS FY2027e $7.85)",
-      "pbv": "goodwill สูงจากควบรวม 2563",
-      "netIncome": "GAAP TTM · FY2568 = $6.73B (EPS $4.96)",
-      "eps": "ใช้ EPS ตามงบ (ไม่ใช้ adjusted ที่ตรวจซ้ำไม่ได้)",
-      "bvps": "กดต่ำโดย goodwill $56B จาก UTC+Raytheon",
-      "roe": "ROE (TTM) ถูกเจือจางจาก goodwill ขนาดใหญ่",
-      "revenue": "+11.8% YoY · FY2568 = $88.6B",
-      "fcf": "FCF/share ~$8.46 · FY2568 = $7.9B",
+      "mcap": "~1,349 ล้านหุ้นคงเหลือ (StockAnalysis)",
+      "pe": "อิง adjusted EPS TTM หักเงินคืน IEEPA ({{eps}})",
+      "peForward": "consensus adj. EPS FY2026 (StockAnalysis) อยู่ในกรอบ guidance 7.65–7.75 ดอลลาร์ ซึ่งรวมเงินคืน IEEPA แล้ว",
+      "pbv": "ค่าความนิยมรวมสินทรัพย์ไม่มีตัวตนสูงกว่าส่วนผู้ถือหุ้น",
+      "netIncome": "GAAP TTM ถึง Q3 2026",
+      "eps": "adjusted TTM 7.48 หัก IEEPA 0.25 · GAAP TTM 6.15 ดอลลาร์",
+      "bvps": "ส่วนผู้ถือหุ้น 69.25 พันล้านดอลลาร์ ณ 30 ก.ย. 2569 ÷ หุ้นคงเหลือ",
+      "roe": "ROE (TTM) ถูกเจือจางจากค่าความนิยมก้อนใหญ่",
+      "revenue": "TTM · Q3 2026 โต 11% (organic 12%)",
+      "fcf": "TTM · guidance ปี 2026 = 9.0–9.2 พันล้านดอลลาร์",
       "yield": "{{dps}}/หุ้น/ปี",
-      "backlog": "ตามหัวข้อข่าวงาน Morgan Stanley conference (ผ่าน StockAnalysis) — ไม่ได้ตรวจกับงบ"
+      "backlog": "ณ 30 ก.ย. 2569: พาณิชย์ 176 · กลาโหม 164 พันล้านดอลลาร์"
     },
-    "hint": "ข้อมูลงบ TTM (StockAnalysis) · ราคา ณ วันที่ในหัวรายงาน"
+    "hint": "งบ TTM ถึง Q3 2026 · ราคา ณ วันที่ในหัวรายงาน"
   },
   "scenarios": {
     "years": 3,
@@ -178,157 +192,154 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 8,
+        "growth": 6,
+        "exitMultiple": 17,
+        "divCum": 9.3,
+        "desc": "ต้นทุนเครื่องยนต์ GTF บานและลูกค้าสายการบินมีปัญหาเพิ่ม ตัวคูณกลับไปต่ำกว่ามัธยฐานของตัวเอง"
+      },
+      {
+        "growth": 11,
         "exitMultiple": 20,
-        "divCum": 9.11,
-        "desc": "GTF costs บาน, งบกลาโหมถูกตัด"
+        "divCum": 10,
+        "desc": "backlog แปลงเป็นรายได้ตามแผน ตัวคูณกลับมาใกล้มัธยฐาน 5 ปี"
       },
       {
-        "growth": 14,
-        "exitMultiple": 25,
-        "divCum": 9.2,
-        "desc": "RTX guidance ตามแผน, backlog แปลงเป็น revenue"
-      },
-      {
-        "growth": 20,
-        "exitMultiple": 28,
-        "divCum": 9.29,
-        "desc": "GTF resolved, งบ NATO/defense เพิ่มต่อเนื่อง"
+        "growth": 15,
+        "exitMultiple": 24,
+        "divCum": 10.3,
+        "desc": "มาร์จินขยายต่อเนื่อง และตลาดยังจ่ายตัวคูณระดับสูงสุดของช่วง 5 ปี (FY2025)"
       }
     ],
     "exitDp": 0,
-    "note": "EPS ฐานคือ GAAP diluted TTM {{eps}} และ P/E ออกทุกฉากต่ำกว่ามัธยฐาน 30.7x ของตัวเอง (Base 25x) — ตัวเลขนี้ไม่รวมปันผล ผลตอบแทน Base ตามคอลัมน์ด้านบนสะท้อนว่า ณ ราคาปัจจุบันยังไม่มีส่วนเผื่อชัดเจน ความน่าสนใจขึ้นอยู่กับ (1) การแก้ปัญหา GTF powder metal ที่ยังต้องใช้เวลาและทุน (2) backlog ที่ยังรอ convert เป็น revenue และ (3) ระดับ P/E ที่ตลาดยินดีจ่ายในช่วง 3 ปีข้างหน้า Bear case เกิดเมื่อ multiple re-rate ลงพร้อมกับ GTF costs เกินคาด ส่วน Bull case ต้องการ GTF resolution ชัดเจน + NATO defense spend escalation"
+    "note": "ฐานคือ adjusted EPS TTM {{eps}} (หักเงินคืน IEEPA) · อัตราเติบโต ตัวคูณออก และปันผลสะสมเป็นสมมติฐานของผู้วิเคราะห์ ไม่ใช่ guidance ของบริษัท · ตัวคูณออกอิงช่วง P/E ย้อนหลัง 17.8–24.2x"
   },
   "analyst": {
-    "target": 234.82,
-    "n": null,
+    "target": 227.83,
+    "n": 24,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "กราฟรายเดือนเริ่มที่ ~$178.50 ในเดือน ต.ค. 2568 ปรับขึ้นถึง ~$202.62 ในเดือน ก.พ. 2569 ย่อลงต่ำสุดของช่วงที่ ~$176 ในเดือน เม.ย. 2569 แล้วฟื้นขึ้นทำจุดสูงสุดของช่วงที่ ~$215.22 ในเดือน ก.ค. 2569 ก่อนย่อกลับมาในเดือน ส.ค.–ก.ย. (ผลตอบแทนรอบปีดูป้ายที่หัวรายงาน · ไม่ได้ระบุสาเหตุของแต่ละช่วงเพราะไม่ได้ตรวจแหล่งข่าวรายเดือน)",
-    "valuation": "การประเมินนี้เป็น <b>single-family valuation</b> (P/E ตัวคูณมัธยฐานของตัวเองบน GAAP EPS สองงวด) เท่านั้น — ตัดขาเดิมที่ใช้เป้านักวิเคราะห์/ตัวคูณที่ประมาณเอง/FCF yield ที่ไม่มีมัธยฐานวัดจริงออก และไม่ใช้ adjusted EPS ที่ตรวจซ้ำกับแหล่งไม่ได้ ผลคือ FV {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) เทียบราคาปัจจุบัน {{px}} คือ MOS {{mos}} · ความไว: ถ้าใช้ EPS consensus FY2569e $7.24 กับตัวคูณเดียวกัน FV จะสูงกว่านี้มาก จึงตีความ FV นี้เป็นค่าอนุรักษ์นิยมบนกำไรตามงบ",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} (MOS {{mos}}) — ตลาดตีราคาตาม consensus EPS ที่โตเร็วกว่ากำไรตามงบ เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (Buy, 22 คน) ใช้เป็นบริบทเท่านั้น ไม่ได้เป็นขาของ FV · จุดสะสม MOS 20% อยู่ที่ {{mos20}} และ MOS 30% อยู่ที่ {{mos30}}",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม — ยังไม่มี margin of safety ณ ราคาปัจจุบัน",
-    "verdictHeadline": "กิจการยอดเยี่ยม — ราคาเต็มตัว รอจังหวะ",
-    "verdictBody": "RTX Corporation เป็นหนึ่งในผู้นำ aerospace & defense ระดับโลก ครอบคลุมทั้ง commercial aviation (Collins Aerospace + Pratt & Whitney) และ defense systems (Raytheon missiles, Patriot, LTAMDS) backlog ขนาดใหญ่และ FCF TTM ~$11.4B ให้ความมั่นคงสูง อย่างไรก็ตาม ณ ราคา {{px}} ตลาดตีหุ้นที่ ~34x GAAP EPS TTM — สูงกว่า Fair Value ที่ประเมินไว้ที่ {{fv}} (MOS {{mos}}) ผลตอบแทน base case 3 ปีไม่รวมปันผลตามคอลัมน์ฉากด้านบน ไม่น่าสนใจมากสำหรับนักลงทุน value หากต้องการ MOS ที่ดี ควรรอโอกาสซื้อที่ {{mos20}}–{{fv}}",
-    "strategy": "RTX เป็นหุ้นคุณภาพสูงในภาคที่มี structural demand (defense + aviation recovery) แต่ราคาปัจจุบันไม่มี margin of safety — <b>Hold</b> หากถืออยู่ ส่วนการ <b>ซื้อใหม่</b> ให้รอย่อลงใกล้ {{fv}} (Fair Value) หรือ {{mos20}} (MOS 20%) ซึ่งมักเกิดเมื่อมีข่าวลบหรือตลาด risk-off ปัจจัยกระตุ้น: GTF resolution + defense budget clarity + ผลประกอบการไตรมาส 3/2569 (ประกาศ 20 ต.ค. 2569)",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (quoteSummary · กรอบ 52w $155.64–$226.88), ข่าว Morgan Stanley conference ผ่าน StockAnalysis (backlog), StockAnalysis.com (financials TTM, consensus FY2569e/FY2570e, เป้านักวิเคราะห์ 22 คน), ราคา ณ 24 ก.ย. 2569 ครอสเช็ค Yahoo กับ StockAnalysis ต่างกัน 0.05% ✓ · EPS TTM ตรงกันทั้งสองแหล่งและตารางงบ"
+    "chart": "ราคา {{px}} เทียบกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · ผลตอบแทนรอบปีดูป้ายที่หัวรายงาน (ไม่ได้ระบุสาเหตุของการเคลื่อนไหวแต่ละช่วง เพราะไม่ได้ตรวจแหล่งข่าวรายเดือน)",
+    "valuation": "รอบนี้อัปเดตด้วยงบ Q3 2026 (ประกาศ 20 ต.ค. 2569) และเปลี่ยนมาใช้ <b>adjusted earnings</b> ชุดเดียวกันทุกขา เพราะ GAAP ถูกกดด้วยค่าตัดจำหน่ายจากการเข้าซื้อกิจการ FV {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) จาก P/E {{leg1}} และ EV/EBITDA {{leg2}} ทั้งสองขา<b>อิงตลาด</b> (ตัวคูณย้อนหลังของ RTX เอง) จึงบอกถูก/แพงเทียบกับอดีตของตัวเอง ไม่ใช่มูลค่าจากกระแสเงินสดอิสระ · ความไว: ถ้าไม่หักเงินคืน IEEPA ค่า FV จะสูงขึ้นราว 3% และถึงใช้ตัวคูณสูงสุดของช่วง 5 ปี FV ยังอยู่ที่ราว {{fvHigh}} ต่ำกว่าราคาตลาด · DCF ใช้เป็นบริบทไม่ได้เป็นขา เพราะภายใต้สมมติฐานทดสอบ (FCF โต 10%/ปี 5 ปี r 8.5% g ปลายทาง 3%) มูลค่าปลายทางเป็นราว 79% ของมูลค่ารวม เกินเกณฑ์ 75%",
+    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) เพราะตลาดให้ตัวคูณสูงกว่าช่วง 5 ปีงบก่อนหน้า · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (Buy, 24 คน) ใช้เป็นบริบทเท่านั้น ไม่ได้เป็นขาของ FV · จุดสะสม MOS 20% อยู่ที่ {{mos20}} และ MOS 30% อยู่ที่ {{mos30}}",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสมตามตัวคูณย้อนหลังมาก — ไม่มี margin of safety",
+    "verdictHeadline": "กิจการแข็งแรง guidance ปรับขึ้น แต่ราคาจ่ายล่วงหน้าไปมาก",
+    "verdictBody": "Q3 2026 ของ RTX ออกมาแข็งแรง ยอดขายโต 11% (organic 12%) adjusted EPS 2.26 ดอลลาร์ (รวมเงินคืน IEEPA 0.25 ดอลลาร์) backlog 340 พันล้านดอลลาร์ และบริษัทปรับ guidance ปี 2026 ขึ้นเป็น adjusted EPS 7.65–7.75 ดอลลาร์ อย่างไรก็ตาม ราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) ซึ่งสะท้อนว่าตลาดยอมจ่ายตัวคูณสูงกว่าอดีตของหุ้นตัวนี้เอง ฉาก Base 3 ปีให้ผลตอบแทนราคา {{scn.base.ret}} ก่อนปันผล",
+    "strategy": "ผู้ที่ถืออยู่ <b>Hold</b> ได้บนคุณภาพธุรกิจและ backlog แต่ไม่ควรซื้อเพิ่มที่ราคานี้ · ผู้ซื้อใหม่รอใกล้ {{fv}} หรือ {{mos20}} · สิ่งที่ต้องติดตาม: ผลประกอบการ Q4 2026 และ guidance ปี 2027 (กำหนด 26 ม.ค. 2570 ตาม StockAnalysis) กระแสเงินสดอิสระ และต้นทุนเครื่องยนต์ GTF",
+    "disclaimerSources": "แหล่งข้อมูล: ใบประกาศผล Q3 2026 ของ RTX (20 ต.ค. 2569) และผลประกอบการปีงบ 2021–2025 (ex-99 บน SEC), Yahoo Finance, StockAnalysis.com (งบ TTM, consensus, เป้านักวิเคราะห์) · ราคาเฉลี่ยรายปีจากเครื่องมือของรีโป (ข้อมูล Yahoo)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูล P/E เดียวกัน) · ใช้ GAAP EPS",
-    "chartHint": "ราคาปิดรายเดือน ต.ค. 2568 – ก.ย. 2569"
+    "valHint": "เฉลี่ย 2 วิธีอิงตลาด (P/E และ EV/EBITDA) · ฐาน adjusted",
+    "chartHint": "ราคาปิดรายเดือนย้อนหลังราว 1 ปี"
   },
   "catalysts": [
-    "<b>Backlog ขนาดใหญ่ ~$289B:</b> (ตามหัวข้อข่าวที่ผ่าน StockAnalysis ไม่ได้ตรวจกับงบ) ให้ revenue visibility ยาวหลายปี",
-    "<b>EPS Growth:</b> consensus EPS FY2569e $7.24 และ FY2570e $7.85 (StockAnalysis) เทียบ GAAP TTM {{eps}} · รายได้ TTM +11.8% YoY",
-    "<b>Pratt & Whitney Engine Monopoly:</b> เครื่องยนต์ GTF ผูกขาด Airbus A320neo family (5,000+ ลำในระยะหลายปี); F135 engine สำหรับ F-35 เป็นสัญญายาว",
-    "<b>Defense Spending Surge:</b> NATO +2% GDP commitment + ความตึงเครียด Russia-Ukraine-Middle East หนุน Raytheon missile/air defense บน Patriot, LTAMDS, StormBreaker, AIM-120",
-    "<b>FCF แข็งแรง:</b> FCF TTM ~$11.4B (FY2568 $7.9B) รองรับปันผลและการซื้อหุ้นคืน",
-    "<b>GTF Resolution Progress:</b> หากปัญหา powder metal ใกล้ resolution ค่าใช้จ่าย EPS headwind $0.3–0.5/หุ้น/ปี จะเลิกบั่นทอน → margin expansion"
+    "<b>Backlog 340 พันล้านดอลลาร์:</b> พาณิชย์ 176 และกลาโหม 164 ณ 30 ก.ย. 2569 ให้ความชัดเจนของรายได้หลายปี",
+    "<b>Guidance ปรับขึ้น:</b> ปี 2026 adjusted sales 97.0–97.5 พันล้านดอลลาร์ organic +10–11% และ adjusted EPS 7.65–7.75 ดอลลาร์",
+    "<b>เติบโตครบสามเซกเมนต์:</b> Q3 2026 organic Collins 12% · Pratt &amp; Whitney 10% · Raytheon 14%",
+    "<b>คำสั่งซื้อกลาโหม:</b> Q3 มีสัญญาผลิตหลายปีของ Tomahawk และ AMRAAM (ยังเป็นสัญญาที่รอสรุปเงื่อนไข)",
+    "<b>กระแสเงินสด:</b> FCF 9 เดือนแรก 6.3 พันล้านดอลลาร์ เทียบ 4.7 ปีก่อน และ guidance ทั้งปี 9.0–9.2 พันล้านดอลลาร์"
   ],
   "risks": [
-    "<b>GTF Powder Metal Ongoing:</b> ปัญหา rare condition ในใบพัดกังหัน Pratt & Whitney ยังต้องถอดเครื่องตรวจสอบ 1,000+ ลำทั่วโลก — ค่าใช้จ่ายยังไม่มี upper bound ชัดเจน กดดัน margin",
-    "<b>Valuation Premium:</b> P/E TTM ~34x สูงกว่ามัธยฐานย้อนหลัง 30.7x ของตัวเอง; ถ้า EPS growth ชะลอหรือตลาดปรับ multiple ลง ราคาอาจย่อได้มาก",
-    "<b>Supply Chain Tight:</b> ห่วงโซ่อุปทาน aerospace ยังฟื้นตัวช้าหลัง COVID; การขาดแคลน castings/forgings บีบ Pratt & Whitney delivery schedule",
-    "<b>Defense Budget Risk:</b> ถ้าสหรัฐฯ ปรับลด defense appropriation (sequester scenario) มีผลกับ Raytheon segment โดยตรง",
-    "<b>Goodwill Risk:</b> goodwill ~$56B (สูงกว่า book value) จากการควบรวม; impairment test ปีละครั้ง — หากสมมติฐานเติบโตผิดพลาดอาจ recognize impairment",
-    "<b>Currency & Export Controls:</b> ยอดขาย international ~40% — ดอลลาร์แข็งและ export license restrictions กระทบรายได้ Patriot/LTAMDS ส่งออก"
+    "<b>เครื่องยนต์ GTF (powder metal):</b> บริษัทยังระบุเป็นปัจจัยเสี่ยง เกี่ยวกับการถอดและตรวจเครื่องยนต์เร็วกว่ากำหนด",
+    "<b>เครดิตลูกค้าสายการบิน:</b> Q3 2026 Pratt &amp; Whitney บันทึกค่าใช้จ่าย 363 ล้านดอลลาร์จากลูกค้าล้มละลาย (ตัดออกจาก adjusted)",
+    "<b>ตัวคูณหดตัว:</b> ราคาตลาดอิงตัวคูณสูงกว่าช่วง 5 ปีงบก่อนหน้า หากกลับสู่ค่ามัธยฐาน ราคามีช่องลงมาก",
+    "<b>รายการครั้งเดียว:</b> Q3 มีเงินคืนภาษี IEEPA หนุนกำไร ฐานเปรียบเทียบปีหน้าจึงสูงกว่าปกติ",
+    "<b>การกำกับและกฎหมาย:</b> รายการปัจจัยเสี่ยงในใบประกาศ Q3 อ้างถึง deferred prosecution agreements กับ DOJ ที่เคยเปิดเผย คำสั่งของ SEC และข้อตกลงกับกระทรวงการต่างประเทศและกองทัพเรือสหรัฐฯ",
+    "<b>งบกลาโหมและภาษีนำเข้า:</b> การเปลี่ยนงบประมาณสหรัฐฯ หรือมาตรการภาษีกระทบ Raytheon และห่วงโซ่อุปทาน"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $5.68 (TTM) × P/E 30.7x — 30.7x คือมัธยฐานย้อนหลัง 5 ปีงบ (FY2564–2568: 27.1–40.3x) ของ RTX เอง วัดจากราคาเฉลี่ยของปี ÷ EPS diluted ของปีนั้น ไม่ได้มาจาก P/E ปัจจุบัน",
-      "EPS $4.96 (FY2568) × P/E 30.7x — ตัวคูณมัธยฐานเดียวกันกับข้อ 1 บนกำไรปีงบที่ปิดแล้ว (ตระกูล P/E เดียวกัน นับเป็นเสียงเดียว · สองขาต่างกัน <2 เท่า จึงเฉลี่ยได้)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$234.82 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา RTX",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.15"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.11"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ตัวคูณย้อนหลังฐาน adjusted (ราคาเฉลี่ยรายปี · เงินหน่วยล้านดอลลาร์)",
+      "headers": [
+        "ปีงบ",
+        "ราคาเฉลี่ย",
+        "adj. EPS",
+        "P/E",
+        "adj. EBITDA",
+        "หนี้สุทธิ+NCI",
+        "EV/EBITDA"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 2,
+          "unit": "none"
+        },
+        {
+          "dp": 2,
+          "unit": "none"
+        },
+        {
+          "dp": 1,
+          "unit": "x"
+        },
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 1,
+          "unit": "x"
+        }
+      ],
+      "rows": [
+        [
+          "2021",
+          82.23,
+          4.27,
+          19.3,
+          9617,
+          25284,
+          15.5
+        ],
+        [
+          "2022",
+          94.78,
+          4.78,
+          19.8,
+          10128,
+          27240,
+          16.6
+        ],
+        [
+          "2023",
+          89.9,
+          5.06,
+          17.8,
+          11108,
+          38852,
+          15.1
+        ],
+        [
+          "2024",
+          109.05,
+          5.73,
+          19,
+          12489,
+          37450,
+          14.7
+        ],
+        [
+          "2025",
+          151.95,
+          6.29,
+          24.2,
+          13762,
+          32326,
+          17.3
         ]
-      },
-      {
-        "head": "EPS +14%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.41"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.20"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +20%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.82"
-          ],
-          [
-            "P/E ออก",
-            "28x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.29"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      143.1,
-      210.38,
-      274.82
-    ]
-  },
-  "_sig": "sha256:3fd519b6d3b6475d882ee366788f3b8aac93f1dc8d82b9d052e1e44d9374171e"
+      ],
+      "note": "ปีงบเป็น ค.ศ. · adj. EBITDA = adjusted operating profit + D&A − acquisition accounting adjustments · EV ใช้หุ้นปรับลดเฉลี่ยของปีและหนี้สุทธิปลายปี"
+    }
+  ],
+  "_sig": "sha256:b06dd77bfaae6507ba4d89ff638aa506bd525c58bac6d25969d33b4df40da355"
 }
