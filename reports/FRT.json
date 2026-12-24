@@ -7,17 +7,18 @@
   "meta": {
     "company": "Federal Realty Investment Trust",
     "exchange": "NYSE",
-    "sub": "Premier retail/mixed-use REIT · 56+ ปี Dividend King (สถิติยาวนานที่สุดในกลุ่ม REIT) · ทำเลชายฝั่งที่มีรายได้สูง (DC/Boston/SF/LA) · Grocery-anchored & Lifestyle centers · Occupancy 94%+ · Rockville MD",
+    "sub": "Premier retail/mixed-use REIT · เพิ่มปันผลต่อเนื่อง 59 ปี (บริษัทระบุว่ายาวนานที่สุดในกลุ่ม REIT) · ทำเลชายฝั่งรายได้สูง · Grocery-anchored & Lifestyle centers · Leased 96.5% · Rockville MD",
     "headerTags": [
       "Real Estate · REIT",
       "Retail & Mixed-Use"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Federal Realty Q3 2026 earnings release (30 ต.ค. 2026)",
+      "Federal Realty FY2025 results",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Federal Realty IR"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#8B2635",
@@ -96,50 +97,67 @@
   },
   "fundamentals": {
     "dps": 4.64,
-    "shares": 87415541,
-    "occupancy": 94,
+    "shares": 86547967,
+    "occupancy": 93.8,
     "beta": 0.94,
-    "revenue": 1340000000,
-    "eps": 4.96,
-    "epsBasis": "gaap-ttm"
+    "revenue": 1352400000,
+    "eps": 5,
+    "epsBasis": "gaap-ttm",
+    "ffoPerShare": 7.46,
+    "ffoBasis": "coreFfo",
+    "ffoForward": {
+      "value": 7.56,
+      "low": 7.54,
+      "high": 7.58,
+      "period": "FY2026"
+    }
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง 5 ปี)",
+      "method": "pffo",
+      "label": "P/Core FFO (มัธยฐานย้อนหลัง 5 ปี)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 31.5,
-        "multipleSource": "median5y"
+        "multiple": 15.9,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          14,
+          20.5
+        ]
       },
-      "family": "market"
+      "note": "ราคาเฉลี่ยของปี ÷ FFO/หุ้นของปี (FY2021–24 Nareit FFO $5.57, $6.32, $6.55, $6.77 · FY2025 Core FFO $7.06) = 20.5x, 17.2x, 15.0x, 15.9x, 14.0x · ตัวตั้ง Core FFO 4 ไตรมาสล่าสุด $7.46 = 9 เดือนปี 2026 $5.62 + Q4/2025 $1.84"
     },
     {
       "method": "ddm",
-      "label": "DDM / Gordon Growth (Dividend Discount)",
+      "label": "DDM / Gordon Growth",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
-        "g": 4,
+        "g": 3,
         "r": 7.5
       },
-      "family": "rg"
+      "note": "r 7.5% และ g 3% เป็นสมมติฐานของผู้วิเคราะห์ · g ลดจาก 4% รอบก่อน เพราะปันผลล่าสุดเพิ่ม 2.7% และเพิ่มเฉลี่ยราว 1.8%/ปีในช่วง 4 ปี แต่เผื่อให้สูงกว่านั้นเพราะ FFO โตเร็วกว่าปันผล"
     }
   ],
   "fvWeights": null,
   "metrics": {
     "cards": [
       "mcap",
-      "custom:0",
-      "custom:1",
-      "custom:2",
+      "pffo",
+      "pffoForward",
+      "ffoPerShare",
       "yield",
-      "custom:3",
+      "ffoPayout",
       {
         "key": "occupancy",
         "tone": "pos"
       },
-      "beta",
-      "custom:4",
+      "custom:0",
+      "custom:1",
       "revenue",
-      "custom:5",
+      "custom:2",
       {
         "key": "analystTarget",
         "tone": "pos"
@@ -147,49 +165,32 @@
     ],
     "custom": [
       {
-        "label": "P/FFO (TTM)",
-        "value": "~15.4x",
-        "note": "FFO/share $7.22 (FY2025 · ยกจากรอบก่อน ไม่ได้ตรวจซ้ำรอบนี้) · GAAP P/E TTM ~22.4x",
-        "tone": "neu"
-      },
-      {
-        "label": "P/FFO Forward 2026E",
-        "value": "~14.7x",
-        "note": "FFO 2026E $7.52/share (ประมาณการเดิม ไม่ได้ตรวจซ้ำ)"
-      },
-      {
-        "label": "FFO/share TTM (2025)",
-        "value": "$7.22",
-        "note": "เติบโต $6.32→$7.22 ใน 3 ปี (+14.2%)",
+        "label": "Leased Rate (Q3/26)",
+        "value": "96.5%",
+        "note": "ร้านค้าขนาดเล็ก 94.1% · +110 bps จากปีก่อน",
         "tone": "pos"
       },
       {
-        "label": "Dividend Coverage (FFO)",
-        "value": "~64%",
-        "note": "{{dps}} ÷ $7.22 FFO · ยังมีพื้นที่เติบโต",
+        "label": "Comparable POI Growth (Q3/26)",
+        "value": "2.5%",
+        "note": "แบบปรับปรุง 4.0% · เป้าปี 2026 3.375–3.625%",
         "tone": "neu"
       },
       {
-        "label": "Same-Store NOI Growth",
-        "value": "~3-4%",
-        "note": "การเติบโตอินทรีย์ต่อเนื่อง (est. 2025)",
-        "tone": "pos"
-      },
-      {
-        "label": "Total Assets / Net Debt",
-        "value": "$9.13B / $4.92B",
-        "note": "Net Debt/Assets ~54% · ปกติสำหรับ REIT"
+        "label": "หนี้รวม / สินทรัพย์รวม",
+        "value": "$4.88B / $9.10B",
+        "note": "ณ 30 ก.ย. 2026 · เงินสด ~$110M",
+        "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "~87.42 ล้านหุ้นรวมทุกคลาส (NYSE: FRT)",
-      "yield": "{{dps}}/share · 56+ ปีต่อเนื่อง · Dividend King",
-      "occupancy": "ทำเลชายฝั่ง กำลังซื้อสูง barrier to entry สูง",
-      "beta": "ความผันผวนใกล้เคียงตลาดโดยรวม",
-      "revenue": "Revenue TTM ถึง Q2 2026 (StockAnalysis)",
+      "mcap": "~86.55 ล้านหุ้นรวมทุกคลาส (NYSE: FRT)",
+      "yield": "{{dps}}/หุ้น · เพิ่มต่อเนื่อง 59 ปี",
+      "occupancy": "อัตรา occupied ณ 30 ก.ย. 2026",
+      "revenue": "Revenue 4 ไตรมาสล่าสุดถึง Q3 2026 (StockAnalysis)",
       "analystTarget": "Consensus: Buy · ใช้เป็นบริบท ไม่เป็นขา FV"
     },
-    "hint": "REIT metrics: FFO/share แทน EPS · P/FFO แทน P/E · Dividend Yield ที่เติบโตต่อเนื่อง"
+    "hint": "REIT: ใช้ FFO แทน EPS · P/FFO แทน P/E · GAAP EPS มีกำไรขายทรัพย์สินปนอยู่"
   },
   "scenarios": {
     "years": 3,
@@ -201,122 +202,62 @@
       {
         "growth": 2,
         "exitMultiple": 14,
-        "divCum": 13.8,
-        "desc": "ดอกเบี้ยสูงนาน / เศรษฐกิจชะลอตัว"
+        "divCum": 14.3,
+        "desc": "ดอกเบี้ยสูงนาน ตัวคูณอยู่ที่ก้นช่วง 5 ปี"
       },
       {
-        "growth": 5,
-        "exitMultiple": 17,
-        "divCum": 14.5,
-        "desc": "ดอกเบี้ยลด · NOI โต · ขยาย Mixed-use"
+        "growth": 4.5,
+        "exitMultiple": 16,
+        "divCum": 14.8,
+        "desc": "FFO โตใกล้อัตราระยะกลาง ตัวคูณใกล้มัธยฐาน"
       },
       {
-        "growth": 7,
-        "exitMultiple": 19,
-        "divCum": 15,
-        "desc": "ดอกเบี้ยลดเร็ว · Mixed-use rerating · NOI เร่งตัว"
+        "growth": 6.5,
+        "exitMultiple": 18,
+        "divCum": 15.1,
+        "desc": "ดอกเบี้ยลด · leasing spread แข็งแรง · โครงการใหม่สร้าง NOI"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 7.22168,
-      "why": "ฐานฉากถอดกลับจากค่าปลายฉากที่พิมพ์"
-    },
-    "note": "การคาดการณ์อิง FFO/share ฐาน $7.22 (ยกจากรอบก่อน ตรวจซ้ำไม่ได้รอบนี้) เป็น metric หลักสำหรับ REIT ราคาเป้าในแต่ละฉากรวมปันผลสะสมแล้ว และเป็นสมมติฐานที่ไม่ได้ขยับตามราคา Bear case ยังให้ผลบวก ~9% เพราะปันผลสม่ำเสมอ Base case ให้ ~41% ใน 3 ปี หรือ ~12%/ปี ซึ่งสูงเพราะจุดเข้าตอนนี้ต่ำลง — สมมติฐาน P/FFO ออก (14-19x) เป็นสมมติฐานของผู้วิเคราะห์ ไม่ใช่มัธยฐานที่วัดได้"
+    "note": "ฐานคือ Core FFO 4 ไตรมาสล่าสุด $7.46/หุ้น ตัวคูณออก 14–18x อยู่ในช่วงที่วัดได้ FY2021–FY2025 (14.0–20.5x) อัตราเติบโตของแต่ละฉากเป็นสมมติฐานของผู้วิเคราะห์ ปันผลสะสม 3 ปีประมาณจากปันผลปัจจุบันและการปรับขึ้นเล็กน้อย"
   },
   "analyst": {
-    "target": 133.16,
+    "target": 127.63,
     "n": 19,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-25"
   },
   "prose": {
-    "chart": "FRT เริ่มต้นรอบปีที่ ~$96 ใน ต.ค. 2568 แล้วไต่ขึ้นสู่ ~$101 ใน ม.ค. 2569 และ ~$109 ใน ก.พ. 2569 ก่อนแตะจุดสูงสุดของกราฟที่ ~$124 ใน มิ.ย.–ก.ค. 2569 จากนั้นอ่อนตัวลงเหลือ ~$116 ใน ส.ค. และปิดที่ {{px}} ณ {{priceDate}} (ป้ายผลตอบแทนรอบปีดูที่หัวรายงาน)",
-    "valuation": "รอบนี้ตัดขา P/FFO 18x และ NAV Cap Rate ของรอบก่อนออกจาก FV เพราะตัวคูณ/cap rate เป็นค่าที่ระบุเองไม่มีมัธยฐานที่วัดได้ และตรวจ FFO/NOI ซ้ำรอบนี้ไม่ได้ (ข้อมูลงบ StockAnalysis ไม่มี FFO) — เป้านักวิเคราะห์ก็ไม่ใช่ขา FV ตอนนี้ FV มาจาก 2 ตระกูลอิสระคือ P/E มัธยฐาน ($156) กับ DDM ($138) เฉลี่ยได้ {{fv}} ความไว: ถ้าใช้ P/E ต่ำสุดในประวัติ 21.1x ขา P/E เหลือ ~$105 และ FV เฉลี่ยลดเหลือ ~$121 (ส่วนเผื่อแคบลงเหลือหลักหน่วย) — จึงอ่าน MOS ด้านบนเป็นค่าประมาณที่ไวต่อตัวคูณ",
-    "gauge": "FRT ซื้อขายที่ {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) แต่ FV สูงกว่าเป้าเฉลี่ยนักวิเคราะห์ ({{analyst.target}}) และสูงกว่ากรอบ 52 สัปดาห์บน ($128.21) จึงควรใช้อย่างระมัดระวัง โซนน่าสนใจตามวินัย MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} อัตราปันผล ~4.18% พร้อม track record 56+ ปี",
-    "mos": "MOS ระดับดี ต่ำกว่า Fair Value ชัดเจน แต่ FV ไวต่อตัวคูณ P/E (ดูหมวด 3) — ใช้คู่กับเป้านักวิเคราะห์และกรอบ 52 สัปดาห์",
-    "verdictHeadline": "FRT — Dividend King REIT คุณภาพสูง ราคาต่ำกว่า Fair Value แต่ FV ไวต่อตัวคูณ",
-    "verdictBody": "Federal Realty Investment Trust เป็น REIT ระดับ premier ที่โดดเด่น 3 ด้าน: (1) Dividend King 56+ ปีต่อเนื่อง — สถิติยาวนานที่สุดในกลุ่ม REIT (2) ทำเลชายฝั่งพรีเมียมที่มีกำลังซื้อสูงและ barrier to entry สูง (3) กลยุทธ์ mixed-use development ที่ Santana Row และ Pike & Rose ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}}) และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ 19 ราย (Consensus: Buy) อัตราปันผล ~4.18% พร้อม track record 56+ ปี ข้อควรระวัง: FV มาจากสองตระกูล (P/E มัธยฐาน 31.5x บน GAAP EPS กับ DDM) และตัวคูณ P/E มีช่วงกว้าง 21–35x ส่วน FFO ที่ใช้ในฉาก 3 ปียกจากรอบก่อนและตรวจซ้ำไม่ได้",
-    "strategy": "ทยอยสะสมได้เมื่อราคาต่ำกว่าโซน MOS 20% ที่ {{mos20}} และเพิ่มหนักที่โซน MOS 30% ที่ {{mos30}} — ราคาปัจจุบัน {{px}} ยังไม่ถึงโซนเหล่านั้น จึงควรรอหรือทยอยซื้อแบบมีวินัย และไม่ควรอิง FV เพียงตัวเดียวเพราะไวต่อสมมติฐาน",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา ณ 24 ก.ย. 2569, EPS TTM $4.96, เป้านักวิเคราะห์ 19 ราย, ปันผล $4.64; FFO/share $7.22 FY2025 ยกจากรอบก่อน), Yahoo Finance (ราคา, 52-week range $90.03-$128.21, beta 0.94, chart data รายเดือน 1 ปี via Finance Chart API), Federal Realty Investment Trust IR / Q4 2025 Earnings Supplement (FFO growth trajectory, occupancy ~94%, same-store NOI, mixed-use pipeline) · ข้อมูล ณ 21 ก.ย. 2569"
+    "chart": "กราฟแสดงราคารายเดือนย้อนหลังราว 1 ปี ล่าสุดปิดที่ {{px}} ณ {{priceDate}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} (ป้ายผลตอบแทนรอบปีดูที่หัวรายงาน)",
+    "valuation": "งบใหม่ที่ใช้รอบนี้คือผลประกอบการ Q3/2026 (ประกาศ 30 ต.ค. 2026): Core FFO $1.87/หุ้น (+5.6% YoY) และยกคาดการณ์ทั้งปีเป็น $7.54–7.58 รอบนี้เปลี่ยนขา P/E เดิมเป็น P/Core FFO เพราะ GAAP EPS {{eps}} มีกำไรจากการขายทรัพย์สินก้อนใหญ่ (9 เดือน $113.8M) และลด g ของ DDM จาก 4% เป็น 3% ให้ใกล้ประวัติการเพิ่มปันผลมากขึ้น FV {{fv}} เฉลี่ยจากสองตระกูล คือตัวคูณที่วัดจากประวัติ กับ (r,g) ความไวของ DDM: g 4% ให้ ~$138 (FV รวม ~$128) · r 8% ให้ ~$96 (FV รวม ~$107) ส่วน P/FFO ที่ 14.0–20.5x ให้ ~$104–153 รายการหลังงบ: ซื้อ The Summit (Birmingham) $508M เมื่อ 1 ต.ค. ซึ่งยังไม่อยู่ใน FFO ย้อนหลัง และมีหุ้นกู้แลกเปลี่ยนได้ 3.50% $460M ครบกำหนดปี 2031",
+    "gauge": "FRT ซื้อขายที่ {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} สูงกว่า FV ของรายงานนี้ โซนน่าสนใจตามวินัย MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ส่วนเผื่อความปลอดภัยบางมาก ราคาใกล้ Fair Value ผลของ MOS ไวต่อ r, g และตัวคูณ (ดูหมวด 3)",
+    "verdictHeadline": "FRT — REIT คุณภาพสูง งบ Q3 แข็งแรง แต่ราคาใกล้มูลค่าเหมาะสม",
+    "verdictBody": "Federal Realty มีจุดเด่นคือปันผลเพิ่มต่อเนื่อง 59 ปี ทำเลชายฝั่งที่กำลังซื้อสูง และโครงการ mixed-use งบ Q3/2026 แสดง leased rate 96.5% และค่าเช่าสัญญาใหม่เพิ่ม 14% แบบเงินสด บริษัทคาด Core FFO ปี 2026 โต 6.8–7.4% ราคา {{px}} เทียบ Fair Value {{fv}} ({{mos}}) จึงยังไม่มีส่วนเผื่อมากพอ ข้อควรระวัง: FV เปลี่ยนตามสมมติฐาน r/g และตัวคูณอย่างมีนัย และต้นทุนดอกเบี้ยยังเป็นตัวแปรสำคัญ",
+    "strategy": "ถือได้เพื่อรับปันผล ส่วนการซื้อเพิ่มควรรอโซน MOS 20% ที่ {{mos20}} และเพิ่มหนักที่โซน MOS 30% ที่ {{mos30}}",
+    "disclaimerSources": "แหล่งข้อมูล: Federal Realty ผลประกอบการ Q3 2026 (30 ต.ค. 2026 · อ่านจากฉบับเผยแพร่ซ้ำ) และผลทั้งปี 2025 (FFO), StockAnalysis.com (EPS TTM $5.00, จำนวนหุ้น, รายได้, ปันผล, เป้านักวิเคราะห์ 19 ราย), Yahoo Finance (ราคา, กราฟ, กรอบ 52 สัปดาห์, beta) · ข้อมูล ณ 25 ธ.ค. 2569"
   },
   "text": {
-    "valHint": "2 ตระกูล: P/E ตัวคูณมัธยฐานย้อนหลัง · DDM",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569 · Yahoo Finance Chart API (adj. close รายเดือน)",
+    "valHint": "2 ตระกูล: P/Core FFO มัธยฐานย้อนหลัง · DDM",
+    "chartHint": "ย้อนหลังราว 1 ปี · Yahoo Finance Chart API (adj. close รายเดือน)",
     "disclaimerAssump": " P/FFO เป้าหมาย, อัตราเติบโต (g), Cap Rate, และ Cost of Equity (r) ในอนาคต REIT ใช้ FFO/AFFO เป็น metric หลัก ไม่ใช่ GAAP EPS ที่ถูกบิดเบือนโดยค่าเสื่อมราคาสูง ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
   },
   "catalysts": [
-    "<b>Dividend King 56+ ปี:</b> สถิติการเพิ่มปันผลต่อเนื่องยาวนานที่สุดในกลุ่ม REIT ทั้งโลก — สร้างความเชื่อมั่นและดึงดูดนักลงทุนเน้นรายได้ระยะยาว",
+    "<b>ปันผลเพิ่มต่อเนื่อง 59 ปี:</b> บริษัทระบุว่าเป็นสถิติยาวนานที่สุดในกลุ่ม REIT ล่าสุดเพิ่มเป็น $1.16/ไตรมาส",
     "<b>ทำเลชายฝั่งพรีเมียม:</b> พอร์ตโฟลิโอใน DC/MD/VA, Boston, San Francisco, LA, Philadelphia — ตลาดที่มีกำลังซื้อสูง density สูง และ barrier to entry สูงมาก แทบไม่สามารถหาที่ดินทดแทนได้",
     "<b>Mixed-Use Development:</b> โครงการ Pike & Rose (MD) และ Santana Row (CA) เพิ่มคอนโด โรงแรม และออฟฟิศ — สร้าง NOI ใหม่และ long-term value creation นอกเหนือจาก retail ล้วน",
-    "<b>ดอกเบี้ยขาลง:</b> เมื่อ Fed ลดดอกเบี้ย ต้นทุน refinancing ลด + cap rate บีบ → มูลค่าทรัพย์สินและ P/FFO multiple ขยายตัว เป็น catalyst สำคัญสำหรับ REIT ทั้งกลุ่ม",
+    "<b>ดอกเบี้ยขาลง:</b> ถ้าต้นทุนการเงินลดลง ภาระ refinancing จะเบาลงและตัวคูณ P/FFO มีโอกาสขยาย",
     "<b>Grocery-anchored Resilience:</b> ผู้เช่าหลักเป็นซูเปอร์มาร์เก็ตและ necessity retail — ทนต่อ e-commerce disruption ได้ดีกว่า enclosed malls หรือ department stores",
-    "<b>FFO Growth Momentum:</b> FFO/share เติบโต +14.2% ใน 3 ปี (2022-2025) และนักวิเคราะห์คาด $7.52 (2026E) — momentum ยังแข็งแกร่ง"
+    "<b>FFO เร่งตัว:</b> คาดการณ์ Core FFO ปี 2026 $7.54–7.58 (+6.8–7.4%) หลังยกเป้าใน Q3 และเพิ่งซื้อ The Summit $508M"
   ],
   "risks": [
-    "<b>ดอกเบี้ยสูงนาน:</b> REIT เป็น interest-rate sensitive — ถ้า Fed ไม่ลดดอกเบี้ยตามคาด ต้นทุน refinancing หนี้ $5.03B สูงขึ้น กดดัน AFFO และ valuation multiple",
+    "<b>ดอกเบี้ยสูงนาน:</b> REIT ไวต่อดอกเบี้ย หนี้ราว $4.88B ต้อง refinance เป็นระยะ กดดัน FFO และตัวคูณ (ดอกเบี้ยจ่าย Q3 $49.7M)",
     "<b>Retail Disruption ระยะยาว:</b> แม้ FRT เน้น necessity retail แต่การเปลี่ยนพฤติกรรมผู้บริโภคและการขยาย e-commerce ยังเป็นปัจจัยเชิงโครงสร้างที่ต้องติดตาม",
-    "<b>Leverage สูง:</b> Total Debt $5.03B บน Total Asset $9.13B — Debt/Asset ~55% เป็นปกติสำหรับ REIT แต่ยังเป็นความเสี่ยงหากสภาพคล่องในตลาดอสังหาริมทรัพย์แย่ลง",
+    "<b>Leverage สูง:</b> หนี้รวม $4.88B บนสินทรัพย์ $9.10B (~54%) ปกติสำหรับ REIT แต่เสี่ยงหากสภาพคล่องตลาดอสังหาฯ แย่ลง",
     "<b>Concentration Risk:</b> พอร์ตกระจุกตัวใน 6-7 ตลาดชายฝั่ง — ภัยธรรมชาติ นโยบายท้องถิ่น หรือ economic slowdown ในตลาดหลักกระทบได้มาก",
-    "<b>Development Risk:</b> Mixed-use projects ขนาดใหญ่ (capex $1.03B ใน 2025) ใช้เวลาคืนทุนนาน มีความเสี่ยงล่าช้าหรือต้นทุนเกินแผน",
-    "<b>Dividend Payout ต่อ AFFO:</b> Payout ratio ต่อ AFFO อยู่ที่ ~66% — ยังปลอดภัย แต่ถ้า AFFO ไม่เติบโตต่อเนื่อง การรักษา Dividend King streak 57+ ปีอาจกดดัน balance sheet ในอนาคต"
+    "<b>Development และการเข้าซื้อ:</b> โครงการ mixed-use และการซื้อ The Summit $508M ใช้เงินทุนสูง ผลตอบแทนอาจต่ำกว่าคาด",
+    "<b>ปันผลโตช้า:</b> การเพิ่มปันผลล่าสุด 2.7% · ปันผลคิดเป็นราว 62% ของ Core FFO ถ้า FFO สะดุด การรักษาสถิติจะกดดันงบดุล"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $4.96 (TTM · GAAP) × P/E 31.5x = $156 — 31.5x คือมัธยฐานของ P/E ย้อนหลัง FY2021–FY2025 (ราคาเฉลี่ยของปี ÷ EPS diluted: 35.1x, 23.1x, 35.1x, 31.5x, 21.1x · ช่วง 21.1–35.1x) มาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน · ข้อควรระวัง: เป็น GAAP EPS ที่รวมกำไรขายสินทรัพย์/ค่าเสื่อม ไม่ใช่ FFO และช่วงตัวคูณกว้าง — ที่ตัวคูณต่ำสุด 21.1x ขานี้เหลือ ~$105",
-      "D₁ = $4.64 × (1+4%) = $4.83; g 4%, r 7.5% (สมมติฐานของผู้วิเคราะห์เอง) → $4.83 ÷ (7.5%−4%) = $138 · ขา DDM ตระกูล (r,g) ชุดเดียว นับเป็นหนึ่งเสียง"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$133.16 (Buy · 19 ราย)"
-      }
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • FFO ฐาน ~$7.22/share • รวมปันผล สะสม",
-    "legend": [
-      {
-        "text": "ราคา FRT",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 147,
-    "fvRange": [
-      138,
-      156
-    ],
-    "targets": [
-      121.34,
-      156.62,
-      182.96
-    ],
-    "rets": {
-      "texts": [
-        "+10.0% (3 ปี · ≈3.2%/ปี)",
-        "+41.9% (3 ปี · ≈12.4%/ปี)",
-        "+65.8% (3 ปี · ≈18.4%/ปี)"
-      ],
-      "neg": "-",
-      "perYear": "cagr",
-      "div": false
-    }
-  },
-  "_sig": "sha256:2d98f7c9737734acf48d243afd5fbef340f38f9d8a42b489c0e59a003f077f2e"
+  "_sig": "sha256:89e224809494e478a8343b04504dd3961f63f3fc33769422f1f7c861c8f6f520"
 }
