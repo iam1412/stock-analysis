@@ -7,17 +7,19 @@
   "meta": {
     "company": "Allstate Corporation",
     "exchange": "NYSE",
-    "sub": "3rd largest US personal lines insurer (auto + home) • 50%+ auto rate increases 2022-24 → combined ratio recovery • Life/retirement divested 2022 → pure P&C focus • LA wildfire Jan 2025 exposure • Investment income tailwind (higher rates) • Customer retention post-hike key metric",
+    "sub": "ประกันรถยนต์และบ้านรายใหญ่ของสหรัฐฯ (P&C) • กรมธรรม์รวม 218 ล้านฉบับ • กำไร 9M26 สูงจาก reserve release และอัตราส่วนความเสียหายที่ต่ำ • จุดต้องระวังคือ catastrophe และวงจรราคาเบี้ยรถยนต์",
     "headerTags": [
       "Insurance / P&C",
       "Large Cap"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
-      "Finviz",
-      "StockAnalysis"
+      "Allstate Q3 2026 earnings release (8-K Ex.99.1)",
+      "Allstate Q4 2025 earnings release",
+      "Allstate November 2026 monthly release",
+      "StockAnalysis",
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#003DA5",
@@ -93,15 +95,15 @@
     }
   },
   "fundamentals": {
-    "eps": 50.09,
+    "eps": 43.64,
     "dps": 4.32,
-    "bvps": 124.79,
-    "shares": 252857950,
-    "epsForward": 27.61,
-    "roe": 46.1,
-    "roa": 7.5,
-    "revenue": 70100000000,
-    "opMargin": 23.8,
+    "bvps": 120.23,
+    "shares": 247449496,
+    "epsForward": 28.87,
+    "roe": 39.7,
+    "roa": 9,
+    "revenue": 70230000000,
+    "opMargin": 21.7,
     "beta": 0.15,
     "fy": {
       "period": "FY2025",
@@ -112,13 +114,15 @@
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Normalized)",
+      "label": "P/E บนกำไร normalize (ภัยพิบัติ + reserve)",
       "inputs": {
         "multiple": 10.4,
-        "multipleSource": "median5y",
-        "base": "epsForward"
+        "multipleSource": "median5y"
       },
-      "baseLabel": "FY2027E consensus",
+      "override": {
+        "eps": 32.46,
+        "why": "adj. EPS TTM $43.64 ปรับ catastrophe เป็นอัตราเฉลี่ย 5 ปี (−$1.55) และตัด reserve release ของปีก่อน ๆ (−$9.63)"
+      },
       "family": "market"
     },
     {
@@ -130,7 +134,7 @@
       },
       "override": {
         "roe": 15,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "ROE เฉลี่ย FY2021–25 (18.7, −6.3, −1.2, 23.6, 39.5) ≈ 14.9%"
       },
       "family": "rg"
     }
@@ -156,26 +160,26 @@
     ],
     "custom": [
       {
-        "label": "Combined Ratio (FY25)",
-        "value": "84.4%",
-        "note": "Q4'25: 72.9% · Q1'26: 82.0% · <100% = Underwriting profit",
+        "label": "Combined Ratio (9M26)",
+        "value": "85.1%",
+        "note": "Underlying 80.0% · Q3: 86.6% (cat 10.9 จุด) · FY25: 85.2% · ต่ำกว่า 100% = กำไรจากรับประกัน",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "252.9 ล้านหุ้น · NYSE: ALL",
-      "pe": "(GAAP diluted) · สูงผิดปกติจากปีกำไรสูงสุด — ไม่ใช่ฐานที่ยั่งยืน",
-      "peForward": "EPS FY27E ~$27.61 (consensus) · FY26E ~$35.22 (~7.1x) · สะท้อนการ normalize",
-      "pbv": "(StockAnalysis ล่าสุด) · ROE สูง 46%",
-      "epsFy": "กำไรสุทธิปรับปรุง $9.3B · FY24: $16.99 · FY23: −$1.20",
-      "bvps": "StockAnalysis ล่าสุด · FY25: $108.45",
-      "roe": "ROE TTM 46.1% (StockAnalysis) · สูงผิดปกติ ไม่ยั่งยืน",
-      "revenue": "FY25: $61.4B · FY24: $58.3B · FY23: $52.5B",
-      "opMargin": "TTM · FY25: 17.7% · FY24: 9.7% · FY23: 0.4% (ฟื้นตัว)",
-      "yield": "ปรับขึ้นต่อเนื่อง · Buyback $4B (ถึง 2028)",
-      "beta": "ต่ำมาก = Defensive · ตามลักษณะธุรกิจประกัน P&C"
+      "mcap": "247.45 ล้านหุ้น · NYSE: ALL",
+      "pe": "ฐาน adj. EPS TTM $43.64 (GAAP TTM $44.22) · สูงจากปีกำไรดีผิดปกติ",
+      "peForward": "consensus FY27E ~$28.87 · FY26E ~$39.67",
+      "pbv": "BVPS ณ 30 ก.ย. 2569",
+      "epsFy": "adj. EPS FY2025 · FY24: $18.32",
+      "bvps": "ณ 30 ก.ย. 2569 · ณ 30 ก.ย. 2568: $95.95",
+      "roe": "adjusted ROE TTM ถึง Q3/26 (GAAP 41.3%) · เฉลี่ย FY21–25 ~15%",
+      "revenue": "TTM · FY25: $67.7B · FY24: $64.1B",
+      "opMargin": "TTM · FY25: 17.7% · FY24: 9.7% · FY23: 0.4%",
+      "yield": "$1.08/ไตรมาส · วงเงินซื้อหุ้นคืน $4B เหลือ $1.3B",
+      "beta": "ต่ำมาก ตามลักษณะธุรกิจประกัน P&C"
     },
-    "hint": "ข้อมูล ณ 18 ก.ย. 2569 · ปรับแต่งสำหรับบริษัทประกัน P&C"
+    "hint": "งบ Q3 2026 (30 ก.ย. 2569) · ปรับแต่งสำหรับบริษัทประกัน P&C"
   },
   "scenarios": {
     "years": 3,
@@ -188,158 +192,62 @@
         "growth": -5,
         "exitMultiple": 9,
         "divCum": 13,
-        "desc": "Cat losses พุ่ง / CR กลับสู่ 95%+"
+        "desc": "ภัยพิบัติหนัก / ราคาเบี้ยรถอ่อนตัว"
       },
       {
         "growth": 5,
         "exitMultiple": 10.4,
         "divCum": 13,
-        "desc": "Underwriting ปกติ / CR 88-93%"
+        "desc": "Underwriting กลับสู่ระดับปกติแล้วโตช้า"
       },
       {
         "growth": 8,
         "exitMultiple": 12,
         "divCum": 13,
-        "desc": "Growth ฟื้น / CR 82-87% ต่อเนื่อง"
+        "desc": "กรมธรรม์โต / margin ยืนได้ดี"
       }
     ],
     "exitDp": 1,
     "baseOverride": {
-      "value": 27.61,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
+      "value": 32.46,
+      "why": "adj. EPS normalize (ภัยพิบัติ + reserve release)"
     },
-    "note": "EPS ฐาน ~$27.61 (FY2027E consensus; FY26E $35.22) ต่ำกว่า FY25 adj. {{epsFy}} เพราะ FY25 เป็นปีผลลัพธ์ exceptional — Combined Ratio ต่ำสุดในรอบหลายปี + investment gains Base case ใช้ P/E exit 10.4x (มัธยฐานย้อนหลังของ ALL) แทนตัวคูณปัจจุบันที่ต่ำ ผลตอบแทน Base {{scn.base.ret}} ใน 3 ปี ความเสี่ยง Bear case อยู่ที่ hurricane season รุนแรง / wildfire LA ปี 2568 พิสูจน์ให้เห็นว่า catastrophe loss สามารถกัดกินกำไรทั้งปีได้ใน quarter เดียว"
+    "note": "EPS ฐาน $32.46 คือ adj. EPS TTM $43.64 ที่ normalize แล้ว (สูงกว่า consensus FY27E $28.87) สมมติฐานโต −5/+5/+8% ต่อปี และ P/E ออก 9x/10.4x/12x เป็นของผู้วิเคราะห์ ฉาก Base ให้ผลตอบแทน {{scn.base.ret}} ใน 3 ปี หากกำไรลงมาตาม consensus ผลตอบแทนจะต่ำกว่านี้ชัดเจน"
   },
   "analyst": {
-    "target": 274.77,
-    "n": null,
-    "rating": "Hold",
+    "target": 278.73,
+    "n": 22,
+    "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "กราฟรายเดือนเริ่มที่ราว $191.52 ในต.ค. 2568 แล้วแกว่งในกรอบ ~$199–217 ถึงพ.ค. 2569 ก่อนพุ่งขึ้นในมิ.ย.–ก.ค. 2569 ถึงจุดสูงสุดรายเดือน ~$264.08 (ก.ค.) กรอบ 52 สัปดาห์สูงสุด $277.22 · ตลอดช่วงกำไรและ combined ratio ฟื้นตัวแข็งแกร่ง จากนั้นย่อลงมาใกล้ระดับปัจจุบันในก.ย. 2569 · ผลตอบแทนรอบปีดูที่ป้ายหัวรายงาน",
-    "valuation": "วิธี P/E ให้ $287 (EPS FY27E consensus $27.61 × มัธยฐาน 10.4x) — EPS vendor \"forward\" เดิม 27.61 คือ FY2027E ไม่ใช่ FY2026E ($35.22) จึงใช้เป็นฐาน normalize อย่างระมัดระวัง วิธี Justified P/BV ให้ $312 อิง ROE mid-cycle 15% (ปัจจุบัน 46% ไม่ยั่งยืน) — ตระกูลสมมติฐาน (r,g) ต่างจาก P/E เฉลี่ย 2 ตระกูล = $300 · ตัดวิธี Price/Premiums เดิมออก เพราะไม่มีตัวคูณที่วัดได้และ premiums/หุ้นตรวจไม่ได้ · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Hold, 22 คน) ใช้เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่ใช่ขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} โดยมีส่วนเผื่อ {{mos}} — อยู่ใน zone \"MOS พอประมาณ\" ยังไม่ถึง MOS 20% ({{mos20}}) เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Hold) ต่ำกว่า FV เล็กน้อย — ตลาดมองว่าราคาใกล้ fair value โดยเฉลี่ย กรอบ FV ($287–$312) มาจากสองตระกูลสมมติฐานที่เป็นอิสระต่อกัน",
-    "mos": "MOS พอประมาณ — ยังไม่ถึงโซนน่าสนใจมาก",
-    "verdictHeadline": "ALL — P&C Recovery Play ที่ Priced Near Fair Value",
-    "verdictBody": "Allstate ผ่านจุดต่ำสุดของวงจรประกัน P&C แล้ว — การขึ้นเบี้ยสะสม 50%+ ตั้งแต่ปี 2565 ส่งผลให้ Combined Ratio ดีขึ้นอย่างชัดเจน (FY25: 84.4%, Q4'25: 72.9%) กำไรสุทธิ FY25 $10.2B สูงสุดเป็นประวัติการณ์ อย่างไรก็ตาม ราคาหุ้นสะท้อนการฟื้นตัวนี้ไปมากแล้ว — เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Hold) ทำให้ upside ระยะสั้นจำกัดราว 10% การลงทุนใน ALL เหมาะสำหรับนักลงทุนที่มองหา Defensive yield + Mid-cycle P/E re-rating story มากกว่า momentum play",
-    "strategy": "ทยอยสะสมหาก ALL ปรับลงสู่โซน MOS 20% ({{mos20}}) ขึ้นไป จากผลกระทบ catastrophe หรือ EPS miss — ที่ระดับปัจจุบัน MOS {{mos}} ยังไม่ใช่โซน value ที่ชัดเจน · คอยจังหวะ hurricane season หรือ wildfire ที่อาจสร้าง entry point · ปันผล ~1.73% + buyback เป็น downside buffer",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา $249.83 ณ 18 ก.ย. 2569), StockAnalysis (EPS TTM $50.09, P/B 2.00x, BVPS $124.79), Allstate Q4'25 Earnings Release (CR 72.9%, BVPS $108.45), Allstate Q1'26 Earnings Release (CR 82.0%, adj. EPS $10.65), StockAnalysis (Analyst avg target $274.77, 22 analysts)"
+    "chart": "ราคาปรับตัวขึ้นในรอบปีตามกำไรและ combined ratio ที่ดีขึ้น กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · ผลตอบแทนรอบปีดูที่ป้ายหัวรายงาน",
+    "valuation": "<b>Normalize ภัยพิบัติ:</b> catastrophe ของ Property-Liability ช่วง TTM ถึง Q3/26 อยู่ที่ ~$4.82B หรือ 8.1% ของเบี้ยรับ ต่ำกว่าเฉลี่ย FY2021–25 ที่ ~9.0% จึงหักเพิ่ม ~$1.55 ต่อหุ้น · <b>ตัด reserve release:</b> การปรับสำรองปีก่อน (ไม่รวมภัยพิบัติ) เป็นบวก ~$3.2B (5.4 จุด) ใน TTM จึงหักออก ~$9.63 ต่อหุ้น (ภาษี 22% · หุ้น 261 ล้าน — ทั้งหมดคำนวณโดยผู้วิเคราะห์) ได้ EPS $32.46 × มัธยฐาน P/E 10.4x ของ ALL เอง (3 ปีที่มีกำไร ช่วงกว้าง 5.3–24.3x; peer TRV/CB/PGR/HIG/CINF มัธยฐาน 10.6x ช่วง 9.0–16.1x) · <b>Justified P/BV:</b> ROE 15% (เฉลี่ย 5 ปี), r 9%, g 5% ซึ่ง r และ g เป็นสมมติฐานของผู้วิเคราะห์ (beta ของหุ้นต่ำมาก จึงไม่ใช้ CAPM ตรง ๆ) · ความไว r 8.5% / 9.5% ให้ขานี้ ~$344 / ~$267 · ถ้าใช้ consensus FY27E $28.87 × 10.4x ขา P/E จะได้ ~$300 · FV คือค่าเฉลี่ยสองตระกูล · เป้านักวิเคราะห์ {{analyst.target}} เป็นบริบทเท่านั้น · underlying combined ratio 80.0% ยังต่ำเมื่อเทียบปีก่อน ๆ จึงมีความเสี่ยงขาลงที่การ normalize นี้ยังไม่ได้หัก",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} ส่วนเผื่อ {{mos}} · จุดซื้อที่ MOS 20% คือ {{mos20}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}}",
+    "mos": "MOS พอประมาณ — ใกล้แต่ยังไม่ถึงโซน 20%",
+    "verdictHeadline": "ALL — กำไรสูงมาก แต่ส่วนหนึ่งมาจากปัจจัยชั่วคราว",
+    "verdictBody": "Q3/2026 adj. EPS $9.76 และ 9M26 $29.41 (9M25 $20.60) ขณะที่กรมธรรม์รวมโต 3.9% เป็น 217.6 ล้านฉบับ แต่กำไรได้แรงหนุนจาก reserve release และอัตราความเสียหายที่ต่ำ จึงประเมินจาก EPS ที่ normalize แล้ว ได้มูลค่าเหมาะสม {{fv}} เบี้ยรถยนต์โตเพียง 0.2% ใน Q3 สะท้อนการแข่งขันด้านราคาที่เริ่มกลับมา · บริษัทย่อย Arity ซื้อ INRIX (ต.ค. 2569) และตกลงซื้อหุ้นส่วนที่เหลือของ Replica",
+    "strategy": "ทยอยสะสมเมื่อราคาลงถึงโซน MOS 20% ({{mos20}}) หรือต่ำกว่า · ติดตามรายงานภัยพิบัติรายเดือน (ต.ค.–พ.ย. 2569 รวมสุทธิ $109M โดย พ.ย. ได้เงินคืน subrogation จากไฟ Eaton) และงบ Q4 วันที่ 3 ก.พ. 2570",
+    "disclaimerSources": "แหล่งข้อมูล: Allstate earnings release Q3 2026 และ Q4 2025, November 2026 monthly release, ตัวเลขภัยพิบัติ/เบี้ยรับ FY2021–23 จากสรุปผลค้นหาของเอกสารบริษัท, StockAnalysis และ Yahoo Finance (ราคา ณ 23 ธ.ค. 2569)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ตระกูล · เหมาะกับหุ้นประกัน P&C",
+    "valHint": "เฉลี่ย 2 ตระกูล · กำไร normalize",
     "chartHint": "Yahoo Finance · รายเดือน"
   },
   "catalysts": [
-    "<b>Underwriting profitability recovery ชัดเจน:</b> Combined ratio FY25 84.4%, Q1'26 82.0% ดีกว่า industry average อย่างมีนัย หลังเพิ่มอัตราเบี้ย 50%+ ตั้งแต่ปี 2565–67",
-    "<b>Rate adequacy แข็งแกร่ง:</b> Premium growth ยังคงสูงกว่า loss costs — FY25 earned premiums +5.4% YoY, Q1'26 revenue +3.0% YoY บ่งชี้ pricing power ยังมีอยู่",
-    "<b>Investment income tailwind:</b> Portfolio พันธบัตรขนาดใหญ่ได้ประโยชน์จากอัตราดอกเบี้ยที่สูงขึ้น — อัตราดอกเบี้ย Fed ยืนสูง → NII เพิ่ม",
-    "<b>Policy growth ฟื้นตัว:</b> Policies in force เพิ่ม 2.0% YoY สู่ 210.9 ล้านกรมธรรม์ Q4'25 — new business +23% ใน Q3'25 แม้ retention ยังท้าทาย",
-    "<b>Capital return:</b> Buyback program $4B (ถึงปี 2571) + ปันผลเพิ่มขึ้นต่อเนื่อง + statutory surplus $23B ณ FY25",
-    "<b>Pure P&C focus:</b> ขาย Life/Retirement ปี 2565 ทำให้ธุรกิจ Simple ขึ้น capital allocation ชัดเจน ไม่มี drag จากกลุ่มที่ให้ผลตอบแทนต่ำ"
+    "<b>กรมธรรม์โต:</b> Policies in force รวม +3.9% YoY · รถยนต์ +3.4% · บ้าน +3.3% ณ Q3/26",
+    "<b>เบี้ยบ้านยังขึ้น:</b> เบี้ยรับ homeowners +7.4% ใน Q3/26",
+    "<b>Underwriting แข็งแรง:</b> combined ratio 9M26 85.1% เทียบ 89.4% ปีก่อน",
+    "<b>Investment income:</b> 9M26 $3.1B",
+    "<b>คืนทุน:</b> คืนให้ผู้ถือหุ้น ~$1.5B ใน Q3/26 · วงเงินซื้อหุ้นคืนเหลือ $1.3B"
   ],
   "risks": [
-    "<b>Catastrophe losses:</b> ไฟป่า LA ม.ค. 2568 สร้างความสูญเสีย $1.08B (net ของ reinsurance) — climate change ทำให้ cat losses ยากคาดเดามากขึ้น",
-    "<b>Customer retention post rate hike:</b> ลูกค้าที่ถูกขึ้นเบี้ย 50%+ บางส่วนย้ายไปคู่แข่ง — retention challenge ใน Q3'25 กระทบ policies in force growth",
-    "<b>EPS normalization:</b> FY25 GAAP EPS $38 และ FY27E ~$27.6 แสดงถึงการ normalize — ตลาดอาจ re-rate P/E ลง หาก combined ratio กลับสู่ระดับปกติ",
-    "<b>California exposure:</b> ปัญหาในการกำหนดเบี้ยประกันภัยบ้านในแคลิฟอร์เนีย (Prop 103 rules) จำกัดความสามารถในการขึ้นราคา — ALL หยุดรับลูกค้าใหม่ใน CA บางส่วน",
-    "<b>Competition:</b> Progressive (PGR) เติบโตแรงในออนไลน์ telematics — ALL ต้องลงทุน tech เพื่อ compete ในตลาด direct-to-consumer",
-    "<b>Interest rate sensitivity:</b> Bond portfolio ขนาดใหญ่ — ดอกเบี้ยลดลงจะกระทบ investment income และ book value"
+    "<b>Catastrophe losses:</b> Q3/26 $1.65B เทียบ $558M ปีก่อน — ความผันผวนสูงมาก",
+    "<b>กำไรกลับสู่ปกติ:</b> reserve release และ underlying ratio ที่ต่ำอาจไม่เกิดซ้ำ · consensus FY27E $28.87 ต่ำกว่า TTM มาก",
+    "<b>แข่งราคาเบี้ยรถยนต์:</b> เบี้ยรับ auto โตเพียง 0.2% ใน Q3/26 จากเบี้ยเฉลี่ยที่ลดลง",
+    "<b>กฎกำกับราคา:</b> การอนุมัติอัตราเบี้ยในรัฐความเสี่ยงสูงอาจล่าช้า",
+    "<b>ดอกเบี้ยและตลาดทุน:</b> มูลค่าพอร์ตและ investment income ผันผวน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $27.61 (FY2027E consensus, normalized) × P/E 10.4x = $287 — P/E 10.4x = มัธยฐานย้อนหลังของ ALL เอง (FY24 10.4x · FY25 5.3x · FY21 24.3x · 3 จุด ช่วงกว้าง) · ไม่ใช้ตัวคูณปัจจุบัน",
-      "P/BV = (ROE 15% − g 5%)/(r 9% − g 5%) ≈ 2.5x × BVPS $124.79 = $312 — ใช้ ROE 15% (mid-cycle normalized; ปัจจุบัน 46% สูงผิดปกติ)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (FY27E consensus)",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$274.77 (Hold)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา ALL",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$23.67"
-          ],
-          [
-            "P/E ออก",
-            "9x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$31.96"
-          ],
-          [
-            "P/E ออก",
-            "10.4x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$34.78"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      213.05,
-      332.41,
-      417.37
-    ]
-  },
-  "_sig": "sha256:95c4e23c66ad0d05343139c26a082d35f308f23c285e130d33f43ff0b372adc3"
+  "_sig": "sha256:9888bbe0d02c26d54b079d9b4b8adfb091c1dca7ef11708e3d1925efd0141a87"
 }
