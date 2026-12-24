@@ -7,17 +7,17 @@
   "meta": {
     "company": "Wells Fargo & Company",
     "exchange": "NYSE",
-    "sub": "ธนาคารพาณิชย์ขนาดใหญ่อันดับ 4 ของสหรัฐฯ • Consumer & Commercial Banking • Wealth & Investment Management • Corporate & Investment Banking • อดีต Fed Asset Cap ถูกยกเลิก มิ.ย. 2568",
+    "sub": "ธนาคารพาณิชย์ขนาดใหญ่ของสหรัฐฯ • Consumer Banking & Lending • Commercial Banking • Corporate & Investment Banking • Wealth & Investment Management",
     "headerTags": [
       "Financial Services",
       "Banking"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "Macrotrends"
+      "Wells Fargo Q3 2026 Earnings Release & Financial Supplement"
     ],
     "themeLegacy": {
       "accent": "#CC0000",
@@ -33,6 +33,9 @@
       "updated": "2026-09-22T03:05:24+07:00",
       "v2Hash": "06d10fea9c18",
       "prevHash": "a3f552389693"
+    },
+    "litReasons": {
+      "$44.46": "Tangible BVPS ณ 30 ก.ย. 2569 จาก Financial Supplement Q3/2026"
     }
   },
   "market": {
@@ -93,54 +96,43 @@
     }
   },
   "fundamentals": {
-    "eps": 6.88,
-    "dps": 1.7,
-    "bvps": 55.86,
-    "shares": 3240000000,
-    "roe": 12.6,
+    "eps": 7.09,
+    "dps": 2,
+    "bvps": 52.91,
+    "shares": 3001600000,
+    "roe": 13.3,
     "beta": 0.93,
     "fy": {
       "period": "FY2025",
-      "netIncome": 21400000000,
-      "revenue": 80000000000
+      "netIncome": 20285000000,
+      "revenue": 80041000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "gaap-ttm",
+    "epsForward": 7.19
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E มัธยฐาน 5 ปีของตัวเอง",
+      "family": "market",
+      "role": "fv",
       "inputs": {
-        "multiple": 13.5,
-        "multipleSource": "author"
+        "multiple": 11.3,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "note": "EPS TTM GAAP (Q4/2025–Q3/2026) × P/E มัธยฐาน FY2021–FY2025 (ราคาเฉลี่ยของปี ÷ EPS ปีนั้น · ช่วง 8.6–13.9x) · peer ที่วัดวิธีเดียวกัน JPM 10.5x, BAC 11.5x, C 10.6x, PNC 12.3x, USB 11.6x, TFC 11.9x (มัธยฐาน ~11.55x) สอดคล้องกัน · ตัวคูณเป้า 11.3x บังเอิญใกล้ P/E ปัจจุบัน แต่ที่มาคือมัธยฐานที่วัดจากประวัติ ไม่ได้อิงราคาวันนี้"
     },
     {
       "method": "pbv",
       "label": "Justified P/BV (Residual Income)",
+      "family": "rg",
+      "role": "fv",
       "inputs": {
         "g": 3.5,
         "r": 9.5
       },
-      "override": {
-        "roe": 13,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "rg"
-    },
-    {
-      "method": "pbv",
-      "label": "Tangible P/BV",
-      "inputs": {
-        "multiple": 1.8,
-        "multipleSource": "peer"
-      },
-      "override": {
-        "bvps": 48.16,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "(ROE − g)/(r − g) × BVPS ณ 30 ก.ย. 2569 · ROE 13.3% = เฉลี่ย 4 ไตรมาสล่าสุด (12.3, 12.2, 15.0, 13.8%) · r 9.5% จาก rf ~4.98% (US 10Y ปิด 18 ธ.ค. 2569, อ้างจาก political.org) + β 0.93 × ERP ~4.9% · g 3.5%"
     }
   ],
   "fvWeights": null,
@@ -165,27 +157,27 @@
     "custom": [
       {
         "label": "BVPS / Tangible",
-        "value": "{{bvps}} / $48.16",
-        "note": "FY2025 · เพิ่มขึ้นจาก $51.66 ปี 2567"
+        "value": "{{bvps}} / {{lit:$44.46}}",
+        "note": "ณ 30 ก.ย. 2569 · ทั้งสองค่าลดลงจากไตรมาสก่อน (ราว 3% และ 4%)"
       },
       {
-        "label": "CET1 Capital Ratio",
-        "value": "~11.1%",
-        "note": "เหนือเกณฑ์ Basel III · แข็งแกร่ง",
-        "tone": "pos"
+        "label": "CET1 (Standardized)",
+        "value": "10.0%",
+        "note": "ค่าเบื้องต้น Q3/2026 · ปีก่อน 11.0%",
+        "tone": "neg"
       }
     ],
     "notes": {
-      "mcap": "~3.24 พันล้านหุ้น (ลดลงจาก 3.75B ปี 2566 buyback)",
-      "pe": "Forward P/E ~11.5x",
-      "pbv": "Tangible BVPS $48.16",
-      "roe": "FY2025: 11.73% · เป้าระยะกลาง ≥15%",
-      "eps": "FY2025: $6.26 (diluted) · Q1 2026: $1.60",
-      "revenueFy": "+2.7% YoY · FY2024: $78.0B · FY2023: $77.2B",
-      "netIncomeFy": "+7.0% YoY · Net margin ~26.7%",
-      "yield": "$1.80/หุ้น/ปี (อัตรารายไตรมาสล่าสุด×4) · เพิ่มจาก {{dps}} ปี 2568",
-      "beta": "ผันผวนใกล้เคียง S&P 500",
-      "range52w": "ราคาปัจจุบันอยู่กลาง ๆ range"
+      "mcap": "หุ้นคงเหลือ ~3.0 พันล้านหุ้น (ปีก่อน ~3.15 พันล้านหุ้น)",
+      "pe": "EPS TTM GAAP · Forward จาก EPS FY2026e ของ consensus",
+      "pbv": "P/BV คิดบน BVPS ณ 30 ก.ย. 2569",
+      "roe": "Q3/2026: ROE 13.8% · ROTCE 16.3% · 9 เดือน ROTCE 16.2%",
+      "eps": "EPS diluted Q3/2026 โต 13% จากปีก่อน",
+      "revenueFy": "+2.7% YoY จาก FY2024",
+      "netIncomeFy": "+9.0% YoY · Net margin ~25.3%",
+      "yield": "อัตรารายไตรมาสล่าสุด × 4 · ปรับขึ้นราว 11% จากไตรมาสก่อน",
+      "beta": "ผันผวนใกล้เคียงตลาด",
+      "range52w": "ราคาอยู่ครึ่งล่างของกรอบ"
     },
     "hint": "ธนาคารขนาดใหญ่ — เน้น P/BV, ROE, NIM"
   },
@@ -197,162 +189,60 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": -2,
-        "exitMultiple": 11,
-        "divCum": 5.1,
-        "desc": "ดอกเบี้ยลดแรง/ถดถอย NIM หด"
+        "growth": -3,
+        "exitMultiple": 9,
+        "divCum": 6,
+        "desc": "เศรษฐกิจถดถอย ตั้งสำรองพุ่ง NIM หด ตลาดให้ P/E ใกล้ขอบล่างของประวัติ"
       },
       {
         "growth": 7,
-        "exitMultiple": 13.5,
-        "divCum": 5.1,
-        "desc": "ขยายสินเชื่อหลัง Asset Cap ยกเลิก"
+        "exitMultiple": 11.3,
+        "divCum": 6.6,
+        "desc": "สินเชื่อขยายต่อ ซื้อหุ้นคืนต่อเนื่อง P/E กลับสู่มัธยฐาน 5 ปี"
       },
       {
-        "growth": 12,
-        "exitMultiple": 15,
-        "divCum": 5.1,
-        "desc": "ROE ≥15% + การรีแบรนด์เต็มรูปแบบ"
+        "growth": 11,
+        "exitMultiple": 13,
+        "divCum": 7,
+        "desc": "ROTCE สูงขึ้นต่อ คุมต้นทุนได้ ตลาดให้ P/E ใกล้ขอบบนของประวัติ"
       }
     ],
     "exitDp": 1,
-    "note": "Base case อิงการขยายสินเชื่อหลังยกเลิก Asset Cap + Efficiency Ratio ปรับตัวดีขึ้น + Buyback ลดหุ้น → EPS โต ~7%/ปี · ปันผลรวม 3 ปี ~$5.10 (คาด {{dps}}→$1.90→$2.10) · Bear case เกิดหาก Fed ลดดอกเบี้ยแรงเกิน/เศรษฐกิจถดถอย ทำให้ NIM หดและ Credit Loss สูง · Bull case เกิดหาก ROE บรรลุ 15%+ ตามเป้า CEO ซึ่งตลาดจะให้ Premium P/BV สูงขึ้น · หมายเหตุ: ตัวเลขเป็นการประมาณการไม่ใช่ผลลัพธ์รับประกัน"
+    "note": "ฐาน EPS TTM GAAP · Base สมมติ EPS โต ~7%/ปี (เทียบ consensus FY2026e → FY2027e ที่โตราว 11%) · ปันผลรวม 3 ปีสมมติจากอัตราปัจจุบัน {{dps}}/ปี (Bear คงที่, Base/Bull ปรับขึ้น) · เป็นสมมติฐานของผู้วิเคราะห์ ไม่ใช่การรับประกัน"
   },
   "analyst": {
-    "target": 98.66,
-    "n": null,
+    "target": 96.96,
+    "n": 26,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "WFC ปรับตัวขึ้นต่อเนื่องช่วงปลายปี 2568 แตะจุดสูงสุด ~$93 ในเดือน ธ.ค. 2568 หลังธนาคารกลางสหรัฐฯ (Fed) ยกเลิก Asset Cap ที่บังคับใช้มากว่า 7 ปี — นับเป็น Catalyst สำคัญที่ตลาดรอคอย จากนั้นราคาปรับฐานลงไปแตะ ~$77.5 ในเดือน พ.ค. 2569 ก่อนฟื้นตัวกลับมาที่ $85.29 ปัจจุบัน โดยตลอดช่วง 1 ปี WFC ให้ผลตอบแทน +6.1% รวมปันผล ~2.1% คิดเป็น Total Return ประมาณ +8.2%",
-    "valuation": "ทั้ง 3 วิธีให้ค่าใกล้กัน ($87–$93) สะท้อนว่า WFC ซื้อขายต่ำกว่ามูลค่าเหมาะสมเล็กน้อย วิธี Justified P/BV ใช้ ROE เป้าระยะกลาง 13% (ปัจจุบัน ~12.6%) เนื่องจากการยกเลิก Asset Cap เปิดโอกาสให้ขยายสินเชื่อและปรับปรุง ROE ได้ หากบรรลุ ROE 15% ตามเป้าของ CEO Charles Scharf มูลค่าจะสูงถึง $91–$100 (Bull case) กรอบล่าง $85 อิง Justified P/BV แบบ conservative ด้วย ROE 12.6% ปัจจุบัน",
-    "gauge": "ราคา {{px}} ต่ำกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) สะท้อนว่า WFC ซื้อขายใกล้มูลค่าเหมาะสม มี margin เผื่อเล็กน้อย นักวิเคราะห์มีเป้าเฉลี่ย {{analyst.target}} (Buy consensus) บ่งชี้ Upside ~15.7% จากราคาปัจจุบัน Catalyst หลักคือการยกเลิก Asset Cap ที่เปิดทางให้ขยายงบดุลและ ROE ปรับตัวสูงขึ้น",
-    "mos": "MOS ต่ำ — ราคาต่ำกว่า Fair Value เล็กน้อย · ซื้อได้แบบทยอยสะสม",
-    "verdictHeadline": "WFC ซื้อขายใกล้ Fair Value — Turnaround Story หลัง Asset Cap ยกเลิก",
-    "verdictBody": "Wells Fargo ผ่านจุดเปลี่ยนสำคัญใน มิ.ย. 2568 เมื่อ Fed ยกเลิก Asset Cap $1.95T ที่บังคับใช้มา 7 ปีนับจากสแกนดัลบัญชีปลอม ธนาคารกำลังอยู่ในเส้นทาง Transformation ภายใต้ CEO Charles Scharf — ขับเคลื่อนด้วยการตัดต้นทุน ขยายรายได้ค่าธรรมเนียม และ Buyback เชิงรุก ที่ช่วยลดหุ้นจาก 3.75B เหลือ 3.24B ใน 2 ปี ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value เล็กน้อย (MOS {{mos}}) และยังต่ำกว่าเป้าเฉลี่ย Analyst {{analyst.target}} (~15.7%) สะท้อนว่ายังมี Upside โดยเฉพาะหาก ROE บรรลุ 13–15% ตามแผน อย่างไรก็ตาม MOS ยังไม่มากพอสำหรับ Deep Value Investor ควรรอโซน $62–$71 หาก Macro เสื่อมลง",
-    "strategy": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value เล็กน้อย ทยอยสะสมได้ · เพิ่ม Position หากลงมาโซน $62–$71 (MOS 20%) · เป้าหมาย Base Case $119 ใน 3 ปี (+39.5% รวมปันผล) · ตัดออกหาก ROE ไม่ปรับตัวดีขึ้นหรือมีปัญหา Regulatory ใหม่",
-    "disclaimerSources": "ที่มาข้อมูล: Yahoo Finance (ราคา/EPS/ปันผล/Beta/52W), StockAnalysis.com (งบการเงิน/BVPS/ROE/P/BV), Wikipedia (Asset Cap timeline), Macrotrends (ข้อมูลย้อนหลัง/NIM) · ราคา ณ {{priceDate}} (UTC+7)"
+    "chart": "ราคาปัจจุบัน {{px}} ผลตอบแทนราคารอบปี {{chg}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} แม้กำไรต่อหุ้น Q3/2026 โต 13% จากปีก่อน",
+    "valuation": "FV {{fv}} มาจาก 2 วิธีคนละตระกูล ถ่วงเท่ากัน: P/E มัธยฐานของตัวเอง ({{leg1}}) และ Justified P/BV ({{leg2}}) · ความไว: ใช้ P/E ปลายช่วงประวัติ 8.6x/13.9x ขา P/E เปลี่ยนราว −24%/+23% · r − 0.5pp ขา P/BV เพิ่มราว 9% และ r + 0.5pp ลดราว 8% · กำไร TTM มีอัตราภาษีต่ำผิดปกติใน Q1/2026 (~12% เทียบราว 16–19% ไตรมาสอื่น) และผลประโยชน์ภาษีครั้งเดียว $170 ล้านใน Q3 หากปรับ Q1 เป็น ~17% และตัดรายการ Q3 (ประมาณการของผู้วิเคราะห์) EPS ลดราว 2% และ FV ลดราว 1% · Tangible P/BV ปัจจุบันราว 1.8x ใช้เป็นบริบทเท่านั้น",
+    "gauge": "ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) อยู่ใกล้มูลค่าเหมาะสม ส่วนเผื่อความปลอดภัยยังบาง · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) สูงกว่า FV ของรายงานนี้",
+    "mos": "MOS ต่ำกว่า 10% — ราคาใกล้มูลค่าเหมาะสม รอจังหวะราคาอ่อนตัวจะคุ้มกว่า",
+    "verdictHeadline": "WFC ราคาใกล้ Fair Value — กำไรโต แต่ CET1 และ NIM ลดลง",
+    "verdictBody": "งบ Q3/2026 (ประกาศ 13 ต.ค. 2026): กำไรสุทธิ $5.95 พันล้าน EPS โต 13% YoY ROTCE 16.3% สินเชื่อเฉลี่ยโต 11% และหุ้นคงเหลือลดลงจากการซื้อหุ้นคืน แต่ NIM ลดเหลือ 2.43% จาก 2.61% ตั้งสำรองหนี้สูญเพิ่มเป็น $1.03 พันล้าน และ CET1 ลดเหลือ 10.0% จาก 11.0% · FV {{fv}} ให้ MOS {{mos}} จึงยังไม่ใช่จุดที่มีส่วนเผื่อมาก โซน MOS 20% อยู่ที่ {{mos20}}",
+    "strategy": "ราคา {{px}} ใกล้ FV ถือ/ติดตาม · ทยอยสะสมเมื่อเข้าใกล้ {{mos20}} (MOS 20%) · เป้า Base 3 ปี {{scn.base.tgt}} ({{scn.base.ret}} รวมปันผล) · ทบทวนหาก CET1 ลดต่อ หนี้เสียเร่งขึ้น หรือ ROTCE ถอย · งบถัดไป 14 ม.ค. 2027",
+    "disclaimerSources": "ที่มาข้อมูล: Wells Fargo Q3 2026 Earnings Release และ Financial Supplement (กำไร/BVPS/ROE/CET1/ปันผล), Yahoo Finance และ StockAnalysis.com (ราคา/EPS TTM/เป้านักวิเคราะห์/52 สัปดาห์), median-multiples (ตัวคูณย้อนหลัง) · ราคา ณ {{priceDate}} (UTC+7)"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธี"
+    "valHint": "เฉลี่ย 2 วิธี"
   },
   "catalysts": [
-    "<b>Asset Cap ยกเลิกแล้ว (มิ.ย. 2568):</b> Fed ยกเลิก Asset Cap $1.95T ที่บังคับใช้มา 7 ปีหลังสแกนดัลบัญชีปลอม — WFC สามารถขยายงบดุล เพิ่มสินเชื่อ Corporate และ Investment Banking ได้เต็มที่",
-    "<b>ROE Expansion Path:</b> CEO Charles Scharf วางเป้า ROE ≥15% ระยะกลาง (ปัจจุบัน ~12%) ผ่านการตัดต้นทุน ขยายรายได้ค่าธรรมเนียม และ Efficiency Ratio ที่ดีขึ้น",
-    "<b>Buyback เชิงรุก:</b> ลดจำนวนหุ้นจาก 3.75B (ปี 2566) เหลือ 3.24B (ปี 2568) — EPS โตเร็วกว่ากำไร ลด dilution ต่อเนื่อง",
-    "<b>Rising Fee Income:</b> Wealth Management + IB รายได้ค่าธรรมเนียมเติบโต ช่วยลด dependency ต่อ NIM ที่ผันผวนตามดอกเบี้ย",
-    "<b>Analyst Consensus Buy:</b> เป้าเฉลี่ย {{analyst.target}} (Upside ~15.7%) จาก Wall Street สะท้อนมุมมองเชิงบวกหลัง Asset Cap ยกเลิก",
-    "<b>Low Valuation vs Peers:</b> P/E ~12.4x ยังต่ำกว่า JPMorgan (~14x) และ Bank of America (~13.5x) — ช่องว่างที่อาจ re-rate หาก Execution ดี"
+    "<b>งบดุลขยายหลังยกเลิก Asset Cap (มิ.ย. 2568):</b> สินเชื่อเฉลี่ย Q3/2026 โต 11% YoY และเงินฝากเฉลี่ยโตราว 11%",
+    "<b>ความสามารถทำกำไร:</b> ROTCE 16.3% ใน Q3/2026 เทียบ 15.2% ปีก่อน · 9 เดือน 16.2% เทียบ 14.7%",
+    "<b>คุมต้นทุน:</b> พนักงานลดราว 8% YoY ค่าใช้จ่าย Q3 $13.74 พันล้าน ต่ำกว่าปีก่อน",
+    "<b>คืนทุนผู้ถือหุ้น:</b> ซื้อหุ้นคืน $2.5 พันล้านใน Q3 (28.6 ล้านหุ้น) และปรับปันผลรายไตรมาสขึ้นราว 11%",
+    "<b>รายได้ดอกเบี้ยสุทธิ:</b> Q3/2026 $12.52 พันล้าน เพิ่มราว 5% YoY แม้ NIM แคบลง"
   ],
   "risks": [
-    "<b>ความเสี่ยง Regulatory ยังคงมีอยู่:</b> แม้ Asset Cap ยกเลิกแล้ว แต่ WFC ยังมี consent order บางส่วนจาก OCC/CFPB — การ re-offense อาจนำมาซึ่งบทลงโทษใหม่",
-    "<b>Net Interest Margin (NIM) Sensitivity:</b> การลดดอกเบี้ยของ Fed ส่งผลกดดัน NIM โดยตรง ธนาคารมีรายได้ดอกเบี้ยเป็นสัดส่วนสูง",
-    "<b>Credit Quality Risk:</b> การชะลอตัวของเศรษฐกิจหรือ Recession อาจทำให้ NPL (Non-Performing Loans) สูงขึ้น โดยเฉพาะ Commercial Real Estate (CRE)",
-    "<b>Execution Risk:</b> การขยายสินเชื่อหลัง Asset Cap ยกเลิกต้องเป็นไปอย่างระมัดระวัง — การเร่งเร็วเกินอาจทำให้ Credit Quality เสื่อมลง",
-    "<b>ค่าใช้จ่ายปฏิบัติการ:</b> ค่าธรรมเนียม Legal, Regulatory Compliance และ Technology Modernization ยังคงสูง กดดัน Efficiency Ratio",
-    "<b>Macro/Recession Risk:</b> หาก US เข้าสู่ภาวะถดถอย ธนาคารขนาดใหญ่จะถูก Stress Test เข้มงวดขึ้น อาจจำกัด Buyback และ Dividend"
+    "<b>เงินกองทุนบางลง:</b> CET1 10.0% (ค่าเบื้องต้น) จาก 11.0% ปีก่อน อาจจำกัดจังหวะซื้อหุ้นคืน",
+    "<b>NIM แคบลง:</b> 2.43% เทียบ 2.61% ปีก่อน การเปลี่ยนแปลงดอกเบี้ยกระทบรายได้หลักโดยตรง",
+    "<b>คุณภาพสินเชื่อ:</b> ตั้งสำรอง $1.03 พันล้าน (ปีก่อน $681 ล้าน) หนี้สูญสุทธิ $983 ล้าน สูงกว่าไตรมาสก่อน",
+    "<b>คุณภาพกำไร:</b> กำไร TTM ได้ประโยชน์จากภาษีรายการพิเศษบางส่วน และ EPS Q3 ลดราว 7% จาก Q2",
+    "<b>เศรษฐกิจถดถอยและกฎระเบียบ:</b> ธนาคารขนาดใหญ่อ่อนไหวต่อวัฏจักรสินเชื่อ การทดสอบภาวะวิกฤต และข้อกำกับดูแลที่อาจจำกัดการจ่ายคืนทุน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS adj. $6.88 × P/E เป้าหมาย 13.5x (ค่ากลางธนาคารขนาดใหญ่ US) = $92.88",
-      "P/BV เหมาะสม = (ROE 13.0% − g 3.5%)/(r 9.5% − g 3.5%) ≈ 1.58 × BVPS $55.86 = $88.26 (อิง ROE เป้าระยะกลาง 13% ปัจจุบัน ~12.6%)",
-      "Tangible BVPS $48.16 × target Tangible P/BV 1.8x (peer premium หลัง asset cap ยกเลิก) = $86.69"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$98.66 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.48"
-          ],
-          [
-            "P/E ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.10"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.43"
-          ],
-          [
-            "P/E ออก",
-            "13.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.10"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.67"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.10"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      76,
-      119,
-      150
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา WFC",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 89,
-    "fvRange": [
-      85,
-      93
-    ]
-  },
-  "_sig": "sha256:94e53453985deb2f9eeecd4bdb02174ac0183a9cc0603912b33316c9787792d0"
+  "_sig": "sha256:938ff728c5f124b1dfc4b5e6c6eae1288c16041db43951522effea134c0cdd4c"
 }
