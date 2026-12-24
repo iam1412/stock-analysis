@@ -10,7 +10,7 @@
  *   npm run queue -- ship <SYM> [--tags …]  verify → commit 1 หุ้น → push · ปิด issue เมื่อคิวว่าง
  *   npm run queue -- ship --migrate "SYM…" --model sonnet|opus   ใบที่ migrate-v3 convert แล้ว → verify → commit "migrate: v3 …" (−.html +.json) → push
  *   npm run queue -- status                 X/Y push แล้ว / รอ push / ยังไม่เริ่ม
- * สิ่งที่ยังต้องทำเอง (script พิมพ์บอกทุกครั้ง): probe โมเดล · courier/advisor หุ้นยาก · spawn worker (pin model) · ยืนยันเพิกถอน · ชั้น 0 valuation · publish/skip
+ * สิ่งที่ยังต้องทำเอง (script พิมพ์บอกทุกครั้ง): probe โมเดล · แนวทางหุ้นยาก · spawn worker (pin model) · ยืนยันเพิกถอน · ชั้น 0 valuation · publish/skip
  */
 // parseArgs อยู่นอก IIFE ข้างล่าง ⇒ error ของมัน (`--force=true` = flag ที่ไม่รับค่า) จะไม่ผ่าน .catch ท้ายไฟล์
 // ต้องดักเองให้ได้ข้อความเดียวกัน ("✗ …" + exit 1) ไม่ใช่ stack ดิบ

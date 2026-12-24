@@ -4,7 +4,7 @@ Backlog หุ้นกลุ่ม **Robotics / Physical AI / Automation** ท�
 คัดจาก: robotics ETF (BOTZ/ROBO/ARKQ holdings) · StockTitan robotics theme · Motley Fool / US News / VanEck 2026 lists · humanoid & robotaxi & lidar universe
 
 **กติกาเดิมทั้งหมด (CLAUDE.md §2–5 + SKILL.md):** โหมด NEW จาก `skeleton-{th,us}.html` · cross-source ราคา/EPS ≥2 แหล่งก่อนเขียนตัวเลข · FV ≥2 วิธี · MOS + Bear/Base/Bull · กราฟจริง Yahoo 1y/1mo · ป้าย % รอบปี · `stock-meta.currency` = ISO · 1 หุ้น/agent **sequential** · verify 6 ขั้น + push **รายตัว** ก่อน spawn ตัวถัดไป
-**โมเดล:** **Sonnet ทุกตัว** (ยกเลิก Opus 13 ก.ค. 2569) · ตัวยาก — IPO/SPAC <1 ปี · pre-profit (FV ต้องใช้ P/S แทน P/E) · ADR จีน · ราคา cross-source ต่าง >5% → `Sonnet+high` + controller ปรึกษา `advisor` ก่อน spawn (เครื่องหมาย `Sonnet+high` ในตาราง)
+**โมเดล:** **Sonnet ทุกตัว** (ยกเลิก Opus 13 ก.ค. 2569) · ตัวยาก — IPO/SPAC <1 ปี · pre-profit (FV ต้องใช้ P/S แทน P/E) · ADR จีน · ราคา cross-source ต่าง >5% → `Sonnet+high` + controller วางแนวทางลง prompt ก่อน spawn (เครื่องหมาย `Sonnet+high` ในตาราง)
 **เกณฑ์คัดตก (quality > quota):** เพิกถอน/tender ค้าง · ทวนแหล่ง ≥2 ไม่ได้ · พื้นฐานพัง/ยังไม่มีรายได้จริง → worker คืน **SKIP + เหตุผล** ไม่เขียนรายงาน
 
 > ราคา/FV ในไฟล์นี้ยัง**ว่าง** — ตัวเลขทั้งหมดไปเกิดตอนวิเคราะห์จริง (cross-source ต่อหุ้น) ไม่ pre-fill ในแผน
@@ -29,7 +29,7 @@ Backlog หุ้นกลุ่ม **Robotics / Physical AI / Automation** ท�
 
 `*` SYM เพิ่งพลิกกำไร (Q2/FY26 net +$9M) — กำไรบาง ตรวจ normalize ให้ดี · #9 HON เป็นตัวเสริม (แก็ปlarge-cap) ไม่ใช่ pure-play robotics
 
-## Tier 2 — วิเคราะห์ได้แต่ยาก (pre-profit / GAAP บาง → FV ต้องพึ่ง P/S, Sonnet+high + advisor, ระบุ uncertainty สูง)
+## Tier 2 — วิเคราะห์ได้แต่ยาก (pre-profit / GAAP บาง → FV ต้องพึ่ง P/S, Sonnet+high, ระบุ uncertainty สูง)
 
 Physical-AI / autonomy / humanoid — โมเมนตัมธีมแรง แต่หลายตัวยังขาดทุน GAAP → รายงานต้อง full-disclosure + valuation ทางเลือก
 
@@ -50,7 +50,7 @@ Physical-AI / autonomy / humanoid — โมเมนตัมธีมแรง
 
 ## Tier 3 — เฝ้าดู / ต้องตัดสินใจก่อนลุย (ต่างประเทศ OTC/HK · distressed · post-SPAC)
 
-**Triage แล้ว 14 ก.ค. 2569** (user สั่งรัน + advisor via courier ยืนยัน) — **รันครบ 2/2 ที่เข้าคิว ✅** ตัดถาวร 2 ตัว รอ trigger 1 ตัว
+**Triage แล้ว 14 ก.ค. 2569** (user สั่งรัน) — **รันครบ 2/2 ที่เข้าคิว ✅** ตัดถาวร 2 ตัว รอ trigger 1 ตัว
 
 | หุ้น | บริษัท | สถานะ (14 ก.ค. 2569) |
 |------|--------|---------------------------|
@@ -76,7 +76,7 @@ Figure AI ($39B) · Apptronik ($5.5B) · Physical Intelligence · Skild AI — �
 ## แผนเดินงาน (เมื่อ user สั่ง "เริ่มวิเคราะห์")
 
 1. `git pull --rebase origin main` → อ่าน `reports.json` ยืนยันไม่มีตัวซ้ำ (บางตัวอาจถูกเพิ่มระหว่างนี้)
-2. ลุย **Tier 1 ก่อน** (9 ตัว — งบชัด ได้รายงานคุณภาพเร็ว) → **Tier 2** (12 ตัว — Sonnet+high + advisor, flag uncertainty) → Tier 3 เฉพาะที่ user เคลียร์แล้ว
+2. ลุย **Tier 1 ก่อน** (9 ตัว — งบชัด ได้รายงานคุณภาพเร็ว) → **Tier 2** (12 ตัว — Sonnet+high, flag uncertainty) → Tier 3 เฉพาะที่ user เคลียร์แล้ว
 3. sequential 1 หุ้น/agent · ใช้ `_template/agent-prompt.md` · controller ตรวจ → `npm run verify` → push รายตัว (commit `analyze: add <SYM> stock analysis`) ก่อนตัวถัดไป
 4. Compact/fresh session ทุก ~5–10 หุ้น (context controller พอกเร็ว)
 5. ตัวไหนพื้นฐานพัง/ทวนแหล่งไม่ได้ → SKIP + จดเหตุผลในคอลัมน์สถานะ (❌ + reason)
@@ -84,7 +84,7 @@ Figure AI ($39B) · Apptronik ($5.5B) · Physical Intelligence · Skild AI — �
 ## ความคืบหน้า
 
 **Tier 1 เสร็จครบ — 9/9** ✅ (รวม 9/21 ของ backlog ทั้งหมด) · **Tier 2: เสร็จครบ 12/12** ✅ (PATH/MBLY/PRCT batch 1 = 2569-07-13; OUST/AEVA/HSAI/AUR/PONY/SERV/RR/PDYN/RCAT batch 2 = 2569-07-14, Sonnet effort high ทุกตัว) → **backlog รวม 21/21 เสร็จสมบูรณ์** · **Tier 3 รันครบ 2/2 ที่เข้าคิว (FANUY+KYCCF) เสร็จแล้ว 2569-07-14** — ตัด IRBT (delisted, equity cancelled) + UBTECH (HK-only) · Agility รอ AGLT เทรดจริง (คาด Q4 2026) → **backlog robotics ทั้งหมดปิดสมบูรณ์ 23/23 ตัวที่รันได้จริง**
-⚠️ **โมเดล:** ยกเลิก Opus ทั้ง backlog (user เคาะ 2569-07-13 หลังจูนรอบ 5) — ทุกตัว Tier 2 = **Sonnet effort high** + controller ปรึกษา `advisor` **ผ่าน courier subagent** ก่อน spawn ตัวยาก (ฝังแนวทางลง prompt) · **ยืนยันแล้ว 2569-07-14: เพดาน transcript ~25k ทำให้เรียก advisor ตรงจาก controller/worker ไม่ได้เสมอ — courier pattern (Agent ทั่วไป brief สั้น + เรียก advisor() ครั้งเดียว + สรุปกลับ ≤400 คำ) ใช้งานได้จริงครบ 6 ตัวที่เหลือ (AEVA/HSAI/AUR/PONY/SERV/RR/PDYN/RCAT)** + full-disclosure/uncertainty paragraph บังคับทุกตัว
+⚠️ **โมเดล:** ยกเลิก Opus ทั้ง backlog (user เคาะ 2569-07-13 หลังจูนรอบ 5) — ทุกตัว Tier 2 = **Sonnet effort high** + controller วางแนวทางลง prompt ก่อน spawn ตัวยาก + full-disclosure/uncertainty paragraph บังคับทุกตัว
 
 ### สรุปผล Tier 2 batch 2 (9 ตัว, 2569-07-14) — ราคา/FV/MOS/verdict
 

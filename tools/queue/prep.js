@@ -8,7 +8,7 @@
  *   · ใบ NEW: + sidecar .queue/prep/<SYM>.json (spec §6.4 · อินพุตของ report.js init) — ประกอบไม่ได้ = ⚠ บรรทัดเดียว
  *     แล้วเขียน .md ต่อตามเดิม (NEW ของ v2 ไม่ใช้ sidecar — fail-closed อยู่ที่ init ซึ่งปฏิเสธเมื่อไม่มี sidecar)
  *   · ใบ v3 เดิม (Plan 4a): prompt จากหน้าที่ render + doc (reportSource) · worker เขียนผ่าน report.js export/save — ไม่มี sidecar
- * ★ ไม่ทำแทน: spawn worker (controller ทำ พร้อม pin model) · courier/advisor ของหุ้นยาก · เลือกสีแบรนด์ NEW (--brand)
+ * ★ ไม่ทำแทน: spawn worker (controller ทำ พร้อม pin model) · แนวทางของหุ้นยาก · เลือกสีแบรนด์ NEW (--brand)
  */
 const fs = require('fs');
 const path = require('path');
@@ -272,12 +272,12 @@ function extraBlock(i) {
     ? `- snapshot vendor ที่ค้างในใบ (อัปเดตพร้อมกัน — คลาสที่ 4 ของ price-derived-staleness):\n${i.snap.map((s) => '    · ' + s).join('\n')}`
     : '- snapshot vendor (เป้า/52wk/ปันผล) ตรงกับใบแล้ว');
   if (i.medWarn.length) L.push(`- มัธยฐานตัวคูณ: ${i.medWarn.join(' · ')}`);
-  if (i.hard) L.push(`- **หุ้นยาก** (${i.hardWhy}) → controller ปรึกษา advisor แล้ววางแนวทางตรงนี้ก่อน spawn:\n    <ยังไม่ได้วาง — ถ้าเห็นบรรทัดนี้ใน prompt แปลว่า controller ข้ามขั้น>`);
+  if (i.hard) L.push(`- **หุ้นยาก** (${i.hardWhy}) → controller วางแนวทางตรงนี้ก่อน spawn:\n    <ยังไม่ได้วาง — ถ้าเห็นบรรทัดนี้ใน prompt แปลว่า controller ข้ามขั้น>`);
   L.push(i.mode === 'NEW'
-    ? '- ห้าม push · ห้ามเขียน tags.json · ห้ามเรียก advisor ตรง (ข้อห้ามเชิงนโยบาย — agent-prompt ว่าไว้แล้ว) · pick-brand มี lock แล้ว รันตาม SKILL ได้เมื่อจำเป็น · update-prices ไม่ใช้กับใบ v3 ใบใหม่ (ราคาใบ v3 = cron หลัง publish — worker ไม่รัน)'
+    ? '- ห้าม push · ห้ามเขียน tags.json · pick-brand มี lock แล้ว รันตาม SKILL ได้เมื่อจำเป็น · update-prices ไม่ใช้กับใบ v3 ใบใหม่ (ราคาใบ v3 = cron หลัง publish — worker ไม่รัน)'
     : i.v3
-      ? '- ห้าม push · ห้ามเขียน tags.json · ห้ามเรียก advisor ตรง (ข้อห้ามเชิงนโยบาย — agent-prompt ว่าไว้แล้ว) · ไม่รัน update-prices/pick-brand (ราคาและสีเป็นของ cron/seeds.json แล้ว)'
-      : '- ห้าม push · ห้ามเขียน tags.json · ห้ามเรียก advisor ตรง (ข้อห้ามเชิงนโยบาย — agent-prompt ว่าไว้แล้ว) · pick-brand/update-prices มี lock แล้ว รันตาม SKILL ได้เมื่อจำเป็น');
+      ? '- ห้าม push · ห้ามเขียน tags.json · ไม่รัน update-prices/pick-brand (ราคาและสีเป็นของ cron/seeds.json แล้ว)'
+      : '- ห้าม push · ห้ามเขียน tags.json · pick-brand/update-prices มี lock แล้ว รันตาม SKILL ได้เมื่อจำเป็น');
   // sidecar ประกอบได้ (sidecarOk) = ทาง v3 เปิด → ชี้ STEP 5V · ประกอบไม่ได้ = ไม่พิมพ์เพิ่ม (init จะปฏิเสธ · ⚠ บรรทัดเดียวใน stdout ของ prep มีอยู่แล้ว)
   if (i.mode === 'NEW' && i.sidecarOk) L.push(`★ ใบ NEW เขียนเป็น v3 — ทำตาม SKILL STEP 5V: node tools/report.js init ${i.sym} → เติม .work/${i.sym}.json → pick-brand → save (sidecar: .queue/prep/${i.sym}.json) · ห้ามเขียน reports/ ด้วย Write/Edit/Bash · save ✓ = gate ของ worker (ไม่ต้องรัน npm test)`);
   // Plan 4a: ใบ v3 เดิม → worker เขียนผ่าน report.js เท่านั้น (SKILL STEP 5U) · LIGHT = save --light (ราคาเป็นของ cron แล้ว — E27/W09 อยู่บน priceDate)
@@ -441,7 +441,7 @@ async function prep(sym, opts) {
   console.log('\n── ขั้นที่ต้องทำเอง ──');
   let n = 0;
   if (src.kind === 'v3' && priceFresh !== true) console.log(`${++n}. ใบ v3 ราคายังไม่สด: node tools/update-prices.js --write --force ${sym} แล้วรัน prep ใหม่ ก่อน spawn (worker ห้ามรันเอง) · ${marketOpen ? 'ตลาดเปิดอยู่ตอนนี้ — รอปิดก่อน' : 'ตลาดปิดแล้ว รันได้'} (--force ข้าม guard intraday — ตลาดเปิดอยู่ = ราคา intraday ลงไฟล์)`);
-  if (hs.hard) console.log(`${++n}. หุ้นยาก: ปรึกษา advisor แล้วแทนบรรทัด "<ยังไม่ได้วาง …>" ใน prompt ด้วยแนวทาง`);
+  if (hs.hard) console.log(`${++n}. หุ้นยาก: แทนบรรทัด "<ยังไม่ได้วาง …>" ใน prompt ด้วยแนวทาง valuation`);
   if (mode === 'NEW' && !o.brand) console.log(`${++n}. NEW: เลือกสีแบรนด์จาก tools/brand-colors.md แล้วรัน prep ใหม่ด้วย --brand "#hex" (หรือให้ worker รัน pick-brand เอง — มี lock แล้ว)`);
   console.log(`${++n}. spawn worker 1 ตัว: prompt = ไฟล์ข้างบน · pin model:"${model}" · effort ${effort} (Agent tool หรือ analyze-wave stocks=[1 ตัว])`);
   console.log(`${++n}. worker คืนงานแล้ว → npm run queue -- postcheck ${sym} --model ${model}`);

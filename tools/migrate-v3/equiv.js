@@ -2,7 +2,7 @@
 /**
  * equiv.js — equivalence gate ต่อ zone ของ migration v2→v3 (Plan 4b Task 6 · spec §10.2/§10.3 · plan D2)
  * ทั้งสองฝั่งเป็นหน้า expandReport(...) — v2 = ต้นฉบับดิบ · v3 = expandReport(R.toV2Source(doc, view)) ⇒ zone หาด้วย regex เดียวกัน
- * ลำดับ (advisor pin 6): (1) zones → (2) norm() = transform ที่อนุมัติ ใช้กับ **ทั้งสองฝั่ง** → (3) LCS ระดับคำ → classify
+ * ลำดับ (pin 6): (1) zones → (2) norm() = transform ที่อนุมัติ ใช้กับ **ทั้งสองฝั่ง** → (3) LCS ระดับคำ → classify
  *   → (4) containment: คำที่หายเทียบ TEMPLATE_VOCAB[zone] (templateDropped) → word bag ทั้งหน้า v3 (moved) → ที่เหลือ = TEXT LOST (HUMAN)
  *   → (5) structured diff ของ report-data/stock-meta (ค่าที่ engine วาดแต่ text compare มองไม่เห็น) → (6) สี (theme key · tone การ์ด)
  * อ่านอย่างเดียว — ไม่เขียนไฟล์ · ห้าม mask region ที่ผู้เขียนเขียน (spec §10.2 d) — normaliser ตัดเฉพาะข้อความที่ template พิมพ์เอง

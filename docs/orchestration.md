@@ -14,15 +14,12 @@
 - `ship <SYM>` ซ้ำบนใบที่ขึ้น origin แล้ว = **ปรับสถานะให้อย่างเดียว** (ข้าม `npm run verify` และข้ามประตู postcheck — ประตูนั้นเป็นของการเผยแพร่ ไม่ใช่ของการแก้สมุดบัญชี) · stage ว่างแยกสามทางแล้ว: `pushed` / `unpushed` (push ต่อ) / `unknown` (worker ยังไม่ได้เขียนจริง)
 - **trailer `Co-Authored-By` มาจากป้ายรุ่นในใบ** (ป้ายรุ่น = v2 `<meta name="ai-model">` / v3 `meta.aiModel` — ship อ่านผ่าน `report-source.metaLite` · รุ่นที่ worker รันจริง ประทับเอง) ไม่ใช่ `state.model` ซึ่งเป็นแค่ *แผน* ของ `prep` · `--model` ที่ขัดกับใบ = ล้ม ไม่เดาให้ · `postcheck` บันทึกรุ่นที่รันจริงจากใบทับแผนให้ด้วย
 
-## 2. กลไก courier (ปรึกษา advisor แทน worker)
+## 2. หุ้นยาก — วางแนวทางก่อน spawn
 
-> กติกาโมเดล/effort = skill `stock-controller` §3.2 (ที่เดียว · CLAUDE.md §3.2 = สรุปย่อ) — หัวข้อนี้มีแต่กลไก courier
+> เกณฑ์หุ้นยาก + โมเดล/effort = skill `stock-controller` §3.2 (ที่เดียว · CLAUDE.md §3.2 = สรุปย่อ)
 
-- **worker ห้ามเรียก `advisor` ตรงเอง** — เป็นข้อห้ามเชิงนโยบาย ไม่ใช่ข้อจำกัดทางเทคนิค (เรียกตรงแล้วสำเร็จได้จริง วัด 9 ก.ย. 2569 เคส DASH) เพราะ (1) controller มองไม่เห็นว่า worker เอาคำแนะนำอะไรมาใช้ตัดสิน ตรวจงานย้อนไม่ได้ (2) transcript ของ worker ยาวเต็มไปด้วยรายละเอียดหุ้นตัวเดียว ทำให้คำแนะนำที่ได้ต่างจาก brief กะทัดรัดที่ courier ส่ง (3) advisor มีเพดานขนาด transcript จริง (ดูข้อถัดไป) — สำเร็จบ้างไม่สำเร็จบ้าง = ผลลัพธ์ไม่นิ่ง
-- **★ advisor มีเพดานขนาด transcript ~25k token — เกิน = ตอบ `unavailable` ทันที** (วัดจริง 13 ก.ค. 2569 แบบ A/B ในเซสชันเดียวกัน: probe เปล่า ~21k token สำเร็จ · +อ่านไฟล์เดียว ~33k token = fail — ไม่เกี่ยวกับ main model)
-- **เมื่อไรใช้ courier**: หุ้นยาก (เกณฑ์ → skill `stock-controller` §3.2) ก่อน spawn worker เสมอ · การตัดสิน publish/skip ของ controller เองกำกวม → เรียก `advisor` ตรงก่อน ใช้ courier เมื่อ transcript ของ controller เองใหญ่จน `advisor` ตอบ `unavailable`
-- **วิธีเรียก**: spawn `Agent` (`model:"sonnet"`) prompt สั้น ~2-4k token: ตัวเลข cross-verified แล้ว + ตารางงบย่อ + คำถามเฉพาะ 4-5 ข้อ + คำสั่ง "ห้ามอ่านไฟล์/ห้ามรันคำสั่ง เรียก advisor() ครั้งเดียว แล้วสรุป guidance กลับ ≤400 คำ เก็บตัวเลขครบ" → เอา guidance ที่ได้ฝังลง prompt worker (validate จริงกับเคส OUST 13 ก.ค. 2569 · ต้นทุน ~90k subagent tokens ~2.5 นาที/ครั้ง)
-- **courier ตอบ `unavailable`/ล้มเหลว → หยุดถามผู้ใช้** ก่อนลุยต่อ · worker เจอประเด็นยาก*ใหม่*กลางทาง → **ห้ามเรียก advisor เอง** คืนคำถามกลับให้ controller จัด courier รอบใหม่
+- controller เขียนแนวทาง valuation ลง prompt worker ก่อน spawn (แทนบรรทัด `<ยังไม่ได้วาง …>` ที่ `prep` พิมพ์ไว้) จากตัวเลขที่ cross-verified แล้ว + ตารางงบย่อ · วางแนวทางไม่ได้ → หยุดถามผู้ใช้
+- worker เจอประเด็นยาก*ใหม่*กลางทาง → คืนคำถามกลับให้ controller
 
 ## 3. Spawn
 

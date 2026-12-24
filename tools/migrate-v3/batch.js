@@ -1,7 +1,7 @@
 'use strict';
 /**
  * batch.js — ตัวรันแบตช์ของ Plan 4c (spec §3.7 ฉ · §13-1 · plan 4c-prep D6)
- *  ตารางที่ advisor อนุมัติ = csv รูปเดียวกับ sweep (RP.COLS) · migrate ใหม่ตอนแบตช์ (cron patch v2 ทุกวัน — bucket เลื่อนได้)
+ *  ตารางที่อนุมัติ = csv รูปเดียวกับ sweep (RP.COLS) · migrate ใหม่ตอนแบตช์ (cron patch v2 ทุกวัน — bucket เลื่อนได้)
  *  ★ ใบที่ bucket/driftClass ใหม่ ≠ แถวที่อนุมัติ = ปฏิเสธ ไม่เขียนอะไร · CLEAN ≤50 ใบ/commit · VALUE-DRIFT 1 ใบ/commit
  *  ★ convert → build ทันที (spec §8 runbook) → ship --migrate --no-push (skipVerify) → verify ครั้งเดียว + push ทุก N commit
  *  ส่วนบริสุทธิ์ (readTable/selectRows/commitGroups/freshMismatch) + ตัวรันที่รับ deps (เทสต์จำลอง git/ship ได้)
@@ -38,7 +38,7 @@ function commitGroups(picked) {
 const tag = (b, c) => `${b}${c ? '/' + c : ''}`;
 function freshMismatch(row, fresh) {
   if (fresh.bucket === row.bucket && (fresh.driftClass || '') === (row.driftClass || '')) return null;
-  return `${row.symbol}: migrate ใหม่ได้ ${tag(fresh.bucket, fresh.driftClass)} ≠ ตาราง ${tag(row.bucket, row.driftClass)} — ข้าม (ให้ advisor อนุมัติแถวใหม่)`;
+  return `${row.symbol}: migrate ใหม่ได้ ${tag(fresh.bucket, fresh.driftClass)} ≠ ตาราง ${tag(row.bucket, row.driftClass)} — ข้าม (ต้องอนุมัติแถวใหม่)`;
 }
 /** opts = { classes, n, model, noPush, dryRun } · deps = { fresh, convert, build, ship, verify, push, log } */
 function runBatch(rows, opts, deps) {

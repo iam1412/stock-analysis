@@ -2,7 +2,7 @@
 /**
  * analysis-px.js — ราคา/P/E/MOS/upside "ณ วันวิเคราะห์" ของใบ v2 (Plan 4b Task 7 · spec §10.1 PROSE-LIT a)
  * วันวิเคราะห์ = commit แรกที่นำสตริง footer "ข้อมูล ณ …" ปัจจุบันเข้ามา → อ่าน stock-meta ของไฟล์ ณ commit นั้น
- * Runtime pin (advisor): `git log --reverse --format=%H --diff-filter=AM -S <raw> -- reports/<SYM>.html` แถวแรก (เก่าสุด)
+ * Runtime pin: `git log --reverse --format=%H --diff-filter=AM -S <raw> -- reports/<SYM>.html` แถวแรก (เก่าสุด)
  * อ่านอย่างเดียว (git log/show) · memo ต่อ run (Map) · ไม่พบ/อ่านไม่ได้ = null (staleCopies ข้ามเงียบ — caller นับเอง)
  * ต้นทาง: prototype Plan 4 Task 0 (proto/analysis-px.js) — ตัดการเขียนไฟล์ออก เหลือฟังก์ชันต่อหุ้น
  * ★ ข้อจำกัดที่วัดแล้ว: ใบที่ footer ถูกเขียนใหม่เป็นชุด (6d4fd7ada ค.ศ.→พ.ศ. 22 ก.ย. 69) ได้ราคา ณ commit ชุดนั้น ไม่ใช่วันวิเคราะห์จริง
