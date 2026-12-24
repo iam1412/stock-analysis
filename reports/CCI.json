@@ -7,17 +7,20 @@
   "meta": {
     "company": "Crown Castle Inc.",
     "exchange": "NYSE",
-    "sub": "Largest US cell tower REIT • ~40,000 towers (pure-play post-fiber sale) • 5G densification tailwind • Verizon/AT&T/T-Mobile tenants • ~5.5% dividend yield • Restructuring to reduce leverage",
+    "sub": "US cell tower REIT • ~40,000 towers (pure-play หลังขาย fiber/small cell 1 พ.ค. 2569) • ผู้เช่าหลัก Verizon/AT&T/T-Mobile • ปันผลราว {{yield}}",
     "headerTags": [
       "Real Estate / Cell Tower REIT",
       "Pure-Play Tower"
     ],
-    "analysisDate": "2026-10-12",
-    "aiModel": "Claude Sonnet 5.5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "Globe Newswire"
+      "Crown Castle Q3 2026 earnings release (21 ต.ค. 2569)",
+      "American Tower Q3 2026 earnings release",
+      "SBA Communications Q3 2026 earnings release",
+      "Wireless Estimator"
     ],
     "themeLegacy": {
       "accent": "#3D1C6E",
@@ -94,26 +97,24 @@
   },
   "fundamentals": {
     "dps": 4.25,
-    "shares": 425455439,
-    "revenue": 4210000000,
-    "ebitda": 2690000000,
-    "netDebt": 17000000000,
+    "shares": 425481189,
+    "revenue": 4084000000,
+    "ebitda": 2715000000,
+    "netDebt": 17599000000,
     "beta": 0.95,
-    "ffoBasis": "affo"
+    "ffoBasis": "affo",
+    "ffoPerShare": 4.6
   },
   "legs": [
     {
       "method": "pffo",
-      "label": "P/AFFO Valuation",
+      "label": "P/AFFO (เทียบ peer)",
       "inputs": {
-        "multiple": 20,
-        "multipleSource": "author"
+        "multiple": 17.06,
+        "multipleSource": "peer"
       },
-      "override": {
-        "ffoPerShare": 4.59,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "family": "market",
+      "note": "AFFO/sh ปี 2026 กลางกรอบ $4.60 × ค่าเฉลี่ย P/AFFO ของ American Tower (18.4x) และ SBA (15.7x) ที่วัดบนฐานกลางกรอบ outlook ปี 2026 เดียวกัน"
     },
     {
       "method": "ddm",
@@ -122,16 +123,28 @@
         "g": 2.5,
         "r": 8.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผล {{dps}}/ปี โต 2.5% ผลตอบแทนที่ต้องการ 8.5% (สมมติฐานของผู้วิเคราะห์ คงจากรอบก่อน)"
     },
     {
-      "method": "declared",
-      "label": "EV/EBITDA Sum-of-Parts",
+      "method": "evebitda",
+      "label": "EV/EBITDA (เทียบ peer)",
       "inputs": {
-        "value": 99.76,
-        "basis": "sotp"
+        "multiple": 17.45,
+        "multipleSource": "peer"
       },
-      "family": "asset"
+      "family": "market",
+      "note": "Adj. EBITDA ปี 2026 กลางกรอบ $2.715B × ค่าเฉลี่ย EV/EBITDA ของ American Tower (17.9x) และ SBA (17.0x) หักหนี้สุทธิ $17.6B ณ 30 ก.ย. 2569 หารหุ้นคงเหลือ 425.5M"
+    },
+    {
+      "method": "pffo",
+      "label": "P/AFFO ณ ราคาปัจจุบัน",
+      "role": "context",
+      "inputs": {
+        "multipleSource": "current"
+      },
+      "family": "market",
+      "note": "บริบทเท่านั้น ไม่เข้าการเฉลี่ย FV"
     }
   ],
   "fvWeights": null,
@@ -159,36 +172,36 @@
     "custom": [
       {
         "label": "P/AFFO (2026F)",
-        "value": "~17.4x",
-        "note": "AFFO/sh $4.59F (midpoint) — ต่ำกว่า AMT ~22x",
+        "value": "{{leg4.multiple}}",
+        "note": "บน AFFO/sh กลางกรอบ $4.60 — AMT 18.4x · SBA 15.7x",
         "tone": "neu"
       },
       {
         "label": "AFFO/sh 2026F",
-        "value": "$4.53–$4.65",
-        "note": "Updated หลังปิดขาย fiber/small cell พ.ค. 69",
+        "value": "$4.54–$4.66",
+        "note": "กลางกรอบ $4.60 (outlook 21 ต.ค. 69)",
         "tone": "pos"
       },
       {
-        "label": "AFFO/sh 2025",
-        "value": "$4.36",
-        "note": "ปีก่อน (รวม fiber ทั้งปี)"
+        "label": "AFFO/sh TTM",
+        "value": "$4.51",
+        "note": "ถึง 30 ก.ย. 69 · ปี 2025 = $4.36"
       },
       {
         "label": "Site Rental Rev. 2026F",
-        "value": "$3.85B",
-        "note": "Tower-only หลังขาย fiber — ลด DISH/Sprint"
+        "value": "$3.88B",
+        "note": "กลางกรอบ · ปี 2025 = $4.05B (ผลกระทบ DISH/Sprint)"
       },
       {
         "label": "Adj. EBITDA 2026F",
-        "value": "$2.69B",
-        "note": "margin ~70% (tower business สูง)"
+        "value": "$2.72B",
+        "note": "กลางกรอบ outlook ล่าสุด"
       },
       {
         "label": "Dividend/sh (รายปี)",
         "value": "{{dps}}",
-        "note": "Yield ~{{yield}} · ปรับโครงสร้างใหม่ Q1 2026",
-        "tone": "pos"
+        "note": "$1.0625/ไตรมาส ทรงตัว YoY · ~92% ของ AFFO/sh 2026F",
+        "tone": "neu"
       },
       {
         "label": "จำนวน Tower",
@@ -197,11 +210,11 @@
       }
     ],
     "notes": {
-      "mcap": "~425M หุ้นคงเหลือ (หลังซื้อคืน $1B)",
-      "revenue": "ลดลง 4.4% YoY (ตัด fiber ออก)",
-      "netDebt": "ลดจาก $24.6B หลังจ่ายหนี้ $7B จาก fiber sale",
-      "yield": "{{dps}}/sh/ปี ($1.0625/ไตรมาส) · ลด 32% YoY",
-      "beta": "ใกล้เคียง market · REIT defensive"
+      "mcap": "~425M หุ้นคงเหลือ",
+      "revenue": "TTM ถึง 30 ก.ย. 69 · ลดจาก $4.26B ในปี 2025",
+      "netDebt": "ณ 30 ก.ย. 69 · ราว 6.4x ของ Adj. EBITDA TTM (คำนวณเอง)",
+      "yield": "{{dps}}/หุ้น/ปี",
+      "beta": "ใกล้เคียง market"
     },
     "hint": "Tower REIT — ใช้ AFFO/sh แทน EPS เป็น Earnings Metric หลัก"
   },
@@ -210,168 +223,103 @@
     "divIncluded": true,
     "perYear": null,
     "driver": "ffo",
-    "exitMetric": "pe",
+    "exitMetric": "pffo",
     "cases": [
       {
         "growth": 1,
-        "exitMultiple": 17,
+        "exitMultiple": 15,
         "divCum": 12.75,
-        "desc": "DISH ลาก / 5G หดตัว"
+        "desc": "DISH ลาก · ตัวคูณต่ำกว่า SBA"
       },
       {
         "growth": 3,
-        "exitMultiple": 20,
+        "exitMultiple": 17,
         "divCum": 13.5,
-        "desc": "Pure-play re-rate / 5G เต็มสูบ"
+        "desc": "AFFO โตปานกลาง · ตัวคูณเท่าค่าเฉลี่ย peer"
       },
       {
         "growth": 5,
-        "exitMultiple": 22,
+        "exitMultiple": 19,
         "divCum": 14.25,
-        "desc": "Multiple re-rate = AMT / dividend ขึ้น"
+        "desc": "AFFO โตดี · ตลาดให้ premium เหนือ AMT ต่อ"
       }
     ],
     "exitDp": 0,
     "baseOverride": {
-      "value": 4.59,
-      "why": "ฐานฉากที่ผู้เขียนใช้ (ตัวตั้งที่ขาประเมินพิมพ์)"
+      "value": 4.6,
+      "why": "AFFO/sh กลางกรอบ outlook ปี 2026 ล่าสุด"
     },
-    "note": "การประมาณนี้ใช้ <b>AFFO/sh แทน EPS</b> เพราะ CCI เป็น REIT — Bear scenario ยังคงผลตอบแทนบวก ({{scn.bear.ret}}) เพราะปันผล 5.5% ช่วยรองรับ Base case คาด AFFO โต 3%/ปี (สอดคล้อง tower escalator clause ~3%) และ P/AFFO re-rate จาก 17.4x → 20x เมื่อ transition สำเร็จ Bull case มองว่า multiple กลับมาเทียบ AMT (~22x) + AFFO โต 5% จากการเพิ่ม tenancy บนทาวเวอร์เดิม (colocation) ความเสี่ยงหลักคือ DISH headwind ลาก + อัตราดอกเบี้ยสูง + หนี้ที่ยังคงสูงแม้ลดแล้ว <b>ปันผล 3 ปี:</b> อ้างอิง {{dps}}/sh/ปี (maintain dividend โดยไม่ตัด) — ยังไม่รวมกรณีขึ้นปันผลที่อาจเกิดหลัง 2026"
+    "note": "ใช้ <b>AFFO/sh แทน EPS</b> เพราะเป็น REIT ฐาน $4.60 (กลางกรอบปี 2026) อัตราโตเป็นสมมติฐานของผู้วิเคราะห์ ตัวคูณออก: Bear ต่ำกว่า SBA เล็กน้อย · Base ราวค่าเฉลี่ย AMT+SBA · Bull สูงกว่า AMT เล็กน้อย — Base case ให้ผลตอบแทนรวม {{scn.base.ret}} โดยส่วนใหญ่มาจากปันผล เพราะตัวคูณ ณ ราคาปัจจุบัน ({{leg4.multiple}}) สูงกว่า peer จึงมีความเสี่ยงที่ตัวคูณจะหดลง ปันผล 3 ปีสมมติคงระดับ {{dps}}/ปี หรือเพิ่มเล็กน้อย"
   },
   "analyst": {
-    "target": 94.45,
-    "n": 21,
+    "target": 94.84,
+    "n": 22,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "CCI ร่วงจากราว <b>$91 (พ.ย. 68)</b> สู่ระดับ {{px}} ณ {{priceDate}} — (กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} — ราคาฟื้นขึ้นจากจุดต่ำสุดแล้วแต่ยังต่ำกว่าช่วงต้นปี) แรงกดดันหลักมาจาก: (1) ความไม่แน่นอนการขายธุรกิจ fiber/small cell ให้ Zayo + EQT มูลค่า $8.5B (2) DISH ยกเลิกสัญญาเช่าทาวเวอร์ทำให้รายได้หาย ~$220M ใน 2026 (3) อัตราดอกเบี้ยสูงกดมูลค่า REIT ที่มีหนี้สูง — Net Debt เคยสูงถึง $24.6B หลังปิดการขาย fiber บน <b>1 พ.ค. 69</b> บริษัทใช้เงินจ่ายหนี้ $7B ลดภาระดอกเบี้ยลงอย่างมีนัยสำคัญ ราคายังต่ำกว่าช่วงก่อนประกาศขาย fiber สะท้อนความกังวลตลาดในช่วง transition สู่ pure-play tower",
-    "valuation": "<b>P/AFFO ({{leg1}}):</b> วิธีนี้เหมาะกับ tower REIT มากที่สุด — ใช้ P/AFFO 20x (discount 10% จาก AMT) สะท้อน DISH headwind + leveraged balance sheet <b>DDM ({{fvLow}}):</b> ผลลัพธ์ต่ำสุดเพราะ required return สูง (8.5%) บวกกับเงินปันผลที่ลดลง 32% YoY ในปีนี้ — ถ้า dividend กลับมาเติบโต 4-5% FV จะสูงกว่านี้ <b>EV/EBITDA ({{fvHigh}}):</b> แบบ sum-of-parts มองว่าหลังลดหนี้ equity value สูงกว่าราคาตลาดชัดเจน <b>หมายเหตุ cross-source:</b> ราคา ณ {{priceDate}} ตรงกันระหว่าง Yahoo Finance และ StockAnalysis.com (ต่าง 0%) ✓ AFFO 2026F midpoint $4.59 (Adj. EBITDA $2.69B · Net Debt $17.1B) ยืนยันจาก Globe Newswire Q2 2026 earnings release (22 ก.ค. 2569) ✓ <b>ข้อจำกัด:</b> P/AFFO 20x และ EV/EBITDA 22x เป็นตัวคูณเชิง peer (AMT) ที่ยังไม่มีมัธยฐานที่วัดได้ในระบบ (มัธยฐาน P/E ย้อนหลัง 57.6x ใช้กับ REIT ไม่ได้) จึงคงสมมติฐานเดิมและถือเป็นประมาณการที่ยังไม่ผ่านการวัดเทียบ",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ใต้ Fair Value {{fv}} (MOS {{mos}}) — ยังไม่ถึงโซน MOS 20% ที่ {{mos20}} แต่ต่ำกว่า FV เป้าเฉลี่ยนักวิเคราะห์ 21 คน อยู่ที่ <b>{{analyst.target}}</b> (Buy consensus) เป็นเพียงข้อมูลเทียบ ไม่ได้เป็นขาของ FV Upside จากราคาปัจจุบันสู่เป้าเฉลี่ย analyst = <b>{{analyst.pct}}</b> (ยังไม่รวมปันผล ~{{yield}}) หากตลาดปรับ multiple กลับใกล้ AMT เมื่อ transition สำเร็จ ราคาเป้าหมายก็สูงขึ้นได้ถึง $100+",
-    "mos": "โซนต่ำกว่า Fair Value — น่าสนใจแต่ยังมีความเสี่ยง Transition",
-    "verdictHeadline": "CCI: Pure-Play Tower ที่กำลัง Re-Rate — ซื้อทยอยสะสม ใต้ {{fv}}",
-    "verdictBody": "Crown Castle กำลังผ่าน <b>transformation ที่เจ็บปวดแต่จำเป็น</b> — ขาย fiber/small cell ที่ดูดเงินลงทุนออก ($8.5B) กลับมาโฟกัส tower business ที่มี margin สูง predictable และ asset-light การลดหนี้ $7B ลด risk profile อย่างชัดเจน ขณะที่ 5G densification cycle ยังเป็น secular tailwind ระยะยาว ราคาปัจจุบัน {{px}} สะท้อน <b>ส่วนลด transition risk</b> ที่มากเกินควรเทียบกับ peer อย่าง AMT — P/AFFO 17.4x vs AMT 22x ถ้า CCI แสดงให้เห็นว่าธุรกิจ tower-only ทำได้ดีใน 2-3 ไตรมาสหน้า multiple re-rate กลับ 20x จะให้ upside ชัดเจน ความเสี่ยงหลักคือ DISH headwind ยาวนานกว่าคาด + อัตราดอกเบี้ยที่ยังสูง",
-    "strategy": "<b>ทยอยสะสมใต้ {{fv}}</b> (Fair Value) — เริ่ม position ได้เลย ราคาปัจจุบัน {{px}} ให้ MOS {{mos}} ถ้าราคาลงทดสอบโซน MOS 20% ที่ {{mos20}} เพิ่มสัดส่วน · หยุดซื้อถ้าราคาเกิน {{fv}} รอ pullback target ออก 3 ปี $100-110 (AFFO re-rate + dividend) · ถือรับปันผล {{yield}} ระหว่างรอ <b>ไม่แนะนำสำหรับ</b>: ผู้ที่ต้องการ growth สูง หรือไม่รับความเสี่ยง leverage/transition",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance, StockAnalysis.com, Globe Newswire (Crown Castle Press Release 1 พ.ค. 69), StockTitan (Q1 2026 Earnings)"
+    "chart": "ราคาปัจจุบัน {{px}} ณ {{priceDate}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ฟื้นจากจุดต่ำของปีอย่างชัดเจน ปัจจัยพื้นฐานที่เปลี่ยนในปีนี้: (1) ปิดขาย fiber/small cell ให้ Zayo และ EQT เมื่อ <b>1 พ.ค. 2569</b> นำเงินไปลดหนี้และซื้อหุ้นคืน (2) ยกเลิกสัญญากับ DISH Wireless กระทบรายได้ปี 2569 ราว $220M (3) ผล Q3 (ประกาศ 21 ต.ค. 2569) ปรับ outlook ปี 2569 ขึ้นเล็กน้อย: AFFO/sh กลางกรอบ $4.59 → $4.60 และ Adj. EBITDA $2.69B → $2.715B",
+    "valuation": "FV {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) ถ่วงตามตระกูลสมมติฐาน: ขายึดตลาดสองขา (P/AFFO {{leg1}} และ EV/EBITDA {{leg3}}) รวมกันครึ่งหนึ่ง และ DDM {{leg2}} อีกครึ่ง <b>ทั้งสองขาตลาดอิง peer ชุดเดียวกัน</b> (American Tower และ SBA Communications ซึ่งกำหนดไว้ก่อนคำนวณ ใช้ค่าเฉลี่ยของสองบริษัท) <b>ไม่ใช้ DCF</b> ความไว: ใช้ peer เป็น AMT หรือ SBA ตัวเดียว ขาตลาดจะอยู่ราว $67–$85 และ FV ราว $71–$76 · DDM ที่ r 8.0–9.0% ได้ราว $67–$79 — ทุกกรณียังต่ำกว่าราคาตลาด <b>เปลี่ยนจากรอบก่อน:</b> ตัวคูณ P/AFFO 20x และ EV/EBITDA 22x เดิมอิงสมมติฐานว่า AMT ซื้อขายที่ ~22x ซึ่งการวัดรอบนี้ได้ AMT เพียง 18.4x จึงลดลง <b>ข้อจำกัด:</b> มี peer เพียงสองราย AMT มีธุรกิจต่างประเทศและดาต้าเซ็นเตอร์ และ EV ที่คำนวณไม่รวมส่วนได้เสียที่ไม่มีอำนาจควบคุม (อาจทำให้ EV/EBITDA ของ AMT ต่ำไป) <b>EPS:</b> P/E ไม่ใช่ metric หลัก — GAAP TTM diluted $1.89 รวมการดำเนินงานที่ยกเลิก ส่วนเฉพาะการดำเนินงานต่อเนื่องคือ $2.49",
+    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} (MOS {{mos}}) ราคาเข้าเกณฑ์ MOS 20% อยู่ที่ {{mos20}} ส่วนเป้าเฉลี่ยนักวิเคราะห์ 22 รายอยู่ที่ <b>{{analyst.target}}</b> ({{analyst.pct}} จากราคาปัจจุบัน) เป็นข้อมูลเทียบ ไม่ใช่ขาของ FV",
+    "mos": "ราคาตลาดสูงกว่ามูลค่าที่ประเมินจาก peer และปันผล — ไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "CCI: ธุรกิจเสาสัญญาณแข็งแรง แต่ราคาจ่าย premium เหนือ peer — ถือ/รอ",
+    "verdictBody": "Crown Castle เป็น pure-play tower ในสหรัฐหลังขาย fiber/small cell แล้ว Q3 2569 AFFO/sh $1.24 เพิ่ม 11% YoY จากดอกเบี้ยจ่ายและจำนวนหุ้นที่ลดลง ขณะที่รายได้ค่าเช่าลด 5% จาก DISH และ Sprint (organic billings ไม่รวมผลดังกล่าวโต 3.5%) อย่างไรก็ตาม ราคา {{px}} คิดเป็น P/AFFO {{leg4.multiple}} สูงกว่า American Tower (18.4x) และ SBA (15.7x) FV {{fv}} จึงต่ำกว่าราคาตลาด (MOS {{mos}}) ปัจจัยที่อาจหนุนราคาแต่ FV ไม่ได้รวมไว้คือการเรียกร้องต่อ DISH Wireless",
+    "strategy": "<b>ถือรับปันผล {{yield}}</b> สำหรับผู้ถืออยู่แล้ว ผู้ยังไม่ถือรอราคาเข้าใกล้ {{fv}} และเพิ่มความน่าสนใจที่ {{mos20}} ติดตาม: งบ Q4 (ประมาณ 3 ก.พ. 2570) outlook ปี 2570 ความคืบหน้าการเรียกร้องต่อ DISH และการรีไฟแนนซ์หนี้ครบกำหนดปี 2570 <b>ไม่เหมาะกับ</b>: ผู้ต้องการ growth สูง หรือไม่รับความเสี่ยง leverage",
+    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance, StockAnalysis.com, ผลประกอบการ Q3 2569 ของ Crown Castle, American Tower และ SBA Communications, Wireless Estimator"
   },
   "text": {
-    "valHint": "3 วิธี Tower REIT: P/AFFO · DDM · EV/EBITDA",
-    "metricsNote": "<b>หมายเหตุ P/E:</b> CCI เป็น REIT — P/E (TTM ~32–40x ขึ้นกับฐาน EPS ของแหล่งข้อมูล อิง Net Income GAAP) <b>ไม่ใช่ metric หลัก</b> เพราะ net income บิดเบือนด้วยค่าเสื่อมราคา (depreciation) ขนาดใหญ่จากโครงสร้างพื้นฐานทาวเวอร์ metric ที่นักวิเคราะห์ใช้ประเมิน Tower REIT คือ <b>AFFO (Adjusted Funds From Operations)</b> ซึ่งบวกกลับ depreciation/amortization และปรับปัจจัยที่ไม่เป็นเงินสด หุ้นคู่แข่ง American Tower (AMT) ซื้อขายที่ P/AFFO ~22x ขณะที่ CCI ที่ ~17.4x สะท้อนส่วนลด restructuring ที่ตลาดยังตั้ง อ้างอิงงบ Q2 2026 (ประกาศ 22 ก.ค. 2569) และ Guidance ปี 2026F หลังปิดขาย fiber 1 พ.ค. 69 (AFFO/sh midpoint $4.59, Adj. EBITDA $2.69B, Net Debt $17.1B ณ 30 มิ.ย. 69)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/AFFO เป้าหมาย, อัตราเติบโต AFFO (g), ผลตอบแทนที่ต้องการ (r) และ EBITDA ในอนาคต"
+    "valHint": "Tower REIT: P/AFFO · DDM · EV/EBITDA",
+    "metricsNote": "<b>หมายเหตุ P/E:</b> CCI เป็น REIT จึงใช้ <b>AFFO</b> เป็นตัวชี้กำไรหลัก GAAP EPS TTM $1.89 (รวมการดำเนินงานที่ยกเลิก) หรือ $2.49 (การดำเนินงานต่อเนื่อง) อ้างอิงงบ Q3 2569 (ประกาศ 21 ต.ค. 2569) และ outlook ปี 2569 กลางกรอบ: AFFO/sh $4.60 · Adj. EBITDA $2.715B · หนี้สุทธิ $17.6B ณ 30 ก.ย. 2569",
+    "disclaimerAssump": " ตัวคูณ peer, อัตราเติบโต AFFO/ปันผล, ผลตอบแทนที่ต้องการ (r) และตัวคูณออก"
   },
   "catalysts": [
-    "<b>Pure-Play Tower Re-Rating:</b> หลังขาย fiber/small cell สำเร็จ CCI กลายเป็น pure-play tower ที่ตลาดให้ premium multiple — AMT trade ที่ P/AFFO ~22x เทียบ CCI ที่ ~17.4x ช่องว่าง valuation ยังกว้าง",
-    "<b>5G Densification Cycle:</b> Verizon, AT&T, T-Mobile ยังลงทุน capex 5G อย่างต่อเนื่อง — การ deploy มากขึ้นต้องการ tower colocation ที่ margin สูงมาก (incremental tenant ต้นทุนต่ำ)",
-    "<b>ลดหนี้ $7B:</b> ใช้เงินจาก fiber sale ลดดอกเบี้ยจ่ายลงประมาณ $350-400M/ปี — เพิ่ม AFFO/sh อย่างมีนัยสำคัญและลดความเสี่ยง balance sheet",
-    "<b>Contract Escalators:</b> สัญญา 90-95% ของรายได้ tower มี built-in escalator ~3%/ปี — รายได้มีความแน่นอนสูง predictable ไม่ขึ้นกับ capex ผู้เช่า",
-    "<b>Buyback $1B:</b> บริษัทดำเนินการซื้อหุ้นคืน $1B แล้วหลังปิดขาย fiber (ตาม Q2 2026 release) เป็น accretive AFFO/sh",
-    "<b>Dividend Yield {{yield}}:</b> Yield ที่น่าสนใจสำหรับ income investor — แม้ลดปันผล 32% YoY แต่ยังสูงกว่า 10Y Treasury มากพอ"
+    "<b>เรียกร้องต่อ DISH Wireless:</b> Wireless Estimator รายงานว่า Crown Castle ระบุว่าตนมีสิทธิเรียกร้องมากกว่า $3.5B และยังไม่มีข้อตกลง โดยคำขอให้ศาลล้มละลายเปลี่ยนคดีเป็น Chapter 7 ยังรอพิจารณา — FV ไม่รวมเงินก้อนนี้ (สมมติฐานของผู้วิเคราะห์: ได้คืนทุก $1B = ราว $2.35/หุ้น ก่อนภาษีและค่าใช้จ่าย)",
+    "<b>5G Densification:</b> ผู้ให้บริการมือถือรายใหญ่ยังต้องเพิ่มอุปกรณ์บนเสา ผู้เช่ารายเพิ่มมีต้นทุนส่วนเพิ่มต่ำ",
+    "<b>ดอกเบี้ยจ่ายลดลง:</b> ดอกเบี้ยสุทธิ Q3 $177M เทียบ $247M ปีก่อน จากการใช้เงินขาย fiber ลดหนี้",
+    "<b>ซื้อหุ้นคืน:</b> ซื้อหุ้นราว $1.0B ในงวด 9 เดือนแรกปี 2569 ช่วยหนุน AFFO ต่อหุ้น",
+    "<b>Dividend Yield {{yield}}:</b> กระแสเงินสดรับระหว่างรอ"
   ],
   "risks": [
-    "<b>DISH/Sprint Headwinds:</b> รายได้ลด $240M ใน 2026 จาก DISH ยกเลิกสัญญา — ยังกด topline และ AFFO แม้จะถูก bake in แล้วในราคา แต่ recovery ไม่แน่นอน",
-    "<b>Leverage ยังสูง:</b> แม้ลดหนี้ $7B แล้ว Net Debt ยังอยู่ที่ ~$17B — Net Debt/EBITDA ~6.3x สูงกว่า AMT ~5x ความเสี่ยง refinancing ถ้า rate ยังสูง",
-    "<b>อัตราดอกเบี้ย:</b> REIT ที่มีหนี้สูงอ่อนไหวต่อ rate สูง — ถ้า Fed ไม่ลด rate ตามคาด cost of debt สูงกดมูลค่า DDM และกดราคา REIT ทั้งเซกเตอร์",
-    "<b>Carrier Consolidation:</b> การควบรวมหรือ spectrum sharing ของ Verizon/AT&T/T-Mobile อาจลดความต้องการ tower ในบางพื้นที่ — concentration risk จาก 3 ลูกค้าหลัก",
-    "<b>Post-Transition ยังไม่ชัด:</b> CCI ยังอยู่ใน transition — นักลงทุนบางส่วนรอดูผลการดำเนินงาน tower-only 2-3 ไตรมาสก่อนเชื่อมั่น อาจกดราคาระยะสั้น",
-    "<b>Dividend Cut Risk:</b> ปันผลลด 32% YoY แล้ว — ถ้า AFFO แย่กว่า guidance อาจลดปันผลอีก ทำให้ income investor ขาย"
+    "<b>Valuation premium:</b> P/AFFO {{leg4.multiple}} สูงกว่า AMT 18.4x และ SBA 15.7x หากตลาดปรับเข้าหา peer ราคามีความเสี่ยงขาลง",
+    "<b>DISH/Sprint:</b> การไม่ต่อสัญญากระทบปี 2569 ราว $220M (DISH) และ $20M (Sprint)",
+    "<b>Leverage:</b> หนี้สุทธิ $17.6B ราว 6.4x ของ Adj. EBITDA TTM เทียบ AMT 4.9x และ SBA 6.4x",
+    "<b>รีไฟแนนซ์:</b> หุ้นกู้ครบกำหนดปี 2570 รวมราว $2.2B ต้องต่ออายุในภาวะดอกเบี้ยสูง",
+    "<b>ความครอบคลุมปันผล:</b> ปันผล {{dps}} เท่ากับราว 92% ของ AFFO/sh 2026F มีช่องว่างไม่มาก",
+    "<b>ลูกค้ากระจุกตัว:</b> พึ่งผู้ให้บริการรายใหญ่เพียง 3 ราย การควบรวมหรือแชร์คลื่นอาจลดการเช่า"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "AFFO/sh 2026F adj. $4.59 × P/AFFO เป้าหมาย 20x — American Tower (AMT) trade ที่ ~22x ให้ส่วนลด 10% เนื่องจาก CCI กำลัง transition + DISH headwind",
-      "D₁ = ปันผล $4.25 × 1.025; g = 2.5% (tower escalator ~3%, offset DISH); r = 8.5% (required return สำหรับ leveraged REIT) → $4.356 / 0.06",
-      "Tower EBITDA 2026F $2.69B × 22x EV multiple = EV $59.2B − Net Debt post-repay ~$17.0B = Equity $42.2B ÷ ~423M shares (post buyback)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$94.82 (Buy · 20 คน)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "AFFO +1%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.73"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.75"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "Peer ที่วัด (ฐาน outlook ปี 2026 กลางกรอบ · ราคา 24 ธ.ค. 2569)",
+      "headers": [
+        "บริษัท",
+        "P/AFFO",
+        "EV/EBITDA"
+      ],
+      "rows": [
+        [
+          "American Tower (AMT)",
+          "18.4x",
+          "17.9x"
+        ],
+        [
+          "SBA Communications (SBAC)",
+          "15.7x",
+          "17.0x"
+        ],
+        [
+          "ค่าเฉลี่ย (ใช้ใน FV)",
+          "17.06x",
+          "17.45x"
+        ],
+        [
+          "CCI ณ ราคาปัจจุบัน",
+          "{{leg4.multiple}}",
+          "{{evEbitda}}x"
         ]
-      },
-      {
-        "head": "AFFO +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.02"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.50"
-          ]
-        ]
-      },
-      {
-        "head": "AFFO +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.31"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.25"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      80.41,
-      100.4,
-      116.82
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • AFFO ฐาน ~$4.59 • รวมปันผล ~$4.25/ปี",
-    "legend": [
-      {
-        "text": "ราคา CCI",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 88
-  },
-  "_sig": "sha256:b4ea05574719fb48e94f390ad3db7862947feb2c0447c867fc13bc62564474fe"
+      ],
+      "note": "AMT: ราคา $204.29 · AFFO/sh $11.10 · EBITDA $7.276B · หนี้สุทธิ $35.7B · SBAC: ราคา $192.57 · AFFO/sh $12.26 · EBITDA $1.923B · หนี้สุทธิ $12.5B"
+    }
+  ],
+  "_sig": "sha256:a96b0128fbda5fdd6f169d3e71e3cfadd546da7bbee1e4ac053ff461ce5fe3e5"
 }
