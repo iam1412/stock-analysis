@@ -12,12 +12,13 @@
       "Logistics & 3PL",
       "Freight Brokerage"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "Digrin.com"
+      "C.H. Robinson Q3 2026 release (28 ต.ค. 2569)",
+      "SEC 8-K earnings releases"
     ],
     "themeLegacy": {
       "accent": "#1E3C6E",
@@ -95,40 +96,48 @@
     }
   },
   "fundamentals": {
-    "eps": 5.24,
-    "bvps": 13.91,
-    "shares": 116900000,
-    "epsForward": 6.24,
-    "revenue": 2720000000,
-    "roe": 36.5,
-    "roa": 10.4,
-    "grossMargin": 16.8,
-    "dps": 2.52,
+    "eps": 5.57,
+    "bvps": 13.62,
+    "shares": 115941629,
+    "epsForward": 6.37,
+    "revenue": 18218000000,
+    "roe": 38.9,
+    "roa": 10.5,
+    "grossMargin": 15.4,
+    "dps": 2.56,
     "beta": 0.92,
     "fy": {
       "period": "FY2025",
       "netIncome": 587000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "gaap-ttm",
+    "ebitda": 982264000,
+    "netDebt": 1676200000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "Trailing P/E Valuation (มัธยฐาน 5 ปี)",
+      "label": "P/E มัธยฐาน 5 ปีของ CHRW (GAAP)",
       "inputs": {
         "multiple": 23.6,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "ราคาเฉลี่ยรายปี ÷ EPS diluted FY2021–25: 14.9 / 13.9 / 34.2 / 23.6 / 24.8 เท่า • ตัวตั้ง GAAP TTM ถึง Q3 2026 • การที่ตัวคูณใกล้ forward P/E ของตลาดเป็นความบังเอิญ เพราะตัวคูณวัดจากราคาย้อนหลัง"
     },
     {
-      "method": "declared",
-      "label": "Normalized FCF Perpetuity (DCF แบบขั้นเดียว)",
+      "method": "evebitda",
+      "label": "EV/EBITDA มัธยฐาน 5 ปีของ CHRW",
       "inputs": {
-        "value": 101,
-        "basis": "other"
+        "multiple": 15.97,
+        "multipleSource": "median5y"
       },
-      "family": "rg"
+      "family": "market",
+      "override": {
+        "shares": 118732000,
+        "why": "หุ้นถัวเฉลี่ยปรับลด Q3 2026 ฐานเดียวกับตัวคูณย้อนหลัง"
+      },
+      "note": "EV = ราคาเฉลี่ยรายปี × หุ้นปรับลด + หนี้สุทธิสิ้นปี ÷ (กำไรจากการดำเนินงาน + D&A) FY2021–25: 12.1 / 10.9 / 20.5 / 16.0 / 17.2 เท่า • EBITDA TTM $982M หนี้สุทธิ $1,676M ณ 30 ก.ย. 2569 (คำนวณจากงบ GAAP ของบริษัท)"
     }
   ],
   "fvWeights": null,
@@ -155,26 +164,26 @@
     ],
     "custom": [
       {
-        "label": "Gross Revenue TTM",
-        "value": "$16.2B",
-        "note": "-0.2% YoY • freight ยังอ่อน",
+        "label": "Adj. Gross Profit 9M 2026",
+        "value": "$2.21B",
+        "note": "+6.5% YoY",
         "tone": "neu"
       }
     ],
     "notes": {
       "mcap": "(outstanding)",
-      "pe": "(หลังงบ Q2 โต 6%)",
-      "peForward": "EPS ประมาณการ FY2026E $6.24 (FY2027E $7.50 = ~20.4x)",
-      "pbv": "(buyback หดทุน)",
-      "netIncomeFy": "+26% YoY จากการตัดต้นทุน",
-      "eps": "FY2025 $4.83 • FY2027E ~$7.50",
-      "revenue": "Gross Revenue $16.2B • GP margin ~16.8%",
-      "roe": "ROE สูงเพราะ equity ต่ำมาก (P/BV ~11.0x)",
-      "grossMargin": "Net revenue/Gross revenue (metric หลัก 3PL)",
-      "yield": "payout ~50%",
-      "beta": "ความผันผวนต่ำกว่าตลาดเล็กน้อย"
+      "pe": "GAAP TTM ถึง Q3 2026",
+      "peForward": "EPS ประมาณการ FY2026E 6.37 ดอลลาร์ (FY2027E 7.45 ดอลลาร์)",
+      "pbv": "ส่วนทุนบางจาก buyback",
+      "netIncomeFy": "FY2025 • 9M 2026 $532.5M (+18%)",
+      "eps": "adjusted TTM 5.98 ดอลลาร์",
+      "revenue": "TTM ถึง 30 ก.ย. 2569",
+      "roe": "สูงเพราะส่วนทุนต่ำ",
+      "grossMargin": "Adj. GP ÷ รายได้ 9M 2026",
+      "yield": "ปันผล {{dps}}/ปี",
+      "beta": "ค่าเดิมของใบ"
     },
-    "hint": "ข้อมูล ณ ก.ย. 2569 • TTM = 12 เดือนล่าสุด"
+    "hint": "ข้อมูลงบถึง Q3 2026 (30 ก.ย. 2569) • TTM = 12 เดือนล่าสุด"
   },
   "scenarios": {
     "years": 3,
@@ -182,125 +191,62 @@
     "perYear": null,
     "driver": "eps",
     "exitMetric": "pe",
+    "exitDp": 0,
     "cases": [
       {
-        "growth": 3,
-        "exitMultiple": 18,
-        "divCum": 7.56,
-        "desc": "Freight ยังซบ, competition เพิ่ม"
+        "growth": 0,
+        "exitMultiple": 17,
+        "divCum": 7.8,
+        "desc": "รอบขนส่งอ่อนลง ดีล RXO กดกำไรและหนี้สูง P/E หดลง"
       },
       {
-        "growth": 15,
+        "growth": 12,
         "exitMultiple": 22,
-        "divCum": 7.56,
-        "desc": "Freight recovery + automation"
+        "divCum": 7.8,
+        "desc": "รักษาการเติบโตจาก Lean AI และ market share ดีลเดินตามแผน"
       },
       {
-        "growth": 25,
+        "growth": 20,
         "exitMultiple": 25,
-        "divCum": 7.56,
-        "desc": "Super-cycle freight + market share"
+        "divCum": 7.8,
+        "desc": "รอบขนส่งฟื้นแรง synergy จาก RXO มาเต็ม"
       }
     ],
-    "exitDp": 0,
-    "note": "จากจุดเข้า {{px}} (สูงกว่า Fair Value {{fv}}) ผลตอบแทน Base case อยู่ที่ +19.3% ใน 3 ปี จาก EPS growth 15%/ปี (freight recovery ต่อเนื่อง + cost cuts + automation) แม้ P/E จะ compress จาก ~29x TTM ปัจจุบันเหลือ 22x ตอนออก (ต่ำกว่ามัธยฐาน 23.6x เล็กน้อย) Bear case (freight cycle ยืดเยื้อ + P/E compress เหลือ 18x) อาจขาดทุนราว 28% ส่วน Bull case ต้องการ super-cycle freight + EPS โต 25%/ปี + P/E ขยายกลับไป 25x · Base case ให้ผลตอบแทน ~6%/ปีรวมปันผล ซึ่งไม่ขัดกับ MOS ติดลบของ FV เพราะ FV ไม่ได้ให้เครดิต EPS โต 15%/ปีเต็มจำนวน ปันผล {{dps}}/ปี (yield ~1.65%) ช่วย cushion แต่ไม่ใช่ income play — CHRW เหมาะกับ growth-at-a-reasonable-price มากกว่า deep value"
+    "note": "จุดเข้า {{px}} สูงกว่า Fair Value {{fv}} • กรณีฐานให้ EPS โต 12%/ปีจาก GAAP TTM {{eps}} และ P/E ออก {{scn.base.exit}} (ต่ำกว่ามัธยฐาน {{leg1.multiple}}) ได้ผลตอบแทน {{scn.base.ret}} ใน 3 ปีรวมปันผล • กรณีหมี {{scn.bear.ret}} กรณีกระทิง {{scn.bull.ret}} • ฉากเหล่านี้เป็นสมมติฐานของผู้วิเคราะห์ ไม่ได้รวมตัวเลขหลังควบ RXO แยกรายการ"
   },
   "analyst": {
-    "target": 199.4,
-    "n": 25,
+    "target": 179.22,
+    "n": 23,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ตามข้อมูลรายเดือนในกราฟ CHRW ไต่ขึ้นจากราว $154 ปลายเดือน ต.ค. 2568 ไปสูงสุดราว $195 ในเดือน ม.ค. 2569 ก่อนแกว่งในกรอบ $166–$188 ช่วง มี.ค.–มิ.ย. 2569 แล้วลดลงมาที่ราว $148 ในเดือน ก.ค. 2569 และทรงตัวแถว {{px}} ณ ปัจจุบัน ต่ำกว่าจุดสูงสุดของกรอบ 52 สัปดาห์ ($210.33) ราว 27% ราคาปัจจุบันยังสูงกว่ามูลค่าเหมาะสม {{fv}} ที่ประเมินจาก P/E มัธยฐาน 5 ปีและกระแสเงินสดปกติ",
-    "valuation": "FV = เฉลี่ยของสองตระกูลอิสระ: P/E ที่ยึดตัวคูณมัธยฐานวัดจริง (ตลาด) กับ FCF perpetuity (กระแสเงินสด, r/g สมมติฐาน 9.5%/3%) ค่าต่างกันไม่ถึง 2 เท่า จึงเฉลี่ยได้ ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} ชัดเจน — ตลาดซื้อขายที่ P/E TTM ~29x เทียบมัธยฐาน 23.6x บริบท (ไม่นับเป็นขา): มัธยฐาน 23.6x × EPS FY2026E $6.24 ≈ $147 ซึ่งเป็นมูลค่าล่วงหน้าราว 1 ปี ยังต่ำกว่าราคาปัจจุบัน · ขา EV/Net Revenue ที่เคยใช้ (7.0x) ถูกถอดเพราะใกล้ตัวคูณปัจจุบัน (~7.2x) และไม่มีมัธยฐานที่วัดได้ เป้าเฉลี่ย analyst {{analyst.target}} ไม่ใช้เป็นขาของ FV (เป็นเพียงบริบทเทียบ) — เป้านี้ฝังสมมติฐาน freight recovery เร็วและ P/E ขยาย",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} (MOS ติดลบ) และต่ำกว่าเป้าเฉลี่ย analyst {{analyst.target}} ค่อนข้างมาก จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} — ราคาปัจจุบันยังห่างจากโซนเหล่านี้ นักลงทุนที่เชื่อว่า freight cycle จะฟื้นเร็วหรือ CHRW จะได้ market share มากในปี 2027 อาจให้ค่า P/E สูงกว่ามัธยฐาน 23.6x ซึ่งเป็นสมมติฐานที่ตลาดกำลังราคาเข้าไปแล้วบางส่วน",
-    "mos": "ราคาสูงกว่า Fair Value ชัดเจน — ไม่มี Margin of Safety • ตลาดซื้อขายที่ P/E ~29x สูงกว่ามัธยฐาน 5 ปี (23.6x)",
-    "verdictHeadline": "CHRW: ธุรกิจฟื้นตัว แต่ราคายังสูงกว่า Fair Value",
-    "verdictBody": "C.H. Robinson เป็น #1 freight broker ของสหรัฐในยฟธีกำลังอยู่ในช่วงเปลี่ยนผ่านสำคัญ — ปรับโครงสร้างลดต้นทุน เพิ่ม automation และรอการพลิกตัวของ freight cycle EPS TTM อยู่ที่ {{eps}} ราคาปัจจุบัน {{px}} สูงกว่า Fair Value ของเราที่ {{fv}} ชัดเจน (MOS ติดลบ) เพราะ FV ยึด P/E มัธยฐาน 5 ปี (23.6x) และ FCF ปกติ ขณะที่ตลาดซื้อขายที่ ~29x ผลตอบแทนกรณีฐานใน 3 ปีอยู่ที่ +19.3% (Bear −27.7%) สำหรับ value investor โซนที่น่าสนใจคือ {{mos20}} (MOS 20%) หรือต่ำกว่า",
-    "strategy": "ยังไม่มี Margin of Safety ที่ราคาปัจจุบัน {{px}} — รอสะสมเมื่อราคาลงใกล้ {{mos20}} (MOS 20%) สำหรับนักลงทุนที่มีอยู่แล้วในต้นทุนต่ำ ถือต่อได้ตาม freight recovery + automation story ระยะ 3-5 ปี",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา/EPS/52W range) Yahoo Finance query1.finance.yahoo.com/v8/finance/chart/CHRW, StockAnalysis.com (financials/statistics/forecast) stockanalysis.com/stocks/chrw/, Digrin.com (dividend/payout) digrin.com/stocks/detail/CHRW/, SEC 8-K FY2025/Q4 2025 (sec.gov), Q1 2026 earnings (StockStory.org) ราคา ณ {{priceDate}}"
+    "chart": "ราคาหุ้นลดลงจากกรอบสูงของรอบปีมาอยู่ที่ {{px}} ต่ำกว่าจุดสูงสุด 52 สัปดาห์ ({{range52w.hi}}) พอสมควร ระหว่างนั้นมีเหตุการณ์สำคัญสองเรื่องคือ คำตัดสินศาลสูงสุดสหรัฐเรื่องความรับผิดของ freight broker (พ.ค. 2569) และการประกาศซื้อกิจการ RXO (ต.ค. 2569) ราคาปัจจุบันยังสูงกว่ามูลค่าเหมาะสม {{fv}}",
+    "valuation": "FV เฉลี่ยสองวิธีที่อิงตลาดทั้งคู่ (นับเป็นตระกูลเดียว คือตัวคูณย้อนหลังของ CHRW เอง): P/E {{leg1}} และ EV/EBITDA {{leg2}} ห่างกันไม่มาก • เทียบ peer: มัธยฐาน P/E 5 ปีของ EXPD 20.5x, JBHT 25.2x, LSTR 24.7x, HUBG 15.5x (กลาง 22.6x กระจายกว้าง) สอดคล้องกับ {{leg1.multiple}} ที่ใช้ • ไม่ใช้ DCF เป็นขา: แบบเดิม (perpetuity ขั้นเดียว) มูลค่าปลายทางเป็น 100% ของมูลค่ารวม เกินเพดาน 75% และ FCF TTM ถูกกดจากลูกหนี้ที่เพิ่มขึ้น • FV อิงงบที่รายงานแล้ว ไม่รวม RXO<br><b>ความไวต่อดีล RXO (สมมติฐานของผู้วิเคราะห์ ไม่ใช่ตัวเลขบริษัท):</b> หุ้นใหม่ราว 14.3 ล้านหุ้น (คำนวณจากสัดส่วนผู้ถือหุ้น RXO ราว 11%) หนี้เพิ่ม $3.5B ดอกเบี้ย 5.5% RXO EBITDA $137M ค่าเสื่อมและตัดจำหน่าย $120M ภาษี 20% ใช้ตัวคูณเดิม: ถ้าไม่มี synergy FV ต่ำกว่ากรณีฐานราว 24% (ราคาจะสูงกว่า FV กรณีนั้นราว 56% เมื่อเทียบกับ FV) ถ้าได้ synergy $300M เต็ม FV สูงกว่ากรณีฐานราว 7% (ราคาจะสูงกว่า FV กรณีนั้นราว 10% เมื่อเทียบกับ FV) ทั้งสองกรณีราคายังสูงกว่า FV",
+    "gauge": "ราคา {{px}} สูงกว่า Fair Value {{fv}} และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาสูงกว่า Fair Value ไม่มี Margin of Safety • ดีล RXO ยังไม่รวมใน FV",
+    "verdictHeadline": "CHRW: กำไรดีขึ้นต่อเนื่อง แต่ราคายังสูงกว่า Fair Value และมีดีลใหญ่รออยู่",
+    "verdictBody": "งบ Q3 2026: รายได้ $5.36B (+29.5%) adjusted EPS +28.6% และ GAAP EPS +24.6% ปริมาณ NAST truckload +3.5% ขณะ Cass Freight Shipment Index −0.3% บริษัทประกาศซื้อ RXO (มูลค่าดีล $5.8B เงินสดราว 57% หุ้นราว 43% คาดปิดครึ่งแรกปี 2027) และจะหยุดซื้อหุ้นคืนจนกว่าหนี้กลับสู่เป้า ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) กรณีฐาน 3 ปี {{scn.base.ret}} กรณีหมี {{scn.bear.ret}}",
+    "strategy": "ยังไม่มี Margin of Safety ที่ {{px}} รอสะสมใกล้ {{mos20}} หรือต่ำกว่า ติดตามการอนุมัติดีล RXO ระดับหนี้หลังปิดดีล และคดีความรับผิดของ broker",
+    "disclaimerSources": "แหล่งข้อมูล: ราคา/EPS/เป้า Yahoo Finance และ StockAnalysis.com • งบ Q3 2026 จากข่าวบริษัท (BusinessWire 28 ต.ค. 2569 ผ่าน FinancialContent) • งบ FY2021–25 จาก earnings release ที่ยื่น SEC • ดีล RXO จากข่าวบริษัท 5 ต.ค. 2569 และ Form 425 • คำตัดสินศาลจาก DLA Piper (18 พ.ค. 2569) ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "2 วิธี ต่างตระกูล",
-    "disclaimerAssump": " ตัวเลข valuation อิงสมมติษฐานที่อาจคลาดเคลื่อน โดยเฟพาะ P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ ROE ในอนาคต"
+    "valHint": "2 วิธี อิงตลาด",
+    "disclaimerAssump": " ตัวเลข valuation อิงสมมติฐานที่อาจคลาดเคลื่อน โดยเฉพาะตัวคูณเป้าหมาย อัตราเติบโต และผลของดีล RXO"
   },
   "catalysts": [
-    "<b>Freight cycle recovery:</b> ตลาดขนส่งสินค้าทางถนนอยู่ในช่วงก้นของวัดจักร (Cass Freight Index ติดลบต่อเนื่อง) แต่ส่วนต่างราคา spot/contract เริ่มแคบลง — เมื่อ cycle พลิก CHRW กำไรจะเด้งแรงเพราะ leverage ของ net revenue margin",
-    "<b>ประสิทธิภาพจาก Automation & AI:</b> CEO Dave Bozeman ลงทุนใน technology platform (Navisphere) และ AI routing เพื่อลดต้นทุนต่อ shipment — ส่งผลให้ NAST operating margin แตัน 39.2% ใกล้เป้า 40% แม้ freight ยังอ่อน",
-    "<b>Market share gains:</b> NAST truckload volume +3% YoY เทียบ Cass Index −7.6% แสดงว่า CHRW กำลังได้ market share จากคู่แข่งรายเล็กที่ออกจากตลาด",
-    "<b>Global Forwarding ฟื้น:</b> ธุรกิจ air freight และ ocean forwarding ปรับ margin ถึง 30% target แล้ว — พร้อมรับ upside เมื่อ volume เพิ่มขึ้น",
-    "<b>Capital return:</b> Buyback ลดหุ้นจาก 135M → 121M และปันดลสม่ำเสมอ เพิ่ม EPS per share แม้กำไรรวมโตช้า",
-    "<b>Tariff-driven reshoring:</b> นโยบาย tariff ของสหรัฐในยฟกระตุ้นการ nearshoring สินค้าเข้าอเมริกาเหนือ เพิ่มความต้องการ NAST"
+    "<b>ส่วนแบ่งตลาด:</b> ปริมาณ NAST โต 3.5% YoY ใน Q3 2026 สูงกว่าดัชนี Cass ต่อเนื่องเป็นไตรมาสที่ 14 ตามที่บริษัทรายงาน",
+    "<b>Lean AI:</b> บริษัทรายงานว่าผลิตภาพ NAST และ Global Forwarding เพิ่มกว่า 65% นับจากสิ้นปี 2022",
+    "<b>Margin:</b> NAST operating margin ไม่รวมค่าปรับโครงสร้าง 40.3% และ Global Forwarding 36.6% ใน Q3 2026 ถึงเป้ากลางรอบ",
+    "<b>ดีล RXO:</b> บริษัทตั้งเป้า synergy ต้นทุนสุทธิราว $300M ต่อปีภายใน 2 ปีหลังปิดดีล และ adjusted EPS เพิ่มระดับ mid-teens ในปี 2028"
   ],
   "risks": [
-    "<b>Freight cycle ยืดเยื้อ:</b> หาก Cass Freight Index ติดลบต่อไปอีก 2-3 ปี EPS TTM อาจยังคงอยู่ในระดับต่ำ กดดัน premium valuation — ราคาสะท้อน recovery แล้ว แต่ recovery อาจยังไม่มา",
-    "<b>Disintermediation จาก Digital freight:</b> Uber Freight, Convoy, Flexport และ platform logistics อื่น้ แข่งขันในตลาดเดียวกัน — แม้ CHRW มีขนาดที่ได้เปรียบ แต่ยังเป็นความเสี่ยงระยะยาว",
-    "<b>Valuation ยังไม่ถูก:</b> P/E TTM ~29x ยังสูงกว่ามัธยฐาน 5 ปีของ CHRW เอง (23.6x) — หากการฟื้นตัวช้ากว่าคาด P/E อาจ compress ต่อ",
-    "<b>Carrier concentration risk:</b> CHRW พึ่งพา carrier รายเล็กจำนวนมาก หาก capacity tightens พร้อมกันจะกดดัน net revenue margin",
-    "<b>Macro recession:</b> ธุรกิจขนส่งสินค้าตอบสนองต่อ GDP growth โดยตรง — recession จะกด freight volume ลงอีก ซ้ำรอยปี 2022-2024",
-    "<b>บาลานซ์ชีตอ่อนแอ:</b> Net debt $1.8B (D/E 1.21x), P/BV ~11.0x (equity บางจาก buyback) — leverage สูงกว่า peers บางราย อาจจำกัด flexibility ในการลงทุน"
+    "<b>ความเสี่ยงดีล RXO:</b> ต้องผ่านการอนุมัติ มีหนี้ใหม่ (bridge สูงสุด $4.5B) ออกหุ้นเพิ่ม และการรวมกิจการอาจไม่ได้ synergy ตามเป้า",
+    "<b>ความรับผิดของ broker:</b> ศาลสูงสุดสหรัฐตัดสินเอกฉันท์ 14 พ.ค. 2569 (Montgomery v. Caribe Transport II) ว่ากฎหมายกลาง FAAAA ไม่ตัดสิทธิฟ้องตามกฎหมายรัฐเรื่องคัดเลือกผู้ขนส่งโดยประมาท (ที่มา DLA Piper)",
+    "<b>กระแสเงินสด:</b> CFO 9 เดือนแรกปี 2026 เหลือ $228.6M จาก $609.1M เพราะเงินทุนหมุนเวียน โดยเฉพาะลูกหนี้",
+    "<b>รอบขนส่งและการแข่งขัน:</b> กำไรผันตามรอบ freight และแพลตฟอร์มดิจิทัลแข่งขันแย่งงาน",
+    "<b>Valuation:</b> P/E GAAP TTM {{pe}} สูงกว่ามัธยฐาน 5 ปีของตัวเอง หากการเติบโตสะดุดตัวคูณอาจหด"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $5.24 × P/E เป้าหมาย 23.6x — มัธยฐานย้อนหลังของ CHRW เอง FY2021–25 (ราคาเฉลี่ยรายปี ÷ EPS diluted: 14.9 / 13.9 / 34.2 / 23.6 / 24.8x)",
-      "FCF เฉลี่ย FY2021–25 $746M (895+486+702+1,588+61 ÷ 5) ÷ 116.85M หุ้น = $6.39/หุ้น × (1+3%) ÷ (9.5% − 3%) = $101"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$199.4 (Buy • 25 analysts)"
-      }
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$5.24 • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา CHRW",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "titles": {
-      "4": "ราคาปัจจุบัน vs มูลค่าเหมาะสม"
-    },
-    "fv": 112.5,
-    "fvRange": [
-      101,
-      124
-    ],
-    "targets": [
-      103,
-      175,
-      256
-    ],
-    "footer": "21 กันยายน 2569",
-    "rets": {
-      "texts": [
-        "−24.4% (3 ปี รวมปันผล)",
-        "+24.9% (3 ปี รวมปันผล)",
-        "+80.3% (3 ปี รวมปันผล)"
-      ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": true
-    }
-  },
-  "_sig": "sha256:5500f247bcf14f724da9eb609e28b43d7988dd23bc2551da21bb3672087354f3"
+  "_sig": "sha256:6372817efa4bc7c4383bbf5bcb2055c8dc27d9958b7d38fcaaacfa1c1274031a"
 }
