@@ -40,18 +40,6 @@ memory `ai-model-stamping.md` สั่งว่า "อย่าแก้ข้
 
 ---
 
-## §3.2 โมเดล (Sonnet default / Opus escalate / pin model)
-
-### ข้อความเดิมทั้งข้อ (ก่อนแตกเป็น bullet ย่อย)
-
-กฎฉบับใช้งานอยู่ที่ skill `stock-controller` §3.2 (`CLAUDE.md` §3.2 = สรุป) · ย่อหน้านี้เก็บไว้เพราะมีทั้งวันที่วัดจริงและที่มาของการแก้กติกา
-
-> 2. **โมเดล**: ❌ Haiku ทุกขั้น · **Sonnet = default ของหุ้นส่วนใหญ่** · **Opus = escalate เฉพาะ "หุ้นยาก"** (เกณฑ์เดียวกับ effort high ท้ายข้อนี้ — IPO <1 ปี/spinoff/split/cyclical/pre-profit/ราคา cross-source ต่าง >5%) ส่ง `model:"opus"` เฉพาะตัวนั้นใน `stocks[]` (แก้กติกาเดิม "Sonnet ทุกชั้น" 9 ส.ค. 69 — `analyze-wave` รองรับ escalate รายตัวอยู่แล้ว) · ★★ **บังคับ pin `model` ทุก `analyze-wave`/`Agent` call เสมอ ("sonnet" หรือ "opus" ตามที่ตั้งใจ) — ห้ามพึ่ง env var** เพราะ `CLAUDE_CODE_SUBAGENT_MODEL` **ตั้งผ่าน `settings.json` ไม่ได้** (harness กรองตัวแปรนี้ทิ้งเป็นการเฉพาะ ทั้งชั้น project และ local — วัดแบบ controlled 8 ส.ค. 69: ตัวแปรอื่นใน `env` block เดียวกันติดหมด ตัวนี้ตัวเดียวหาย) ⇒ default ที่ไม่ pin **ไม่แน่นอน** (วัดจริง 8 ส.ค. 69 = Opus 5 · 11 ก.ย. 69 = Sonnet 5 — ผลต่างกันคนละวัน · เส้นทาง `analyze-wave` ไม่ส่ง `model` = Sonnet 5 วัด 12 ก.ย. 69 แต่เป็นเพราะ script pin `'sonnet'` เองที่ `analyze-wave.js:20` ไม่ใช่ default harness ⇒ ทางนี้แน่นอน ทาง Agent tool ไม่แน่นอน) ⇒ ผิดกติกาเพราะ "ไม่รู้ว่าได้อะไร" (ค่าใช้จ่าย + ป้าย `ai-model` ไม่ตรงแผน) ไม่ใช่เพราะ Opus ต้องห้าม · **เช็คก่อนเริ่มเวฟด้วย probe subagent จริง** (spawn ไม่ใส่ `model` แล้วให้ตอบบรรทัด "You are powered by the model named …") — `echo $CLAUDE_CODE_SUBAGENT_MODEL` **ใช้ไม่ได้** มันเห็นแค่ env ของ Bash ไม่ใช่ของ spawner · ป้าย `ai-model` ในรายงานต้องตรงกับโมเดลที่รันจริง → controller spot-check ทุกใบ · หุ้นยาก (IPO <1 ปี/spinoff/split/cyclical/pre-profit/ราคา cross-source ต่าง >5%) → worker effort **high** · ตัดสิน publish/skip กำกวม → หยุด ping user
-
-*ข้อความนี้ ณ 21 ก.ย. 69 — กฎปัจจุบันดูที่ skill `stock-controller` §3.2 (`CLAUDE.md` §3.2 = สรุป)*
-
----
-
 ## §3.3 โหมดขนาน
 
 ### rate limit เคยพังจริงที่เวฟไหน
@@ -82,11 +70,6 @@ memory `ai-model-stamping.md` สั่งว่า "อย่าแก้ข้
 
 ## §7 ข้อห้าม / ข้อควรระวัง
 
-### ผลวัด default model ที่ไม่ pin
-
-> (default ไม่แน่นอน — วัด 8 ส.ค. 69 = Opus · 11 ก.ย. 69 = Sonnet)
-
----
 - **ปีวันที่ในรายงานเอง = พ.ศ. ทั้งเว็บ (เจ้าของยืนยัน 22 ก.ย. 69 หลังดูภาพรวม)**: เก็บภายในเป็น ISO ค.ศ. ทุกที่ (`PRICE_DATE_ISO`, report-data, cron, SEC) · แสดง footer "ข้อมูล ณ" + `values.dateEra` เป็น พ.ศ. (`BE`) ทั้งหุ้นไทยและ US · parser ทุกตัวรับทั้งสองศักราช (≥2400 = พ.ศ.) ⇒ เรื่องปีเป็นการแสดงผลล้วน · census ก่อนแก้: พ.ศ. 768 / ค.ศ. 140 (US 106/670 = 15.8% · TH 34/238 = 14.3% — รั่วอัตราเท่ากันสองตลาด = ไม่ใช่ธรรมเนียมของตลาด) · **ต้นเหตุ 2 ข้อ**: (1) `_template/agent-prompt.md` ไม่มีบรรทัดเรื่องปี (worker เห็นแค่ใน SKILL.md บรรทัดเดียว) (2) สคริปต์ `post-wave.js` ของแคมเปญส่ง `ship --force` เมื่อ postcheck ฟ้องเฉพาะเรื่องศักราช (class `ship-force-era` · อยู่ใน `.queue/` ที่ไม่ commit — ไม่มีโค้ดรีโปให้แก้) · **แก้**: กวาด 165 ใบ (footer + `dateEra` CE→BE; ใบ v1 5 ใบแก้วันที่ของวันวิเคราะห์เดียวกันด้วย) + เติมบรรทัดใน agent-prompt · `check-reports` ก่อน/หลังเหมือนกันทุกบรรทัด · `reports.json` `updated`/`hash` เปลี่ยน 165 รายการ (หน้าแรกดัน 165 ใบขึ้นบนครั้งเดียว — ทั้ง 908 ใบวิเคราะห์ใหม่ 21 ก.ย. อยู่แล้ว) · **ที่ยังเหลือ (fix-on-touch)**: prose อื่นที่เขียนวันวิเคราะห์เป็น ค.ศ. (เช่น "ราคาปิด 21 ก.ย. 2026") อีก ~26 ใบ
 
 ## §8 Quality gate
@@ -205,7 +188,6 @@ E17 บังคับ ≥2 การ์ด `.vmethod` แต่บางหุ�
 - **`divCum` เป็นข้อมูลประกอบได้แม้ `divIncluded=false`** — v2 141 ใบ render `{{rd:scNdiv}}` ทั้งที่ `scnBasis.divIncluded=false` ⇒ schema v3 รับ `divCum` ต่อฉากเสมอ (แสดง/ใช้เป็น token ได้) แต่**ไม่รวมใน total%** เมื่อ `divIncluded=false`
 - **ชื่อฟิลด์ `region` (US/TH) ไม่ใช่ `market`** — `market` คือบล็อกราคาที่ cron เป็นเจ้าของ (`market.px`/`priceDate`/`chart`) ⇒ ตลาดของหุ้นใช้ชื่อ `region` กันชนความหมาย
 - **RI `payout` ใช้หน่วยเปอร์เซ็นต์ (0–100)** — ตามกติการ่วม "input ที่เป็น % ใส่หน่วย %" (`tools/v3/legs.js` ผ่าน `pct()` · `tools/v3/schema.js` ช่วง 0–100) · ยังไม่มีใบ RI จริงใน v3 ⇒ ไม่มีต้นทุนย้อนหลัง · และ RI ใช้ `r, years, payout` ตาม plan (spec §3.1 เดิมเขียน "fade" ที่ไม่เคยนิยาม)
-- **implementer/reviewer subagent ของงาน v3 = Opus (เจ้าของสั่ง 24 ก.ย. 69)** — ทับ ruling เดิมที่ให้ reviewer ส่วนใหญ่เป็น Sonnet · ขอบเขต = งานพัฒนาระบบ v3 เท่านั้น ไม่เปลี่ยนกติกาโมเดลของ worker วิเคราะห์หุ้น (CLAUDE.md §3.2)
 
 ### Report v3 Plan 2a — schema extension + check-v3 (24 ก.ย. 69)
 

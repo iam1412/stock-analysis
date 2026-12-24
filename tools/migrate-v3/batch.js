@@ -40,7 +40,7 @@ function freshMismatch(row, fresh) {
   if (fresh.bucket === row.bucket && (fresh.driftClass || '') === (row.driftClass || '')) return null;
   return `${row.symbol}: migrate ใหม่ได้ ${tag(fresh.bucket, fresh.driftClass)} ≠ ตาราง ${tag(row.bucket, row.driftClass)} — ข้าม (ต้องอนุมัติแถวใหม่)`;
 }
-/** opts = { classes, n, model, noPush, dryRun } · deps = { fresh, convert, build, ship, verify, push, log } */
+/** opts = { classes, n, noPush, dryRun } · deps = { fresh, convert, build, ship, verify, push, log } */
 function runBatch(rows, opts, deps) {
   const { picked } = selectRows(rows, opts.classes);
   const refused = [], commits = []; let pushes = 0, sincePush = 0;

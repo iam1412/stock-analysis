@@ -7,11 +7,10 @@
  *               → build → verify → commit "price: …" → push · กันตัวที่ worker วิเคราะห์ใหม่แล้วโดนกวาดไปด้วย
  *               · รอบที่มีแต่ PREPATCH (flip ในย่าน — ระยะ 1 ข้อ D) ปิด issue ตรงนี้ด้วย เพราะไม่มี `ship <SYM>` ตามมา
  *               · ใบ v3 (Plan 4b · #66) รับเมื่อเปลี่ยนแค่ market/_sig (prepatchHash ของ HEAD = worktree — #67 นับ meta.aiModel)
- *   ship --migrate "SYM SYM…" --model sonnet|opus: ใบที่ migrate-v3 convert แล้ว (HEAD .html → worktree .json) → verify
+ *   ship --migrate "SYM SYM…": ใบที่ migrate-v3 convert แล้ว (HEAD .html → worktree .json) → verify
  *               → preserve-dates+build → commit "migrate: v3 …" (−.html +.json) → pull --rebase → push
  * ★ ไม่ทำแทน: ตัดสิน publish/skip (postcheck ต้อง pass หรือ --force หลังรีวิวเอง)
- * ★ โมเดลของ trailer มาจาก **ป้าย `<meta ai-model>` ในใบ** (รุ่นที่ worker รันจริง) — `state.model`/`--model` เป็นแค่ตัวสำรอง
- *   และเป็นตัวที่ทำ trailer ผิดมาแล้ว (บั๊ก 20 ก.ย. 69 — ดู resolveTrailer)
+ * ★ โมเดลของ trailer มาจาก **ป้าย `<meta ai-model>` ในใบ** (รุ่นที่ worker รันจริง)
  * ★ "push แล้วหรือยัง" ก็ถามจาก git เช่นกัน (`reconcile`) ไม่ใช่จำว่า "ฉัน push เอง" — ตัวสุดท้ายของกอง push ให้ทั้งกอง
  */
 const fs = require('fs');
@@ -25,43 +24,17 @@ const IO = require('../v3/io.js');            // freshHash ของใบ v3 (P
 
 const FLAGS = path.join(ROOT, 'price-flags.json');
 const TITLE = 'Price-refresh flags — หุ้นรอ re-analysis';   // ต้องตรงกับ update-prices.yml / dead-ticker-canary.yml
-const MODEL_NAME = { sonnet: 'Sonnet 5', opus: 'Opus 5' };
 // ใบ v3 = reports/<SYM>.json (Plan 2b) — caller กรองเฉพาะไฟล์ที่มีจริงก่อน git add เสมอ
 const STOCK_FILES = (sym) => [`reports/${sym}.html`, `reports/${sym}.json`, 'tags.json', 'tools/seeds.json', 'price-flags.json', 'reports.json'];
 
-const trailer = (model) => { const n = MODEL_NAME[model]; if (!n) throw new Error(`โมเดล "${model}" ไม่รู้จัก — ป้าย Co-Authored-By ต้องตรงกับที่รันจริง (sonnet|opus)`); return `Co-Authored-By: Claude ${n} <noreply@anthropic.com>`; };
-/** โมเดลของรอบนี้ (--model ชนะ state) — ★ ต้องเช็ค **ก่อน** verify/keepDates: เดิม trailer() ระเบิดตอนจะ commit
- *  คือหลัง npm run verify (นาที ๆ) + preserve-dates + build ⇒ ผู้ใช้เสียเวลาฟรีแล้วค่อยรู้ว่า state ไม่มี model
- *  (state หายได้จริง: .queue อยู่ที่ checkout หลัก ถ้า prep คนละเครื่อง/ถูกล้าง ก็ไม่มี record — C1 รีวิว Task 15/16) */
-function resolveModel(sym, rec, override) {
-  const m = override || (rec && rec.model);
-  if (!m) throw new Error(`${sym}: ไม่มี model ใน state — รัน npm run queue -- prep ${sym} ก่อน หรือใส่ --model sonnet|opus`);
-  if (!MODEL_NAME[m]) throw new Error(`${sym}: โมเดล "${m}" ไม่รู้จัก (ใช้ sonnet|opus)`);
-  return m;
-}
-/** โมเดล + ข้อความ trailer ที่จะใช้ commit (ส่วนบริสุทธิ์ — รับสตริง ai-model มาตรง ๆ ให้เทสยิงได้)
- *  ★ ความจริงอยู่ที่ **ใบ**: `<meta ai-model>` คือรุ่นที่ worker รันจริงแล้วประทับเอง · `state.model` เป็นแค่ **แผน** ของ prep
- *    (`--model || sonnet`) ที่ไม่มีใครเขียนทับเมื่อ controller เปลี่ยนใจตอน spawn
- *    ⇒ รอบ 20 ก.ย. 69: GNRC (แผน sonnet · รัน opus) ได้ trailer "Sonnet 5" · SSP (แผน opus · รัน sonnet) ได้ "Opus 5"
- *      — ไม่ใช่การหยิบ record สลับกัน แต่เป็นสองความคลาดเคลื่อนคนละใบที่บังเอิญสลับกันพอดี
- *  ลำดับความจริง: ใบ > --model > state.model
- *  ★ `--model` ที่ขัดกับใบ = **ล้ม** ไม่เดาให้ (เดา = ทำบั๊กเดิมซ้ำ) · state ที่ขัดกับใบ = เตือนแล้วใช้ตามใบ
- *  ★ ข้อความ trailer ลอกจากใบตรงตัว ไม่ใช่ MODEL_NAME[key] — ใบที่ประทับ "Claude Opus 4.8" ต้องไม่ได้ trailer "Opus 5" */
-function resolveTrailer(sym, aiModel, rec, override) {
+/** ข้อความ trailer ของ commit (ส่วนบริสุทธิ์) — ลอกจากป้าย ai-model ในใบตรงตัว (รุ่นที่ worker รันจริงแล้วประทับเอง)
+ *  ★ ต้องเช็ค **ก่อน** verify/keepDates — ป้ายหาย/รูปผิดต้องล้มก่อนเสียเวลารัน gate (C1) */
+function resolveTrailer(sym, aiModel) {
   const file = parseAiModel(aiModel);
-  if (aiModel && !file) throw new Error(`${sym}: ป้าย ai-model ในใบ ("${aiModel}") อ่านไม่ออก — ต้องเป็นรูป "Claude <ตระกูล> <เวอร์ชัน>" (E28) แก้ใบก่อน`);
-  if (!file) {   // ไม่มีป้ายในใบเลย (ไฟล์หาย/ยังไม่เขียน) — ทางเดิม: state/--model · gate จะฟ้อง E28 ต่อเองอยู่แล้ว
-    const key = resolveModel(sym, rec, override);
-    return { key, trailer: trailer(key), warn: null, source: override ? 'flag' : 'state' };
-  }
-  if (!MODEL_NAME[file.key]) throw new Error(`${sym}: ใบประทับ ai-model "${file.text}" — นอกกติกา §3.2 (Sonnet/Opus เท่านั้น) ตรวจว่า worker รันด้วยรุ่นอะไรจริงก่อน push`);
-  if (override && override !== file.key) throw new Error(`${sym}: --model ${override} ขัดกับป้ายในใบ "${file.text}" — ใบคือรุ่นที่รันจริง (worker ประทับเอง) · ถ้าป้ายในใบผิดให้แก้ใบ ไม่ใช่ push ด้วยป้ายที่ขัดกัน`);
-  const warn = rec && rec.model && rec.model !== file.key
-    ? `${sym}: state บอกโมเดล "${rec.model}" (แผนของ prep) แต่ใบประทับ "${file.text}" — ใช้ตามใบ แล้วอัปเดต state ให้`
-    : null;
-  return { key: file.key, trailer: `Co-Authored-By: ${file.text} <noreply@anthropic.com>`, warn, source: 'report' };
+  if (!file) throw new Error(`${sym}: ป้าย ai-model ในใบ ("${aiModel || '-'}") อ่านไม่ได้ — ต้องเป็นรูป "Claude <ตระกูล> <เวอร์ชัน>" (E28) แก้ใบก่อน`);
+  return `Co-Authored-By: ${file.text} <noreply@anthropic.com>`;
 }
-/** ป้าย ai-model ของใบ (ไม่มีไฟล์ = null — ให้ resolveTrailer ตกไปทางเดิม) · v2 = <meta ai-model> · v3 = meta.aiModel */
+/** ป้าย ai-model ของใบ (ไม่มีไฟล์ = null — resolveTrailer ล้มพร้อมบอกสาเหตุ) · v2 = <meta ai-model> · v3 = meta.aiModel */
 function reportAiModel(sym, dir) {
   const m = RS.metaLite(sym, dir || path.join(ROOT, 'reports'));
   return m ? m.aiModel : null;
@@ -126,7 +99,7 @@ function shipPhaseOf(sym, rec, g) {
   const inp = g || {};
   if (landedOnOrigin({ ancestor: inp.ancestor, originSubjects: inp.originSubjects, subject })) return 'pushed';
   // ★ ขาสำรองนี้หลวม (รูป commit มาตรฐาน ไม่ใช่ subject เป๊ะ) ⇒ ต้องมี **หลักฐานว่ารอบนี้ทำงานจริง** (`postcheck`) กำกับ
-  //   ไม่งั้น `ship <SYM>` บนแถวว่าง (state หาย — ทางที่ C1 ออกแบบไว้ให้ใช้ `--model`) จะไปเจอ commit ของการวิเคราะห์
+  //   ไม่งั้น `ship <SYM>` บนแถวว่าง (state หาย) จะไปเจอ commit ของการวิเคราะห์
   //   ครั้งก่อนบน origin แล้วตอบ "ขึ้นไปแล้ว" ทั้งที่ worker ยังไม่ได้เขียนไฟล์ = ชี้ผิดทางแบบกลับด้านของบั๊กเดิม
   //   (`--since` ของ caller เป็นราย **วัน**: re-flag วันเดียวกันหลัง ship อาจชนกับ commit ก่อนหน้าได้ในทางทฤษฎี —
   //    ไม่เกิดจริงกับ cron 04:00 น. และแถวใหม่ทุกแถวมี committedSubject ซึ่งมี MOS อยู่ในหัวข้อแล้ว)
@@ -238,9 +211,8 @@ function shipStock(sym, opts) {
 
   const guardErr = postcheckGuard(sym, rec, st.startedAt);
   if (guardErr && !o.force) throw new Error(guardErr);
-  // โมเดล/trailer ต้องตัดสินก่อน verify/keepDates เสมอ — ล้มตรงนี้ราคาถูกที่สุด (C1)
-  const tr = resolveTrailer(sym, reportAiModel(sym), rec, o.model);
-  if (tr.warn) console.log('⚠ ' + tr.warn);
+  // trailer ต้องตัดสินก่อน verify/keepDates เสมอ — ล้มตรงนี้ราคาถูกที่สุด (C1)
+  const tr = resolveTrailer(sym, reportAiModel(sym));
   if (o.tags) must('node', ['tools/tag-apply.js', sym, ...o.tags.split(/\s+/).filter(Boolean)], 'tag-apply');
   verify();
   keepDates();
@@ -274,10 +246,10 @@ function shipStock(sym, opts) {
   }
   const sm = RS.stockMeta(sym, path.join(ROOT, 'reports'));   // v2 = บล็อก stock-meta · v3 = compute().sm (MOS ของ commit message)
   const msg = o.message || commitMessage(sym, rec, sm);
-  must('git', commitArgs(`${msg}\n\n${tr.trailer}`, files), 'git commit');
+  must('git', commitArgs(`${msg}\n\n${tr}`, files), 'git commit');
   // ★ บันทึกทันทีหลัง commit **ก่อน** push — push ล้ม/ถูกเลื่อน แล้วสมุดบัญชีต้องยังรู้ว่า commit นี้มีอยู่จริง
   //   (นี่คือหลักฐานที่ `reconcile()` ใช้ตามหาใบบน origin ภายหลัง แม้ rebase จะเขียน sha ใหม่ก็ยังเหลือ subject)
-  S.update(sym, { committedSha: run('git', ['rev-parse', 'HEAD']).out.trim() || null, committedSubject: msg, committedAt: todayBangkok(), model: tr.key });
+  S.update(sym, { committedSha: run('git', ['rev-parse', 'HEAD']).out.trim() || null, committedSubject: msg, committedAt: todayBangkok() });
   if (!shouldPush(o)) { console.log(`✅ ${sym} commit แล้ว: ${msg}`); console.log(NO_PUSH_NOTE); return; }
   if (!pushIfClean(sym)) return;
   S.update(sym, { shippedAt: todayBangkok() });
@@ -472,15 +444,13 @@ function migratePlan(syms, probe) {
   return { files, refusals };
 }
 /** ship --migrate "SYM SYM…" (Plan 4b · 4c batches): commit เดียวต่อชุด "migrate: v3 …" (−.html +.json) + reports.json ถ้าเปลี่ยน · ไม่ stage tools/seeds.json (T9 M-3 · final review N-4)
- *  ★ ทุกอย่างที่ล้มได้โดยไม่ต้องรันอะไร (symbol ว่าง · ไม่มี --model · แผนถูกปฏิเสธ) ล้มก่อน verify เสมอ */
+ *  ★ ทุกอย่างที่ล้มได้โดยไม่ต้องรันอะไร (symbol ว่าง · แผนถูกปฏิเสธ) ล้มก่อน verify เสมอ */
 function shipMigrate(symsArg, opts) {
   const o = opts || {};
   // Plan 4c-prep (batch runner): skipVerify = runner รัน npm run verify เองครั้งเดียวก่อน push ทุก N commit — ใช้ได้เฉพาะคู่ --no-push
   if (o.skipVerify && !o.noPush) throw new Error('ship --migrate: skipVerify ใช้ได้เฉพาะกับ --no-push (runner verify เองก่อน push)');
   const syms = [...new Set(String(symsArg || '').split(/[\s,]+/).filter(Boolean).map((x) => x.toUpperCase()))];
   if (!syms.length) throw new Error('ship --migrate ต้องระบุ symbol อย่างน้อย 1 ตัว ("BBL CASY")');
-  if (!o.model) throw new Error('ship --migrate: ไม่มี model — ต้องใส่ --model sonnet|opus (trailer ของ commit migrate ต้องตรงกับรุ่นที่รัน convert)');
-  const tr = trailer(resolveModel('ship --migrate', null, o.model));   // N-1: ข้อความ error ขึ้นต้นด้วยคำสั่ง ไม่ใช่เหมือน symbol
   const jsonPath = (x) => path.join(ROOT, 'reports', `${x}.json`);
   const probe = (x) => ({ json: fs.existsSync(jsonPath(x)), html: fs.existsSync(path.join(ROOT, 'reports', `${x}.html`)),
     migrated: fs.existsSync(jsonPath(x)) && isMigratedDoc(jsonPath(x)),
@@ -491,7 +461,7 @@ function shipMigrate(symsArg, opts) {
   // M-3: ไม่ stage tools/seeds.json — convert ไม่แตะสีแบรนด์ · seeds ที่สกปรกมาจาก pick-brand ของ worker ใบอื่น (ห้ามกวาดเข้า commit migrate)
   const files = plan.files.concat(['reports.json'].filter((f) => run('git', ['status', '--porcelain', '--', f]).out.trim()));
   must('git', ['add', '--', ...files], 'git add');
-  must('git', commitArgs(`migrate: v3 ${syms.join(' ')}\n\n${tr}`, files), 'git commit');
+  must('git', commitArgs(`migrate: v3 ${syms.join(' ')}\n\nCo-Authored-By: Claude <noreply@anthropic.com>`, files), 'git commit');
   console.log(`✅ migrate: v3 ${syms.join(' ')} — commit แล้ว (${plan.files.length / 2} ใบ · −.html +.json)`);
   if (!shouldPush(o)) { console.log(NO_PUSH_NOTE); return; }
   pushWithRebase();
@@ -555,5 +525,5 @@ function status() {
   if (stale.length) console.log(`ค้างจากรอบก่อน — ยังไม่นับเป็น flag ใหม่ของรอบนี้ (${stale.length}): ${stale.join(' ')}`);
 }
 
-module.exports = { shipStock, shipPrepatch, shipMigrate, migratePlan, v3HashPair, isMigratedDoc, filesToAdd, V3_REPORT_RE, status, commitMessage, commitArgs, trailer, resolveModel, resolveTrailer, reportAiModel,
+module.exports = { shipStock, shipPrepatch, shipMigrate, migratePlan, v3HashPair, isMigratedDoc, filesToAdd, V3_REPORT_RE, status, commitMessage, commitArgs, resolveTrailer, reportAiModel,
   landedOnOrigin, shipPhaseOf, rowsToHeal, reconcile, dirtyTracked, pushIfClean, shouldPush, closeIssueIfEmpty, closeIssueIfNoLlmRows, prepatchBlockers, prepatchRefusal, prepatchCandidates, parsePorcelain, parsePorcelainZ, unquotePath, pendingCommitFor, postcheckGuard, STOCK_FILES, TITLE };

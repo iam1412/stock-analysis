@@ -197,7 +197,7 @@ function briefOf(sym, m, k2, gate, cmp, info, o) {
     '- scenarios.cases[i].desc: คอลัมน์ v2 ไม่มีแถว "สถานการณ์" → ลบคีย์ desc ออก (สตริงว่างยังผิด) — ห้ามแต่งถ้อยคำ');
   L.push('', '## Next', '', `1. แก้ \`${o.docRel}\` ให้ gate ผ่านและตัวเลขหลักตรงตารางด้านบน โดยใช้เฉพาะตัวเลข/ถ้อยคำในหน้า v2`,
     `2. \`node tools/migrate-v3.js adopt ${sym}${o.docArg}\` (reports/ จริงต้องตั้ง MIGRATE_V3_ALLOW_REAL=1)`,
-    `3. controller: \`npm run queue -- ship --migrate "${sym}" --model opus --no-push\``, '');
+    `3. controller: \`npm run queue -- ship --migrate "${sym}" --no-push\``, '');
   return L.join('\n');
 }
 
@@ -335,7 +335,7 @@ function runAdopt(symIn, opts, log, mv, deps) {
     return 1;
   }
   say(`✓ ${sym}: เขียน ${sym}.json · ลบ ${sym}.html · checkDoc 0 error${g2.warnings && g2.warnings.length ? ` · ${g2.warnings.length} warning` : ''} · ตัวเลขหลักตรง v2${drifts.length ? ` (drift ${drifts.length} ข้อ ≤ 1 หน่วยที่พิมพ์ — --accept-drift)` : ''}`);
-  say(`ต่อไป (controller): npm run build → npm run queue -- ship --migrate "${sym}" --model opus --no-push`);
+  say(`ต่อไป (controller): npm run build → npm run queue -- ship --migrate "${sym}" --no-push`);
   return 0;
 }
 

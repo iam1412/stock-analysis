@@ -5,7 +5,7 @@
  *   บนเครื่องเดียวกัน** — คนละเครื่องยังแยกกันอยู่ (open-item #22)
  * stocks[SYM] = { reason, bucket, oldPrice, currency, footerAge, skip, flaggedAt   ← preflight (ทุกรอบ)
  *                 · prePatched | prePatchRejected                                  ← preflight หลังยิง gate ตามผล pre-patch
- *                 · mode, model, effort, prepAt, escalated, epsScreen, snapDeltas  ← prep (`escalated` ที่นี่ = **boolean** ของ EPS screen)
+ *                 · mode, effort, prepAt, escalated, epsScreen, snapDeltas  ← prep (`escalated` ที่นี่ = **boolean** ของ EPS screen)
  *                 · fyYears                                                        ← prep (Task 24 · #7 GABLE — จำนวน FY ที่มี EPS(dil) จริงในตาราง [3] · postcheck เทียบกับ f55)
  *                 · postcheck: 'pass'|'review', postcheckAt                        ← postcheck
  *                 · committedSha, committedSubject, committedAt                    ← ship <SYM> ทันทีหลัง `git commit` (ก่อน push — push ล้มก็ยังมีหลักฐาน)
@@ -46,10 +46,10 @@ function save(s) {
   return s;
 }
 /** ฟิลด์ที่เป็นของ "รอบ" ไม่ใช่ของ symbol — flag ใหม่มา = ล้างทิ้ง ไม่งั้นคำสั่งของรอบก่อนสั่งงานรอบนี้ (Task 21)
- *  รายการบังคับจากรีวิว: shippedAt/postcheck/postcheckAt/prepAt/prePatchRejected/prepatchShippedAt/mode/model
+ *  รายการบังคับจากรีวิว: shippedAt/postcheck/postcheckAt/prepAt/prePatchRejected/prepatchShippedAt/mode
  *  + `prePatched` ที่เพิ่มเอง — `prep.js` อ่านค่านี้ไปบอก worker ว่า "ราคา patch มาแล้ว" ค้าง = สั่งงาน worker ผิด
  *  (`escalated`/`effort`/`epsScreen`/`snapDeltas` ไม่ล้าง — เป็นข้อมูลประกอบ ไม่มีใครอ่านไปตัดสินใจ และ prep เขียนทับทุกครั้ง) */
-const ROUND_FIELDS = ['shippedAt', 'postcheck', 'postcheckAt', 'prepAt', 'prePatchRejected', 'prepatchShippedAt', 'mode', 'model', 'prePatched',
+const ROUND_FIELDS = ['shippedAt', 'postcheck', 'postcheckAt', 'prepAt', 'prePatchRejected', 'prepatchShippedAt', 'mode', 'prePatched',
   'committedSha', 'committedSubject', 'committedAt'];
 /** แถวนี้เป็นของรอบปัจจุบันไหม — ใช้กรองก่อนนับ/ก่อนปิด issue (แถวรอบเก่าไม่ใช่งานของรอบนี้)
  *  ★ ไม่มี `startedAt` (state เก่า/เทส) หรือแถวไม่มี `flaggedAt` = นับด้วยเสมอ — กันของเดิมหายเงียบ */

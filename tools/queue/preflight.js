@@ -8,7 +8,7 @@
  *   (parseV3PatchResult) · พิมพ์ขั้นที่ยังต้องทำเอง
  *   · ปฏิทินงบ (WS6 ข้อ 2): flip ที่ "งบออกหลังวันวิเคราะห์" ยกเป็น LIGHT — earnings-calendar.json (ยังไม่เปิดใช้ · docs/price-refresh.md)
  *   · คิวตามอายุ (WS6 ข้อ 3): ใบเกิน STALE_DAYS เข้าคิวเองแม้ราคาไม่ขยับ — ทยอย ageLimit ตัว/รอบ แก่สุดก่อน (--age N / --no-age)
- * ★ ไม่ทำแทน: probe โมเดล (ต้อง spawn subagent) · ยืนยันเพิกถอน · แก้ plumbing · ตัดสินใจกำกวม
+ * ★ ไม่ทำแทน: ยืนยันเพิกถอน · แก้ plumbing · ตัดสินใจกำกวม
  */
 const fs = require('fs');
 const path = require('path');
@@ -86,7 +86,7 @@ function ageQueue(today, opts) {
 /** flaggedAt ของแถวอายุสังเคราะห์ (open-item #26) — ต้อง "ต่อเนื่อง" ข้ามวันถ้ายังเป็นเคสเดิมที่ยังไม่ ship
  *  ★ ทำไมต้องมี: plan() เดิมตั้ง `flaggedAt: today` ให้แถวสังเคราะห์ทุกครั้งไม่ว่าจะเคยเจอมาก่อนหรือไม่ ⇒ preflight
  *  ที่รันคนละวันในรอบเดียวกัน (เช่น worker ยังไม่เสร็จ ยังไม่ ship) จะได้ flaggedAt ใหม่ทุกวัน ⇒ isNewFlag() เห็นว่า
- *  flag "เปลี่ยน" ⇒ upsertRow ล้าง model/prepAt/postcheck ของรอบเดิมทิ้งเงียบ ๆ (กู้คืนได้ด้วย prep <SYM>/--model มือ
+ *  flag "เปลี่ยน" ⇒ upsertRow ล้าง prepAt/postcheck ของรอบเดิมทิ้งเงียบ ๆ (กู้คืนได้ด้วย prep <SYM> มือ
  *  เท่านั้น) ทั้งที่ตัวคิวอายุไม่ได้มี "flag เขียนใหม่" แบบ price-flags.json จริง — เป็นเคสเดิมที่ preflight สร้างขึ้นเอง
  *  ทุกครั้งที่รัน ⇒ ต้องผูกความต่อเนื่องกับ state (opts.priorStocks) ไม่ใช่ประทับวันนี้ดะ
  *  กติกา: เคยเป็น 'age-gt-90d' มาก่อน + มี flaggedAt เดิม + **ยังไม่ ship** (shippedAt ว่าง) ⇒ ใช้ flaggedAt เดิม
@@ -232,7 +232,7 @@ function roundStart(rows, prev, today, stocks) {
  *  เกณฑ์เดียว: **`flaggedAt` ไม่เท่าเดิม** (ยังไม่มีแถวเลย = ใหม่แน่นอน)
  *  รีวิวเขียนเกณฑ์ไว้ 3 ข้อ — (ก) flaggedAt ใหม่กว่า (ข) แถว synthetic (ค) แถวเดิมมี `shippedAt` — ทั้งสามข้อ
  *  ยุบลงเป็น "flaggedAt เปลี่ยน" ได้หมดในทางปฏิบัติ และ**ต้อง**ยุบ ไม่งั้นเจอ regression สองทาง:
- *    · "synthetic = ใหม่เสมอ" ⇒ preflight ที่รันซ้ำ**วันเดียวกัน**ล้าง prepAt/model ของใบที่ prep ไปแล้ว → `ship` ตายที่ resolveModel
+ *    · "synthetic = ใหม่เสมอ" ⇒ preflight ที่รันซ้ำ**วันเดียวกัน**ล้าง prepAt/postcheck ของใบที่ prep ไปแล้ว → `ship` ตายที่ postcheckGuard
  *    · "มี shippedAt = ใหม่เสมอ" ⇒ preflight ที่รันซ้ำในรอบเดิม (flag ยังอยู่ใน price-flags.json เพราะ cron ยังไม่รันใหม่)
  *      ล้าง shippedAt ของใบที่ push ไปแล้ว → ตัวนับ X/Y ถอยหลัง
  *  flag ที่ cron เขียนใหม่จริง ๆ มี `flaggedAt` ของวันนั้นเสมอ (flag เก่าหายไปตอนรายงานสด) ⇒ (ก)/(ข)/(ค) ยังถูกดักครบ */
@@ -278,7 +278,6 @@ function unknownSummary(rows) {
 function manualSteps(rows) {
   const L = ['\n── ขั้นที่ต้องทำเอง (script ทำแทนไม่ได้) ──'];
   let n = 0;
-  L.push(`${++n}. probe โมเดล: spawn subagent ไม่ใส่ model ให้ตอบบรรทัด "You are powered by the model named …" (CLAUDE.md §3.2) แล้ว pin ทุก call`);
   const d = rows.filter((r) => r.bucket === 'DELIST');
   if (d.length) L.push(`${++n}. DELIST ${d.map((r) => r.symbol).join(' ')}: เช็คเปลี่ยนชื่อก่อน (TradingView symbol-search · Yahoo search prevName — แท่ง Yahoo ไม่ใช่หลักฐาน) → เปลี่ยนชื่อ = เพิ่ม tools/symbol-map.json แล้ว --alive · ไม่ใช่ → ยืนยันแหล่งปฐมภูมิ (SEC Form 25/8-K · หน้า SET) → ลบรายงาน + node tools/tag-apply.js --prune`);
   const rn = rows.filter((r) => r.bucket === 'RENAME');

@@ -1,7 +1,7 @@
 'use strict';
 /**
  * postcheck <SYM> — ขั้น C1–C3 · C10–C11 + สิ่งที่ memory สั่งให้ controller ดูเอง (docs-audit §5):
- *   npm test -- SYM (0 error) · spotcheck · grep ราคาเดิมค้างทั้งไฟล์ (gate มองไม่เห็น prose) · ai-model ตรงกับที่ spawn
+ *   npm test -- SYM (0 error) · spotcheck · grep ราคาเดิมค้างทั้งไฟล์ (gate มองไม่เห็น prose)
  *   · EPS ฐาน ≤ 0 ⇒ stock-meta.pe ต้อง null (roe = เตือน) · footer "ข้อมูล ณ" = วันนี้ + พ.ศ.
  * ★ ไม่ทำแทน: ชั้น 0 valuation (cluster/|MOS|>40%/สมอตาย/ตระกูลเดียว) — คนอ่าน spotcheck + W18/W05 เอง
  */
@@ -9,12 +9,10 @@ const path = require('path');
 const { run, ROOT } = require('./sh.js');
 const S = require('./state.js');
 const { todayBangkok } = require('./footer-date.js');
-const { parseAiModel } = require('../report-meta.js');
 const RS = require('../report-source.js');   // ใบ v2 + v3 (Plan 2b)
 const P3 = require('../v3/prose.js');
 
 const REPORTS = path.join(ROOT, 'reports');
-const MODEL_RE = { sonnet: /sonnet/i, opus: /opus/i };
 
 /** ราคาเดิม (ก่อน pre-patch) ที่ยังโผล่ในเนื้อความ — ทั้งรูปทศนิยม/จำนวนเต็ม/มี comma · ข้ามบล็อก JSON */
 function findOldPrice(html, oldPrice) {
@@ -39,10 +37,9 @@ function checkFyYears(f55, fyYears) {
   return null;
 }
 
-/** ตรวจ meta ที่ gate ไม่รู้: ai-model vs โมเดลที่ spawn · pe/roe เมื่อขาดทุน · footer */
-function checkMeta(ctx, model, fd, today) {
+/** ตรวจ meta ที่ gate ไม่รู้: pe/roe เมื่อขาดทุน · footer */
+function checkMeta(ctx, fd, today) {
   const issues = [];
-  if (model && ctx.aiModel && MODEL_RE[model] && !MODEL_RE[model].test(ctx.aiModel)) issues.push(`ai-model "${ctx.aiModel}" ไม่ตรงโมเดลที่ spawn (${model}) — worker ต้องประทับรุ่นที่รันจริง`);
   const sm = ctx.sm && ctx.sm.ok ? ctx.sm.data : null;
   if (ctx.baseEPS != null && ctx.baseEPS <= 0 && sm) {
     if (sm.pe !== null && sm.pe !== undefined) issues.push(`EPS ฐาน ${ctx.baseEPS} ≤ 0 แต่ stock-meta.pe = ${sm.pe} (ต้อง null)`);
@@ -98,7 +95,7 @@ function postcheck(sym, opts) {
   const { buildCtx } = require('../../test/check-reports.js');
   const ctx = buildCtx(RS.renderedHtml(sym, REPORTS), sym + '.html');   // v2 = expandReport(ต้นฉบับ) เหมือนเดิม · v3 = หน้าที่ build render
   const lite = RS.metaLite(sym, REPORTS);   // วันวิเคราะห์: v2 footer "ข้อมูล ณ" · v3 meta.analysisDate + dateEra
-  issues.push(...checkMeta(ctx, o.model || rec.model, lite && lite.analysisDate ? { iso: lite.analysisDate, era: lite.era } : null, todayBangkok()));
+  issues.push(...checkMeta(ctx, lite && lite.analysisDate ? { iso: lite.analysisDate, era: lite.era } : null, todayBangkok()));
   const fyIssue = checkFyYears(ctx.mf && ctx.mf.values ? ctx.mf.values.f55 : null, rec.fyYears);
   if (fyIssue) issues.push(fyIssue);
   // ช่อง required ที่ manifest อ่านไม่ได้ = โครงที่ worker เขียนไม่ครบ (W21 ใน gate เป็น warn จึงไม่บล็อก push เอง)
@@ -107,14 +104,7 @@ function postcheck(sym, opts) {
     issues.push(`manifest: ช่อง required อ่านไม่ได้ ${ctx.mf.missing.join(' ')} (W21 — worker เขียนโครงไม่ครบ)`);
 
   const verdict = issues.length ? 'review' : 'pass';
-  // ★ บันทึก "โมเดลที่รันจริง" จากป้ายในใบทับแผนของ prep — `state.model` เดิมเป็นแค่แผน (`--model || sonnet`)
-  //   ที่ไม่มีใครเขียนทับเมื่อ controller เปลี่ยนใจตอน spawn ⇒ trailer ของ ship ผิดมาแล้ว (GNRC/SSP 20 ก.ย. 69)
-  //   ไม่บันทึกเมื่อ `--model` ที่สั่งมาขัดกับใบ — เคสนั้นขึ้นเป็น issue ให้คนตัดสินก่อน (ห้ามเลือกข้างเงียบ ๆ)
-  const ran = parseAiModel(ctx.aiModel);
-  const conflicted = !!(o.model && ran && o.model !== ran.key);
-  const modelPatch = ran && !conflicted && ran.key !== rec.model ? { model: ran.key } : {};
-  if (modelPatch.model) console.log(`ℹ บันทึกโมเดลที่รันจริงจากป้ายในใบ: ${rec.model || '-'} → ${ran.key} ("${ran.text}")`);
-  S.update(sym, { postcheck: verdict, postcheckAt: todayBangkok(), ...modelPatch });
+  S.update(sym, { postcheck: verdict, postcheckAt: todayBangkok() });
   console.log(`\n=== postcheck ${sym}: ${verdict === 'pass' ? '✅ ผ่าน' : `⚠ ต้องดู ${issues.length} ข้อ`} ===`);
   for (const i of issues) console.log('  ✗ ' + i);
   for (const n of notes) console.log('  · ' + n);
