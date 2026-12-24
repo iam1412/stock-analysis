@@ -7,17 +7,18 @@
   "meta": {
     "company": "Regions Financial Corporation",
     "exchange": "NYSE",
-    "sub": "Top-10 US bank by assets (~$160B, 15 Sun Belt + Midwest states, ~1,300 branches) • Commercial + Consumer Banking + Wealth Management/Capital Markets • Sun Belt growth exposure (AL, FL, GA, TN, TX focus) • Conservative CRE underwriting vs peers • NIM beneficiary in rising rate cycle; normalization as rates decline • ~4.2% dividend yield + buyback capacity",
+    "sub": "ธนาคารภูมิภาคสหรัฐ สินทรัพย์ราว $163B เน้นตลาดฝั่งใต้และ Midwest • ธุรกิจ Commercial, Consumer Banking, Wealth Management และ Capital Markets • NIM (FTE) 3.68% และ ROTCE 21.27% ใน Q3 2569",
     "headerTags": [
       "Financials — Regional Banking",
       "Sun Belt / Southeast US"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Regions Financial Q3 2026 earnings release (SEC 8-K ex.99.1)",
+      "Regions Q3 2026 earnings call transcript (16 ต.ค. 2569)",
       "StockAnalysis.com",
-      "MarketBeat"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#0da666",
@@ -93,14 +94,14 @@
     }
   },
   "fundamentals": {
-    "eps": 2.46,
+    "eps": 2.55,
     "dps": 1.2,
-    "shares": 851929506,
+    "shares": 848847340,
     "peAvg5y": 9.5,
-    "bvps": 21.21,
-    "netIncome": 2150000000,
-    "roe": 11.87,
-    "revenue": 7238000000,
+    "bvps": 19.38,
+    "netIncome": 2213000000,
+    "roe": 12.38,
+    "revenue": 7332000000,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
@@ -111,7 +112,8 @@
         "multiple": 9.5,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "P/E {{leg1.multiple}} คือมัธยฐาน 5 ปีของ RF เอง (FY2021–FY2025 ช่วง 8.5–11.3x · ราคาเฉลี่ยของงวด ÷ EPS diluted) คูณ EPS TTM แบบ GAAP ถึง Q3 2569 · มาจากประวัติ แม้บังเอิญใกล้ P/E วันนี้"
     },
     {
       "method": "ddm",
@@ -120,7 +122,8 @@
         "g": 4,
         "r": 9
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D₀ = {{dps}}/ปี (จ่ายไตรมาสละ $0.30) · g 4% และ r 9% เป็นสมมติฐานของผู้วิเคราะห์ คงจากรอบก่อน · ไม่รวมผลของการซื้อหุ้นคืน"
     }
   ],
   "fvWeights": null,
@@ -141,25 +144,28 @@
     ],
     "custom": [
       {
-        "label": "NIM / CET1 Ratio",
-        "value": "3.67% / 10.7%",
-        "note": "NIM Q1 2569 FTE; CET1 แข็งแกร่ง"
+        "label": "NIM / CET1",
+        "value": "3.68% / 10.8%",
+        "note": "Q3 2569 · NIM แบบ FTE · CET1 เป็นค่าประมาณของบริษัท"
       },
       {
-        "label": "Beta / NCO ratio",
-        "value": "1.03 / 0.54%",
-        "note": "NPL 0.71% · Credit quality ดีต่อเนื่อง"
+        "label": "NCO / NPL ratio",
+        "value": "0.29% / 0.59%",
+        "note": "Q3 2569 (Q2: 0.42% / 0.67%)"
       }
     ],
     "notes": {
-      "mcap": "851.9M หุ้น • NYSE: RF",
+      "mcap": "848.8M หุ้นคงเหลือ • NYSE: RF",
       "peAvg5y": "ช่วง 8.5–11.3x (FY2021–FY2025, ราคาเฉลี่ยงวด ÷ EPS diluted)",
-      "netIncome": "FY2025: $2,061M (YoY +16.2%)",
-      "eps": "Q1 2569 EPS $0.62 (YoY +22%)",
-      "bvps": "TBVPS $13.69 (+11% YoY)",
-      "yield": "{{dps}}/หุ้น/ปี · Payout ~49% (DPS ÷ EPS TTM)"
+      "pbv": "TBVPS $12.65 (30 ก.ย. 2569)",
+      "netIncome": "TTM · FY2025: $2,061M (YoY +16.2%)",
+      "eps": "TTM GAAP · Q3 2569 $0.71 (adj. $0.73)",
+      "bvps": "ลดจาก $20.48 ณ 30 มิ.ย. 2569",
+      "roe": "ROTCE Q3 2569 = 21.27%",
+      "revenue": "TTM · FY2025 $7,056M",
+      "yield": "{{dps}}/หุ้น/ปี · Payout ~47% (DPS ÷ EPS TTM)"
     },
-    "hint": "ข้อมูล ณ TTM (StockAnalysis) / Q1 2569 (ผลไตรมาส)"
+    "hint": "TTM ถึง Q3 2569 (StockAnalysis) · งบดุลและคุณภาพสินเชื่อ ณ 30 ก.ย. 2569 (ประกาศผล Q3)"
   },
   "scenarios": {
     "years": 3,
@@ -172,179 +178,60 @@
         "growth": -3,
         "exitMultiple": 8.5,
         "divCum": 3.6,
-        "desc": "ภาวะถดถอย NIM ลดแรง NPL พุ่ง"
+        "desc": "เศรษฐกิจถดถอย NIM ลดแรง หนี้เสียกลับมาสูง"
       },
       {
         "growth": 5,
         "exitMultiple": 9.5,
         "divCum": 3.6,
-        "desc": "NIM ทรง loan growth 3–5% Sun Belt แข็งแกร่ง"
+        "desc": "NIM ทรงตัว สินเชื่อโตต่ำถึงปานกลาง ตัวคูณกลับสู่มัธยฐาน"
       },
       {
         "growth": 10,
         "exitMultiple": 11.3,
         "divCum": 3.6,
-        "desc": "Fed ลดดอกเบี้ย NIM ฟื้น loan growth เร่ง re-rating"
+        "desc": "สินทรัพย์ดอกเบี้ยคงที่ปรับราคาขึ้นต่อ สินเชื่อเร่งตัว ตลาดให้ตัวคูณสูงขึ้น"
       }
     ],
     "exitDp": 1,
-    "note": "ผลตอบแทนรวม 3 ปีรวมปันผลสะสม ~$3.60 (ประมาณ {{dps}}/ปี ไม่ปรับเพิ่ม) • P/E ออก Bear/Base/Bull = 8.5x / 9.5x / 11.3x คือต่ำสุด / มัธยฐาน / สูงสุดของประวัติ 5 ปี · Base case ให้ total return ราว +7.6% (~2.5%/ปี) เพราะ P/E ย้อนสู่มัธยฐานหักล้าง EPS growth ~5% ส่วนใหญ่ • ความเสี่ยงสำคัญ: NIM normalization จาก Fed rate cuts + credit cycle กลับมา (NCO ปัจจุบัน 0.54% ยังต่ำ) + ความผันผวน commercial real estate exposure"
+    "note": "รวมปันผลสะสม 3 ปี ~$3.60 (คิดปีละ {{dps}} ไม่ปรับเพิ่ม) • P/E ออก {{scn.bear.exit}} / {{scn.base.exit}} / {{scn.bull.exit}} คือต่ำสุด / มัธยฐาน / สูงสุดของประวัติ 5 ปี • EPS ฐาน {{baseEps}} (TTM GAAP) • Base case ให้ผลตอบแทนรวม {{scn.base.ret}} • ความเสี่ยงหลัก: ดอกเบี้ยเปลี่ยนทิศและวัฏจักรสินเชื่อ (NCO Q3 อยู่ระดับต่ำที่ 0.29%)"
   },
   "analyst": {
-    "target": 32.99,
-    "n": 20,
+    "target": 30.59,
+    "n": 21,
     "rating": "Hold",
     "asOf": null
   },
   "prose": {
-    "chart": "ตามกราฟรายเดือน RF ขยับขึ้นจากจุดต่ำสุดของช่วงที่ <b>$24.20</b> (ปลายเดือน ต.ค. 2568) ไปแตะ <b>$30.95</b> ในเดือน ก.ค. 2569 ก่อนย่อลงมาใกล้ {{px}} ณ วันที่ล่าสุด ราคาอยู่ในกรอบ 52 สัปดาห์ $22.70 – $32.47 (Yahoo/StockAnalysis) ณ ตอนนี้ราคาสูงกว่า Fair Value ที่ประเมิน {{fv}} (MOS {{mos}}) หลังปรับฐานตัวคูณเป็นมัธยฐานย้อนหลังของตัวเอง — ตลาดกำลังจ่ายตัวคูณสูงกว่าทุกปีในช่วง FY2021–FY2025 ซึ่งสะท้อน premium ด้านคุณภาพสินเชื่อและ ROTCE Q1 2569 ที่ 18.26%",
-    "valuation": "P/E (มัธยฐานประวัติ) และ DDM (r 9% g 4%) ให้ค่าใกล้กัน ($23–25) จากสองตระกูลสมมติฐานที่ต่างกัน ต่างกันไม่ถึง 2 เท่า จึงเฉลี่ยตรง ๆ ได้ — ขาที่รอบก่อนยึดเป้านักวิเคราะห์/ตัวคูณ 13x ถูกถอดออกแล้ว มูลค่าเฉลี่ย {{fv}} บ่งชี้ว่าราคาปัจจุบัน {{px}} <b>สูงกว่า intrinsic value</b> (MOS {{mos}}) — เป้านักวิเคราะห์ Hold ที่ {{analyst.target}} ({{analyst.pct}}) อยู่เหนือ FV มาก จึงเป็นเพียงบริบทเทียบเคียง ไม่ได้เป็นขาของ FV · ความไว: ถ้าใช้ P/E 11.3x (สูงสุดในประวัติ) ขา P/E เป็น $27.80 และ FV เฉลี่ยราว $26.38 ซึ่งราคายังสูงกว่า นักลงทุน value ควรรอราคาลงสู่โซน MOS 20% ({{mos20}}) หรืออย่างน้อยใกล้ FV ก่อนสะสม",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ <b>เหนือ Fair Value {{fv}}</b> (MOS {{mos}}) — stock ซื้อขายที่ premium ต่อ intrinsic value โซนน่าสนใจสำหรับ value investor คือ <b>ต่ำกว่า {{fv}}</b> (Fair Value) โดยเฉพาะโซน MOS 20–30% ที่ {{mos20}} ลงไปถึง {{mos30}} Analyst consensus \"Hold\" ที่เป้า {{analyst.target}} ({{analyst.pct}}) สูงกว่า FV ของเรา — ตัวเลขนี้เป็นบริบทเทียบเคียง ไม่ได้อยู่ใน FV",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม — รอ Pullback",
-    "verdictHeadline": "Quality Regional Bank ที่ราคาสะท้อน Sun Belt Premium ไปแล้ว — รอ Pullback ก่อนเข้า",
-    "verdictBody": "Regions Financial เป็น top-10 US bank ที่มีคุณภาพพอร์ตโฟลิโอดีกว่าคู่แข่ง regional — NCO ต่ำ, CRE conservative, CET1 แข็งแกร่ง, ROTCE 18.26% สูงสุดในประวัติ Q1 2569 สะท้อน execution ที่แข็งแกร่ง อย่างไรก็ดี ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสมโดยรวม {{fv}} (MOS {{mos}}) เมื่อใช้ P/E มัธยฐานประวัติและ DDM ส่วน analyst consensus เป็น \"Hold\" ที่ target {{analyst.target}} ({{analyst.pct}}) ซึ่งอยู่เหนือ FV ของเรา จึงไม่ใช่จังหวะ aggressive buy ณ ขณะนี้ นักลงทุน value ควรรอ pullback สู่โซน MOS 20% ({{mos20}}) ซึ่งจะให้ dividend yield ราว 5% และ MOS ที่มีความหมายก่อนเริ่มสะสม",
-    "strategy": "RF คือ quality regional bank ที่เหมาะกับ income investor ที่ต้องการ dividend yield 4%+ พร้อม Sun Belt growth optionality แต่ราคาปัจจุบันสะท้อน upside ส่วนใหญ่ไปแล้ว — รอจังหวะ pullback สู่โซน MOS 20% ({{mos20}}) เพื่อ entry ที่มี margin of safety หรือทยอยสะสมเมื่อราคาเข้าใกล้ {{fv}} หากต้องการ exposure Sun Belt banking ระยะยาว",
-    "disclaimerSources": "ที่มา: Yahoo Finance (ราคา ณ {{priceDate}}), StockAnalysis.com (Financial data, Analyst consensus), Regions Financial Q1 2569 Earnings Release (SEC 8-K, 17 เม.ย. 2569 ผ่าน Stocktitan.net), MarketBeat (Analyst forecasts)"
+    "chart": "ราคาล่าสุด {{px}} ({{priceDate}}) อยู่ในครึ่งล่างของกรอบ 52 สัปดาห์ {{range52w.lo}} – {{range52w.hi}} และใกล้มูลค่าเหมาะสมที่ประเมิน {{fv}} (MOS {{mos}}) ขณะที่ผลประกอบการ Q3 2569 ออกมาแข็งแรง: EPS $0.71 เพิ่ม 16% YoY และ ROTCE 21.27%",
+    "valuation": "ใช้สองวิธีจากคนละตระกูลสมมติฐาน คือ P/E ที่มัธยฐานประวัติของตัวเอง ({{leg1}}) และ DDM r 9% g 4% ({{leg2}}) ให้ค่าใกล้กัน จึงเฉลี่ยเท่ากันได้ มูลค่าเหมาะสม {{fv}} เทียบราคา {{px}} ให้ MOS {{mos}} · ไม่ใช้ DCF กับธนาคาร · Justified P/BV ใช้ (r,g) ชุดเดียวกับ DDM และจะให้ค่าสูงกว่านี้มาก (ราว $32) จึงเป็นบริบท ไม่นับเป็นขา · ความไว: ถ้าใช้ P/E 8.5x ค่าเฉลี่ยลงเหลือราว $23.3 ถ้าใช้ 11.3x ขึ้นเป็นราว $26.9 และถ้า r ของ DDM เป็น 10% ค่าเฉลี่ยราว $22.5 (คำนวณโดยผู้วิเคราะห์) ผลสรุปเรื่องถูกหรือแพงจึงขึ้นกับสมมติฐาน",
+    "gauge": "ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) โซนที่มีส่วนเผื่อความปลอดภัยจริงคือ MOS 20–30% ที่ {{mos20}} ลงไปถึง {{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}, คำแนะนำ Hold) สูงกว่ามูลค่าที่ประเมิน และใช้เป็นบริบทเท่านั้น",
+    "mos": "ราคาใกล้มูลค่าเหมาะสม — ส่วนเผื่อยังบาง",
+    "verdictHeadline": "ผลงาน Q3 แข็งแรง แต่ราคาใกล้มูลค่าเหมาะสม — รอส่วนเผื่อก่อนเข้า",
+    "verdictBody": "Regions ประกาศ Q3 2569 ด้วย EPS $0.71 (adj. $0.73) NIM 3.68% ROTCE 21.27% และ NCO ลดเหลือ 0.29% ค่า CET1 ประมาณการ 10.8% บริษัทคาดว่า NII Q4 2569 จะเพิ่ม 1–2% และ NIM ราว 3.70% โดยตั้งสมมติฐานว่า Fed ขึ้นดอกเบี้ยในเดือน ธ.ค. อย่างไรก็ดี BVPS ลดลงจาก $20.48 เหลือ $19.38 และ TCE/สินทรัพย์จับต้องได้ลดจาก 7.55% เหลือ 6.83% ในไตรมาสเดียว ที่ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) จึงยังไม่มีส่วนเผื่อที่มีความหมาย",
+    "strategy": "เหมาะกับนักลงทุนที่เน้นปันผล (yield {{yield}}) และรับความผันผวนของธนาคารได้ ผู้ที่ต้องการส่วนเผื่อควรรอโซน MOS 20% ({{mos20}}) หรือทยอยสะสมเป็นส่วนย่อย ติดตามทิศทางดอกเบี้ย ต้นทุนเงินฝาก และคุณภาพสินเชื่อรายไตรมาส",
+    "disclaimerSources": "ที่มา: Regions Financial ประกาศผล Q3 2026 (SEC 8-K, 16 ต.ค. 2569) และ earnings call transcript, StockAnalysis.com, Yahoo Finance (ราคา ณ {{priceDate}})"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (2 ตระกูลอิสระ)",
-    "chartHint": "ราคาปิดรายเดือน · ต.ค. 2568 – ก.ย. 2569"
+    "chartHint": "ราคาปิดรายเดือน 12 เดือนล่าสุด"
   },
   "catalysts": [
-    "<b>Sun Belt / Southeast Growth:</b> ประชากรและ GDP ในรัฐ FL, GA, TN, TX, AL เติบโตเหนือค่าเฉลี่ยสหรัฐ หนุน loan growth และ deposit inflows อย่างต่อเนื่อง",
-    "<b>ROTCE สูงสุดในประวัติ (18.26% Q1 2569):</b> สะท้อนประสิทธิภาพการดำเนินงานและ credit discipline — หนุน dividend growth + buyback ต่อเนื่อง",
-    "<b>Capital strength (CET1 10.7%):</b> ทุนแข็งแกร่งเหนือ requirement รองรับ buyback ~$401M ต่อไตรมาส ควบคู่ NII growth 2.5–4% FY2026",
-    "<b>NIM ฟื้นตัว Q2 2026:</b> Management คาด Q2 2026 NII rebound — exit NIM target \"low 3.70s\" ปลายปี 2026 หนุน earnings ครึ่งปีหลัง",
-    "<b>Conservative CRE underwriting:</b> CRE exposure ต่ำกว่าคู่แข่ง ลดความเสี่ยง credit event จาก office/retail CRE ที่กดดัน peers หลายราย",
-    "<b>Dividend growth:</b> DPS ล่าสุด {{dps}}/ปี (StockAnalysis) สูงกว่า $1.06 ที่ใช้ในรอบก่อน (+13%) สะท้อน confidence ของ management ใน earnings sustainability"
+    "<b>Fixed-rate repricing:</b> ผู้บริหารระบุว่าผลตอบแทนสินทรัพย์ดอกเบี้ยคงที่ที่ปล่อยใหม่ใน Q3 สูงกว่าส่วนที่ครบกำหนดราว 100 bps และคาดเป็น 100–125 bps ใน Q4",
+    "<b>Guidance Q4 2569:</b> NII เพิ่ม 1–2% และ NIM ราว 3.70% (สมมติว่า Fed ขึ้นดอกเบี้ยในเดือน ธ.ค.)",
+    "<b>รายได้ค่าธรรมเนียม:</b> Capital Markets และ Treasury Management ทำสถิติใน Q3 · คงคาด adjusted noninterest income ปี 2026 โต 3–5% โดยมีแนวโน้มอยู่ปลายล่าง",
+    "<b>ทุนเหนือเป้า:</b> CET1 รวม AOCI และเกณฑ์ Basel III ที่เสนอ ราว 10% เทียบเป้า 9.25–9.75% · Q3 ซื้อหุ้นคืน $95M และประกาศปันผลหุ้นสามัญ $255M",
+    "<b>คุณภาพสินเชื่อดีขึ้น:</b> NPL 0.59% และ criticized loans ธุรกิจลดเหลือ 4.71%",
+    "<b>ระบบเงินฝากใหม่บนคลาวด์:</b> บริษัทวางแผนย้ายลูกค้าในปี 2027 เสร็จราวปลาย Q2 ถึง Q3"
   ],
   "risks": [
-    "<b>NIM normalization:</b> Fed rate cuts กดดัน asset yields เร็วกว่า funding cost ลด — Q1 NIM ต่ำกว่าคาดจาก \"tighter asset spreads\" + higher-quality credit remixing",
-    "<b>Credit cycle กลับมา:</b> NCO 0.54% และ NPL 0.71% ยังต่ำ แต่ criticized loans 5.15% ของ business loans = signal ต้องติดตาม หากเศรษฐกิจไม่ soft landing",
-    "<b>Valuation stretch:</b> ราคา {{px}} สูงกว่า intrinsic value {{fv}} — Margin of Safety {{mos}} เป็นลบ หมายความว่าไม่มี cushion หากผลประกอบการผิดคาด และ P/E ปัจจุบันสูงกว่าทุกปีในประวัติ 5 ปี",
-    "<b>Rate sensitivity:</b> Beta 1.03 และ NIM sensitivity สูง — หาก Fed ลดดอกเบี้ยเร็วกว่าคาด NII อาจต่ำกว่า guidance 2.5–4% YoY",
-    "<b>Geographic concentration:</b> พึ่งพา Southeast/Midwest — natural disaster (hurricane season FL/Gulf Coast) หรือ economic weakness เฉพาะภูมิภาคกระทบ portfolio",
-    "<b>Regulatory / Basel III:</b> AOCI inclusion ลด CET1 จาก 10.7% เหลือ ~9.4% — Basel III endgame อาจเพิ่ม capital requirement กด ROE และ buyback capacity"
+    "<b>ดอกเบี้ยเปลี่ยนทิศ:</b> guidance และการปรับราคาสินทรัพย์ตั้งอยู่บนดอกเบี้ยที่สูง หาก Fed กลับมาลดเร็ว NIM อาจถูกกดดัน",
+    "<b>AOCI และ TCE:</b> BVPS ลดจาก $20.48 เป็น $19.38 และ TCE/สินทรัพย์จับต้องได้ 6.83% จาก 7.55% ในไตรมาสเดียว",
+    "<b>เงินฝาก:</b> เงินฝากลดลงเล็กน้อยจากลูกค้าองค์กรรายใหญ่ย้ายยอดออกนอกงบดุล และต้นทุนเงินฝากแบบมีดอกเบี้ยอยู่ที่ 1.70%",
+    "<b>วัฏจักรสินเชื่อ:</b> NCO 0.29% เป็นระดับต่ำ (Q3 2568 อยู่ที่ 0.55%) หากเศรษฐกิจชะลอ สำรองหนี้อาจต้องเพิ่ม",
+    "<b>ความกระจุกตัวเชิงภูมิศาสตร์:</b> พึ่งพาตลาดฝั่งใต้และ Midwest ซึ่งรวมพื้นที่เสี่ยงพายุเฮอริเคน",
+    "<b>ความเสี่ยงดีลในอนาคต:</b> ผู้บริหารกล่าวเมื่อ 16 ต.ค. 2569 ว่าปัจจุบันไม่สนใจซื้อกิจการธนาคารรับฝากเงิน แต่หากสนใจในอนาคตจะเน้นตลาดที่มีอยู่"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.46 (TTM) × P/E 9.5x — 9.5x คือมัธยฐาน P/E ย้อนหลัง 5 ปีของ RF เอง (FY2021–FY2025 ช่วง 8.5–11.3x, ราคาเฉลี่ยงวด ÷ EPS diluted) ที่มาคือประวัติ ไม่ใช่ตัวคูณของวันนี้; รอบก่อนใช้ 13x ที่ตั้งเอง ซึ่งสูงกว่าทุกปีในประวัติ จึงถอดออก",
-      "D₀ = $1.20 (dividend/หุ้น/ปี ตาม StockAnalysis) → D₁ = $1.20 × (1+4%) = $1.248; r 9%, g 4% (สมมติฐานของผู้วิเคราะห์เอง) → $1.248 / (9%−4%) = $24.96 — ตระกูล (r,g) ไม่ใช่ตระกูล P/E จึงนับเป็นเสียงอิสระอีกหนึ่งเสียง; Justified P/BV ใช้ (r,g) ชุดเดียวกัน จึงไม่นำมาเป็นขาแยก"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$32.99 (Hold · 20 analysts)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS -3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.25"
-          ],
-          [
-            "P/E ออก",
-            "8.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.60"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.85"
-          ],
-          [
-            "P/E ออก",
-            "9.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.60"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.27"
-          ],
-          [
-            "P/E ออก",
-            "11.3x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.60"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      19.1,
-      27.08,
-      36.95
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา RF",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "cards": {
-      "pe": {
-        "v": "~11.08x",
-        "d": "EPS TTM $2.46 (FY2025 $2.30, +7.0%)",
-        "op": "pxOverBase",
-        "base": 2.46
-      },
-      "pbv": {
-        "v": "1.29x / 1.99x",
-        "d": "BVPS $21.21 · TBVPS $13.69 (Q1 2569)",
-        "op": "pxOverBase",
-        "base": [
-          21.21,
-          13.69
-        ]
-      },
-      "roe": {
-        "v": "~11.87%",
-        "d": "ROTCE Q1 2569 = 18.26% (record)"
-      },
-      "revenue": {
-        "v": "$7,238M",
-        "d": "YoY +6.3% (TTM) • NIM FTE Q1 2569 3.67%"
-      }
-    }
-  },
-  "_sig": "sha256:e9e8363dbfabf9c74bea47b29dbf634b907824a1220e9d9c24d9d0676526580f"
+  "_sig": "sha256:0ad7416aa39b53f257c567b318f55f551b4dd340056418ea7e3cc5fd9cc0889f"
 }
