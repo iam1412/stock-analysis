@@ -7,17 +7,17 @@
   "meta": {
     "company": "Tapestry, Inc.",
     "exchange": "NYSE",
-    "sub": "Accessible luxury fashion • Coach (~89% revenue, handbags & accessories) • Kate Spade New York • North America & Greater China growth engine",
+    "sub": "Accessible luxury fashion • Coach (~88% ของยอดขาย Q1 FY2027) • Kate Spade New York • North America และ Greater China",
     "headerTags": [
       "Consumer Discretionary",
       "Accessible Luxury Fashion"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis",
-      "Finviz"
+      "Tapestry earnings releases (Finviz syndication)"
     ],
     "themeLegacy": {
       "accent": "#ac8b23",
@@ -93,44 +93,73 @@
     }
   },
   "fundamentals": {
-    "eps": 7.27,
+    "eps": 7.49,
+    "epsForward": 8.3,
     "dps": 1.85,
-    "bvps": 3.47,
-    "shares": 199390000,
-    "netIncome": 1528000000,
-    "fcf": 1813000000,
-    "roe": 197.1,
-    "revenue": 8004000000,
-    "grossMargin": 76.6,
-    "netDebt": 2800000000,
-    "epsBasis": "gaap-ttm"
+    "bvps": 1.74,
+    "shares": 196520000,
+    "netIncome": 1613000000,
+    "fcf": 1881000000,
+    "roe": 433.8,
+    "revenue": 8193000000,
+    "grossMargin": 77.1,
+    "netDebt": 3472000000,
+    "beta": 1.41,
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Normalized EPS)",
+      "label": "P/E มัธยฐานย้อนหลัง × EPS adjusted TTM",
+      "family": "market",
+      "role": "fv",
       "inputs": {
-        "multiple": 12,
-        "multipleSource": "median5y"
+        "multiple": 11.3,
+        "multipleSource": "median5y",
+        "multipleRange": [
+          9.9,
+          17.5
+        ]
       },
-      "override": {
-        "eps": 6.99,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "EPS non-GAAP TTM {{eps}} = FY2026 7.05 ดอลลาร์ + Q1 FY2027 1.82 ดอลลาร์ − Q1 FY2026 1.38 ดอลลาร์ · ตัวคูณ 11.3x = มัธยฐาน P/E (ราคาเฉลี่ยของปีงบ ÷ EPS GAAP diluted ของปีนั้น) จาก 4 ปีงบ FY2022–24 และ FY2026 ตัด FY2025 ที่กำไรต่ำผิดปกติ · กรอบ 9.9–17.5x · ข้อจำกัด: ตัวคูณในอดีตคิดบน EPS GAAP ส่วนตัวตั้งเป็น non-GAAP (เช่น FY2024 มีค่าใช้จ่ายพิเศษ ทำให้ GAAP ต่ำกว่า)"
     },
     {
       "method": "evebitda",
-      "label": "EV/EBITDA Valuation",
+      "label": "EV/EBITDA มัธยฐานย้อนหลัง × EBITDA adjusted TTM",
+      "family": "market",
+      "role": "fv",
       "inputs": {
-        "multiple": 9.3,
-        "multipleSource": "median5y"
+        "multiple": 9.2,
+        "multipleSource": "median5y",
+        "multipleRange": [
+          8.4,
+          14.2
+        ]
       },
       "override": {
-        "ebitda": 2045000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "ebitda": 2110000000,
+        "why": "EBITDA TTM $2.10B ของ StockAnalysis ปรับเป็นฐาน non-GAAP (บวกส่วนต่างกำไรจากการดำเนินงาน non-GAAP − GAAP ราว $11M)"
       },
-      "family": "market"
+      "note": "มัธยฐาน EV/EBITDA ปีงบ FY2022–26 คิดที่ราคาเฉลี่ยของงวด (9.2, 9.1, 8.4, 10.7, 14.2 เท่า; EBITDA และหนี้สุทธิรายปีถอดจาก StockAnalysis) · หักหนี้สุทธิรวมสัญญาเช่า $3.47B ให้ตรงฐานเดียวกับ EV ในอดีต"
+    },
+    {
+      "method": "dcf",
+      "label": "DCF 5 ปี (FCF to firm)",
+      "family": "rg",
+      "role": "fv",
+      "inputs": {
+        "g1": 5,
+        "years1": 5,
+        "tg": 2.5,
+        "r": 10.7,
+        "rfCurrency": "USD"
+      },
+      "override": {
+        "fcf": 1750000000,
+        "netDebt": 1778000000,
+        "why": "FCF ฐาน = guidance adjusted FCF FY2027 ใกล้ $1.7B (ต่ำกว่า TTM) บวกดอกเบี้ยสุทธิหลังภาษีราว $49M · หนี้สุทธิไม่รวมสัญญาเช่า = เงินกู้ $2.56B − เงินสดและเงินลงทุนระยะสั้น $0.78B"
+      },
+      "note": "r = WACC 10.7%: ต้นทุนส่วนทุน 11.4% (UST 10 ปี 5.03% ณ 23 ธ.ค. 2569 จากกระทรวงการคลังสหรัฐ + เบต้า 1.41 × ส่วนชดเชยความเสี่ยง 4.5% ซึ่งเป็นสมมติฐาน) ถ่วงหนี้ราว 10% ที่ต้นทุนหลังภาษีราว 4.5% (สมมติฐาน) · โต 5%/ปี (รายได้ FY2022–26 โตเฉลี่ยราว 4.6%) ระยะยาว 2.5% · มูลค่าช่วงท้ายราว 69% ของทั้งหมด · r 10.2–11.2% ให้ 107–123 ดอลลาร์ · FCF ฐาน 1.15–1.95 พันล้านดอลลาร์ ให้ 72–129 ดอลลาร์"
     }
   ],
   "fvWeights": null,
@@ -157,20 +186,25 @@
     ],
     "custom": [
       {
-        "label": "Forward P/E",
-        "value": "14.45x",
-        "note": "epsFwd consensus ~$7.88 (ถอดจาก fwd P/E ของ StockAnalysis)"
+        "label": "EPS guidance FY2027 (non-GAAP)",
+        "value": "8.25–8.35 ดอลลาร์",
+        "note": "ปรับขึ้นจาก 7.80–7.90 ดอลลาร์ เมื่อ 5 พ.ย. 2569"
       }
     ],
     "notes": {
-      "mcap": "199.39M หุ้น",
-      "pbv": "BVPS ~{{bvps}} — ทุนบางจาก buyback ไม่ใช้เป็นขา FV",
-      "eps": "ฐาน normalized ที่ใช้ประเมินมูลค่า ~$6.99",
-      "roe": "ทุนบางจาก buyback หนัก — ไม่สะท้อนคุณภาพจริง",
-      "grossMargin": "Op. margin 23.3% TTM",
-      "yield": "{{dps}}/หุ้น/ปี"
+      "mcap": "196.52M หุ้นคงเหลือ",
+      "pe": "บน EPS adjusted TTM",
+      "pbv": "ทุนบางจากการซื้อหุ้นคืน — ไม่ใช้เป็นขา FV",
+      "eps": "non-GAAP TTM (GAAP TTM 7.77 ดอลลาร์)",
+      "netIncome": "GAAP TTM",
+      "fcf": "TTM · บริษัทคาด FY2027 ใกล้ $1.7B",
+      "roe": "ทุนบาง — ไม่สะท้อนคุณภาพกำไรตรง ๆ",
+      "revenue": "TTM +13.7% YoY",
+      "grossMargin": "Q1 FY2027 (GAAP) 78.6%",
+      "yield": "{{dps}}/หุ้น/ปี",
+      "netDebt": "รวมสัญญาเช่า · เงินกู้ $2.56B"
     },
-    "hint": "ข้อมูล TTM = FY2026 เต็มปี (ปิดงบ 13 ส.ค. 2569) ณ 22 ก.ย. 2569"
+    "hint": "ข้อมูล TTM ถึง 26 ก.ย. 2569 (Q1 FY2027)"
   },
   "scenarios": {
     "years": 3,
@@ -180,198 +214,63 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": -7,
+        "growth": -5,
         "exitMultiple": 10,
         "divCum": 5.55,
-        "desc": "margin เสื่อมกลับสู่ระดับปกติ 12–14%, Kate Spade ยังอ่อน, China ชะลอ"
+        "desc": "Coach ชะลอหลังโตแรง Kate Spade หดต่อ และตลาดให้ตัวคูณกลับไปใกล้ปลายล่างของประวัติ"
       },
       {
-        "growth": 6,
-        "exitMultiple": 12,
-        "divCum": 5.75,
-        "desc": "Coach โต moderate ต่อเนื่อง margin ทรงตัวใกล้ระดับ normalized"
+        "growth": 10,
+        "exitMultiple": 13,
+        "divCum": 5.9,
+        "desc": "Coach โตต่อแบบชะลอลง ซื้อหุ้นคืนหนุน EPS ตัวคูณอยู่ระหว่างมัธยฐานเดิมกับระดับที่ DCF รองรับ"
       },
       {
-        "growth": 16,
-        "exitMultiple": 15,
-        "divCum": 6,
-        "desc": "margin สูงคงอยู่ EPS โตเกิน consensus (~$7.88), ตัวคูณกลับไป 15x, Coach + China momentum แข็งแกร่ง"
+        "growth": 14,
+        "exitMultiple": 17,
+        "divCum": 6.1,
+        "desc": "โมเมนตัม Coach และจีนต่อเนื่อง margin ขยายได้อีก ตลาดยังจ่ายตัวคูณใกล้ FY2026"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 6.99403,
-      "why": "EPS ฐานฉากถอดกลับจากราคาเป้าที่พิมพ์"
-    },
-    "note": "Scenario Base (+6%/ปี, P/E ออก 12x ตามมัธยฐานย้อนหลัง) ให้ผลตอบแทนรวม {{scn.base.ret}} จากราคาปัจจุบัน สะท้อนว่าราคาปัจจุบันได้ price-in ตัวคูณสูงกว่าอดีตไปแล้ว Bull case ต้องการ margin ปัจจุบัน (OpM 23.3%, NetM 19.1%) คงอยู่ต่อเนื่อง EPS โต 16%/ปี และตัวคูณ 15x ไม่ใช่แค่ effect ชั่วคราวจากการขาย Stuart Weitzman Bear case ที่ margin เสื่อมกลับสู่ระดับปกติ 12–14% พร้อม P/E ลดเหลือ 10x จากความผิดหวังของตลาด ให้ผลตอบแทนรวม {{scn.bear.ret}} การซื้อหุ้นคืนต่อเนื่อง (233M หุ้น FY2024 → 199.39M หุ้นปัจจุบัน) ช่วยหนุน EPS ต่อหุ้นแต่เพิ่มความเสี่ยงจาก leverage สูง (D/E 5.72x) ผลตอบแทนรวมปันผล 3 ปีอยู่ในช่วง ~$5.55–$6.00 (ประมาณ {{dps}}/หุ้น/ปี × 3 ปี + การเติบโตเล็กน้อย)"
+    "note": "ฉากฐานคิดจาก EPS adjusted TTM โต 10%/ปี (บริษัทให้ guidance FY2027 โต 17–18% ซึ่งเราไม่ต่อยอดยาว) และ P/E ออก 13x ให้ผลตอบแทนรวม {{scn.base.ret}} · ฉากลบให้ {{scn.bear.ret}} · ฉากบวกให้ {{scn.bull.ret}} และต้องอาศัยทั้งการเติบโตสูงและตัวคูณที่ไม่ถอยจากระดับปัจจุบันมาก"
   },
   "analyst": {
-    "target": 166.5,
-    "n": null,
+    "target": 164,
+    "n": 20,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา TPR ย่อลงต่อเนื่องหลังจุดสูง $152.37 (สิ้นเดือน ก.ค. 2569) มาที่ $123.39 (ส.ค.) และ {{px}} ปัจจุบัน แม้ EPS(dil) เติบโตก้าวกระโดดจาก $0.82 (FY2025) เป็น {{eps}} (FY2026/TTM) เพราะตลาดตีความว่า margin ที่พุ่งขึ้น (NetM 19.1% เทียบค่าเฉลี่ยปกติ 12–14%) ส่วนหนึ่งมาจากกำไรพิเศษจากการขาย Stuart Weitzman (ส.ค. 2568) ไม่ใช่ operating margin ที่ยั่งยืนทั้งหมด ตลอดรอบปีที่ผ่านมา (ต.ค. 2568 – ก.ย. 2569) ราคาให้ผลตอบแทนรวม ▲ +4.7% จากจุดต่ำ $109.28 (พ.ย. 2568) สู่จุดสูงสุด $155.47 (ก.พ. 2569) ก่อนย่อกลับมาที่ {{px}} กรอบ 52 สัปดาห์เต็ม $92.62–$164.80 กว้างกว่าที่เห็นในกราฟรายเดือน สะท้อนความผันผวนระหว่างวันที่สูง เส้นสีเขียว = มูลค่าเหมาะสม {{fv}} (ตัวคูณมัธยฐานย้อนหลัง 5 ปี บนฐาน normalized) — ราคาปัจจุบันซื้อขายเหนือเส้นนี้",
-    "valuation": "ทั้ง 2 วิธีให้ค่าในช่วง $81–$84 เฉลี่ย {{fv}} ซึ่งเป็นตัวคูณกำไรบนฐานเดียวกัน จึงนับเป็นตระกูลเดียว (single-family valuation) ราคาปัจจุบัน {{px}} ซื้อขาย premium เหนือ FV — ความไว: ถ้าใช้ P/E 15x แทนมัธยฐาน FV ขยับเป็น ~$105 (ราคายังสูงกว่า FV เพียงเล็กน้อย) แสดงว่าข้อสรุป \"ราคาไม่ถูก\" ไวต่อการที่ตลาดยอมจ่ายตัวคูณสูงกว่าอดีตต่อไป (P/E ย้อนหลังปี FY2026 19.3x, FY2025 98.8x จากกำไรต่ำผิดปกติ) EPS(dil) TTM จริง {{eps}} พุ่งขึ้นก้าวกระโดดจาก FY2025 ที่ต่ำผิดปกติ $0.82 (มีค่าใช้จ่ายพิเศษจากดีล Capri ที่ล้มไป) — ไม่ใช้ทั้งสองปีเป็นฐานตรงๆ แต่ปรับ NetM ให้สอดคล้องกับ operating margin ที่ดีขึ้นจริง (OpM 23.3% TTM สูงกว่าค่าเฉลี่ยปกติ FY2022–24 ~17.5% จาก mix Coach ที่แข็งแกร่งขึ้น + ลดความซับซ้อนหลังขาย Stuart Weitzman) แต่ตัดกำไรพิเศษออกจาก NetM conversion ได้ EPS normalized ~$6.99 เป็นฐานประเมินมูลค่า epsFwd consensus ~$7.88 (ถอดจาก fwd P/E 14.42x ของ StockAnalysis ซึ่งอาจเป็นปีงบถัดไป) สูงกว่าฐาน normalized $6.99 เล็กน้อย — ต้องติดตามผลประกอบการ 1–2 ไตรมาสถัดไปว่า margin ยืนได้จริง P/BV ~33.1x และ ROE 197.1% ไม่มีความหมายเชิงเปรียบเทียบ เพราะส่วนของผู้ถือหุ้นบางมากจากการซื้อหุ้นคืนต่อเนื่อง (233M หุ้น FY2024 → 199.39M หุ้นปัจจุบัน) — ใช้เป็นบริบทเท่านั้น ไม่ใช่ขา FV นักวิเคราะห์ให้ราคาเป้าเฉลี่ย {{analyst.target}} (StockAnalysis ณ 22 ก.ย. 2569) สูงกว่า FV ของเราชัดเจน — ใช้เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่เป็นขาของ FV ที่มาราคาเป้า: StockAnalysis (เป้าเฉลี่ย {{analyst.target}}, ก.ย. 2569)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่ามูลค่าเหมาะสม {{fv}} — ไม่มี Margin of Safety โซน MOS 20% ({{mos20}}) และ MOS 30% ({{mos30}}) ยังห่างจากราคาปัจจุบันพอสมควร บ่งชี้ว่าตลาดยัง pricing ใน margin premium และตัวคูณที่สูงกว่ามัธยฐานย้อนหลัง เป้าเฉลี่ย Analyst {{analyst.target}} สูงกว่า FV ของเราชัดเจน สะท้อนมุมมองที่มองบวกกว่าเรื่องความยั่งยืนของ margin FY2026 การลงทุนที่ราคาปัจจุบันต้องการความเชื่อมั่นว่า margin ที่ดีขึ้น (OpM 23.3%) และตัวคูณระดับปัจจุบันจะคงอยู่ต่อเนื่อง",
-    "mos": "ราคาสูงกว่า Fair Value — ไม่มี Margin of Safety; ตลาดยัง price-in margin premium และตัวคูณที่สูงกว่ามัธยฐานย้อนหลัง (FV เป็นตระกูลเดียว ไวต่อตัวคูณ)",
-    "verdictHeadline": "Coach แข็งแกร่ง แต่งบ FY2026 มี margin ผิดปกติ — ราคาซื้อขาย Premium เหนือ Fair Value เมื่อใช้ตัวคูณมัธยฐานย้อนหลังบนฐาน normalize",
-    "verdictBody": "Tapestry ปิดงบ FY2026 เต็มปี (13 ส.ค. 2569) ด้วย EPS(dil) {{eps}} พุ่งจาก FY2025 ที่ต่ำผิดปกติ $0.82 — ก้าวกระโดดนี้ส่วนหนึ่งมาจาก operating margin ที่ดีขึ้นจริง (OpM 23.3%) และอีกส่วนจากกำไรพิเศษขาย Stuart Weitzman (ส.ค. 2568) เราจึงใช้ EPS normalized ~$6.99 เป็นฐานประเมินมูลค่า ได้ FV ~{{fv}} (ตัวคูณมัธยฐานย้อนหลัง 5 ปี — ตระกูลเดียว ไวต่อตัวคูณ) ต่ำกว่าราคาปัจจุบัน {{px}} Coach ยังเป็นแบรนด์หลักที่แข็งแกร่ง (~89% ของรายได้) แต่ Kate Spade ยังเป็นจุดอ่อน และ leverage สูง (D/E 5.72x) เป็นความเสี่ยง สำหรับราคาปัจจุบัน {{px}} นักลงทุนต้องการความเชื่อมั่นว่า margin ระดับสูงและตัวคูณระดับปัจจุบันจะคงอยู่ต่อเนื่อง เพื่อให้ได้ผลตอบแทนที่น่าพอใจ",
-    "strategy": "ราคาปัจจุบัน {{px}} เหนือ Fair Value — ไม่เหมาะสำหรับ value investor แบบ conservative; สำหรับ growth investor ที่เชื่อใน margin sustainability ของ Coach อาจทยอยสะสมได้แต่ต้อง monitor ผลประกอบการ 1-2 ไตรมาสถัดไปว่า margin ยืนได้จริง โซนเป้าหมายเหมาะสมสำหรับเพิ่มน้ำหนักคือ {{fv}} (FV) หรือ {{mos20}} (MOS 20%)",
-    "disclaimerSources": "แหล่งที่มา: Yahoo Finance (ราคา/กราฟ ณ {{priceDate}}), StockAnalysis.com (งบการเงิน/analyst targets), Finviz (metrics cross-verify), Tapestry IR / BusinessWire (FY2026 full-year earnings, 13 ส.ค. 2569), Caleres IR (Stuart Weitzman divestiture, ส.ค. 2568)"
+    "chart": "ราคาล่าสุด {{px}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · เส้นสีเขียว = มูลค่าเหมาะสม {{fv}} ซึ่งถ่วงระหว่างขาตัวคูณย้อนหลังกับ DCF ราคาปัจจุบันยังอยู่เหนือเส้นนี้",
+    "valuation": "FV {{fv}} ถ่วงตามตระกูล: ค่าเฉลี่ยของขาตัวคูณย้อนหลัง (P/E {{leg1}} และ EV/EBITDA {{leg2}}) หนึ่งเสียง กับ DCF {{leg3}} หนึ่งเสียง · ขาห่างกันไม่ถึง 2 เท่าแต่ต่างกันมาก เพราะมัธยฐานย้อนหลังส่วนใหญ่มาจาก FY2022–24 ที่ตลาดให้ตัวคูณต่ำกว่าปัจจุบันมาก ขณะที่ DCF อิงกระแสเงินสดระดับปัจจุบัน · ถ้าใช้เฉพาะขาตัวคูณ FV จะอยู่ราว 83 ดอลลาร์ ถ้าใช้ DCF อย่างเดียวจะราว 115 ดอลลาร์ ทั้งสองกรณียังต่ำกว่าราคา · การเปลี่ยนแปลงจากรอบก่อนมาจากการใช้ EPS non-GAAP TTM หลังผลประกอบการ Q1 FY2027 (ตัดรายการพิเศษออก) แทน EPS normalized เดิม และเพิ่ม DCF เป็นตระกูลที่สอง · Q1 FY2027: รายได้ $1,894M (+11%; +12% เทียบ pro forma ที่ไม่รวม Stuart Weitzman ซึ่งขายไปแล้ว) EPS GAAP 1.76 ดอลลาร์ non-GAAP 1.82 ดอลลาร์ · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} เป็นบริบทเท่านั้น ไม่เป็นขา FV",
+    "gauge": "ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} สูงกว่า FV ของเรามาก เพราะมองว่าโมเมนตัม Coach และตัวคูณระดับสูงจะคงอยู่",
+    "mos": "ราคาสูงกว่า Fair Value — ไม่มี Margin of Safety แม้ผลประกอบการล่าสุดแข็งแรง ตลาดจ่ายเผื่อการเติบโตของ Coach ไว้แล้ว",
+    "verdictHeadline": "Coach โตแรง ปรับเป้าทั้งปีขึ้น แต่ราคายังสูงกว่ามูลค่าเหมาะสม",
+    "verdictBody": "Q1 FY2027 (สิ้นสุด 26 ก.ย. 2569) Tapestry รายได้โต 11% Coach โต 16% และ EPS non-GAAP โต 32% เป็น 1.82 ดอลลาร์ บริษัทปรับ guidance ทั้งปีเป็น EPS 8.25–8.35 ดอลลาร์ และรายได้ $8.5–8.6B · เราประเมิน FV {{fv}} จาก EPS non-GAAP TTM {{eps}}, EBITDA และกระแสเงินสด ซึ่งต่ำกว่าราคา {{px}} · จุดอ่อนคือ Kate Spade ยอดขายลดราว 10% และเกือบทั้งธุรกิจพึ่ง Coach · ข้อควรรู้: ผลประเมินไวต่อการเลือกวิธี (ตัวคูณย้อนหลังให้ค่าต่ำกว่า DCF มาก)",
+    "strategy": "ราคาปัจจุบัน {{px}} สูงกว่า FV {{fv}} จึงยังไม่เหมาะสำหรับนักลงทุนแบบเน้นมูลค่า ผู้ที่เชื่อในโมเมนตัม Coach อาจรอจังหวะย่อ โดยโซนที่น่าสนใจกว่าคือใกล้ {{fv}} หรือ {{mos20}} และติดตามว่า Q2 FY2027 ทำ EPS ได้ตาม guidance ราว 3.05 ดอลลาร์หรือไม่",
+    "disclaimerSources": "แหล่งที่มา: Yahoo Finance (ราคา/กราฟ ณ {{priceDate}}), StockAnalysis.com (งบการเงิน สถิติ และเป้านักวิเคราะห์), ข่าวประชาสัมพันธ์ผลประกอบการ Q1 FY2027 (5 พ.ย. 2569) และ FY2026 (13 ส.ค. 2569) ของ Tapestry ผ่าน Finviz, กระทรวงการคลังสหรัฐ (อัตราผลตอบแทน 10 ปี ณ 23 ธ.ค. 2569)"
   },
   "text": {
-    "valIntro": "เฉลี่ย 2 วิธี (ตัวคูณมัธยฐานย้อนหลังทั้งคู่) — ไม่ใช้ Justified P/BV (ทุนบางเกินไป) และไม่ใช้เป้านักวิเคราะห์เป็นขา",
-    "chartHint": "รายเดือน ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ adj. EPS ในอนาคต"
+    "valIntro": "ถ่วงตามตระกูล: ตัวคูณย้อนหลัง (P/E, EV/EBITDA) หนึ่งเสียง และ DCF หนึ่งเสียง — ไม่ใช้ P/BV และไม่ใช้เป้านักวิเคราะห์เป็นขา",
+    "chartHint": "รายเดือนช่วงประมาณ 1 ปี",
+    "disclaimerAssump": " ตัวคูณเป้าหมาย, อัตราเติบโต (g), อัตราคิดลด (r) และ EPS ในอนาคต"
   },
   "catalysts": [
-    "<b>Coach Brand Momentum:</b> Coach เติบโต 31% YoY ใน Q3 FY2026 ด้วย Gen Z customer acquisition strategy; แบรนด์แข็งแกร่งสุดในรอบทศวรรษ",
-    "<b>Greater China Expansion:</b> รายได้ China โต >30% YoY; ตลาดหรูราคาประหยัดในจีนมีศักยภาพสูงมาก เนื่องจากชนชั้นกลางจีนเติบโต",
-    "<b>Strategic Focus:</b> ขาย Stuart Weitzman ออกไปแล้ว (ส.ค. 2568) ทำให้ management โฟกัสเฉพาะ Coach + Kate Spade; ลด complexity",
-    "<b>Aggressive Buybacks:</b> จำนวนหุ้นลดจาก 233M (FY2024) เหลือ 199.39M ปัจจุบัน (-14%) หนุน EPS ต่อหุ้นโตเร็วกว่ากำไรสุทธิ; dividend {{dps}}/หุ้น (yield 1.61%)",
-    "<b>FY2026 Results Beat:</b> EPS(dil) จริง {{eps}} (+787% YoY จากฐานต่ำ FY2025 $0.82) OpM ขยายเป็น 23.3% จาก mix Coach ที่แข็งแกร่งขึ้น + operating leverage",
-    "<b>Tariff Resilience:</b> brand power ทำให้ pass-through pricing ได้บางส่วน; gross margin ยังแข็งแกร่ง 76%+"
+    "<b>Coach:</b> Q1 FY2027 ยอดขายโต 16% (อเมริกาเหนือ 7% ต่างประเทศ 30%)",
+    "<b>Greater China:</b> รายได้ Q1 โต 43% (39% ในสกุลคงที่)",
+    "<b>Guidance ขึ้น:</b> EPS non-GAAP FY2027 เป็น 8.25–8.35 ดอลลาร์ และ operating margin ขยายราว 100 bps",
+    "<b>คืนทุน:</b> แผน FY2027 ราว $2.0B รวมซื้อหุ้นคืน $1.7B · ปันผล {{dps}}/หุ้น/ปี",
+    "<b>Tariff:</b> บริษัทสมมติอัตราภาษีนำเข้าช่วง 20 ต้น–กลาง % และคาดเป็นผลบวกสุทธิเล็กน้อยเทียบปีก่อน"
   ],
   "risks": [
-    "<b>Kate Spade Decline:</b> รายได้ Kate Spade -10% YoY ใน Q3; brand positioning ไม่ชัดเจน ต้องใช้เงิน marketing + time เพื่อ turnaround",
-    "<b>High Valuation Premium:</b> ตัวคูณปัจจุบัน (TTM P/E ~15.8x, EV/EBITDA ~12.6x) สูงกว่ามัธยฐานย้อนหลัง 5 ปี (P/E 12.05x, EV/EBITDA 9.28x); ถ้า margin ไม่ยั่งยืนจะเห็น multiple + EPS compression พร้อมกัน",
-    "<b>Leverage สูง:</b> D/E 5.72x; หนี้สุทธิ $2.80B (หนี้ $3,956M เงินสด $1,152M); ถ้าดอกเบี้ยสูงต่อเนื่องหรือ FCF อ่อนแอจะกดดัน balance sheet",
-    "<b>Tariff & Trade Risk:</b> สินค้าจากจีน/เวียดนามถูก tariff กดดัน gross margin; Kate Spade เจอผลกระทบ 440bps ใน Q3",
-    "<b>China Geopolitical Risk:</b> รายได้ China สูง แต่ความตึงเครียด US-China อาจกระทบ consumer sentiment หรือ market access",
-    "<b>Consumer Spending Cycle:</b> accessible luxury ขึ้นกับ discretionary spending; ถ้าเศรษฐกิจถดถอย ผู้บริโภคอาจ trade down ไป mass market"
+    "<b>Kate Spade:</b> ยอดขาย Q1 ลดราว 10%",
+    "<b>กระจุกตัว:</b> Coach คิดเป็นยอดขายเกือบ 88% ของ Q1",
+    "<b>ตัวคูณสูงกว่าอดีต:</b> P/E และ EV/EBITDA ปัจจุบันสูงกว่ามัธยฐานย้อนหลังมาก หากโตชะลออาจถูกปรับตัวคูณลง",
+    "<b>หนี้และทุนบาง:</b> หนี้รวมสัญญาเช่า $4.25B เทียบเงินสด $0.78B และ D/E สูงจากการซื้อหุ้นคืน",
+    "<b>ภาษีนำเข้าและการค้า:</b> สมมติฐานภาษีอาจเปลี่ยน กระทบต้นทุนสินค้า",
+    "<b>วัฏจักรผู้บริโภค:</b> สินค้าฟุ่มเฟือยระดับเข้าถึงได้อ่อนไหวต่อเศรษฐกิจ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS normalized $6.99 (NetM 17.4% = OpM 23.3% TTM × conversion เฉลี่ยปกติ 74.7% — ตัดกำไรพิเศษขาย Stuart Weitzman ออก แต่เก็บ operating margin ที่ดีขึ้นจริงไว้) × P/E 12x (มัธยฐาน P/E ย้อนหลัง FY2022–26 = 12.05x จาก StockAnalysis ratios; ตระกูลเดียวกับวิธีที่ 2)",
-      "EBITDA TTM ~$2,045M (EBIT $1,865M = OpM 23.3% × รายได้ $8,004M + D&A ประมาณ $180M) × EV/EBITDA 9.3x (มัธยฐาน FY2022–26 = 9.28x จาก StockAnalysis ratios; ตระกูลเดียวกับวิธีที่ 1) = EV $18,978M − หนี้สุทธิ $2,804M (หนี้ $3,956M − เงินสด $1,152M) ÷ หุ้น 199.39M"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$166.50 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.62"
-          ],
-          [
-            "P/E ออก",
-            "10x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.55"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.33"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.75"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +16%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.91"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      56,
-      100,
-      164
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน normalized ~$6.99 (TTM adj.) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา TPR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 83,
-    "fvRange": [
-      81,
-      84
-    ],
-    "footer": "22 กันยายน 2569",
-    "cards": {
-      "pe": {
-        "v": "15.66x",
-        "d": "EPS(dil) TTM $7.27 (รวมกำไรพิเศษขาย SW)",
-        "op": "pxOverBase",
-        "base": 7.27
-      },
-      "netIncome": {
-        "v": "$1,528M",
-        "d": "Net margin 19.1% (สูงผิดปกติ)"
-      },
-      "fcf": {
-        "v": "$1,813M",
-        "d": "FCF/หุ้น ~$9.09"
-      },
-      "revenue": {
-        "v": "$8,004M",
-        "d": "+14.2% YoY"
-      },
-      "netDebt": {
-        "v": "$2.80B / 5.72x",
-        "d": "หนี้ $3,956M; เงินสด $1,152M"
-      }
-    },
-    "custom": {
-      "0": {
-        "op": "pxOverBase",
-        "base": 7.88
-      }
-    }
-  },
-  "_sig": "sha256:2d761ff048721b9b037aeb6304bd61d88988bf083a31d242b2733499939bbef9"
+  "_sig": "sha256:4a0914669c7fa66f570d4b169bf41c811971f3ed90b9d2a3a30e9d2b5ec760dc"
 }
