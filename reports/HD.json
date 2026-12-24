@@ -7,17 +7,17 @@
   "meta": {
     "company": "The Home Depot, Inc.",
     "exchange": "NYSE",
-    "sub": "Home improvement retail (#1 US & global) • Pro contractor hub (SRS Distribution — roofing · pool · HVAC) • ~2,300 US stores • Tool rental • ~$167B revenue",
+    "sub": "Home improvement retail (#1 US) • Pro contractor (SRS · GMS) • 2,372 stores + 1,320+ SRS locations • ~$171B revenue (TTM)",
     "headerTags": [
       "Consumer Discretionary",
       "Home Improvement Retail"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "MarketBeat"
+      "Home Depot Q3 FY2026 earnings release"
     ],
     "themeLegacy": {
       "accent": "#F96302",
@@ -94,17 +94,17 @@
   },
   "fundamentals": {
     "dps": 9.32,
-    "shares": 997000000,
+    "shares": 997852247,
     "peAvg5y": 21.8,
-    "eps": 14.29,
-    "roe": 104.3,
-    "grossMargin": 32.8,
-    "revenue": 169200000000,
-    "fcf": 15100000000,
-    "opMargin": 12,
+    "eps": 14.4,
+    "roe": 94.8,
+    "grossMargin": 33.2,
+    "revenue": 171222000000,
+    "fcf": 15106000000,
+    "opMargin": 13,
     "fy": {
-      "period": "FY2026",
-      "netIncome": 14200000000
+      "period": "FY2025",
+      "netIncome": 14156000000
     },
     "epsBasis": "gaap-ttm"
   },
@@ -116,7 +116,8 @@
         "multiple": 21.8,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "มัธยฐาน P/E 5 ปีงบ (FY2021–FY2025 ตามชื่อปีงบของบริษัท · ราคาเฉลี่ยรายปี ÷ diluted EPS GAAP ของปีนั้น · ช่วง 18.1–26.3x) ใช้คู่กับ EPS GAAP TTM ฐานเดียวกัน · การที่ตัวคูณนี้อยู่ใกล้ P/E ปัจจุบันและ forward P/E เป็นผลจากราคาตลาดเอง ไม่ใช่ที่มาของตัวคูณ"
     },
     {
       "method": "dcf",
@@ -132,7 +133,8 @@
         "netDebt": 0,
         "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "สมมติฐานของผู้วิเคราะห์: FCF TTM โต 5%/ปี 10 ปี · r 8.5% · g ระยะยาว 3% · FCF หลังดอกเบี้ยจึงไม่หักหนี้สุทธิซ้ำ · terminal value ราว 62% ของมูลค่า"
     }
   ],
   "fvWeights": null,
@@ -156,24 +158,25 @@
     ],
     "custom": [
       {
-        "label": "หนี้รวม (TTM)",
-        "value": "$63.2B",
-        "note": "เงินสด $2.1B · D/E 3.80x",
+        "label": "หนี้รวม (1 พ.ย. 2569)",
+        "value": "$62.0B",
+        "note": "รวมหนี้สัญญาเช่า $9.5B · เงินสด $2.0B · D/E 3.42x",
         "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "~997.7M หุ้น",
+      "mcap": "~997.9M หุ้น",
       "peAvg5y": "มัธยฐาน 5 ปีงบ (ช่วง 18.1–26.3x)",
-      "netIncomeFy": "EPS $14.23 (−4.6% YoY)",
-      "eps": "diluted · ยืนยัน 3 ทาง",
-      "roe": "equity ต่ำมากจาก buyback",
-      "grossMargin": "FY2023 33.5%",
-      "fcf": "FCF yield ~5.0% ของ market cap",
-      "yield": "ขึ้นปันผลต่อเนื่อง 15+ ปี",
-      "opMargin": "ลดจาก 15.3% (FY2023)"
+      "netIncomeFy": "ปีงบสิ้นสุด 1 ก.พ. 2569 · EPS −4.6% YoY",
+      "eps": "GAAP TTM diluted · adjusted สูงกว่า",
+      "roe": "ฐาน equity เล็ก อัตราจึงสูง",
+      "grossMargin": "9 เดือน FY2026 · แนวทางทั้งปี ~33.0%",
+      "fcf": "TTM · รวมผลเงินทุนหมุนเวียน",
+      "yield": "ปันผล {{dps}} ต่อปี",
+      "opMargin": "9 เดือน FY2026 (ปีก่อน 13.5%)",
+      "revenue": "TTM · แนวทาง FY2026 โต ~4.5%"
     },
-    "hint": "ข้อมูล TTM ล่าสุด (งบประกาศ 18 ส.ค. 2569)"
+    "hint": "TTM ถึงไตรมาส 3 FY2026 (สิ้นสุด 1 พ.ย. 2569 · ประกาศ 17 พ.ย. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -202,156 +205,44 @@
       }
     ],
     "exitDp": 1,
-    "note": "การคาดการณ์อิงสมมติฐาน EPS growth และ multiple expansion · Base case (+5%/ปี) สอดคล้องกับ consensus analyst ที่คาด EPS FY2027e $15.02 และ FY2028e $16.02 (โตราว 5–7%/ปี) เมื่อ SRS integration เสร็จและตลาดบ้านฟื้น · ปันผลรวม 3 ปีราว $28 (yield ~8%) ช่วย cushion downside · Bear case เกิดได้หากดอกเบี้ยสูงนานกว่าคาดและ housing turnover ยังต่ำ"
+    "note": "สมมติฐานของผู้วิเคราะห์ · Base ให้ EPS โต 5%/ปีจากฐาน GAAP TTM ซึ่งสูงกว่าแนวทาง FY2026 ของบริษัท (diluted EPS โตราว 1.5%) และต้องอาศัยการฟื้นของตลาดบ้านในปีถัดไป · Bear เกิดได้หากดอกเบี้ยสูงนานและยอดซื้อขายบ้านยังต่ำ · ปันผลสะสม 3 ปีคิดจากอัตราปัจจุบันคงที่"
   },
   "analyst": {
-    "target": 377,
-    "n": null,
+    "target": 375.66,
+    "n": 32,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนในกราฟสูงสุดที่ <b>~$381 ในเดือน ก.พ. 2569</b> ก่อนอ่อนตัวลงตามกำไรที่หดตัว (margin ถูกกดจากต้นทุน SRS และตลาดบ้านชะลอจากดอกเบี้ยสูง) แตะ <b>~$317 ในเดือน พ.ค. 2569</b> และฟื้นชั่วคราวเป็น <b>~$353 ในเดือน มิ.ย. 2569</b> ก่อนลงมาปิดต่ำสุดของช่วงที่ปลายกราฟ · ผลตอบแทนรอบปี <b>−21.0%</b> (ต.ค. 2568 → ก.ย. 2569)",
-    "valuation": "FV = เฉลี่ยของ P/E ($312) และ DCF ($331) ได้ <b>~{{fv}}</b> · ทั้งสองขาอยู่ใกล้กันและใกล้ราคาตลาด · FCF TTM $15.1B สูงกว่า FY2026 ($12.6B) จึงเป็นจุดอ่อนของขา DCF (ถ้าใช้ FCF ปีงบล่าสุดแทน มูลค่าต่อหุ้นจะต่ำลงราว 16%) · เป้าเฉลี่ยนักวิเคราะห์ใช้เป็นบริบทตรวจสอบเท่านั้น ไม่ได้อยู่ใน FV · หมายเหตุ: มีตระกูลอิสระเพียง 2 ตระกูล ไม่ใช้ Justified P/BV (equity เล็กมากจาก buyback) และ EV/EBITDA ไม่มีมัธยฐานย้อนหลังที่วัดแล้วจึงไม่ใช้เป็นขา",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) ซึ่งบ่งชี้ว่าหุ้นซื้อขายค่อนข้างใกล้มูลค่า เป้านักวิเคราะห์เฉลี่ย $377.19 (32 คน · consensus: Buy) สูงกว่า FV เพราะไม่ได้อยู่ใน FV จึงใช้เป็นบริบทเท่านั้น · โซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} จะน่าสนใจกว่ามากหากตลาดปรับฐาน",
-    "mos": "ราคาต่ำกว่า Fair Value เล็กน้อย · Margin of Safety ยังบาง · โซนสะสมที่น่าสนใจกว่าอยู่ต่ำกว่า {{mos20}}",
-    "verdictHeadline": "HD — คุณภาพสูงระดับ World-Class · ราคาสมเหตุสมผล · รอโอกาสสะสม",
-    "verdictBody": "Home Depot คือผู้นำตลาด home improvement อันดับ 1 ของโลก ด้วยคูเมืองที่กว้าง (scale, Pro ecosystem, brand loyalty) และ FCF generation แข็งแกร่ง ~$15.1B/ปี (TTM) · การซื้อ SRS Distribution เพิ่มฐาน Pro contractor อีก $10B revenue ซึ่งยังต้องรอ synergy เต็มที่ · ราคาปัจจุบัน {{px}} ซื้อขายต่ำกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) · เหมาะสำหรับ long-term investor ที่มองหา compounder คุณภาพสูงพร้อมปันผลเติบโต · แต่ Margin of Safety ยังไม่หนาพอ ควรรอโซน MOS 20% ที่ {{mos20}} เพื่อ risk/reward ดีขึ้น",
-    "strategy": "สำหรับ long-term investor เชิงคุณภาพ: <b>ถือ</b> หากมีอยู่แล้ว · <b>ชะลอซื้อเพิ่ม</b> ณ ราคาปัจจุบัน · <b>สะสมทยอย</b> เมื่อราคาต่ำกว่า {{fv}} · <b>น่าสนใจมาก</b> ที่โซน MOS 20% ({{mos20}}) ลงไป · ปันผล {{dps}}/ปี (3.1% yield) ช่วย cushion ระหว่างรอ",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (https://stockanalysis.com/stocks/hd/), Yahoo Finance (https://finance.yahoo.com/quote/HD), Yahoo Finance Chart API (https://query1.finance.yahoo.com/v8/finance/chart/HD?interval=1mo&range=1y), MarketBeat Analyst Targets (https://www.marketbeat.com/stocks/NYSE/HD/forecast/) · ราคา ณ {{priceDate}}"
+    "chart": "ผลตอบแทนรอบปีตามกราฟ <b>{{chg}}</b> · กรอบราคา 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · ตลาดยังให้น้ำหนักกับกำไรที่โตช้าและ margin ที่ต่ำกว่าช่วงก่อนซื้อ SRS ขณะที่ยอดขาย same-store กลับมาเป็นบวก",
+    "valuation": "FV = เฉลี่ยของขา P/E ({{leg1}}) และ DCF ({{leg2}}) ได้ <b>~{{fv}}</b> · สองขาอยู่ใกล้กัน · งบไตรมาส 3 FY2026 (ประกาศ 17 พ.ย. 2569): ยอดขาย $43.4B (+4.9%) · same-store +2.2% · diluted EPS โต 2.8% · บริษัทปรับแนวทางทั้งปีเป็นยอดขายโตราว 4.5% และ adjusted EPS โตราว 2% · <b>ความไว:</b> FCF TTM สูงกว่าปีงบ 2025 ($12.6B) ถ้าใช้ตัวเลขปีงบแทน ขา DCF ลดราว 16% และ FV ลดราว 8% · r 9.0%/8.0% ทำให้ DCF −9%/+10% · g ช่วง 10 ปี 3%/7% ทำให้ DCF −14%/+17% · P/E ที่ปลายช่วงประวัติ 18.1x/26.3x ทำให้ขา P/E −17%/+21% · เป้านักวิเคราะห์ไม่อยู่ใน FV",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} ได้ MOS {{mos}} คือใกล้มูลค่า · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (32 คน · Buy) สูงกว่า FV และใช้เป็นบริบทเท่านั้น · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาใกล้ Fair Value · ยังไม่มีส่วนเผื่อความปลอดภัย · โซนสะสมที่น่าสนใจกว่าอยู่ต่ำกว่า {{mos20}}",
+    "verdictHeadline": "HD — ธุรกิจคุณภาพสูง · ราคาใกล้มูลค่า · รอจังหวะสะสม",
+    "verdictBody": "Home Depot เป็นผู้นำตลาด home improvement ที่มีข้อได้เปรียบด้านขนาดและฐานลูกค้า Pro · ไตรมาส 3 FY2026 ยอดขายโต 4.9% และ same-store +2.2% แต่กำไรโตช้ากว่ายอดขาย (operating margin 12.6% จาก 12.9%) · เอกสารประกาศงบระบุ Richard McPhail เป็น CEO คนใหม่ที่กำลังรับตำแหน่ง และ Ann-Marie Campbell เป็น President และ COO คนใหม่ · ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) ยังไม่เหลือส่วนเผื่อ ควรรอโซน {{mos20}} หากต้องการ risk/reward ที่ดีขึ้น",
+    "strategy": "สำหรับนักลงทุนระยะยาว: <b>ถือ</b> หากมีอยู่แล้ว · <b>ชะลอซื้อเพิ่ม</b> ที่ราคาปัจจุบัน · <b>ทยอยสะสม</b> เมื่อราคาต่ำกว่า Fair Value อย่างมีนัย · <b>น่าสนใจมาก</b> ที่ {{mos20}} ลงไป · ปันผล {{dps}}/ปี (yield {{yield}}) ช่วยระหว่างรอ",
+    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (https://stockanalysis.com/stocks/hd/), Yahoo Finance (https://finance.yahoo.com/quote/HD), Home Depot Q3 FY2026 earnings release (https://corporate.homedepot.com/news/earnings/home-depot-announces-third-quarter-2026-earnings), SEC 8-K Exhibit 99.1 (https://www.sec.gov/Archives/edgar/data/0000354950/000035495026000184/hd_exhibit991x11012026.htm) · ราคา ณ {{priceDate}}"
   },
   "text": {
     "valHint": "เฉลี่ย 2 ตระกูล (P/E + DCF)",
     "chartHint": "ราคาปิดรายเดือน",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), FCF yield target และ EBITDA multiple"
+    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g) และอัตราคิดลด"
   },
   "catalysts": [
-    "<b>SRS Distribution synergy:</b> การซื้อกิจการ SRS ($18.25B มิ.ย. 2567) เพิ่มฐาน Pro contractor อีก ~$10B revenue ผ่านช่องทาง roofing, pool, HVAC · ตลาด addressable Pro เพิ่มขึ้น ~$50B",
-    "<b>Housing turnover recovery:</b> เมื่อ Fed ลดดอกเบี้ยและ mortgage rate ลด ยอดขายบ้านมือสองจะฟื้น → ผู้ซื้อบ้านลงทุน renovation ทันที → HD ได้ประโยชน์โดยตรง",
-    "<b>Aging US housing stock:</b> บ้านในสหรัฐอายุเฉลี่ย 40+ ปี → ความต้องการซ่อมแซมถาวรแม้ตลาดซบ · ตลาด home improvement ~$1 trillion รวม Pro",
-    "<b>Pro customer expansion:</b> HD ลงทุน Pro ecosystem (B2B portal, job-lot delivery, credit) ผลักดัน mix Pro สูงขึ้น → margin ดีกว่า DIY · SRS ช่วยเจาะตลาด specialty trade เพิ่ม",
-    "<b>Dividend growth + buyback:</b> ขึ้นปันผล 15+ ปีต่อเนื่อง · buyback ลด share count → EPS accretive ระยะยาว แม้ equity ติดลบ",
-    "<b>Tool rental & services:</b> ขยาย Pro Services และ rental ที่มี margin สูงกว่าสินค้า → mix shift บวก"
+    "<b>SRS และ GMS:</b> ธุรกิจจัดจำหน่ายสำหรับช่างมืออาชีพที่ซื้อเข้ามา ขยายฐาน Pro · SRS มีมากกว่า 1,320 สาขา",
+    "<b>ตลาดบ้านฟื้น:</b> หาก mortgage rate ลดและการซื้อขายบ้านกลับมา งานปรับปรุงบ้านขนาดใหญ่จะได้ประโยชน์",
+    "<b>บ้านในสหรัฐอายุมาก:</b> สร้างความต้องการซ่อมบำรุงต่อเนื่องแม้ตลาดซบ",
+    "<b>same-store กลับมาบวก:</b> ไตรมาส 3 FY2026 +2.2% เทียบ +0.2% ในไตรมาสเดียวกันปีก่อน",
+    "<b>ลดหนี้:</b> หนี้ไม่รวมสัญญาเช่าลดจาก $55.8B (1 ก.พ. 2569) เหลือ $52.5B (1 พ.ย. 2569) · ดอกเบี้ยจ่ายรายไตรมาสลดลง"
   ],
   "risks": [
-    "<b>High interest rates prolonged:</b> ดอกเบี้ย mortgage สูงทำให้ housing turnover ต่ำ → คน \"lock-in\" บ้านเดิมไม่ย้าย → ลดยอดขาย renovation บ้านใหม่",
-    "<b>SRS integration risk:</b> หนี้รวม $63.2B (D/E 3.80x) เพิ่มขึ้นจากการซื้อ SRS · operating margin ลดจาก 15.3% เหลือ 12.0% · ต้องรอ synergy จริงก่อน re-rate",
-    "<b>Consumer spending pressure:</b> เงินเฟ้อ + หนี้ครัวเรือนสูง กดดันการใช้จ่าย big-ticket home improvement โดยเฉพาะ DIY segment",
-    "<b>Competition from Lowe's (LOW):</b> LOW กำลังเจาะ Pro market เช่นกัน · Amazon Home ขยายตัว · margin อาจถูกกด",
-    "<b>Tariff & supply chain:</b> สินค้า HD บางส่วน import จากจีน/Mexico อาจถูก tariff กระทบ COGS · ความไม่แน่นอนนโยบายการค้า",
-    "<b>Valuation risk:</b> P/E ~21.0x ใกล้มัธยฐาน 5 ปี 21.8x ในขณะที่ growth ชะลอ (รายได้ +2.5%) → หาก earnings ผิดหวัง multiple อาจ de-rate"
+    "<b>ดอกเบี้ยสูงนาน:</b> การซื้อขายบ้านต่ำกดงานปรับปรุงบ้านชิ้นใหญ่",
+    "<b>Margin ถูกกด:</b> operating margin 9 เดือน FY2026 อยู่ที่ 13.0% จาก 13.5% · แนวทางทั้งปีราว 12.4% ต่ำกว่า 15.3% ของปีงบ 2022",
+    "<b>หนี้:</b> หนี้รวมสัญญาเช่า $62.0B (D/E 3.42x) · ต้องพึ่งกระแสเงินสดทั้งจ่ายปันผลและลดหนี้",
+    "<b>การใช้จ่ายผู้บริโภค:</b> เงินเฟ้อและหนี้ครัวเรือนกดการซื้อชิ้นใหญ่ของกลุ่ม DIY",
+    "<b>การแข่งขันและภาษีนำเข้า:</b> Lowe's บุกตลาด Pro · ภาษีนำเข้าอาจกระทบต้นทุนสินค้า",
+    "<b>Valuation:</b> กำไรโตช้า หากผลประกอบการพลาด ตัวคูณอาจหดลงสู่ปลายล่างของช่วงประวัติ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $14.29 (TTM, GAAP diluted) × P/E เป้าหมาย 21.8x = $312 — 21.8x คือมัธยฐาน P/E 5 ปีงบที่วัดจากราคาเฉลี่ยรายปี ÷ EPS ปีนั้น (ช่วง 18.1–26.3x) มาจากประวัติของ HD เอง ไม่ได้ยึดจาก P/E ปัจจุบัน",
-      "สมมติฐานของผู้วิเคราะห์เอง: FCF TTM $15.10B โต 5%/ปี 10 ปี · r 8.5% · g ระยะยาว 3% · FCF ปี 1–10 ($B) = 15.85, 16.65, 17.48, 18.35, 19.27, 20.23, 21.25, 22.31, 23.42, 24.59 → PV รวม $126.7B · TV = 24.59×1.03 ÷ (8.5%−3%) = $460.6B → PV $203.7B (TV 62% ของมูลค่า) · equity $330.4B ÷ 997.7M หุ้น = $331 (ขาที่สองเป็นตระกูลกระแสเงินสด แยกจาก P/E)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$377.19 (Buy · 32 คน)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$13.45"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$27.90"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$16.54"
-          ],
-          [
-            "P/E ออก",
-            "21.8x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$27.90"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$19.02"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$27.90"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      242,
-      360,
-      475
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา HD",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 322,
-    "fvRange": [
-      312,
-      331
-    ],
-    "cards": {
-      "pe": {
-        "v": "~19.5x",
-        "d": "Forward P/E ~20.0x (FY2027e EPS $15.02)",
-        "op": "pxOverBase",
-        "base": 15.02
-      },
-      "revenue": {
-        "v": "$169.2B",
-        "d": "+2.5% YoY รวม SRS Distribution"
-      }
-    }
-  },
-  "_sig": "sha256:cc0e6873f6c552ae88c62be58a8af7a820178de01570843c90f78e230cdcf7d4"
+  "_sig": "sha256:21602f60bcf7e71c2d950cb4d8de3aa3d175a51af908279810d03b4756bc36ea"
 }
