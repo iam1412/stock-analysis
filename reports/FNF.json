@@ -12,13 +12,13 @@
       "Insurance",
       "Title Insurance & Annuities"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "FNF Q3 2026 earnings release (SEC 8-K)",
       "Yahoo Finance",
-      "StockAnalysis.com (financials",
-      "forecast)",
-      "งบการเงิน FY2021–TTM"
+      "StockAnalysis.com",
+      "ประกาศผลประกอบการ FY2021–Q2 2026 ของ FNF (สำเนาเผยแพร่)"
     ],
     "themeLegacy": {
       "accent": "#0047AB",
@@ -94,43 +94,44 @@
     }
   },
   "fundamentals": {
-    "eps": 2.86,
+    "eps": 5.05,
     "dps": 2.08,
-    "bvps": 26.97,
+    "bvps": 27.48,
     "shares": 268192827,
-    "epsForward": 5.16,
-    "roe": 10.2,
-    "netIncome": 772000000,
-    "opMargin": 13.9,
-    "fcf": 5430000000,
+    "epsForward": 4.87,
+    "roe": 15.1,
+    "netIncome": 1047000000,
+    "opMargin": 18.3,
+    "fcf": 5544000000,
     "fy": {
       "period": "FY2025",
-      "eps": 2.21
+      "eps": 4.97
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (EPS เฉลี่ยรอบวัฏจักร)",
+      "label": "P/E บน Adjusted EPS",
+      "family": "market",
       "inputs": {
-        "multiple": 11.4,
-        "multipleSource": "median5y"
-      },
-      "override": {
-        "eps": 4.64,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+        "multiple": 10.9,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          7.2,
+          11.5
+        ]
+      }
     },
     {
       "method": "ddm",
       "label": "DDM / Gordon Growth",
+      "family": "rg",
       "inputs": {
         "g": 4,
         "r": 9
-      },
-      "family": "rg"
+      }
     }
   ],
   "fvWeights": null,
@@ -156,20 +157,20 @@
       "fcf"
     ],
     "notes": {
-      "mcap": "~268M shares outstanding",
-      "pe": "GAAP EPS TTM {{eps}} · ถูกกดจาก mark-to-market ของ F&G",
-      "peForward": "EPS FY2026E ~$5.16 (consensus, StockAnalysis) · เป็นบริบท ไม่ใช่ขาของ FV",
-      "pbv": "(ตามรายงานเดิม)",
-      "epsFy": "FY2024: $4.65 · FY2023: $1.91 · เฉลี่ย 5 ปี $4.64",
-      "eps": "Consensus FY2026E $5.16 / FY2027E $5.79 (ช่องว่างจาก mark-to-market)",
-      "bvps": "D/E ~0.54 (TTM) · ไม่ใช่ขาของ FV",
-      "roe": "ปกติสำหรับ title insurer ที่ mature cycle",
-      "netIncome": "Net margin 5.0% · FY2024: $1,270M",
-      "opMargin": "TTM · FY2025 12.5% · FY2024 14.0%",
-      "yield": "{{dps}}/share · $0.52/quarter · เติบโตต่อเนื่อง",
-      "fcf": "รวมกระแสเงินสดฝั่งประกัน (F&G) — เทียบกับกำไรตรง ๆ ไม่ได้"
+      "mcap": "หุ้นคงเหลือ ~268M",
+      "pe": "Adjusted EPS TTM {{eps}} (Q4 2025–Q3 2026) · บนฐาน GAAP TTM $3.89 ตัวคูณจะสูงกว่านี้",
+      "peForward": "EPS FY2026E $4.87 (consensus, StockAnalysis) · FY2027E $5.28 · เป็นบริบท ไม่ใช่ขาของ FV",
+      "pbv": "ส่วนของผู้ถือหุ้นรวม AOCI ที่ติดลบ",
+      "epsFy": "Adjusted · FY2024 $4.63 · FY2023 $3.55 · FY2022 $5.36 · FY2021 $8.56 (GAAP FY2025 $2.21)",
+      "eps": "Adjusted TTM = $1.41 + $0.93 + $1.39 + $1.32",
+      "bvps": "คำนวณจากส่วนของผู้ถือหุ้นสามัญ $7,371M ÷ 268M หุ้น (30 ก.ย. 2569) · ไม่ใช่ขาของ FV",
+      "roe": "GAAP TTM (StockAnalysis)",
+      "netIncome": "GAAP TTM · แกว่งตาม mark-to-market ของ F&G",
+      "opMargin": "GAAP TTM · title adjusted pre-tax margin Q3 2026 17.1%",
+      "yield": "จ่ายจริง 12 เดือน {{dps}}/หุ้น · ประกาศใหม่ $0.54/ไตรมาส (+4%)",
+      "fcf": "รวมกระแสเงินสดฝั่งประกัน (F&G) — ไม่ใช้ทำ DCF"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · อ้างอิง Yahoo Finance, StockAnalysis (FY2025/TTM)"
+    "hint": "ข้อมูล ณ 24 ธ.ค. 2569 · อ้างอิงงบ Q3 2026 (30 ก.ย.), Yahoo Finance, StockAnalysis"
   },
   "scenarios": {
     "years": 3,
@@ -181,174 +182,61 @@
       {
         "growth": -8,
         "exitMultiple": 8,
-        "divCum": 6.24,
-        "desc": "ดอกเบี้ยสูงนาน อสังหาฯ ชะลอต่อเนื่อง"
+        "divCum": 6.48,
+        "desc": "ดอกเบี้ยจำนองสูงนาน ธุรกรรมอสังหาฯ หดตัว"
       },
       {
-        "growth": 0,
+        "growth": 2,
         "exitMultiple": 10,
-        "divCum": 6.24,
-        "desc": "ดอกเบี้ยลดปานกลาง mortgage ฟื้น F&G AUM เติบโต"
+        "divCum": 6.75,
+        "desc": "ตลาดบ้านฟื้นช้า commercial ประคอง F&G โตตามสินทรัพย์"
       },
       {
-        "growth": 10,
+        "growth": 8,
         "exitMultiple": 11.4,
-        "divCum": 6.5,
-        "desc": "ดอกเบี้ยลดแรง อสังหาฯ บูม F&G unlock value"
+        "divCum": 6.9,
+        "desc": "ดอกเบี้ยลด ปริมาณซื้อขายและ refinance ฟื้น"
       }
     ],
     "exitDp": 1,
-    "baseOverride": {
-      "value": 4.64,
-      "why": "EPS ฐานฉากถอดกลับจากราคาเป้าที่พิมพ์"
-    },
-    "note": "<b>หมายเหตุ:</b> ใช้ EPS ฐาน $4.64 = ค่าเฉลี่ย GAAP FY2021–FY2025 (ครบวัฏจักร ตรงกับหน้าต่างที่วัด P/E มัธยฐาน 11.4x) ไม่ใช่ GAAP TTM {{eps}} ที่ถูกกดชั่วคราว ผลตอบแทนคิดจากราคาเป้าเทียบจุดเข้า ไม่รวมปันผล · ขึ้นกับความเร็วของการลดดอกเบี้ยและปริมาณ refinancing/home sales ปันผล {{dps}}/share ต่อปีเป็นกระแสเงินสดเพิ่มระหว่างรอ catalyst"
+    "note": "<b>หมายเหตุ:</b> ฐานคือ Adjusted EPS TTM {{eps}} · อัตราเติบโตและตัวคูณตอนออกเป็นสมมติฐานของผู้วิเคราะห์ · ผลตอบแทนคิดจากราคาเป้าเทียบจุดเข้า ไม่รวมปันผล"
   },
   "analyst": {
-    "target": 61.4,
-    "n": null,
+    "target": 54.25,
+    "n": 4,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "FNF เริ่มช่วงกราฟที่ราว $53 (ต.ค. 2568) แตะสูงสุดของกราฟรายเดือนราว $57 ใน พ.ย. 2568 ก่อนอ่อนตัวเป็นช่วง ๆ ลงไปทดสอบราว $46 ทั้งใน มี.ค. และ ส.ค. 2569 และปิดล่าสุดที่ {{px}} ใกล้ต่ำสุดของกราฟ ลดลงราว 20% จากต้นช่วง อัตราดอกเบี้ยที่ยังสูงกดปริมาณสินเชื่อบ้านและธุรกรรมอสังหาฯ ซึ่งเป็นตัวขับ title insurance",
-    "valuation": "<b>หมายเหตุ:</b> FV ประกอบจาก 2 ตระกูลที่วัดได้ — (1) P/E: EPS เฉลี่ยรอบวัฏจักร $4.64 × P/E มัธยฐานของ FNF เอง 11.4x = $52.90 · (2) DDM: $43.26 (r 9% g 4% เป็นสมมติฐาน) เฉลี่ยได้ $48.08 ปัดเป็น {{fv}} · ตัดเป้านักวิเคราะห์ออกจาก FV (ใช้เป็นบริบทเท่านั้น) และตัดขา Justified P/BV เพราะ BVPS ไม่ได้ยืนยันซ้ำจากแหล่งในรอบนี้ · ไม่ใช้ GAAP EPS TTM {{eps}} ตรง ๆ เพราะถูกกดจาก mark-to-market ของ F&G · ความไว: g 3% → DDM ~$35.7 → FV ~$44 (ส่วนเผื่อเหลือราว 4 จุด) · g 5% → DDM ~$54.6 → FV ~$54",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่ามูลค่าเหมาะสม {{fv}} ({{mos}}) แต่ยังไม่ถึงโซน MOS 20% ที่ {{mos20}} เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Yahoo, 5 คน) สูงกว่าราคาตลาดมาก แต่ใช้เป็นข้อมูลเทียบเท่านั้น ไม่ได้เป็นส่วนของ Fair Value",
-    "mos": "MOS ปานกลาง — ราคาต่ำกว่า Fair Value แต่ยังไม่เข้าโซน \"ถูก\" ชัดเจน (ต้องถึงโซน MOS 20% ที่ {{mos20}}) ทยอยสะสมเมื่อดอกเบี้ยมีสัญญาณลด หรือราคาอ่อนลงอีก",
-    "verdictHeadline": "FNF ซื้อขายต่ำกว่า Fair Value เล็กน้อย — รอ Catalyst ดอกเบี้ยขาลง",
-    "verdictBody": "Fidelity National Financial คือผู้ประกันสิทธิ์ในที่ดิน (title insurer) รายใหญ่ของสหรัฐฯ พร้อมธุรกิจ F&G annuities & life ผ่านช่วงดอกเบี้ยสูงที่กดปริมาณสินเชื่อบ้านมาแล้วหลายปี ราคาปัจจุบัน {{px}} คิดเป็น GAAP P/E ~{{pe}}x บน EPS TTM {{eps}} ที่ถูกกดจาก mark-to-market แต่ต่ำกว่า P/E มัธยฐาน 5 ปี 11.4x เมื่อคิดบน EPS เฉลี่ยรอบวัฏจักร $4.64 เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Buy) ปันผล ~4.89%/ปี เป็น cushion ระหว่างรอ",
-    "strategy": "เหมาะสำหรับนักลงทุนที่เน้นปันผล (yield ~4.89%) และมองระยะ 2–3 ปี ทยอยสะสมเมื่อราคาต่ำกว่า {{fv}} โซนที่น่าสนใจมากขึ้นคือ MOS 20% ที่ {{mos20}} หลีกเลี่ยงซื้อหนักในวันเดียวเพราะ GAAP earnings ผันผวนจาก F&G mark-to-market",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance API (chart/FNF?range=1y), StockAnalysis.com (financials/forecast) · ราคา ณ 25 ก.ย. 2569 · Analyst targets: Yahoo Finance avg $61.40 (5 analysts)"
+    "chart": "ในรอบ 12 เดือน ราคาเคลื่อนในกรอบ {{range52w.lo}}–{{range52w.hi}} ล่าสุดอยู่ที่ {{px}} ({{chg}}) ส่วนล่างของกรอบ ปัจจัยกดดันคือดอกเบี้ยจำนองที่ยังสูง ซึ่งจำกัดปริมาณธุรกรรมอสังหาฯ ที่ขับรายได้ title insurance",
+    "valuation": "<b>หมายเหตุ:</b> FV มาจาก 2 ตระกูล น้ำหนักเท่ากัน — (1) ยึดตลาด: Adjusted EPS TTM {{eps}} × P/E {{leg1.multiple}} ซึ่งเป็นมัธยฐาน FY2021–FY2025 ของ FNF เองบนฐาน adjusted (ราคาเฉลี่ยรายปี ÷ adjusted EPS: 4.9x, 7.2x, 10.9x, 11.4x, 11.5x) = {{leg1}} · (2) DDM: D₁ = {{dps}}×1.04, r 9%, g 4% (สมมติฐาน) = {{leg2}} · ได้ {{fv}} · สองขาห่างกันราว 1.3 เท่า · กรอบ FV รวมช่วงตัวคูณ 7.2–11.5x · ความไว DDM: r 8.5%/9.5% → FV ราว $52/$47 · g 3% → DDM ~$36 · g 5% → ~$55 · ไม่ใช้ DCF เพราะกระแสเงินสดรวมเงินของผู้ถือกรมธรรม์ F&G · สัดส่วนถือ F&G ลดจากราว 82% เป็น 72% ตั้งแต่สิ้นปี 2025 ขณะที่ TTM ยังมี Q4 2025 บนสัดส่วนเดิม (ผลกระทบที่ผู้วิเคราะห์ประเมินเองไม่ถึง $0.10/หุ้น)",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) ระดับ MOS 20% อยู่ที่ {{mos20}} เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (4 ราย) ใช้เทียบเคียงเท่านั้น ไม่อยู่ใน Fair Value",
+    "mos": "MOS ปานกลาง — ราคาต่ำกว่า Fair Value แต่ยังไม่ถึงโซน MOS 20% ที่ {{mos20}} และ FV อ่อนไหวต่อสมมติฐาน r/g ของ DDM กับตัวคูณ P/E",
+    "verdictHeadline": "FNF ต่ำกว่า Fair Value พอประมาณ — title แข็งแรง แต่ตลาดบ้านยังไม่ช่วย",
+    "verdictBody": "Q3 2026 FNF มี Adjusted EPS $1.32 เทียบ $1.63 ปีก่อน โดยส่วน F&G ลดจาก $139M เป็น $72M ส่วน Title adjusted net earnings $315M เทียบ $330M ขณะที่ adjusted pre-tax title earnings เพิ่มเป็น $422M จาก $410M · GAAP EPS $2.37 เทียบ $1.33 · Adjusted 9 เดือนอยู่ที่ $3.62 เทียบ $3.57 · ราคา {{px}} คิดเป็น P/E {{pe}}x บน Adjusted EPS TTM {{eps}} ต่ำกว่ามัธยฐานของบริษัทเอง {{leg1.multiple}}",
+    "strategy": "เหมาะกับผู้เน้นปันผล (yield {{yield}}) ที่ถือได้ 2–3 ปี ทยอยสะสมเมื่อราคาต่ำกว่า {{fv}} และเพิ่มน้ำหนักใกล้โซน {{mos20}} · ติดตามยอด order ของ title และกำไร adjusted ของ F&G",
+    "disclaimerSources": "แหล่งข้อมูล: FNF Q3 2026 earnings release (SEC 8-K), ประกาศปันผล 6 พ.ย. 2569 และผลประกอบการย้อนหลัง, StockAnalysis.com, Yahoo Finance · เป้านักวิเคราะห์: Yahoo Finance เฉลี่ย {{analyst.target}} (4 ราย)"
   },
   "text": {
     "valHint": "เฉลี่ย 2 ตระกูล",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "chartHint": "รอบ 12 เดือนล่าสุด"
   },
   "catalysts": [
-    "<b>วัฏจักรดอกเบี้ยขาลง:</b> อัตราดอกเบี้ยที่ลดลงกระตุ้น refinancing และ home sales ปริมาณธุรกรรม title insurance จะโตตามโดยตรง FNF ได้ประโยชน์ทุกครั้งที่ mortgage rate ปรับลง",
-    "<b>F&G annuities & life:</b> ธุรกิจ F&G ได้อานิสงส์จากอุปสงค์ fixed/indexed annuity และเป็นแหล่งกำไรที่ไม่ผูกกับวัฏจักรอสังหาฯ โดยตรง (ตัวเลขเฉพาะ F&G ไม่ได้ตรวจซ้ำในรอบนี้)",
-    "<b>Market leader:</b> FNF เป็นผู้นำตลาด title insurance สหรัฐฯ ช่วยต้านทานวัฏจักรและมีอำนาจกำหนดราคา Operating margin TTM 13.9% เทียบ 12.5% ใน FY2025",
-    "<b>Dividend growth:</b> FNF จ่ายและขึ้นปันผลต่อเนื่อง yield ~4.89% ({{dps}}/หุ้น) เป็นกระแสเงินสดระหว่างรอ และดึงดูด income investor",
-    "<b>F&G value unlock:</b> หากตลาดให้มูลค่า F&G แยกต่างหากได้ จะปลดล็อกมูลค่าที่ซ่อนอยู่ (เป็นข้อสมมติ — ไม่ได้อยู่ใน Fair Value)",
-    "<b>Share buyback:</b> หุ้นถัวเฉลี่ยปรับลดลดจาก 287M (FY2021) เหลือ 270M (TTM) สะท้อนการซื้อคืนหุ้นต่อเนื่อง"
+    "<b>ตลาดบ้านฟื้น:</b> ถ้าดอกเบี้ยจำนองลง ปริมาณซื้อขายและ refinance จะหนุนรายได้ title โดยตรง",
+    "<b>Commercial title:</b> บทสรุป earnings call ของ Finviz ระบุว่าฝ่ายบริหารมอง commercial กำลังไปสู่ปีสถิติ และคาดว่าปี 2027 ยังแข็งแรง",
+    "<b>รายได้การลงทุน:</b> บทสรุปเดียวกันระบุว่าแนวโน้ม Q4 ของรายได้ลงทุนฝั่ง title และ corporate ปรับขึ้นเป็นราว $105M",
+    "<b>F&G:</b> สินทรัพย์ภายใต้บริหารก่อนประกันต่อ $76.2B (+7%) · ยอดขาย core retail ไตรมาสเป็นสถิติ $2.1B",
+    "<b>ซื้อหุ้นคืน:</b> ซื้อคืน 9 เดือน $144M (Q3 เพียง $5M) · เงินสดบริษัทแม่ $545M · บทสรุป Finviz ระบุว่าบริษัทตั้งใจซื้อคืนจริงจังเมื่อพ้นช่วงห้ามซื้อขาย",
+    "<b>ปันผล:</b> ประกาศขึ้นเป็น $0.54/ไตรมาส จาก $0.52 (+4%) จ่าย 31 ธ.ค. 2569"
   ],
   "risks": [
-    "<b>Higher-for-longer interest rate:</b> ถ้า Fed ไม่ลดดอกเบี้ยเร็ว ปริมาณ mortgage origination จะยังกด title revenue ต่อ คือ risk หลักที่สุดสำหรับ FNF",
-    "<b>F&G mark-to-market volatility:</b> GAAP earnings ผันผวนมากจากพอร์ตลงทุนใน F&G — EPS GAAP TTM {{eps}} เทียบ consensus FY2026E $5.16 สะท้อนช่องว่างนี้",
-    "<b>Credit risk ใน F&G portfolio:</b> F&G เน้นลงทุนในตราสารหนี้ grade ปานกลาง หากเศรษฐกิจถดถอยรุนแรง credit spread ขยายตัว อาจกระทบ statutory capital",
-    "<b>Cyclicality สูง:</b> Title insurance ผูกกับวัฏจักรอสังหาฯ อย่างแน่นหนา ช่วง 2022–2023 revenue title ลดลงหนัก เป็นเตือนใจว่า downside อาจรุนแรงได้",
-    "<b>Competition & tech disruption:</b> Proptech และ digital title platforms เข้ามาแข่งเพิ่มขึ้น แม้ FNF ยังครองตลาด แต่การบีบ margin ระยะยาวเป็นความเสี่ยงเชิงโครงสร้าง",
-    "<b>Regulatory risks:</b> ธุรกิจประกันภัยอยู่ภายใต้การกำกับดูแลของ 50 รัฐ ความเปลี่ยนแปลงกฎระเบียบและอัตราเบี้ยอาจกระทบรายได้ โดยเฉพาะในรัฐขนาดใหญ่"
+    "<b>ดอกเบี้ยสูงนาน:</b> กดปริมาณ order ที่อยู่อาศัย · บทสรุป earnings call ของ Finviz ระบุว่าฝ่ายบริหารคาด adjusted pre-tax title margin Q4 ใกล้ขอบล่างของช่วง 15–20%",
+    "<b>กำไร F&G ลดลง:</b> adjusted net earnings ส่วนของ FNF จาก F&G ใน Q3 เหลือ $72M จาก $139M และ gross sales ลดเป็น $3.0B จาก $4.2B",
+    "<b>GAAP ผันผวน:</b> mark-to-market ของ F&G ทำให้ GAAP EPS ต่างจาก Adjusted มาก",
+    "<b>เครดิตและตลาดในพอร์ต F&G:</b> spread ขยายตัวกระทบมูลค่าพอร์ตและเงินกองทุน · AOCI ติดลบ $2,398M ณ 30 ก.ย. 2569",
+    "<b>ภาษีรอตัดบัญชีจาก F&G:</b> การจ่ายหุ้น F&G สิ้นปี 2025 ทำให้บันทึกภาระภาษีรอตัดบัญชี $471M ซึ่งอาจเป็นภาระเงินสดถ้าขายหรือแจกหุ้นเพิ่ม",
+    "<b>กฎระเบียบและการแข่งขัน:</b> เบี้ย title ถูกกำกับรายรัฐ และผู้เล่นดิจิทัลอาจกดมาร์จินระยะยาว"
   ],
   "extras": [],
-  "v2Display": {
-    "fv": 48,
-    "fvRange": [
-      40,
-      56
-    ],
-    "rets": {
-      "texts": [
-        "−30.2%",
-        "+12.0%",
-        "+70.0%"
-      ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": false
-    },
-    "legDescs": [
-      "EPS $4.64 (เฉลี่ย GAAP FY2021–FY2025) × P/E 11.4x — P/E มัธยฐาน 5 ปีของ FNF เอง (ราคาเฉลี่ยรายปี ÷ EPS dil. รายปี ช่วง 4.3–25.8x) ที่มาจากประวัติ ไม่ได้อิงราคา/P/E ปัจจุบัน · ใช้ EPS เฉลี่ยรอบวัฏจักรเพราะ GAAP รายปีผันผวนตาม mark-to-market และวัฏจักรอสังหาฯ",
-      "D₁ = ปันผล $2.163 (=$2.08×1.04); g 4%, r 9% → P = $2.163/(0.09−0.04) — g/r เป็นสมมติฐาน (ความไวดูหมายเหตุด้านล่าง)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$4.64 (เฉลี่ย GAAP 5 ปี) • ไม่รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$61.40 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา FNF",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.61"
-          ],
-          [
-            "P/E ออก",
-            "8x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.24"
-          ]
-        ]
-      },
-      {
-        "head": "EPS ทรงตัว 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.64"
-          ],
-          [
-            "P/E ออก",
-            "10x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.24"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.18"
-          ],
-          [
-            "P/E ออก",
-            "11.4x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.50"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      28.9,
-      46.4,
-      70.4
-    ]
-  },
-  "_sig": "sha256:84c4c55c206bb975d16404bf19e67ca94b5b204374ac6b0d6f4f1d787daf609d"
+  "_sig": "sha256:6eb78832eb80061465c0e72713797eb77c19e2bf70b7b4d58fd5ef40531a1d48"
 }
