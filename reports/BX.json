@@ -7,18 +7,18 @@
   "meta": {
     "company": "Blackstone Inc.",
     "exchange": "NYSE",
-    "sub": "บริษัทจัดการสินทรัพย์ทางเลือกใหญ่สุดในโลก AUM $1.3T+ • Private Equity • Real Estate • Credit & Insurance • Multi-Asset (Hedge Fund Solutions)",
+    "sub": "บริษัทจัดการสินทรัพย์ทางเลือก AUM $1.37T • Real Estate • Private Equity • Credit & Insurance • Multi-Asset Investing",
     "headerTags": [
       "Alternative Asset Management",
       "Private Markets"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Blackstone Investor Relations",
-      "Macrotrends"
+      "Blackstone 3Q26 earnings release (SEC 8-K, 22 ต.ค. 2569)",
+      "Blackstone 4Q24 และ 4Q22 earnings releases (SEC 8-K)"
     ],
     "themeLegacy": {
       "accent": "#4A6491",
@@ -94,26 +94,27 @@
     }
   },
   "fundamentals": {
-    "eps": 4.47,
-    "dps": 4.74,
+    "eps": 5.95,
+    "dps": 5.06,
     "shares": 1243813031,
-    "peAvg5y": 41.8,
-    "aum": 1275000000000,
-    "roe": 31.4,
-    "revenue": 5700000000,
+    "peAvg5y": 25.2,
+    "aum": 1368300000000,
+    "roe": 32.4,
+    "revenue": 15468000000,
     "beta": 1.45,
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E มัธยฐานย้อนหลัง (own-history)",
+      "label": "P/DE มัธยฐานย้อนหลัง 5 ปี (own-history)",
       "inputs": {
-        "multiple": 41.8,
+        "multiple": 25.2,
         "multipleSource": "median5y",
-        "medianWindow": "FY2022–FY2025"
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "family": "market",
+      "note": "ตัวตั้งคือ Distributable Earnings (DE) ต่อหุ้น LTM {{eps}} ถึง 30 ก.ย. 2569 ไม่ใช่กำไร GAAP · ตัวคูณ = ราคาเฉลี่ยรายปี ÷ DE ต่อหุ้นของปีนั้น: 21.9x, 19.9x, 25.2x, 30.8x, 27.8x (DE ต่อหุ้น $4.77, $5.17, $3.95, $4.64, $5.57) · ตัวคูณต่ำสุดถึงสูงสุดให้ค่าราว $118 ถึง $183"
     },
     {
       "method": "ddm",
@@ -122,7 +123,8 @@
         "g": 5,
         "r": 9
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผล LTM {{dps}} ตาม earnings release 3Q26 (ผู้ให้บริการข้อมูลแสดง $4.74) · อัตราคิดลดและอัตราเติบโตเป็นสมมติฐานของรายงาน · ความไว: ลดอัตราคิดลดครึ่งจุดได้ราว $152 เพิ่มครึ่งจุดได้ราว $118 · ปันผลผันแปรตาม DE"
     }
   ],
   "fvWeights": null,
@@ -146,43 +148,43 @@
     ],
     "custom": [
       {
-        "label": "ช่วง P/E ย้อนหลัง",
-        "value": "39.4–54.2x",
-        "note": "FY2022–FY2025 · EPS GAAP ต่ำกว่า DE จึงตัวคูณสูง"
+        "label": "ช่วง P/DE ย้อนหลัง",
+        "value": "19.9–30.8x",
+        "note": "FY2021–FY2025 · ราคาเฉลี่ยปี ÷ DE ต่อหุ้น"
       },
       {
-        "label": "GAAP P/E (TTM)",
-        "value": "~{{pe}}x",
-        "note": "GAAP EPS TTM {{eps}} (FY2025 $3.87) — ผันผวนสูงจาก unrealized gains",
+        "label": "GAAP EPS (TTM)",
+        "value": "$4.49",
+        "note": "ต่ำกว่า DE ต่อหุ้น และแกว่งตาม unrealized gains",
         "tone": "neu"
       },
       {
-        "label": "EPS FY2026E (consensus)",
-        "value": "$6.02",
-        "note": "vs TTM {{eps}} · FY2027E $7.48 (SA /forecast/)",
+        "label": "EPS consensus FY2026E",
+        "value": "$5.95",
+        "note": "FY2027E $7.33 (StockAnalysis /forecast/)",
         "tone": "pos"
       },
       {
-        "label": "Fee-Related Earnings (FRE)",
-        "value": "$5.7B",
-        "note": "+9% YoY — recurring revenue base"
+        "label": "Fee Related Earnings (LTM)",
+        "value": "$6.4B",
+        "note": "$5.20 ต่อหุ้น · ฐานรายได้ค่าธรรมเนียม"
       },
       {
         "label": "Credit & Insurance AUM",
-        "value": "$354B",
-        "note": "+15% YoY — segment โตเร็วสุด"
+        "value": "$480B",
+        "note": "+11% YoY ณ 30 ก.ย. 2569"
       }
     ],
     "notes": {
       "mcap": "1.24B หุ้นรวมทุกคลาส (StockAnalysis)",
-      "peAvg5y": "ราคาเฉลี่ยรายปี ÷ EPS diluted · 4 ปี (ตัด FY2021 12.9x ผิดปกติ)",
-      "aum": "+13% YoY · perpetual capital 46% ของ fee-AUM",
-      "roe": "สูงมากสำหรับ asset-light business",
-      "yield": "~85% ของ DE · ปรับตาม realization",
-      "revenue": "ปี · มั่นคง — management fee จาก locked-up capital",
-      "beta": "ผันผวนกว่า S&P 500 ตามวัฏจักรตลาด private"
+      "peAvg5y": "P/DE มัธยฐาน 5 ปี (ราคาเฉลี่ยปี ÷ DE ต่อหุ้น)",
+      "aum": "+10% YoY · Fee-Earning Perpetual Capital 47% ของ Fee-Earning AUM",
+      "roe": "GAAP TTM (StockAnalysis)",
+      "yield": "ปันผล LTM ตาม release · ผันแปรตาม DE",
+      "revenue": "รายได้รวม GAAP TTM",
+      "beta": "ผันผวนกว่าตลาดรวม"
     },
-    "hint": "Alternative Asset Manager — GAAP EPS ผันผวนจาก unrealized gains จึงใช้มัธยฐาน P/E หลายปี + ปันผล"
+    "hint": "Alternative asset manager — ใช้ Distributable Earnings (DE) ต่อหุ้นเป็นฐานกำไร · ช่อง P/E ในรายงานนี้หมายถึง P/DE"
   },
   "scenarios": {
     "years": 3,
@@ -192,157 +194,61 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 6,
+        "growth": 0,
+        "exitMultiple": 18,
+        "divCum": 15.2,
+        "desc": "ดอกเบี้ยสูงยาว realization ชะงัก DE ไม่โต ตัวคูณต่ำกว่าช่วงประวัติ"
+      },
+      {
+        "growth": 8,
         "exitMultiple": 22,
-        "divCum": 14.2,
-        "desc": "ดอกเบี้ยสูงยาว realization ช้า"
+        "divCum": 17.7,
+        "desc": "ค่าธรรมเนียมโตตาม AUM และ realization ฟื้นทีละน้อย ตัวคูณยังต่ำกว่ามัธยฐาน"
       },
       {
-        "growth": 12,
-        "exitMultiple": 25,
-        "divCum": 16,
-        "desc": "Fed ลดดอกเบี้ย realization ฟื้น AUM โต"
-      },
-      {
-        "growth": 18,
-        "exitMultiple": 30,
-        "divCum": 17.3,
-        "desc": "ดอกเบี้ยลดเร็ว PE/RE exit บูม AUM $1.7T+"
+        "growth": 15,
+        "exitMultiple": 26,
+        "divCum": 20.2,
+        "desc": "ตลาดดีลเปิด realization เร่งตัว ตัวคูณกลับสู่ใกล้มัธยฐาน"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์อิงจาก EPS GAAP diluted ฐาน {{eps}} (TTM) × อัตราเติบโต 3 ปี × P/E ออกที่เป็นสมมติฐานของแต่ละฉาก (22x/25x/30x — ต่ำกว่ามัธยฐานย้อนหลัง 41.8x ทั้งหมด) + ปันผลรวม 3 ปี ({{dps}}/ปี คงที่ใน Bear · โต 6%/ปี ใน Base · 10%/ปี ใน Bull) · consensus FY2026E EPS $6.02 สูงกว่าฐาน TTM มาก จึงเป็นข้อมูลเทียบ ไม่ได้ใช้ตรง ๆ กรณี Bear ราคาเป้าต่ำกว่าจุดเข้าเล็กน้อย แต่เมื่อรวมปันผลรวม 3 ปีแล้วยังเป็นบวกเล็กน้อย ความเสี่ยงหลักคือ multiple compression หาก sentiment ต่อ private markets ยังเป็นลบ หรือ GAAP losses กดราคาในระยะสั้น Base case ราคาเป้าเทียบจุดเข้า {{scn.base.ret}} (ยังไม่รวมปันผล)"
+    "note": "ฐานคือ DE ต่อหุ้น LTM {{eps}} × อัตราเติบโต 3 ปี × P/DE ออก (18x/22x/26x เป็นสมมติฐานของรายงาน เทียบช่วงประวัติ 19.9–30.8x) · ปันผลรวมสมมติจากปันผล LTM {{dps}} โตตาม DE ของแต่ละฉาก · DE ต่อหุ้นเคยลดลงในปี 2023 จึงไม่ควรมองว่าการเติบโตเป็นเส้นตรง · Base case ราคาเป้าเทียบจุดเข้า {{scn.base.ret}} (ยังไม่รวมปันผล)"
   },
   "analyst": {
-    "target": 144.38,
-    "n": null,
+    "target": 139.13,
+    "n": 23,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนของ BX ลดจากจุดสูง $154.14 (ธ.ค. 2568) สู่จุดต่ำ $113.37 (ก.พ. 2569) ราว −26% ก่อนฟื้นถึง $143.24 (ส.ค. 2569) แล้วย่อกลับมาอยู่ที่ {{px}} ปัจจุบัน กรอบ 52 สัปดาห์ $101.73–$190.09 แรงกดดันหลักมาจากความกังวลว่าดอกเบี้ยสูงนาน ทำให้การ exit กองทุน Private Equity และ Real Estate ล่าช้า ส่งผลกด realization income ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ที่คำนวณจาก P/E มัธยฐานย้อนหลัง + DDM (MOS {{mos}}) — อยู่ใกล้จุดซื้อ MOS 20%",
-    "valuation": "สองขาห่างกันมาก ({{fvHigh}} vs {{fvLow}}) เพราะต่างตระกูล: P/E มัธยฐานย้อนหลัง 41.8x บนกำไร GAAP ให้ค่าสูง (EPS GAAP ของ BX ต่ำกว่า DE ตัวคูณจึงสูงเสมอ · ปัจจุบันซื้อขายต่ำกว่ามัธยฐานของตัวเองมาก) ส่วน DDM ให้ค่าต่ำกว่าเพราะอิงเงินสดที่จ่ายจริง ค่าเฉลี่ย {{fv}} จึงเป็นการถ่วงสองมุมมอง ไม่ใช่ค่าที่ยืนยันแม่นยำ — ตัวเลข DE/share ที่รายงานฉบับก่อนใช้ตรวจซ้ำกับงวดล่าสุดไม่ได้ จึงถอดออกจากทุกขา เป้านักวิเคราะห์ {{analyst.target}} ใช้เป็นข้อมูลเทียบเท่านั้น ไม่ใช่ขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) ใกล้จุด MOS 20% ({{mos20}}) แต่ FV มาจากสองขาที่ห่างกันมาก ส่วนเผื่อจึงมีความไม่แน่นอนสูง นักวิเคราะห์ 21 ราย (Yahoo) มีเป้าเฉลี่ย {{analyst.target}} ต่ำกว่า Fair Value ของรายงานนี้ — ใช้เป็นข้อมูลเทียบเท่านั้น ไม่ได้เป็นขาของ FV",
-    "mos": "MOS ปานกลาง — ราคาใกล้โซนซื้อ MOS 20% แต่ FV ไม่แน่นอนสูง",
-    "verdictHeadline": "BX: เจ้าตลาด Alt Asset โลก — ราคาถูกกดจากความกลัวดอกเบี้ย",
-    "verdictBody": "Blackstone คือ franchise สินทรัพย์ทางเลือกที่แข็งแกร่งที่สุดในโลก AUM $1.275T, FRE recurring $5.7B, ROE ~31% ราคาอยู่ต่ำกว่าจุดสูง 52 สัปดาห์ ($190.09) ราว 34% จากความกังวลดอกเบี้ยสูงที่ชะลอการ exit กองทุน P/E GAAP ปัจจุบัน ~{{pe}}x ต่ำกว่ามัธยฐานย้อนหลังของตัวเอง 41.8x (ตัวคูณ GAAP สูงเพราะ EPS ถูกกดจาก unrealized items) และ consensus EPS FY2026E $6.02 ปันผล ~3.8% + เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} = upside ถ้าดอกเบี้ยลดในระยะอันใกล้ FV มาจากสองขาที่ห่างกัน จึงควรมองส่วนเผื่อเป็นช่วง ไม่ใช่ตัวเลขเดียว",
-    "strategy": "ราคาปัจจุบัน {{px}} (MOS {{mos}}) ใกล้โซนสะสม · ทยอยสะสมที่โซน {{mos20}} (MOS 20%) · ถือระยะยาว 2–3 ปี รอ realization cycle ฟื้น + ดอกเบี้ยลด · รับปันผล ~3.8%/ปี ระหว่างรอ",
-    "disclaimerSources": "ที่มาข้อมูล: StockAnalysis.com (ราคา/EPS/Financials) · Yahoo Finance (ราคา/52w range) · Blackstone Investor Relations (AUM/FRE) · Macrotrends (historical P/E)"
+    "chart": "ราคาปัจจุบัน {{px}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} และเปลี่ยนแปลง {{chg}} · ผลงานไตรมาส 3/2569 มี DE ต่อหุ้น $1.32 เทียบ $1.52 ปีก่อน โดย net realizations ลดจาก $504.8M เหลือ $331.5M ขณะที่ Fee Related Earnings เพิ่มจาก $1.48B เป็น $1.57B",
+    "valuation": "FV {{fv}} เฉลี่ยจากสองวิธีต่างตระกูล: P/DE มัธยฐานย้อนหลัง 25.2x ได้ {{leg1}} และ DDM ได้ {{leg2}} · ใช้ DE แทนกำไร GAAP เพราะ GAAP ของ BX รวมกำไรขาดทุนที่ยังไม่รับรู้ · รายงานฉบับก่อนใช้กำไร GAAP เป็นฐานของขา P/E จึงได้ค่าสูงกว่า และฐานที่เปลี่ยนเป็นเหตุหลักที่ FV ลดลง · เป้านักวิเคราะห์ {{analyst.target}} ใช้เทียบเท่านั้น",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} ได้ MOS {{mos}} · จุด MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (23 ราย)",
+    "mos": "MOS ใกล้เกณฑ์ 20% แต่ค่าไวต่อตัวคูณและสมมติฐาน r/g",
+    "verdictHeadline": "BX: แฟรนไชส์ค่าธรรมเนียมใหญ่ รอรอบ realization ฟื้น",
+    "verdictBody": "Blackstone มี AUM $1.37T (+10% YoY) เงินไหลเข้า LTM $271.6B และ Fee Related Earnings LTM $6.4B · DE ต่อหุ้น LTM {{eps}} จึงซื้อขายที่ P/DE ราว {{pe}}x ต่ำกว่ามัธยฐาน 5 ปีของตัวเอง 25.2x · จุดอ่อนคือไตรมาส 3/2569 DE ต่อหุ้นลดลงจากปีก่อนตาม net realizations ที่ลดลง · Net accrued performance revenues $7.3B ($5.84 ต่อหุ้น) เป็นกำไรที่ยังรอรับรู้และเปลี่ยนแปลงได้ตามมูลค่าสินทรัพย์",
+    "strategy": "ราคา {{px}} (MOS {{mos}}) · ทยอยสะสมได้บางส่วน และเพิ่มเมื่อใกล้ {{mos20}} หรือ {{mos30}} · ติดตาม net realizations และปันผลในงบไตรมาส 4 (กำหนดประกาศ 28 ม.ค. 2570 ตาม StockAnalysis)",
+    "disclaimerSources": "ที่มาข้อมูล: Blackstone earnings release 3Q26, 4Q24 และ 4Q22 (SEC 8-K) · StockAnalysis.com (ราคา/งบ/ประมาณการ) · Yahoo Finance (ราคา/กรอบ 52 สัปดาห์) · DE ต่อหุ้น Q4/2025 คำนวณจาก LTM หักยอด 9 เดือนแรกปี 2569"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธีต่างตระกูล — P/E own-history + DDM",
-    "disclaimerAssump": " ตัวคูณ P/E ย้อนหลัง (GAAP), r/g ของ DDM, อัตราเติบโต EPS และสมมติฐาน realization cycle BX เป็น alternative asset manager — GAAP EPS มีความผันผวนสูงจาก unrealized gains/losses จึงใช้มัธยฐาน P/E หลายปี ร่วมกับ DDM และไม่ใช้ตัวเลข DE/share ที่ตรวจซ้ำไม่ได้ ปันผลผันแปรตาม DE จริง อาจลดลงในปีที่ realization ต่ำ ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
+    "valHint": "เฉลี่ย 2 วิธีต่างตระกูล — P/DE own-history + DDM",
+    "disclaimerAssump": " ตัวคูณ P/DE ย้อนหลัง, r/g ของ DDM, อัตราเติบโต DE และรอบ realization เป็นสมมติฐาน DE เป็นตัวชี้วัด non-GAAP ของบริษัท ปันผลผันแปรตาม DE และอาจลดลง ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
   },
   "catalysts": [
-    "<b>Fed ลดดอกเบี้ย:</b> กระตุ้นการ exit กองทุน PE/RE ที่ค้างอยู่ realization income พุ่ง → DE/share โตเร็ว",
-    "<b>AUM เติบโตต่อเนื่อง:</b> AUM $1.275T +13% YoY · กองทุนใหม่ BREIT/BCP/BXC ระดมทุนได้ดี → fee base ขยาย",
-    "<b>Credit & Insurance บูม:</b> segment โต +15% YoY · private credit demand สูงจากธนาคารถอยออกจาก leveraged loans",
-    "<b>Perpetual Capital:</b> 46% ของ fee-AUM เป็น perpetual capital (BREIT/BCRED) → FRE มั่นคง ไม่ขึ้นกับ realization",
-    "<b>นักวิเคราะห์ consensus:</b> 21 ราย เป้าเฉลี่ย {{analyst.target}} · rating Buy (StockAnalysis)",
-    "<b>Brand moat:</b> ชื่อ Blackstone = magnet สำหรับ LP ระดับ sovereign wealth fund/pension — ได้เปรียบคู่แข่งรายใหม่"
+    "<b>Realization ฟื้น:</b> การขายสินทรัพย์ในกองทุนกลับมาคึกคัก จะเพิ่ม DE จาก net realizations ที่ไตรมาส 3/2569 อยู่เพียง $331.5M",
+    "<b>เงินไหลเข้า:</b> inflows ไตรมาส 3/2569 $63.3B และ LTM $271.6B ขยายฐานค่าธรรมเนียม",
+    "<b>Credit & Insurance:</b> AUM $480B +11% YoY",
+    "<b>Perpetual capital:</b> Fee-Earning Perpetual Capital $469.5B คิดเป็น 47% ของ Fee-Earning AUM",
+    "<b>Accrued performance revenues:</b> $7.3B รอรับรู้เมื่อขายสินทรัพย์ได้"
   ],
   "risks": [
-    "<b>ดอกเบี้ยสูงยาว:</b> delayed exit ยิ่งกด realization income → DE/share ต่ำกว่าคาด · valuation ยืด",
-    "<b>GAAP EPS ผันผวน:</b> unrealized mark-to-market ทำให้ GAAP EPS กระโดดได้ทั้งสองทาง อาจสับสนนักลงทุนรายย่อย",
-    "<b>ปันผลผันแปร:</b> จ่าย ~85% ของ DE — ถ้า DE ตก ปันผลลด สร้างแรงขายจาก income investors",
-    "<b>Regulatory risk:</b> private credit กำลังถูก SEC/Fed จับตา · กฎเกณฑ์ใหม่อาจเพิ่มต้นทุนหรือจำกัด leverage",
-    "<b>การแข่งขัน:</b> KKR, Apollo, Ares, Carlyle ระดมทุนแข่งกัน → fee compression ในระยะยาว",
-    "<b>Real estate headwind:</b> BREIT (RE fund ใหญ่) ยังเจอ redemption pressure จากดอกเบี้ยสูง + office market อ่อนแอ"
+    "<b>ดอกเบี้ยสูงยาว:</b> การ exit ล่าช้า กด realization และ DE ต่อหุ้น",
+    "<b>GAAP EPS ผันผวน:</b> mark-to-market ทำให้กำไรตามบัญชีแกว่งได้ทั้งสองทาง",
+    "<b>ปันผลผันแปร:</b> ปันผลขึ้นกับ DE หาก DE ลด ปันผลลด",
+    "<b>สภาพคล่องกองทุน:</b> กองทุนแบบ perpetual อาจเจอคำขอไถ่ถอนเพิ่มในช่วงตลาดตึงตัว",
+    "<b>กฎเกณฑ์และการแข่งขัน:</b> กฎใหม่ด้าน private markets และคู่แข่งที่ระดมทุนแข่งกันอาจกดค่าธรรมเนียม"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $4.47 (TTM, GAAP diluted) × 41.8x — มัธยฐาน P/E ของ BX FY2022–FY2025 (39.4x/43.6x/54.2x/40.1x · ราคาเฉลี่ยปี ÷ EPS ปีนั้น · ตัด FY2021 ที่ 12.9x เป็นกำไรพิเศษ) · GAAP ผันผวนจาก unrealized gains จึงใช้มัธยฐานหลายปีแทนตัวคูณ spot",
-      "ปันผล $4.74 (TTM) × (1+g 5%) ÷ (r 9% − g 5%) = $4.977 ÷ 0.04 — r/g เป็นสมมติฐานของรายงาน (ปันผลผันแปรตาม realization) ไม่ได้อิงตัวคูณตลาดวันนี้"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน TTM $4.47",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$144.38 (Buy consensus)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา BX",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.32"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.20"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.28"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$16.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +18%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.35"
-          ],
-          [
-            "P/E ออก",
-            "30x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$17.30"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      117.12,
-      157,
-      220.33
-    ]
-  },
-  "_sig": "sha256:2e3d0c2a7a5fe925700afab4a132e5afe37fcd77127266e6f9c0aaef96ddd878"
+  "_sig": "sha256:e9e161c9c7202bb784aa8d891009b2e24c3ab13218b16814f18e86d8f9428aba"
 }
