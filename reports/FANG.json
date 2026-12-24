@@ -7,18 +7,20 @@
   "meta": {
     "company": "Diamondback Energy",
     "exchange": "NASDAQ",
-    "sub": "Permian Basin E&P • 520K BOE/d Oil • Double Premium Returns • Post-Endeavor Scale",
+    "sub": "Permian Basin E&P • น้ำมัน 525 MBO/d • รวม 1,034 MBOE/d (Q3 2026) • ซื้อ Double Eagle ปิดดีล ธ.ค. 2026",
     "headerTags": [
       "E&P • Permian Basin",
-      "Lowest-Cost Producer"
+      "วัฏจักรราคาน้ำมัน"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Diamondback Q3 2026 earnings release (SEC 8-K ex-99.1)",
+      "SEC 424B7 (ธ.ค. 2026)",
       "StockAnalysis",
-      "GlobeNewswire",
-      "Investing.com"
+      "Yahoo Finance",
+      "World Oil",
+      "EIA STEO"
     ],
     "themeLegacy": {
       "accent": "#92400e",
@@ -34,6 +36,9 @@
       "updated": "2026-09-21T09:15:06+07:00",
       "v2Hash": "7b25a3c8120b",
       "prevHash": "a083425be2df"
+    },
+    "litReasons": {
+      "$174.95": "ราคาอ้างอิงคงที่ของตารางความไว ณ วันวิเคราะห์"
     }
   },
   "market": {
@@ -96,124 +101,132 @@
     }
   },
   "fundamentals": {
-    "dps": 4.4,
-    "shares": 285000000,
-    "ebitda": 12000000000,
-    "netDebt": 13900000000,
-    "eps": 15.2,
-    "epsForward": 20.89,
+    "eps": 7.22,
+    "dps": 4.72,
+    "shares": 289540744,
+    "revenue": 17662000000,
+    "netIncome": 2040000000,
+    "ebitda": 12947000000,
+    "netDebt": 12817000000,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Mid-Cycle Conservative",
+      "label": "P/E มัธยฐาน × EPS กลางวัฏจักร",
+      "family": "market",
       "inputs": {
-        "multiple": 11,
-        "multipleSource": "author"
+        "multiple": 7.7,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2024",
+        "multipleRange": [
+          5.5,
+          11.9
+        ]
       },
-      "family": "market"
-    },
-    {
-      "method": "pe",
-      "label": "P/E Forward Base",
-      "inputs": {
-        "multiple": 8.5,
-        "multipleSource": "author",
-        "base": "epsForward"
+      "override": {
+        "eps": 16.79,
+        "why": "EPS ปรับปรุงกลางวัฏจักร = รวม 8 ไตรมาส Q4 2024–Q3 2026 หารสอง"
       },
-      "baseLabel": "FY2026E",
-      "family": "market"
+      "note": "ตัวตั้ง: adj EPS ไตรมาส Q4 2024 (3.64) + ทั้งปี 2025 (13.37) + Q1–Q3 2026 (4.23, 6.48, 5.86) หารสอง · ตัวคูณ: มัธยฐาน P/E แบบ GAAP ของหุ้นเอง (ราคาเฉลี่ยของปี ÷ EPS ของปี) FY2021–FY2024 โดยตัด FY2025 ที่กำไรถูกกดจากการด้อยค่า · ตัวคูณเป็นฐาน GAAP แต่ตัวตั้งเป็นฐานปรับปรุง จึงไม่ตรงนิยามกันทั้งหมด (ปีที่วัดฐานปรับปรุงได้คือ FY2024 และ FY2025 ได้ราว 11x ซึ่งจะให้มูลค่าสูงกว่านี้)"
     },
     {
       "method": "evebitda",
-      "label": "EV/EBITDA Mid-Cycle",
+      "label": "EV/EBITDA ย้อนหลัง × EBITDA กลางวัฏจักร",
+      "family": "market",
       "inputs": {
-        "multiple": 5.5,
-        "multipleSource": "author"
+        "multiple": 5.3,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          4.3,
+          7.1
+        ]
       },
       "override": {
-        "ebitda": 11000000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "ebitda": 11798000000,
+        "netDebt": 18984000000,
+        "shares": 279959000,
+        "why": "EBITDA เฉลี่ย 8 ไตรมาส · หนี้สุทธิรวม NCI ณ 30 ก.ย. 2026 · หุ้นปรับลด Q3 2026"
       },
-      "family": "market"
+      "note": "ตัวคูณคำนวณจากงบของบริษัท (ตารางด้านล่าง) · ตัวตั้งคือ Consolidated Adjusted EBITDA เฉลี่ย 8 ไตรมาสล่าสุด · หักหนี้สุทธิรวม 12,817 ล้านดอลลาร์ และส่วนของผู้ถือหุ้นส่วนน้อย (Viper) 6,167 ล้านดอลลาร์ตามบัญชี · เป็นฐานก่อนรวมดีล Double Eagle · ทั้งสองขาอิงราคาตลาดย้อนหลัง"
     }
   ],
   "fvWeights": null,
   "metrics": {
     "cards": [
       "mcap",
+      "pe",
       "custom:0",
       "custom:1",
       "yield",
       "custom:2",
       "custom:3",
+      "netDebt",
       "custom:4",
-      "analystTarget",
-      {
-        "key": "netDebt",
-        "tone": "neu"
-      },
       "custom:5",
+      "analystTarget",
       "custom:6",
       "custom:7"
     ],
     "custom": [
       {
-        "label": "Q1 2026 Adj EPS",
-        "value": "$4.23",
-        "note": "beat est. $3.55 · annualized ~$16.9",
+        "label": "Q3 2026 Adj EPS",
+        "value": "$5.86",
+        "note": "GAAP $5.69 · ประกาศ 2 พ.ย. 2569",
         "tone": "pos"
       },
       {
-        "label": "Q1 2026 FCF",
-        "value": "$1.71B",
-        "note": "FY2026 target $8.3B · $29/share",
+        "label": "Q3 2026 Adj FCF",
+        "value": "$2.15B",
+        "note": "9 เดือนแรก 2026 รวม $6.22B",
         "tone": "pos"
       },
       {
-        "label": "Oil Production",
-        "value": "520K+ BOE/d",
-        "note": "2026 guidance (raised) · +5% YoY",
+        "label": "กำลังผลิต Q3 2026",
+        "value": "1,034 MBOE/d",
+        "note": "น้ำมัน 525 MBO/d · เป้าทั้งปีน้ำมันราว 524 MBO/d",
         "tone": "pos"
       },
       {
-        "label": "Total Production",
-        "value": "972K+ BOE/d",
-        "note": "หลัง Endeavor merger ก.พ. 2567",
-        "tone": "pos"
-      },
-      {
-        "label": "Adj EBITDA Q1 ann.",
-        "value": "~$12B",
-        "note": "Net Debt/EBITDA 1.2x · เป้า $10B debt"
-      },
-      {
-        "label": "Breakeven WTI",
-        "value": "~$35-40/bbl",
-        "note": "\"Double Premium\" wells · FCF+ ที่ $50",
-        "tone": "pos"
-      },
-      {
-        "label": "Acreage",
-        "value": "460,000+ net acres",
-        "note": "Midland + Delaware Basin Permian",
+        "label": "ดีล Double Eagle",
+        "value": "$2.15B + 15.56M หุ้น",
+        "note": "ปิดดีล 18 ธ.ค. 2569 · บริษัทคาด 92 MBOE/d ในปี 2027",
         "tone": "neu"
       },
       {
-        "label": "WTI spot (ก.ค. 69)",
-        "value": "~$62-68/bbl",
-        "note": "mid-cycle FV อิง $65/bbl",
+        "label": "EPS กลางวัฏจักร",
+        "value": "$16.79",
+        "note": "adj EPS เฉลี่ย 8 ไตรมาส (Q4 2024–Q3 2026)",
+        "tone": "neu"
+      },
+      {
+        "label": "EBITDA กลางวัฏจักร",
+        "value": "$11.80B",
+        "note": "Consolidated adj EBITDA เฉลี่ย 8 ไตรมาสเดียวกัน",
+        "tone": "neu"
+      },
+      {
+        "label": "ราคาน้ำมันที่ขายได้ Q3",
+        "value": "$87.30/bbl",
+        "note": "Q2 2026 $96.82 · ปี 2025 $64.04",
+        "tone": "neu"
+      },
+      {
+        "label": "Capex ปี 2026",
+        "value": "$3.95–4.0B",
+        "note": "เพิ่มจากราว $3.9B",
         "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "~285M shares (post-Endeavor)",
-      "yield": "เพิ่ม +10% YoY",
-      "analystTarget": "Avg analyst (n=29) · Buy · upside +21.8%",
-      "netDebt": "เป้า paydown เร็ว → $10B"
+      "mcap": "289.54M หุ้น ณ 18 ธ.ค. 2569 (หลังออกหุ้นในดีล)",
+      "pe": "GAAP TTM · ถูกกดจากการด้อยค่าสินทรัพย์",
+      "yield": "ปันผลฐาน $1.18/ไตรมาส (+7.3%)",
+      "netDebt": "รวม Viper ณ 30 ก.ย. 2569 · ก่อนดีล Double Eagle",
+      "analystTarget": "เฉลี่ย 30 นักวิเคราะห์ · Buy"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · mid-cycle WTI $65/bbl (งบ Q1 2026)"
+    "hint": "งบ Q3 2026 (30 ก.ย. 2569) · มูลค่าอิงกลางวัฏจักร"
   },
   "scenarios": {
     "years": 3,
@@ -221,181 +234,222 @@
     "perYear": "cagr",
     "driver": "eps",
     "exitMetric": "pe",
+    "exitDp": 0,
+    "baseOverride": {
+      "value": 16.79,
+      "why": "เริ่มจาก EPS กลางวัฏจักร ไม่ใช่ GAAP TTM ที่ถูกกดจากการด้อยค่า"
+    },
     "cases": [
       {
+        "growth": -12,
+        "exitMultiple": 8,
+        "divCum": 13.5,
+        "desc": "น้ำมันลงยาวไปแถว $55–60 ปริมาณอุปทานล้นตลาด กำไรต่อหุ้นลดและตัวคูณต่ำ"
+      },
+      {
+        "growth": 3,
+        "exitMultiple": 8,
+        "divCum": 15,
+        "desc": "ราคาน้ำมันกลับสู่ระดับกลางวัฏจักร การซื้อหุ้นคืนและสินทรัพย์ Double Eagle ช่วยให้ EPS โตช้า ๆ"
+      },
+      {
+        "growth": 10,
         "exitMultiple": 10,
-        "divCum": 13.2,
-        "desc": "WTI ร่วงยาว demand ชะลอ"
-      },
-      {
-        "exitMultiple": 11,
-        "divCum": 14.4,
-        "desc": "WTI $65 + Endeavor synergy full"
-      },
-      {
-        "exitMultiple": 12,
-        "divCum": 16.8,
-        "desc": "WTI $80 · OPEC cuts · LNG demand"
+        "divCum": 17,
+        "desc": "น้ำมันยืนสูงใกล้ระดับปี 2026 กระแสเงินสดใช้ลดหนี้และซื้อหุ้นคืนต่อเนื่อง"
       }
     ],
-    "exitDp": 0,
-    "note": "FANG เป็น pure-play Permian E&P ที่มี breakeven ต่ำที่สุดในอุตสาหกรรม (~$35-40/bbl) ทำให้ยังมี FCF แม้ WTI ร่วงไป $50 · Base case WTI $65 ให้ผลตอบแทนรวมต่ำเพราะราคาปัจจุบันสูงกว่า mid-cycle FV แล้ว · ผลตอบแทนที่ดีขึ้นมาหาก WTI $70-80 คงทน หรือซื้อได้ที่ $135-152 (MOS 10-20%)"
+    "note": "สมมติฐานการเติบโต ตัวคูณ และราคาน้ำมันในแต่ละฉากเป็นของผู้วิเคราะห์ ไม่ใช่ guidance ของบริษัท · ฉากฐานอยู่ใกล้มูลค่ากลางวัฏจักร {{fv}} จึงให้ผลตอบแทนจากราคาปัจจุบันต่ำ"
   },
   "analyst": {
-    "target": 234,
-    "n": null,
-    "rating": "Strong Buy",
-    "asOf": null
+    "target": 232.2,
+    "n": 30,
+    "rating": "Buy",
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "FANG ซื้อขายในกรอบ $134-$145 ตลอดไตรมาส 3 ปี 2568 ก่อนเริ่มปรับขึ้นในเดือนพฤศจิกายน ตามแนวโน้มราคาน้ำมันที่ฟื้นตัวและ Q1 2026 earnings beat ที่แข็งแกร่ง ($4.23 adj EPS vs est $3.55) ราคาดีดขึ้นแตะ $204 ในเมษายน 2569 ก่อนย่อลงตาม WTI ที่อ่อนตัว ผลตอบแทนรอบปี +34.4% (ก.ย. 68 → ก.ย. 69 $192.42) โดยปิดล่าสุดใกล้กรอบบนของช่วง 52 สัปดาห์ ($216.90)",
-    "valuation": "<b>Mid-cycle EPS {{eps}}</b> = ประมาณการที่ WTI $65/bbl (ลด Q1 2026 adj EPS $4.23 ราว 10% จาก WTI ที่สูงกว่า $68-70 ในไตรมาสนั้น) · EV/EBITDA 5.5x สะท้อน premium Permian vs E&P ทั่วไป (~4-5x) เพราะ FANG มีต้นทุนต่ำสุดในอุตสาหกรรม ($37/BOE cash cost) · ราคาปัจจุบัน {{px}} อยู่เหนือ FV mid-cycle (~9%) · EPS GAAP TTM $5.12 ต่ำเพราะขาดทุน derivative/impairment Q4 2568 จึงไม่ใช้เป็นฐาน สะท้อนตลาดรวม premium growth โดยอิง WTI ที่สูงกว่า $65",
-    "gauge": "ราคา {{px}} อยู่เหนือ mid-cycle Fair Value {{fv}} ประมาณ 13.9% — MOS เป็นลบ แสดงว่าตลาดกำลัง price in ราคาน้ำมันสูงกว่า $65/bbl หรือ premium growth จาก Endeavor synergy · โซน MOS 20% ({{mos20}}) เป็น entry ที่น่าสนใจ ใกล้กับจุดต่ำสุด 52 สัปดาห์ $136.13 · Analyst consensus $234 สะท้อน bullish scenario ที่ WTI ยืน $70+",
-    "mos": "MOS ลบ (mid-cycle $65 WTI) — รอ pullback หรือ WTI ยืน $70+ เพื่อ justify ราคา",
-    "verdictHeadline": "E&P ต้นทุนต่ำสุด Permian — ดีที่สุดในหมวด แต่รอราคาดีกว่านี้",
-    "verdictBody": "Diamondback Energy คือ E&P คุณภาพสูงสุดใน Permian Basin หลัง Endeavor merger ปี 2567 scale ใหญ่ขึ้นมากและ FCF ดีกว่าเพื่อน breakeven ต่ำ $35-40/bbl ทำให้ FCF สม่ำเสมอแม้ WTI ผันผวน อย่างไรก็ตาม ราคา {{px}} อยู่เหนือ mid-cycle Fair Value {{fv}} (WTI $65/bbl) ประมาณ 13.9% ทำให้ไม่มี margin of safety สำหรับ value investor ที่ใช้ mid-cycle pricing · โซนที่น่าสนใจคือ $135-152 (MOS 10-20%) ซึ่งเห็นได้ในช่วง Q3/Q4 2568",
-    "strategy": "รอซื้อเมื่อราคาย่อมาที่ $135-152 (MOS 10-20%) ซึ่งตรงกับโซน 52-week low · ถ้าเชื่อว่า WTI จะยืน $70+ ราคาปัจจุบัน fair · FANG เป็น E&P เดียวที่น่าถือระยะยาวในหมวดนี้เพราะต้นทุนต่ำสุด + FCF แข็งแกร่ง",
-    "disclaimerSources": "ราคา $192.42 ณ 18 ก.ย. 2569 จาก Yahoo Finance/StockAnalysis · ข้อมูล Q1 2026 จาก GlobeNewswire/Diamondback Energy IR (พ.ค. 2569) · Analyst target จาก Investing.com"
-  },
-  "text": {
-    "valHint": "mid-cycle WTI $65/bbl · 3 วิธี",
-    "disclaimerAssump": " ตัวเลข valuation อิงสมมติฐาน mid-cycle WTI $65/bbl ซึ่งอาจคลาดเคลื่อนจากราคาน้ำมันจริง · ราคาหุ้น E&P มีความผันผวนสูงตาม commodity prices ผู้ลงทุนควรศึกษาเพิ่มเติมก่อนตัดสินใจ"
+    "chart": "ช่วง 52 สัปดาห์ราคาเคลื่อนระหว่าง {{range52w.lo}} ถึง {{range52w.hi}} และผลตอบแทนตามกราฟคือ {{chg}} หุ้นผู้ผลิตน้ำมันแกว่งตามราคาน้ำมันเป็นหลัก ระหว่างปี 2026 ราคาน้ำมันที่บริษัทขายได้กระโดดจาก $73.47 ใน Q1 เป็น $96.82 ใน Q2 แล้วย่อเป็น $87.30 ใน Q3",
+    "valuation": "ธุรกิจน้ำมันเป็นวัฏจักร จึงไม่ใช้กำไรปีล่าสุดตรง ๆ ตัวตั้งคือค่าเฉลี่ย 8 ไตรมาสเต็มหลังควบ Endeavor (Q4 2024–Q3 2026) ซึ่งครอบทั้งช่วงน้ำมันอ่อนปี 2025 และช่วงน้ำมันแพงปี 2026 (ราคาน้ำมันที่ขายได้เฉลี่ยราว $73/bbl จากการคำนวณของผู้วิเคราะห์) ได้ขา P/E {{leg1}} และขา EV/EBITDA {{leg2}} <b>ทั้งสองขาเป็นวิธีอิงตลาด</b> ส่วน DCF ไม่นับเป็นขา เพราะเมื่อเปลี่ยนสมมติฐานกระแสเงินสดตามช่วงราคาน้ำมันที่เป็นไปได้ มูลค่าต่างกันเกิน 2 เท่า · EPS แบบ GAAP TTM {{eps}} ถูกกดจากการด้อยค่าสินทรัพย์ (ปลายปี 2025 และต้นปี 2026) จึงไม่ใช้เป็นฐานประเมิน",
+    "gauge": "ราคา {{px}} เทียบมูลค่ากลางวัฏจักร {{fv}} (กรอบจากช่วงตัวคูณย้อนหลัง {{fvLow}}–{{fvHigh}}) ให้ MOS {{mos}} โซน MOS 20% อยู่ที่ {{mos20}} ส่วนเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} สูงกว่ามูลค่ากลางวัฏจักรมาก ซึ่งตีความได้ว่าตลาดคาดกำไรสูงกว่าระดับกลางวัฏจักร",
+    "mos": "ติดลบเมื่อใช้กำไรกลางวัฏจักร ราคาปัจจุบันต้องอาศัยน้ำมันยืนสูงต่อ",
+    "verdictHeadline": "ผู้ผลิต Permian ที่กระแสเงินสดแข็งแรง แต่ราคาสูงกว่ามูลค่ากลางวัฏจักร",
+    "verdictBody": "Diamondback รายงาน Q3 2026 ด้วย adj EPS $5.86 และ adj FCF $2.15B ปันผลฐานขึ้นเป็น $1.18 ต่อไตรมาส และปิดดีล Double Eagle เมื่อ 18 ธ.ค. ด้วยเงินสดราว $2.15B กับหุ้น 15.56 ล้านหุ้น อย่างไรก็ตาม ราคา {{px}} อยู่เหนือมูลค่ากลางวัฏจักร {{fv}} (MOS {{mos}}) ผลของดีลไม่เปลี่ยนข้อสรุป แต่ราคาน้ำมันเปลี่ยนได้ หากกำไรยืนที่ระดับ 9 เดือนแรกของปี 2026 มูลค่าจะขึ้นมาใกล้หรือเหนือราคา (ดูตารางความไว)",
+    "strategy": "ผู้ที่เชื่อว่าน้ำมันจะยืนสูงอาจถือต่อได้ แต่ผู้ซื้อใหม่ที่ยึดกลางวัฏจักรควรรอให้ราคาเข้าใกล้ {{fv}} และมีส่วนเผื่อชัดเจนที่ {{mos20}} ติดตามราคาน้ำมัน งบ Q4 2026 และ guidance ปี 2027 รวมสินทรัพย์ Double Eagle",
+    "disclaimerSources": "ราคา {{px}} ณ {{priceDate}} (Yahoo Finance / StockAnalysis) · งบจาก earnings release ของ Diamondback ไตรมาส Q4 2024 ถึง Q3 2026 และงบปี 2021–2025 (SEC 8-K และสำเนาเผยแพร่) · ดีล Double Eagle จาก SEC 424B7 และ World Oil · แนวโน้มน้ำมันจาก EIA STEO ธ.ค. 2026"
   },
   "catalysts": [
-    "<b>Lowest-cost producer Permian:</b> Cash cost ~$37/BOE ต่ำกว่าคู่แข่งมาก → FCF ดีแม้ WTI ต่ำ breakeven ~$35-40",
-    "<b>Endeavor synergy full ramp-up:</b> การควบรวม $26B ปี 2567 เพิ่ม scale → cost savings และ production ~5% YoY guidance ปี 2569",
-    "<b>FCF $8.3B target 2026:</b> ส่งคืน >75% ผ่าน base dividend + buyback + variable dividend",
-    "<b>Net debt paydown:</b> เป้าลด $13.9B → $10B เร็ว → ลด interest cost เพิ่ม FCF/share",
-    "<b>OPEC+ supply discipline:</b> การรักษา WTB ≥ $65 หนุนรายได้ · LNG export demand global โต",
-    "<b>Double Premium program:</b> ขยาย high-return inventory เพิ่ม IRR ต่อ well ≥ 30%"
+    "<b>รวมสินทรัพย์ Double Eagle:</b> บริษัทคาดกำลังผลิตจากสินทรัพย์นี้ราว 92 MBOE/d (น้ำมันราว 35 MBO/d) ในปี 2027 และประเมินราคาซื้อไว้ราว 4.0 เท่าของ EBITDA ปี 2027 (World Oil)",
+    "<b>งบ Q4 2026 และ guidance ปี 2027:</b> จะเป็นครั้งแรกที่เห็นฐานกำไรรวมดีล",
+    "<b>การคืนทุน:</b> ปันผลฐาน $1.18 ต่อไตรมาส และซื้อหุ้นคืน โดย 1 ต.ค.–18 ธ.ค. ซื้อคืนราว 5.58 ล้านหุ้น มูลค่าราว $991M (8-K ตามที่ Trend & Ticker รายงาน)",
+    "<b>ลดหนี้:</b> หนี้สุทธิรวมลดจาก $14.56B สิ้นปี 2025 เหลือ $12.82B ณ 30 ก.ย. 2026 ก่อนจ่ายเงินสดในดีล"
   ],
   "risks": [
-    "<b>WTI ร่วงหนัก:</b> E&P มี operating leverage สูง ถ้า WTI ลงต่ำกว่า $50 EPS พังหนัก (ทั้งอุตสาหกรรม)",
-    "<b>Shale productivity decline:</b> DUC inventory ลดลง ต้นทุนต่อ well อาจสูงขึ้น ถ้า Tier 1 location ลดลง",
-    "<b>Integration risk post-Endeavor:</b> หนี้สูง $13.9B อาจกดดันถ้า WTI อ่อนและ refinancing ราคาสูง",
-    "<b>Geopolitical supply surge:</b> OPEC กลับมา pump เต็มโควตา ทำให้ WTI ร่วง",
-    "<b>Energy transition:</b> ระยะยาว demand น้ำมันอาจถึง peak ภายใน 10 ปี",
-    "<b>Mid-cycle MOS ลบ:</b> ราคาปัจจุบัน {{px}} > mid-cycle FV {{fv}} → ไม่มี cushion ถ้า WTI ย่อตัว"
+    "<b>ราคาน้ำมันกลับลง:</b> EIA (ธ.ค. 2026) คาด Brent เฉลี่ย $96 ในปี 2026 และลดเป็น $85 ในปี 2027 ตามสต็อกโลกที่สะสมเพิ่ม",
+    "<b>ด้อยค่าสินทรัพย์:</b> บันทึกขาดทุนด้อยค่าใน Q4 2025 และอีก $1.4B ในปี 2026 หากราคาอ้างอิงลดลงอาจเกิดซ้ำ",
+    "<b>ดีลและหุ้นที่ออกใหม่:</b> หุ้นเพิ่ม 15.56 ล้านหุ้น (ลงทะเบียนให้ผู้ขายขายต่อได้) และจ่ายเงินสดราว $2.15B",
+    "<b>แรงขายจากผู้ถือหุ้นใหญ่:</b> SGF มีสิทธิขายคืนบริษัทได้สูงสุด 5 ล้านหุ้นต่อไตรมาส รวมไม่เกิน 20 ล้านหุ้นถึงสิ้นปี 2027 (8-K ตามที่ Trend & Ticker รายงาน) ซึ่งใช้เงินสดของบริษัท",
+    "<b>ก๊าซราคาต่ำใน Permian:</b> ราคาก๊าซที่ขายได้ติดลบใน Q2 2026 และต่ำใน Q3"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "$ EPS mid-cycle $15.20 (WTI $65/bbl est.) × P/E 11x — E&P premium Permian ต้นทุนต่ำสุด",
-      "$ EPS FY2026E $20.89 (consensus 29 นักวิเคราะห์ · SA) × P/E 8.5x — ตัวคูณอิงมัธยฐานย้อนหลัง 7.7x (ช่วง 5.5–11.9x) ปรับขึ้นเล็กน้อยเพราะสเกลหลัง Endeavor",
-      "EBITDA mid-cycle $11B (Adj EBITDA Q1 ann. ~$12B ลด ~10% ปรับ WTI เหมือน EPS) × 5.5x − net debt $13.9B / 285M shares → Permian quality multiple"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$234 (Strong Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "WTI $50/bbl",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.00"
-          ],
-          [
-            "P/E ออก",
-            "10x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.2"
-          ]
-        ]
-      },
-      {
-        "head": "WTI $65/bbl",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$16.00"
-          ],
-          [
-            "P/E ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.4"
-          ]
-        ]
-      },
-      {
-        "head": "WTI $80/bbl",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$24.00"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$16.8"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      80,
-      182.4,
-      288
-    ],
-    "noBase": true,
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน mid-cycle ~$15.2 • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา FANG",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม mid-cycle {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "markers": {
-      "fair": "เหมาะสม mid-cycle {{fv}}"
-    },
-    "fv": 169,
-    "fvRange": [
-      127,
-      190
-    ],
-    "legValues": [
-      null,
-      177.6,
-      163.5
-    ],
-    "rets": {
-      "texts": [
-        "−50.1% รวมปันผล ≈ −21.5%/ปี",
-        "+5.4% รวมปันผล ≈ +0.8%/ปี",
-        "+63.3% ≈ +17.8%/ปี"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ตัวคูณ EV/EBITDA ย้อนหลังของ FANG (ราคาเฉลี่ยของปี)",
+      "headers": [
+        "ปี",
+        "ราคาเฉลี่ย",
+        "หุ้นปรับลด (ล้าน)",
+        "หนี้สุทธิ+NCI (ล้าน$)",
+        "Adj EBITDA (ล้าน$)",
+        "EV/EBITDA"
       ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": true
+      "columns": [
+        {
+          "unit": "none",
+          "dp": 0
+        },
+        {
+          "unit": "ccy",
+          "dp": 2
+        },
+        {
+          "unit": "none",
+          "dp": 1
+        },
+        {
+          "unit": "none",
+          "dp": 0
+        },
+        {
+          "unit": "none",
+          "dp": 0
+        },
+        {
+          "unit": "x",
+          "dp": 2
+        }
+      ],
+      "rows": [
+        [
+          "FY2021",
+          85.49,
+          176.6,
+          7259,
+          4238,
+          5.28
+        ],
+        [
+          "FY2022",
+          135.37,
+          176.5,
+          6943,
+          7217,
+          4.27
+        ],
+        [
+          "FY2023",
+          145.53,
+          180,
+          7013,
+          6405,
+          5.18
+        ],
+        [
+          "FY2024",
+          185.25,
+          213.5,
+          15125,
+          7693,
+          7.11
+        ],
+        [
+          "FY2025",
+          147.82,
+          289.1,
+          20558,
+          10281,
+          6.16
+        ]
+      ],
+      "note": "มัธยฐาน 5.3x · FY2024 สูงผิดปกติส่วนหนึ่งเพราะงบดุลปลายปีรวม Endeavor เต็ม แต่ EBITDA รวมเพียงบางส่วนของปี"
+    },
+    {
+      "after": "valuation",
+      "title": "ความไวของมูลค่า: ราคาน้ำมันและดีล Double Eagle",
+      "headers": [
+        "กรณี",
+        "ขา P/E",
+        "ขา EV/EBITDA",
+        "มูลค่าเฉลี่ย",
+        "MOS %"
+      ],
+      "columns": [
+        {
+          "unit": "none",
+          "dp": 0
+        },
+        {
+          "unit": "ccy",
+          "dp": 0
+        },
+        {
+          "unit": "ccy",
+          "dp": 0
+        },
+        {
+          "unit": "ccy",
+          "dp": 0
+        },
+        {
+          "unit": "pct",
+          "dp": 0
+        }
+      ],
+      "rows": [
+        [
+          "กรณีหลัก (8 ไตรมาส ก่อนดีล)",
+          129,
+          156,
+          142,
+          -23
+        ],
+        [
+          "ฐานปี 2025 (น้ำมันที่ขายได้ $64)",
+          103,
+          127,
+          115,
+          -52
+        ],
+        [
+          "ฐาน 9 เดือน 2026 ปรับเป็นรายปี",
+          170,
+          202,
+          186,
+          6
+        ],
+        [
+          "รวมดีล + ซื้อคืน Q4 (EBITDA เพิ่ม $0.8B)",
+          128,
+          154,
+          141,
+          -24
+        ],
+        [
+          "รวมดีล + ซื้อคืน Q4 (EBITDA เพิ่ม $1.1B)",
+          134,
+          159,
+          147,
+          -19
+        ],
+        [
+          "รวมดีล + ซื้อคืน Q4 (EBITDA เพิ่ม $1.3B)",
+          138,
+          163,
+          151,
+          -16
+        ]
+      ],
+      "note": "MOS ในตารางคิดที่ราคา {{lit:$174.95}} (24 ธ.ค. 2569) · กรณีรวมดีลเป็นสมมติฐานของผู้วิเคราะห์: EBITDA เพิ่มตามที่ระบุ, DD&A $14/BOE บน 92 MBOE/d, ดอกเบี้ย 5.5% บนเงินสดดีลและเงินซื้อคืน, ภาษี 23%, หุ้น +15.56 ล้าน −5.58 ล้าน, หนี้สุทธิ +$3.14B (ไม่หักกระแสเงินสดอิสระ Q4) · ไม่ใช่งบ pro forma ของบริษัท"
     }
-  },
-  "_sig": "sha256:d3e85cd7c37bb808ffb87c769ddc7b940faa3bc0b8c7651798b219760043985d"
+  ],
+  "_sig": "sha256:7837e8c3699f417547c55b50752ef32fd2c4fb276a0cd1c2754427eb14b502aa"
 }
