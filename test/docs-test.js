@@ -111,7 +111,7 @@ ok(bad.length === 0, 'gen-docs --check: ทุกไฟล์ตรงโค้�
 
 // (ข) วลีที่ยกเลิกแล้ว (phase0-exit §3 11 วลี + ระยะ 1) — hit = กฎเก่าหลุดกลับมา
 const FORBIDDEN = [
-  /\bsequential\b(?!.*tags\.json)/i, /เวฟ ≤3/, /Sonnet เป็น default ทุกชั้น/, /ห้าม controller\/worker เรียก advisor ตรง/, /ไม่มี Opus แล้ว/,
+  /\bsequential\b(?!.*tags\.json)/i, /เวฟ ≤3/, /Sonnet เป็น default ทุกชั้น/, /ไม่มี Opus แล้ว/,
   /pre-assign สีแบรนด์เอง/, /= Opus 5 โดยไม่ตั้งใจ/, /52 code/, /\b13 ขั้น/, /\b11 ขั้น/, /8 ขั้นเดิม/,
   // เดิม /ไม่มี lock/ กว้างเกิน — ชนบรรทัด "issue คิวใบเดียวกัน ... ไม่มี lock กันชน" ใน workflow yml ที่เป็นคำอธิบายจริง
   // ไม่ใช่กฎเก่าที่ยกเลิก (กฎเก่าคือ "controller pre-assign สี/pre-patch ราคาทั้งชุดเพราะไม่มี lock" — แทนด้วย tools/lockfile.js แล้ว)

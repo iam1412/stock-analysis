@@ -8,7 +8,7 @@
  *           exit 0 CLEAN · 2 VALUE-DRIFT · 1 HUMAN/error · --write: HUMAN ปฏิเสธ (1) · VALUE-DRIFT ต้อง --accept-drift (2)
  *           เขียน = IO.write(<SYM>.json) → ลบ <SYM>.html → checkDoc ต้อง 0 error ไม่งั้นคืน .html + ลบ .json (exit 1)
  *   batch   <table.csv> --class CLEAN|<driftClass…> --model sonnet|opus [--n N] [--dry-run] [--no-push] [--head-manifest FILE]
- *           ตาราง = csv รูปเดียวกับ sweep ที่ advisor อนุมัติ · migrate ใหม่แล้วเทียบ bucket/driftClass (ต่าง = ปฏิเสธ · exit 3)
+ *           ตาราง = csv รูปเดียวกับ sweep ที่อนุมัติ · migrate ใหม่แล้วเทียบ bucket/driftClass (ต่าง = ปฏิเสธ · exit 3)
  *           CLEAN ≤50 ใบ/commit · VALUE-DRIFT 1 ใบ/commit · convert → build → ship --migrate --no-push → verify + push ทุก N commit
  *   draft   <SYM> [--work-dir .work] [--force] [--reports-dir D] [--head-manifest FILE] [--today YYYY-MM-DD]   (Plan 4c-transcribe)
  *           migrateOne ทุกถัง (รวม HUMAN) → <work>/<SYM>.json (คีย์ของ worker · คง meta.migratedFrom) + <SYM>.brief.md (เหตุผล + ตัวเลขหลักของ v2)

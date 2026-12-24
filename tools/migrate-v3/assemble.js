@@ -351,7 +351,7 @@ function headRuns(seg, consumed, leg, label) {
   flush();
   return runs;
 }
-/** fix round 4 (controller ruling · advisor 26 ก.ย. 69): คำยืนยันฐาน GAAP · adj. · adjusted · non-GAAP บนขา BASIS_METHODS
+/** fix round 4 (controller ruling · 26 ก.ย. 69): คำยืนยันฐาน GAAP · adj. · adjusted · non-GAAP บนขา BASIS_METHODS
  *  พกได้เฉพาะเมื่อ "เท่ากับ" ป้ายฐานที่ v3 render พิมพ์ให้ขานั้น — ตัวเทียบ = R3.epsLabel (pe · จาก fundamentals.epsBasis / inputs.base / override.eps)
  *  หรือ "P/" + R3.ffoLabel (pffo · S.FFO_LABEL[ffoBasis]) — โค้ดป้ายตัวเดียวกับ mdesc ของ render (ไม่ทำสำเนา)
  *  ★ ห้ามเทียบกับ legs[i].label / mname / คำใด ๆ ของผู้เขียน (วนกลับ: ZS เขียน "non-GAAP" ทั้งสองที่ แต่ v3 พิมพ์ "(TTM)")

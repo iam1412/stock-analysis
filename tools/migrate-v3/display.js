@@ -178,7 +178,7 @@ function v2DisplayOf(o) {
     const myRefs = g.map((t) => t.ref || '#').sort().join(',');
     if (myRefs !== genRefs) { out.gauge = g; notes.push(`gauge scale ×${g.length} from the v2 page`); }
   }
-  // การ์ด §1 (round 2 · advisor/controller: v2Display = สมมติฐาน/ข้อเท็จจริงของผู้เขียนเท่านั้น — ห้ามค่าที่เป็นฟังก์ชันของราคา)
+  // การ์ด §1 (round 2 · controller: v2Display = สมมติฐาน/ข้อเท็จจริงของผู้เขียนเท่านั้น — ห้ามค่าที่เป็นฟังก์ชันของราคา)
   //   ผูกราคา: ฐาน (EPS/BVPS/DPS…) ที่ทำให้ได้ค่าของหน้า v2 ที่ราคาของมันเอง → {op, base} (คิดสดที่ราคาปัจจุบัน) · ไม่มีฐานใดได้ค่านั้น = การ์ด v2 ค้างเอง → ค่าที่ v3 คิด (ไม่พก · จด)
   //   ไม่ผูกราคา (รายได้ · กำไร · margin …): ข้อความของผู้เขียน {v, d}
   const plan = cardPlan(parsed, doc, view, (o.cardMeta || []).filter((m) => m.key).map((m) => ({ i: m.i, key: m.key })));

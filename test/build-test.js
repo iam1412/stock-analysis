@@ -467,7 +467,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(b.updatedFor({ hash: 'abcdef012345', updated: OLD }, 'v3hash000001', mf, NOW) === OLD, 'migratedFrom: manifest row still has the v2 hash → keep updated');
   ok(b.updatedFor({ hash: 'v3hash000001', updated: OLD }, 'v3hash000001', mf, NOW) === OLD, 'after the first build: v3 hash matches → keep (normal path)');
   ok(b.updatedFor({ hash: 'v3hash000001', updated: OLD }, 'v3hash000002', mf, NOW) === NOW, 'Review Focus 4: later real UPDATE (hash moved, row no longer v2) → stamp now');
-  ok(b.updatedFor(undefined, 'v3hash000001', mf, NOW) === NOW, 'no committed row → now (nothing to preserve — tighter rule, advisor)');
+  ok(b.updatedFor(undefined, 'v3hash000001', mf, NOW) === NOW, 'no committed row → now (nothing to preserve — tighter rule)');
   ok(b.updatedFor({ hash: 'other0000000', updated: OLD }, 'v3hash000001', mf, NOW) === NOW, 'row hash ≠ v2Hash (cron moved the v2 hash after the migrator ran) → now (two-build gate catches it)');
   ok(b.updatedFor({ hash: 'x', updated: OLD }, 'y', null, NOW) === NOW, 'no migratedFrom → today\'s rule');
   ok(b.updatedFor({ hash: 'y', updated: OLD }, 'y', null, NOW) === OLD, 'no migratedFrom, hash equal → keep (today\'s rule)');

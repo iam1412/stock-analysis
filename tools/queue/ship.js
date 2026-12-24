@@ -179,7 +179,7 @@ function dirtyTracked() {
 /** --no-push (Plan 2c-i · flow branch → PR): ship เหลือแค่ commit — ไม่ pull --rebase · ไม่ push · ไม่ปิด issue
  *  ส่วนบริสุทธิ์ = ตัดสินจาก options อย่างเดียว ไม่ดู git · default (ไม่ส่ง noPush) = push ตามเดิม (v2 ไม่เปลี่ยน) */
 function shouldPush(o) { return !(o && o.noPush); }
-const NO_PUSH_NOTE = 'ℹ --no-push: commit แล้ว ยังไม่ rebase/push (branch → PR → advisor) — push เองภายหลังด้วย git push origin HEAD:<branch>';
+const NO_PUSH_NOTE = 'ℹ --no-push: commit แล้ว ยังไม่ rebase/push (branch → PR) — push เองภายหลังด้วย git push origin HEAD:<branch>';
 /** push ถ้า tree สะอาด · ไม่สะอาด = **เลื่อน** ไม่ใช่ error — worker หลายตัวเขียนเสร็จพร้อมกันคือโหมดปกติ (CLAUDE.md §3.3
  *  verify/push รายแบตช์) · commit อยู่ในเครื่องแล้วและ state จำ committedSha ไว้แล้ว ⇒ ใบถัดไปที่ tree สะอาดพาขึ้นไปเอง
  *  คืน true = push แล้ว · false = เลื่อน */

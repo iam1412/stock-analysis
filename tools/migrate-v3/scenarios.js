@@ -71,7 +71,7 @@ function retParts(html) {
   return { pre: clean(pre), post: clean(post), perYear, numeric, raw };
 }
 /** perYear จากป้าย /ปี ทุกคอลัมน์ (measure §5: cagr = แบบแผนผู้เขียน 138/147) · linear เฉพาะเมื่อทุกคอลัมน์ตรง linear และไม่ตรง cagr (±0.5 จุด) ·
- *  คู่ที่พิมพ์ไม่เข้าสูตรไหนเลย (mirror `derived-values.js` 'bad' — ไม่แตะ) → null: v3 ไม่พิมพ์ %/ปี · คำ /ปี ยังหลุด → HUMAN (advisor 26 ก.ย. 69) — ห้ามคืน 'cagr' ให้ตัวเลขที่ผู้เขียนไม่เคยพิมพ์ */
+ *  คู่ที่พิมพ์ไม่เข้าสูตรไหนเลย (mirror `derived-values.js` 'bad' — ไม่แตะ) → null: v3 ไม่พิมพ์ %/ปี · คำ /ปี ยังหลุด → HUMAN (26 ก.ย. 69) — ห้ามคืน 'cagr' ให้ตัวเลขที่ผู้เขียนไม่เคยพิมพ์ */
 function perYearOf(parts, v2totals, years) {
   if (parts.length !== 3 || !parts.every((p) => p && p.perYear != null)) return null;
   // 'anchor' = ตัวเลขที่ติดป้าย /ปี คือผลตอบแทนรวมของ v2 ({{rd:scNret}}) — ผู้เขียนไม่เคยพิมพ์ตัวเลขต่อปีจริง ⇒ ไม่อนุมาน (ruling: ห้ามคืน 'cagr' ให้ตัวเลขที่ไม่เคยพิมพ์)

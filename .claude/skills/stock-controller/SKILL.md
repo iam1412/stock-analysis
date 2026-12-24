@@ -11,7 +11,7 @@ description: กติกา controller ฉบับเต็ม (§3 หลา�
 
 ## 3. [controller] วิเคราะห์หลายตัว / เป็นกลุ่ม (parallel agents)
 
-ใช้เมื่อสั่งหลายตัวหรือธีม · **กลไก courier/analyze-wave/ต้นทุน → `docs/orchestration.md` (กฎอยู่ที่นี่ที่เดียว)** · invariant ที่ห้ามหลุด:
+ใช้เมื่อสั่งหลายตัวหรือธีม · **กลไก analyze-wave/ต้นทุน → `docs/orchestration.md` (กฎอยู่ที่นี่ที่เดียว)** · invariant ที่ห้ามหลุด:
 
 1. **ก่อนเริ่ม (§3.1)**: `git pull --rebase origin main` → อ่านวันที่ footer "ข้อมูล ณ" ของแต่ละใบ (runbook `preflight` ทำให้) · **`reports.json.updated` ใช้ตัดสินความสดไม่ได้** (freshHash ชนกันได้) · สด ≤7 วัน **ไม่ทำซ้ำ** (ธีม→หาตัวแทน · ระบุชื่อ→ข้ามพร้อมแจ้ง) · เกิน 7 วัน = UPDATE · ยังไม่มี = NEW
 2. **โมเดล (§3.2)** — ❌ **Haiku ทุกขั้น** (ผลวัด/วันที่ที่มาของกฎข้อนี้ → `docs/decisions.md` §3.2)
@@ -20,8 +20,8 @@ description: กติกา controller ฉบับเต็ม (§3 หลา�
    - ★★ **บังคับ pin `model` ทุก `analyze-wave`/`Agent` call เสมอ** ("sonnet" หรือ "opus" ตามที่ตั้งใจ) — **ห้ามพึ่ง env var** เพราะ `CLAUDE_CODE_SUBAGENT_MODEL` **ตั้งผ่าน `settings.json` ไม่ได้** (harness กรองตัวแปรนี้ทิ้งเป็นการเฉพาะ ทั้งชั้น project และ local) ⇒ default ที่ไม่ pin **ไม่แน่นอน** · ผิดกติกาเพราะ "ไม่รู้ว่าได้อะไร" (ค่าใช้จ่าย + ป้าย `ai-model` ไม่ตรงแผน) ไม่ใช่เพราะ Opus ต้องห้าม · ทาง `analyze-wave` แน่นอนเพราะ script pin `'sonnet'` เองที่ `analyze-wave.js:20` · ทาง `Agent` tool ไม่แน่นอน
    - **เช็คก่อนเริ่มเวฟด้วย probe subagent จริง** (spawn ไม่ใส่ `model` แล้วให้ตอบบรรทัด "You are powered by the model named …") — `echo $CLAUDE_CODE_SUBAGENT_MODEL` **ใช้ไม่ได้** มันเห็นแค่ env ของ Bash ไม่ใช่ของ spawner
    - ป้าย `ai-model` ในรายงานต้องตรงกับโมเดลที่รันจริง → controller spot-check ทุกใบ
-   - หุ้นยาก → worker effort **high** + ปรึกษา `advisor` **ผ่าน courier subagent เท่านั้น** ก่อน spawn แล้วฝังแนวทางลง prompt (**worker เรียกตรง = ห้ามเชิงนโยบาย** ไม่ใช่ "ทำไม่ได้" เพราะ harness ไม่ได้บล็อกให้ · วิธี/เหตุผล `docs/orchestration.md` §2) · courier ล้มเหลว → หยุดถาม user
-   - ตัดสิน publish/skip กำกวม → advisor ก่อน (เรียกตรง · courier เมื่อ context ใหญ่จน unavailable) ยังกำกวม → หยุด ping user
+   - หุ้นยาก → worker effort **high** + controller วางแนวทางลง prompt ก่อน spawn (`docs/orchestration.md` §2) · วางแนวทางไม่ได้ → หยุดถาม user
+   - ตัดสิน publish/skip กำกวม → หยุด ping user
 3. **(โหมดขนาน) spawn (§3.3)**: 1 หุ้น/agent (กันเลขปนข้ามหุ้น — ตัวร้าย #1) · prompt = `_template/agent-prompt.md` + STEP 0 กัน cwd-stray · คุม effort ต่อ worker → workflow **`analyze-wave`**
    - **★ ข้อห้ามจริงคือ "หลายหุ้นใน 1 run" ไม่ใช่ "หลาย run"** — `stocks[]` ต้องมี **1 ตัวเสมอ** · รันหลาย run ขนานกันได้ (1 หุ้น/run)
    - **จำนวนที่ขนานเป็นดุลพินิจ ไม่ใช่ค่าตายตัว** — ขนานมาก = เสี่ยง rate limit ทั้งชุด (เคยพังจริง) → ramp ขึ้นทีละขั้น เจอ rate limit ให้หาร N ครึ่ง

@@ -105,7 +105,7 @@ t.eq(SC.mediansOf({ rows: [], median: null, curErr: 'งบเป็น CAD' }).
     t(o.code === 0 && o.md && o.json && o.sc.symbol === 'ZZZQ' && !o.sc.stale && o.sc.market.px === 71.33, 'prep NEW success → fresh sidecar replaces the stale one');
     t.eq(o.writes.filter((w) => w === 'ZZZQ.md' || w === 'ZZZQ.json'), ['ZZZQ.md', 'ZZZQ.json'], 'prep NEW: sidecar written after the .md (m1 order)');
     t(warnLines(o).length === 0 && /^sidecar → /m.test(o.out), 'prep NEW success: sidecar line, no ⚠'); }
-  // advisor pre-merge: symbol ที่ assertSym ไม่รับ ต้องไม่ล้ม prep v2 ที่ removeSidecar ต้นใบ (นอก try) — .md ยังเขียน, ⚠ บรรทัดเดียว, ไม่มี .json
+  // symbol ที่ assertSym ไม่รับ ต้องไม่ล้ม prep v2 ที่ removeSidecar ต้นใบ (นอก try) — .md ยังเขียน, ⚠ บรรทัดเดียว, ไม่มี .json
   { const o = runPrep('bad-sym', null, 'ZZ&Q');
     t(o.code === 0 && o.md && !o.json && !/THROW/.test(o.err), `prep NEW + symbol ผิดรูป (ZZ&Q) → exit 0, .md written, no .json (code ${o.code} md ${o.md} ${o.err.slice(-200)})`);
     t(warnLines(o).length === 1 && /symbol ไม่ถูกรูป/.test(warnLines(o)[0]), 'prep NEW bad symbol: exactly one ⚠ line naming assertSym'); } }

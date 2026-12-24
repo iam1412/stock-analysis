@@ -30,7 +30,7 @@ const REPORTS_DIR = path.join(ROOT, 'reports');
 const FIXTURE_DIR = path.join(ROOT, 'test', 'fixtures', 'v3');
 const DEAD_ANCHOR_PCT = 7;   // = เส้นเดียวกับ W18/W25 ของ v2 (test/check-reports.js)
 const NATIVE_V2 = new Set(['E17', 'E27', 'W07', 'W09', 'W18', 'W25']);
-// §13 ข้อ 4 (คำตัดสินถาวร — advisor 24 ก.ย. 69): ขา fv 1 ขา = ละเมิดชั้น 0 → ถัง HUMAN · EQIX คือเคสนั้น (ขา context คำนวณแล้ว แต่ไม่นับ)
+// §13 ข้อ 4 (คำตัดสินถาวร — 24 ก.ย. 69): ขา fv 1 ขา = ละเมิดชั้น 0 → ถัง HUMAN · EQIX คือเคสนั้น (ขา context คำนวณแล้ว แต่ไม่นับ)
 const EXPECT_FIXTURE = { 'EQIX-real': ['E17'] };
 const CODES = [
   { id: 'E50', level: 'error', label: 'ลายเซ็น _sig ตรงเนื้อไฟล์ (เขียนผ่าน tools/v3/io.js เท่านั้น)' },

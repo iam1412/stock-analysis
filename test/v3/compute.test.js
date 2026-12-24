@@ -95,7 +95,7 @@ t.eq(C.weightsOf(load('ZTS')), [0.5, 0.5], 'legacy: equal weights, byte-identica
   const r = Z(); r.legs[0].inputs.multipleRange = [0.0001, 20]; r.legs[0].inputs.multiple = 14;
   t(C.semanticErrors(r, { seeds: {} }).every((x) => x.path !== 'legs[0]'), 'multipleRange that still prices > 0 is not an error');
 }
-// ── parity pin (advisor pre-dispatch 24 ก.ย. 69): จุด throw ทั้ง 7 ของ compute ทีละจุด (+ exitTarget ×2 · Plan 4b Task 1) — ใบละ fault เดียว ──
+// ── parity pin (24 ก.ย. 69): จุด throw ทั้ง 7 ของ compute ทีละจุด (+ exitTarget ×2 · Plan 4b Task 1) — ใบละ fault เดียว ──
 // semanticErrors ต้องชี้ path นั้น (ตัวเดียว) **และ** compute() บนใบเดียวกันต้อง throw ที่ path เดียวกัน
 // ⇒ ถ้าวันหน้า compute ได้จุด throw ใหม่ที่ semanticErrors ไม่รู้จัก (หรือกลับกัน) ต้องเพิ่มแถวที่นี่ — checkDoc ยังรัน compute ต่อ
 //   จึงไม่มีทาง save ผ่านแต่ gate พัง ความเสี่ยงคือ #52 ไม่ครบ (fault ใหม่รายงานทีละข้อผ่าน catch ของ compute ไม่ใช่ครบในครั้งเดียว)
