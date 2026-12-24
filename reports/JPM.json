@@ -13,13 +13,12 @@
       "ธนาคาร (Banking)",
       "Financial Services"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "JPMorganChase 4Q25, 2Q26 และ 3Q26 Earnings Releases",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "JPMorgan Chase IR Q1 2026",
-      "FY2025"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#003087",
@@ -95,28 +94,29 @@
     }
   },
   "fundamentals": {
-    "eps": 23.3,
+    "eps": 23.06,
     "dps": 6.6,
-    "bvps": 133.01,
-    "shares": 2660000000,
-    "roe": 17.8,
-    "revenue": 186300000000,
+    "bvps": 132.3,
+    "shares": 2655609509,
+    "roe": 17.9,
+    "revenue": 190733000000,
     "beta": 0.98,
     "fy": {
       "period": "FY2568",
       "netIncome": 55700000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (TTM)",
+      "label": "P/E มัธยฐาน 5 ปี × EPS ปรับรายการพิเศษ",
       "inputs": {
         "multiple": 10.5,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS TTM {{eps}} = GAAP $23.84 (ผลรวม 4 ไตรมาสถึง 3Q26) ปรับรายการพิเศษ 3 รายการ (ดูตารางสะพาน EPS) · ตัวคูณ 10.5x = มัธยฐาน P/E ปี 2021–2025 ของ JPM เอง (ราคาเฉลี่ยของปี ÷ EPS diluted ตามรายงาน · ช่วง 9.0–14.3x) · ขาอิงตลาด"
     },
     {
       "method": "pbv",
@@ -125,7 +125,8 @@
         "g": 4,
         "r": 10
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "(ROE 17.9% − g 4%) / (r 10% − g 4%) × BVPS $132.30 ณ 30 ก.ย. 2026 · ROE = EPS ปรับรายการพิเศษ $23.06 ÷ BVPS เฉลี่ย 5 สิ้นไตรมาส (3Q25–3Q26) $129.13 · r และ g เป็นสมมติฐานของเรา"
     }
   ],
   "fvWeights": null,
@@ -146,35 +147,36 @@
     ],
     "custom": [
       {
-        "label": "P/TBV",
-        "value": "~3.11x",
-        "note": "P/TBV ตาม StockAnalysis",
-        "tone": "neu"
-      },
-      {
-        "label": "ROTCE",
-        "value": "~20–23%",
-        "note": "Return on Tangible Common Equity",
+        "label": "TBVPS",
+        "value": "$112.64",
+        "note": "มูลค่าทางบัญชีที่จับต้องได้ต่อหุ้น ณ 30 ก.ย. 2026 (+7% YoY)",
         "tone": "pos"
       },
       {
-        "label": "CET1 Capital Ratio",
-        "value": "14.3%",
-        "note": "Q1 2569 (รอบก่อน ยังไม่ได้ตรวจซ้ำ)",
+        "label": "ROTCE (3Q26)",
+        "value": "20%",
+        "note": "21% เมื่อตัดขาดทุนจากพอร์ตหลักทรัพย์",
+        "tone": "pos"
+      },
+      {
+        "label": "CET1 (Standardized)",
+        "value": "13.9%",
+        "note": "Advanced 14.1% · 3Q26 (ค่าประมาณของบริษัท)",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "ใหญ่สุดในกลุ่ม US Banks (ฐานหุ้นคงเหลือ 2.66B)",
-      "pe": "(diluted)",
-      "pbv": "(StockAnalysis)",
-      "eps": "FY2568: $20.02 · FY2567: $19.75",
-      "roe": "TTM · FY2568: 16.1%",
-      "netIncomeFy": "Net Margin FY2568 33.1% (TTM 34.2%)",
-      "yield": "Ex-div ถัดไป 6 ต.ค. 2569",
-      "beta": "เคลื่อนไหวสอดคล้องตลาด"
+      "mcap": "ฐานหุ้นคงเหลือ 2.66B หุ้น",
+      "pe": "(EPS ปรับรายการพิเศษ)",
+      "pbv": "BVPS $132.30 ณ 30 ก.ย. 2026",
+      "eps": "GAAP TTM $23.84 · ปี 2025: $20.02",
+      "roe": "EPS ปรับรายการพิเศษ ÷ BVPS เฉลี่ย (ผู้วิเคราะห์คำนวณ)",
+      "netIncomeFy": "ปี 2025 · TTM $64.5B",
+      "yield": "ปันผลไตรมาส $1.65 (3Q26) × 4",
+      "beta": "เคลื่อนไหวสอดคล้องตลาด",
+      "revenue": "TTM หลังหักสำรองหนี้สูญ (นิยามของ StockAnalysis)"
     },
-    "hint": "TTM ณ ก.ย. 2569 / FY2568"
+    "hint": "TTM ถึง 30 ก.ย. 2026 (3Q26)"
   },
   "scenarios": {
     "years": 3,
@@ -187,122 +189,162 @@
         "growth": -3,
         "exitMultiple": 9,
         "divCum": 19.8,
-        "desc": "เศรษฐกิจถดถอย NII ลด NPL สูง"
+        "desc": "เศรษฐกิจถดถอย ดอกเบี้ยสุทธิลด หนี้เสียเพิ่ม"
       },
       {
         "growth": 7,
         "exitMultiple": 12,
         "divCum": 21.2,
-        "desc": "เติบโตสม่ำเสมอ ดอกเบี้ยทรงตัว"
+        "desc": "เติบโตสม่ำเสมอ สินเชื่อและค่าธรรมเนียมขยาย"
       },
       {
         "growth": 12,
         "exitMultiple": 14.3,
         "divCum": 22,
-        "desc": "M&A ฟื้น IB แข็งแกร่ง AI Banking โต"
+        "desc": "ตลาดทุนคึกคักต่อเนื่อง ดีลและเทรดดิ้งแข็งแกร่ง"
       }
     ],
     "exitDp": 1,
-    "note": "การคาดการณ์นี้เป็นเพียงสมมติฐาน — EPS ฐาน +7%/ปี ปรับลดจากอัตราเติบโตในอดีตเพราะ base effect สูงและ NII อาจชะลอถ้าดอกเบี้ยปรับลด · P/E ออก: Bear 9x = ต่ำสุดในช่วง 5 ปี, Base 12x = ระหว่างมัธยฐาน 10.5x กับ FY2568 (14.3x) ให้สอดคล้อง Fair Value, Bull 14.3x = ระดับ FY2568 · ผลตอบแทนคิดจากราคาเป้าเทียบจุดเข้า ไม่รวมปันผล — ปันผล {{dps}}/ปี (Yield ~1.89%) เป็นส่วนเพิ่มที่แสดงแยกในแต่ละฉาก · Base case ราคาเป้าต่ำกว่าจุดเข้าเล็กน้อยเพราะ starting valuation สูง ผลตอบแทนพึ่งปันผล"
+    "note": "สมมติฐานของผู้วิเคราะห์ ไม่ใช่คำแนะนำ · เริ่มจาก EPS {{eps}} โต −3% / +7% / +12% ต่อปี · P/E ออก: Bear 9x = ต่ำสุดในช่วง 5 ปี, Base 12x = ระหว่างมัธยฐาน 10.5x กับปี 2025 (14.3x), Bull 14.3x = ระดับปี 2025 · ราคาเป้า Base เป็นราคา ณ ปีที่ 3 เมื่อคิดลดที่ 10% และรวมปันผลจะอยู่ใกล้ Fair Value · ผลตอบแทนคิดจากราคาเป้าเทียบจุดเข้า ไม่รวมปันผล ({{dps}}/ปี แสดงแยก)"
   },
   "analyst": {
-    "target": 375.38,
-    "n": null,
+    "target": 369.96,
+    "n": 24,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ตามกราฟรายเดือน JPM แกว่งในกรอบ $294–$356 ตลอด 12 เดือน โดยจุดต่ำสุดอยู่ที่ ~$294 (มี.ค. 2569) ก่อนฟื้นตัวต่อเนื่องตั้งแต่ เม.ย. 2569 และทำจุดสูงสุดรายเดือนที่ ~$356 (ส.ค. 2569) ปัจจุบันอยู่ใกล้ยอดของกรอบ (กรอบ 52 สัปดาห์ $279.10 – $366.50) · ผลตอบแทนรอบปีดูที่ป้ายหัวรายงาน · แหล่งข้อมูลราคา: Yahoo Finance API (query1.finance.yahoo.com)",
-    "valuation": "FV = เฉลี่ยของสองตระกูล (P/E ที่ยึดมัธยฐานประวัติ กับ Justified P/BV) ห่างกัน ~1.25 เท่า จึงเฉลี่ยได้ · ตัดขา Forward P/E ออกเพราะใช้ตัวคูณที่ตั้งเอง ไม่มีมัธยฐานวัดรองรับ (EPS ล่วงหน้าของ vendor FY2569e $24.16 / FY2570e $24.99 เป็นบริบทเท่านั้น) · FV ไวต่อสมมติฐาน: ถ้าใช้ P/E 14.3x (ระดับ FY2568) ขา P/E จะเป็น ~$333 และ FV เฉลี่ยขยับเป็น ~$320 (ราคายังสูงกว่า FV ราว 9%) — ราคา {{px}} อยู่เหนือ Fair Value {{fv}} สะท้อน premium ที่ตลาดให้ JPM ในฐานะ \"best-in-class\" universal bank · อ้างอิง: StockAnalysis.com (stockanalysis.com/stocks/jpm), Yahoo Finance (finance.yahoo.com/quote/JPM), JPM Q1 2569 Earnings Release (jpmorganchase.com)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} ({{mos}}) สะท้อนว่าตลาดให้ premium กับ JPM เป้าหมายนักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}, 21 ราย, Buy consensus) เป็นเพียงข้อมูลเทียบเคียง ไม่ใช่ขาของ Fair Value โซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} ยังห่างไกลจากระดับปัจจุบันมาก นักลงทุน Value ที่เน้น MOS ควรรอโอกาสราคาอ่อนตัวลงใกล้ Fair Value",
-    "mos": "ราคาสูงกว่า Fair Value ชัดเจน — ตลาดให้ premium กับ JPM ในฐานะ best-in-class bank",
-    "verdictHeadline": "JPM: Quality Premium ที่ราคาสะท้อน Franchise Value แล้ว",
-    "verdictBody": "JPMorgan Chase คือธนาคารที่ดีที่สุดในโลก — ROE 17–19%, CET1 14.3%, กำไร $57B/ปี และ franchise ครอบคลุมทุก segment อย่างไรก็ตาม ราคา {{px}} ซื้อขายที่ P/BV ~{{pbv}}x และ P/E ~{{pe}}x ซึ่งสูงกว่า Fair Value {{fv}} ({{mos}}) นักลงทุนที่ซื้อในวันนี้จ่าย premium สำหรับ \"best-in-class\" franchise — ซึ่งมีเหตุผลในระยะยาว แต่ผลตอบแทนในระยะ 3 ปีอาจต่ำกว่าค่าเฉลี่ยประวัติศาสตร์เพราะ starting valuation สูง กลยุทธ์ที่ดีที่สุดคือ \"รอจังหวะ\" เมื่อ valuation อ่อนตัวเข้าใกล้ Fair Value",
-    "strategy": "Hold ถ้ามีอยู่แล้ว — JPM เป็น core holding ระยะยาวที่ดีเยี่ยม สำหรับนักลงทุนใหม่ รอซื้อเมื่อราคาอ่อนตัวลงใกล้ Fair Value หรือที่โซน MOS 20% ({{mos20}}) หลีกเลี่ยงการซื้อที่ระดับปัจจุบันถ้าเน้น Margin of Safety — เป้านักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) เป็นเพียงข้อมูลเทียบเคียง",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (stockanalysis.com/stocks/jpm/), Yahoo Finance (finance.yahoo.com/quote/JPM), JPMorgan Chase Q1 2569 Earnings Release (jpmorganchase.com), Quartr.com, SEC EDGAR Filings"
+    "chart": "กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}} – {{range52w.hi}} · ราคาล่าสุด {{px}} · ผลตอบแทนรอบปีดูที่ป้ายหัวรายงาน · แหล่งข้อมูลราคา: Yahoo Finance",
+    "valuation": "FV {{fv}} = เฉลี่ยของสองตระกูล: P/E มัธยฐานประวัติ {{leg1}} (อิงตลาด) และ Justified P/BV {{leg2}} (อิง r/g) ห่างกันราว 1.27 เท่า · ฐานกำไรตัดรายการพิเศษออกเพื่อไม่ให้กำไรหุ้น Visa ครั้งเดียวไปเพิ่มมูลค่า · r 10% เป็นสมมติฐานของเรา ค่าอัตราคิดลดที่ตลาดฝังไว้จาก P/BV ปัจจุบัน (g 4%, ROE 17.9%) อยู่ใกล้ 9.95% · ไม่ใช้ DCF เพราะกระแสเงินสดของธนาคารไม่สะท้อนกำไรที่แจกจ่ายได้ · หากตลาดยังให้ P/E ระดับปี 2025 (14.3x) FV จะขึ้นไปใกล้ $318 ซึ่งทำให้ส่วนต่างจากราคาหมดไป · อ้างอิง: JPMorganChase 3Q26 Earnings Release (jpmorganchase.com), StockAnalysis (stockanalysis.com/stocks/jpm/), Yahoo Finance (finance.yahoo.com/quote/JPM)",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) สะท้อนว่าตลาดให้ premium กับ JPM · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}, 24 ราย, Buy) เป็นเพียงข้อมูลเทียบเคียง ไม่ใช่ขาของ Fair Value · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาสูงกว่า Fair Value — ตลาดให้ premium กับคุณภาพและการเติบโตของ JPM",
+    "verdictHeadline": "JPM: ผลงานแข็งแกร่ง แต่ราคาจ่ายค่าคุณภาพไว้แล้ว",
+    "verdictBody": "3Q26 JPM กำไรสุทธิ $15.3B (+6% YoY) EPS $5.57 หรือ $5.75 เมื่อตัดขาดทุนพอร์ตหลักทรัพย์ รายได้ตามรายงาน $50.2B (+8%) ROE 17% ROTCE 20% และ CET1 13.9% ที่ราคา {{px}} ซื้อขายที่ P/BV ~{{pbv}}x และ P/E ~{{pe}}x เทียบ Fair Value {{fv}} (MOS {{mos}}) ผู้ซื้อวันนี้ต้องเชื่อว่า ROE ระดับสูงจะอยู่ต่อ กลยุทธ์ที่เหมาะคือรอราคาอ่อนตัวเข้าใกล้ Fair Value",
+    "strategy": "ถือต่อได้สำหรับผู้ที่มีอยู่แล้ว · ผู้ลงทุนใหม่ที่เน้น Margin of Safety ควรรอราคาใกล้ {{fv}} หรือโซน MOS 20% ({{mos20}}) · เป้านักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) เป็นเพียงข้อมูลเทียบเคียง",
+    "disclaimerSources": "แหล่งข้อมูล: JPMorganChase 3Q26 Earnings Release 13 ต.ค. 2026 (jpmorganchase.com), StockAnalysis.com (stockanalysis.com/stocks/jpm/), Yahoo Finance (finance.yahoo.com/quote/JPM)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (2 ตระกูลอิสระ)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "valHint": "เฉลี่ย 2 วิธี (ตลาด + r/g)",
+    "chartHint": "กราฟรายเดือนประมาณ 1 ปี"
   },
   "catalysts": [
-    "<b>Franchise ที่แข็งแกร่งที่สุดในอุตสาหกรรม:</b> JPM ครองตำแหน่ง #1 US bank ด้าน Investment Banking, Consumer Banking และ Asset Management ให้ competitive moat ยาวนาน",
-    "<b>CET1 14.3% + Buyback $50B:</b> ผ่าน Fed Stress Test 2569 ด้วยเครดิตสูง เปิดทาง buyback $50B และขึ้นปันผล สะท้อนความแข็งแกร่งงบดุล",
-    "<b>กำไรโตต่อเนื่อง:</b> TTM รายได้ $186.3B (+13.8% YoY) กำไรสุทธิ $63.6B EPS {{eps}} เทียบ FY2568 $20.02 — Net margin 34.2%",
-    "<b>NII ขยายตัว:</b> Net Interest Income $25.5B Q1 2569 (+9% YoY) แม้อัตราดอกเบี้ยเริ่มลดลง — pricing power สูง",
-    "<b>AI Banking & Technology Investment:</b> ลงทุน technology $17B/ปี พัฒนา AI สำหรับ fraud detection, credit scoring และ CIB deal execution สร้าง efficiency ระยะยาว",
-    "<b>Crypto & Digital Asset Strategy:</b> JPM เข้าสู่ตลาด Crypto หลังกฎหมายชัดขึ้น เป็น catalyst ใหม่สำหรับ revenue diversification"
+    "<b>กำไรทุกสายธุรกิจหลักโต (3Q26):</b> กำไรสุทธิ CCB +13%, CIB +20%, AWM +11% YoY",
+    "<b>ตลาดทุน:</b> ค่าธรรมเนียม Investment Banking +14% YoY และรายได้ Markets +15% YoY โดย Equity Markets +49%",
+    "<b>ดอกเบี้ยสุทธิยังโต:</b> NII (managed) $27.1B +13% YoY · ไม่รวม Markets $24.7B +6% จากเงินฝากและสินเชื่อที่เพิ่ม",
+    "<b>การไหลเข้าของสินทรัพย์:</b> AUM $5.2T (+13% YoY) เงินไหลเข้าสุทธิของลูกค้าใน AWM $263B",
+    "<b>เงินกองทุนหนา:</b> CET1 13.9% · บริษัทลดการซื้อหุ้นคืนในไตรมาสนี้เพื่อเก็บทุนไว้ลงทุนในกิจการ · ปันผลไตรมาส $1.65"
   ],
   "risks": [
-    "<b>Valuation Premium สูง:</b> P/BV ~{{pbv}}x และ P/E สูงกว่ามัธยฐาน 5 ปี (10.5x) มาก — ถ้ากำไรหดตัว de-rating จะรุนแรง",
-    "<b>NII Sensitivity:</b> รายได้ดอกเบี้ยสุทธิขึ้นอยู่กับนโยบาย Fed — การลดดอกเบี้ย 2–3 ครั้งอาจกดดัน NIM และ NII ในปีถัดไป",
-    "<b>Credit Quality Risk:</b> สัดส่วน Charge-off อาจเพิ่มขึ้นถ้าเศรษฐกิจชะลอ โดยเฉพาะ Consumer Credit Card และ Commercial Real Estate",
-    "<b>Regulatory & Capital Requirements:</b> Basel III Endgame อาจเพิ่ม capital requirement สำหรับ G-SIBs ลด ROE และ capital return capacity",
-    "<b>Geopolitical & Market Risk:</b> CIB ขึ้นอยู่กับ deal flow ซึ่งอ่อนแอในภาวะ uncertainty สูง — ตลาดทุนผันผวน = fee income ลด",
-    "<b>CEO Succession Risk:</b> Jamie Dimon (CEO ที่ยาวนาน) มีแผนสืบทอด แต่ transition risk ยังเป็นคำถามที่ตลาดติดตามใกล้ชิด"
+    "<b>Valuation Premium:</b> P/BV ~{{pbv}}x และ P/E ~{{pe}}x สูงกว่ามัธยฐาน P/E 5 ปี (10.5x) — ถ้ากำไรหดตัว de-rating อาจรุนแรง",
+    "<b>ค่าใช้จ่ายโตเร็ว:</b> ค่าใช้จ่าย 3Q26 $27.3B (+12% YoY) เร็วกว่ารายได้ (+8%)",
+    "<b>คุณภาพสินเชื่อ:</b> ต้นทุนสินเชื่อ $2.7B รวมการตั้งสำรองเพิ่มสุทธิ $539M ส่วนใหญ่ในกลุ่ม Wholesale · อัตราหนี้สูญบัตรเครดิต 2.91%",
+    "<b>ดอกเบี้ยขาลง:</b> บริษัทระบุว่าดอกเบี้ยที่ต่ำลงกดรายได้ดอกเบี้ยสุทธิบางส่วน โดยเฉพาะส่วน Corporate",
+    "<b>มหภาค:</b> ผู้บริหารเตือนเรื่องขาดดุลการคลัง เงินเฟ้อเหนียว ราคาสินทรัพย์สูง และภูมิรัฐศาสตร์",
+    "<b>กฎเกณฑ์และผู้นำ:</b> ข้อกำหนดเงินกองทุนอาจเปลี่ยน · การสืบทอดตำแหน่ง CEO เป็นปัจจัยที่ต้องติดตาม"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $23.30 × P/E 10.5x — P/E 10.5x = มัธยฐาน 5 ปีของ JPM เอง (ราคาเฉลี่ยรายปี ÷ EPS diluted: 9.0x–14.3x, FY2564–2568) ที่วัดจากประวัติ ไม่ได้ตั้งจาก P/E ปัจจุบัน (ตลาดซื้อขายสูงกว่ามัธยฐานนี้ ซึ่งสะท้อน re-rating ไม่ใช่สมอของขานี้) · ผลลัพธ์ $244.65",
-      "P/BV เหมาะสม = (ROE 17.8% − g 4%)/(r 10% − g 4%) = 2.30x × BVPS $133.01 ≈ $306 — r และ g เป็นสมมติฐานของเรา (ตระกูลอิสระจากขา P/E) · DDM ที่ (r,g) ชุดเดียวกันจะนับเป็นเสียงเดียวกับขานี้"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "{{analyst.target}} (Buy)"
-      }
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$23.30 • ไม่รวมปันผล (แสดงแยก)",
-    "legend": [
-      {
-        "text": "ราคา JPM",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 276,
-    "fvRange": [
-      245,
-      306
-    ],
-    "targets": [
-      191,
-      343,
-      468
-    ],
-    "cards": {
-      "revenue": {
-        "v": "$186.3B",
-        "d": "+13.8% YoY · กำไรสุทธิ TTM $63.6B"
-      }
-    },
-    "rets": {
-      "texts": [
-        "-43.6%",
-        "+1.3%",
-        "+38.2%"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "สะพาน EPS 12 เดือน: จาก GAAP ถึงฐานที่ใช้ (ดอลลาร์ต่อหุ้น)",
+      "headers": [
+        "รายการ",
+        "ต่อหุ้น"
       ],
-      "neg": "-",
-      "perYear": "cagr",
-      "div": false
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 2,
+          "unit": "ccy"
+        }
+      ],
+      "rows": [
+        [
+          "GAAP EPS 4Q25 + 1Q26 + 2Q26 + 3Q26",
+          23.84
+        ],
+        [
+          "บวกกลับ: ตั้งสำรองพอร์ต Apple Card (4Q25)",
+          0.6
+        ],
+        [
+          "หักออก: กำไรหุ้น Visa และเงินลงทุนในตราสารทุน (2Q26)",
+          -1.56
+        ],
+        [
+          "บวกกลับ: ขาดทุนพอร์ตหลักทรัพย์ (3Q26)",
+          0.18
+        ],
+        [
+          "EPS ฐานที่ใช้",
+          23.06
+        ]
+      ],
+      "note": "รายการพิเศษของ 4Q25, 2Q26 และ 3Q26 ตามเอกสารผลประกอบการของบริษัท · ไม่ได้อ่านเอกสารต้นฉบับ 1Q26"
+    },
+    {
+      "after": "valuation",
+      "title": "FV เปลี่ยนแค่ไหนเมื่อสมมติฐานเปลี่ยน (ดอลลาร์ต่อหุ้น)",
+      "headers": [
+        "กรณี",
+        "ขา P/E",
+        "ขา P/BV",
+        "FV"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 0,
+          "unit": "ccy"
+        },
+        {
+          "dp": 0,
+          "unit": "ccy"
+        },
+        {
+          "dp": 0,
+          "unit": "ccy"
+        }
+      ],
+      "rows": [
+        [
+          "ฐานที่ใช้",
+          242,
+          306,
+          274
+        ],
+        [
+          "r = 9.5%",
+          242,
+          334,
+          288
+        ],
+        [
+          "r = 10.5%",
+          242,
+          283,
+          263
+        ],
+        [
+          "P/E 14.3x (ระดับปี 2025)",
+          330,
+          306,
+          318
+        ],
+        [
+          "ใช้ GAAP EPS $23.81 (StockAnalysis) ในขา P/E",
+          250,
+          306,
+          278
+        ]
+      ],
+      "note": "คำนวณโดยผู้วิเคราะห์ โดยเปลี่ยนทีละสมมติฐาน"
     }
-  },
-  "_sig": "sha256:363b0c0f7f4bf04bb2d59baaf40d0d891ba4c1657c036ad327e4c6386cf6712b"
+  ],
+  "_sig": "sha256:83a30ea149602d6a9e883dc2e8ad19e967e8efb4ef3c7dfe466ca94a0ef132f8"
 }
