@@ -7,18 +7,18 @@
   "meta": {
     "company": "Akamai Technologies",
     "exchange": "NASDAQ",
-    "sub": "CDN เบอร์ 1 โลก • Cybersecurity — Zero Trust, Guardicore, App & API Protection • Akamai Cloud (Linode) • รายได้ security แซงหน้า delivery แล้ว",
+    "sub": "CDN • Cybersecurity — Zero Trust, Guardicore, App & API Protection • Akamai Cloud (Linode) • สัญญา cloud ระยะยาวกับ Anthropic",
     "headerTags": [
       "Cybersecurity / CDN",
       "Cloud Compute / Edge"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Akamai Q3 2026 earnings release",
       "Yahoo Finance",
-      "Google Finance",
-      "Akamai Newsroom",
-      "IR"
+      "StockAnalysis",
+      "Akamai Newsroom"
     ],
     "themeLegacy": {
       "accent": "#2b9bdf",
@@ -94,58 +94,60 @@
     }
   },
   "fundamentals": {
-    "eps": 6.69,
-    "bvps": 33.73,
-    "shares": 143716609,
-    "epsForward": 6.69,
-    "netIncome": 411000000,
-    "roe": 8.9,
-    "roa": 3.9,
-    "revenue": 4270000000,
-    "opMargin": 12.4,
+    "eps": 6.81,
+    "bvps": 35.75,
+    "shares": 144229175,
+    "epsForward": 6.57,
+    "netIncome": 388000000,
+    "roe": 7.9,
+    "roa": 2.5,
+    "revenue": 4390000000,
+    "opMargin": 10.5,
     "dps": 0,
     "beta": 0.63,
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "ebitda": 1736000000,
+    "netDebt": 5929000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "Trailing P/E Valuation",
+      "label": "P/E บน non-GAAP EPS (มัธยฐานตัวเอง 5 ปี)",
+      "family": "market",
       "inputs": {
-        "multiple": 28,
+        "multiple": 15.7,
+        "multipleSource": "median5y"
+      },
+      "note": "non-GAAP EPS TTM $6.81 (ไตรมาส 4/2025 ถึง 3/2026 จากงบบริษัท) × ค่ากลาง P/E 15.7x ของ FY2021–25 (ราคาเฉลี่ยรายปี ÷ non-GAAP EPS; ช่วง 11.5–19.2x)"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/Adjusted EBITDA (มัธยฐานตัวเอง 5 ปี)",
+      "family": "market",
+      "inputs": {
+        "multiple": 11.5,
         "multipleSource": "median5y"
       },
       "override": {
-        "eps": 2.76,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "shares": 147700000,
+        "why": "หุ้นปรับลด non-GAAP Q3 2026 (หักผลป้องกันของ note hedge)"
       },
-      "family": "market"
-    },
-    {
-      "method": "evsales",
-      "label": "EV/Revenue Valuation",
-      "inputs": {
-        "multiple": 5.2,
-        "multipleSource": "author"
-      },
-      "override": {
-        "netDebt": 4630000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "adjusted EBITDA TTM $1,736M × 11.5x (ค่ากลาง FY2021–25; ช่วง 9.2–12.8x) − หนี้สุทธิ $5,929M (หนี้รวม lease $9,448M − เงินสดและเงินลงทุนระยะสั้น $3,519M ตามฐาน vendor เดียวกับที่ใช้วัดย้อนหลัง) ÷ 147.7M หุ้น"
     },
     {
       "method": "pe",
-      "label": "Normalized P/E Valuation (5-yr avg EPS)",
+      "role": "context",
+      "family": "market",
+      "label": "P/E บน GAAP EPS (บริบท ไม่รวมในค่าเฉลี่ย)",
       "inputs": {
         "multiple": 28,
         "multipleSource": "median5y"
       },
       "override": {
-        "eps": 3.41,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "eps": 2.57,
+        "why": "GAAP diluted EPS TTM"
       },
-      "family": "market"
+      "note": "GAAP EPS $2.57 × 28.0x — ต่ำกว่ามากเพราะ GAAP ถูกกดด้วยค่าตอบแทนเป็นหุ้น ค่าตัดจำหน่าย และค่าปรับโครงสร้าง"
     }
   ],
   "fvWeights": null,
@@ -169,24 +171,24 @@
     ],
     "custom": [
       {
-        "label": "EPS (TTM)",
-        "value": "~$2.76",
-        "note": "GAAP diluted; กดจากต้นทุน Guardicore/LayerX ต่อเนื่อง"
+        "label": "EPS (GAAP TTM)",
+        "value": "~$2.57",
+        "note": "เทียบ non-GAAP TTM $6.81"
       }
     ],
     "notes": {
-      "mcap": "143.7M หุ้น (ลดลง ~3.9% YoY จาก buyback)",
-      "pe": "GAAP EPS ถูกกดจากต้นทุน M&A integration",
-      "peForward": "EPS FY2026e (consensus) ~{{eps}}",
-      "netIncome": "EPS TTM $2.76 หลังงบ Q2 2569 (6 ส.ค. 69)",
-      "bvps": "Equity $4.91B ÷ 145.4M หุ้น",
-      "roe": "ROIC ~4.7% ต่ำกว่าทุนจาก capex cloud",
-      "revenue": "+6.2% YoY",
-      "opMargin": "Security mix เพิ่มขึ้นหนุน margin ระยะยาว",
-      "yield": "ไม่จ่ายปันผล เน้น reinvest R&D/cloud + buyback",
+      "mcap": "หุ้นคงเหลือ 144.2M",
+      "pe": "บน non-GAAP EPS TTM $6.81",
+      "peForward": "FY2026e (consensus) ~$6.57; บริษัทให้กรอบ non-GAAP $6.47–$6.68",
+      "netIncome": "GAAP TTM ถึง 30 ก.ย. 2569",
+      "bvps": "ส่วนผู้ถือหุ้น $5.15B ÷ 144M หุ้น",
+      "roe": "GAAP; capex cloud สูง",
+      "revenue": "+6% YoY ในไตรมาส 3/2569",
+      "opMargin": "GAAP TTM; non-GAAP ไตรมาส 3 ~25%",
+      "yield": "ไม่จ่ายปันผล",
       "beta": "ผันผวนต่ำกว่าตลาดเฉลี่ย"
     },
-    "hint": "ข้อมูล ณ ไตรมาสล่าสุด (TTM)"
+    "hint": "ข้อมูล TTM ถึงไตรมาส 3/2569"
   },
   "scenarios": {
     "years": 3,
@@ -196,170 +198,59 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
-        "exitMultiple": 25,
+        "growth": 0,
+        "exitMultiple": 11.5,
         "divCum": 0,
-        "desc": "ต้นทุน integration ยืดเยื้อ + CDN delivery โดนกดราคาต่อเนื่อง + multiple de-rate"
+        "desc": "ลงทุน cloud ล่วงหน้าแต่รายได้มาช้า ค่าเสื่อมและดอกเบี้ยกด EPS ตัวคูณกลับไปจุดต่ำสุด 5 ปี"
       },
       {
-        "growth": 12,
-        "exitMultiple": 32,
+        "growth": 8,
+        "exitMultiple": 15.7,
         "divCum": 0,
-        "desc": "EPS ฟื้นตัวจากฐานที่ถูกกด + security/cloud มี margin ดีขึ้นต่อเนื่อง"
+        "desc": "รายได้โตตามกรอบบริษัทแต่กำไรโตช้ากว่าจากค่าเสื่อม ตัวคูณที่ค่ากลาง"
       },
       {
-        "growth": 25,
-        "exitMultiple": 35,
+        "growth": 18,
+        "exitMultiple": 19,
         "divCum": 0,
-        "desc": "Akamai Cloud เร่งตัวจาก AI workload + security เติบโตเร่ง + re-rating multiple"
+        "desc": "สัญญา cloud รายใหญ่ส่งมอบตามแผน security โตต่อ ตัวคูณใกล้จุดสูงสุด 5 ปี"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 2.76,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "ไม่มีปันผล — Akamai ไม่จ่ายเงินปันผล เน้นนำกระแสเงินสดไปลงทุนขยายธุรกิจ cloud/security และซื้อหุ้นคืนบางส่วน (จำนวนหุ้นลดลง ~3.9% YoY) ผลตอบแทนทั้งหมดจึงมาจาก capital gain ล้วน สถานการณ์ Base สะท้อนการฟื้นตัวของ GAAP EPS จากฐานที่ถูกกดในปี 2568 (ต้นทุน integration Guardicore/Noname/LayerX ทยอยลดลง) พร้อมสัดส่วนรายได้ security ที่มี margin สูงกว่าเพิ่มขึ้นต่อเนื่อง"
+    "note": "ไม่มีปันผล ผลตอบแทนมาจากส่วนต่างราคาล้วน ฐาน EPS คือ non-GAAP TTM อัตราโตและตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์"
   },
   "analyst": {
-    "target": 153.31,
-    "n": null,
-    "rating": null,
-    "asOf": null
+    "target": 130.28,
+    "n": 22,
+    "rating": "Buy",
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาย่อลงมาแตะจุดต่ำสุดรอบปีที่ $75.10 ในเดือน ต.ค. 2568 ก่อนไต่ขึ้นต่อเนื่องหลังผลประกอบการ security/cloud ดีกว่าคาด จนพุ่งแตะจุดสูงสุดรอบปีที่ $149.54 ในเดือน พ.ค. 2569 (หลังข่าวดีล cloud infrastructure มูลค่า $1.8B) ก่อนย่อตัวลงมาที่ $118.21 ในเดือน มิ.ย. 2569 จากแรงขายทำกำไร แล้วย่อตัวต่อเนื่องมาปิดที่ $108.62 ในเดือน ส.ค. 2569 หลังงบ Q2 และอ่อนตัวต่อที่ $104.52 ณ กลางเดือน ก.ย. 2569 2569 (6 ส.ค. 2569) รวมผลตอบแทนทั้งปี +39.2% แม้จะถอยจากจุดสูงสุดมาแล้ว ~30%",
-    "valuation": "ขา 1 (P/E บน EPS TTM) และขา 3 (P/E บน EPS เฉลี่ย 5 ปี) เป็นตระกูลเดียวกัน — ใช้มัธยฐาน P/E ย้อนหลังของ AKAM เอง ~28.0x ชุดเดียว จึงเฉลี่ยกันก่อนเป็นเสียงเดียว ({{fvLow}} กับ $95.48 → $86.38) แล้วถ่วงกับขา 2 EV/Revenue ({{fvHigh}}) อีกเสียงตามกฎ 0.4c-bis (กันตระกูลเดียวถ่วง 2 ต่อ 1 เหนือขาที่ยึดฐานต่างออกไป) = Fair Value {{fv}} วิธี EV/EBITDA เดิมถูกตัดออกเพราะไม่มีข้อมูล D&A/EBITDA ย้อนหลังจริงให้วัดมัธยฐาน (มีแค่ Operating Margin ในตาราง [3]) — จะยึดตัวคูณปัจจุบันมาตั้งเป็นเป้าไม่ได้ตามกฎ 0.4e ราคาปัจจุบัน ({{px}}) แพงกว่า Fair Value ใหม่ ({{fv}}) เล็กน้อย ~0.9% ต่างจากที่เคยประเมินไว้ว่าราคาถูกกว่ามูลค่า เพราะขา P/E เดิมยึดตัวคูณตลาดปัจจุบันที่สูงกว่ามัธยฐานประวัติศาสตร์มาก (P/E TTM ปัจจุบัน 38.0x เทียบมัธยฐาน 5 ปี 28.0x) แม้เป้าเฉลี่ยนักวิเคราะห์ ({{analyst.target}}) จะยังสูงกว่าราคาปัจจุบันอยู่มาก (+46.7%) เพราะรวมมุมมองการเติบโตระยะยาวของธุรกิจ cloud/security ที่ยังไม่สะท้อนในตัวเลขงบการเงินปัจจุบัน หมายเหตุ: ใช้ GAAP diluted EPS TTM ($2.76) เป็นฐานของขา 1 — ยืนยันตรงกับ Yahoo Finance และ Google Finance ล่าสุด (Δ 0.4%) หลังงบ Q2 2569 (6 ส.ค. 2569) · ขา 3 ใช้ EPS diluted เฉลี่ย 5 ปี (FY2021–25) = $3.41 ลดความผันผวนจาก EPS ปีเดียว · Forward P/E ปัจจุบัน (~15.6x บน EPS FY2026e consensus non-GAAP ~{{eps}}) เป็นบริบทเปรียบเทียบเท่านั้น ไม่ใช่ที่มาของเป้า เนื่องจาก Akamai ไม่แยกรายงาน adjusted EPS อย่างเป็นทางการ ที่มา: Yahoo Finance, Google Finance, StockAnalysis",
-    "gauge": "ราคาปัจจุบัน {{px}} แพงกว่า Fair Value ({{fv}}) เล็กน้อย ~0.9% แต่ยังอยู่ในกรอบ FV ({{fvLow}}–{{fvHigh}}) และยังต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ ({{analyst.target}}) ค่อนข้างมาก — แทบไม่เหลือส่วนเผื่อความปลอดภัยจากมุมมอง fundamental (ห่างจากโซน MOS 20-30% อยู่มาก ต้องรอราคาย่อลงอีก) นักวิเคราะห์ยังมองบวกกว่าฝั่ง fundamental valuation เพราะให้น้ำหนักกับการเติบโตระยะยาวของธุรกิจ cloud/security ที่ยังไม่ปรากฏในตัวเลขงบการเงินปัจจุบัน",
-    "mos": "ราคาปัจจุบันแพงกว่ามูลค่าเหมาะสมเล็กน้อย ({{mos}}) ไม่เหลือส่วนเผื่อความปลอดภัยเลย — ยังไม่ใช่จังหวะเข้าซื้อเชิง Value แม้ปัจจัยพื้นฐานเปลี่ยนผ่านสู่ security/cloud จะแข็งแรงขึ้นต่อเนื่อง ควรรอราคาย่อลงเข้าโซน MOS 15-20% (ประมาณ $83–$88) ก่อนทยอยสะสม",
-    "verdictHeadline": "Akamai: เปลี่ยนผ่านสู่ Security/Cloud สำเร็จ แต่ P/E ปัจจุบันสูงกว่ามัธยฐานย้อนหลังมาก ราคาแพงกว่า Fair Value เล็กน้อย",
-    "verdictBody": "Akamai Technologies เปลี่ยนโครงสร้างธุรกิจจาก CDN delivery แบบเดิมสู่ cybersecurity (Zero Trust, Guardicore) และ cloud compute (Akamai Cloud/Linode) ได้สำเร็จ โดยรายได้ security แซงหน้า delivery แล้ว เป็นเรื่องราวการเปลี่ยนผ่านที่ solid ทว่าเมื่อประเมินด้วย P/E ที่ยึดมัธยฐานย้อนหลัง 5 ปีของ AKAM เอง (~28.0x บน EPS TTM และ EPS เฉลี่ย 5 ปี) ถ่วงกับ EV/Revenue มูลค่าเหมาะสมอยู่ที่ ~{{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) ขณะที่ราคาล่าสุดอยู่ที่ {{px}} แพงกว่า Fair Value เล็กน้อย ~0.9% เพราะ P/E ปัจจุบัน (~38.0x) สูงกว่ามัธยฐานย้อนหลัง (~28.0x) ค่อนข้างมาก แม้เป้าเฉลี่ยนักวิเคราะห์ Wall Street จะยังสูงถึง {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน) ซึ่งสะท้อนมุมมองบวกต่อการเติบโตระยะยาวของธุรกิจ cloud/security ที่ยังไม่ปรากฏชัดในตัวเลขงบการเงินปัจจุบัน (EPS แบบ GAAP ยังหดตัว YoY จากต้นทุนควบรวมกิจการ)",
-    "strategy": "รอจังหวะราคาย่อลงเข้าโซน MOS 15-20% (ประมาณ $83–$88) ก่อนทยอยสะสม เพราะราคาปัจจุบันแพงกว่า Fair Value เล็กน้อยและไม่เหลือส่วนเผื่อความปลอดภัยเลยจากมุมมอง fundamental (P/E เทรดสูงกว่ามัธยฐานย้อนหลังของตัวเองมาก) แม้เรื่องราวเปลี่ยนผ่านสู่ security/cloud จะแข็งแรงและเป้านักวิเคราะห์จะสูงกว่ามาก นักลงทุนที่เชื่อมั่นในธีมระยะยาวอาจรอจังหวะย่อเพิ่มก่อนทยอยสะสม แต่ควรจับตาความผันผวนของ GAAP EPS และความคืบหน้าธุรกิจ cloud/compute ในไตรมาสถัดไป หลังงบ Q2 2569 (ประกาศ 6 ส.ค. 2569) ที่ผ่านมาแสดง EPS TTM ปรับลดลงเล็กน้อยจากต้นทุน integration ต่อเนื่อง",
-    "disclaimerSources": "ที่มา: Yahoo Finance (18 ก.ย. 2569), StockAnalysis (18 ก.ย. 2569), Akamai Newsroom/IR"
+    "chart": "ผลตอบแทนรอบปี {{chg}} ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} เหตุการณ์สำคัญของปีคือสัญญา cloud $11.6B กับ Anthropic ที่ประกาศ 24 ก.ย. 2569 ราคาปัจจุบัน {{px}}",
+    "valuation": "FV {{fv}} เฉลี่ยสองขาที่ยึดตลาดบนฐาน non-GAAP/adjusted เดียวกัน คือ P/E ({{leg1}}) และ EV/Adjusted EBITDA ({{leg2}}) ทั้งคู่เป็นตระกูลตลาดและวัดจากประวัติของหุ้นเอง จุดต่างจากรายงานก่อนคือเปลี่ยนจาก GAAP EPS มาเป็น non-GAAP เพื่อให้ฐานตรงกับ adjusted EBITDA ถ้าใช้ P/E บน GAAP EPS จะได้เพียง {{leg3}} และ FV จะต่ำกว่านี้มาก (ราว $83.50) ส่วนฐาน non-GAAP ไม่นับค่าตอบแทนเป็นหุ้นเป็นต้นทุน จึงมองในแง่ดีกว่า ไม่ได้ทำ DCF เพราะ capex กำลังเร่งตัวและกระแสเงินสดอิสระไม่นิ่ง ความไวต่อสัญญา Anthropic (สมมติฐานของผู้วิเคราะห์ ไม่คิดลด): ถ้านับ capex $5.5B เป็นหนี้เพิ่มโดยยังไม่มีกำไร FV จะราว $82 ถ้านับรายได้เต็มอัตรา $1.7B ต่อปีที่ margin EBITDA 45% พร้อมหนี้นั้น FV จะราว $112 ยังไม่รวมผลเจือจางจาก warrant ราว 5%",
+    "gauge": "ราคา {{px}} สูงกว่า FV {{fv}} (กรอบสองวิธี {{fvLow}}–{{fvHigh}}) ขณะที่เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) สูงกว่า เพราะให้น้ำหนักกับรายได้จากสัญญา cloud ปี 2570–2571",
+    "mos": "MOS {{mos}} ไม่มีส่วนเผื่อความปลอดภัย ทั้งในกรณีฐานและในกรณีความไวของสัญญา Anthropic โซน MOS 20% อยู่ที่ {{mos20}}",
+    "verdictHeadline": "Akamai: เติบโตด้วย cloud AI แต่ราคานำมูลค่าไปแล้ว",
+    "verdictBody": "ไตรมาส 3/2569 รายได้ $1,122M (+6% YoY) โดย Security $622M และ Cloud Infrastructure Services $109M (จาก $81M ปีก่อน) non-GAAP EPS $1.77 ลดลง 5% และ GAAP EPS $0.77 บริษัทให้กรอบปี 2569 รายได้ $4,440–4,465M และ non-GAAP EPS $6.47–6.68 พร้อมคาดรายได้ปี 2570 โต 17–22% (ปรับผลค่าเงิน) สัญญา Anthropic มูลค่า $11.6B ระยะ 7 ปีช่วยเรื่องการเติบโต แต่บริษัทประเมิน capex ที่ผูกกับสัญญาราว $5.5B และออก warrant ให้ลูกค้าถึงราว 5% ของหุ้น มูลค่าเหมาะสม {{fv}} ต่ำกว่าราคา {{px}}",
+    "strategy": "รอจังหวะราคาใกล้หรือต่ำกว่า {{mos20}} ก่อนทยอยสะสม และติดตามการส่งมอบ capacity ให้ลูกค้ารายใหญ่ capex เทียบรายได้ (ไตรมาส 3 อยู่ที่ 41% แบบ accrual) และ margin หลังค่าเสื่อมเริ่มเข้าเต็มในปี 2570",
+    "disclaimerSources": "ที่มา: ผลประกอบการ Akamai ไตรมาส 3/2569 (5 พ.ย. 2569) และข่าวประชาสัมพันธ์บริษัท, Yahoo Finance, StockAnalysis (24 ธ.ค. 2569)"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธี"
+    "valHint": "เฉลี่ย 2 วิธี (อีก 1 ขาเป็นบริบท)"
   },
   "catalysts": [
-    "<b>Security revenue แซง Delivery แล้ว:</b> ธุรกิจ security (Zero Trust, Guardicore, App & API Protection) เติบโตเร็วและมี margin สูงกว่า CDN delivery ดั้งเดิม ทำให้ mix รายได้โดยรวมดีขึ้นต่อเนื่อง",
-    "<b>Akamai Cloud (เดิม Linode) ขยายตัว:</b> รุกตลาด cloud compute/edge สำหรับ AI inference ล่าสุดได้ดีล cloud infrastructure มูลค่า $1.8B เป็นสัญญาณ traction ที่ดี",
-    "<b>LayerX (secure enterprise browser):</b> ขยาย portfolio security เข้าสู่ browser security ซึ่งเป็นเซกเมนต์ที่กำลังเติบโตในองค์กร",
-    "<b>Beta ต่ำ (0.63) + FCF สม่ำเสมอ:</b> ลักษณะ defensive ดึงดูดเงินทุนได้ในช่วงตลาดผันผวน พร้อม FCF margin ~14%",
-    "<b>Buyback ต่อเนื่อง:</b> จำนวนหุ้นลดลง ~3.9% YoY ช่วยหนุน EPS ต่อหุ้นในระยะยาว"
+    "<b>สัญญา Anthropic $11.6B / 7 ปี:</b> ขยายเพิ่มได้อีกถึง $9B; บริษัทระบุว่าไม่กระทบกรอบรายได้ปี 2569",
+    "<b>กรอบปี 2570–2571:</b> บริษัทคาดรายได้ปี 2570 โต 17–22% โดย Cloud Infrastructure Services $1.1–1.3B และรายได้ปี 2571 เกิน $7.0B",
+    "<b>Security ยังเป็นฐานใหญ่:</b> ไตรมาส 3/2569 รายได้ $622M",
+    "<b>เงินสดและเงินลงทุน:</b> $4.24B ณ 30 ก.ย. 2569"
   ],
   "risks": [
-    "<b>ธุรกิจ CDN delivery โดนกดราคา:</b> การแข่งขันจาก Cloudflare และ hyperscaler (AWS/Azure/GCP) กดราคาธุรกิจ CDN ดั้งเดิมต่อเนื่อง",
-    "<b>ต้นทุน M&A integration ยืดเยื้อ:</b> EPS แบบ GAAP หดตัว -6.1% YoY (FY2568) จากต้นทุนควบรวม Guardicore/Noname/LayerX อาจกดต่อเนื่องอีกหลายไตรมาส",
-    "<b>แข่งขันธุรกิจ cloud/compute:</b> Akamai Cloud ต้องเผชิญ hyperscaler รายใหญ่ที่มีทุนหนากว่ามากในตลาด capital-intensive",
-    "<b>หนี้สินสูง:</b> Debt/Equity ~2.0x จากการควบรวมกิจการต่อเนื่อง จำกัดความยืดหยุ่นทางการเงิน",
-    "<b>Valuation ยังตึงตัว:</b> P/E (TTM) ~38.0x สูงกว่ามัธยฐาน P/E ย้อนหลัง 5 ปีของ AKAM เอง (~28.0x) ค่อนข้างมาก และราคาปัจจุบันแพงกว่า Fair Value เล็กน้อยแล้ว ({{mos}}) หากธุรกิจ security/cloud เติบโตไม่ทันคาด อาจเห็นการ de-rate ของ multiple กลับลงมาใกล้มัธยฐานเดิมได้",
-    "<b>รายได้ผันผวนตามฤดูกาล traffic:</b> ลูกค้ารายใหญ่กลุ่ม media/streaming ทำให้รายได้บางไตรมาสอาจไม่สม่ำเสมอ"
+    "<b>Capex หนัก:</b> บริษัทประเมิน capex ของสัญญา Anthropic ราว $5.5B และ capex ปี 2569 เพิ่มราว $1.7B เพื่อจองชิ้นส่วนล่วงหน้า กระแสเงินสดอิสระจะถูกกด",
+    "<b>พึ่งพาลูกค้ารายใหญ่:</b> สัญญาก้อนใหญ่กระจุกที่ลูกค้าน้อยราย ความล่าช้าในการส่งมอบจะเลื่อนรายได้",
+    "<b>หนี้และการเจือจาง:</b> หุ้นกู้แปลงสภาพราว $7.6B และ warrant ให้ Anthropic ราว 7.7M หุ้น",
+    "<b>Delivery หดตัว:</b> รายได้ Delivery และ cloud applications อื่นไตรมาส 3 $391M จาก $405M ปีก่อน",
+    "<b>Margin ลดลง:</b> adjusted EBITDA margin ไตรมาส 3 อยู่ที่ 39% จาก 43% ปีก่อน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS (TTM, GAAP diluted) $2.76 × P/E เป้าหมาย ~28.0x — ยึดมัธยฐาน P/E ย้อนหลัง 5 ปี (FY2021–2025) ของ AKAM เองที่วัดจริงจากราคาปิดเฉลี่ยรายงวด ÷ EPS diluted แต่ละปี (ช่วง 26.6x–31.0x) ไม่ใช่ P/E ปัจจุบัน (38.0x) หรือ Forward P/E ปัจจุบัน (~15.4x บน EPS consensus non-GAAP ซึ่งคนละฐานกับ EPS ที่ใช้คำนวณมัธยฐานนี้)",
-      "รายได้ TTM $4,270M × EV/Revenue เป้าหมาย ~5.2x = EV $22,204M − หนี้สินสุทธิ $4,630M ÷ 145.39M หุ้น",
-      "EPS diluted เฉลี่ยตลอดวงจร 5 ปี (FY2021–25: $3.93, $3.26, $3.52, $3.27, $3.07) = $3.41 × P/E เป้าหมาย ~28.0x (มัธยฐานย้อนหลัง 5 ปีของ AKAM เอง ชุดเดียวกับขา 1) — ใช้ EPS เฉลี่ยแทน EPS ปีเดียวเพื่อลดผลของมาร์จิ้นที่ถูกกดเป็นพิเศษในงวดล่าสุด (OpM TTM 11.9% เทียบ 14.9–23.3% ในปีก่อน ๆ)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$153.31 (เฉลี่ยนักวิเคราะห์)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.02"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.88"
-          ],
-          [
-            "P/E ออก",
-            "32x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +25%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.39"
-          ],
-          [
-            "P/E ออก",
-            "35x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      75.4,
-      124.06,
-      188.68
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • ไม่มีปันผล",
-    "legend": [
-      {
-        "text": "ราคา AKAM",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 103.63,
-    "fvRange": [
-      77.28,
-      120.87
-    ],
-    "legValues": [
-      null,
-      120.87,
-      null
-    ]
-  },
-  "_sig": "sha256:23321e6d5b651680b8d33d340c1757c0c7adb6931c920fe7fe22142c30494df8"
+  "_sig": "sha256:ac1c988c1a046938650e45b378f032e2d433bbd08d908639e8d8785fa2664261"
 }
