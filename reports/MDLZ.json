@@ -7,17 +7,18 @@
   "meta": {
     "company": "Mondelez International",
     "exchange": "NASDAQ",
-    "sub": "Oreo • Cadbury • Milka • Toblerone • Chips Ahoy • belVita • Ritz • Global snacking leader • ~75% international sales • Cocoa cost headwind",
+    "sub": "Oreo • Cadbury • Milka • Toblerone • Chips Ahoy • belVita • Ritz • ผู้นำ snacking ระดับโลก • รายได้หลักมาจากต่างประเทศ",
     "headerTags": [
       "Consumer Staples",
       "Global Snacking"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Mondelez Q3 2026 earnings release (8-K Ex.99.1, 29 ต.ค. 2569)",
+      "Mondelez Q4 2025, Q4 2023, Q4 2022 earnings releases",
       "Yahoo Finance",
-      "StockAnalysis.com",
-      "Mondelez IR (GlobeNewswire)"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#7B2D8B",
@@ -94,30 +95,36 @@
   },
   "fundamentals": {
     "dps": 2.08,
-    "bvps": 19.91,
-    "shares": 1276308057,
+    "bvps": 21.02,
+    "shares": 1265838379,
     "epsForward": 3.05,
-    "peAvg5y": 20.3,
-    "eps": 2.73,
-    "roe": 13.3,
-    "revenue": 39700000000,
-    "grossMargin": 31.1,
+    "peAvg5y": 21.4,
+    "eps": 2.9,
+    "roe": 15.5,
+    "revenue": 39898000000,
+    "grossMargin": 34.3,
     "beta": 0.62,
     "fy": {
       "period": "FY2025",
       "netIncome": 2450000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E Valuation (adj. EPS)",
       "inputs": {
-        "multiple": 20.3,
-        "multipleSource": "median5y"
+        "multiple": 21.4,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          20.7,
+          22.2
+        ]
       },
-      "family": "market"
+      "family": "market",
+      "note": "adj. EPS TTM $2.90 (FY2025 $2.92 − 9M2025 $2.20 + 9M2026 $2.18) × 21.4x ซึ่งเป็นมัธยฐานของราคาเฉลี่ยรายปีงบ ÷ adj. EPS ตามที่บริษัทรายงาน FY2021–25 (ช่วง 20.7–22.2x) เป็นขาที่ยึดตลาด"
     },
     {
       "method": "ddm",
@@ -126,7 +133,8 @@
         "g": 5,
         "r": 8.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผลปีละ $2.08 × 1.05 = D₁ $2.18 ; r 8.5% และ g 5% เป็นสมมติฐานของผู้วิเคราะห์ (ตระกูล r,g) การขึ้นปันผลรอบล่าสุดอยู่ราว 4% จึงอ่อนไหวมาก"
     }
   ],
   "fvWeights": null,
@@ -146,20 +154,20 @@
       "beta"
     ],
     "notes": {
-      "mcap": "~1,276 ล้านหุ้น",
-      "peForward": "EPS $3.05 ตามฉันทามติ · TTM GAAP ~22.3x",
-      "peAvg5y": "มัธยฐาน FY2021–25 (ช่วง 19.5–33.1x)",
-      "pbv": "BVPS ~{{bvps}} (goodwill จาก Cadbury)",
-      "netIncomeFy": "ลดจาก $4.61B ปี 2567 (ต้นทุนโกโก้) · TTM $3.52B",
-      "eps": "FY2026e ฉันทามติ ~$3.05 · FY2027e ~$3.36",
-      "bvps": "equity ลดจาก goodwill buybacks",
-      "roe": "TTM (FY2025 9.3% ต่ำจากโกโก้ · avg 5ปี ~14%)",
-      "revenue": "+6.9% YoY (TTM)",
-      "grossMargin": "TTM (FY2025 28.4% ต่ำสุดจากโกโก้)",
-      "yield": "Payout ~76% ของ EPS TTM",
+      "mcap": "~1,266 ล้านหุ้นคงเหลือ",
+      "peForward": "adj. EPS FY2026e ฉันทามติ ~$3.05",
+      "peAvg5y": "มัธยฐานบน adj. EPS FY2021–25 (20.7–22.2x)",
+      "pbv": "BVPS ~{{bvps}} (ส่วนของผู้ถือหุ้น $26.6B ณ 30 ก.ย. 2569)",
+      "netIncomeFy": "GAAP · 9M2026 ได้แรงหนุนจากกำไร mark-to-market อนุพันธ์",
+      "eps": "adj. TTM ถึง Q3 2026 · GAAP TTM $3.18",
+      "bvps": "ส่วนของผู้ถือหุ้น ÷ หุ้นคงเหลือ",
+      "roe": "TTM GAAP (FY2025 9.3%)",
+      "revenue": "TTM · +6.0% YoY",
+      "grossMargin": "GAAP TTM · adj. Q3 2026 อยู่ที่ 34.2%",
+      "yield": "ปันผล $2.08 คิดเป็น ~72% ของ adj. EPS",
       "beta": "ความผันผวนต่ำ / defensive stock"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · EPS = GAAP diluted (TTM)"
+    "hint": "ข้อมูล ณ 24 ธ.ค. 2569 · EPS = adj. diluted (TTM) ตามนิยามบริษัท"
   },
   "scenarios": {
     "years": 3,
@@ -172,184 +180,106 @@
         "growth": -3,
         "exitMultiple": 16,
         "divCum": 6.2,
-        "desc": "โกโก้แพงต่อเนื่อง + volume ลด"
+        "desc": "ต้นทุนวัตถุดิบกลับขึ้น + volume ลด กำไรถอย"
       },
       {
         "growth": 5,
         "exitMultiple": 20,
         "divCum": 6.6,
-        "desc": "โกโก้ normalize FY2027 + pricing power"
+        "desc": "margin ฟื้นตามต้นทุนโกโก้ที่เบาลง + pricing"
       },
       {
         "growth": 10,
         "exitMultiple": 22,
         "divCum": 6.9,
-        "desc": "EM acceleration + margin recovery แรง"
+        "desc": "ตลาดเกิดใหม่เร่งตัว + margin ฟื้นแรง"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 3.05,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "ผลตอบแทน Base case +27% ใน 3 ปีอิงจากการฟื้นตัวของ adj. EPS เมื่อสัญญาโกโก้ hedging รอบใหม่ (ราคาโกโก้โลก normalize ปี FY2027) + organic revenue growth EM markets +6% และ pricing power ในตลาดพัฒนาแล้ว MDLZ มี free cash flow แข็งแกร่ง ~$3B/ปี สนับสนุนปันผลและ buyback ความเสี่ยงหลัก: ต้นทุนโกโก้ยังสูงเกินคาด, FX กดดัน (75% รายได้นอก US), และ volume softness ในตลาด developed"
+    "note": "ฐานฉากใช้ adj. EPS TTM $2.90 ซึ่งต่ำกว่าฉันทามติ FY2026e $3.05 ส่วน Base case ปีที่ 3 อยู่ใกล้ฉันทามติ FY2027e $3.36 จึงค่อนข้างระมัดระวัง ปันผลรวมเป็นสมมติฐานตามการขึ้นปันผลราว 4% ต่อปี ความเสี่ยงหลักคือต้นทุนโกโก้ ค่าเงิน และ volume ในตลาดพัฒนาแล้ว"
   },
   "analyst": {
-    "target": 69.13,
-    "n": null,
+    "target": 71.61,
+    "n": 23,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "MDLZ แกว่งในกรอบราว $54–$62 ตลอด 12 เดือนที่ผ่านมา โดยจุดต่ำสุดรายเดือนอยู่ที่ประมาณ $53.83 ในเดือน ธ.ค. 2568 จากความกังวลต้นทุนโกโก้ ก่อนฟื้นตัวในช่วง ม.ค.–ก.พ. 2569 และทรงตัวใกล้ {{px}} ณ {{priceDate}} กรอบ 52 สัปดาห์ $51.20–$66.65 ปัจจัยโกโก้ยังกดดัน margin แต่ฉันทามติคาดกำไรฟื้นใน FY2027",
-    "valuation": "P/E ($55) และ DDM ($62) อยู่ห่างกันไม่ถึง 2 เท่า ค่าเฉลี่ยสองวิธีคือ <b>{{fv}}</b> — ตัดขา EV/EBITDA (ตัวคูณ peer ที่ยังไม่มีค่ามัธยฐานที่วัดได้) และไม่ใช้เป้านักวิเคราะห์เป็นขา FV ความไว: ถ้าใช้ P/E ขาเดียว FV ≈ $55 (ราคาสูงกว่า FV ราว 10%) ถ้าใช้ DDM ขาเดียว ≈ $62 (ราคาต่ำกว่า FV ราว 2%) ราคาปัจจุบัน {{px}} อยู่ใกล้ Fair Value — เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (23 คน, Buy) ใช้เป็นบริบทเท่านั้น",
-    "gauge": "ราคาปัจจุบัน {{px}} <b>สูงกว่า Fair Value {{fv}} เล็กน้อย</b> ({{mos}}) — ตลาดอยู่ในโซน \"ใกล้มูลค่าเหมาะสม\" ซึ่งสะท้อนความคาดหวัง recovery ปี FY2027 เมื่อโกโก้ normalize สำหรับนักลงทุน value — จุดน่าสนใจคือราคาที่ใกล้หรือต่ำกว่า {{fv}} และ deep value zone อยู่ที่ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%) — 52-week low อยู่ที่ $51.20",
-    "mos": "ราคาสูงกว่า Fair Value เล็กน้อย — ยังไม่ถึงโซน Value",
-    "verdictHeadline": "Dividend Compounder ในโซน Fair Value — รอโอกาสเมื่อ Cocoa Normalize",
-    "verdictBody": "Mondelez International (MDLZ) คือหนึ่งในผู้นำ global snacking ที่มีพอร์ตแบรนด์ระดับโลก (Oreo, Cadbury, Milka, Toblerone) โดยรายได้ ~75% มาจากตลาดต่างประเทศ ปัจจุบันผ่านช่วง \"cocoa supercycle\" ที่กด margin อย่างรุนแรง ส่งผลให้ GAAP EPS และ ROE ลดต่ำกว่าปกติ ราคาหุ้นที่ {{px}} อยู่ <b>สูงกว่า Fair Value {{fv}} เล็กน้อย</b> บนพื้นฐาน EPS TTM — แต่ตลาดกำลัง price-in recovery ใน FY2027 เมื่อโกโก้ normalize สำหรับนักลงทุนระยะยาว: MDLZ เป็น <b>defensive dividend grower</b> ที่ดี ปันผล 3.42% พร้อมโครงการซื้อหุ้นคืน — ผลตอบแทนรวม potential ดี แต่ควรรอจุดเข้าใกล้ {{fv}} หรือต่ำกว่า (MOS 20% = {{mos20}}) เพื่อ margin of safety ที่ดีกว่า",
-    "strategy": "สะสมทยอย ใกล้/ต่ำกว่า {{fv}} (Fair Value) — หาก cocoa normalize เร็วกว่าคาด และ EPS ฟื้นตัวตามฉันทามติ FY2027e ~$3.36 หุ้นมีศักยภาพระยะ 2–3 ปี สำหรับ income investor: dividend 3.42% + growth ทำให้ total return ยังน่าสนใจแม้ที่ราคาปัจจุบัน",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา ณ 25 ก.ย. 2569), StockAnalysis.com (financials, forecast, เป้านักวิเคราะห์ {{analyst.target}} จาก 23 คน)"
+    "chart": "ราคาล่าสุด {{px}} ณ {{priceDate}} เทียบกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ตลาดรับรู้การฟื้นของ margin ไปบางส่วนแล้ว หลัง Q3 2026 ที่ adj. EPS $0.78 (+6.8%) และ adj. gross margin 34.2% (+3.8 จุด)",
+    "valuation": "ใช้สองวิธีคนละตระกูล: P/E บน adj. EPS (ยึดตลาด) ได้ {{leg1}} และ DDM (r,g) ได้ {{leg2}} สองขาใกล้กันมาก ค่าเฉลี่ย <b>{{fv}}</b> ใช้ adj. EPS ตลอดเพราะ GAAP ถูกบิดด้วยกำไร mark-to-market อนุพันธ์ (+$0.68 ต่อหุ้นใน 9M2026) ความไว: P/E 20.7–22.2x ให้ราว $60–$64 ส่วน DDM ที่ g 4% เหลือราว $48 ที่ g 6% ขึ้นไปราว $88 และที่ r 8.0–9.0% อยู่ราว $73–$55 ไม่ได้ใช้ DCF และไม่ใช้เป้านักวิเคราะห์ {{analyst.target}} เป็นขา",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) อยู่ในโซนใกล้มูลค่าเหมาะสม จุดที่มีส่วนเผื่อความปลอดภัยคือ {{mos20}} (MOS 20%) และ {{mos30}} (MOS 30%)",
+    "mos": "ราคาใกล้ Fair Value ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "ฟื้นตัวตามแผน แต่ราคาใกล้มูลค่าแล้ว",
+    "verdictBody": "Mondelez เป็นผู้นำ snacking ระดับโลก งบ Q3 2026 (ประกาศ 29 ต.ค. 2569) รายได้ $9.97B (+2.3%, organic +2.1%) adj. EPS $0.78 และ adj. operating margin 13.9% (+1.9 จุด) กำไร GAAP $1.02 ต่อหุ้นสูงกว่าจากกำไร mark-to-market บริษัทยืนยันเป้าปี 2026 (organic อย่างน้อย 2%, adj. EPS ทรงถึง +5% ที่ค่าเงินคงที่, FCF ราว $3B) ราคา {{px}} เทียบ Fair Value {{fv}} ให้ MOS {{mos}} เหมาะถือ/ติดตามมากกว่าไล่ซื้อ",
+    "strategy": "ถือและรอสะสมเมื่อราคาต่ำกว่า {{fv}} อย่างมีนัย โดย MOS 20% อยู่ที่ {{mos20}} ติดตามว่า Q4 ทำได้ตามเป้าปีและ margin ฟื้นต่อหรือไม่",
+    "disclaimerSources": "แหล่งข้อมูล: Mondelez earnings releases (Q3 2026, Q4 2025, Q4 2023, Q4 2022), Yahoo Finance, StockAnalysis.com (เป้านักวิเคราะห์ {{analyst.target}} จาก 23 คน)"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (ต่างตระกูล)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
+    "chartHint": "ประมาณ 1 ปีล่าสุด",
     "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r)"
   },
   "catalysts": [
-    "<b>Cocoa cost normalization FY2027:</b> สัญญา forward cocoa ราคาสูงทยอยหมดอายุ คาดว่า EBIT margin จะฟื้นตัวชัดเจนในปี FY2027 ซึ่ง management ให้ guidance \"strong 2027 EPS growth\"",
-    "<b>Emerging Market momentum:</b> EM organic growth +6.3% ใน Q1 FY2026 ขับเคลื่อนโดย Africa, India, Asia — พื้นที่เหล่านี้คิดเป็น ~40%+ ของรายได้รวม",
-    "<b>Brand pricing power:</b> Oreo, Cadbury, Milka ยังคงราคาขายปลีกได้ต่อเนื่อง แม้ volume mix ลดลงบ้าง — pricing ชดเชยต้นทุนได้ระดับหนึ่ง",
-    "<b>Dividend growth consistency:</b> ปันผล +6%/ปี ต่อเนื่อง พร้อม buyback $2B/ปี FY2026 สนับสนุน EPS per share growth แม้ volume ซบเซา",
-    "<b>Portfolio reshaping:</b> การขาย Clif Bar และ restructuring ในสายผลิตภัณฑ์ประสิทธิภาพต่ำ ช่วยเพิ่ม operating leverage ระยะกลาง"
+    "<b>Margin ฟื้น:</b> adj. gross margin Q3 2026 อยู่ที่ 34.2% เพิ่ม 3.8 จุดจากปีก่อน",
+    "<b>มุมมองปี 2027:</b> สรุป earnings call ของ Quartr ระบุว่าผู้บริหารคาด EPS เติบโตแรงในปี 2027 (ยังไม่ให้ตัวเลขยอดขาย)",
+    "<b>ตลาดเกิดใหม่:</b> รายได้ Q3 2026 ของกลุ่มนี้ $4.07B (+4.9%) ราว 41% ของรวม",
+    "<b>คืนเงินผู้ถือหุ้น:</b> 9 เดือนแรกปันผล $1.93B และซื้อหุ้นคืน $0.85B",
+    "<b>ดีลเสริมพอร์ต:</b> บริษัทประกาศข้อตกลงซื้อ Undercover Snacks (ขนมควินัวกรอบ) ฉบับประกาศผลประกอบการไม่เปิดเผยมูลค่าดีล"
   ],
   "risks": [
-    "<b>Cocoa cost supercycle:</b> ราคาโกโก้พุ่ง +150%+ ตั้งแต่ปี 2566 โดยไม่มีสัญญาณฟื้นตัว rapid — หาก normalize ช้ากว่า FY2027 จะกด margin ต่อเนื่อง",
-    "<b>Volume & consumer down-trading:</b> ผู้บริโภคในตลาด developed หันหาสินค้า private label ถูกกว่า เพราะ MDLZ ขึ้นราคา — volume ลดเป็น trend ระยะกลาง",
-    "<b>FX headwinds:</b> รายได้ ~75% นอก US — การแข็งค่าของดอลลาร์กด reported EPS อย่างมีนัยสำคัญ (adj. EPS ลด ~15% CC ใน Q3 FY2025)",
-    "<b>ภาระหนี้สูง:</b> Total debt ~$21.8B หลัง Clif Bar/acquisition — ดอกเบี้ยสูงขึ้นกด earnings; EBITDA interest coverage ~6x (จำกัดการขยาย leverage)",
-    "<b>Valuation premium risk:</b> GAAP P/E ~30x ดูแพงเทียบ peers — หากผลประกอบการ miss consensus อาจเห็น multiple compression"
+    "<b>ต้นทุนโกโก้และวัตถุดิบ:</b> ความผันผวนยังกด margin ได้อีก บริษัทสมมติเงินเฟ้อต้นทุนระดับ high-single-digit ในเป้าปี 2026",
+    "<b>Volume และผู้บริโภคประหยัด:</b> ตลาดพัฒนาแล้วโตช้า (รายได้ Q3 +0.5%)",
+    "<b>ค่าเงิน:</b> รายได้ส่วนใหญ่อยู่นอกสหรัฐ",
+    "<b>ภาระหนี้:</b> หนี้รวม $21.7B เทียบเงินสด $1.6B ณ 30 ก.ย. 2569",
+    "<b>เป้าปียังต้องลุ้น Q4:</b> adj. EPS 9 เดือนยังต่ำกว่าปีก่อน 4.1% ที่ค่าเงินคงที่"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.73 (TTM, GAAP diluted) × P/E 20.3x = $55.4 — 20.3x คือมัธยฐาน P/E ย้อนหลัง FY2021–25 ของ MDLZ เอง (5 จุด ช่วง 19.5–33.1x) มาจากประวัติ ไม่ได้ยึดจาก P/E ปัจจุบัน",
-      "D₁ = ปันผล $2.08 × 1.05 = $2.18; r 8.5%, g 5% (สมมติฐานของผู้วิเคราะห์เอง) → $2.18 / (8.5%−5%) = $62.4 — อ่อนไหวต่อ r/g มาก"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$69.13 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.77"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.20"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.51"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.60"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.03"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.90"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      44.5,
-      71,
-      89
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} adj. • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา MDLZ",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 59,
-    "fvRange": [
-      55,
-      62
-    ],
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้าเฉลี่ย Analyst"
-      },
-      {
-        "text": "$75",
-        "label": "กรอบบน FV"
-      }
-    ]
-  },
-  "_sig": "sha256:e1f27eb76824f550afeebd4dffccdf2ef791e4a00eb587bd5355fa214d2f8b4a"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "P/E ย้อนหลังบน adj. EPS (ราคาเฉลี่ยรายปีงบ)",
+      "headers": [
+        "ปีงบ",
+        "ราคาเฉลี่ย",
+        "adj. EPS",
+        "P/E (เท่า)"
+      ],
+      "rows": [
+        [
+          "FY2021",
+          "$60.28",
+          "$2.85",
+          "21.2"
+        ],
+        [
+          "FY2022",
+          "$63.49",
+          "$2.95",
+          "21.5"
+        ],
+        [
+          "FY2023",
+          "$70.66",
+          "$3.19",
+          "22.2"
+        ],
+        [
+          "FY2024",
+          "$69.27",
+          "$3.35",
+          "20.7"
+        ],
+        [
+          "FY2025",
+          "$62.55",
+          "$2.92",
+          "21.4"
+        ],
+        {
+          "kind": "note",
+          "text": "adj. EPS ตามฉบับที่รายงาน (FY2024 = ค่าที่แสดงใน release FY2025) บริษัทปรับย้อนหลังนิยาม adj. ภายหลังโดยตัดกำไรส่วนได้เสีย KDP/JDE ปีเก่าจึงอาจไม่ตรงฐานเดียวกันทั้งหมด"
+        }
+      ]
+    }
+  ],
+  "_sig": "sha256:36c70ab6b49dac6e253b6aadd20e5af29e7a0ec42220b7fbf9afba6e5ad31199"
 }
