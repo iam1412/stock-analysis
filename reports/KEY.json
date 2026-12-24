@@ -7,17 +7,18 @@
   "meta": {
     "company": "KeyCorp",
     "exchange": "NYSE",
-    "sub": "KeyCorp: Top-15 US bank (~$188B assets, 15 states, ~1,000 branches) • Ohio + Pacific Northwest + Colorado + Alaska footprint • Scotiabank ~14.9% stake ($2.8B, 2024) → balance sheet recapitalized, HTM losses addressed • Commercial (middle-market C&I, CRE) + Investment Banking (KeyBanc Capital Markets — TMT, healthcare) + Consumer • NIM 2.89% (Q2 2026) • ROTCE ~12.9% (Q2 2026) • ~3.9% dividend yield",
+    "sub": "KeyCorp: ธนาคารภูมิภาคสหรัฐฯ สินทรัพย์ ~$193B (Q3 2026) • ฐานหลัก Ohio, Pacific Northwest, Colorado, Alaska • สินเชื่อพาณิชย์ (C&I, CRE) + วาณิชธนกิจ KeyBanc Capital Markets + รายย่อย • Scotiabank ถือหุ้นราว 14.9% • NIM 2.95% และ ROTCE 15.1% (Q3 2026)",
     "headerTags": [
       "Financial Services",
       "Regional Bank"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis",
       "Yahoo Finance",
-      "PR Newswire (KeyCorp IR)"
+      "KeyCorp Q3 2026 earnings release (SEC 8-K, 20 ต.ค. 2569)",
+      "KeyCorp 8-K Goldman Sachs conference (ธ.ค. 2569)"
     ],
     "themeLegacy": {
       "accent": "#008542",
@@ -33,6 +34,10 @@
       "updated": "2026-09-21T15:39:58+07:00",
       "v2Hash": "5ec41a01c3e3",
       "prevHash": "5ac41a48a156"
+    },
+    "litReasons": {
+      "$19.58": "FV กรณี r สูงขึ้น 0.5 จุด คำนวณความไว",
+      "$21.72": "FV กรณี r ต่ำลง 0.5 จุด คำนวณความไว"
     }
   },
   "market": {
@@ -95,14 +100,14 @@
     }
   },
   "fundamentals": {
-    "eps": 1.71,
+    "eps": 1.82,
     "dps": 0.82,
-    "shares": 1067128554,
-    "bvps": 16.19,
-    "revenue": 7370000000,
+    "shares": 1055979769,
+    "bvps": 15.01,
+    "revenue": 7575000000,
     "beta": 1.04,
     "bank": {
-      "nim": 2.89
+      "nim": 2.95
     },
     "epsBasis": "gaap-ttm"
   },
@@ -115,7 +120,8 @@
         "multipleSource": "median5y",
         "medianWindow": "4 ปี"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS GAAP TTM (Q4 2025–Q3 2026) × 10.9x = มัธยฐาน P/E ของ KEY เองใน 4 ปีงบที่มีกำไร (FY2021–23 และ FY2025 · ช่วง 8.0–14.3x · ราคาเฉลี่ยงวด ÷ EPS diluted) · ตัด FY2024 ที่ขาดทุนออก · ถ้าตัด FY2023 ที่กำไรถูกกดด้วย มัธยฐานจะเหลือ 10.2x"
     },
     {
       "method": "ddm",
@@ -124,7 +130,8 @@
         "g": 3.5,
         "r": 8.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผลต่อปีปัจจุบัน โตระยะยาว g 3.5% คิดลด r 8.5% เป็นสมมติฐานของเราเอง · ตระกูล (r,g) เดียวกับ Justified P/BV นับเป็นหนึ่งเสียง"
     },
     {
       "method": "pbv",
@@ -135,9 +142,10 @@
       },
       "override": {
         "roe": 12.5,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "สมมติฐานคงเดิมจากรอบก่อน อยู่ใกล้ ROE Q3 2026 (12.61%) และสูงกว่า 9M 2026 (11.49%)"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "BVPS {{bvps}} ณ 30 ก.ย. 2569 · ROE 12.5% เป็นสมมติฐานของเรา (Q3 12.61% · 9M 11.49%) · r 9% g 4% · ตระกูล (r,g) เดียวกับ DDM นับเป็นหนึ่งเสียง"
     }
   ],
   "fvWeights": null,
@@ -162,38 +170,39 @@
     "custom": [
       {
         "label": "ROE / ROTCE",
-        "value": "~10.3% / 12.9%",
-        "note": "ROE TTM (vendor) · ROTCE Q2 2026",
+        "value": "12.6% / 15.1%",
+        "note": "Q3 2026 · เทียบ Q2 ที่ราว 10.9% / 12.9%",
         "tone": "pos"
       },
       {
         "label": "CET1 Ratio",
-        "value": "11.2%",
-        "note": "Q2 2026 (est.) · บัฟเฟอร์สูง",
+        "value": "11.1%",
+        "note": "Q3 2026 (ประมาณการ) · Marked CET1 9.0% (non-GAAP)",
         "tone": "pos"
       },
       {
         "label": "สินเชื่อ / เงินฝาก",
-        "value": "$110.1B / $147.6B",
-        "note": "ค่าเฉลี่ย Q2 2026 · C&I +$2.1B QoQ · LDR ~75%"
+        "value": "$113.0B / $153.8B",
+        "note": "ยอดสิ้นงวด Q3 2026"
       },
       {
         "label": "NPA / NCO",
-        "value": "0.74% / 0.42%",
-        "note": "Q2 2026 · สินทรัพย์ด้อยคุณภาพ/หนี้สูญ — ขยับขึ้นเล็กน้อย",
-        "tone": "neu"
+        "value": "0.55% / 0.32%",
+        "note": "Q3 2026 · ดีขึ้นจาก 0.74% / 0.42% ใน Q2",
+        "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~1.07B shares outstanding",
-      "pe": "(diluted) · ฟื้นตัวจากขาดทุน FY2024",
-      "nim": "Q2 2026 · +23 bps YoY",
-      "eps": "Q2 2026 EPS $0.44 (+26% YoY) · FY2026E $1.83 (vendor)",
-      "yield": "{{dps}}/share/ปี ($0.205/ไตรมาส) · จ่ายต่อเนื่อง",
-      "revenue": "NII Q2 $1.26B · กำไรสุทธิ TTM $1.89B",
-      "beta": "ผันผวนใกล้เคียงตลาด · 5Y monthly"
+      "mcap": "~1.06B shares outstanding",
+      "pe": "(diluted GAAP TTM) · FY2024 ขาดทุน",
+      "nim": "Q3 2026 · จาก 2.89% ใน Q2",
+      "eps": "TTM ถึง Q3 2026 · Q3 $0.51 เทียบ $0.41 ปีก่อน",
+      "yield": "{{dps}}/share/ปี ($0.205/ไตรมาส)",
+      "revenue": "TTM · Q3 2026 $2.04B (NII $1.30B) · กำไรผู้ถือหุ้นสามัญ TTM $1.97B",
+      "beta": "ผันผวนใกล้เคียงตลาด · 5Y monthly",
+      "pbv": "BVPS {{bvps}} · TBVPS $12.35 (Q3 2026)"
     },
-    "hint": "Q2 2026 / TTM ล่าสุด"
+    "hint": "Q3 2026 / TTM"
   },
   "scenarios": {
     "years": 3,
@@ -203,183 +212,62 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 0,
-        "exitMultiple": 10,
+        "growth": -5,
+        "exitMultiple": 9,
         "divCum": 2.46,
-        "desc": "NIM ชะงัก · credit ตึง"
+        "desc": "NIM หด · credit cost กลับมาสูง · ตลาดให้ตัวคูณต่ำ"
       },
       {
         "growth": 12,
         "exitMultiple": 11,
         "divCum": 2.7,
-        "desc": "NIM 3.1% · ROTCE 15%"
+        "desc": "NIM และค่าธรรมเนียมโตตามแผน · buyback ต่อเนื่อง"
       },
       {
         "growth": 18,
         "exitMultiple": 13,
         "divCum": 2.8,
-        "desc": "NIM 3.3% · buyback หนุน EPS"
+        "desc": "ROTCE เข้าใกล้เป้าใหม่ · ตลาด re-rate"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 1.83,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "Base case อิง NIM ขยายสู่ 3.1% ปลายปี 2569 ตามแผน + ROTCE บรรลุ 15% ภายใน 2570 ตามเป้าผู้บริหาร + buyback ต่อเนื่อง ($341M ใน Q2 2569) หนุน EPS growth ~12%/ปี (ตัวคูณขาออก 10x/11x/13x เทียบมัธยฐานย้อนหลัง 10.9x) Bull case สะท้อน scenario ที่ rate environment เอื้อ, KeyBanc Capital Markets ฟื้นแรง, และ multiple re-rate เมื่อ ROTCE ชัดเจน Bear case คือสภาพแวดล้อม credit แย่กว่าคาด — NCO เพิ่ม, provisions กด net income, NIM ชะงัก ปันผล {{dps}}/share/ปี ให้ yield buffer ~3.9% ขณะรอ capital gains — คุ้มค่าสำหรับนักลงทุนเน้นรายได้"
+    "note": "จุดเข้า {{px}} · EPS ฐาน TTM {{baseEps}} · ตัวคูณขาออก 9x/11x/13x เทียบมัธยฐานย้อนหลัง 10.9x (ช่วง 8.0–14.3x) · Base โต 12%/ปี เป็นสมมติฐานของเรา (ประมาณการ vendor FY2027 อยู่ที่ $2.18 ต่อหุ้น) · Bear สมมติ EPS ถดถอยปีละ 5% จาก credit และ NIM"
   },
   "analyst": {
-    "target": 26.02,
-    "n": null,
+    "target": 24.25,
+    "n": 20,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "หุ้น KEY ปรับตัวขึ้นในรอบปี จากจุดต่ำสุดรายเดือนที่ $17.59 (ต.ค. 2568) ขึ้นไปสูงสุด $23.05 (มิ.ย. 2569) ก่อนย่อลงมาอยู่ที่ {{px}} ณ {{priceDate}} โดยกรอบ 52 สัปดาห์สูงสุดอยู่ที่ $24.07 แรงหนุนหลักคือ NIM ที่ขยายต่อเนื่อง (Q2 2569 = 2.89%, +23 bps YoY) และ EPS Q2 2569 ที่ $0.44 (+26% YoY) โดย KeyCorp ซื้อหุ้นคืน $341M ใน Q2 2569 — ส่วนการเพิ่มทุนจาก Scotiabank ($2.8B, ปลายปี 2567) เป็นปัจจัยแก้ปัญหา HTM bond losses ที่ผ่านมาแล้ว",
-    "valuation": "FV = เฉลี่ยของ 2 ตระกูล: (1) P/E มัธยฐานย้อนหลัง $18.64 และ (2) ค่าเฉลี่ยของ DDM {{fvLow}} กับ Justified P/BV {{fvHigh}} = $22.29 (DDM กับ JPBV ใช้ r,g ชุดเดียวกัน จึงนับเสียงเดียว · สองตระกูลห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยได้) → {{fv}} ขาอิงตลาดล้วน (P/E) ให้ค่าต่ำกว่าราคาราว 10% ส่วนขา DDM/JPBV ให้ค่าสูงกว่าราคาราว 7% — ผลรวมจึงอยู่ใกล้ราคา · ความไวสูงต่อสมมติฐาน ROE 12.5% ของ JPBV ไม่ได้ใช้เป้านักวิเคราะห์เป็นขาของ FV (เป็นเพียงบริบท) · ตัวคูณ P/E 10.9x ต่ำกว่า P/E ปัจจุบันของ KEY จึงไม่ใช่สมอตายที่วนกลับมาที่ราคา",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือมูลค่าเหมาะสม {{fv}} เพียงเล็กน้อย สะท้อนว่าตลาดให้ราคาการฟื้นตัวของ NIM และ ROTCE ไปมากแล้ว เป้านักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}, Buy · 19 คน) ใช้เป็นบริบทเท่านั้น ไม่ได้เป็นขาของ FV โซน MOS 20% ({{mos20}}) จะเป็นจุดเข้าสะสมที่มีส่วนเผื่อความปลอดภัยสูงขึ้น โซน MOS 30% ({{mos30}}) คาดยากจะถึง เว้นแต่เกิดวิกฤต credit หรือเศรษฐกิจถดถอยรุนแรง",
-    "mos": "ราคาเกิน Fair Value เล็กน้อย — ซื้อขายเหนือ FV เฉลี่ยนิดเดียว • ยังไม่ถึงโซน MOS ที่ชัดเจน",
-    "verdictHeadline": "Fairly Valued — Recovery Story ยังไม่เสร็จ หากบรรลุ ROTCE 15% มี Upside ชัดเจน",
-    "verdictBody": "KeyCorp ผ่านจุดต่ำสุดมาแล้วด้วยการระดมทุนจาก Scotiabank ($2.8B) ซึ่งแก้ปัญหา HTM bond losses และเสริมความแข็งแกร่งของงบดุล NIM ขยายต่อเนื่องเป็น 2.89% ใน Q2 2569 และ ROTCE 12.9% ราคาปัจจุบัน {{px}} ซื้อขายเหนือมูลค่าเหมาะสม {{fv}} ของเราเพียงเล็กน้อย สะท้อนว่าตลาดให้ราคา recovery ไปมากแล้ว อย่างไรก็ดี upside ยังมีหาก NIM และ earnings momentum ต่อเนื่อง — analyst 19 คน เป้าเฉลี่ย {{analyst.target}} (Buy) เป็นเพียงบริบท ไม่ใช่ขาของ FV · FV มาจาก 2 ตระกูลที่ต่างกัน (P/E มัธยฐานย้อนหลังกับ DDM/JPBV) และไวต่อสมมติฐาน ROE ของ JPBV",
-    "strategy": "ซื้อขายใกล้ Fair Value — เหมาะสำหรับ Dividend Investor ที่รับ yield 3.5%+ ขณะรอ recovery ครบ เป้าสะสมใกล้ FV ({{fv}}) และโซน MOS 20% ที่ {{mos20}} เป็น deep value entry หากมีการ pullback จาก macro headwinds หรือ rate concerns",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com, Yahoo Finance, KeyCorp Q2 2026 Press Release (PR Newswire, ก.ค. 2569), Scotiabank Press Release (ธ.ค. 2567)"
+    "chart": "ราคา KEY อยู่ที่ {{px}} ณ {{priceDate}} ผลตอบแทนรอบปีตามกราฟ {{chg}} อยู่ค่อนไปทางกรอบล่างของช่วง 52 สัปดาห์ ({{range52w.lo}}–{{range52w.hi}}) แม้ผลประกอบการ Q3 2569 ดีขึ้น: EPS $0.51 เทียบ $0.41 ปีก่อน NIM 2.95% และซื้อหุ้นคืน $320M ในไตรมาส",
+    "valuation": "FV = เฉลี่ย 2 ตระกูล: (1) P/E มัธยฐานย้อนหลัง {{leg1}} และ (2) ค่าเฉลี่ยของ DDM {{leg2}} กับ Justified P/BV {{leg3}} (ใช้ (r,g) จึงนับเสียงเดียว) → {{fv}} · สองขาในตระกูลเดียวกันห่างกันไม่ถึง 2 เท่า · ความไว: r ของทั้งสองขา +0.5 / −0.5 จุด ให้ FV ราว {{lit:$19.58}} / {{lit:$21.72}} · ใช้ ROE 11.5% แทน 12.5% หรือ P/E 10.2x (ตัด FY2023) FV ลดลงราว 3–4% ต่อรายการ · ถ้าใช้ทุกด้านลบพร้อมกัน ส่วนเผื่อจะเหลือใกล้ศูนย์ · BVPS ลดจาก $16.19 เป็น {{bvps}} ใน Q3 ตามผลขาดทุนสะสมในส่วนของผู้ถือหุ้น (AOCI) ที่กว้างขึ้น จึงกดขา P/BV ลง",
+    "gauge": "ราคา {{px}} ต่ำกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}}) เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}, Buy · 20 คน) ใช้เป็นบริบทเท่านั้น ไม่ได้เป็นขาของ FV · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาต่ำกว่า Fair Value พอประมาณ • ยังไม่ถึงโซน MOS 20%",
+    "verdictHeadline": "ต่ำกว่ามูลค่าเหมาะสมพอประมาณ — กำไรฟื้น แต่ AOCI กดมูลค่าทางบัญชี",
+    "verdictBody": "งบ Q3 2569 ของ KeyCorp ดีขึ้นชัด: EPS $0.51, ROTCE 15.11%, NIM 2.95% และหนี้เสียลดลง โดยในการประชุมนักลงทุนเดือนธันวาคม 2569 บริษัทยกเป้า ROTCE เป็น 17–19% ภายใน Q4 2570 จากเดิม 15%+ ด้านที่ต้องระวังคือ AOCI ติดลบกว้างขึ้นจาก $2.35B เป็น $3.87B ในไตรมาสเดียว ซึ่งจากงบดุลเป็นตัวหลักที่ทำให้ BVPS ลดลง ราคา {{px}} เทียบ FV {{fv}} ให้ MOS {{mos}} ซึ่งไวต่อสมมติฐาน ROE และ r ของเรา",
+    "strategy": "เหมาะกับนักลงทุนรับปันผล (yield {{yield}}) ที่ยอมรับความผันผวนของธนาคารภูมิภาคได้ · มูลค่าเหมาะสม {{fv}} · เก็บเพิ่มเมื่อใกล้โซน MOS 20% ที่ {{mos20}} และติดตามทิศทาง AOCI, NIM และ credit cost ในงบ Q4 2569",
+    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com, Yahoo Finance, KeyCorp Q3 2026 earnings release (SEC 8-K และฉบับเผยแพร่ต่อบน Finviz), KeyCorp 8-K เอกสารการประชุม Goldman Sachs ธ.ค. 2569"
   },
   "text": {
     "valHint": "2 ตระกูลสมมติฐาน",
     "chartHint": "รายเดือน"
   },
   "catalysts": [
-    "<b>NIM Expansion ต่อเนื่อง:</b> NIM Q2 2569 = 2.89% (+23 bps YoY, +2 bps QoQ) — NII Q2 $1.26B (+9% YoY) หาก NIM ขยายต่อ กำไรและ EPS มีแรงหนุนเพิ่ม",
-    "<b>Scotiabank Recapitalization:</b> เงิน $2.8B ช่วยแก้ปัญหา HTM unrealized losses, เสริม CET1 11.2% (Q2 2569) — เป็น strategic validator และเปิดโอกาสกลยุทธ์ร่วมกัน",
-    "<b>Share Buyback:</b> ซื้อหุ้นคืน $341M ใน Q2 2569 ลดจำนวนหุ้นคงเหลือเหลือ ~1.07B — หนุน EPS growth แม้กำไรโต modest",
-    "<b>KeyBanc Capital Markets:</b> ธุรกิจ investment banking — fee-based ลดการพึ่งพา NIM และ diversify รายได้",
-    "<b>Credit Quality แข็งแกร่ง:</b> NCO 0.42% NPA 0.74% (Q2 2569) — ขยับขึ้นเล็กน้อยแต่ยังอยู่ระดับต่ำ ต้องติดตามต่อ",
-    "<b>ROTCE:</b> Q2 2569 = 12.9% — หากขยับสู่ระดับ 15%+ multiple อาจ re-rate จาก ~1.3x P/BV ขึ้นไป (สมมติฐานของเรา)"
+    "<b>เป้า ROTCE ใหม่:</b> บริษัทยกเป้าเป็น 17–19% ภายใน Q4 2570 (เดิม 15%+) จากการเพิ่มผลิตภาพพนักงานธนาคาร การขายข้ามสายธุรกิจ และการลงทุนใน IB, Commercial Payments และ Wealth",
+    "<b>NIM และ NII:</b> Q3 2569 NIM 2.95% (จาก 2.89% ใน Q2) NII $1.30B เทียบ $1.18B ปีก่อน",
+    "<b>ค่าธรรมเนียม:</b> รายได้ที่ไม่ใช่ดอกเบี้ย Q3 2569 อยู่ที่ $744M เพิ่มจาก $706M ใน Q2",
+    "<b>คืนทุนผู้ถือหุ้น:</b> ซื้อหุ้นคืน $320M ใน Q3 2569 จำนวนหุ้นคงเหลือลดเหลือ ~1.06B (จาก 1.11B ปีก่อน) พร้อมปันผลรายไตรมาส $0.205",
+    "<b>คุณภาพสินทรัพย์:</b> NCO 0.32% และ NPA 0.55% ใน Q3 2569 ลดลงจาก Q2 สำรองหนี้สูญ 1.50% ของสินเชื่อ"
   ],
   "risks": [
-    "<b>อัตราดอกเบี้ยและ Rate Sensitivity:</b> KEY มี asset-sensitive profile — ถ้า Fed ลดดอกเบี้ยเร็ว/มากกว่าคาด NIM อาจขยายช้าหรือหด กระทบ NII guidance",
-    "<b>CRE Exposure:</b> สินเชื่ออสังหาเชิงพาณิชย์ (office/multifamily) ยังมีความเสี่ยง valuations กดดัน — อาจต้องเพิ่ม provisions ถ้าตลาดออฟฟิศอ่อนแอต่อ",
-    "<b>Regional Bank Competition:</b> แข่งกับ JPM, WFC, และ fintech ในตลาด Ohio/Pacific NW — ความสามารถรักษาลูกค้าเงินฝากและ fee income เป็น key watch",
-    "<b>Scotiabank Overhang:</b> ~14.9% shareholder ขนาดใหญ่อาจสร้าง dilution uncertainty หรือ governance complexity ในอนาคต",
-    "<b>Basel III Endgame / Capital Requirements:</b> regulation เพิ่มเติมอาจกระทบ capital return plans — แม้ CET1 11.2% ให้ buffer สูง",
-    "<b>Macro Slowdown:</b> GDP ชะลอ + unemployment เพิ่ม → NCO เพิ่มจาก 0.42% ได้ โดยเฉพาะ middle-market C&I ที่ cyclical กว่า"
+    "<b>AOCI และดอกเบี้ย:</b> AOCI ติดลบ $3.87B ณ 30 ก.ย. 2569 (จาก $2.35B ณ 30 มิ.ย.) BVPS ลดเป็น {{bvps}} และ Marked CET1 อยู่ที่ 9.0% ดอกเบี้ยระยะยาวที่สูงขึ้นอาจกดต่อ",
+    "<b>Credit cycle:</b> สำรองหนี้สูญ Q3 ต่ำ ($61M) และมีการกลับสำรอง หากเศรษฐกิจชะลอ ค่าใช้จ่ายสำรองจะกลับมาสูง โดยเฉพาะ C&I และ CRE",
+    "<b>ประวัติกำไรผันผวน:</b> FY2024 ขาดทุนจากการปรับพอร์ตหลักทรัพย์ และ FY2023 กำไรถูกกด ตัวคูณอดีตจึงใช้ได้แบบมีเงื่อนไข",
+    "<b>รายได้ตลาดทุน:</b> ค่าธรรมเนียมวาณิชธนกิจผันผวนตามภาวะตลาดและกระทบเป้า ROTCE",
+    "<b>การแข่งขันเงินฝาก:</b> ธนาคารใหญ่และฟินเทคกดต้นทุนเงินฝาก ซึ่งจำกัดการขยาย NIM",
+    "<b>ผู้ถือหุ้นรายใหญ่:</b> Scotiabank ถือราว 14.9% การเปลี่ยนแปลงการถือครองอาจกระทบราคาหุ้น"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $1.71 (TTM) × P/E 10.9x — 10.9x คือมัธยฐาน P/E ย้อนหลัง 4 ปีงบของ KEY เอง (ช่วง 8.0–14.3x · ราคาเฉลี่ยงวด ÷ EPS diluted) ที่มาจากประวัติ ไม่ได้ถอดจาก P/E ปัจจุบัน",
-      "D₁ = $0.82 × 1.04 = $0.853; r = 8.5%, g = 3.5% → $0.853 / (8.5% − 3.5%) — r, g เป็นสมมติฐานของเราเอง · ตระกูล (r,g) เดียวกับ Justified P/BV นับเป็น 1 เสียง",
-      "ratio=(ROE 12.5% - g 4%)/(r 9% - g 4%) = 1.70x; BVPS $16.19 (Q2 2026) × 1.70x = $27.52 — ROE 12.5% เป็นสมมติฐานของเรา (ROTCE Q2 = 12.9%) · ตระกูล (r,g) เดียวกับ DDM"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~{{analyst.target}} (Buy · 19 คน)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$1.83"
-          ],
-          [
-            "P/E ออก",
-            "10x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.46"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.57"
-          ],
-          [
-            "P/E ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.70"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +18%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.01"
-          ],
-          [
-            "P/E ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.80"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      18.3,
-      28.3,
-      39.1
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (FY2026E) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา KEY",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 20.46,
-    "fvRange": [
-      17.06,
-      27.52
-    ],
-    "legValues": [
-      null,
-      17.06,
-      null
-    ],
-    "cards": {
-      "pbv": {
-        "v": "1.25x / 1.49x",
-        "d": "BVPS $16.19 · TBVPS $13.62 (Q2 2026)",
-        "op": "pxOverBase",
-        "base": [
-          16.19,
-          13.62
-        ]
-      }
-    }
-  },
-  "_sig": "sha256:17c2938d523fbf3bb335fe064c65541e842e9af92a45ad088f7caa0362ae079d"
+  "_sig": "sha256:f1d0ea8384395157cee947f4a6cde0cc1d922a78403f9c006fba273240d7d3ca"
 }
