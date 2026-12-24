@@ -12,13 +12,13 @@
       "Industrials",
       "Electronic Instruments"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "AMETEK Investor Relations (FY25 Annual Report)",
-      "Macrotrends"
+      "AMETEK Q3 2026 earnings release (3 พ.ย. 2569)",
+      "AMETEK Form 10-Q Q3 2026"
     ],
     "themeLegacy": {
       "accent": "#2E7D32",
@@ -94,14 +94,14 @@
     }
   },
   "fundamentals": {
-    "eps": 6.84,
+    "eps": 7.09,
     "dps": 1.36,
-    "bvps": 49.12,
-    "shares": 229261244,
-    "peAvg5y": 29,
-    "roe": 14.6,
-    "revenue": 7860000000,
-    "opMargin": 26.5,
+    "bvps": 51,
+    "shares": 229317998,
+    "peAvg5y": 29.1,
+    "roe": 14.7,
+    "revenue": 8192000000,
+    "opMargin": 26.6,
     "beta": 0.99,
     "fy": {
       "period": "FY25",
@@ -117,7 +117,8 @@
         "multiple": 29.1,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS GAAP diluted TTM ถึง 30 ก.ย. 2569 × มัธยฐาน P/E 5 ปีของ AME เอง (FY21–FY25 ช่วง 25.4–30.9x · ราคาเฉลี่ยรายปี ÷ EPS diluted)"
     },
     {
       "method": "pfcf",
@@ -127,10 +128,11 @@
         "multipleSource": "median5y"
       },
       "override": {
-        "fcf": 1824919502.24,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 1932000000,
+        "why": "FCF TTM ถึง 30 ก.ย. 2569 (StockAnalysis) สอดคล้องกับ OCF หัก capex 9 เดือนใน 10-Q"
       },
-      "family": "market"
+      "family": "market",
+      "note": "FCF TTM ราว $1.93B ÷ หุ้นคงเหลือ × มัธยฐาน P/FCF FY21–FY25 ของ AME เอง (ช่วง 21.8–29.2x · ราคาเฉลี่ยรายปี ÷ FCF ต่อหุ้นถัวเฉลี่ย)"
     }
   ],
   "fvWeights": null,
@@ -151,19 +153,19 @@
     ],
     "notes": {
       "mcap": "229.3M shares outstanding",
-      "pe": "(GAAP diluted) — valuation ตึง",
-      "peAvg5y": "มัธยฐาน 5 ปี (ช่วง 25–31x) — ปัจจุบันสูงกว่า",
-      "pbv": "BVPS ~{{bvps}} — premium ธุรกิจคุณภาพ",
-      "netIncomeFy": "+8% YoY จาก FY24",
-      "eps": "FY25 $6.40 • FY26E consensus $8.34 (StockAnalysis)",
+      "pe": "(GAAP diluted TTM) — สูงกว่าประวัติตัวเอง",
+      "peAvg5y": "มัธยฐาน 5 ปี (ช่วง 25.4–30.9x) — ปัจจุบันสูงกว่า",
+      "pbv": "BVPS ~{{bvps}} ณ 30 ก.ย. 2569",
+      "netIncomeFy": "FY25 +8% YoY จาก FY24",
+      "eps": "GAAP TTM ถึง Q3 2026 • guidance FY2026 adjusted 8.53–8.57 ดอลลาร์ (GAAP 7.29–7.33)",
       "bvps": "Book Value per Share",
-      "roe": "สม่ำเสมอ 15–16% ใน 5 ปี — AMETEK Growth Model",
-      "revenue": "CAGR ~7.5% FY21–FY25",
-      "opMargin": "FCF/Share ~$7.96 — แข็งแกร่ง",
+      "roe": "TTM • FY22–FY25 อยู่ช่วง 14.6–16.2%",
+      "revenue": "TTM • CAGR ~7.5% FY21–FY25",
+      "opMargin": "TTM • Q3 2026 ทำได้ 26.8%",
       "yield": "เติบโตต่อเนื่อง",
       "beta": "ความผันผวนใกล้เคียงตลาด"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569"
+    "hint": "ข้อมูล ณ 24 ธ.ค. 2569 • งบล่าสุด Q3 2026 (สิ้นสุด 30 ก.ย. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -176,114 +178,57 @@
         "growth": 5,
         "exitMultiple": 25.4,
         "divCum": 4.08,
-        "desc": "M&A integration หยุดชะงัก, cycle ลง"
+        "desc": "ดีล Indicor ให้ผลต่ำกว่าแผน, cycle อุตสาหกรรมชะลอ, ตัวคูณลงสู่ขอบล่างของประวัติ"
       },
       {
         "growth": 8,
         "exitMultiple": 29.1,
         "divCum": 4.08,
-        "desc": "AMETEK Growth Model ดำเนินต่อ, M&A 2-4 ดีล/ปี"
+        "desc": "AMETEK Growth Model ดำเนินต่อ, ลดหนี้หลังซื้อ Indicor, ตัวคูณกลับสู่มัธยฐาน"
       },
       {
         "growth": 11,
         "exitMultiple": 30.9,
         "divCum": 4.08,
-        "desc": "M&A สร้าง synergy สูง, aerospace/medical demand พุ่ง"
+        "desc": "ออร์เดอร์แข็งต่อเนื่อง, Indicor สร้าง synergy, ตัวคูณอยู่ขอบบนของประวัติ"
       }
     ],
     "exitDp": 1,
-    "note": "Base case คาดผลตอบแทนเพียง <b>+6%</b> ใน 3 ปี จากราคาปัจจุบัน {{px}} (ราคาแพง valuation ตึง) — P/E ออกใช้มัธยฐาน 5 ปี 29.1x Bear case ให้ผลตอบแทนติดลบ -15% ถ้า P/E compress ลงต่ำสุดของช่วง 5 ปี (25.4x) Bull case +22% ต้องอาศัย EPS โต 11%/ปี และ P/E กลับสูงสุดของช่วง (30.9x) — ความน่าจะเป็นต่ำกว่าจากราคาปัจจุบัน หมายเหตุ: ปันผลรวม ~$4.08 ({{dps}}×3) ไม่รวมในราคาเป้าข้างต้น (คิดแยก)"
+    "note": "Base case คาดผลตอบแทนราคาเพียง <b>{{scn.base.ret}}</b> ใน 3 ปี จากราคาปัจจุบัน {{px}} โดย P/E ออกใช้มัธยฐาน 5 ปี {{scn.base.exit}} • Bear case {{scn.bear.ret}} ถ้า P/E ลงสู่ {{scn.bear.exit}} • Bull case {{scn.bull.ret}} ต้องอาศัย EPS โต 11%/ปี และ P/E {{scn.bull.exit}} • อัตราโตทุกฉากเป็นสมมติฐานของผู้วิเคราะห์บนฐาน EPS GAAP {{eps}} • ปันผลรวม {{scn.base.div}} ไม่รวมในราคาเป้า"
   },
   "analyst": {
-    "target": 278,
-    "n": null,
+    "target": 284.4,
+    "n": 20,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคา AME ปรับตัวขึ้นในรอบปี (ต.ค. 68 – ก.ย. 69) ตามป้ายผลตอบแทนด้านบน โดยพุ่งขึ้นแรงช่วง ธ.ค.–ก.พ. และแตะจุดสูงสุดรายเดือน <b>$239.22</b> ใน ก.พ. 69 ก่อนย่อลงมาช่วง มี.ค. แล้วฟื้นกลับสู่แนวสูงในเดือนล่าสุด ราคาปัจจุบันอยู่เหนือมูลค่าเหมาะสม {{fv}} (MOS {{mos}})",
-    "valuation": "ทั้งสองวิธีใช้ตัวคูณที่วัดจากประวัติของ AME เอง ไม่ใช่ตัวคูณปัจจุบัน: P/E TTM ให้ $199.04 และ P/FCF ให้ $205.37 — เฉลี่ยได้ <b>$202.21 ≈ $202</b> ราคาปัจจุบัน {{px}} แพงกว่ามูลค่าเหมาะสม (MOS {{mos}}) — Forward P/E และเป้านักวิเคราะห์ใช้เป็นบริบทเท่านั้น ไม่นับเป็นขา (P/E ซ้ำตระกูลเดียวกัน / เป้านักวิเคราะห์ไม่ใช่ valuation อิสระ) · DDM ไม่ใช้เพราะปันผล yield ต่ำ 0.57% อ้างอิง: StockAnalysis.com / Yahoo Finance / AMETEK Investor Relations / Macrotrends",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ <b>เหนือมูลค่าเหมาะสม {{fv}}</b> — ไม่มี Margin of Safety โซนน่าสนใจ MOS 20% อยู่ที่ {{mos20}} ซึ่งต่ำกว่าราคาปัจจุบันมาก นักวิเคราะห์ 18 ราย ให้ราคาเป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}} จากปัจจุบัน) สะท้อนมุมมอง bullish ของ Street แต่ในมุม fundamental valuation ที่ P/E มัธยฐานย้อนหลัง 29x ยังคิดว่าราคาแพงเกินไปสำหรับ growth rate ~8%",
+    "chart": "ราคา AME รอบปีเปลี่ยนแปลง {{chg}} กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาปัจจุบัน {{px}} อยู่เหนือมูลค่าเหมาะสม {{fv}} (MOS {{mos}})",
+    "valuation": "ทั้งสองขาใช้ตัวคูณที่วัดจากประวัติของ AME เอง ไม่ใช่ตัวคูณปัจจุบัน: P/E TTM ให้ {{leg1}} และ P/FCF ให้ {{leg2}} เฉลี่ยได้ <b>{{fv}}</b> (MOS {{mos}}) • ทั้งสองขาเป็นวิธีอิงตลาดเหมือนกัน และเป็นตัวคูณระดับส่วนผู้ถือหุ้นจากช่วงที่หนี้ต่ำกว่าปัจจุบัน จึงยังไม่หักความเสี่ยงจากหนี้ที่เพิ่มขึ้น<br><br><b>ดีล Indicor:</b> AME ปิดการซื้อ Indicor Instrumentation ในเดือน ส.ค. 2569 มูลค่ารวม $5.15B (ยอดขายต่อปีราว $1.1B) ใช้ term loan $4.0B รวมกับวงเงินหมุนเวียนและตราสารระยะสั้น หนี้รวม ณ 30 ก.ย. 2569 อยู่ราว $6.67B เทียบเงินสด $0.67B งบ TTM จึงมี Indicor เพียงไม่กี่สัปดาห์-สองเดือน ตัวเลข pro forma ใน 10-Q ระบุว่ากำไรสุทธิและ EPS ไม่ต่างจากที่รายงานอย่างมีนัยสำคัญ<br><br><b>ความไว (สมมติฐานของผู้วิเคราะห์):</b> ถ้า EPS และ FCF ต่อหุ้นเต็มปีหลังรวมดีลต่างจาก TTM ±5% ราคาจะยังสูงกว่ามูลค่าที่ประเมินได้ (ผลคำนวณติดลบราว 8 ถึง 20 เปอร์เซ็นต์) และต้องสูงขึ้นราว 14% จึงจะคุ้มราคาปัจจุบัน • ถ้าใช้ขอบล่าง-ขอบบนของตัวคูณ 5 ปีแทนมัธยฐาน ผลคำนวณติดลบราว 4 ถึง 33 เปอร์เซ็นต์ ข้อสรุปว่าไม่มี Margin of Safety จึงไม่เปลี่ยน<br><br>EPS adjusted ของบริษัทสูงกว่า GAAP เพราะบวกกลับค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตนและค่าใช้จ่ายซื้อกิจการ (Q3: 2.21 เทียบ 1.85 ดอลลาร์) รายงานนี้ไม่นำมาปนกับตัวคูณฐาน GAAP • เป้านักวิเคราะห์ใช้เป็นบริบทเท่านั้น",
+    "gauge": "ราคาปัจจุบัน {{px}} อยู่ <b>เหนือมูลค่าเหมาะสม {{fv}}</b> — ไม่มี Margin of Safety โซน MOS 20% อยู่ที่ {{mos20}} นักวิเคราะห์ 20 ราย ให้ราคาเป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}} จากปัจจุบัน) สูงกว่าการประเมินที่อิงตัวคูณย้อนหลังของรายงานนี้",
     "mos": "ราคาแพงกว่า Fair Value — ไม่มี Margin of Safety · ควรรอย่อ",
-    "verdictHeadline": "ธุรกิจดีเยี่ยม แต่ราคาแพงไป — รอโอกาสย่อ",
-    "verdictBody": "AMETEK เป็น serial acquirer industrial คุณภาพสูง พิสูจน์ด้วย AMETEK Growth Model กว่า 20 ปี: operating margin 26%, FCF แข็งแกร่ง, M&A มีวินัยในนิชตลาดเฉพาะทาง aerospace/medical/process ที่คู่แข่งเข้ายากช่วยสร้าง aftermarket recurring revenue สม่ำเสมอ อย่างไรก็ตาม ราคาวิ่งขึ้นในรอบปี ทำให้ valuation ตึงที่ P/E ~35x สำหรับ growth rate เพียง ~8%/ปี มูลค่าเหมาะสม {{fv}} (MOS {{mos}}) บอกว่าราคาปัจจุบัน {{px}} แพงเกินไป Base case ให้ผลตอบแทนเพียง +6% ใน 3 ปี — ไม่คุ้มความเสี่ยง กลยุทธ์ที่ดีคือรอย่อลงใกล้ {{mos20}}–{{fv}}",
-    "strategy": "AMETEK ธุรกิจดีมากแต่ราคาแพงในปัจจุบัน (MOS {{mos}}) ควร <b>รอย่อลงใกล้ {{mos20}}–$182</b> (MOS 20–10%) จึงเริ่มสะสม หรือถือในพอร์ตระยะยาวถ้าซื้อมาถูกก่อนหน้า ไม่แนะนำซื้อเพิ่มที่ราคาปัจจุบัน",
-    "disclaimerSources": "ที่มา: StockAnalysis.com, Yahoo Finance, AMETEK Investor Relations, Macrotrends"
+    "verdictHeadline": "ธุรกิจดีและกำลังโต แต่ราคายังแพงกว่าประวัติตัวเอง",
+    "verdictBody": "Q3 2026 ยอดขาย $2.22B (+17% YoY) operating margin 26.8% และบริษัทปรับเพิ่ม guidance EPS adjusted FY2026 เป็น 8.53–8.57 ดอลลาร์ คุณภาพธุรกิจจึงยังแข็ง แต่การซื้อ Indicor ทำให้หนี้เพิ่มขึ้นมาก และ P/E GAAP ปัจจุบัน {{pe}} สูงกว่ามัธยฐาน 5 ปี มูลค่าเหมาะสม {{fv}} (MOS {{mos}}) Base case ให้ผลตอบแทนราคา {{scn.base.ret}} ใน 3 ปี — ยังไม่คุ้มความเสี่ยง",
+    "strategy": "AMETEK ธุรกิจดีแต่ราคาแพง (MOS {{mos}}) ควร <b>รอย่อลงใกล้ {{mos20}}</b> (MOS 20%) จึงเริ่มสะสม ผู้ที่ถือต้นทุนต่ำถือต่อได้ โดยติดตามการลดหนี้และผลของ Indicor ในงบ Q4 2026",
+    "disclaimerSources": "ที่มา: StockAnalysis.com, Yahoo Finance, AMETEK Q3 2026 earnings release, Form 10-Q Q3 2026"
   },
   "text": {
     "valHint": "เฉลี่ย 2 ตระกูล (กำไร • กระแสเงินสด)"
   },
   "catalysts": [
-    "<b>Serial acquirer มีวินัย:</b> M&A 2-4 ดีลต่อปี เน้นนิช margin สูง aftermarket recurring สูง — AMETEK Growth Model พิสูจน์แล้วกว่า 20 ปี",
-    "<b>Operating margin 26%+:</b> ดีกว่าค่าเฉลี่ยอุตสาหกรรม industrial (~15%) — pricing power สูงในตลาดเฉพาะทาง",
-    "<b>Aerospace/defense demand:</b> EIG segment (66% รายได้) ได้ประโยชน์จาก aerospace cycle ขาขึ้น และ defense spending",
-    "<b>คาดการณ์กำไรโตต่อเนื่อง:</b> consensus EPS FY26E $8.34 (StockAnalysis, ฐาน adjusted) สูงกว่า EPS GAAP TTM {{eps}} จากการบวกกลับ amortization",
-    "<b>FCF แข็งแกร่ง:</b> FCF/Share $7.96 ช่วยสนับสนุน M&A และ buyback โดยไม่กดดัน balance sheet (D/E 0.20)",
-    "<b>นักวิเคราะห์ bullish:</b> 18 ราย เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) สะท้อน confidence ใน execution"
+    "<b>ผลประกอบการ Q3 2026:</b> ยอดขาย $2.22B +17% YoY, operating margin 26.8% (+60bps) และ core margin ขยาย 110bps",
+    "<b>ปรับเพิ่ม guidance:</b> EPS adjusted FY2026 เป็น 8.53–8.57 ดอลลาร์ (เดิม 8.20–8.30) ยอดขายโตระดับ mid-teens",
+    "<b>Indicor:</b> เพิ่มยอดขายราว $1.1B ต่อปี บริษัทรวมผลบวกไว้ใน guidance แล้ว",
+    "<b>กระแสเงินสดแข็ง:</b> FCF TTM ราว $1.93B ช่วยลดหนี้และรองรับ M&A รอบต่อไป",
+    "<b>Serial acquirer มีวินัย:</b> เน้นตลาดนิช margin สูงและรายได้ aftermarket"
   ],
   "risks": [
-    "<b>Valuation ตึง:</b> P/E ~35x (TTM) สำหรับ growth ~8% — PEG ratio ~4.3x แพงมาก เสี่ยง de-rating ถ้า growth ต่ำกว่าคาด",
-    "<b>M&A risk:</b> growth พึ่งพา acquisition มาก — ถ้าหา deal ไม่ได้ในราคาดี หรือ integration ล้มเหลว กระทบ EPS",
-    "<b>Cyclicality:</b> ลูกค้า aerospace/process/industrial ไวต่อ capex cycle — ถ้า end market ชะลอ revenue กระทบ",
-    "<b>ดอกเบี้ยสูง:</b> ต้นทุน M&A financing สูงขึ้น กดดัน deal economics และ return on invested capital",
-    "<b>FX exposure:</b> รายได้ต่างประเทศสูง (~40%+) — USD แข็งกระทบ reported results"
+    "<b>Valuation ตึง:</b> P/E GAAP {{pe}} สูงกว่ามัธยฐาน 5 ปี {{leg1.multiple}} เสี่ยง de-rating",
+    "<b>หนี้หลังดีล:</b> หนี้รวมราว $6.67B จาก $2.57B ณ สิ้น FY25 ดอกเบี้ยกินกำไรมากขึ้น",
+    "<b>Integration:</b> Indicor เป็นดีลใหญ่กว่าปกติ ถ้า synergy หรือ margin ต่ำกว่าแผนจะกระทบ EPS",
+    "<b>Cyclicality:</b> ลูกค้า aerospace/process/industrial ไวต่อ capex cycle",
+    "<b>FX และการค้า:</b> รายได้ต่างประเทศสูง ค่าเงินและภาษีนำเข้ากระทบผลประกอบการได้"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS (TTM) $6.84 × P/E เป้าหมาย 29.1x — มัธยฐาน P/E ย้อนหลัง 5 ปีของ AME เอง (ช่วง 25.4–30.9x; ราคาเฉลี่ยรายปี ÷ EPS diluted)",
-      "FCF/Share $7.96 × P/FCF 25.8x — มัธยฐาน P/FCF ย้อนหลัง 5 ปีของ AME เอง (ช่วง 21.8–29.2x; คำนวณจากตาราง FCF/หุ้น × ราคาเฉลี่ยรายปี)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$278 (Buy)"
-      }
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$6.84 • ไม่รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา AME",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 202,
-    "fvRange": [
-      199,
-      205
-    ],
-    "targets": [
-      null,
-      250.8,
-      289.1
-    ],
-    "rets": {
-      "texts": [
-        "-15%",
-        "+6%",
-        "+22%"
-      ],
-      "neg": "-",
-      "perYear": "cagr",
-      "div": false
-    }
-  },
-  "_sig": "sha256:38dcf747408b2794ff9f230f1df410c97acc57d98c3188fe9e26ccb3dd03467f"
+  "_sig": "sha256:39974d2d642fc8be617fd4d02c1028b93aacc13297847271cbf9621b7208a783"
 }
