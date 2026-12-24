@@ -12,12 +12,15 @@
       "Utilities",
       "NYC Regulated Utility"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
-      "MarketBeat.com",
-      "Yahoo Finance"
+      "Yahoo Finance",
+      "Con Edison Q3 2026 earnings release (PR Newswire)",
+      "Con Edison 2025 earnings release",
+      "SEC EDGAR",
+      "NY Public Service Commission"
     ],
     "themeLegacy": {
       "accent": "#1e4d8c",
@@ -93,31 +96,30 @@
     }
   },
   "fundamentals": {
-    "eps": 6.09,
+    "eps": 5.96,
     "dps": 3.55,
-    "bvps": 69.55,
-    "shares": 369828633,
-    "peAvg5y": 18.2,
-    "roe": 8.96,
-    "roa": 3.3,
-    "revenue": 17690000000,
-    "opMargin": 21.4,
+    "bvps": 70.88,
+    "shares": 371184015,
+    "peAvg5y": 17.9,
+    "roe": 8.4,
+    "revenue": 18072000000,
     "beta": 0.26,
     "fy": {
       "period": "FY2025",
-      "netIncome": 2020000000
+      "netIncome": 2023000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
       "label": "P/E Valuation",
       "inputs": {
-        "multiple": 18.2,
+        "multiple": 17.9,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS adjusted TTM $5.96 = FY2025 $5.70 − 9M2025 $4.82 + 9M2026 $5.08 · ตัวคูณ = มัธยฐาน P/E ฐาน adjusted FY2021–FY2025 (ราคาเฉลี่ยรายปี ÷ adjusted EPS = 17.0/20.4/18.1/17.6/17.9x) · ฐานกำไรเดียวกันทั้งตัวตั้งและตัวคูณ"
     },
     {
       "method": "ddm",
@@ -126,7 +128,8 @@
         "g": 3,
         "r": 6.75
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D₀ {{dps}} โต g 3% · r 6.75% (อิง Beta ต่ำมาก) · สมมติฐานคงจากรอบก่อน"
     },
     {
       "method": "pbv",
@@ -135,7 +138,8 @@
         "g": 3,
         "r": 6.75
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ROE 8.4% = EPS adjusted TTM $5.96 ÷ BVPS $70.88 (30 ก.ย. 2569) · (r,g) ชุดเดียวกับ DDM จึงนับรวมเป็นเสียงเดียว"
     }
   ],
   "fvWeights": null,
@@ -150,25 +154,23 @@
       "bvps",
       "roe",
       "revenue",
-      "opMargin",
       "yield",
       "beta"
     ],
     "notes": {
-      "mcap": "หุ้นคงเหลือ ~369.83 ล้านหุ้น",
-      "pe": "Forward P/E ~17.3x (EPS FY2026e $6.11)",
-      "peAvg5y": "มัธยฐาน FY2021–FY2025 (ช่วง 12.7–20.0x)",
+      "mcap": "หุ้นคงเหลือ ~371.18 ล้านหุ้น",
+      "pe": "ฐาน adjusted TTM · guidance adj. EPS FY2026 $6.05–6.15",
+      "peAvg5y": "มัธยฐาน adjusted FY2021–FY2025 (ช่วง 17.0–20.4x)",
       "pbv": "เหมาะสมสำหรับ regulated utility",
-      "netIncomeFy": "+11.2% YoY · EPS FY2025 $5.64",
-      "eps": "TTM (diluted) ล่าสุดก่อนงบ Q3 · ฐานมั่นคง",
-      "bvps": "Book Value TTM",
-      "roe": "ต่ำกว่า utility peers เล็กน้อย แต่มั่นคง",
-      "revenue": "FY2025 $16.92B +10.9% YoY",
-      "opMargin": "Stable regulated revenue base",
-      "yield": "(ปรับขึ้นต่อเนื่อง 50+ ปี · Dividend Aristocrat)",
-      "beta": "ต่ำที่สุดกลุ่ม utility · defensive สูงมาก"
+      "netIncomeFy": "GAAP · +11.2% YoY · adjusted EPS FY2025 $5.70",
+      "eps": "adjusted TTM ถึง Q3/2569 · GAAP TTM $6.25 รวมกำไรขาย MVP",
+      "bvps": "ณ 30 ก.ย. 2569",
+      "roe": "adjusted TTM ÷ BVPS · allowed ROE ฝั่ง NY 9.4%",
+      "revenue": "TTM +8.9% YoY",
+      "yield": "ปันผลเพิ่มต่อเนื่อง 52 ปี (ตามบริษัท ก.พ. 2569)",
+      "beta": "ต่ำ · ลักษณะ defensive"
     },
-    "hint": "ข้อมูล ณ ก.ย. 2569 — Regulated Electric & Gas Utility (NYC)"
+    "hint": "งบล่าสุด Q3/2569 (30 ก.ย. 2569) — Regulated Electric & Gas Utility (NYC)"
   },
   "scenarios": {
     "years": 3,
@@ -181,155 +183,60 @@
         "growth": 2,
         "exitMultiple": 16,
         "divCum": 11.3,
-        "desc": "Rate case ไม่เอื้อ + capex เกินงบ"
+        "desc": "Rate base โตช้า + หุ้นใหม่เจือจาง + capex เกินงบ"
       },
       {
         "growth": 5,
         "exitMultiple": 18,
         "divCum": 11.3,
-        "desc": "Rate base growth ปกติตามแผน CLCPA"
+        "desc": "โตต่ำกว่าเป้าบริษัท 6–7% เล็กน้อย ตามแผน rate plan"
       },
       {
         "growth": 7,
         "exitMultiple": 20,
         "divCum": 11.3,
-        "desc": "Rate case favorable + electrification demand เร่งตัว"
+        "desc": "ทำได้ที่ขอบบนของเป้าบริษัท + electrification demand"
       }
     ],
     "exitDp": 0,
-    "note": "สมมติฐาน: EPS ฐาน {{eps}} (TTM ล่าสุด) · ปันผลสะสม 3 ปี ~$11.30 (D₀ {{dps}} โต ~3%/ปี) · Scenario Base อิงแผนลงทุน grid modernization + electrification ตาม NY CLCPA และ rate case ที่ regulator อนุมัติตามปกติ · Bear สะท้อนความเสี่ยง rate case ไม่เอื้ออำนวยหรือ capex เกินงบ · ตัวเลขเป็นประมาณการ ไม่ใช่การรับประกันผลตอบแทน"
+    "note": "สมมติฐานของผู้วิเคราะห์: EPS ฐาน {{eps}} (adjusted TTM) · ปันผลสะสม 3 ปี ~$11.30 (D₀ {{dps}} โต ~3%/ปี) · บริษัทตั้งเป้า adjusted EPS โต 6–7% ต่อปี (5 ปี จากกึ่งกลาง guidance 2026) กรณี Base จึงตั้งต่ำกว่าเป้าเล็กน้อย · P/E ออกอิงช่วงประวัติ adjusted 17.0–20.4x (Bear ต่ำกว่าช่วง) · ไม่ใช่การรับประกันผลตอบแทน"
   },
   "analyst": {
-    "target": 110.28,
-    "n": null,
+    "target": 114.32,
+    "n": 17,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา ED (ปิดสิ้นเดือน) เคลื่อนไหวในกรอบ <b>$97.41 – $113.18</b> ตลอด 12 เดือนที่ผ่านมา เริ่มที่ $97.41 ต.ค. 2568 ไต่ขึ้นช่วงต้นปี 2569 จากกระแส defensive rotation เข้าหุ้น utility แตะจุดสูงสุด <b>$113.18 มี.ค. 2569</b> ก่อนย่อลงเหลือ $105.63 พ.ค. 2569 ฟื้นเป็น $110.63 มิ.ย. แล้วทยอยอ่อนตัวลงถึงราคาปัจจุบัน — ผลตอบแทนรอบปี {{chg}} (ไม่รวมปันผล ~3.4%/ปี)",
-    "valuation": "FV = ค่าเฉลี่ยของ 2 ตระกูล: P/E ที่ยึดมัธยฐานย้อนหลัง ({{fvHigh}}) กับค่าเฉลี่ย DDM/Justified P/BV ($104.03) · เป้าราคานักวิเคราะห์ไม่ใช่ขาของ FV (ใช้เป็นบริบทเท่านั้น) · ความไวต่อสมมติฐาน: r 6.75% อิง Beta ต่ำมาก (~0.26) ซึ่งเป็นข้อสมมติที่ค่อนข้างต่ำ ถ้า r = 7.5% ค่าตระกูล DDM/Justified P/BV จะลดเหลือ ~$87 และ FV เฉลี่ยราว $99 · <b>FV {{fv}} เทียบกับราคาปัจจุบัน {{px}} ({{mos}}) — ราคาซื้อขายใกล้มูลค่าเหมาะสม ส่วนเผื่อบางมาก</b>",
-    "gauge": "ราคาปัจจุบัน <b>{{px}}</b> อยู่ใกล้ Fair Value {{fv}} ({{mos}}) และอยู่ในกรอบ valuation {{fvLow}} – {{fvHigh}} — ตลาดให้ราคา ED ในฐานะ <b>defensive / Dividend Aristocrat</b> ใกล้มูลค่าเหมาะสม · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Hold consensus, +4.6% จากราคา, n=16) ใกล้เคียงกัน แต่ใช้เป็นเพียงบริบทเทียบ ไม่ได้เป็นส่วนของ FV · โซน MOS 20% ที่ {{mos20}} เป็นจุดที่น่าสนใจกว่ามากสำหรับ value/income investor",
-    "mos": "ราคาปัจจุบัน {{px}} ใกล้เคียง Fair Value {{fv}} — Margin of Safety บางมาก ({{mos}}) ต่ำกว่าเกณฑ์ 10%",
-    "verdictHeadline": "ED: Dividend Aristocrat มั่นคง ราคาใกล้มูลค่าเหมาะสม ส่วนเผื่อบาง",
-    "verdictBody": "Consolidated Edison เป็น regulated electric & gas utility ที่ผูกขาดจ่ายไฟฟ้าและก๊าซใน <b>New York City และ Westchester County มายาวนานกว่า 130 ปี</b> ด้วยสถานะ monopoly franchise ที่ regulator คุ้มครอง รายได้จึงมั่นคงสูงและผันผวนต่ำที่สุดกลุ่ม utility (Beta ~0.26) บริษัทเป็น <b>Dividend Aristocrat</b> ที่ปรับเพิ่มปันผลต่อเนื่องมากกว่า 50 ปี ปันผลปัจจุบัน {{dps}}/หุ้น (yield ~3.37%) และมีโอกาสเติบโตเพิ่มจากแผน electrification ตาม NY CLCPA ราคาปัจจุบัน {{px}} <b>ใกล้ Fair Value ที่ประเมินได้ {{fv}}</b> ({{mos}}) และใกล้เป้าหมายเฉลี่ยของนักวิเคราะห์ ({{analyst.target}}, Hold) ตลาดให้ราคาสะท้อนความมั่นคงของ ED ไปเกือบเต็มแล้ว นักลงทุนที่เน้น Margin of Safety จึงยังไม่มีส่วนเผื่อมากพอ ณ ราคานี้",
-    "strategy": "Hold สำหรับผู้ถือหุ้นอยู่แล้วเพื่อรับปันผล Dividend Aristocrat ต่อเนื่อง · รอสะสมเพิ่มเมื่อราคาย่อลงต่ำกว่า Fair Value ให้มี MOS มากขึ้น (โซน MOS 20% ที่ {{mos20}}) · ไม่เหมาะเป็นจุดเข้าใหม่สำหรับนักลงทุนที่ต้องการ MOS >10% ณ ราคาปัจจุบัน — เหมาะกับ income investor ระยะยาวที่ไม่ซีเรียสเรื่องจังหวะเข้ามากกว่า",
-    "disclaimerSources": "ราคา ณ {{priceDate}} · แหล่งข้อมูล: StockAnalysis.com (https://stockanalysis.com/stocks/ED/), MarketBeat.com (https://www.marketbeat.com/stocks/NYSE/ED/), Yahoo Finance (https://finance.yahoo.com/quote/ED/) — ใช้อ้างอิงกราฟราคาย้อนหลัง · ราคาสองแหล่งหลักตรงกัน (Yahoo vs StockAnalysis ต่าง 0%) · EPS TTM ตรงกันในกรอบ 0.2% ($6.08 vs $6.09) · มัธยฐาน P/E 18.2x คำนวณจากราคาเฉลี่ยรายปี ÷ EPS diluted FY2021–FY2025"
+    "chart": "ราคา ED (ปิดรายเดือน) เทียบกรอบ 52 สัปดาห์ {{range52w.lo}} – {{range52w.hi}} · ผลตอบแทนรอบปี {{chg}} (ไม่รวมปันผล yield {{yield}})",
+    "valuation": "FV = ค่าเฉลี่ย 2 ตระกูล: P/E บนมัธยฐาน adjusted ({{leg1}}) กับค่าเฉลี่ยของ DDM ({{leg2}}) และ Justified P/BV ({{leg3}}) ซึ่งใช้ (r,g) ชุดเดียวกัน · ไม่ใช้ DCF เพราะ FCF TTM ติดลบ (ช่วงลงทุนหนัก) · ความไว: r 7.5% ทำให้ FV เฉลี่ยลดเหลือราว $95 ส่วน r 6.25% เพิ่มเป็นราว $111 · P/E ที่ช่วง 17.0–20.4x ให้ขา P/E ราว $101–122 · หากใช้กึ่งกลาง guidance FY2026 $6.10 แทน TTM ขา P/E จะสูงขึ้นราว $2.5 · <b>FV {{fv}} เทียบราคา {{px}} (MOS {{mos}})</b> · รอบก่อนใช้ EPS ฐาน $6.09 บนมัธยฐาน GAAP 18.2x รอบนี้เปลี่ยนเป็นฐาน adjusted เพราะ GAAP TTM $6.25 รวมกำไรขาย MVP และมัธยฐาน GAAP รวมปีที่มีกำไรขายกิจการ",
+    "gauge": "ราคาปัจจุบัน <b>{{px}}</b> อยู่สูงกว่า Fair Value {{fv}} (MOS {{mos}}) และเหนือกรอบบนของ valuation {{fvHigh}} (กรอบ {{fvLow}} – {{fvHigh}}) · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Hold, n=17) เป็นบริบทเทียบ ไม่ใช่ส่วนของ FV · โซน MOS 20% อยู่ที่ {{mos20}}",
+    "mos": "ราคา {{px}} สูงกว่า Fair Value {{fv}} — ไม่มี Margin of Safety (MOS {{mos}})",
+    "verdictHeadline": "ED: ธุรกิจมั่นคง แต่ราคาสูงกว่ามูลค่าเหมาะสมที่ประเมิน",
+    "verdictBody": "Consolidated Edison เป็น regulated electric & gas utility ของ <b>New York City และ Westchester</b> งบ Q3/2569 adjusted EPS $2.07 (จาก $1.90) และ 9 เดือน $5.08 บริษัทบีบกรอบ guidance adjusted EPS ปี 2026 เป็น $6.05–6.15 (เดิม $6.00–6.20) ส่วน GAAP 9 เดือน $5.44 รวมกำไรขายเงินลงทุน MVP $0.37/หุ้น ธุรกิจเติบโตจาก rate base ภายใต้ rate plan 3 ปีที่ NY PSC อนุมัติเมื่อ ม.ค. 2569 (allowed ROE 9.4%) แต่ต้องออกหุ้นใหม่ต่อเนื่องเพื่อหาเงินลงทุน ปันผล {{dps}}/หุ้น (yield {{yield}}) ราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) ส่วนหนึ่งเพราะ valuation ไวต่อ r มาก นักลงทุนที่เน้นส่วนเผื่อควรรอ",
+    "strategy": "ผู้ถือเดิมถือรับปันผลได้ · ผู้ที่ยังไม่ถือรอราคาใกล้หรือต่ำกว่า {{fv}} · โซน MOS 20% ที่ {{mos20}} และ 30% ที่ {{mos30}} · เหมาะกับ income investor ระยะยาวที่ยอมรับส่วนเผื่อติดลบมากกว่าผู้หากำไรจากราคา",
+    "disclaimerSources": "ราคา ณ {{priceDate}} · แหล่งข้อมูล: StockAnalysis.com (https://stockanalysis.com/stocks/ED/), Yahoo Finance (https://finance.yahoo.com/quote/ED/), ประกาศผลประกอบการ Q3/2026 วันที่ 5 พ.ย. 2569 ผ่าน PR Newswire (สำเนาที่ https://stockhub.kr/en/newswire/prn/302931377), ประกาศผลปี 2025 (https://finviz.com/news/316527/con-edison-reports-2025-earnings), เอกสาร 8-K บน SEC EDGAR (adjusted EPS 2021–2023), NY PSC (https://dps.ny.gov) · มัธยฐาน P/E คำนวณจากราคาเฉลี่ยรายปี ÷ adjusted EPS FY2021–FY2025"
   },
   "text": {
-    "valIntro": "เฉลี่ย 2 ตระกูลสมมติฐาน — P/E (มัธยฐานย้อนหลัง) และ DDM/Justified P/BV (ชุด r,g เดียว นับเป็นเสียงเดียว)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "valIntro": "เฉลี่ย 2 ตระกูลสมมติฐาน — P/E (มัธยฐาน adjusted ย้อนหลัง) และ DDM/Justified P/BV (ชุด r,g เดียว นับเป็นเสียงเดียว)",
+    "chartHint": "ราคาปิดรายเดือนรอบปีล่าสุด"
   },
   "catalysts": [
-    "<b>130-Year Monopoly Franchise:</b> ผูกขาดจ่ายไฟฟ้า+ก๊าซใน NYC/Westchester มา 130+ ปี ไม่มีคู่แข่ง รายได้ถูก NY PSC กำกับให้มี return ที่แน่นอน",
-    "<b>Dividend Aristocrat 50+ ปี:</b> ปรับเพิ่มปันผลต่อเนื่องยาวนานที่สุดกลุ่ม utility สร้างความเชื่อมั่นให้นักลงทุน income ระยะยาว",
-    "<b>NY CLCPA Electrification:</b> กฎหมาย Climate Leadership Act บังคับ electrify heating/transport ใน NY เพิ่ม demand ไฟฟ้าระยะยาวและ rate base growth",
-    "<b>Con Edison Transmission (CET):</b> บริษัทลูกลงทุนโครงการ transmission นอกเขต regulated หลัก เช่น Clean Path NY, Propel NY Energy เพิ่มช่องทางเติบโตนอกเหนือ core utility",
-    "<b>Defensive / Low Beta ที่สุดในกลุ่ม:</b> Beta ~0.26 ต่ำกว่า utility peers ส่วนใหญ่ ดึงดูดเงินไหลเข้าช่วงตลาดผันผวนหรือดอกเบี้ยขาลง",
-    "<b>Rate Base Growth 5–7%/ปี:</b> แผนลงทุน grid modernization + storm hardening หนุน EPS growth ระยะยาวตาม guidance บริษัท"
+    "<b>แฟรนไชส์ในนิวยอร์ก:</b> ธุรกิจไฟฟ้า ก๊าซ และไอน้ำแบบกำกับดูแลใน NYC/Westchester รายได้อยู่ภายใต้อัตราที่ NY PSC อนุมัติ",
+    "<b>Rate plan 3 ปี:</b> NY PSC อนุมัติเมื่อ 22 ม.ค. 2569 สำหรับไฟฟ้าและก๊าซ allowed ROE 9.4% เพิ่มความชัดเจนของรายได้",
+    "<b>แผนลงทุน:</b> $6,595 ล้านในปี 2026, $6,759 ล้านในปี 2027 และรวม $24,339 ล้านในปี 2028–2030 (ประกาศ ก.พ. 2569)",
+    "<b>เป้าการเติบโต:</b> บริษัทคาด adjusted EPS โตเฉลี่ย 6–7% ต่อปีในช่วง 5 ปี จากกึ่งกลาง guidance 2026",
+    "<b>Steam และ climate resilience:</b> ตกลงแผนลงทุนระบบไอน้ำกับหน่วยงานกำกับและผู้มีส่วนได้เสียแล้ว (รออนุมัติ) และมีแผน resilience ราว $797 ล้านในปี 2026–2030",
+    "<b>ปันผล:</b> เพิ่มต่อเนื่อง 52 ปี (ตามบริษัท) · ปัจจุบัน {{dps}}/หุ้น"
   ],
   "risks": [
-    "<b>ส่วนเผื่อความปลอดภัยบาง:</b> ราคาปัจจุบัน {{px}} ใกล้ FV {{fv}} ({{mos}}) — FV ไวต่อ r ของ DDM (Beta ต่ำ 0.26 ทำให้ r ต่ำ) จึงอาจคลาดเคลื่อนได้",
-    "<b>Rate Case Risk:</b> ผลการพิจารณา multi-year rate plan จาก NY PSC ที่ไม่เอื้ออำนวยอาจกดดัน allowed ROE หรือดีเลย์การคืนทุน capex",
-    "<b>NYC Infrastructure Aging:</b> ระบบไฟฟ้า/ก๊าซอายุกว่าร้อยปีต้องลงทุนซ่อมบำรุง/อัปเกรดต่อเนื่อง ต้นทุนสูงและอาจถูกตรวจสอบจาก regulator",
-    "<b>Climate & Storm Risk:</b> พายุ/น้ำท่วมรุนแรงขึ้น (เช่น Hurricane Sandy ในอดีต) เพิ่มต้นทุนซ่อมแซมและ resilience capex",
-    "<b>ปันผลโตช้ากว่ากลุ่ม:</b> อัตราเพิ่มปันผลของ ED (~2-3%/ปี) ช้ากว่า utility Dividend Aristocrat/King รายอื่น จำกัด total return ระยะยาว",
-    "<b>Leverage สูง + ดอกเบี้ย:</b> capex intensive ต้องพึ่งพา debt/equity financing ต่อเนื่อง ต้นทุนการเงินสูงขึ้นเมื่อดอกเบี้ยตลาดขาขึ้น"
+    "<b>ราคาเกินมูลค่าที่ประเมิน:</b> ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) และ FV ไวต่อ r ของ DDM/Justified P/BV มาก",
+    "<b>หุ้นเพิ่มเจือจาง:</b> บริษัทแจ้งออกหุ้นได้ถึง $1,100 ล้านในปี 2026, ราว $1,200 ล้านในปี 2027 และรวมไม่เกิน $3,300 ล้านในปี 2028–2030 (ไม่รวมแผนปันผล/พนักงาน) · มี forward sale 7 ล้านหุ้นที่ประกาศ ก.พ. 2569 คาดส่งมอบภายใน 31 ธ.ค. 2569",
+    "<b>Rate Case Risk:</b> PSC ตัดคำขอเดิมของบริษัทลงมาก ผลการพิจารณารอบถัดไปอาจกดดันผลตอบแทนหรือการคืนทุน capex",
+    "<b>FCF ติดลบและหนี้สูง:</b> FCF TTM −$1,050 ล้าน หนี้รวม $27,989 ล้าน ต้องพึ่งตลาดทุนต่อเนื่อง ต้นทุนเงินสูงขึ้นเมื่อดอกเบี้ยขาขึ้น",
+    "<b>โครงสร้างพื้นฐานเก่าและสภาพอากาศ:</b> ระบบไฟฟ้า/ก๊าซต้องซ่อมและอัปเกรดต่อเนื่อง พายุและน้ำท่วมเพิ่มต้นทุน",
+    "<b>ปันผลโตช้า:</b> ปันผลเพิ่มช้ากว่าเป้าการเติบโตของกำไร จำกัดผลตอบแทนรวมระยะยาว"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS (TTM) $6.09 × P/E เป้าหมาย 18.2x — มัธยฐาน P/E ย้อนหลัง 5 ปีของ ED เอง (FY2021–FY2025 ราคาเฉลี่ยรายปี ÷ EPS diluted: 18.1/18.2/12.7/20.0/19.4x) มาจากประวัติ ไม่ได้อิงจาก P/E ปัจจุบัน",
-      "D₁ = $3.66 (D₀ $3.55 × 1+g); g 3%, r 6.75% (Beta ต่ำมาก 0.26 → discount rate ต่ำกว่า utility ทั่วไป) → V = D₁/(r−g) = 3.657/0.0375",
-      "P/BV เหมาะสม = (ROE 8.96% − g 3%)/(r 6.75% − g 3%) ≈ 1.589 × BVPS $69.55 — (r,g) ชุดเดียวกับ DDM จึงนับรวมเป็นเสียงเดียว (เฉลี่ยข้อ 2–3 = $104.03)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$110.28 (Hold)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา ED",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.46"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.30"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.05"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.30"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.46"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.30"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      103.4,
-      126.9,
-      149.21
-    ]
-  },
-  "_sig": "sha256:3be455bf73f02150e9283f9e49b98f846cf4971f46d4002dc2b7f12fd576387b"
+  "_sig": "sha256:f5220a77ef4a235d10065499f689bcdaa3dfb9449895c99c792b9fd324af62a6"
 }
