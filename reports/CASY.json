@@ -7,17 +7,17 @@
   "meta": {
     "company": "Casey's General Stores",
     "exchange": "NASDAQ",
-    "sub": "3rd-largest US C-store chain · 2,700+ Midwest/rural locations · #5 pizza chain by volume · Inside store 28-30% margin · Rural monopoly position · Revenue $17.6B · Ankeny IA",
+    "sub": "US C-store chain · 2,974 สาขา (31 ต.ค. 2026) · ฐานหลัก Midwest · Revenue TTM $20.0B · Ankeny IA",
     "headerTags": [
       "Consumer Staples",
       "Convenience Store / Food & Fuel"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Casey's Q2 FY2027 earnings release (8 ธ.ค. 2569, Business Wire)",
       "Yahoo Finance",
-      "StockAnalysis.com",
-      "Casey's IR (ir.caseys.com)"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#D71920",
@@ -95,40 +95,42 @@
     }
   },
   "fundamentals": {
-    "eps": 20.75,
+    "eps": 21.18,
     "dps": 2.6,
-    "bvps": 107,
-    "shares": 36960000,
+    "bvps": 115.31,
+    "shares": 36889050,
     "peAvg5y": 21.7,
-    "roe": 18.1,
-    "roa": 6.2,
-    "ebitda": 1484000000,
-    "beta": 0.62,
+    "roe": 19.5,
+    "roa": 8.4,
+    "ebitda": 1589843000,
     "fy": {
       "period": "FY2026",
       "netIncome": 714000000,
-      "revenue": 17600000000
+      "revenue": 17561000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "gaap-ttm",
+    "netDebt": 1847979000
   },
   "legs": [
     {
       "method": "pe",
       "label": "P/E Valuation",
+      "family": "market",
       "inputs": {
         "multiple": 21.7,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "EPS TTM {{eps}} (GAAP diluted ถึง 31 ต.ค. 2026) × มัธยฐาน P/E 5 ปีงบ FY2022–26 ของ CASY เอง (ราคาเฉลี่ยงวด ÷ EPS งวดนั้น · ช่วง 18.2–30.5x)"
     },
     {
-      "method": "pbv",
-      "label": "Justified P/BV",
+      "method": "evebitda",
+      "label": "EV/EBITDA Valuation",
+      "family": "market",
       "inputs": {
-        "g": 9,
-        "r": 11
+        "multiple": 11.2,
+        "multipleSource": "median5y"
       },
-      "family": "rg"
+      "note": "EBITDA TTM $1.59B (ฐาน StockAnalysis เดียวกับประวัติตัวคูณ) × มัธยฐาน EV/EBITDA FY2022–26 ที่ 11.2x (ราคาเฉลี่ยงวด × หุ้น diluted + หนี้สุทธิปลายงวด · ช่วง 9.9–16.2x) หักหนี้สุทธิ $1.85B (รวม finance lease · เงินสด ณ 31 ต.ค. 2026) หารหุ้นคงเหลือ 36.89 ล้าน"
     }
   ],
   "fvWeights": null,
@@ -144,28 +146,26 @@
       "roe",
       "revenueFy",
       "custom:0",
-      "yield",
-      "beta"
+      "yield"
     ],
     "custom": [
       {
         "label": "EBITDA Margin",
-        "value": "8.5%",
-        "note": "EBITDA $1,484M · Inside store ~28-30%"
+        "value": "7.9%",
+        "note": "EBITDA TTM $1.59B ÷ รายได้ TTM $20.0B"
       }
     ],
     "notes": {
-      "mcap": "~36.96 ล้านหุ้น (คงเหลือ)",
+      "mcap": "~36.89 ล้านหุ้น (คงเหลือ)",
       "pe": "มัธยฐาน 5 ปี ~21.7x",
       "peAvg5y": "มัธยฐาน FY2022–26 (ช่วง 18.2–30.5x) · ปัจจุบันสูงกว่ามาก",
-      "pbv": "BVPS $107 · ROE สูงหนุน premium P/BV",
-      "netIncomeFy": "+30.5% YoY (FY2025: $547M) · TTM $773M",
-      "eps": "TTM diluted · FY2026: $19.16 · FY2025: $14.64",
-      "bvps": "FY2026 · Equity $3,952M",
-      "roe": "Net Income $714M / Equity $3,952M",
-      "revenueFy": "+10.2% YoY · ส่วนใหญ่เป็นเชื้อเพลิง",
-      "yield": "{{dps}}/share · เพิ่มต่อเนื่องทุกปี",
-      "beta": "ความผันผวนต่ำกว่าตลาด · defensive stock"
+      "pbv": "BVPS $115 ณ 31 ต.ค. 2026",
+      "netIncomeFy": "+30.5% YoY (FY2025: $547M) · TTM $787M",
+      "eps": "TTM diluted · 6 เดือนแรก FY2027: $13.32 (ปีก่อน $11.29)",
+      "bvps": "31 ต.ค. 2026 · Equity $4,254M",
+      "roe": "TTM (StockAnalysis)",
+      "revenueFy": "+10.2% YoY · TTM $20.0B",
+      "yield": "{{dps}}/share · เพิ่มต่อเนื่องทุกปี"
     },
     "hint": "FY2026 (พ.ค. 2568 – เม.ย. 2569) · ปีงบประมาณสิ้นสุด 30 เม.ย."
   },
@@ -192,141 +192,46 @@
         "growth": 15,
         "exitMultiple": 30,
         "divCum": 8.5,
-        "desc": "acquisition + rural expansion เกินเป้า + inside store margin ขยาย"
+        "desc": "acquisition + การขยายสาขาเกินเป้า + inside store margin ขยาย"
       }
     ],
     "exitDp": 0,
-    "note": "ตัวคูณขาออกอิงมัธยฐานย้อนหลังที่วัดจริง: Bear 18x (ต่ำสุดของช่วง 18.2x), Base 22x (มัธยฐาน 21.7x), Bull 30x (ปลายบนของช่วง 30.5x) · ผลตอบแทน Base Case {{scn.base.ret}} ใน 3 ปี (ไม่รวมปันผล) ถือว่าต่ำเมื่อเทียบกับความเสี่ยง เพราะ P/E ปัจจุบันยังสูงกว่ามัธยฐานมาก — ผลตอบแทนส่วนใหญ่ต้องมาจากกำไรที่โต (สอดคล้องคาดการณ์ EPS ปีงบ 2027–2028 ของนักวิเคราะห์ $21.35 / $23.46) Bull Case ขึ้นกับการเร่งขยายสาขาและ M&A ส่วน Bear Case เกิดถ้า P/E ย่อลงสู่ปลายล่างของช่วงและการเติบโตชะลอ ปันผล ~{{dps}}/ปีช่วย cushion เล็กน้อย"
+    "note": "ตัวคูณขาออกอิงช่วง P/E ย้อนหลังที่วัดจริง: Bear 18x (ปลายล่าง 18.2x), Base 22x (มัธยฐาน 21.7x), Bull 30x (ปลายบน 30.5x) · อัตราโตของ EPS เป็นสมมติฐานของเรา · Base Case ให้ผลตอบแทน {{scn.base.ret}} ใน 3 ปี (ไม่รวมปันผล) เพราะ P/E ที่ราคาปัจจุบันสูงกว่ามัธยฐานมาก คาดการณ์ EPS ของนักวิเคราะห์ (StockAnalysis) สำหรับ FY2027–2028 อยู่ที่ $21.95 / $23.95 · Bull Case ต้องอาศัยการขยายสาขาและ M&A เกินแผน ส่วน Bear Case เกิดถ้าตัวคูณย่อลงสู่ปลายล่างของช่วงและการเติบโตชะลอ"
   },
   "analyst": {
-    "target": 808,
-    "n": 19,
+    "target": 792.5,
+    "n": 22,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนไต่จาก $513 (ต.ค. 2568) ขึ้นถึง $871 ในเดือน ก.ค. 2569 (กรอบ 52 สัปดาห์สูงสุดระหว่างวัน $927.85) ก่อนปรับลงเหลือ $752 ในเดือน ส.ค. และ $597 ในเดือน ก.ย. 2569 หรือราว −31% จากยอดปิดรายเดือน ทำให้ P/E TTM ย่อลงมาเหลือราว 28.8x จาก 30.5x ของ FY2026 (บริษัทประกาศงบไตรมาสล่าสุดเมื่อ 8 ก.ย. 2569 — ไม่ได้ระบุสาเหตุของการปรับลงเพราะไม่ได้ตรวจแหล่งปฐมภูมิ)",
-    "valuation": "FV เฉลี่ยจากสองตระกูลที่ไม่ใช่สมมติฐานเดียวกัน: P/E (ยึดมัธยฐานที่วัดจริง $450) และ Justified P/BV (ยึด r,g $487) ให้ค่าใกล้กัน ราคาปัจจุบัน {{px}} จึงสูงกว่ามูลค่าเหมาะสม {{fv}} · ปรับรอบนี้: เอา EV/EBITDA ออกจากขา FV เพราะตัวคูณ peer ที่เคยใช้ (~17x) ไม่มีมัธยฐานที่วัดได้รองรับ และเป้านักวิเคราะห์เป็นบริบทเท่านั้น · ความไว: หากตลาดให้ P/E เท่าปลายบนของช่วงย้อนหลังที่วัดได้ (30.5x) ขา P/E จะได้ราว $633 (30.5 × 20.75) — ยังต่ำกว่าเป้านักวิเคราะห์ ~$808",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่ากรอบ Fair Value {{fvLow}}–{{fvHigh}} สะท้อนว่าตลาดยังรวม growth premium ไว้ (แม้ย่อลงมามากจากยอดเดือน ก.ค.) เป้านักวิเคราะห์เฉลี่ย ~$808 (Yahoo $800 / StockAnalysis $808, Buy) เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV · ผู้ซื้อที่ต้องการ Margin of Safety ควรรอโซน MOS 20% ที่ {{mos20}}",
-    "mos": "ราคาปัจจุบันสูงกว่ามูลค่าเหมาะสม — ไม่มี Margin of Safety · ตลาดรวม growth premium ไว้แล้ว",
-    "verdictHeadline": "Quality Compounder ที่ราคาแพง — รอโอกาสดีกว่า",
-    "verdictBody": "Casey's General Stores เป็น C-store chain คุณภาพเยี่ยมที่สุดในสหรัฐ ด้วย rural monopoly moat, pizza brand ที่แข็งแกร่ง และ unit economics ที่ดีเลิศ FY2026 EPS +31% YoY เป็นหลักฐานชัดเจน แต่ราคาปัจจุบัน {{px}} ซื้อขายที่ P/E ~28.8x สูงกว่ามัธยฐานย้อนหลัง 21.7x และสูงกว่า Fair Value {{fv}} ที่ประเมินจากสองตระกูล (P/E มัธยฐาน + Justified P/BV) — ตลาดยังให้ premium แก่หุ้นนี้ สำหรับนักลงทุนใหม่ risk/reward ณ ระดับนี้ไม่น่าสนใจมาก Base case 3 ปีให้ผลตอบแทน {{scn.base.ret}} (ไม่รวมปันผล) ควรรอโซน MOS 20% ที่ {{mos20}} เพื่อ MOS ที่เหมาะสม",
-    "strategy": "ถือหากมีอยู่แล้ว (quality compounder ระยะยาว) | สำหรับนักลงทุนใหม่ รอโซน MOS 20% ที่ {{mos20}} เพื่อ Margin of Safety ที่เหมาะสม | Bull case ต้องการ EPS +15%/ปี และ P/E ขาออกราว 30x (ปลายบนของช่วงย้อนหลัง) ซึ่งเป็นไปได้หากขยายสาขาเกินเป้า",
-    "disclaimerSources": "ที่มาข้อมูล: Yahoo Finance (finance.yahoo.com), StockAnalysis.com (stockanalysis.com/stocks/casy), StockAnalysis Forecast (stockanalysis.com/stocks/casy/forecast), Casey's Investor Relations (ir.caseys.com), ราคา ณ {{priceDate}}"
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาปัจจุบัน {{px}} · งบล่าสุดคือไตรมาส 2 ปีงบ FY2027 (สิ้นสุด 31 ต.ค. 2026) ประกาศ 8 ธ.ค. 2569: diluted EPS $5.95 (+7.6% YoY) · 6 เดือนแรก $13.32 (ปีก่อน $11.29) · บริษัทปรับเป้า EBITDA ทั้งปีขึ้นเป็นโต 10–12% จาก 8–10%",
+    "valuation": "FV {{fv}} เฉลี่ยจาก P/E และ EV/EBITDA โดยใช้มัธยฐาน 5 ปีงบของ CASY เอง ทั้งสองวิธีอิงตลาดในอดีตเหมือนกัน จึงยืนยันกันได้จำกัด · ความไว: แม้ใช้ปลายบนของช่วง (P/E 30.5x หรือ EV/EBITDA 16.2x) จะได้ราว $646 ต่อหุ้น ยังต่ำกว่าราคา {{px}} · ไม่ใช้ DCF และ Justified P/BV เป็นขา: สูตร (r,g) แบบหลังไวมากเมื่อส่วนต่าง r−g แคบ · เป้านักวิเคราะห์เป็นบริบทเท่านั้น · ข้อจำกัด: หากตลาดให้ตัวคูณระดับใหม่อย่างถาวร (คุณภาพกำไรและการเติบโตดีขึ้นกว่า 5 ปีก่อน) มัธยฐานย้อนหลังจะต่ำเกินจริง",
+    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่ากรอบ Fair Value {{fvLow}}–{{fvHigh}} สะท้อนว่าตลาดรวม growth premium ไว้สูง เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (22 ราย, Buy) เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV · ผู้ซื้อที่ต้องการ Margin of Safety รอโซน MOS 20% ที่ {{mos20}}",
+    "mos": "ราคาปัจจุบันสูงกว่ามูลค่าเหมาะสม — ไม่มี Margin of Safety · แม้ใช้ตัวคูณปลายบนของช่วงย้อนหลังก็ยังต่ำกว่าราคา",
+    "verdictHeadline": "ธุรกิจคุณภาพดี กำไรโตต่อ แต่ราคาแพงเทียบกับประวัติตัวเอง",
+    "verdictBody": "Casey's General Stores เป็นเชน convenience store ที่มีธุรกิจพิซซ่า/อาหารพร้อมทานที่แข็งแรง · EPS TTM ขึ้นเป็น {{eps}} และบริษัทปรับเป้า EBITDA FY2027 ขึ้นเป็นโต 10–12% · แต่ราคา {{px}} สูงกว่า Fair Value {{fv}} ซึ่งมาจากตัวคูณมัธยฐาน 5 ปีของตัวเอง · Base case 3 ปีให้ผลตอบแทน {{scn.base.ret}} (ไม่รวมปันผล) ควรรอราคาที่ให้ส่วนเผื่อความปลอดภัยดีกว่านี้",
+    "strategy": "ผู้ที่ถืออยู่: ถือระยะยาวได้หากรับ valuation สูงได้ ติดตาม inside same-store sales และ fuel margin | นักลงทุนใหม่: รอโซน MOS 20% ที่ {{mos20}} | Bull case ต้องการ EPS +15%/ปี และ P/E ขาออกราว 30x",
+    "disclaimerSources": "ที่มาข้อมูล: Casey's Q2 FY2027 earnings release (financialcontent.com, Business Wire), Yahoo Finance (finance.yahoo.com), StockAnalysis.com (stockanalysis.com/stocks/casy), ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ตระกูลสมมติฐาน"
+    "valHint": "เฉลี่ย 2 วิธีอิงตลาด (P/E · EV/EBITDA)"
   },
   "catalysts": [
-    "<b>Rural monopoly moat:</b> ~65% ของสาขาเป็นร้านค้าปลีกเพียงแห่งเดียวในชุมชน ทำให้ pricing power และ traffic สูงกว่าคู่แข่งในเมือง",
-    "<b>Pizza & prepared food engine:</b> ร้านพิซซ่าอันดับ 5 ของสหรัฐ margin อาหารสูง 60-70% เป็น traffic driver ที่แข็งแกร่งและสร้าง loyalty",
-    "<b>400+ store expansion plan:</b> 3-year strategic plan เพิ่มสาขา 400+ แห่ง ทั้ง organic และ M&A ขยายฐาน EPS ต่อเนื่อง",
+    "<b>Pizza & prepared food:</b> ธุรกิจพิซซ่าเป็น traffic driver และสร้าง loyalty",
+    "<b>ขยายสาขา:</b> เป้า FY2027 ราว 140 สาขาจาก M&A และสร้างใหม่ · ครึ่งปีแรกสร้าง 31 ซื้อ 15 ปิด/ขาย 16 (รวม 2,974 สาขา ณ 31 ต.ค. 2026)",
     "<b>Fuel drives footfall:</b> เชื้อเพลิงดึง traffic แม้ margin ต่ำ แต่ inside store conversion สูง — Fuel เป็น traffic driver ไปยัง Snacks/Coffee/Pizza",
-    "<b>Private label & loyalty program:</b> Casey's Rewards 9 ล้านสมาชิก + private label เพิ่ม inside store margin และความถี่การซื้อ",
-    "<b>Defensive business model:</b> C-store เป็น necessity business Beta 0.62 ผันผวนน้อย เหมาะกับ market downturn และ defensive portfolio"
+    "<b>Inside sales:</b> บริษัทคาด inside same-store sales FY2027 โต 3–4.5% และ inside margin สูงกว่า 42%",
+    "<b>Defensive business model:</b> C-store เป็น necessity business เหมาะกับ market downturn และ defensive portfolio"
   ],
   "risks": [
-    "<b>Fuel margin volatility:</b> ราคาน้ำมันผันผวนกระทบ gross margin และ consumer traffic หากน้ำมันแพงขึ้นมาก",
+    "<b>Fuel margin volatility:</b> ราคาน้ำมันผันผวนกระทบ margin และปริมาณขาย · บริษัทคาด same-store fuel gallons FY2027 ที่ −2% ถึงทรงตัว",
     "<b>EV transition risk:</b> การขยายตัวของรถ EV ระยะยาวจะลด fuel demand — CASY กำลังลงทุน EV charging แต่ยังต้องพิสูจน์ economics",
-    "<b>Valuation premium risk:</b> P/E TTM ~28.8x สูงกว่ามัธยฐาน 5 ปี ~21.7x หากการเติบโตต่ำกว่าคาด P/E จะ compress ลงกดราคาหุ้น",
-    "<b>Integration risk:</b> M&A เร็วเกินไปอาจกดดัน ROIC และ execution quality โดยเฉพาะในตลาด rural ใหม่",
+    "<b>Valuation premium risk:</b> P/E ที่ราคาปัจจุบันสูงกว่ามัธยฐาน 5 ปี ~21.7x มาก หากการเติบโตต่ำกว่าคาด ตัวคูณอาจหดและกดราคาหุ้น",
+    "<b>Integration risk:</b> M&A เร็วเกินไปอาจกดดัน ROIC และ execution quality โดยเฉพาะในตลาดใหม่",
     "<b>Labor cost pressure:</b> ขั้นต่ำแรงงานเพิ่มขึ้นในหลายรัฐที่ CASY ดำเนินการ กดดัน inside store margin",
     "<b>Consumer spending slowdown:</b> ผู้บริโภครายได้ต่ำ/กลาง (ฐานลูกค้าหลัก CASY) เปราะบางในภาวะ inflation สูงหรือเศรษฐกิจชะลอ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $20.75 (TTM) × P/E เป้าหมาย 21.7x — มัธยฐานย้อนหลัง 5 ปีของ CASY เอง (FY2022–26: 21.7 / 18.2 / 20.3 / 27.2 / 30.5x, ราคาเฉลี่ยงวด ÷ EPS งวดนั้น)",
-      "P/BV เหมาะสม = (ROE 18.1% − g 9%)/(r 11% − g 9%) = 4.55x × BVPS $107 — สมมติฐาน (r,g) ชุดเดียว จึงนับเป็นตระกูลเดียวกับ DDM"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$808 (Buy — 19 analysts)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา CASY",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$24.02"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.80"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$27.62"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.10"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$31.56"
-          ],
-          [
-            "P/E ออก",
-            "30x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.50"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      432.37,
-      607.6,
-      946.74
-    ]
-  },
-  "_sig": "sha256:21187be76d1e2163272e7cb40e306ba5c52694f637fae7142c9fff7a27e97b57"
+  "_sig": "sha256:712eaa6b00d8f655ca042c7f4bb2cf006557c135ff17bb46d3b5a445c946b027"
 }
