@@ -7,19 +7,19 @@
   "meta": {
     "company": "Public Storage",
     "exchange": "NYSE",
-    "sub": "REIT self-storage รายใหญ่สุดในสหรัฐ • ~3,200 facilities • Public Storage + Shurgard (ยุโรป) • โมเดล high-margin low-capex • ปันผล $12/หุ้น/ปี",
+    "sub": "REIT self-storage รายใหญ่สุดในสหรัฐ • กว่า 4,500 แห่งหลังรวม National Storage Affiliates (NSA) • ถือหุ้น Shurgard (ยุโรป) • ปันผล $12/หุ้น/ปี",
     "sectorLine": "PSA · NYSE · Self-Storage REIT",
     "headerTags": [
       "Real Estate — REIT",
       "Self-Storage"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Public Storage Q3 2026 earnings release (SEC)",
+      "Public Storage FY2022 earnings release (SEC)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Public Storage Investor Relations",
-      "Macrotrends"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#da7418",
@@ -96,50 +96,60 @@
   },
   "fundamentals": {
     "dps": 12,
-    "shares": 194182693,
-    "peAvg5y": 28.7,
-    "eps": 10.48,
-    "occupancy": 91,
-    "roe": 20.2,
-    "roa": 8,
+    "shares": 194200972,
+    "eps": 9.51,
+    "occupancy": 92.2,
+    "roe": 15.6,
     "fy": {
       "period": "FY2025",
       "revenue": 4820000000
     },
-    "epsForward": 10,
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "gaap-ttm",
+    "ffoBasis": "coreFfo",
+    "ffoPerShare": 17,
+    "ffoForward": {
+      "value": 17,
+      "period": "FY2026E",
+      "low": 16.9,
+      "high": 17.1
+    }
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E (TTM)",
+      "method": "pffo",
+      "label": "P/Core FFO (มัธยฐานประวัติ)",
+      "family": "market",
       "inputs": {
-        "multiple": 28.7,
-        "multipleSource": "median5y"
+        "multiple": 18.3,
+        "multipleSource": "median5y",
+        "multipleRange": [
+          16.8,
+          22.8
+        ],
+        "medianWindow": "FY2021–2025"
       },
-      "family": "market"
+      "note": "Core FFO/หุ้น TTM $17.00 (ปี 2568 $16.97 ลบ 9 เดือนแรกปี 2568 $12.71 บวก 9 เดือนแรกปี 2569 $12.74) × มัธยฐานของราคาเฉลี่ยรายปี ÷ Core FFO/หุ้นปีเดียวกัน FY2021–2025 (22.8x, 20.7x, 16.8x, 18.3x, 17.0x) · Core FFO เป็นตัวเลข non-GAAP ของบริษัท · ตัวคูณมาจากประวัติ ไม่ใช่ตัวคูณปัจจุบัน ({{pffo}}) แม้จะใกล้กัน"
     },
     {
-      "method": "pe",
-      "label": "P/E (Forward FY2026E)",
+      "method": "ddm",
+      "label": "DDM / Gordon Growth Model",
+      "family": "rg",
       "inputs": {
-        "multiple": 28.7,
-        "multipleSource": "median5y",
-        "base": "epsForward"
+        "g": 3,
+        "r": 8
       },
-      "baseLabel": "FY2026E",
-      "family": "market"
+      "note": "g 3% และ r 8% เป็นสมมติฐานของผู้วิเคราะห์ · ปันผลปกติอยู่ที่ $12/ปี ตั้งแต่ปี 2566 จึงมีความเสี่ยงที่ g จะสูงเกินไป"
     }
   ],
   "fvWeights": null,
   "metrics": {
     "cards": [
       "mcap",
+      "pffo",
       {
-        "key": "peAvg5y",
+        "key": "ffoPerShare",
         "tone": "neu"
       },
-      "custom:0",
       {
         "key": "eps",
         "tone": "neu"
@@ -148,218 +158,121 @@
         "key": "revenueFy",
         "tone": "none"
       },
-      "custom:1",
       {
         "key": "occupancy",
-        "tone": "neu"
+        "tone": "pos"
       },
       "roe",
       "yield",
+      "custom:0",
+      "custom:1",
       "custom:2",
       "custom:3",
       "range52w"
     ],
     "custom": [
       {
-        "label": "Core FFO/Share",
-        "value": "$16.97",
-        "note": "+1.8% YoY (ตัวเลขรอบก่อน ไม่ได้ตรวจซ้ำ)",
+        "label": "Guidance Core FFO FY2026",
+        "value": "$16.90–$17.10",
+        "note": "ปรับขึ้นจาก $16.75–$17.05 (26 ต.ค. 2569)",
         "tone": "pos"
       },
       {
-        "label": "NOI Margin",
-        "value": "~73%",
-        "note": "high-margin low-capex",
-        "tone": "pos"
+        "label": "Same-store NOI Q3/2569",
+        "value": "+0.5%",
+        "note": "รายได้ same-store +0.5%",
+        "tone": "neu"
       },
       {
-        "label": "FY26E FFO/Share",
-        "value": "$16.35–$17.00",
-        "note": "Guidance กลางปี 2026 (ไม่ได้ตรวจซ้ำ)"
+        "label": "Core FFO/หุ้น Q3/2569",
+        "value": "$4.34",
+        "note": "+0.7% YoY",
+        "tone": "neu"
       },
       {
-        "label": "Same-Store NOI",
-        "value": "−0.5%",
-        "note": "Normalize หลัง COVID boom",
-        "tone": "neg"
+        "label": "Net Debt / EBITDA",
+        "value": "3.4x",
+        "note": "รวมหุ้นบุริมสิทธิ 4.7x (บริษัทรายงาน)"
       }
     ],
     "notes": {
-      "mcap": "~194M หุ้น (รวมทุกคลาส)",
-      "peAvg5y": "ช่วง 14.0–32.1x (FY2021–FY2025)",
-      "eps": "P/E ~28.3x · FY2026E EPS $10.00",
+      "mcap": "~194.2M หุ้น (รวมทุกคลาสและ units)",
+      "pffo": "มัธยฐาน 5 ปี 18.3x (ช่วง 16.8–22.8x)",
+      "ffoPerShare": "TTM ถึง 30 ก.ย. 2569",
+      "eps": "GAAP TTM · ถูกกดด้วยค่าเสื่อมราคา",
       "revenueFy": "+2.6% YoY",
-      "occupancy": "ฟื้นตัวหลัง COVID boom",
-      "roe": "REIT ใช้ leverage สูง",
-      "yield": "(คงที่ตั้งแต่ 2023)",
-      "range52w": "ราคาอยู่ครึ่งบนของกรอบ"
+      "occupancy": "same-store เฉลี่ย Q3 (+0.3 จุด YoY)",
+      "roe": "GAAP ROE (TTM)",
+      "yield": "{{dps}}/หุ้น ต่อปี",
+      "range52w": "ราคาอยู่ช่วงบนของกรอบ"
     },
-    "hint": "REIT — ใช้ Core FFO/share แทน EPS"
+    "hint": "REIT — วัดด้วย Core FFO และปันผล"
   },
   "scenarios": {
     "years": 3,
     "divIncluded": false,
     "perYear": null,
-    "driver": "eps",
-    "exitMetric": "pe",
+    "driver": "ffo",
+    "exitMetric": "pffo",
+    "exitDp": 1,
     "cases": [
       {
         "growth": 0,
-        "exitMultiple": 22,
+        "exitMultiple": 16.8,
         "divCum": 36,
-        "desc": "NOI ลด, supply กด, ดอกเบี้ยสูง"
+        "desc": "supply ใน Sunbelt กดค่าเช่า ต้นทุนดอกเบี้ยสูง ตัวคูณลงไปที่ต่ำสุดในรอบ 5 ปี"
       },
       {
         "growth": 3,
-        "exitMultiple": 26,
+        "exitMultiple": 18.3,
         "divCum": 36,
-        "desc": "EPS ฟื้นเล็กน้อย, occupancy คงที่ ~91%"
+        "desc": "same-store ฟื้นช้า ๆ synergy จาก NSA ทยอยเข้า ตัวคูณอยู่ที่มัธยฐาน"
       },
       {
-        "growth": 6,
-        "exitMultiple": 28.7,
+        "growth": 5,
+        "exitMultiple": 20.7,
         "divCum": 36,
-        "desc": "ดอกเบี้ยลด + ขยาย Shurgard, EPS โตและ re-rate ถึงมัธยฐาน"
+        "desc": "supply ลด ค่าเช่าเร่งตัว ดอกเบี้ยลง ตัวคูณกลับใกล้ระดับปี 2565"
       }
     ],
-    "exitDp": 1,
-    "note": "โปรเจกชันอิง EPS (TTM) ฐาน {{eps}} × P/E ออก 22x / 26x / 28.7x (ตัวบนสุดคือมัธยฐาน 5 ปี ตัวล่างสุดอิงปีที่ต่ำกว่ามัธยฐานมาก) + ปันผล $12/ปี × 3 ปี = $36 (ราคาเป้าคือสมมติฐาน ผลตอบแทนคำนวณจากจุดเข้าปัจจุบัน) FY2026E EPS ฉันทามติ $10.00 ต่ำกว่า TTM จึงตั้ง Bear ที่ EPS ไม่โต จุดเสี่ยง: EPS ไม่โตและ P/E ย่อลงต่ำกว่ามัธยฐาน → ผลตอบแทนใกล้ Bear"
+    "note": "<b>หมายเหตุ:</b> ฉากคำนวณจาก Core FFO/หุ้น TTM $17.00 × P/Core FFO ปลายทาง อัตราเติบโตเป็นสมมติฐานของผู้วิเคราะห์ ปันผลรวม 3 ปีคิดที่ $12/ปีคงที่ ผลตอบแทนในตารางเป็นส่วนต่างราคา ยังไม่รวมปันผล · ราคาเป้า Base สูงกว่า FV เพราะรวมการเติบโต 3 ปี"
   },
   "analyst": {
-    "target": 336.33,
-    "n": null,
+    "target": 349.67,
+    "n": 18,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา PSA เคลื่อนไหวในกรอบกว้างตลอดปี มีจุดต่ำช่วง ธ.ค. 68 ที่ $259.50 (ดอกเบี้ยสูง กดดัน REIT) จากนั้นฟื้นแรงแตะจุดสูงสุดของกราฟ $324.17 (ก.ค. 69) ก่อนย่อลงมาที่ {{px}} ในเดือน ก.ย. 69 ราคาปัจจุบันอยู่ใกล้ Fair Value {{fv}} (MOS {{mos}})",
-    "valuation": "ทั้ง 2 ขาเป็นตระกูล P/E เดียวกัน (มัธยฐาน 28.7x) จึงเป็นการประเมินแบบตระกูลเดียว: ตัวคูณมัธยฐานมาจากช่วงกว้าง 14.0–32.1x ถ้าใช้ 25.6x (FY2023) FV จะลดลงราว 11% ถ้าใช้ 32.1x จะสูงขึ้นราว 12% — MOS จึงไวต่อสมมติฐานนี้ ทั้งนี้ EPS GAAP ของ REIT รวมค่าเสื่อมราคา ตัวคูณ P/FFO ที่วัดจริงไม่มีในชุดข้อมูลรอบนี้ ราคาปัจจุบัน {{px}} ใกล้เคียง FV มาก อยู่ใน \"fairly-valued zone\" (MOS {{mos}}) P/E TTM ปัจจุบันใกล้มัธยฐาน 5 ปี 28.7x ราคาซื้อขายจึงอยู่ในย่านปกติของตัวเอง",
-    "gauge": "ราคาปัจจุบัน {{px}} ใกล้เคียง Fair Value {{fv}} มาก — อยู่ใน \"เหมาะสมพอดี\" โซน MOS 20% ({{mos20}}) อยู่ห่างลงไปพอสมควร ต้องรอปรับฐาน เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}, ฉันทามติ Hold) สะท้อนมุมมอง \"เหมาะสม-มี upside จำกัด\" · เป้านี้เป็นบริบท ไม่ได้นับเป็นขาของ Fair Value",
-    "mos": "ราคาใกล้เคียงหรือสูงกว่ามูลค่าเหมาะสมเล็กน้อย — ไม่มี Margin of Safety · รอย่อก่อนเข้าหนัก",
-    "verdictHeadline": "REIT คุณภาพสูง — ใกล้เคียงมูลค่าเหมาะสม",
-    "verdictBody": "Public Storage คือ REIT self-storage อันดับ 1 สหรัฐ ด้วย NOI margin ~73%, ปันผลคงที่ $12/ปี (yield ~4.0%) และโมเดลธุรกิจ high-margin low-capex ที่ยืดหยุ่นต่อวัฏจักรเศรษฐกิจ อย่างไรก็ตาม FFO growth ชะลอเหลือ ~2% หลัง COVID boom ราคาปัจจุบัน {{px}} ใกล้เคียง FV {{fv}} (MOS {{mos}}) P/E ~28.3x ใกล้มัธยฐาน 5 ปี 28.7x นักวิเคราะห์เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}, Hold) เหมาะเป็น income play ระยะยาว รอย่อเพิ่มเพื่อ margin of safety ที่มากขึ้น (การประเมินตระกูลเดียว จึงไวต่อสมมติฐานตัวคูณ)",
-    "strategy": "Income play คุณภาพสูง — ราคาปัจจุบันใกล้เคียงมูลค่าเหมาะสมแล้ว (MOS {{mos}}) รอย่อลงมาทยอยสะสมใต้ {{fv}} หรือถือต่อเก็บ yield ~4.0% ถ้ามีต้นทุนต่ำอยู่แล้ว ไม่เหมาะสำหรับ growth investor เนื่องจาก FFO growth ชะลอ",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com / Yahoo Finance / Public Storage Investor Relations / Macrotrends · ราคา ณ {{priceDate}}"
+    "chart": "ราคา PSA ฟื้นจากโซนต่ำของรอบปีขึ้นมาอยู่ช่วงบนของกรอบ 52 สัปดาห์ ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}})",
+    "valuation": "<b>หมายเหตุ:</b> FV เฉลี่ยสองตระกูลเท่ากัน คือ P/Core FFO มัธยฐานประวัติ ({{leg1}}) และ DDM ({{leg2}}) สองขาห่างกันเพราะขาแรกใช้ราคาที่ตลาดเคยจ่ายในช่วงปี 2564–2565 ซึ่งตัวคูณสูง ส่วน DDM ขึ้นกับ r และ g ความไว: ตัวคูณ 16.8x–22.8x ให้ขาแรกราว $286–$388 · DDM เมื่อ g 2%–4% ได้ราว $204–$312 และเมื่อ r 7.5%–8.5% ได้ราว $225–$275 (ตัวเลขผู้วิเคราะห์) ดีลที่ปิดแล้ว: NSA (22 ก.ค. 2569 แลกหุ้นทั้งหมด) และ PS Canada (1 ก.ย. 2569 ราว $1.2B รวมหนี้ที่รับมา) เข้าตัวเลข TTM เพียงบางส่วน โดยบริษัทคาด NSA ไม่มีผลต่อ Core FFO ปี 2569 และคาด synergy $110–130M ต่อปีภายใน 3–4 ปี ถ้าผู้วิเคราะห์สมมติว่า Core FFO/หุ้นเพิ่มอีก $0.50 ขาแรกจะเพิ่มราว $9 และ FV เพิ่มราว $5 ซึ่งยังต่ำกว่าราคา ไม่ใช้ DCF และเป้านักวิเคราะห์ ({{analyst.target}}) เป็นบริบทเท่านั้น",
+    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} โซน MOS 20% ({{mos20}}) อยู่ต่ำกว่าราคามาก เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}, ฉันทามติ Hold) มองบวกกว่าการประเมินนี้ · เป้านี้เป็นบริบท ไม่ได้นับเป็นขาของ Fair Value",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม ไม่มี Margin of Safety · รอราคาย่อก่อนเข้าซื้อ",
+    "verdictHeadline": "REIT คุณภาพสูง — ราคานำมูลค่าเหมาะสมไปแล้ว",
+    "verdictBody": "Q3/2569 Core FFO/หุ้น $4.34 (+0.7% YoY) same-store NOI +0.5% และบริษัทปรับ guidance Core FFO ปี 2569 ขึ้นเป็น $16.90–$17.10 หลังปิดดีล NSA และ PS Canada ณ ราคา {{px}} คิดเป็น P/Core FFO {{pffo}} เทียบ Fair Value {{fv}} (MOS {{mos}}) ปันผลให้ผลตอบแทน {{yield}} ธุรกิจแข็งแรงแต่ราคายังไม่เปิดส่วนเผื่อความปลอดภัย",
+    "strategy": "ผู้ถืออยู่แล้วถือรับปันผล {{yield}} ได้ ผู้ยังไม่ถือรอราคาย่อลงใกล้หรือต่ำกว่า {{fv}} ก่อนทยอยสะสม ติดตามการรวม NSA, supply ใน Sunbelt และงบ Q4/2569 (กำหนด 11 ก.พ. 2570 ตาม StockAnalysis)",
+    "disclaimerSources": "ข้อมูลอ้างอิง: Core FFO, guidance, ดีล, งบดุล จากข่าวผลประกอบการ Q3/2569 ของบริษัท (26 ต.ค. 2569) · Core FFO ปี 2564–2565 จากข่าวผลประกอบการ FY2022 (SEC) · ปี 2566–2568 จากสรุปผลการค้นหา · ราคาเฉลี่ยรายปีจาก tools ของรายงาน · EPS และเป้านักวิเคราะห์จาก StockAnalysis.com / Yahoo Finance · ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "2 ขา — P/E มัธยฐานย้อนหลัง (ตระกูลเดียว)",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโตของ EPS และ EPS ในอนาคต"
+    "valHint": "2 วิธี: P/Core FFO และ DDM",
+    "disclaimerAssump": " ตัวคูณ P/Core FFO, อัตราเติบโตปันผล (g), required return (r) และอัตราเติบโต Core FFO ในฉาก · PSA เป็น REIT จึงใช้ Core FFO แทน GAAP EPS"
   },
   "catalysts": [
-    "<b>Scale moat อันดับ 1 US:</b> ~3,200 facilities ใน 40 รัฐ + brand recognition กัน churn ลูกค้า",
-    "<b>High-margin low-capex:</b> NOI margin ~73% + maintenance capex ต่ำมาก → FCF แข็ง จ่ายปันผลได้คงที่",
-    "<b>Shurgard Europe + Simply Self Storage:</b> ขยายรายได้นอก US กระจาย risk ภูมิศาสตร์",
-    "<b>ดอกเบี้ยขาลง:</b> Fed ลด rate → ต้นทุนหนี้ลด + re-rate P/FFO REIT ทั้งกลุ่ม",
-    "<b>Urbanization + downsizing:</b> demand self-storage เชิงโครงสร้างจาก baby boomers + คนย้ายเมือง",
-    "<b>ปันผล yield ~4.0% คงที่:</b> income play คุณภาพในพอร์ต defensive"
+    "<b>Scale อันดับ 1:</b> กว่า 4,500 แห่งหลังรวม NSA ได้เปรียบด้านแบรนด์และระบบปฏิบัติการ",
+    "<b>Synergy จาก NSA:</b> บริษัทคาด $110–130M ต่อปีภายใน 3–4 ปี",
+    "<b>ค่าเช่าลูกค้าใหม่ฟื้น:</b> move-in rate Q3/2569 +9.3% (จาก earnings call)",
+    "<b>ขยายสู่แคนาดา:</b> ปิดดีล PS Canada 68 แห่ง",
+    "<b>Supply ใหม่ชะลอ:</b> ผู้บริหารคาดว่าจะช่วยให้ Sunbelt ฟื้น",
+    "<b>งบดุลแข็งแรง:</b> เครดิต A2 / A สภาพคล่องราว $4.1B"
   ],
   "risks": [
-    "<b>FFO growth ชะลอ ~2%:</b> same-store NOI −0.5% ปี 2025 จาก move-in rate / occupancy normalize หลัง COVID boom",
-    "<b>Supply ใหม่บางตลาด:</b> Sunbelt (Texas, Florida) มี new supply กด rental rate",
-    "<b>ดอกเบี้ยยังสูง:</b> กดดัน P/FFO multiple + ต้นทุนหนี้ (PSA มี debt/equity สูง ตามธรรมชาติ REIT)",
-    "<b>Valuation ใกล้/เกินมูลค่าเล็กน้อย:</b> MOS {{mos}} → upside ระยะสั้นจำกัด จนกว่า FFO จะเร่งตัวหรือราคาย่อ",
-    "<b>Consumer discretionary:</b> ถ้า macro อ่อน → ลูกค้า downsize/ยกเลิก unit กด occupancy",
-    "<b>Competition:</b> Extra Space Storage, CubeSmart ขยายตัว + แพลตฟอร์ม digital booking กด brand premium"
+    "<b>โตช้า:</b> Core FFO/หุ้น Q3 +0.7% และ guidance same-store NOI ปี 2569 อยู่ที่ −0.8% ถึง +0.2%",
+    "<b>Supply ใน Sunbelt:</b> ยังกดดันบางตลาด",
+    "<b>การรวมกิจการ:</b> ค่าซ่อมและหนี้สูญจากพอร์ต NSA สูงขึ้นในระยะสั้น และ synergy อาจล่าช้า",
+    "<b>ดอกเบี้ย:</b> หนี้ครบกำหนด $650M ใน Q4/2569 และตราสารใหม่มีต้นทุนสูงกว่าเฉลี่ย 3.6%",
+    "<b>Valuation:</b> MOS {{mos}} หากตัวคูณย่อ ราคามีโอกาสปรับลง",
+    "<b>เศรษฐกิจอ่อน:</b> ลูกค้าลดการเช่าพื้นที่ กด occupancy"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $10.48 (TTM) × P/E 28.7x — มัธยฐานย้อนหลัง 5 ปีของ PSA เอง (FY2021–FY2025 ช่วง 14.0–32.1x) ที่มาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน",
-      "EPS $10.00 (FY2026E ฉันทามติ) × P/E 28.7x — ตัวคูณมัธยฐานเดียวกัน · ตระกูลเดียวกับวิธี 1 นับเป็นหนึ่งเสียง"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$336 (Hold)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.48"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$36.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$11.45"
-          ],
-          [
-            "P/E ออก",
-            "26x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$36.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.48"
-          ],
-          [
-            "P/E ออก",
-            "28.7x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$36.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      230.56,
-      297.76,
-      358.24
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน $10.48",
-    "legend": [
-      {
-        "text": "ราคา PSA",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 294,
-    "fvRange": [
-      287,
-      301
-    ]
-  },
-  "_sig": "sha256:63d81a1dfaae028c614c883004199cfec93b5f4ea5a70faa1172044eb5a0266a"
+  "_sig": "sha256:0b0c98d0f92a456cd30adeae1f72701c6a5285e706888da5ac833cc9dc88d01c"
 }
