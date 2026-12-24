@@ -7,17 +7,17 @@
   "meta": {
     "company": "Charles Schwab Corporation",
     "exchange": "NYSE",
-    "sub": "Online brokerage & wealth management • ~$11.8T client assets • TD Ameritrade integration complete • Net interest income + trading fees + asset mgmt fees",
+    "sub": "Brokerage, wealth management และ banking • สินทรัพย์ลูกค้า $13.33T (30 ก.ย. 2569) • รายได้หลักจากดอกเบี้ยสุทธิ ค่าจัดการสินทรัพย์ และการซื้อขาย",
     "headerTags": [
       "Financial Services",
       "Brokerage & Wealth Mgmt"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
-      "Investing.com",
-      "StockAnalysis.com"
+      "Schwab Q3 2026 earnings release (SEC ex-99.1)",
+      "StockAnalysis.com",
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#0099d5",
@@ -93,27 +93,28 @@
     }
   },
   "fundamentals": {
-    "eps": 5.49,
+    "eps": 6.12,
     "dps": 1.28,
-    "bvps": 25.42,
-    "shares": 1729335714,
-    "peAvg5y": 23.6,
-    "revenue": 26000000000,
-    "roe": 20,
+    "bvps": 26.21,
+    "shares": 1726007705,
+    "peAvg5y": 19.5,
+    "revenue": 27061000000,
+    "roe": 24.7,
     "roa": 2,
-    "aum": 11800000000000,
+    "aum": 13330000000000,
     "beta": 0.77,
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (กำไร adjusted)",
       "inputs": {
-        "multiple": 23.6,
+        "multiple": 19.5,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS adjusted TTM $6.12 (9 เดือนแรกปี 2569 $4.73 + Q4/2568 $1.39) × 19.5x ซึ่งเป็นมัธยฐานของราคาเฉลี่ยทั้งปี ÷ EPS adjusted ปี 2564–2568 (ช่วง 18.4–21.9x) ตัวตั้งและตัวคูณฐานเดียวกัน"
     },
     {
       "method": "pbv",
@@ -122,11 +123,8 @@
         "g": 5,
         "r": 9
       },
-      "override": {
-        "roe": 20.3,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "rg"
+      "family": "rg",
+      "note": "(ROE − g)/(r − g) × BVPS โดย ROE adjusted TTM ราว 24.7% เป็นค่าที่ผู้วิเคราะห์คำนวณจากกำไร adjusted ส่วนของผู้ถือหุ้นสามัญ ÷ ส่วนของผู้ถือหุ้นสามัญเฉลี่ย 5 ไตรมาส · BVPS $26.21 ณ 30 ก.ย. 2569 · r และ g เป็นสมมติฐาน"
     }
   ],
   "fvWeights": null,
@@ -154,29 +152,29 @@
     "custom": [
       {
         "label": "Net Interest Margin",
-        "value": "2.88%",
-        "note": "Q1'26; NII $3.14B/qtr",
+        "value": "3.04%",
+        "note": "Q3/2569; Q3/2568 = 2.88%",
         "tone": "pos"
       },
       {
-        "label": "Trading Revenue",
-        "value": "$1.09B/qtr",
-        "note": "+20% YoY; DAT record 9.9M"
+        "label": "Daily Average Trades",
+        "value": "10.7 ล้าน",
+        "note": "Q3/2569; +44% YoY"
       }
     ],
     "notes": {
-      "mcap": "~1.73B shares outstanding",
-      "pe": "EPS diluted TTM {{eps}}",
-      "peAvg5y": "มัธยฐาน · ช่วง 19.3–25.1x จาก 5 FY",
-      "pbv": "BVPS ~{{bvps}} (StockAnalysis)",
-      "revenue": "+20% YoY; FY25 $23.9B",
-      "eps": "diluted TTM; FY25 $4.65",
-      "roe": "Q1'26 ann. ROE ~23%; ฟื้นตัวต่อเนื่อง",
-      "aum": "+19% YoY; Q1'26 record",
-      "yield": "ขึ้น 19% เม.ย. 2569",
-      "beta": "ต่ำกว่าตลาด; ผันผวนน้อย"
+      "mcap": "หุ้นคงเหลือราว 1.73B หุ้น",
+      "pe": "EPS adjusted TTM {{eps}}",
+      "peAvg5y": "มัธยฐาน adjusted ปี 2564–2568 ช่วง 18.4–21.9x",
+      "pbv": "BVPS {{bvps}} ณ 30 ก.ย. 2569",
+      "revenue": "TTM; Q3/2569 $7.17B (+17% YoY)",
+      "eps": "adjusted TTM; GAAP TTM $5.85",
+      "roe": "adjusted TTM (ผู้วิเคราะห์คำนวณ)",
+      "aum": "+15% YoY ณ 30 ก.ย. 2569",
+      "yield": "ปันผลรายไตรมาส $0.32",
+      "beta": "ต่ำกว่าตลาด"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 — TTM"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 — งบถึง Q3/2569"
   },
   "scenarios": {
     "years": 3,
@@ -189,158 +187,60 @@
         "growth": 2,
         "exitMultiple": 13,
         "divCum": 3.9,
-        "desc": "อัตราดอกเบี้ยสูงนาน NIM ทรง, trading ชะลอ"
+        "desc": "ดอกเบี้ยลดลงหรือลูกค้าย้ายเงินสดออก รายได้ดอกเบี้ยชะลอ การซื้อขายกลับสู่ระดับปกติ"
       },
       {
         "growth": 9,
         "exitMultiple": 18,
         "divCum": 4.2,
-        "desc": "AUM เติบโต + NIM ฟื้น + TD synergy เต็มที่"
+        "desc": "สินทรัพย์ลูกค้าเติบโตต่อเนื่อง NIM ทรงตัว และซื้อหุ้นคืน"
       },
       {
         "growth": 14,
         "exitMultiple": 21,
         "divCum": 4.5,
-        "desc": "Fed cut อีก 200bps, AUM แตะ $15T, buyback ขนาดใหญ่"
+        "desc": "สินทรัพย์ลูกค้าไหลเข้าแรง การปล่อยสินเชื่อและการซื้อขายขยายตัวต่อ"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 6.49,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "การฉายภาพข้างต้นอิงสมมติฐาน EPS ฐาน $6.49 (FY2026e ตาม consensus ของ StockAnalysis) และ P/E exit ที่ต่างกัน (Bear 13x ต่ำกว่าช่วงประวัติ 19.3–25.1x, Base 18x, Bull 21x) ราคาเป้าเป็นสมมติฐานของผู้วิเคราะห์ Base case ให้เป้า $151 ซึ่งสูงกว่า FV เพราะใช้ EPS ปี 3 ที่โตต่อเนื่อง ขณะที่ FV วัดจาก EPS ปัจจุบัน หุ้น SCHW มี operating leverage สูง — AUM ทุก $1T เพิ่ม asset mgmt fee ~$3–4B/ปี อัตโนมัติ ไม่ต้องเพิ่มต้นทุนมาก ความเสี่ยงหลักคือ ดอกเบี้ย Fed (กระทบ NIM) และ cash sorting ที่อาจกลับมาหาก Fed ถือ rates สูงนานผิดคาด"
+    "note": "ฉากทั้งหมดเริ่มจาก EPS adjusted TTM $6.12 และ P/E exit 13x / 18x / 21x (ประวัติ adjusted ปี 2564–2568 อยู่ที่ 18.4–21.9x · Bear ตั้งให้ต่ำกว่าช่วงนี้) อัตราการเติบโตและ exit multiple เป็นสมมติฐานของผู้วิเคราะห์ ไม่ใช่ guidance ของบริษัท เป้า Base สูงกว่า FV เพราะใช้กำไรปีที่ 3"
   },
   "analyst": {
-    "target": 125,
-    "n": null,
+    "target": 116.09,
+    "n": 22,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-25"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนของ SCHW ช่วง 12 เดือนที่ผ่านมาเพิ่มขึ้น ~11% จาก $94.52 (ต.ค. 2568) สู่ราคาล่าสุด {{px}} จุดสูงสุดของราคาปิดรายเดือนคือ $109.82 ในเดือน ส.ค. 2569 และจุดต่ำคือ $87.35 ในเดือน พ.ค. 2569 ก่อนฟื้นขึ้นมาเหนือ $100 ตั้งแต่เดือน ก.ค. 2569 (ข้อมูลจากกราฟรายเดือน ไม่ได้ระบุสาเหตุของการเคลื่อนไหว)",
-    "valuation": "P/E valuation ให้ $130 (ตัวคูณอิงตลาด/ประวัติ) ขณะที่ Justified P/BV ให้ $97 (ตัวคูณอิงสมมติฐาน r,g) — สองวิธีต่างตระกูลกัน ห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยเท่ากันได้ FV = ($130 + $97)/2 ≈ {{fv}} ความอ่อนไหว: ถ้าใช้ P/E 19.3x (ต่ำสุดของช่วงประวัติ) ขา P/E = $106 และ FV ≈ $102 ส่วนถ้าใช้ 25.1x ขา P/E = $138 และ FV ≈ $118 หมายเหตุ: DDM (r 9%) ให้ค่าต่ำมากเพราะ payout ต่ำ (ปันผล {{dps}}/ปี) จึงไม่นับเป็นขา · เป้าเฉลี่ยนักวิเคราะห์ $124.95 (20 คน, Buy) ใช้เป็นบริบทเปรียบเทียบเท่านั้น ไม่ได้เป็นส่วนของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ระหว่างโซน MOS 20% ({{mos20}}) และ Fair Value ({{fv}}) — ใกล้ FV มาก เป้าเฉลี่ยนักวิเคราะห์ $124.95 อยู่เหนือ FV ของเรา ซึ่งอิงมัธยฐาน P/E ย้อนหลังและ Justified P/BV ไม่ได้อิงเป้านักวิเคราะห์ จุดซื้อที่ MOS 20% คือ {{mos20}} ซึ่งอยู่ใกล้แนวรับ 52 สัปดาห์ที่ $83.96 พอสมควร",
-    "mos": "MOS ต่ำ — ราคาใกล้ Fair Value ส่วนเผื่อความปลอดภัยยังบาง • ทยอยสะสมได้เมื่อราคาย่อเข้าใกล้โซน MOS 20%",
-    "verdictHeadline": "SCHW — ธุรกิจ Wealth Mgmt ที่ฟื้นตัวแล้ว ราคาใกล้มูลค่าเหมาะสม",
-    "verdictBody": "Charles Schwab คือบริษัทที่ผสม brokerage + wealth management + banking ขนาดใหญ่ที่สุดใน US ด้วย AUM $11.8T และบัญชีลูกค้า 39 ล้านใบ หลังผ่านพ้นวิกฤต cash sorting ปี 2566–67 กำไรฟื้นชัดเจน: EPS diluted TTM {{eps}} เทียบ FY2025 $4.65 และ FY2024 $2.99 ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} เล็กน้อย และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ $124.95 ส่วนเผื่อความปลอดภัยยังบาง",
-    "strategy": "ราคาปัจจุบัน {{px}} มี MOS {{mos}} ถึง Fair Value — ถือ/ทยอยสะสมเล็กน้อยได้ แต่รอเพิ่มน้ำหนักที่โซน MOS 20% ({{mos20}}) Base case ให้ผลตอบแทนรวมราว +48% ใน 3 ปี (รวมปันผล) ส่วน Bear ราว −11% และ Bull ราว +96% ถ้า EPS โตตามสมมติฐาน Risk หลักคือ Fed ค้าง rate สูงนาน + TD Bank ขาย block shares — เหมาะกับนักลงทุนระยะกลาง-ยาว ที่รับความผันผวนระยะสั้นได้",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา/chart), StockAnalysis.com (งบการเงิน/สถิติ), Investing.com (ราคา cross-check), MarketBeat/Public.com (consensus นักวิเคราะห์), SEC 8-K Q1'26 (ผลประกอบการ), Charles Schwab Press Room (ปันผล)"
+    "chart": "กราฟแสดงราคาปิดรายเดือนของ SCHW ย้อนหลังราว 12 เดือน ราคาล่าสุดที่ใช้ในรายงานคือ {{px}} ผลประกอบการ Q3/2569 ที่ประกาศ 15 ต.ค. 2569 เป็นกำไรต่อหุ้นสูงสุดเป็นประวัติการณ์ (GAAP $1.62 · adjusted $1.69) กราฟอย่างเดียวไม่บอกสาเหตุของการเคลื่อนไหวราคา",
+    "valuation": "ใช้กำไร adjusted ตลอดทั้งสองฝั่ง: P/E ให้{{leg1}} (ยึดตลาด/ประวัติของหุ้นเอง) และ Justified P/BV ให้ {{leg2}} (อิงสมมติฐาน r, g) ห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยเท่ากัน FV ≈ {{fv}} · ความไว: P/E 18.4x–21.9x ให้ FV ราว $121–132 · r 9.5% ถึง 8.5% ให้ FV ราว $117–133 ส่วนต่าง r − g แคบเพียง 4 จุด ขา P/BV จึงไวมาก · ไม่ใช้ DDM เพราะ payout ต่ำ (ปันผล {{dps}}/ปี) และไม่ใช้ DCF เพราะกระแสเงินสดของธุรกิจธนาคาร/โบรกเกอร์แกว่งตามเงินฝากลูกค้า · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (22 ราย) เป็นบริบทเท่านั้น",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} และจุดซื้อ MOS 20% ที่ {{mos20}} · กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}}",
+    "mos": "MOS {{mos}} จาก FV ที่อิงกำไร adjusted — กำไรช่วงนี้ได้แรงหนุนจากการซื้อขายและสินเชื่อ margin ที่สูง จึงควรเผื่อความเสี่ยงที่กำไรย่อลง",
+    "verdictHeadline": "SCHW — กำไรทำสถิติใหม่ ราคาต่ำกว่ามูลค่าประเมิน",
+    "verdictBody": "Q3/2569 รายได้ $7.17B (+17% YoY) EPS adjusted $1.69 (+29%) NIM 3.04% สินทรัพย์ลูกค้า $13.33T และ core net new assets $190.4B ราคา {{px}} เทียบ Fair Value {{fv}} ให้ MOS {{mos}} FV สูงขึ้นจากรอบก่อนจากการใช้ ROE และ BVPS ล่าสุดบนฐาน adjusted ข้อควรระวังคือกำไรไวต่อดอกเบี้ย ระดับการซื้อขาย และพฤติกรรมเงินสดของลูกค้า",
+    "strategy": "ที่ราคา {{px}} (MOS {{mos}}) ทยอยสะสมได้ โดยเพิ่มน้ำหนักถ้าราคาอยู่ต่ำกว่า {{mos20}} และติดตามงบ Q4/2569 (คาดประกาศ 21 ม.ค. 2570) ผลตอบแทน 3 ปีในตารางฉากเป็นสมมติฐาน ไม่ใช่การคาดการณ์ของบริษัท",
+    "disclaimerSources": "แหล่งข้อมูล: Schwab Q3 2026 earnings release (SEC ex-99.1, 15 ต.ค. 2569) และสำเนา Business Wire, release ปีก่อนหน้า (กำไร adjusted), StockAnalysis.com (BVPS/สถิติ), Yahoo Finance (ราคา)"
   },
   "text": {
-    "valHint": "2 วิธีหลัก",
+    "valHint": "2 วิธี · กำไร adjusted",
     "chartHint": "— รายเดือน"
   },
   "catalysts": [
-    "<b>AUM ทะลุ $11.8T สร้าง recurring fee income:</b> ทุก 10% ของ AUM ที่เพิ่มขึ้น = รายได้ asset mgmt เพิ่ม ~$7B/ปี โดยไม่ต้องเพิ่ม fixed cost ต่างจาก bank ทั่วไป",
-    "<b>TD Ameritrade integration เสร็จสมบูรณ์:</b> cost synergy เต็มประสิทธิภาพตั้งแต่ปลาย 2566; ลูกค้า 39.1 ล้านบัญชีเป็นฐานที่ใหญ่ที่สุดในอุตสาหกรรม",
-    "<b>NIM ฟื้นตัว + Bank deposit repricing:</b> เงินฝากที่กลับมาหลัง cash sorting ฟื้น Q4'24–Q1'26; NIM 2.88% ยังมีโอกาสขยายอีกถ้า Fed cut",
-    "<b>Record trading revenue:</b> DAT (Daily Average Trades) ทำ record 9.9M/วัน ใน Q1'26; retail trading ยังแข็งแกร่ง + expansion ใน options & futures",
-    "<b>ปันผลขึ้น 19% + Buyback:</b> Board เพิ่งขึ้นปันผลเป็น $0.32/quarter (ม.ค. 2569); capital return แข็งแกร่งหลัง capital surplus จากการ run-off",
-    "<b>Schwab Advisor Services ครองตลาด RIA:</b> เป็น custodian อันดับ 1 ของ RIA ใน US (>$1T AUM ผ่าน RIA channel) — โตเร็วกว่า retail brokerage"
+    "<b>สินทรัพย์ลูกค้าไหลเข้า:</b> core net new assets Q3/2569 $190.4B (+38% YoY) สินทรัพย์ลูกค้ารวม $13.33T",
+    "<b>ฐานลูกค้าใหญ่:</b> บัญชีรวม 48.6 ล้านบัญชี เปิดบัญชี brokerage ใหม่ 1.2 ล้านบัญชีในไตรมาส",
+    "<b>NIM ขยาย:</b> 3.04% เทียบ 2.88% ใน Q3/2568",
+    "<b>สินเชื่อเติบโต:</b> สินเชื่อธนาคาร $72.3B (+35% YoY) และ Pledged Asset Line $37.3B (+59%)",
+    "<b>คืนทุนผู้ถือหุ้น:</b> ซื้อหุ้นคืน $0.5B ใน Q3/2569 และปันผลรายไตรมาส $0.32",
+    "<b>ขยายผลิตภัณฑ์:</b> ซื้อ Forge Global (ตลาดหุ้นบริษัทนอกตลาด) เสร็จ 2 มี.ค. 2569 และขยายบริการสินทรัพย์ดิจิทัล"
   ],
   "risks": [
-    "<b>ความเสี่ยง NIM จาก Fed policy:</b> รายได้ดอกเบี้ยสุทธิ ~48% ของรายได้รวม — ถ้า Fed ไม่ cut หรือ cut ช้า NIM จะถูกกดโดย funding cost สูง",
-    "<b>Cash sorting อาจกลับมา:</b> ปี 2566–67 เงินฝากไหลออกซื้อ money market funds ~$150B — risk ยังคงอยู่ถ้า spread ระหว่าง money market กับ bank deposit กลับมากว้าง",
-    "<b>โครงสร้าง balance sheet ไวต่อดอกเบี้ย:</b> Schwab ถือ bond portfolio ขนาดใหญ่ที่มี unrealized loss — ถ้าต้องขาย (ไม่น่าเป็น) จะกระทบทุน",
-    "<b>Competition จาก fee-free platforms:</b> Robinhood, Interactive Brokers ยังดึงดูด young retail investors — Schwab สู้ได้ด้วยบริการ full-service แต่ market share หายไปบ้าง",
-    "<b>TD Bank Group shareholding:</b> TD ยังถือหุ้น SCHW ~10% หลังขาย TD Ameritrade; การขายหุ้นขนาดใหญ่อาจกดราคาระยะสั้น",
-    "<b>Regulatory risk / capital requirements:</b> ในฐานะ SLHC (Savings and Loan Holding Company) อาจถูกเพิ่มเกณฑ์ capital buffer ซึ่งจำกัด buyback"
+    "<b>ดอกเบี้ย:</b> รายได้ดอกเบี้ยสุทธิราว 48% ของรายได้ Q3/2569 การเปลี่ยนดอกเบี้ยกระทบ NIM โดยตรง",
+    "<b>เงินสดลูกค้าย้ายออก:</b> ถ้าลูกค้าย้ายเงินฝากไปสินทรัพย์ผลตอบแทนสูงกว่า ต้นทุนเงินทุนจะสูงขึ้น เช่นที่เกิดในปี 2566",
+    "<b>การซื้อขายและ margin อยู่ระดับสูง:</b> สินเชื่อ margin $187.9B และ DAT 10.7 ล้าน อาจลดลงเร็วเมื่อตลาดปรับฐาน",
+    "<b>งบดุลไวต่อดอกเบี้ย:</b> การคำนวณเงินกองทุน adjusted ยังมีรายการ AOCI ติดลบราว $10.4B (Tier 1 leverage adjusted 7.0%)",
+    "<b>การแข่งขัน:</b> แพลตฟอร์มค่าธรรมเนียมต่ำแย่งลูกค้ารายย่อยและกดค่าธรรมเนียม",
+    "<b>เกณฑ์กำกับ:</b> ข้อกำหนดเงินกองทุนที่เข้มขึ้นอาจจำกัดการซื้อหุ้นคืน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $5.49 (TTM diluted) × P/E 23.6x = $129.6 — P/E 23.6x คือมัธยฐานย้อนหลัง 5 FY (ราคาเฉลี่ยของปี ÷ EPS ของปีนั้น ช่วง 19.3–25.1x) ที่มาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน",
-      "P/BV เหมาะสม = (ROE 20.3% − g 5%)/(r 9% − g 5%) ≈ 3.8x × BVPS $25.42 = $97 — r และ g เป็นสมมติฐานของผู้วิเคราะห์ (ROE 20.27% และ BVPS จาก StockAnalysis)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (adj FY2026e) • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$125 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา SCHW",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.89"
-          ],
-          [
-            "P/E ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.90"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.40"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.20"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +14%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.62"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.50"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      89.53,
-      151.29,
-      201.92
-    ]
-  },
-  "_sig": "sha256:c9cc27b178bb383925075187b36f1a29a3d61dee2d59664c5e0078b53113474e"
+  "_sig": "sha256:cd01f8852e3c363ee10fbbfd52fffb74344c6081792a48f38a52bd62b4155d91"
 }
