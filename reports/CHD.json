@@ -7,17 +7,17 @@
   "meta": {
     "company": "Church & Dwight Co., Inc.",
     "exchange": "NYSE",
-    "sub": "Consumer staples compounder: Arm & Hammer, OxiClean, Trojan, Vitafusion, Batiste, Waterpik, Flawless, Therabreath • Evergreen M&A strategy (1-2 brands/year) • 14 of 15 years double-digit EPS growth • International expansion • ~80% US / ~20% international",
+    "sub": "ผู้ผลิตสินค้าอุปโภคในบ้านและของใช้ส่วนตัว • Arm & Hammer • OxiClean • Trojan • Batiste • Waterpik • Therabreath • Hero • Touchland",
     "headerTags": [
       "Consumer Staples",
       "Household & Personal Care"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "ผลประกอบการ Q3 2026 ของบริษัท (8-K 30 ต.ค. 2026)",
       "Yahoo Finance",
-      "StockAnalysis.com",
-      "S&P Global Market Intelligence"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#e36f18",
@@ -93,54 +93,47 @@
     }
   },
   "fundamentals": {
-    "eps": 3.11,
+    "eps": 3.62,
     "dps": 1.23,
-    "bvps": 18.28,
-    "shares": 237203907,
-    "peAvg5y": 31.8,
-    "fcf": 1115000000,
-    "roe": 17,
-    "roa": 8,
-    "revenue": 6230000000,
-    "grossMargin": 45.6,
-    "ebitda": 1323000000,
+    "bvps": 19,
+    "shares": 236032052,
+    "peAvg5y": 29.2,
+    "fcf": 1058000000,
+    "roe": 17.8,
+    "roa": 8.5,
+    "revenue": 6246000000,
+    "grossMargin": 45.7,
     "fy": {
       "period": "FY2025",
       "netIncome": 737000000,
       "eps": 3.53
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (adjusted)",
+      "family": "market",
       "inputs": {
-        "multiple": 31.8,
-        "multipleSource": "median5y"
+        "multiple": 29.2,
+        "multipleSource": "median5y",
+        "multipleRange": [
+          27.2,
+          30.1
+        ],
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
-    },
-    {
-      "method": "evebitda",
-      "label": "EV/EBITDA",
-      "inputs": {
-        "multiple": 22,
-        "multipleSource": "peer"
-      },
-      "override": {
-        "netDebt": 2170000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "EPS adjusted TTM {{eps}} (= FY2025 $3.53 − 9M2025 ~$2.67 + 9M2026 $2.76) × มัธยฐาน P/E ย้อนหลังฐาน adjusted 29.2x (ราคาเฉลี่ยรายปี ÷ adjusted EPS: 28.7 / 29.7 / 29.2 / 30.1 / 27.2 ของ FY2021–25) — ยึดตลาด"
     },
     {
       "method": "fcfyield",
       "label": "FCF Yield",
+      "family": "market",
       "inputs": {
-        "yield": 4
+        "yield": 3.82
       },
-      "family": "market"
+      "note": "FCF TTM $1,058M ÷ หุ้นคงเหลือ 236.0 ล้านหุ้น ≈ $4.48 ÷ yield 3.82% (มัธยฐาน FY2021–25 ของ FCF ต่อหุ้นปรับลด ÷ ราคาเฉลี่ยรายปี: 4.04 / 3.25 / 3.52 / 3.82 / 4.67%) — ยึดตลาดเช่นกัน แต่ใช้กระแสเงินสดแทนกำไร"
     }
   ],
   "fvWeights": null,
@@ -167,24 +160,24 @@
     ],
     "custom": [
       {
-        "label": "EV/EBITDA",
-        "value": "~18.6x",
-        "note": "EBITDA TTM $1,323M · EV $24.6B"
+        "label": "EPS reported (TTM)",
+        "value": "$3.26",
+        "note": "GAAP diluted — ต่ำกว่า adjusted เพราะรายการพิเศษ"
       }
     ],
     "notes": {
-      "mcap": "~237.2 ล้านหุ้น",
-      "pe": "(GAAP)",
-      "peAvg5y": "มัธยฐาน GAAP 5 ปี (ช่วง 26.1–52.6x · ราคาเฉลี่ยรายปี ÷ EPS diluted)",
-      "pbv": "BVPS ~$18.3 (equity ~$4.3B, D/E 0.56x)",
-      "netIncomeFy": "+26% YoY (FY24 มีรายการพิเศษ)",
-      "epsFy": "Actual — บริษัทประกาศเอง (non-GAAP, 8-K 30 ม.ค. 2026)",
-      "roe": "Equity ~$4.3B (บวก) · D/E 0.56x",
-      "revenue": "+2.7% YoY · Organic growth Q2 2026 +5.8%",
-      "grossMargin": "ขยายตัวจาก 41.9% ในปี 2565 (TTM)",
-      "yield": "{{dps}}/หุ้น · เพิ่มทุกปีต่อเนื่อง"
+      "mcap": "~236.0 ล้านหุ้น",
+      "pe": "(adjusted TTM)",
+      "peAvg5y": "มัธยฐานฐาน adjusted FY2021–25 (ช่วง 27.2–30.1x)",
+      "pbv": "BVPS ~$19.0 (equity $4.48B ณ 30 ก.ย. 2026)",
+      "netIncomeFy": "GAAP · +26% YoY (FY2024 มีรายการด้อยค่า)",
+      "epsFy": "Adjusted (non-GAAP) ตามบริษัทประกาศ",
+      "roe": "D/E (เงินกู้) ~0.49x",
+      "revenue": "TTM · Q3 2026 organic +5.1%",
+      "grossMargin": "TTM (GAAP) · Q3 2026 46.8%",
+      "yield": "{{dps}}/หุ้น (จ่ายจริง 4 ไตรมาสล่าสุด)"
     },
-    "hint": "ข้อมูล ณ 18 ก.ย. 2569"
+    "hint": "งบถึง 30 ก.ย. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -194,179 +187,62 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 4,
-        "exitMultiple": 24,
-        "divCum": 3.69,
-        "desc": "Tariff กดยอดขาย, M&A ไม่คุ้มค่า, margin ลด"
+        "growth": 2,
+        "exitMultiple": 25,
+        "divCum": 3.9,
+        "desc": "ต้นทุนเงินเฟ้อกดมาร์จิน ยอดขายโตช้า ตัวคูณหดต่ำกว่าช่วงที่วัดได้"
       },
       {
-        "growth": 8,
-        "exitMultiple": 28,
-        "divCum": 3.69,
-        "desc": "Evergreen M&A ได้ผล, gross margin ขยาย, international เติบโต"
+        "growth": 7,
+        "exitMultiple": 29,
+        "divCum": 3.9,
+        "desc": "โตใกล้ guidance FY2026 ตัวคูณใกล้มัธยฐานย้อนหลัง"
       },
       {
-        "growth": 12,
-        "exitMultiple": 30,
-        "divCum": 3.69,
-        "desc": "Acquisition transformative, international >30%, gross margin >47%"
+        "growth": 10,
+        "exitMultiple": 31,
+        "divCum": 3.9,
+        "desc": "แบรนด์ใหม่ที่ซื้อมาเติบโตดี มาร์จินขยาย ตลาดให้พรีเมียม"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 3.53,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "Scenario ใช้ EPS adj. FY2025 ~{{epsFy}} เป็นฐาน (actual บริษัทประกาศเองใน 8-K 30 ม.ค. 2026 — ไม่ใช่ consensus) Bear case ใช้ P/E 24x สะท้อนความกังวล tariff impact และ organic growth ชะลอ; Base case 8% growth ใกล้เคียงกับ 5yr historical EPS CAGR ของ CHD และใกล้เคียง guidance FY2026 adj. +6–8%; Bull case 12% เกิดขึ้นได้ถ้า M&A deal ใหญ่ประสบความสำเร็จและ international revenue ขยายตัวแรง ปันผล {{dps}}/หุ้น/ปี (รวม 3 ปี ~$3.69) ช่วยเพิ่มผลตอบแทนรวม"
+    "note": "ฐานฉากคือ adjusted EPS TTM {{eps}} (ฐานเดียวกับตัวคูณ) อัตราโต 2/7/10% ต่อปีและตัวคูณออก 25/29/31x เป็นสมมติฐานของผู้วิเคราะห์ โดย 25x ต่ำกว่าและ 31x สูงกว่าช่วงที่วัดได้ 27.2–30.1x เล็กน้อย บริษัทคาด adjusted EPS FY2026 โตราว 7% จาก $3.53 · ปันผลรวม 3 ปีประมาณ $3.90"
   },
   "analyst": {
-    "target": 105.24,
-    "n": null,
+    "target": 112.67,
+    "n": 18,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "CHD ปรับตัวลดลงแตะจุดต่ำสุด ~$83.85 ในช่วง ธ.ค. 2568 หลังนักลงทุนกังวลเรื่อง organic growth ชะลอ และผลกระทบจากภาษีนำเข้า จากนั้นฟื้นตัวแรงใน ม.ค.–ก.พ. 2569 แตะ $104.86 จากผล Q1 2026 ที่ดีเกินคาด (gross margin ขยายตัว) ราคาปัจจุบัน {{px}} ยังต่ำกว่ามูลค่าเหมาะสม {{fv}} ผลตอบแทน {{chg}} สะท้อนความสามารถในการฟื้นตัวของกลุ่ม consumer staples ในภาวะ macro ผันผวน",
-    "valuation": "วิธี P/E ให้ค่าต่ำสุด ($99) ใช้ EPS GAAP TTM ({{eps}}) คูณมัธยฐาน P/E ย้อนหลัง 5 ปีที่วัดจริง (31.8x — จากราคาเฉลี่ยรายปี ไม่ใช่ราคาปัจจุบัน กันสมอตายวนกลับ); EV/EBITDA ($114) และ FCF Yield ($117) ให้ค่าสูงกว่า สะท้อน FCF ที่แข็งแกร่งและ asset-light business model — หมายเหตุ: ตัวคูณ 22x และ FCF yield 4% เป็นสมมติฐานที่ยังไม่มีมัธยฐานย้อนหลังที่วัดได้รองรับ (ยังไม่ได้วัดจากข้อมูลจริง) ทั้งสามวิธีใช้สมมติฐานคนละชุด (ไม่มีขาไหนใช้ r,g ร่วมกัน) จึงเฉลี่ยตรง ๆ ได้ — ส่วนต่างสูงสุด/ต่ำสุด 1.18 เท่า มูลค่าเหมาะสมเฉลี่ย {{fv}} กรอบ {{fvLow}}–{{fvHigh}}",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่ามูลค่าเหมาะสม {{fv}} คิดเป็น MOS {{mos}} — ยังไม่ถึงโซน MOS 20% ที่ {{mos20}} แต่มี upside {{upside}} จากระดับปัจจุบัน เป้าหมายนักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) (Buy consensus) ใกล้เคียงกับมูลค่าเหมาะสมที่ประเมิน สะท้อนมุมมองบวกหลังบริษัทยกระดับ guidance FY2026 adj. EPS เป็น +6–8% แม้ยังมี near-term headwinds จาก tariff ราคาที่น่าสนใจสำหรับการทยอยสะสมคือโซน MOS 20–30% ({{mos30}}–{{mos20}})",
-    "mos": "MOS พอประมาณ — ยังไม่ถึงโซนสะสมหนัก แต่มี upside จาก fair value",
-    "verdictHeadline": "Compounder คุณภาพสูง — ราคาใกล้เคียง Fair Value รอจุดเข้าซื้อที่ดีกว่า",
-    "verdictBody": "Church & Dwight เป็น consumer staples compounder คุณภาพสูงที่พิสูจน์ความสามารถในการเติบโต EPS อย่างสม่ำเสมอผ่าน Evergreen M&A strategy — ซื้อแบรนด์ niche, ขยาย distribution, เพิ่ม gross margin อย่างต่อเนื่อง FCF >$1B/ปีรองรับการลงทุนทั้ง M&A และปันผล ณ ราคาปัจจุบัน {{px}} MOS {{mos}} ยังไม่ถึงโซนที่ \"น่าสะสมหนัก\" (MOS 20% ที่ {{mos20}}) แต่เหมาะสำหรับนักลงทุนระยะยาวที่ต้องการ defensive quality ในพอร์ต โดยเฉพาะในภาวะเศรษฐกิจผันผวน",
-    "strategy": "ทยอยสะสมหากราคาปรับลงสู่โซน {{mos30}}–{{mos20}} (โซน MOS 20–30%) / สะสมหนักหากหลุด {{mos30}} / ถือระยะยาว 3–5 ปีเพื่อรับ EPS compounding + ปันผล / ติดตาม M&A deal ใหม่และผล Q3 2026 (รายงาน 30 ต.ค. 2569)",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance / StockAnalysis.com (ราคา ณ 24 ก.ย. 2569, งบการเงิน/EBITDA/FCF TTM, เป้านักวิเคราะห์เฉลี่ย {{analyst.target}}), SEC EDGAR 8-K ของบริษัท (adj. EPS actual FY2025 $3.53 · guidance FY2026 adj. +6–8%)"
+    "chart": "ราคาหุ้นแกว่งในกรอบ 52 สัปดาห์ $81.57–$115.50 ปัจจุบัน {{px}} เปลี่ยนแปลงรอบปี {{chg}} ใกล้มูลค่าเหมาะสม {{fv}}",
+    "valuation": "ประเมินด้วย 2 วิธีที่ต่างกันแต่เป็นขายึดตลาดทั้งคู่ คือ P/E บนกำไร adjusted และ FCF yield ของหุ้นเอง โดยใช้ค่าเฉลี่ยรายปีของราคาเป็นฐานทั้งคู่ กำไร GAAP ถูกบิดด้วยการด้อยค่าและการขายธุรกิจ จึงใช้ adjusted EPS ตลอด (TTM GAAP $3.26) ความไว: P/E ที่ 27.2–30.1x ให้ราว $98–$109 · FCF yield ที่ 3.25–4.67% ให้ราว $96–$138 ไม่ใช้ DCF เป็นขา มูลค่าเหมาะสมเฉลี่ย {{fv}} กรอบ {{fvLow}}–{{fvHigh}}",
+    "gauge": "ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} คิดเป็น MOS {{mos}} โซน MOS 20% อยู่ที่ {{mos20}} เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}})",
+    "mos": "ราคาใกล้มูลค่าเหมาะสม ส่วนเผื่อความปลอดภัยน้อย",
+    "verdictHeadline": "ธุรกิจคุณภาพดี แต่ราคาใกล้มูลค่าเหมาะสม",
+    "verdictBody": "Q3 2026 ของ Church & Dwight ยอดขาย $1,602M (+1.0%) organic +5.1% gross margin 46.8% และ adjusted EPS $0.92 (+13.6%) บริษัทคาดปี 2026 adjusted EPS โตราว 7% กระแสเงินสดจากการดำเนินงานราว $1.175B ณ ราคา {{px}} MOS {{mos}} ซึ่งยังไม่ให้ส่วนเผื่อมากพอสำหรับการซื้อหนัก",
+    "strategy": "รอทยอยสะสมในโซน {{mos30}}–{{mos20}} / ผู้ถืออยู่ถือต่อได้ / ติดตามผล Q4 2026 (คาด 29 ม.ค. 2570) ต้นทุนเงินเฟ้อ และการรวมแบรนด์ที่ซื้อมา",
+    "disclaimerSources": "แหล่งข้อมูล: ผลประกอบการ Q3 2026 ของ Church & Dwight (8-K, SEC) และ 8-K ผลประกอบการ FY2023 (adjusted EPS FY2022–23) · adjusted EPS FY2021, FY2024–25 อ้างจากข้อมูลบริษัทผ่านผลค้นหาและการคำนวณย้อน · Yahoo Finance / StockAnalysis.com (ราคา, งบ TTM, เป้านักวิเคราะห์ {{analyst.target}})"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธี",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), FCF yield เป้าหมาย และ EV/EBITDA multiple ในอนาคต"
+    "valHint": "เฉลี่ย 2 วิธี",
+    "chartHint": "ราคารายเดือน รอบปี",
+    "disclaimerAssump": " ตัวคูณ P/E และ FCF yield อัตราเติบโต และตัวคูณออก"
   },
   "catalysts": [
-    "<b>Evergreen M&A Pipeline:</b> CHD เข้าซื้อ 1-2 แบรนด์ต่อปีอย่างสม่ำเสมอ (OxiClean, Waterpik, Therabreath) สร้าง growth engine ต่อเนื่อง มีงบสำหรับ M&A รองรับ FCF >$1B/ปี",
-    "<b>Gross Margin Expansion:</b> อัตรากำไรขั้นต้นขยายตัวจาก 41.9% (2565) สู่ 46.4% (Q1 2569) สะท้อน pricing power + commodity deflation ช่วยหนุน EPS",
-    "<b>International Growth:</b> ~20% รายได้มาจากต่างประเทศ มีโอกาสขยายแบรนด์ Arm & Hammer / Vitafusion สู่ตลาดใหม่ ยุโรป เอเชีย ลาตินอเมริกา",
-    "<b>Consumer Staples Defensive:</b> ผลิตภัณฑ์ที่จำเป็นใช้ทุกวัน (ผงซักฟอก ยาสีฟัน วิตามิน) demand ยืดหยุ่นต่อวัฏจักรเศรษฐกิจ — ปกป้องรายได้ในภาวะถดถอย",
-    "<b>EPS Growth Track Record:</b> 14 ใน 15 ปีเติบโต EPS แบบ double-digit — พิสูจน์ความสามารถในการ execute ผ่านหลายวัฏจักร recession, COVID, inflation",
-    "<b>FCF Conversion สูง:</b> FCF conversion >80% ของ net income ทุกปี สนับสนุนการขึ้นปันผลและ M&A โดยไม่พึ่ง leverage มากเกิน"
+    "<b>Organic growth เร่งตัว:</b> Q3 2026 โต 5.1% และ 9 เดือนโต 5.3% บริษัทคาดทั้งปีราว 5%",
+    "<b>มาร์จินขั้นต้น:</b> Q3 2026 อยู่ที่ 46.8% บริษัทคาด adjusted gross margin ทั้งปีขยายราว 100 bps",
+    "<b>แบรนด์ที่ซื้อเพิ่ม:</b> การซื้อกิจการช่วยยอดขาย Q3 ราว 1.9 จุด (Touchland และ Miss Mouth's)",
+    "<b>กระแสเงินสด:</b> FCF TTM $1,058M รองรับปันผล การซื้อกิจการ และโครงการซื้อหุ้นคืนใหม่วงเงินสูงสุด $1B",
+    "<b>สินค้าจำเป็น:</b> ของใช้ในบ้านและของใช้ส่วนตัวมีอุปสงค์ค่อนข้างทนต่อวัฏจักร"
   ],
   "risks": [
-    "<b>Tariff & Input Cost:</b> CHD นำเข้าวัตถุดิบและผลิตภัณฑ์บางส่วนจากต่างประเทศ ภาษีนำเข้า 2025-2026 กดดัน COGS และ margin recovery",
-    "<b>Organic Growth Deceleration:</b> รายได้ปี 2568-2569 โต <2% YoY ต่ำกว่า target long-term 3-4% อาจสะท้อน market share pressure จาก private label + competitors",
-    "<b>M&A Integration Risk:</b> การซื้อแบรนด์ใหม่มีความเสี่ยง goodwill impairment หากทำ over-price หรือ integration ล้มเหลว (เคยเกิดกับ Waterpik ช่วงแรก)",
-    "<b>Valuation ยังพรีเมียมกว่าตลาด:</b> P/E (TTM GAAP) ~30x สูงกว่าตลาดกว้างอย่างมีนัย แม้ P/E ล่วงหน้า ~24x (vendor forward) จะต่ำกว่ามัธยฐานย้อนหลัง 5 ปี 31.8x ของตัวเอง — หาก EPS growth ไม่เป็นไปตาม guidance หรือ sentiment ตลาดเปลี่ยน multiple compression ยังกดราคาได้",
-    "<b>Leverage จาก Buyback ต่อเนื่อง:</b> CHD ทำ share buyback สม่ำเสมอ ทำให้ D/E (TTM) อยู่ที่ ~0.56x (equity ยังเป็นบวก ~$4.3B) — ระดับจัดการได้ แต่หากทำต่อเนื่องช่วงกำไรชะลอ อาจเพิ่มความเสี่ยงทางการเงินและจำกัดความยืดหยุ่นสำหรับ M&A ใหม่",
-    "<b>Dollar Strength:</b> ~20% รายได้จาก International ถ้า USD แข็งค่า จะกระทบ FX translation และลดรายได้ที่รายงาน"
+    "<b>ต้นทุนและภาษีนำเข้า:</b> เงินเฟ้อวัตถุดิบและภาษีนำเข้าอาจกดมาร์จิน",
+    "<b>ยอดขายรวมโตช้า:</b> ผลของการขายธุรกิจออกทำให้ยอดขายรายงาน 9 เดือนโตเพียง 0.9%",
+    "<b>ความเสี่ยงการซื้อกิจการ:</b> บริษัทเคยบันทึกการด้อยค่าแบรนด์ที่ซื้อมา (Flawless ปี 2022) และธุรกิจวิตามินก่อนขายออกในปี 2025",
+    "<b>ตัวคูณพรีเมียม:</b> ตัวคูณระดับนี้พึ่งการเติบโตต่อเนื่อง หากตลาดให้ตัวคูณต่ำลงราคาจะถูกกดดัน",
+    "<b>หนี้ครบกำหนด:</b> เงินกู้ส่วนที่ครบใน 1 ปีมี $425M จากเงินกู้รวมราว $2.2B (เงินสด $447M)"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $3.11 (TTM GAAP diluted) × P/E 31.8x (มัธยฐาน 5 ปีย้อนหลังที่วัดจริง: ราคาเฉลี่ยรายปี ÷ EPS diluted ปีเดียวกัน, ช่วง 26.1–52.6x — ไม่ใช่ตัวคูณปัจจุบัน ~30x) = $99",
-      "EBITDA TTM $1,323M (OpM 18.1% + D&A ~$196M บน revenue TTM $6,229M) × fair multiple 22x = EV $29.1B; หัก net debt $2.17B (debt $2,428M − cash $255M) / 237.2M หุ้น — Peer เฉลี่ยกลุ่ม consumer staples ระดับ 20–25x; CHD ปัจจุบันเทรดที่ ~18.6x (ตัวคูณเป้า 22x มาจากช่วง peer ไม่ใช่ตัวคูณปัจจุบัน)",
-      "FCF TTM $1,115M / 237.2M หุ้น = $4.70/หุ้น; target FCF yield 4% (สมเหตุสมผลสำหรับ compounder ที่เติบโตต่อเนื่อง) → FV = $4.70 / 0.04 = $117"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "{{analyst.target}} ({{analyst.pct}}) · Buy"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +4%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.97"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.69"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.45"
-          ],
-          [
-            "P/E ออก",
-            "28x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.69"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.96"
-          ],
-          [
-            "P/E ออก",
-            "30x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.69"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      99,
-      128,
-      152
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (adj.)",
-    "legend": [
-      {
-        "text": "ราคา CHD",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 110,
-    "fvRange": [
-      99,
-      117
-    ],
-    "legValues": [
-      null,
-      null,
-      117
-    ],
-    "cards": {
-      "fcf": {
-        "v": "$1,115M",
-        "d": "FCF/share ~$4.70 · Margin ~17.9%"
-      }
-    }
-  },
-  "_sig": "sha256:639c80d6f6896d2858e60776a321cf4ea407a61e6056c51608ddba27cfa34f82"
+  "_sig": "sha256:ae41b62f376b9defee1d82388b5390a1d347f8818a35f6986cd1af8244a609ce"
 }
