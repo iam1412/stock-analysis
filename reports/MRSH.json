@@ -7,18 +7,19 @@
   "meta": {
     "company": "Marsh McLennan",
     "exchange": "NYSE",
-    "sub": "นายหน้าประกันภัย/บริหารความเสี่ยง (Marsh) • รับประกันภัยต่อ (Guy Carpenter) • ที่ปรึกษา HR/บำนาญ/สุขภาพ (Mercer) • ที่ปรึกษากลยุทธ์ (Oliver Wyman)",
+    "sub": "นายหน้าประกันภัย/บริหารความเสี่ยง (Marsh Risk) • ประกันภัยต่อ (Reinsurance) • People and Investments • Management Consulting",
     "sectorLine": "NYSE: MRSH · Insurance Brokerage · Financials",
     "headerTags": [
       "Financials · Insurance Brokerage",
       "นายหน้าประกัน+ที่ปรึกษา B2B ระดับโลก"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Marsh Q3 2026 earnings release (15 ต.ค. 2026)",
+      "Marsh annual results releases 2022–2025",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Marsh McLennan IR"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#1d4f91",
@@ -95,37 +96,39 @@
   },
   "fundamentals": {
     "dps": 3.96,
-    "bvps": 30.57,
-    "shares": 477211268,
-    "peAvg5y": 25,
-    "eps": 8.17,
-    "revenue": 27950000000,
+    "bvps": 31.39,
+    "shares": 475514327,
+    "peAvg5y": 23.3,
+    "eps": 10.41,
+    "revenue": 28459000000,
     "opMargin": 24.5,
     "beta": 0.61,
     "fy": {
       "period": "FY2025",
       "netIncome": 4160000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E Valuation (Adjusted EPS)",
+      "family": "market",
       "inputs": {
-        "multiple": 25,
+        "multiple": 23.3,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "Adjusted EPS 12 เดือนถึง 30 ก.ย. 2026 = 9.75 (FY2025) − 7.63 (9M2025) + 8.29 (9M2026) = 10.41 × มัธยฐาน P/E บนฐาน adjusted FY2021–25 (ราคาเฉลี่ยรายปี ÷ adjusted EPS ที่บริษัทรายงานของปีนั้น) 23.3x ช่วง 21.6–24.2x — ตัวตั้งและตัวคูณอยู่บนฐาน adjusted ทั้งคู่"
     },
     {
       "method": "declared",
       "label": "DCF (Free Cash Flow)",
+      "family": "rg",
       "inputs": {
-        "value": 217.68,
+        "value": 190.37,
         "basis": "other"
       },
-      "family": "rg"
+      "note": "FCF 12 เดือน $4,154M (หลังดอกเบี้ย จึงไม่หักหนี้ซ้ำ) โต 7%/ปี ปี 1–5 และ 5%/ปี ปี 6–10 · r 9% · g ปลายทาง 3% (สมมติฐานของผู้วิเคราะห์ คงจากรอบก่อน) · หุ้นคงเหลือ 475.5 ล้าน · มูลค่าปลายทางคิดเป็น ~60% ของมูลค่าปัจจุบันรวม · เปลี่ยนอัตราโตจาก 3% เป็น 10%/7% ค่าขาอยู่ $150–$231 (ไม่ถึง 2 เท่า)"
     }
   ],
   "fvWeights": null,
@@ -146,26 +149,26 @@
     ],
     "custom": [
       {
-        "label": "ROE / Oper. Margin",
-        "value": "~25.9% / 24.5%",
-        "note": "ROE สูงเพราะ intangibles/leverage จาก M&A",
+        "label": "ROE / Adj. Oper. Margin",
+        "value": "~27.2% / 28.1%",
+        "note": "ROE เป็น TTM (GAAP) · adjusted margin เป็นงวด 9 เดือน 2026",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "477 ล้านหุ้น (คงเหลือ)",
-      "pe": "ต่ำกว่ามัธยฐานย้อนหลัง 25.0x",
-      "peAvg5y": "ช่วง 23.4–26.6x · ปัจจุบันต่ำกว่า ~14%",
-      "pbv": "สูงเพราะ goodwill/M&A",
-      "netIncomeFy": "รายได้ $26.98B (+10.3% YoY)",
-      "eps": "FY2025: $8.43 · CAGR ~8% (FY2021–25)",
-      "bvps": "ทุนทางบัญชีต่อหุ้น (goodwill-heavy)",
-      "revenue": "+8.3% YoY · CAGR ~8% (FY2021–25)",
-      "opMargin": "Steady fee-based revenue model",
+      "mcap": "475.5 ล้านหุ้น (คงเหลือ)",
+      "pe": "บน adjusted EPS · มัธยฐาน 5 ปีฐานเดียวกัน 23.3x",
+      "peAvg5y": "ฐาน adjusted · ช่วง 21.6–24.2x",
+      "pbv": "สูงเพราะ goodwill จาก M&A",
+      "netIncomeFy": "FY2025 (GAAP) · รายได้ $26.98B (+10.3%)",
+      "eps": "Adjusted 12 เดือน · GAAP ~$8.36",
+      "bvps": "ส่วนของผู้ถือหุ้นรวม (รวมส่วนได้เสียไม่มีอำนาจควบคุม) ณ 30 ก.ย. 2026 ÷ 475 ล้านหุ้น",
+      "revenue": "12 เดือน +7.6% YoY",
+      "opMargin": "GAAP 12 เดือน",
       "yield": "{{dps}}/หุ้น (ต่อปี)",
-      "beta": "ผันผวนน้อยกว่าตลาด — รายได้ค่าธรรมเนียมมั่นคง"
+      "beta": "ผันผวนน้อยกว่าตลาด"
     },
-    "hint": "ชื่อย่อเดิม MMC (การเปลี่ยนเป็น MRSH ยังไม่ได้ตรวจซ้ำกับแหล่งปฐมภูมิรอบนี้)"
+    "hint": "ชื่อย่อซื้อขายเปลี่ยนจาก MMC เป็น MRSH มีผล 14 ม.ค. 2026 (ประกาศของบริษัท)"
   },
   "scenarios": {
     "years": 3,
@@ -176,155 +179,214 @@
     "cases": [
       {
         "growth": 3,
-        "exitMultiple": 18,
+        "exitMultiple": 17,
         "divCum": 12.6,
-        "desc": "เศรษฐกิจชะลอ ลูกค้าลดค่าใช้จ่าย"
+        "desc": "เศรษฐกิจชะลอ เบี้ยประกันอ่อนตัว ตลาดลด multiple"
       },
       {
         "growth": 7,
-        "exitMultiple": 22,
+        "exitMultiple": 21,
         "divCum": 13.62,
-        "desc": "เติบโตปกติ McGriff synergy เต็มรูป"
+        "desc": "เติบโตปกติ ต่ำกว่าค่ากลางประวัติเล็กน้อย"
       },
       {
         "growth": 11,
-        "exitMultiple": 26,
+        "exitMultiple": 24,
         "divCum": 14.69,
-        "desc": "Pricing Power สูง + re-rating กลับค่าเฉลี่ย"
+        "desc": "โตดีและ multiple กลับไปใกล้ขอบบนของช่วงประวัติ"
       }
     ],
     "exitDp": 0,
-    "note": "EPS ฐาน = EPS TTM diluted {{baseEps}} (ไม่ใช้ forward consensus เพราะเป็นฐาน adjusted) ; Base สะท้อน growth ~7%/ปี ออกที่ P/E 22x (ต่ำกว่ามัธยฐาน 25.0x) Bull ใช้ P/E ออก 26x ใกล้ขอบบนของช่วงประวัติ (23.4–26.6x) หากตลาดให้ multiple กลับมา · Bear ออกที่ 18x = de-rating จริงจัง ปันผลรวม 3 ปีสมมติ DPS โตตาม EPS ในแต่ละฉาก และไม่รวมในผลตอบแทน"
+    "note": "EPS ฐาน = adjusted EPS 12 เดือน {{baseEps}} · P/E ออกปรับเป็นฐาน adjusted เดียวกัน (ประวัติ 21.6–24.2x มัธยฐาน 23.3x): Bear 17x, Base 21x, Bull 24x · อัตราโต 3%/7%/11% และปันผลรวมเป็นสมมติฐานของผู้วิเคราะห์ ไม่ใช่ guidance ของบริษัท · ผลตอบแทนไม่รวมปันผล"
   },
   "analyst": {
-    "target": 207.1,
-    "n": null,
-    "rating": "Hold",
+    "target": 217.1,
+    "n": 21,
+    "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคา MRSH เคลื่อนไหวในกรอบ $156.60–$207.83 ตลอด 52 สัปดาห์ โดยราคาปิดรายเดือนต่ำสุดอยู่แถว $160 ในเดือน พ.ค. 2569 ก่อนเด้งกลับขึ้นแถว $190 ในเดือน ก.ค.–ส.ค. 2569 แล้วอ่อนตัวลงมาที่ {{px}} ณ วันที่รายงาน (ข้อมูลกราฟเป็นราคาปิดรายเดือนจาก Yahoo Finance — ไม่ระบุสาเหตุของการเคลื่อนไหว เพราะไม่ได้ตรวจแหล่งข่าวรอบนี้) มูลค่าเหมาะสมที่คำนวณ {{fv}} สูงกว่าราคาปัจจุบัน (MOS {{mos}})",
-    "valuation": "สองวิธีเป็นคนละตระกูล (ตัวคูณที่วัดจากประวัติ vs กระแสเงินสดคิดลด) และให้ค่า $204–$218 ใกล้กัน (ไม่ถึง 2 เท่า) จึงเฉลี่ยได้เป็น {{fv}} ความอ่อนไหว: P/E 23.4x–26.6x (ช่วงประวัติ) ให้ $191–$217; DCF ที่ r 10% ให้ ~$185 (r 9% ให้ {{fvHigh}}) — DCF อ่อนไหวต่อ r มาก เป้าเฉลี่ยนักวิเคราะห์ ({{analyst.target}}) ใช้เป็นเพียงการตรวจความสอดคล้อง ไม่เป็นขาของ FV · เลิกใช้ DDM เดิม (g 7% ใกล้ r 9% จนผลไวเกินไป) หมายเหตุ: P/BV สูงเพราะ goodwill สะสมจาก M&A — ไม่ใช้ Justified P/BV เพราะ book value บิดเบือน · EPS ล่วงหน้าของ vendor (FY2026e $10.45) เป็นฐาน adjusted จึงไม่นำมาใช้",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือโซน MOS 20% ({{mos20}}) และต่ำกว่า Fair Value ({{fv}}) เป้าเฉลี่ย Analyst {{analyst.target}} (Hold, 21 คน) ใกล้เคียงกับ FV ที่คำนวณ ใช้เป็นบริบทตรวจความสอดคล้องเท่านั้น",
-    "mos": "ส่วนต่างความปลอดภัยพอประมาณ — หุ้นคุณภาพสูงที่ de-rated จากจุดสูง",
-    "verdictHeadline": "Wide-Moat Compounder ที่ถูก De-rated — โอกาสสะสมในโซน MOS",
-    "verdictBody": "Marsh McLennan (MRSH) คือหนึ่งใน franchise ที่แข็งแกร่งที่สุดในวงการ Insurance Brokerage และ Professional Services ระดับโลก รายได้ TTM ~$27.9B โต ~8%/ปี (FY2021–25) สม่ำเสมอ ทนทานต่อวัฏจักรเศรษฐกิจ ราคาอ่อนตัวลงจากกรอบบนของ 52 สัปดาห์ ทำให้ P/E ปัจจุบัน ~21.4x ต่ำกว่ามัธยฐาน 5 ปี 25.0x Fair Value ประเมิน {{fv}} (เฉลี่ย 2 วิธี: P/E 25.0x $204 · DCF $218) → MOS {{mos}} ที่ราคาปัจจุบัน {{px}}",
-    "strategy": "ทยอยสะสมเมื่อราคาต่ำกว่า {{fv}} · เพิ่มน้ำหนักถ้าราคาหลุดโซน MOS 20% ({{mos20}}) · ถือระยะกลาง 2–3 ปี รอ re-rating กลับสู่ P/E ~25x พร้อมรับปันผล ~2.3%/ปี · ตั้ง target ขาย $204–$218",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (price, EPS, fundamentals) · Yahoo Finance (price history, dividend, 52w range) · Marsh McLennan IR / 10-K FY2025 (revenue, EPS history, segment breakdown) · Yahoo Finance API (monthly closes ก.ค. 2568–มิ.ย. 2569)"
+    "chart": "ในรอบ 52 สัปดาห์ราคาอยู่ในกรอบ {{range52w.lo}}–{{range52w.hi}} ล่าสุด {{px}} · มูลค่าเหมาะสมที่คำนวณ {{fv}} (MOS {{mos}}) · รายงานนี้ไม่ได้ระบุสาเหตุของการเคลื่อนไหวของราคา",
+    "valuation": "ใช้สองวิธีต่างตระกูล: P/E บน adjusted EPS ({{leg1}}) และ DCF จากกระแสเงินสดที่รายงานจริง ({{leg2}}) ห่างกัน ~1.27 เท่า จึงเฉลี่ยเท่ากันได้ {{fv}} · รอบก่อนใช้ EPS GAAP รอบนี้เปลี่ยนเป็น adjusted ทั้งตัวตั้งและตัวคูณ (GAAP 12 เดือน ~$8.36 เพราะมีคดี Greensill, ค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตน และรายการพิเศษอื่น) — ถ้าใช้ GAAP ทั้งคู่ (8.36 × 25.0x) FV จะเหลือราว $200 · adjusted เป็นตัวเลขที่บริษัทนิยามเอง และ 2025 ระบุโต 9% เป็น $9.75 ซึ่งนัยว่าฐาน 2024 ถูกปรับใหม่ (~$8.94 เทียบกับ $8.80 ที่รายงานเดิม) ตัวคูณย้อนหลังจึงอาจสูงกว่าฐานปัจจุบันเล็กน้อย · DCF อ่อนไหวต่อ r และอัตราโตมาก (ดูตาราง) FCF 12 เดือน $4,154M ต่ำกว่าปี FY2025 ($5,001M) กระแสเงินสดดำเนินงาน 9 เดือนลดจาก $3,131M เป็น $2,313M ซึ่งบริษัทบันทึกค่าใช้จ่ายคดี Greensill $569M ในงวดนี้ แต่เอกสารที่อ่านไม่แยกว่าจ่ายเป็นเงินสดเท่าใด จึงใช้ตัวเลขตามรายงาน",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · โซน MOS 20% อยู่ที่ {{mos20}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (21 คน) ใช้เป็นบริบทเท่านั้น",
+    "mos": "ราคาใกล้มูลค่าเหมาะสม ส่วนต่างความปลอดภัยบาง",
+    "verdictHeadline": "ธุรกิจค่าธรรมเนียมคุณภาพดี แต่ราคาใกล้มูลค่าเหมาะสม",
+    "verdictBody": "Marsh (MRSH) รายงาน Q3 2026 รายได้ $6.9B โต 8% (underlying 5%) adjusted EPS $2.03 โต 10% และ GAAP EPS $1.69 · งวด 9 เดือน adjusted EPS $8.29 โต 9% ขณะที่ GAAP EPS $6.68 ลดจาก $6.75 ส่วนหนึ่งจากค่าใช้จ่ายคดี Greensill · Fair Value {{fv}} (P/E adjusted {{leg1}} และ DCF {{leg2}}) เทียบราคา {{px}} ได้ MOS {{mos}} ซึ่งต่ำกว่าเกณฑ์ 10%",
+    "strategy": "ถือ/รอจังหวะ · สะสมเมื่อราคาเข้าใกล้หรือต่ำกว่าโซน MOS 20% ({{mos20}}) · ติดตามงบ Q4 2026 (StockAnalysis ระบุวันที่ 28 ม.ค. 2027) กระแสเงินสดว่าฟื้นหรือไม่ และการเติบโตของ Reinsurance",
+    "disclaimerSources": "แหล่งข้อมูล: Marsh Q3 2026 earnings release (งบกำไรขาดทุน งบดุล กระแสเงินสด และการกระทบยอด non-GAAP) · ข่าวผลประกอบการรายปีของบริษัท 2022–2025 (adjusted EPS 2021–2025) · StockAnalysis.com และ Yahoo Finance (ราคา ฐานหุ้น FCF เป้านักวิเคราะห์)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (P/E · DCF)"
+    "valHint": "เฉลี่ย 2 วิธี (P/E adjusted · DCF)"
   },
   "catalysts": [
-    "<b>McGriff Insurance Synergy:</b> การเข้าซื้อ McGriff เพิ่มฐานลูกค้า Commercial P&C ขนาดกลาง — synergy คาดหนุน EPS ในอีก 2–3 ปี (รายละเอียดดีลยังไม่ได้ตรวจกับแหล่งปฐมภูมิรอบนี้)",
-    "<b>Pricing Power ตลาดประกันแข็งแกร่ง:</b> Hard insurance market ต่อเนื่อง ทำให้ค่าธรรมเนียมนายหน้า (% of premium) ขยับขึ้นตาม premium ที่สูงขึ้น",
-    "<b>Recurring Fee-Based Revenue:</b> ~60% Risk & Insurance + ~40% Consulting สร้างกระแสเงินสดสม่ำเสมอ ทนทานต่อวัฏจักรเศรษฐกิจ",
-    "<b>De-rating Reversal:</b> P/E ปัจจุบัน ~21.4x ต่ำกว่ามัธยฐาน 5 ปี (25.0x) — หาก sentiment กลับและ earnings ดี re-rating อาจเร่ง upside",
-    "<b>Global Risk Complexity เพิ่มขึ้น:</b> Climate risk, Cyber risk, ESG compliance ดันความต้องการ advisory/reinsurance ระยะยาว",
-    "<b>Dividend ต่อเนื่อง:</b> ปันผล {{dps}}/หุ้นต่อปี (~2.26%) ผลตอบแทนรวม (Total Return) ดึงดูดนักลงทุน defensive"
+    "<b>ที่ปรึกษาโตแรง:</b> Management Consulting รายได้ Q3 2026 โต 14% (underlying 14%) และกลุ่ม Consulting โต underlying 8%",
+    "<b>โปรแกรม Thrive:</b> บริษัทระบุว่าจะสร้างการประหยัดต้นทุนจากกระบวนการ ระบบอัตโนมัติ และโมเดลการดำเนินงาน (ค่าปรับโครงสร้าง 9 เดือน $182M)",
+    "<b>McGriff:</b> บริษัทระบุในผลปี 2025 ว่าผนวกรวมเสร็จแล้ว (ยังมีค่าใช้จ่าย integration/retention $124M ใน 9 เดือน 2026)",
+    "<b>ดีล Wilshire:</b> บริษัทประกาศ 10 พ.ย. 2026 ตกลงซื้อ Wilshire (ที่ปรึกษาการลงทุนและ analytics) ไม่เปิดเผยราคา คาดปิด Q1 2027 ภายใต้เงื่อนไขและการอนุมัติ — ยังไม่รวมในตัวเลขประเมิน",
+    "<b>ซื้อหุ้นคืน:</b> 9 เดือน 2026 ซื้อคืน 11.4 ล้านหุ้น มูลค่า $2.0B · หุ้นคงเหลือ 475 ล้าน จาก 490 ล้านปีก่อน",
+    "<b>ปันผล:</b> {{dps}}/หุ้นต่อปี ({{yield}})"
   ],
   "risks": [
-    "<b>ดอกเบี้ยสูงนาน:</b> Risk-free rate สูงกดดัน valuation multiple ของ Financial Services — P/E compression ต่อเนื่องเป็นไปได้",
-    "<b>Integration Risk McGriff:</b> ดีลขนาดใหญ่มีความเสี่ยง cultural integration ช้า, ลูกค้าย้าย, ต้นทุนสูงกว่าคาด",
-    "<b>Soft Insurance Market Cycle:</b> หาก insurance market หันเป็น soft (premium ลด) ค่าธรรมเนียมนายหน้าจะหดตัวตาม",
-    "<b>Regulatory & Legal Risk:</b> Consulting และ Insurance ถูก scrutiny เรื่อง conflict of interest, fee disclosure, regulatory change",
-    "<b>Talent War ใน Consulting:</b> Oliver Wyman / Mercer แข่งกับ McKinsey/BCG ด้านบุคลากร — cost ด้าน compensation สูง กด margin",
-    "<b>Leverage จาก Goodwill:</b> Goodwill/Intangibles สูงจาก M&A ทำ BVPS ต่ำ — หากต้อง write-down จะกระทบ EPS และ sentiment"
+    "<b>คดีความ:</b> บริษัทบันทึกค่าระงับคดีและค่ากฎหมาย Greensill สุทธิหลังเงินประกัน $569M ใน 9 เดือน 2026 และค่ากฎหมายคดี restrictive covenant กับคู่แข่งอีก $38M",
+    "<b>Reinsurance อ่อน:</b> รายได้ Q3 2026 ลดลง 6% (underlying)",
+    "<b>กระแสเงินสด:</b> เงินสดจากการดำเนินงาน 9 เดือน $2,313M ลดจาก $3,131M โดยลูกหนี้เพิ่มขึ้นมาก",
+    "<b>หนี้:</b> หนี้สั้น+ยาว ~$20.5B เทียบเงินสด $1.8B ณ 30 ก.ย. 2026 (ไม่รวมเงินที่ถือแทนลูกค้า)",
+    "<b>Goodwill สูง:</b> goodwill และสินทรัพย์ไม่มีตัวตน $29.1B สูงกว่าส่วนของผู้ถือหุ้น $14.9B",
+    "<b>วัฏจักรเบี้ยประกันและเศรษฐกิจ:</b> เบี้ยที่ลดลงหรือ GDP ชะลอกระทบค่านายหน้าและงานที่ปรึกษา"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $8.17 (TTM, diluted GAAP) × P/E เป้าหมาย 25.0x — มัธยฐาน 5 ปีที่วัดจริง (ราคาเฉลี่ยรายปี ÷ EPS: 23.4–26.6x จาก FY2021–25) ซึ่งมาจากประวัติ ไม่ได้อิงจาก P/E ปัจจุบัน 21.4x",
-      "FCF TTM $4,767M (StockAnalysis · หลังดอกเบี้ย จึงไม่หักหนี้สุทธิ) โต 7%/ปี ปี 1–5 → 5%/ปี ปี 6–10; FCF ปี 1–10 ($M): 5,101 · 5,458 · 5,840 · 6,249 · 6,686 · 7,020 · 7,371 · 7,740 · 8,127 · 8,533; r 9%, g_terminal 3% (สมมติฐานของผู้วิเคราะห์เอง) → TV $146,486M คิดเป็น PV $61,877M (~60% ของทั้งหมด) + PV FCF $42,004M = $103,881M ÷ 477.2M หุ้น. ไม่หัก M&A ที่ต้องจ่ายเงินสดเพิ่ม"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$207.10 (Hold)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา MRSH",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.93"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.60"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ฐาน P/E แบบ adjusted (ราคาเฉลี่ยรายปี ÷ adjusted EPS)",
+      "headers": [
+        "ปี",
+        "ราคาเฉลี่ย",
+        "Adjusted EPS",
+        "P/E (เท่า)"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 2,
+          "unit": "ccy"
+        },
+        {
+          "dp": 2,
+          "unit": "ccy"
+        },
+        {
+          "dp": 1,
+          "unit": "none"
+        }
+      ],
+      "rows": [
+        [
+          "2021",
+          143.51,
+          6.17,
+          23.3
+        ],
+        [
+          "2022",
+          160.93,
+          6.85,
+          23.5
+        ],
+        [
+          "2023",
+          183.11,
+          7.99,
+          22.9
+        ],
+        [
+          "2024",
+          213.07,
+          8.8,
+          24.2
+        ],
+        [
+          "2025",
+          210.85,
+          9.75,
+          21.6
         ]
-      },
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.01"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.62"
-          ]
+      ],
+      "note": "มัธยฐาน 23.3x · adjusted EPS ตามที่บริษัทรายงานในแต่ละปี"
+    },
+    {
+      "after": "valuation",
+      "title": "ความไวของ FV",
+      "headers": [
+        "กรณี",
+        "ขา P/E",
+        "ขา DCF",
+        "FV"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 0,
+          "unit": "ccy"
+        },
+        {
+          "dp": 0,
+          "unit": "ccy"
+        },
+        {
+          "dp": 0,
+          "unit": "ccy"
+        }
+      ],
+      "rows": [
+        [
+          "ฐานที่ใช้",
+          243,
+          190,
+          216
+        ],
+        [
+          "P/E 21.6x",
+          225,
+          190,
+          208
+        ],
+        [
+          "P/E 24.2x",
+          252,
+          190,
+          221
+        ],
+        [
+          "r 10%",
+          243,
+          162,
+          202
+        ],
+        [
+          "r 8%",
+          243,
+          230,
+          236
+        ],
+        [
+          "โต 3% ตลอด 10 ปี",
+          243,
+          150,
+          196
+        ],
+        [
+          "โต 10% แล้ว 7%",
+          243,
+          231,
+          237
+        ],
+        [
+          "FCF ปี FY2025 $5,001M",
+          243,
+          229,
+          236
+        ],
+        [
+          "GAAP ทั้งตัวตั้งและตัวคูณ",
+          209,
+          190,
+          200
+        ],
+        [
+          "สมมติดีล Wilshire $3B กู้ทั้งหมด ไม่มีกำไรเพิ่ม",
+          236,
+          185,
+          211
         ]
-      },
-      {
-        "head": "EPS +11%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$11.17"
-          ],
-          [
-            "P/E ออก",
-            "26x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.69"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      160.7,
-      220.19,
-      290.51
-    ]
-  },
-  "_sig": "sha256:22ba81e3f22203905e4ac4f555a6ea6e609714822e4ae203d29b1ab74bd45e54"
+      ],
+      "note": "ตัวเลขเป็นการคำนวณของผู้วิเคราะห์ ปัดเป็นจำนวนเต็ม · แถว Wilshire เป็นสมมติฐานของผู้วิเคราะห์ (ราคาดีลไม่เปิดเผย · ดอกเบี้ย 5.5% ภาษี 25%) ข้อสรุปว่าราคาใกล้มูลค่าเหมาะสมไม่เปลี่ยน"
+    }
+  ],
+  "_sig": "sha256:c18b0afeee22131666c47eb2c1805df862dbd7f45985bd75d98615964db9be0a"
 }
