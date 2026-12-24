@@ -7,17 +7,17 @@
   "meta": {
     "company": "Deckers Outdoor Corporation",
     "exchange": "NYSE",
-    "sub": "Footwear & apparel • HOKA (premium performance running) • UGG (sheepskin fashion boots) • Teva (outdoor sandals) • DTC-first growth • No net debt • Active buybacks",
+    "sub": "Footwear & apparel • HOKA (performance running) • UGG (boots & lifestyle) • Teva • Wholesale + DTC • ไม่มีเงินกู้ • ซื้อหุ้นคืนต่อเนื่อง",
     "headerTags": [
       "Consumer Discretionary",
       "Footwear & Apparel"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
-      "Finviz",
-      "StockAnalysis"
+      "StockAnalysis",
+      "Deckers Q2 FY2027 release (via Finviz)"
     ],
     "themeLegacy": {
       "accent": "#E85D04",
@@ -95,49 +95,64 @@
     }
   },
   "fundamentals": {
-    "bvps": 17.86,
-    "shares": 136181857,
+    "bvps": 17.39,
+    "shares": 133479987,
     "peAvg5y": 21.7,
-    "eps": 7.02,
-    "roe": 40.9,
-    "roa": 21.8,
-    "revenue": 5470000000,
-    "grossMargin": 57.7,
+    "eps": 7.29,
+    "roe": 44.3,
+    "revenue": 5577000000,
+    "grossMargin": 58.9,
     "beta": 1.17,
     "fy": {
       "period": "FY2026",
       "netIncome": 1024000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "fcf": 1053000000,
+    "ebitda": 1388600000,
+    "netDebt": -670000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (มัธยฐาน 5 ปีงบ)",
+      "family": "market",
       "inputs": {
         "multiple": 21.7,
         "multipleSource": "median5y"
-      }
+      },
+      "note": "EPS TTM {{eps}} (GAAP 7.57 หักผลคืนภาษีนำเข้า IEEPA 0.28 ใน Q2) × มัธยฐาน P/E 5 ปีงบ (ราคาเฉลี่ยทั้งปี ÷ EPS · ช่วง 14.9–25.6x) · วิธียึดตลาด"
     },
     {
-      "method": "evsales",
-      "label": "EV/Revenue",
+      "method": "evebitda",
+      "label": "EV/EBITDA (มัธยฐาน 5 ปีงบ)",
+      "family": "market",
       "inputs": {
-        "multiple": 2.5,
-        "multipleSource": "author"
+        "multiple": 15.3,
+        "multipleSource": "median5y"
       },
       "override": {
-        "netDebt": -1530000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      }
+        "ebitda": 1342600000,
+        "why": "EBITDA TTM 1,388.6 ล้าน (กำไรจากการดำเนินงาน + D&A) หักเงินคืนภาษี IEEPA 46 ล้านที่เป็นรายการครั้งเดียว"
+      },
+      "note": "EV/EBITDA รายปี FY2022–FY2026 (ราคาเฉลี่ย × หุ้นปรับลด + หนี้รวมสัญญาเช่า − เงินสด) = 15.3, 12.2, 15.3, 18.5, 10.27x · มัธยฐาน 15.3x · วิธียึดตลาด"
     },
     {
-      "method": "declared",
-      "label": "EV/FCF",
+      "method": "dcf",
+      "label": "DCF (FCF 2 ช่วง)",
+      "family": "rg",
       "inputs": {
-        "value": 145,
-        "basis": "other"
-      }
+        "r": 10,
+        "tg": 3,
+        "g1": 5,
+        "years1": 5,
+        "rfCurrency": "USD"
+      },
+      "override": {
+        "fcf": 1010000000,
+        "why": "FCF TTM 1,053 ล้าน หักผลเงินคืนภาษีครั้งเดียวโดยประมาณ"
+      },
+      "note": "สมมติฐานผู้วิเคราะห์: r 10% · โต 5%/ปี 5 ปี · ปลายทาง 3% · มูลค่าปลายทางราว 73% ของ PV รวม"
     }
   ],
   "fvWeights": null,
@@ -164,19 +179,19 @@
       }
     ],
     "notes": {
-      "mcap": "หุ้นคงเหลือ ~136.2M · Net Cash $1.53B (FY2026)",
-      "pe": "Forward P/E ~10.4x (FY27F) · ต่ำกว่าช่วง P/E รายปีทั้ง 5 ปี",
-      "peAvg5y": "มัธยฐาน 5 ปีงบ (ช่วง 14.9–25.6x) · ปัจจุบันต่ำกว่า ~49%",
-      "pbv": "BVPS ~{{bvps}} · EV/EBITDA 9.64x",
-      "netIncomeFy": "+6.0% YoY · Net Margin 18.71%",
-      "eps": "FY2026 diluted · Fwd EPS ~$7.52 (FY27F)",
-      "bvps": "Total Equity $2.50B · Shares 136.2M",
-      "roe": "ROIC ~106% · Asset-light model",
-      "revenue": "HOKA $2.59B (+16%) · UGG $2.74B (+8%)",
-      "grossMargin": "Op Margin 23.08% · FCF Margin 20.05%",
+      "mcap": "หุ้นคงเหลือ ~133.5M · เงินสด $1.21B ไม่มีเงินกู้ (30 ก.ย. 2569)",
+      "pe": "บนฐาน EPS ที่หักเงินคืนภาษี · ต่ำกว่าช่วง P/E รายปีทั้ง 5 ปี",
+      "peAvg5y": "มัธยฐาน 5 ปีงบ (ช่วง 14.9–25.6x)",
+      "pbv": "BVPS ~{{bvps}} (ส่วนของผู้ถือหุ้น $2.32B)",
+      "netIncomeFy": "FY2026 · TTM $1.06B",
+      "eps": "TTM หักรายการคืนภาษี · แนวโน้ม FY2027 ของบริษัท $7.80–7.95 (รวมผลคืนภาษี ~$0.52)",
+      "bvps": "ณ 30 ก.ย. 2569",
+      "roe": "โมเดล asset-light",
+      "revenue": "TTM · แนวโน้ม FY2027 $5.70–5.725B",
+      "grossMargin": "TTM · แนวโน้ม FY2027 ~58.5%",
       "beta": "ความผันผวนสูงกว่าตลาดเล็กน้อย"
     },
-    "hint": "ข้อมูล ณ FY2026 (สิ้น มี.ค. 2569) · แหล่ง: StockAnalysis, Finviz"
+    "hint": "ข้อมูล TTM ถึง ก.ย. 2569 (งบ Q2 FY2027) · แหล่ง: StockAnalysis, ประกาศผลประกอบการของบริษัท"
   },
   "scenarios": {
     "years": 3,
@@ -186,154 +201,58 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": -2,
-        "exitMultiple": 13,
+        "growth": -3,
+        "exitMultiple": 10,
         "divCum": 0,
-        "desc": "HOKA growth หยุด · UGG ถดถอย · ภาษีนำเข้ากดดัน margin"
+        "desc": "HOKA ชะลอ · UGG ถดถอย · ภาษีนำเข้ากดดัน margin · ตลาดให้ P/E ต่ำต่อเนื่อง"
       },
       {
-        "growth": 10,
+        "growth": 7,
+        "exitMultiple": 14,
+        "divCum": 0,
+        "desc": "ยอดขายโตระดับกลางหลักเดียว · margin ทรงตัว · ซื้อหุ้นคืนหนุน EPS"
+      },
+      {
+        "growth": 11,
         "exitMultiple": 18,
         "divCum": 0,
-        "desc": "HOKA เติบโตสม่ำเสมอ · UGG คงตัว · DTC ขยายต่อเนื่อง"
-      },
-      {
-        "growth": 15,
-        "exitMultiple": 22,
-        "divCum": 0,
-        "desc": "HOKA ก้าวข้าม UGG · ขยายใน Asia-Pacific แบบก้าวกระโดด · re-rating P/E"
+        "desc": "HOKA และตลาดต่างประเทศเร่งตัว · P/E ฟื้นบางส่วนแต่ยังต่ำกว่ามัธยฐานเดิม"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์นี้อิง EPS ฐาน FY2026 ที่ {{eps}} · Analyst consensus คาด EPS FY2027 = $7.52 (+7.1%) และ FY2028 = $8.33 (+10.8%) ซึ่งใกล้เคียงกับ base case · DECK ไม่จ่ายปันผล แต่ใช้ buyback ลดจำนวนหุ้นอย่างสม่ำเสมอ (หุ้นถัวเฉลี่ยปรับลดจาก ~153M ใน FY2025 → ~143M ใน TTM) ซึ่งช่วยหนุน EPS/หุ้น"
+    "note": "ฐาน EPS {{eps}} (TTM หักเงินคืนภาษี) · ประมาณการนักวิเคราะห์บน StockAnalysis: FY2027 $7.71 และ FY2028 $8.17 · บริษัทไม่จ่ายปันผล · อัตราโตและ P/E ออกเป็นสมมติฐานของผู้วิเคราะห์"
   },
   "analyst": {
-    "target": 120.41,
-    "n": null,
-    "rating": "Buy",
-    "asOf": null
+    "target": 95.2,
+    "n": 23,
+    "rating": "Hold",
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "กราฟรายเดือนเริ่มที่ ~$81.5 ในเดือน ต.ค. 2568 ก่อนขึ้นไปจุดสูงสุดรายเดือน ~$119.3 ใน ม.ค. 2569 แล้วลดลงต่อเนื่องเกือบทุกเดือนจนถึง {{px}} ณ {{priceDate}} ซึ่งอยู่ติดขอบล่างของกรอบ 52 สัปดาห์ ($77.37–$122.29) · P/E TTM ราว 11x ต่ำกว่าช่วง P/E รายปี 14.9–25.6x ของ 5 ปีงบล่าสุด (สาเหตุของแรงขายไม่ได้ตรวจสอบจากแหล่งปฐมภูมิในรอบนี้)",
-    "valuation": "P/E ($152) สูงสุดเพราะใช้มัธยฐานย้อนหลังที่รวมปีราคาสูง · EV/Revenue ($112) ต่ำสุด · Fair Value เฉลี่ย {{fv}} (MOS สูงมากจึงถือเป็นประมาณการที่ยังไม่ยืนยัน — ขา EV/Revenue และ EV/FCF เป็นสมมติฐานตัวคูณที่ไม่ผูก r,g แต่ไม่มีมัธยฐานที่วัดจริง) · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (n=22) ใช้เป็นบริบทตรวจความสมเหตุสมผลเท่านั้น ไม่ได้เป็นขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} โดยมี MOS {{mos}} และต่ำกว่าโซน MOS 30% ({{mos30}}) รวมถึงต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} · P/E TTM ราว 11x ต่ำกว่ามัธยฐาน 5 ปีงบ ~21.7x ทั้งที่ ROE ยังสูง >40% และ FCF แข็งแกร่ง — แต่ MOS สูงมากควรอ่านเป็นประมาณการที่ยังไม่ยืนยัน",
-    "mos": "MOS สูงมาก — ราคาต่ำกว่า Fair Value มากและอยู่ต่ำกว่าโซน MOS 30% · แต่สูงมากจึงเป็นประมาณการที่ยังไม่ยืนยัน (ตลาดอาจกำลังตีมูลค่าการชะลอของ HOKA/UGG ที่โมเดลนี้ไม่ได้สะท้อน)",
-    "verdictHeadline": "DECK: แบรนด์คุณภาพสูงที่ราคา Discount จากประวัติศาสตร์",
-    "verdictBody": "Deckers Outdoor เป็นบริษัท footwear ที่โดดเด่นด้วยพอร์ตแบรนด์คุณภาพสูง — HOKA (performance running ที่เติบโตเร็ว) และ UGG (fashion lifestyle ที่ stable) รวมรายได้ $5.47B ใน FY2026 · ROE >40%, ROIC >100%, FCF Margin >20% บ่งบอกถึงธุรกิจที่ asset-light และสร้างมูลค่าสูงมาก · ราคาปัจจุบัน {{px}} คิดเป็น P/E เพียง ~11x ซึ่งต่ำมากเมื่อเทียบกับช่วงประวัติศาสตร์ 5 ปีงบ (14.9–25.6x) ให้ MOS {{mos}} จาก Fair Value {{fv}} · เป้านักวิเคราะห์ {{analyst.target}} อยู่ต่ำกว่า FV ของโมเดลนี้ จึงควรอ่าน MOS สูงนี้อย่างระมัดระวัง",
-    "strategy": "ราคา {{px}} มี MOS {{mos}} และ P/E ต่ำสุดในรอบ 5 ปีงบ เหมาะสำหรับ <b>ทยอยสะสมอย่างระมัดระวัง</b> (ประมาณการ FV ยังไม่ยืนยัน) · โซน MOS 30% ที่ {{mos30}} อยู่เหนือราคาปัจจุบัน · ควรติดตามการเติบโตของ HOKA ใน Asia-Pacific และ margin trend รายไตรมาส",
-    "disclaimerSources": "ข้อมูลราคา ณ {{priceDate}} · แหล่งที่มา: Yahoo Finance (finance.yahoo.com), Finviz (finviz.com), StockAnalysis (stockanalysis.com)"
+    "chart": "ราคาอ่อนตัวมากในรอบปีจนมาอยู่ที่ {{px}} ณ {{priceDate}} ใกล้ขอบล่างของกรอบ 52 สัปดาห์ ({{range52w.lo}}–{{range52w.hi}}) · ล่าสุดบริษัทประกาศ Q2 FY2027 (22 ต.ค. 2569) ปรับลดแนวโน้มยอดขายทั้งปีเป็น $5.70–5.725B จากเดิม $5.86–5.91B แต่ปรับ EPS ขึ้นเป็น $7.80–7.95 โดยส่วนหนึ่งมาจากเงินคืนภาษี",
+    "valuation": "FV {{fv}} = เฉลี่ยตระกูลยึดตลาด (P/E {{leg1}} และ EV/EBITDA {{leg2}}) กับ DCF {{leg3}} อย่างละครึ่ง · ขาตลาดทั้งสองใช้ประวัติของตัวเองช่วง FY2022–FY2026 ที่ยอดขายโต 10–24% ต่อปี สูงกว่าปัจจุบันมาก จึงอาจให้ค่าสูงไป DCF จึงต่ำกว่า · ความไว: ใช้ตัวคูณปีต่ำสุด (P/E 14.9x, EV/EBITDA 10.27x) ขาตลาดเหลือราว $108 · DCF ที่ FCF margin 12.6–20% อยู่ราว $89–139 · ตรวจเทียบ peer (มัธยฐาน P/E รายปีของ CROX 8.7x, NKE 34.2x, COLM 19.6x, WWW 26.7x; ONON ไม่มีประวัติพอ) ค่ากลาง ~23x กระจายกว้างมาก จึงเป็นบริบทเท่านั้น",
+    "gauge": "ราคา {{px}} อยู่ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) และต่ำกว่าโซน MOS 30% ({{mos30}}) · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (n=23) ต่ำกว่า FV ของรายงานนี้มาก",
+    "mos": "MOS สูงมากตามโมเดล แต่ขึ้นกับการที่ตัวคูณและอัตราโตไม่ด้อยลงถาวร · ตลาดและนักวิเคราะห์ (Hold) ให้มูลค่าต่ำกว่าอย่างชัดเจน จึงควรมองเป็นประมาณการที่มีความไม่แน่นอนสูง",
+    "verdictHeadline": "DECK: แบรนด์คุณภาพสูง ราคาต่ำกว่าประวัติ แต่การเติบโตชะลอ",
+    "verdictBody": "Q2 FY2027 ยอดขาย $1.48B (+3.5%) โดย HOKA +6.8% และ UGG +3.5% · DTC ลดลง 1.8% (comparable −6.4%) · diluted EPS $2.31 รวมผลคืนภาษี IEEPA ราว $0.28 · เงินสด $1.21B ไม่มีเงินกู้ และซื้อหุ้นคืน $637.5M ในครึ่งปีแรก · ที่ {{px}} P/E ราว {{pe}} เท่า ต่ำกว่าช่วงประวัติ 14.9–25.6x ให้ MOS {{mos}} จาก FV {{fv}} แต่ต้องยอมรับว่าการเติบโตช้าลงกว่าช่วงที่ใช้สร้างตัวคูณ",
+    "strategy": "เหมาะกับการ<b>ทยอยสะสมอย่างระมัดระวัง</b>ในสัดส่วนจำกัด · โซน MOS 30% อยู่ที่ {{mos30}} · ติดตาม DTC comparable sales, การเติบโตของ HOKA และ margin หลังผลเงินคืนภาษีหมดไป (ประกาศงบถัดไปราว 28 ม.ค. 2570)",
+    "disclaimerSources": "ข้อมูลราคา ณ {{priceDate}} · แหล่งที่มา: Yahoo Finance, StockAnalysis และประกาศผลประกอบการ Q2 FY2027 ของ Deckers (ฉบับเผยแพร่ผ่าน Finviz)"
   },
   "catalysts": [
-    "<b>HOKA International Momentum:</b> HOKA เติบโต +16% ใน FY2026 และขยายตลาดใน Europe, Japan, China อย่างต่อเนื่อง มีโอกาสเป็น Global No.1 performance running brand",
-    "<b>P/E Re-rating:</b> P/E TTM ~11x ต่ำกว่ามัธยฐาน 5 ปีงบ ~21.7x อย่างมีนัยสำคัญ เมื่อ sentiment ฟื้น re-rating ไปที่ 18x จะให้ผลตอบแทนสูงมาก",
-    "<b>DTC Growth & Margin Expansion:</b> ช่องทาง Direct-to-Consumer มีสัดส่วนเพิ่มขึ้นต่อเนื่อง ส่งผลดีต่อ gross margin และการควบคุม brand image ระยะยาว",
-    "<b>Share Buyback อย่างเข้มข้น:</b> ลดหุ้นถัวเฉลี่ยจาก ~153M (FY2025) → ~143M (TTM) (ลด ~7%) เร่ง EPS growth โดยไม่ต้องพึ่งรายได้เพิ่ม · Net Cash $1.53B หนุน buyback ต่อ",
-    "<b>Asset-Light Model & FCF:</b> FCF $1.097B ใน FY2026 · FCF Margin >20% · ROIC >100% ชี้ว่าธุรกิจสร้างมูลค่าสูงมากต่อ capital ที่ใช้",
-    "<b>UGG Resilience:</b> UGG ยังคงเป็น resilient brand ที่ stable revenue ~$2.74B ลดความเสี่ยงให้ DECK ในช่วง HOKA slowdown"
+    "<b>HOKA และตลาดต่างประเทศ:</b> Q2 HOKA +6.8% · ยอดขายนอกสหรัฐ +9.0%",
+    "<b>UGG ยังเติบโต:</b> Q2 +3.5% เป็น $786.4M บริษัทคาดทั้งปีโตระดับต่ำหลักเดียว",
+    "<b>ซื้อหุ้นคืน:</b> ครึ่งปีแรก $637.5M (~6.5M หุ้น) เหลือวงเงิน ~$4.4B และแนวโน้มปีนี้สมมติซื้อคืน $1.0B",
+    "<b>อัตรากำไรสูง:</b> แนวโน้ม FY2027 gross margin ~58.5% operating margin ~23%",
+    "<b>การประเมินใหม่ของตลาด:</b> P/E ต่ำกว่ามัธยฐาน 5 ปีงบมาก หากการเติบโตกลับมามั่นคง"
   ],
   "risks": [
-    "<b>Tariff & Supply Chain:</b> DECK ผลิตส่วนใหญ่ใน Vietnam และ Cambodia ความเสี่ยงภาษีนำเข้าสหรัฐฯ กดดัน margin หาก tariff รอบใหม่ขยายวงกว้าง",
-    "<b>HOKA Competition:</b> On Running (ONON), Brooks, Asics และ Nike ต่างเร่งลงทุนใน performance running segment อาจบีบ HOKA market share",
-    "<b>UGG Seasonality & Fashion Risk:</b> UGG ขายดีเฉพาะ Q3 (Oct-Dec) และอ่อนไหวต่อ fashion trend · ถ้าเทรนด์ sheepskin ซาลงจะกระทบรายได้ครึ่งหนึ่งของบริษัท",
-    "<b>China Exposure:</b> DECK มีรายได้จาก China ที่เติบโตแต่เสี่ยงต่อการชะลอตัวของเศรษฐกิจจีนและ geopolitical tensions",
-    "<b>Consumer Spending Slowdown:</b> DECK เป็น discretionary spend ที่ราคาพรีเมียม (HOKA >$150, UGG >$200) เสี่ยงหากผู้บริโภคลดการใช้จ่าย",
-    "<b>Management Execution:</b> DECK ตั้งเป้า Low Double-Digit EPS CAGR ถึงปี 2030 (Road to 2030 Plan) ถ้า execution ไม่ดีหรือเศรษฐกิจ macro ไม่เอื้อ valuation อาจถูกกด"
+    "<b>ยอดขายชะลอ:</b> บริษัทปรับลดแนวโน้มยอดขาย FY2027 ลงเหลือ $5.70–5.725B",
+    "<b>DTC อ่อนแอ:</b> Q2 DTC −1.8% และ comparable −6.4% · ยอดขายในประเทศ −0.4%",
+    "<b>กำไรมีรายการครั้งเดียว:</b> EPS แนวโน้มรวมเงินคืนภาษี IEEPA ~$0.52 ซึ่งไม่เกิดซ้ำ",
+    "<b>ภาษีนำเข้าและห่วงโซ่อุปทาน:</b> ฐานการผลิตในเอเชียอ่อนไหวต่อการเปลี่ยนนโยบายภาษี",
+    "<b>การแข่งขันและแฟชั่น:</b> ตลาดรองเท้าวิ่งแข่งรุนแรง และ UGG ขึ้นกับฤดูกาลกับกระแสแฟชั่น",
+    "<b>การพึ่งสองแบรนด์:</b> HOKA และ UGG เป็นรายได้เกือบทั้งหมด"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $7.02 (FY2026) × P/E 21.7x — ใช้มัธยฐาน P/E 5 ปีงบที่วัดจริง (ช่วง 14.9–25.6x) แทนค่าเดิมที่ตั้งเอง ~18x · หมายเหตุ: มัธยฐานถูกดึงขึ้นจากปีที่ราคาเฉลี่ยสูง (FY2025 25.6x) ขณะที่ P/E ปัจจุบันอยู่ราว 11x",
-      "Revenue FY2026 $5.47B × 2.5x (สมมติฐาน — ไม่มีมัธยฐานที่วัดจริงในชุดข้อมูลรอบนี้ · EV/Sales ปัจจุบัน ~1.7x) = EV $13.68B + Net Cash $1.53B = Equity $15.21B ÷ 136.2M หุ้น ≈ $112",
-      "FCF FY2026 $1,097M ÷ 136.2M หุ้น = $8.06/หุ้น × 18x (สมมติฐาน — ไม่มีมัธยฐานที่วัดจริง · FCF Margin >20% + Asset-light) ≈ $145"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • ไม่มีปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$120.41 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา DECK",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.61"
-          ],
-          [
-            "P/E ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.34"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.68"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      85.89,
-      168.19,
-      234.88
-    ]
-  },
-  "_sig": "sha256:37b542059ce569bb4b1e9613584bf4b35642571d1b0c5717a439c643724932fa"
+  "_sig": "sha256:afb1aa5c0ede6c822b21b8c1428a178343ad5dce78e49ce02bc0663f2d80e277"
 }
