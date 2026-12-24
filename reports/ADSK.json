@@ -12,18 +12,22 @@
       "Software — Design & Make",
       "Large-cap • AI"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Autodesk Q3 FY2027 earnings release (24 พ.ย. 2026)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "MarketBeat"
+      "Yahoo Finance"
     ],
     "priceNote": "ปิดตลาด 16:00 ET · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}}",
     "migratedFrom": {
       "updated": "2026-09-22T07:22:55+07:00",
       "v2Hash": "501eeea25d42",
       "prevHash": "fd6663ca868b"
+    },
+    "litReasons": {
+      "$12.73": "กลางกรอบ guidance EPS non-GAAP FY2027 ของบริษัท",
+      "$268": "ความไว: เฉลี่ยขา 279 กับขา EV/EBITDA ไม่ผูกกับราคา"
     }
   },
   "market": {
@@ -84,12 +88,11 @@
     }
   },
   "fundamentals": {
-    "eps": 7.72,
-    "shares": 209005251,
-    "epsForward": 12.5,
-    "peAvg5y": 30,
+    "eps": 8.79,
+    "shares": 208000000,
+    "epsForward": 14.27,
     "opMargin": 39,
-    "fcf": 2840000000,
+    "fcf": 2914000000,
     "dps": 0,
     "fy": {
       "period": "FY2026",
@@ -97,36 +100,59 @@
       "eps": 5.23,
       "revenue": 7210000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "gaap-ttm",
+    "ebitda": 2380000000,
+    "netDebt": 2800000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "Forward P/E เทียบกลุ่ม",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 19,
-        "multipleSource": "author"
+        "multiple": 21.9,
+        "multipleSource": "peer",
+        "base": "epsForward"
       },
-      "override": {
-        "eps": 12.5,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      }
+      "note": "มัธยฐาน forward P/E ของ ADBE PTC BSY CDNS SNPS TRMB (กระจาย 7.3x–29.6x) × EPS non-GAAP คาดการณ์ FY2028 (consensus) • อิงตลาด"
     },
     {
-      "method": "declared",
-      "label": "DCF (2-stage)",
+      "method": "evebitda",
+      "label": "EV/EBITDA เทียบกลุ่ม",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "value": 245,
-        "basis": "other"
-      }
+        "multiple": 23.6,
+        "multipleSource": "peer"
+      },
+      "note": "มัธยฐาน EV/EBITDA ย้อนหลัง 12 เดือนของกลุ่มเดียวกัน (กระจาย 7.9x–35.6x) × EBITDA TTM แล้วหักหนี้สุทธิ • อิงตลาด"
     },
     {
-      "method": "declared",
-      "label": "Analyst Intrinsic",
+      "method": "dcf",
+      "label": "DCF (บริบท ไม่รวมใน FV)",
+      "role": "context",
+      "family": "rg",
       "inputs": {
-        "value": 255,
-        "basis": "other"
-      }
+        "g1": 12,
+        "years1": 5,
+        "tg": 5,
+        "r": 9.5,
+        "rfCurrency": "USD"
+      },
+      "note": "ไม่ผ่านเกณฑ์: มูลค่าปลายทาง ~83% ของมูลค่าปัจจุบันรวม (เพดาน 75%)"
+    },
+    {
+      "method": "pe",
+      "label": "P/E ตัวเอง (บริบท ไม่รวมใน FV)",
+      "role": "context",
+      "family": "market",
+      "inputs": {
+        "multiple": 52.3,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2023–FY2026"
+      },
+      "note": "มัธยฐาน 4 ปีบน EPS GAAP มาจากช่วงตัวคูณสูง ก่อนกลุ่มซอฟต์แวร์ถูก de-rate"
     }
   ],
   "fvWeights": null,
@@ -138,7 +164,6 @@
         "tone": "none"
       },
       "peForward",
-      "peAvg5y",
       {
         "key": "revenueFy",
         "tone": "none"
@@ -153,25 +178,24 @@
     ],
     "custom": [
       {
-        "label": "Billings Q1 FY27",
-        "value": "$2.13B",
-        "note": "▲ +18% YoY",
+        "label": "Billings Q3 FY27",
+        "value": "$2.07B",
+        "note": "▲ +12% YoY",
         "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "~209 ล้านหุ้น",
+      "mcap": "~208 ล้านหุ้น",
       "pe": "EPS TTM (GAAP) {{eps}}",
-      "peForward": "EPS non-GAAP FY27 ~$12.5 ถูกกว่าค่าเฉลี่ย",
-      "peAvg5y": "non-GAAP fwd ในอดีต 28–35x",
-      "revenueFy": "▲ +17.5% YoY",
-      "netIncomeFy": "▲ +1% YoY (ถูกกด stock-comp)",
-      "opMargin": "non-GAAP (GAAP ~28% TTM) • ROE ~54%",
-      "epsFy": "non-GAAP สูงกว่ามาก (~$9)",
-      "fcf": "FCF yield ~6% (สูงเด่น)",
+      "peForward": "บน consensus non-GAAP FY2028",
+      "revenueFy": "▲ +17.5% YoY • Q3 FY27 +17%",
+      "netIncomeFy": "▲ +1% YoY (FY2026)",
+      "opMargin": "non-GAAP Q3 FY27 (GAAP 26%)",
+      "epsFy": "GAAP • guidance FY27 GAAP สูงกว่ามาก",
+      "fcf": "TTM • guidance FY27 $2.73B–$2.75B",
       "yield": "ไม่จ่ายปันผล • ซื้อหุ้นคืนแทน"
     },
-    "hint": "งบ FY2026 (สิ้นสุด 31 ม.ค. 2026) + TTM ถึง Q2 FY2027"
+    "hint": "งบ FY2026 (สิ้นสุด 31 ม.ค. 2026) + TTM ถึง Q3 FY2027 (สิ้นสุด 31 ต.ค. 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -182,138 +206,63 @@
     "cases": [
       {
         "growth": 5,
-        "exitMultiple": 11,
-        "desc": "AI กัดราคา / โต่ช้า de-rate ต่อ"
+        "exitMultiple": 12,
+        "desc": "AI กดราคา โตช้า ตลาดให้ตัวคูณต่ำลงอีก"
       },
       {
         "growth": 12,
-        "exitMultiple": 15,
-        "desc": "โตปกติ + margin ขยายต่อ"
+        "exitMultiple": 18,
+        "desc": "โตตามแนวโน้ม margin คงระดับสูง ตัวคูณขยับขึ้นแต่ยังต่ำกว่ามัธยฐานกลุ่ม"
       },
       {
         "growth": 16,
-        "exitMultiple": 20,
-        "desc": "AI เพิ่มมูลค่า + re-rate กลับ"
+        "exitMultiple": 22,
+        "desc": "AI หนุนรายได้ ตัวคูณกลับใกล้มัธยฐานกลุ่ม"
       }
     ],
     "exitDp": 0,
     "baseOverride": {
-      "value": 12.5,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
+      "value": 12.73,
+      "why": "กลางกรอบ guidance EPS non-GAAP FY2027"
     },
-    "note": "ความเสี่ยง–ผลตอบแทน <b>ยังเอียงบวก แต่แคบลงหลังราคาเด้ง</b>: ที่ราคานี้ base case {{scn.base.ret}} และ bull {{scn.bull.ret}} ขณะที่ bear {{scn.bear.ret}} หาก multiple หดตัวต่อ — โครงสร้าง <b>asymmetric เอียงขึ้นพอประมาณ</b>"
+    "note": "Base ให้ผลตอบแทน {{scn.base.ret}} Bull {{scn.bull.ret}} ส่วน Bear {{scn.bear.ret}} • ตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์"
   },
   "analyst": {
-    "target": 312.87,
-    "n": null,
-    "rating": null,
-    "asOf": null
+    "target": 306.95,
+    "n": 34,
+    "rating": "Strong Buy",
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "หุ้น <b>ปรับลง ~34%</b> จากจุดสูง 52 สัปดาห์ ~$326 หลังลงไปแตะ <b>จุดต่ำสุด 52 สัปดาห์ ~$186</b> แล้วเด้งกลับ แม้พื้นฐานยังโตดี — แรงกดมาจาก <b>de-rating กลุ่ม SaaS</b>, ความกังวลว่าซอฟต์แวร์ออกแบบจะถูก AI แทนที่/บีบราคา, การ เปลี่ยนผ่านโมเดลบิลลิ่ง (annual→direct) และดีลซื้อกิจการ MaintainX ที่ตลาดกังวลเรื่องราคา/การกลืนทุน",
-    "valuation": "<b>หมายเหตุ:</b> ข้าม DDM เพราะ <b>ไม่จ่ายปันผล</b> (ใช้ซื้อหุ้นคืนแทน) • ใช้ EPS <b>non-GAAP</b> เป็นฐานเพราะ GAAP ถูกกดจาก stock-based comp มาก ค่ากลาง $246 อนุรักษ์นิยมกว่าเป้านักวิเคราะห์เฉลี่ย $318.53 เพราะใช้ multiple ที่หดตัวเป็นฐาน",
-    "gauge": "ราคา {{px}} อยู่ <b>ต่ำกว่ามูลค่าเหมาะสม</b> {{fv}} ({{mos}}) — และต่ำกว่าเป้า 12 เดือนของนักวิเคราะห์มาก (Wall Street: <b>Buy</b>, 35 นักวิเคราะห์, เป้าเฉลี่ย {{analyst.target}}) สะท้อนว่าตลาดยังระมัดระวังต่อ ADSK ในระยะสั้น",
-    "mos": "<b>มี Margin of Safety พอสมควร</b><br>ราคาปัจจุบัน {{px}} ต่ำกว่ามูลค่าเหมาะสม {{fv}} ({{mos}}) → ตามเกณฑ์ value investor ยัง<b>ไม่ถึงโซน MOS 20%</b> แต่เริ่มน่าติดตามเพื่อทยอยสะสมเมื่อย่อ (ยังไม่ถึง deep value)",
-    "verdictHeadline": "ธุรกิจคุณภาพสูง ที่ราคาถูกลงจน \"เริ่มมีส่วนเผื่อ\"",
-    "verdictBody": "Autodesk เป็นเจ้าของซอฟต์แวร์มาตรฐานอุตสาหกรรมที่มี recurring revenue เกือบทั้งหมด, margin สูง, FCF แข็ง และ ROE ~54% — แต่หุ้นถูกเทขายลงมา ~34% จากจุดสูงเพราะความกลัวเรื่อง AI และการ de-rate กลุ่ม SaaS ที่ราคา {{px}} ตลาดยังมองแง่ร้ายพอสมควร ทำให้มี margin of safety {{mos}} เทียบมูลค่าพื้นฐาน",
-    "strategy": "สาย value — รอทยอยสะสมที่ <b>< $200</b> (MOS 20% ที่ {{mos20}}, deep value ที่ {{mos30}}) • ติดตาม <b>ผลกระทบ AI ต่อความต้องการ</b>, การรักษา margin ~39% และ FCF เป็นตัวชี้วัดหลักว่าธีสิสยังอยู่",
-    "disclaimerSources": "อ้างอิงงบ FY2026 (สิ้นสุด 31 ม.ค. 2026) และ TTM ถึง Q2 FY2027 (ประกาศ 27 ส.ค. 2026)"
+    "chart": "หุ้นเปลี่ยนแปลง {{chg}} โดยกรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}} ถึง {{range52w.hi}} แม้งบยังโตเลขสองหลัก แรงกดดันที่ตลาดพูดถึงคือการ <b>de-rating กลุ่มซอฟต์แวร์</b> และความกังวลว่า AI จะกระทบซอฟต์แวร์ออกแบบ",
+    "valuation": "<b>วิธีคิด:</b> FV {{fv}} เฉลี่ยจาก 2 ขาที่ <b>อิงตลาดทั้งคู่</b> (forward P/E และ EV/EBITDA ของกลุ่มเดียวกัน) จึงสะท้อนราคาของกลุ่ม ไม่ใช่มูลค่าเชิงกระแสเงินสดอิสระ • <b>ความไว:</b> ถ้าใช้ EPS guidance FY2027 {{lit:$12.73}} แทน consensus FY2028 FV จะเหลือราว {{lit:$268}} ซึ่งทำให้ส่วนเผื่อหดลงต่ำกว่า 20% • DCF ให้ค่าสูงกว่าแต่มูลค่าปลายทางกินสัดส่วนมากเกินเกณฑ์ จึงเป็นบริบทเท่านั้น • ข้าม DDM เพราะไม่จ่ายปันผล",
+    "gauge": "ราคา {{px}} ให้ MOS {{mos}} • นักวิเคราะห์ 34 ราย (Strong Buy) เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}})",
+    "mos": "<b>MOS {{mos}}</b><br>ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} • โซน MOS 20% อยู่ที่ {{mos20}} และ 30% อยู่ที่ {{mos30}} • ส่วนเผื่อนี้ขึ้นกับตัวคูณของกลุ่มและฐาน EPS ที่เลือกมาก",
+    "verdictHeadline": "งบ Q3 แข็งแรง ราคาต่ำกว่ามูลค่าเทียบกลุ่ม แต่ส่วนเผื่อไวต่อสมมติฐาน",
+    "verdictBody": "Q3 FY2027 รายได้ $2.16B (+17% YoY, +14% ค่าเงินคงที่) billings $2.07B (+12%) margin non-GAAP 39% และ FCF $505M บริษัทยกค่ากลาง guidance รายได้และ billings ทั้งปี ที่ราคา {{px}} มี MOS {{mos}} เทียบ FV จากตัวคูณกลุ่ม ข้อควรระวังคือ GAAP กับ non-GAAP ห่างกันมาก และงบดุลมีหนี้เพิ่มหลังจ่ายเงินซื้อกิจการ",
+    "strategy": "ทยอยสะสมได้สำหรับผู้ที่รับความเสี่ยง AI ได้ โดยเพิ่มน้ำหนักเมื่อใกล้ {{mos30}} • ติดตาม billings งบ Q4, การรวม MaintainX และการลดหนี้ระยะสั้น",
+    "disclaimerSources": "อ้างอิงงบ FY2026 (สิ้นสุด 31 ม.ค. 2026) และงบ Q3 FY2027 (สิ้นสุด 31 ต.ค. 2026 ประกาศ 24 พ.ย. 2026)"
   },
   "text": {
-    "valHint": "3 วิธี เฉลี่ยถ่วงน้ำหนัก",
-    "disclaimerAssump": " การใช้ EPS <b>non-GAAP</b> เป็นฐาน (GAAP ต่ำกว่ามากจาก stock-based comp) และสมมติฐานเรื่องผลกระทบของ AI ต่อธุรกิจ ซึ่งเป็นจุดถกเถียงหลัก ราคาหุ้นผันผวนสูงและช่วงนี้เคลื่อนไหวใกล้จุดต่ำ 52 สัปดาห์ ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
+    "valHint": "2 วิธีอิงตลาด + บริบท",
+    "disclaimerAssump": " FV อิงตัวคูณของบริษัทกลุ่มเดียวกันซึ่งกระจายตัวกว้าง และใช้ประมาณการ EPS non-GAAP ของตลาด ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
   },
   "catalysts": [
-    "<b>คูเมืองแข็งแกร่ง:</b> AutoCAD/Revit/Fusion เป็นมาตรฐานอุตสาหกรรม AEC + Manufacturing — switching cost สูง รายได้ subscription ~98% recurring",
-    "<b>โตต่อเนื่องเลขสองหลัก:</b> รายได้ FY2026 +17.5%, Q1 FY27 +18% YoY, billings +18% — โมเมนตัมยังแรง",
-    "<b>Margin ขยาย + FCF สูง:</b> non-GAAP op margin ~39%, FCF TTM $2.84B (FCF yield ~6%) — activist (Starboard) กดดันให้คุมต้นทุน",
-    "<b>Autodesk AI:</b> generative design, automation ใน Fusion/Forma/Construction Cloud — โอกาสเพิ่ม ARPU และ stickiness",
-    "<b>Valuation ถูกลงมาก:</b> fwd P/E non-GAAP ~17x ต่ำกว่าค่าเฉลี่ยอดีต (28–35x) มาก — โอกาส re-rate",
-    "<b>ซื้อหุ้นคืน:</b> คืนทุนผ่าน buyback แทนปันผล — ลดจำนวนหุ้นหนุน EPS โต"
+    "<b>งบ Q3 FY2027:</b> รายได้ +17% YoY, non-GAAP EPS $3.20 (เดิม $2.67) และ GAAP EPS $2.68 (รวมผลบวกภาษีราว $105M)",
+    "<b>Guidance FY2027:</b> รายได้ $8.36B–$8.375B, billings $8.60B–$8.65B, EPS non-GAAP $12.70–$12.76, FCF $2.73B–$2.75B",
+    "<b>Current RPO:</b> $5.30B (+10% YoY) หนุนการมองเห็นรายได้ระยะใกล้",
+    "<b>ซื้อหุ้นคืน:</b> 9 เดือนแรกใช้ $1.25B จำนวนหุ้นปรับลดเฉลี่ย Q3 ลดเหลือ 210 ล้านหุ้น (จาก 215 ล้าน)",
+    "<b>คูเมือง:</b> AutoCAD, Revit และ Fusion เป็นเครื่องมือหลักของงานออกแบบก่อสร้างและการผลิต"
   ],
   "risks": [
-    "<b>ภัยจาก AI:</b> ตลาดกลัวว่าเครื่องมือ generative AI/คู่แข่งหน้าใหม่จะลดความจำเป็นของซอฟต์แวร์ออกแบบ — เป็นเหตุผลหลักที่หุ้น de-rate",
-    "<b>GAAP vs non-GAAP ห่างมาก:</b> stock-based comp สูง ทำให้ EPS GAAP ({{eps}} TTM) ต่ำกว่า non-GAAP มาก — dilution จริงที่ต้องระวัง",
-    "<b>การเปลี่ยนโมเดลบิลลิ่ง:</b> transition ไป direct/annual billing ทำให้ billings/FCF ผันผวนเทียบยากระหว่างไตรมาส",
-    "<b>ดีล MaintainX:</b> การซื้อกิจการเพิ่มทำให้ตลาดกังวลเรื่องราคาจ่าย + การกลืนทุนและ integration",
-    "<b>วัฏจักร construction/มหภาค:</b> รายได้ผูกกับการก่อสร้าง/การลงทุน — ดอกเบี้ยสูง/เศรษฐกิจชะลออาจกดความต้องการ",
-    "<b>การแข่งขัน:</b> Bentley, Dassault, Nemetschek + เครื่องมือ AI ราคาถูก/โอเพนซอร์ส กดดันราคาในระยะยาว"
+    "<b>ภัยจาก AI:</b> เครื่องมือออกแบบรุ่นใหม่อาจกดราคาหรือลดจำนวนที่นั่งใช้งาน",
+    "<b>GAAP กับ non-GAAP ห่างมาก:</b> ค่าตอบแทนเป็นหุ้น 9 เดือน $525M และค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตน",
+    "<b>ดีลซื้อกิจการ:</b> เงินจ่ายซื้อกิจการสุทธิ 9 เดือน $3.58B (รวม MaintainX) ค่าความนิยมเพิ่มเป็น $7.45B ความเสี่ยงการรวมกิจการและด้อยค่า",
+    "<b>หนี้เพิ่ม:</b> หนี้รวม (ไม่รวมสัญญาเช่า) $4.47B เทียบเงินสดและหลักทรัพย์ $1.90B",
+    "<b>RPO รวมโตช้า:</b> +3% YoY และส่วนที่ยังไม่เรียกเก็บลดลง 4%",
+    "<b>Billings:</b> ฐานเปรียบเทียบสูงและการเปลี่ยนโมเดลเรียกเก็บเงินทำให้ตัวเลขผันผวน",
+    "<b>วัฏจักรก่อสร้างและการผลิต:</b> การลงทุนชะลอจะกดความต้องการ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS non-GAAP ~$12.5 × P/E ~19x (ต่ำกว่าค่าเฉลี่ยในอดีตของบริษัท สะท้อนความระมัดระวัง)",
-      "FCF ~$2.8B โต ~12% → 5% terminal, WACC 9.5% — FCF conversion สูง margin ขยายต่อ",
-      "ค่าเฉลี่ยจากโมเดล fair value สาย value (อนุรักษ์นิยมกว่าเป้า momentum $235–$300)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "{{analyst.target}} ({{analyst.pct}})"
-      }
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (non-GAAP)",
-    "legend": [
-      {
-        "text": "ราคา ADSK",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 246,
-    "fvRange": [
-      238,
-      255
-    ],
-    "targets": [
-      159,
-      264,
-      390
-    ],
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้า Analyst"
-      },
-      {
-        "text": "$456",
-        "label": "เป้าสูงสุด"
-      }
-    ],
-    "cards": {
-      "range52w": {
-        "v": "$185.50 – $329.09",
-        "d": "สูงกว่าจุดต่ำสุดราว 17%"
-      }
-    }
-  },
-  "_sig": "sha256:b76e999bb2ce81f52bcc28b95eebf3f0bd4845b9692fb6e8b0728115ba3b412e"
+  "_sig": "sha256:60f52ad8d9526693d467038cb39030f247a429dd5422ff9d7497b8a0e1633f33"
 }
