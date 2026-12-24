@@ -7,17 +7,17 @@
   "meta": {
     "company": "Essent Group Ltd.",
     "exchange": "NYSE",
-    "sub": "Private mortgage insurance (PMI) • US residential mortgages LTV >80% • Founded 2008 (post-crisis, no legacy exposure) • ~$1.3B revenue TTM • ROE ~12%, growing dividend • Bermuda-based, NYSE-listed",
+    "sub": "Private mortgage insurance (PMI) + reinsurance • US residential mortgages • Founded 2008 • ~$1.39B revenue TTM • ROE ~12% • Bermuda-based, NYSE-listed",
     "headerTags": [
       "Financials",
       "Mortgage Insurance"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Essent Q3 2026 results release (syndicated via Finviz)",
       "StockAnalysis.com",
-      "Google Finance"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#004B87",
@@ -94,13 +94,13 @@
   },
   "fundamentals": {
     "dps": 1.4,
-    "bvps": 57.55,
-    "shares": 89900000,
+    "bvps": 62.58,
+    "shares": 87971999,
     "peAvg5y": 7.5,
-    "eps": 7.15,
+    "eps": 7.3,
     "roe": 12,
     "roa": 9,
-    "revenue": 1280000000,
+    "revenue": 1385000000,
     "fy": {
       "period": "FY2025",
       "netIncome": 690000000
@@ -145,30 +145,29 @@
     ],
     "custom": [
       {
-        "label": "Combined Ratio",
-        "value": "<30%",
-        "note": "ดีเยี่ยม · PMI ปกติ <50% = แข็งแกร่ง",
-        "tone": "pos"
+        "label": "Combined Ratio (MI)",
+        "value": "34.3%",
+        "note": "9M 2026 · Reinsurance 79.3%"
       },
       {
         "label": "Insurance-in-Force",
-        "value": "~$246B",
-        "note": "IIF ยังโตต่อเนื่อง หนุน premium earning"
+        "value": "$250.1B",
+        "note": "Q3 2026 · ปีก่อน $248.8B"
       }
     ],
     "notes": {
-      "mcap": "~89.9M shares outstanding",
-      "pe": "ต่ำกว่า sector เพราะ PMI ถูกมอง cyclical",
+      "mcap": "~88.0M shares outstanding",
+      "pe": "สูงกว่ามัธยฐานย้อนหลังของตัวเอง 7.5x",
       "peAvg5y": "มัธยฐาน 5 ปีงบ (ช่วง 5.3–8.7x)",
-      "pbv": "(FY2025) · ต่ำสุดใน PMI peers",
-      "netIncomeFy": "TTM $681M · FY2025 −5.3% YoY",
-      "eps": "StockAnalysis {{eps}} · Yahoo $7.17 (ต่าง 0.3%)",
-      "bvps": "เติบโต +13% YoY FY2025 (Tangible $56.77)",
-      "roe": "Q1 2026 annualized 12% · FY2025 ~12.6%",
-      "revenue": "Q1 2026: $336M · +5% YoY",
-      "yield": "{{dps}}/share forward · เพิ่มทุกปี"
+      "pbv": "(30 ก.ย. 2026)",
+      "netIncomeFy": "TTM $680M · 9M 2026 $524.9M (9M 2025 $535.0M)",
+      "eps": "StockAnalysis {{eps}} · Yahoo $7.32 (ต่าง 0.3%)",
+      "bvps": "+6.3% YoY ณ Q3 2026 · จาก $63.01 ใน Q2",
+      "roe": "9M 2026 annualized 12.4% · Q3 11.7%",
+      "revenue": "Q3 2026: $374M · +17% YoY",
+      "yield": "{{dps}}/share ต่อปี ($0.35 ต่อไตรมาส)"
     },
-    "hint": "ข้อมูล ณ ก.ย. 2569 · ที่มา Yahoo Finance + StockAnalysis.com"
+    "hint": "งบล่าสุด Q3 2026 (30 ก.ย. 2026) · ที่มาผลประกอบการ Essent + StockAnalysis.com"
   },
   "scenarios": {
     "years": 3,
@@ -181,154 +180,60 @@
         "growth": 0,
         "exitMultiple": 5.3,
         "divCum": 4.42,
-        "desc": "default rate พุ่ง, ตลาดบ้านซบ"
+        "desc": "ผิดนัดชำระเพิ่ม, IIF หด, ตลาดบ้านซบ"
       },
       {
         "growth": 5,
         "exitMultiple": 7.5,
         "divCum": 4.42,
-        "desc": "IIF โต, default ต่ำ, ดอกเบี้ยลง"
+        "desc": "IIF ทรงตัว, ซื้อหุ้นคืนหนุน EPS"
       },
       {
         "growth": 8,
         "exitMultiple": 8.7,
         "divCum": 4.42,
-        "desc": "ตลาดบ้านฟื้น, IIF แตะ $300B+"
+        "desc": "ตลาดบ้านฟื้น, reinsurance โตมีกำไร"
       }
     ],
     "exitDp": 1,
-    "note": "ความเสี่ยงหลัก 3 ปีอยู่ที่ Bear case: หาก default rate พุ่ง + ตลาดบ้านซบ P/E อาจถูกกดต่ำ · Base case น่าจะสมเหตุสมผลที่สุด: ESNT มี combined ratio ต่ำมาก + insurance reserve แข็งแกร่ง + IIF ยังโตต่อเนื่อง · ปันผล ~2.2% เป็น cushion ในทุก scenario"
+    "note": "การเติบโต EPS และตัวคูณออกเป็นสมมติฐานของรายงาน (ตัวคูณ = ต่ำสุด/มัธยฐาน/สูงสุด 5 ปีงบ) · ฝ่ายบริหารระบุว่า IIF อาจทรงตัวหรือลดลงในปี 2027 ดังนั้น EPS growth ใน Base/Bull พึ่งการซื้อหุ้นคืนมาก · consensus (StockAnalysis) FY2026 EPS 7.46 และ FY2027 EPS 7.73"
   },
   "analyst": {
-    "target": 74.71,
-    "n": null,
-    "rating": "Buy",
-    "asOf": null
+    "target": 69.89,
+    "n": 9,
+    "rating": "Hold",
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา ESNT ช่วง ต.ค. 2568 – ก.ย. 2569 (ราคาปิดรายเดือน) อยู่ในกรอบ $57.89 – $67.56 เริ่มที่ $60.57 แล้วร่วงลงแตะจุดต่ำสุด $57.89 ในพ.ค. 2569 ท่ามกลางความวิตกด้านตลาดที่อยู่อาศัยและดอกเบี้ยสูง ก่อนฟื้นตัวต่อเนื่องขึ้นแตะจุดสูงสุด $67.56 ในส.ค. 2569 คิดเป็นผลตอบแทนรอบปี +10.9% ราคาอยู่เหนือมูลค่าเหมาะสม {{fv}} เล็กน้อย (MOS {{mos}})",
-    "valuation": "FV ประกอบจาก 2 ตระกูล: P/E ที่ยึดมัธยฐานย้อนหลัง 7.5x ให้ {{fvLow}} และ Justified P/BV (r 10%, g 4%) ให้ {{fvHigh}} · เฉลี่ยได้ {{fv}} · ขา P/TBV 1.30x และการอิงเป้านักวิเคราะห์ถูกถอดออกเพราะไม่มีตัวคูณที่วัดจริงรองรับ · ขา P/E ตีตลาดที่ราคาเฉลี่ยในอดีตต่ำกว่าราคาวันนี้ จึงดึง FV ลง ขณะที่ P/BV ที่ยึด ROE ~12% ให้ค่าสูงกว่า — ผลจึงไวต่อสมมติฐาน (ถ้า P/E เป้า 10x แทน 7.5x FV จะเพิ่มราว $6)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value ({{fv}}) เล็กน้อย และอยู่เหนือโซน MOS 20% ({{mos20}}) · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) ใช้เป็นบริบทเปรียบเทียบเท่านั้น ไม่นับเป็นขาของ FV",
-    "mos": "ไม่มีส่วนเผื่อความปลอดภัย — ราคาสูงกว่า FV เล็กน้อย · รอโซน MOS 20% ก่อนสะสม",
-    "verdictHeadline": "PMI คุณภาพสูง แต่ราคาเต็มมูลค่าแล้ว — ยังไม่มีส่วนเผื่อความปลอดภัย",
-    "verdictBody": "ESNT เป็น PMI ที่ก่อตั้งหลัง crisis ปี 2008 — ไม่มี legacy exposure แย่ ๆ ในหนังสือ · ด้วย combined ratio <30%, BVPS เติบโต 13%/ปี, ROE สม่ำเสมอ ~12% และ IIF ~$246B ยังขยายต่อเนื่อง ESNT เป็นหนึ่งใน PMI ที่มีคุณภาพ fundamentals ดีที่สุดในกลุ่ม · ราคาปัจจุบัน {{px}} ซื้อขายที่ P/E ~9.4x และ P/BV ~{{pbv}}x ซึ่งสูงกว่ามัธยฐาน P/E ย้อนหลัง 7.5x ของตัวเอง · FV {{fv}} มาจากสองตระกูลที่ให้ค่าห่างกัน (P/E {{fvLow}} vs P/BV {{fvHigh}}) จึงไวต่อสมมติฐาน ไม่ใช่คำแนะนำการลงทุน",
-    "strategy": "รอโซน MOS 20% ที่ {{mos20}} ก่อนสะสม · Base case 3 ปีให้ {{scn.base.ret}} รวมปันผล · ตัดขายถ้า default rate PMI industry พุ่งผิดปกติ หรือ FHFA ปรับ capital requirement ขึ้นมาก",
-    "disclaimerSources": "ที่มาข้อมูล: Yahoo Finance (ราคา ณ {{priceDate}}, EPS TTM $7.17), StockAnalysis.com (EPS TTM $7.15, BVPS $57.55 FY2025, NI $681M TTM) — สองแหล่งยืนยันราคาตรงกัน (ต่าง 0%)"
+    "chart": "กรอบราคา 52 สัปดาห์ของ ESNT อยู่ที่ {{range52w.lo}} – {{range52w.hi}} (StockAnalysis ณ 24 ธ.ค. 2569) · ราคาปัจจุบัน {{px}} อยู่ต่ำกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}})",
+    "valuation": "FV ประกอบจาก 2 วิธีต่างตระกูล: P/E มัธยฐานของตัวเอง 7.5x × EPS TTM ได้ {{fvLow}} (อิงตลาด) และ Justified P/BV จาก ROE 12%, r 10%, g 4% × BVPS $62.58 ได้ {{fvHigh}} (อิงสมมติฐาน r, g) · เฉลี่ยเท่ากันได้ {{fv}} · สองขาต่างกันราว 1.5 เท่า เพราะราคาเฉลี่ยในอดีตให้ค่าต่ำกว่าที่ ROE ปัจจุบันรองรับตามสมมติฐาน · ความไว: ถ้า r 11% FV ราว $63 · ถ้า g 3% FV ราว $68 · มัธยฐาน P/E 5 ปีของ PMI เทียบเคียง (MTG 7.7x, NMIH 7.8x, ACT 6.9x จาก 4 ปีงบ, RDN 7.1x) อยู่ใกล้ 7.5x ใช้เป็นบริบท · DCF ไม่ใช้ เพราะกระแสเงินสดของบริษัทประกันผูกกับเงินสำรองและเงินลงทุน",
+    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value ({{fv}}) แต่ยังสูงกว่าโซน MOS 20% ({{mos20}}) · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) ใช้เป็นบริบทเท่านั้น ไม่นับเป็นขาของ FV",
+    "mos": "ส่วนเผื่อความปลอดภัยบาง (MOS {{mos}}) และขึ้นกับสมมติฐานของขา P/BV · รอโซน MOS 20% ก่อนสะสม",
+    "verdictHeadline": "PMI งบดุลแข็งแรง ราคาต่ำกว่ามูลค่าเหมาะสมเล็กน้อย แต่ต้นทุนสินไหมกำลังสูงขึ้น",
+    "verdictBody": "Q3 2026: กำไรสุทธิ $163.4M, EPS $1.82 (ปีก่อน $1.67) โดยจำนวนหุ้นลดจากการซื้อคืน · BVPS $62.58, IIF $250.1B · ด้านลบคือ default rate ขึ้นเป็น 2.75% จาก 2.29% และเงินสำรองสินไหมไตรมาสนี้สูงขึ้น · FV {{fv}} มาจาก P/E {{fvLow}} และ P/BV {{fvHigh}} ซึ่งห่างกันพอสมควร จึงไวต่อสมมติฐาน ไม่ใช่คำแนะนำการลงทุน",
+    "strategy": "รอโซน MOS 20% ที่ {{mos20}} ก่อนสะสม · Base case 3 ปีให้ {{scn.base.ret}} รวมปันผล · ทบทวนหลังงบ Q4 (ประมาณ 12 ก.พ. 2027) โดยดู default rate, loss ratio ของ vintage 2022–2024 และกำไรของ reinsurance",
+    "disclaimerSources": "ที่มาข้อมูล: ผลประกอบการ Q3 2026 ของ Essent (ประกาศ 6 พ.ย. 2026 อ่านจากฉบับเผยแพร่ต่อบน Finviz), บทความ Finviz สรุปประเด็นการประชุมผลประกอบการ, StockAnalysis.com (EPS TTM $7.30), Yahoo Finance (EPS TTM $7.32) · ราคา ณ {{priceDate}}"
   },
   "text": {
     "valHint": "2 ตระกูลสมมติฐาน",
     "chartHint": "· ข้อมูล Yahoo Finance"
   },
   "catalysts": [
-    "<b>Post-crisis vintage book ไร้ legacy:</b> ก่อตั้งปี 2008 หลัง subprime crisis — ไม่มี legacy loan เสียคุณภาพ portfolio ดีกว่า incumbent รายเก่าทุกราย",
-    "<b>Insurance-in-Force (IIF) ขยายต่อเนื่อง:</b> IIF ~$246B ยังโตแม้ origination volume ต่ำ เพราะ refinance ลดลง = mortgage อยู่นาน → premium สะสม",
-    "<b>Combined ratio ต่ำผิดปกติ:</b> combined ratio <30% สะท้อนคุณภาพ underwriting และ claim rate ต่ำ — กำไรต่อ dollar premium สูงกว่า peers",
-    "<b>BVPS เติบโต 13% YoY:</b> equity คุณภาพสูง ลงทุนใน investment-grade fixed income $6.1B — รายได้ดอกเบี้ยเป็นกันชนเพิ่มเติม",
-    "<b>ดอกเบี้ยลง → origination ฟื้น:</b> เมื่อ Fed ลดดอกเบี้ย refinancing/purchase originations จะเพิ่ม → IIF ใหม่ → premium รายการใหม่เข้ามา",
-    "<b>Buyback + ปันผลเติบโต:</b> ผู้บริหาร conservative track record ส่งเงินคืน shareholder ผ่านทั้ง buyback + ปันผลเพิ่มขึ้นทุกปี"
+    "<b>ซื้อหุ้นคืน:</b> ซื้อคืน 7.7 ล้านหุ้น มูลค่า $474M ตั้งแต่ต้นปีถึง 31 ต.ค. 2026 และอนุมัติวงเงินใหม่ $500M ถึงสิ้นปี 2028",
+    "<b>Insurance-in-Force:</b> $250.1B ณ Q3 2026 เป็นฐานเบี้ยประกันต่อเนื่อง",
+    "<b>Reinsurance:</b> เบี้ยรับสุทธิไตรมาส Q3 ราว $64M จาก $16M ปีก่อน (ตามสรุปของ Finviz) เป็นแหล่งรายได้ใหม่",
+    "<b>งบดุล:</b> debt-to-capital 8.3% · เงินสดและเงินลงทุนที่บริษัทโฮลดิ้ง $959M",
+    "<b>ตลาดบ้านฟื้น:</b> ดอกเบี้ยลงจะหนุนสินเชื่อใหม่ (NIW Q3 $12.1B)",
+    "<b>ปันผล:</b> $0.35 ต่อไตรมาส"
   ],
   "risks": [
-    "<b>Cyclicality สูง — default rate:</b> ภาวะเศรษฐกิจถดถอย + ว่างงานพุ่ง → default rate PMI เพิ่ม → claim เพิ่ม → กำไรหด (เหมือน 2007–2010 ของ industry)",
-    "<b>GSE Reform / LLPA changes:</b> Fannie Mae / Freddie Mac ปรับ Loan-Level Price Adjustments (LLPA) หรือ privatization ของ GSE อาจเปลี่ยน landscape PMI",
-    "<b>ดอกเบี้ยสูงนาน → origination ซบ:</b> ถ้า \"higher for longer\" ยาวต่อไป การกู้ซื้อบ้านต่ำ → IIF ใหม่เข้าช้า → revenue growth ชะลอ",
-    "<b>ราคาบ้านปรับตัว:</b> บ้านแพงมากในบางตลาด — ถ้าราคาบ้านลง LTV สูงขึ้น ความเสี่ยง claim เพิ่ม",
-    "<b>Capital requirement:</b> FHFA อาจเพิ่ม PMIERs (Private Mortgage Insurer Eligibility Requirements) บังคับ capital สำรองสูงขึ้น กดดัน ROE",
-    "<b>การแข่งขัน PMI \"Big 6\":</b> MGIC, Radian, National MI, Arch MI, Enact แข่งกันด้านราคา premium ในตลาดสำหรับ origination ใหม่"
+    "<b>Default และสินไหมสูงขึ้น:</b> default rate 2.75% จาก 2.29% · ฝ่ายบริหารยอมรับในการประชุม (ตามสรุปของ Finviz) ว่า vintage 2022–2024 อ่อนกว่า โดย loss ratio 21–27% เทียบต่ำกว่า 7% ของปี 2021 และก่อนหน้า",
+    "<b>การเติบโตของ MI ชะลอ:</b> ฝ่ายบริหารระบุว่า IIF อาจทรงตัวหรือลดลงในปี 2027",
+    "<b>Reinsurance:</b> combined ratio 79.3% (9M) สูงกว่าธุรกิจ MI มาก และเพิ่มความเสี่ยงประเภทใหม่",
+    "<b>GSE / กฎเกณฑ์:</b> การเปลี่ยนนโยบาย Fannie Mae / Freddie Mac หรือ PMIERs อาจกระทบความต้องการ PMI และเงินกองทุน",
+    "<b>ราคาบ้านปรับลง:</b> เพิ่มความรุนแรงของสินไหม",
+    "<b>การแข่งขัน:</b> MGIC, Radian, National MI, Arch MI, Enact แข่งด้านราคาเบี้ย"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $7.15 (TTM) × P/E 7.5x — มัธยฐานของ ESNT เอง 5 ปีงบ (FY2021–2025: 8.7/8.5/7.1/5.3/7.5x, ราคาเฉลี่ยของปี ÷ EPS ของปี) · มาจากประวัติ ไม่ได้อิงจาก P/E ปัจจุบัน",
-      "P/BV เหมาะสม = (ROE 12% − g 4%)/(r 10% − g 4%) ≈ 1.333 × BVPS $57.55 (r, g เป็นสมมติฐาน ไม่ได้วัดจากตลาด)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$74.71 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.15"
-          ],
-          [
-            "P/E ออก",
-            "5.3x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.42"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.28"
-          ],
-          [
-            "P/E ออก",
-            "7.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.42"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.01"
-          ],
-          [
-            "P/E ออก",
-            "8.7x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.42"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      37.9,
-      62.08,
-      78.36
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา ESNT",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ]
-  },
-  "_sig": "sha256:d1a8bd64517d6dafbc2729c6efbbee0e18cfc34d6f2b1986f314dabbcd9e9392"
+  "_sig": "sha256:619883f9d8efbecacaa4d15687c05192ebdefd54aa62bb57fa0729deb90d78f5"
 }
