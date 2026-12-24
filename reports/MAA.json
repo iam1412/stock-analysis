@@ -7,17 +7,17 @@
   "meta": {
     "company": "Mid-America Apartment Communities",
     "exchange": "NYSE",
-    "sub": "Mid-America Apartment Communities: Largest Sun Belt apartment REIT (~102K units, 16+ states) • Markets: Atlanta, Dallas, Houston, Charlotte, Nashville, Raleigh, Tampa, Phoenix, Austin • Sun Belt migration tailwind vs 2024-2025 supply wave • Same-store NOI recovery as development pipeline peaks • ~4-5% dividend yield • pe:null — REIT values on P/AFFO/NAV",
+    "sub": "อพาร์ตเมนต์ให้เช่าใน Sun Belt • Same Store • พัฒนาโครงการใหม่ • REIT ปันผลรายไตรมาส",
     "headerTags": [
       "Real Estate · REIT",
       "Residential · Sun Belt"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
-      "Investing.com",
-      "MarketBeat"
+      "Yahoo Finance",
+      "MAA Q3 2026 Earnings Release (สำเนาเผยแพร่ผ่าน Finviz)"
     ],
     "themeLegacy": {
       "accent": "#2E5F1F",
@@ -93,24 +93,34 @@
     }
   },
   "fundamentals": {
-    "dps": 6.12,
-    "bvps": 48.72,
-    "shares": 118951397,
-    "roe": 7,
+    "dps": 6.14,
+    "bvps": 45.79,
+    "shares": 118887055,
+    "roe": 6.9,
     "revenue": 2210000000,
-    "occupancy": 95.5,
-    "eps": 3.42,
-    "epsBasis": "gaap-ttm"
+    "occupancy": 95.3,
+    "eps": 3.3,
+    "epsBasis": "gaap-ttm",
+    "ffoPerShare": 8.54,
+    "ffoBasis": "coreFfo",
+    "ffoForward": {
+      "value": 8.49,
+      "period": "FY2026E",
+      "low": 8.43,
+      "high": 8.55
+    }
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง)",
+      "method": "pffo",
+      "label": "P/Core FFO (มัธยฐานย้อนหลัง)",
       "inputs": {
-        "multiple": 32.8,
-        "multipleSource": "median5y"
+        "multiple": 17,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "family": "market",
+      "note": "Core FFO 12 เดือนถึง ก.ย. 2569 = $8.54 (8.74 − 6.51 + 6.31) · ตัวคูณ = มัธยฐานของราคาเฉลี่ยรายปี ÷ Core FFO ต่อหุ้นของปีเดียวกัน: 2021 25.1x, 2022 21.2x, 2023 15.7x, 2024 16.2x, 2025 17.0x · สองปีแรกเป็นช่วงดอกเบี้ยต่ำ จึงกระจายกว้าง"
     },
     {
       "method": "ddm",
@@ -119,7 +129,19 @@
         "g": 3,
         "r": 7.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผลรายปีใหม่ {{dps}} (ประกาศ 8 ธ.ค. 2569) · g 3% และ r 7.5% เป็นสมมติฐานของผู้วิเคราะห์ คงจากรอบก่อน"
+    },
+    {
+      "method": "pe",
+      "label": "P/E GAAP (บริบท)",
+      "role": "context",
+      "inputs": {
+        "multiple": 32.8,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
+      },
+      "note": "บริบทเท่านั้น: กำไร GAAP ของ REIT ถูกกดด้วยค่าเสื่อมราคาและผันผวนตามกำไรขายทรัพย์สิน จึงไม่เข้าเฉลี่ย FV"
     }
   ],
   "fvWeights": null,
@@ -127,10 +149,10 @@
     "cards": [
       "mcap",
       "pe",
-      "custom:0",
+      "pffo",
       "pbv",
+      "custom:0",
       "custom:1",
-      "custom:2",
       "bvps",
       "roe",
       "revenue",
@@ -139,42 +161,36 @@
         "tone": "pos"
       },
       "yield",
-      "custom:3"
+      "custom:2"
     ],
     "custom": [
       {
-        "label": "P/FFO (2026E)",
-        "value": "~14.0x",
-        "note": "FFO/sh 2026E (consensus): $8.50 · Compressed ช่วง supply peak"
+        "label": "Core AFFO/sh (TTM)",
+        "value": "$7.44",
+        "note": "9M 2569: $5.53 เทียบ $5.70 ปีก่อน"
       },
       {
-        "label": "Core FFO/sh 2025A",
-        "value": "$8.74",
-        "note": "Core AFFO/sh 2025A: $7.61",
-        "tone": "pos"
+        "label": "Core FFO 2026E (บริษัท)",
+        "value": "$8.43–8.55",
+        "note": "กึ่งกลาง $8.49 ลดจาก $8.53"
       },
       {
-        "label": "FFO/sh 2026E",
-        "value": "$8.50",
-        "note": "Consensus (StockAnalysis) · EPS GAAP 2026E $3.34 / 2027E $3.89"
-      },
-      {
-        "label": "Net Debt/EBITDA",
-        "value": "4.5x",
-        "note": "หนี้รวม $5.7B · 87% fixed rate · ต่ำกว่าอุตสาหกรรม"
+        "label": "Net Debt/Adj. EBITDAre",
+        "value": "4.7x",
+        "note": "หนี้รวม $5.84B · อัตราคงที่ 79.3% · สิ้นปี 2568 อยู่ที่ 4.3x"
       }
     ],
     "notes": {
-      "mcap": "119.0M shares outstanding (รวมทุกคลาส)",
-      "pe": "GAAP ถูกกดด้วยค่าเสื่อมราคา · มัธยฐาน 5 ปี 32.8x",
-      "pbv": "(ธ.ค. 2568)",
-      "bvps": "Book value per share (ธ.ค. 2568)",
-      "roe": "Net income TTM $399M (vendor ROE 7.0–7.05%)",
-      "revenue": "Stable YoY · Same-store NOI −1.4% (2025A)",
-      "occupancy": "Q1 2569 · Turnover 39.9% (historic low)",
-      "yield": "{{dps}}/sh ปี · $1.53/ไตรมาส · 16 ปีต่อเนื่อง"
+      "mcap": "118.9M หุ้นและหน่วย OP",
+      "pe": "GAAP ถูกกดด้วยค่าเสื่อมราคา",
+      "pbv": "(30 ก.ย. 2569)",
+      "bvps": "ส่วนทุนรวม $5.44B ÷ หุ้นและหน่วย 118.9M",
+      "roe": "กำไร TTM $384M",
+      "revenue": "TTM · รายได้ Same Store 9M −0.3%",
+      "occupancy": "ค่าเฉลี่ย Q3 2569 · Turnover 39.6%",
+      "yield": "{{dps}}/sh ปี · $1.535/ไตรมาส · เพิ่มต่อเนื่อง 17 ปี"
     },
-    "hint": "ข้อมูล ณ 18 ก.ย. 2569 | ตัวเลข REIT อิง FFO/AFFO ไม่ใช่ EPS GAAP"
+    "hint": "งบล่าสุด Q3 2569 (30 ก.ย.) | ตัวเลข REIT อิง Core FFO ไม่ใช่ EPS GAAP"
   },
   "scenarios": {
     "years": 3,
@@ -184,165 +200,64 @@
     "exitMetric": "pffo",
     "cases": [
       {
-        "growth": 0,
+        "growth": -1,
         "exitMultiple": 12,
-        "divCum": 18.36,
-        "desc": "Supply กดต่อเนื่อง · AFFO flat · ตลาดให้ discount",
+        "divCum": 18.42,
+        "desc": "อุปทานกดค่าเช่าต่อ ดอกเบี้ยสูงค้าง ตลาดลดตัวคูณลงอีก",
         "retNote": "(ไม่รวมปันผล)"
       },
       {
-        "growth": 4,
-        "exitMultiple": 14,
-        "divCum": 19.48,
-        "desc": "Supply rolloff ปลาย 2569 · rent growth กลับมา · NOI ฟื้น",
+        "growth": 3,
+        "exitMultiple": 15.7,
+        "divCum": 18.6,
+        "desc": "ค่าเช่าใหม่ฟื้นช้า Core FFO กลับมาโต ตัวคูณขยับขึ้นสู่ระดับต่ำของช่วง 5 ปี",
         "retNote": "(ไม่รวมปันผล)"
       },
       {
-        "growth": 7,
-        "exitMultiple": 16,
-        "divCum": 20.26,
-        "desc": "Sun Belt migration accelerates · rate cut ดัน P/AFFO re-rate · NOI growth 4%+",
+        "growth": 5,
+        "exitMultiple": 17,
+        "divCum": 18.97,
+        "desc": "อุปทานหมดเร็ว Same Store NOI กลับเป็นบวกแรง ตัวคูณกลับสู่มัธยฐาน",
         "retNote": "(ไม่รวมปันผล)"
       }
     ],
-    "exitDp": 0,
-    "baseOverride": {
-      "value": 8.49881,
-      "why": "ฐานฉากถอดกลับจากค่าปลายฉากที่พิมพ์"
-    },
-    "note": "การฉายภาพอิง FFO/sh เป็น proxy แทน EPS (เหมาะกว่าสำหรับ REIT) โดยฐาน $8.50 คือ consensus 2026E · Base ออกที่ P/FFO 14x ใกล้ระดับปัจจุบัน (เป็นสมมติฐานฉาก ไม่ใช่ขาของ FV) · Bear = de-rating เหลือ 12x; Bull = re-rate 16x เมื่อ supply rolloff และดอกเบี้ยลง · ตัวเลขข้างต้นไม่รวมปันผล ซึ่งให้ผลตอบแทนราว 5.15% ต่อปีเป็นหมอนรองรับในทุกสถานการณ์"
+    "exitDp": 1,
+    "note": "ใช้ Core FFO ต่อหุ้น 12 เดือนล่าสุดเป็นฐาน · อัตราเติบโต ตัวคูณปลายงวด และปันผลสะสมเป็นสมมติฐานของผู้วิเคราะห์ · ผลตอบแทนราคาไม่รวมปันผล"
   },
   "analyst": {
-    "target": 143,
-    "n": null,
-    "rating": "Buy",
-    "asOf": null
+    "target": 129.36,
+    "n": 25,
+    "rating": "Hold",
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "MAA เริ่มช่วงปีที่ราว $128 (ปิดเดือน ต.ค. 2568) ขึ้นไปสูงสุดรายเดือนราว $139 ในเดือน ธ.ค. 2568 และ มิ.ย. 2569 ก่อนอ่อนตัวลงรับแรงกดดันจากภาวะอุปทานอพาร์ทเมนต์ใน Sun Belt ที่ยังอยู่ในระดับสูง จุดต่ำรายเดือนก่อนหน้าอยู่ที่ ~$122 ในเดือน มี.ค. 2569 และล่าสุดหลุดลงมาใกล้ต่ำสุดของกรอบ 52 สัปดาห์ (ก.ย. 2569) สะท้อนตลาดที่ยังระมัดระวังเรื่อง same-store NOI และอัตราดอกเบี้ย",
-    "valuation": "FV = เฉลี่ยของสองตระกูล: P/E มัธยฐาน ($112) กับ DDM ($140) ห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยได้ · ทบทวนรอบนี้: ถอดขา P/AFFO 18x (ไม่มีมัธยฐานที่วัดได้) และขา NAV (NOI/cap rate ตรวจซ้ำไม่ได้) ออกจาก FV — ใช้เป็นบริบทเท่านั้น · เป้านักวิเคราะห์ ~$143 (Hold) เป็นแค่เช็คความสอดคล้อง ไม่ใช่ขาของ FV · มูลค่านี้อ่อนไหวต่อสมมติฐาน: ทุก r ±0.5 จุด DDM ขยับราว −$14/+$17 · ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} = {{mos}}",
-    "gauge": "MAA ซื้อขายต่ำกว่า Fair Value {{fv}} เล็กน้อย ({{mos}}) และอยู่ต่ำกว่าเป้านักวิเคราะห์เฉลี่ย ~$143 ที่เป็นเพียงบริบท ส่วนเผื่อนี้ยังแคบ จุดซื้อที่น่าสนใจสำหรับ value investor คือ MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} ซึ่งต่ำกว่าจุดต่ำสุดรายเดือนของปีที่ผ่านมา ต้องอาศัย de-rating เพิ่มหรือ NOI ที่อ่อนกว่าคาด",
-    "mos": "MOS แคบ — ราคาใกล้ Fair Value; รอโอกาสดีกว่านี้",
-    "verdictHeadline": "MAA — Fairly Valued · รอจังหวะซื้อที่ดีกว่า",
-    "verdictBody": "MAA เป็น REIT คุณภาพสูงและเป็นผู้นำตลาดอพาร์ทเมนต์ Sun Belt ที่มี moat แข็งแกร่งจาก scale (~102K units), diversification (16+ รัฐ), และ track record การบริหาร Portfolio ที่ยอดเยี่ยม ปันผล 5.15% ที่เติบโต 16 ปีต่อเนื่องเป็นจุดแข็ง อย่างไรก็ตาม ราคาปัจจุบัน {{px}} ใกล้ Fair Value {{fv}} ({{mos}}) และ same-store NOI ยังติดลบต่อเนื่อง (-1.4% ปี 2568, -0.7% ปี 2569E) จากภาวะ supply wave ที่ยังไม่ผ่านพ้น นักลงทุนระยะยาวที่เชื่อใน Sun Belt thesis สามารถ initiate position ขนาดเล็กได้ แต่การรอโอกาสที่ราคาต่ำกว่า {{mos20}} (MOS 20%) จะให้ risk/reward ที่ดีกว่าอย่างมีนัย",
-    "strategy": "รอซื้อที่ {{mos20}} (MOS 20%) สำหรับ position เต็ม หรือ initiate small position ตอนนี้แล้วเพิ่มหาก supply data ดีกว่าคาด — ถือระยะยาว 3-5 ปีรับทั้งปันผล 5.15% และ capital gain จาก NOI recovery cycle",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา $118.93 · วิเคราะห์ 26 คน · FFO/EPS forecast), Yahoo Finance quoteSummary (ราคา $118.93 · EPS TTM $3.43), MAA Q1 2569 Earnings Release (ir.maac.com), MAA FY2025 Earnings Release (prnewswire.com), Yahoo Finance (chart data 13 จุดรายเดือน), SEC EDGAR 8-K filings · ราคา 2 แหล่งตรงกัน (ส่วนต่าง 0%) ณ 18 ก.ย. 2569 · ขา P/AFFO/NAV เดิมถูกถอดจาก FV เพราะไม่มีตัวคูณที่วัดได้"
+    "chart": "ราคาในรอบปีอ่อนตัวตามอุปทานอพาร์ตเมนต์ใหม่ใน Sun Belt ที่ยังสูง และดอกเบี้ยที่สูงกว่าคาด กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} และราคาล่าสุดคือ {{px}}",
+    "valuation": "FV = เฉลี่ยสองตระกูลเท่ากัน: P/Core FFO มัธยฐาน ({{leg1}}) ซึ่งยึดตลาด และ DDM ({{leg2}}) ซึ่งอิง (r,g) · รอบนี้เปลี่ยนขายึดตลาดจาก P/E GAAP เป็น P/Core FFO ซึ่งเหมาะกับ REIT จึงเป็นเหตุหลักที่ FV สูงขึ้นจากรอบก่อน ไม่ใช่เพราะธุรกิจดีขึ้น (งบ Q3 ลดเป้าทั้งปี) · ความไว: ถ้าใช้ตัวคูณ 15.7x (ต่ำสุดในช่วง 5 ปี) FV ราว $137 · ถ้า r = 8.0% FV ราว $136 และ r = 7.0% ราว $152 · ราคา {{px}} เทียบ FV {{fv}} = MOS {{mos}}",
+    "gauge": "ราคา {{px}} ต่ำกว่า FV {{fv}} และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (Hold) จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "MOS {{mos}} — มีส่วนเผื่อระดับปานกลาง ขึ้นกับการที่ตัวคูณ FFO ฟื้นกลับ",
+    "verdictHeadline": "MAA — ต่ำกว่า FV ปานกลาง แต่การฟื้นตัวเลื่อนออกไป",
+    "verdictBody": "งบ Q3 2569: Core FFO $2.10 ต่อหุ้น (ปีก่อน $2.16) รายได้ Same Store −0.4% และ NOI −1.8% บริษัทลดกึ่งกลางเป้า Core FFO ปี 2569 เหลือ $8.49 โดยระบุว่าดอกเบี้ยสูงขึ้นและราคาค่าเช่าผู้เช่าใหม่ฟื้นช้ากว่าคาดราวหนึ่งไตรมาส ด้านบวกคือค่าเช่าต่ออายุ +5.3% และ Turnover ต่ำ ปันผลเพิ่มเป็น {{dps}} ต่อปี ราคา {{px}} ให้ MOS {{mos}} เทียบ FV {{fv}} แต่หนี้เพิ่มเป็น 4.7x ของ EBITDAre",
+    "strategy": "ทยอยสะสมได้บางส่วนที่ราคาปัจจุบัน และรอเต็มน้ำหนักใกล้ {{mos20}} (MOS 20%) · ติดตามค่าเช่าผู้เช่าใหม่และเป้าปี 2570 ในงบที่คาดว่าออก 3 ก.พ. 2570",
+    "disclaimerSources": "แหล่งข้อมูล: MAA Q3 2026 Earnings Release (28 ต.ค. 2569 · สำเนาผ่าน Finviz), ผลประกอบการปี 2568 และ 2565 (สำหรับ Core FFO ย้อนหลัง; ปี 2566 จากสรุปผลค้นหาของประกาศบริษัท), ประกาศปันผล 8 ธ.ค. 2569, StockAnalysis.com และ Yahoo Finance (ราคา เป้านักวิเคราะห์) · ราคา 2 แหล่งตรงกัน"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (คนละตระกูล) · DDM + P/E มัธยฐานย้อนหลัง · P/AFFO/NAV เป็นบริบท",
+    "valHint": "เฉลี่ย 2 ตระกูล · P/Core FFO + DDM · P/E GAAP เป็นบริบท",
     "chartHint": "· ที่มา Yahoo Finance",
-    "disclaimerAssump": " P/AFFO เป้าหมาย, cap rate, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r)"
+    "disclaimerAssump": " P/Core FFO เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r)"
   },
   "catalysts": [
-    "<b>Supply Wave Peak:</b> อุปทานอพาร์ทเมนต์ใหม่ใน Sun Belt คาดสูงสุดปลายปี 2568/2569 หลังจากนั้น completions ลดลงชัดเจน — เป็น catalyst หลักที่ตลาดรอ",
-    "<b>Sun Belt Migration:</b> ประชากรและงานยังคงอพยพเข้า Sun Belt markets (Atlanta, Dallas, Phoenix, Austin) จาก high-cost coastal cities เป็นโครงสร้างระยะยาว",
-    "<b>Millennial/Gen-Z Household Formation:</b> กลุ่มอายุ 25-40 ปีเข้าสู่วัยสร้างครัวเรือน แต่ homeownership affordability ต่ำ → demand เช่าระยะยาว",
-    "<b>Development Pipeline ROI:</b> MAA มี ~$1B development pipeline ที่คาด stabilized NOI yield 6.0–6.5% — สูงกว่า cap rate ตลาด สร้าง value",
-    "<b>Dividend Growth:</b> 16 ปีต่อเนื่องที่เพิ่มปันผล ฐานะการเงินแข็งแกร่ง (Net Debt/EBITDA 4.5x · 87% fixed rate debt) รองรับการเพิ่มปันผลต่อ",
-    "<b>Rate Cut Tailwind:</b> หาก Fed ลดดอกเบี้ยต่อเนื่อง จะลด cost of capital + re-rate P/AFFO สูงขึ้น (ประวัติศาสตร์ REIT ซื้อขายที่ 22-25x P/AFFO ในช่วง low rate)"
+    "<b>ค่าเช่าผู้เช่าใหม่:</b> บริษัทระบุว่าราคา ต.ค. 2569 ดีขึ้นจาก ก.ย. สวนทางฤดูกาล หากต่อเนื่องจะหนุนรายได้ปี 2570",
+    "<b>โครงการพัฒนา:</b> 8 โครงการ 2,236 ยูนิต ต้นทุนรวมคาด $760M ทยอยแล้วเสร็จถึงปี 2572 และอีก 4 ชุมชนอยู่ช่วงปล่อยเช่า",
+    "<b>การรักษาผู้เช่า:</b> ค่าเช่าต่ออายุ +5.3% และการย้ายออกไปซื้อบ้านอยู่ที่ 10.1% ต่ำเป็นประวัติการณ์ตามบริษัท",
+    "<b>ปันผล:</b> เพิ่มเป็น {{dps}} ต่อหุ้นต่อปี เป็นการเพิ่มต่อเนื่องปีที่ 17"
   ],
   "risks": [
-    "<b>Supply Overhang ยาวกว่าคาด:</b> หาก permitting และ construction timeline เลื่อน completions ออกไป ภาวะ oversupply อาจกดดัน NOI ต่อถึงปี 2570",
-    "<b>Interest Rate Risk:</b> Fed ขึ้นดอกเบี้ยอีก หรือ long-term rate สูงค้าง → กดดัน cap rate ดัน asset value ลงและ P/AFFO multiple ลด",
-    "<b>Rent Control Risk:</b> หลายรัฐใน Sun Belt เริ่มถกเถียงเรื่อง rent control (Texas, Florida, Georgia) — หากผ่านกฎหมาย จะจำกัด pricing power",
-    "<b>Recession / Job Loss:</b> Sun Belt เศรษฐกิจพึ่งพาภาคเทคโนโลยี/การเงิน/พลังงาน หากเศรษฐกิจถดถอย vacancy เพิ่มเร็วกว่าตลาดชายฝั่ง",
-    "<b>Natural Disaster / Climate:</b> Portfolio กระจุกตัวใน Sun Belt ซึ่งเสี่ยงต่อเฮอริเคน ภัยแล้ง ความร้อนสุดขีด — ต้นทุนประกัน/ซ่อมบำรุงอาจสูงขึ้น",
-    "<b>Execution Risk:</b> MAA กำลังขยาย development pipeline อย่างก้าวกระโดด — cost overrun หรือ lease-up ช้ากว่าคาดจะกดดัน AFFO และงบดุล"
+    "<b>ฟื้นตัวช้า:</b> ค่าเช่าผู้เช่าใหม่ยัง −6.0% และบริษัทเพิ่งลดเป้าปี 2569",
+    "<b>ดอกเบี้ย:</b> หนี้อัตราคงที่ 79.3% ส่วนที่เหลือและการรีไฟแนนซ์กดดัน FFO และกดตัวคูณ",
+    "<b>ภาระหนี้:</b> Net Debt/Adj. EBITDAre ขึ้นจาก 4.3x เป็น 4.7x ระหว่างมีโครงการพัฒนาและซื้อหุ้นคืน",
+    "<b>การกระจุกตัว:</b> พอร์ตอยู่ใน Sun Belt เสี่ยงอุปทานใหม่ พายุ และต้นทุนประกัน",
+    "<b>การพัฒนาโครงการ:</b> ต้นทุนเกินงบหรือปล่อยเช่าช้าจะลดผลตอบแทน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $3.42 (TTM, GAAP) × P/E 32.8x = $112 — 32.8x คือมัธยฐาน 5 ปีที่วัดจากราคาเฉลี่ยรายปี ÷ EPS (ช่วง 30.6–39.3x) ไม่ได้ลอกจาก P/E ปัจจุบัน · ข้อควรระวัง: EPS GAAP ของ REIT ถูกกดด้วยค่าเสื่อมราคา",
-      "D₁ = $6.12 × 1.03 = $6.30; g = 3.0%, r = 7.5% (สมมติฐานของผู้วิเคราะห์เอง) → FV = 6.30 / (0.075 − 0.030) = $140 — อิงปันผลรายปี $6.12 ที่จ่ายอยู่จริง"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • FFO ฐาน ~$8.50/sh (consensus 2026E)",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$143 (Buy/Hold)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา MAA",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "FFO +0%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$8.50"
-          ],
-          [
-            "P/FFO ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$18.36"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +4%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$9.56"
-          ],
-          [
-            "P/FFO ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$19.48"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +7%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$10.41"
-          ],
-          [
-            "P/FFO ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$20.26"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      101.99,
-      133.84,
-      166.58
-    ]
-  },
-  "_sig": "sha256:32999224c1a7598468accf60d6d18902b6573b6f81c07aabd30534aae02a621c"
+  "_sig": "sha256:2ac47a4efe8ab40633355237298a8f71be5e42e83938dafe6d91f23c4c601288"
 }
