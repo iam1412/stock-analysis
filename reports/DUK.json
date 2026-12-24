@@ -7,17 +7,17 @@
   "meta": {
     "company": "Duke Energy Corporation",
     "exchange": "NYSE",
-    "sub": "สาธารณูปโภคไฟฟ้า·ก๊าซ • 8.4 ล้านลูกค้าไฟฟ้า (Carolinas / Florida / Midwest) • ก๊าซธรรมชาติ 1.7 ล้านลูกค้า • พลังงานหมุนเวียน Solar & Wind • Grid Modernization & AI Data Center Load Growth",
+    "sub": "สาธารณูปโภคไฟฟ้า·ก๊าซ • ลูกค้าไฟฟ้า 8.7 ล้านราย ใน 6 รัฐ • ก๊าซธรรมชาติ 1.6 ล้านราย • กำลังผลิต 55,700 MW • Data Center Load Growth",
     "headerTags": [
       "Utilities",
       "Regulated Electric & Gas"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Google Finance"
+      "Duke Energy Q3 2026 earnings release (SEC 8-K, 5 พ.ย. 2569)"
     ],
     "themeLegacy": {
       "accent": "#2e7d32",
@@ -93,15 +93,14 @@
     }
   },
   "fundamentals": {
-    "eps": 6.66,
+    "eps": 6.84,
     "dps": 4.34,
-    "bvps": 70.02,
+    "bvps": 69.78,
     "shares": 779700000,
     "peAvg5y": 20,
-    "roe": 9.9,
+    "roe": 9.8,
     "roa": 2.6,
-    "revenue": 32800000000,
-    "opMargin": 27.2,
+    "revenue": 33365000000,
     "beta": 0.4,
     "fy": {
       "period": "FY2025",
@@ -117,7 +116,8 @@
         "multiple": 20,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS TTM GAAP {{baseEps}} (ถึง ก.ย. 2569) × มัธยฐาน P/E 5 ปีของ DUK เอง 20.0x (FY2021–2025: 20.0/32.9/26.4/18.5/19.0x) · เทียบมัธยฐาน peer ที่วัดด้วยวิธีเดียวกัน AEP 17.0x · XEL 21.5x · SO 21.8x · WEC 22.0x (บริบท)"
     },
     {
       "method": "ddm",
@@ -126,7 +126,8 @@
         "g": 4,
         "r": 7.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D0 = ปันผลรายปี $4.34 ($1.085 × 4) · g 4% · r 7.5% · ตระกูล (r,g) เดียวกับ Justified P/BV นับเป็นหนึ่งเสียง"
     },
     {
       "method": "pbv",
@@ -135,7 +136,8 @@
         "g": 4,
         "r": 7.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ROE 9.8% (กำไรผู้ถือหุ้นสามัญ TTM ÷ ส่วนผู้ถือหุ้นสามัญ ณ 30 ก.ย. 2569) · BVPS $69.78 = ($55,377M − หุ้นบุริมสิทธิ $973M) ÷ หุ้น 779.7 ล้าน · ตระกูล (r,g) นับร่วมกับ DDM เป็นหนึ่งเสียง"
     }
   ],
   "fvWeights": null,
@@ -150,25 +152,23 @@
       "bvps",
       "roe",
       "revenue",
-      "opMargin",
       "yield",
       "beta"
     ],
     "notes": {
       "mcap": "หุ้น ~779.7 ล้านหุ้น",
-      "pe": "ปกติสำหรับ utility",
+      "pe": "บน EPS GAAP TTM",
       "peAvg5y": "มัธยฐาน 5 ปี 20.0x (ช่วง 18.5–32.9x)",
-      "pbv": "BVPS ~{{bvps}} · เหมาะสมสำหรับ utility",
+      "pbv": "BVPS สามัญ ~{{bvps}} ณ 30 ก.ย. 2569",
       "netIncomeFy": "EPS $6.31 · รายได้ $31.8B (+6.2% YoY)",
-      "eps": "TTM ถึง มิ.ย. 2569 · ฐานแข็ง",
-      "bvps": "Book Value TTM (มี.ค. 2569)",
-      "roe": "ROE สม่ำเสมอตามลักษณะ regulated utility",
-      "revenue": "เติบโต +6.3% YoY · ฐานลูกค้าขยายตัว",
-      "opMargin": "Stable regulated revenue base",
-      "yield": "(ปรับขึ้น 52 ปีต่อเนื่อง · Dividend King)",
+      "eps": "GAAP TTM ถึง ก.ย. 2569 · 9 เดือนแรกปี 2569 = $5.34 (ปีก่อน $4.81)",
+      "bvps": "ส่วนผู้ถือหุ้นสามัญ ณ 30 ก.ย. 2569",
+      "roe": "กำไร TTM ÷ ส่วนผู้ถือหุ้นสามัญปลายงวด",
+      "revenue": "TTM ถึง ก.ย. 2569 (+6.8% YoY ตาม StockAnalysis)",
+      "yield": "จ่ายเงินสดปันผลต่อเนื่อง 100 ปี (ประกาศบริษัท 1 ต.ค. 2569)",
       "beta": "ต่ำกว่าตลาดมาก · defensive stock"
     },
-    "hint": "ข้อมูล ณ มิ.ย. 2569 — สาธารณูปโภคไฟฟ้าควบคุม"
+    "hint": "ข้อมูลงบ Q3/2569 (สิ้นสุด 30 ก.ย. 2569) — สาธารณูปโภคไฟฟ้าควบคุม"
   },
   "scenarios": {
     "years": 3,
@@ -179,161 +179,61 @@
     "cases": [
       {
         "growth": 2,
-        "exitMultiple": 18,
+        "exitMultiple": 17,
         "divCum": 13.02,
-        "desc": "Rate hike กดดัน + EPS โต ช้า"
+        "desc": "ดอกเบี้ยสูง + rate case/การออกหุ้นกดดัน EPS โตช้า ตัวคูณลดลงต่ำกว่ากรอบเดิมของ DUK"
       },
       {
         "growth": 5,
         "exitMultiple": 20,
         "divCum": 13.02,
-        "desc": "AI Load + Rate Base Growth ปกติ"
+        "desc": "EPS โตตามกรอบเป้าบริษัท 5–7% จากการลงทุนใน rate base"
       },
       {
         "growth": 8,
         "exitMultiple": 22,
         "divCum": 13.02,
-        "desc": "AI boom + favorable rate decisions + clean energy premium"
+        "desc": "สัญญา data center เปลี่ยนเป็นยอดขายเร็ว ผลตัดสิน rate case เอื้อ"
       }
     ],
     "exitDp": 0,
-    "note": "สมมติฐาน: EPS ฐาน {{eps}} (TTM) · ปันผลสะสม 3 ปี ~$13.02 (รวมใน target price) · Scenario Base อิง Duke Energy Capital Plan $73B (2025–2029) + AI/Data Center demand growth ใน Carolinas · Bear สะท้อนความเสี่ยง rate environment ไม่เอื้อต่อ regulated utility · ตัวเลขเป็นประมาณการ ไม่ใช่การรับประกันผลตอบแทน"
+    "note": "สมมติฐาน: EPS ฐาน {{baseEps}} (GAAP TTM) · ปันผลสะสม 3 ปีสมมติคงอัตราปัจจุบัน ~$13.02 · Base อิงเป้า EPS ปรับปรุงของบริษัทโต 5–7%/ปี ถึงปี 2573 · ตัวคูณ Bear 17x เท่ามัธยฐานของ AEP · เป็นประมาณการ ไม่ใช่การรับประกันผลตอบแทน"
   },
   "analyst": {
-    "target": 137.28,
-    "n": null,
+    "target": 135.5,
+    "n": 19,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "ราคา DUK เคลื่อนไหวในกรอบ <b>$117.21 – $130.94</b> ตลอด 12 เดือน เริ่มต้นที่ $124.30 ต.ค. 2568 ก่อนทะยานสู่จุดสูงสุด <b>$130.94 มี.ค. 2569</b> หนุนด้วยความต้องการไฟฟ้าจาก AI Data Center และ Grid Modernization ส่วน <b>ธ.ค. 2568 ลงสู่ $117.21</b> เป็นจุดต่ำสุดช่วง bond yield spike · ราคาปัจจุบัน {{px}} ต่ำกว่าจุดเริ่มต้นรอบปี <b>▼ ~−5.4% (รอบปี)</b> (รวมปันผล ~3.7% ≈ −1.7%)",
-    "valuation": "วิธี P/E ให้ค่าสูงสุด (~$133) โดยใช้ตัวคูณมัธยฐานย้อนหลัง 20.0x (ปรับจาก 21x เดิมที่เป็นค่าประมาณ ไม่มีที่มาวัดได้) · DDM (~$129) และ Justified P/BV (~$118) ใช้สมมติฐาน (r,g) ชุดเดียวกัน จึงนับเป็น<b>ตระกูลเดียว</b> — เฉลี่ยกันเองก่อนเป็น ~$123.5 แล้วจึงเฉลี่ยกับขา P/E: <b>FV = (133.20 + 123.5)/2 ≈ {{fv}}</b> (ไม่ใช่เฉลี่ยตรงทั้งสามวิธี ตามกฎ 0.4c-bis) · เป้านักวิเคราะห์ไม่ใช่ขาของ FV เป็นเพียงบริบทเทียบ · <b>ราคาตลาด {{px}} ต่ำกว่า FV เล็กน้อย</b> (≈ fair value zone, MOS จำกัด)",
-    "gauge": "ราคาปัจจุบัน <b>{{px}}</b> อยู่ต่ำกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) บ่งชี้ว่า DUK ซื้อขายใกล้เคียงมูลค่าเหมาะสมแต่ยังมี Margin of Safety จำกัด (ไม่ถึงเกณฑ์ปลอดภัย <10%) ในฐานะ <b>Dividend King + AI/Data Center beneficiary</b> · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Buy consensus, n=18) ยังมี upside จากระดับปัจจุบัน · โซน MOS 20% ที่ {{mos20}} เป็นจุดที่น่าสนใจมากสำหรับ value investor เมื่อราคาย่อตัวลงมา",
-    "mos": "ราคาปัจจุบันต่ำกว่า Fair Value เล็กน้อย — MOS ยังไม่ถึงเกณฑ์ปลอดภัยที่แนะนำ (<10%)",
-    "verdictHeadline": "DUK: Dividend King ใกล้มูลค่าเหมาะสม — MOS จำกัด รอจังหวะสะสมเพิ่ม",
-    "verdictBody": "Duke Energy เป็น regulated electric & gas utility ที่แข็งแกร่งที่สุดในสหรัฐฯ รายหนึ่ง ด้วยฐาน <b>8.4 ล้านลูกค้าไฟฟ้า</b> ใน 6 รัฐ Monopoly franchise ที่ regulator คุ้มครอง ประกอบกับ <b>กระแสรายได้มั่นคง</b> จาก rate-based growth และ <b>AI/Data Center tailwind</b> ใน Carolinas ทำให้ EPS น่าจะโต 5–7%/ปีในช่วง 5 ปีข้างหน้า ปันผล {{dps}}/ปี (+3.69% yield) ปรับขึ้น 52 ปีต่อเนื่อง สะท้อน commitment ผู้บริหารต่อผู้ถือหุ้น ราคาปัจจุบัน {{px}} <b>ต่ำกว่า Fair Value {{fv}} เล็กน้อย</b> — นักลงทุนที่เน้น Margin of Safety ควรรอราคาลงมาใกล้โซน MOS 20% ที่ {{mos20}} ก่อนสะสมเพิ่มเต็มที่ ส่วนผู้ถือหุ้นอยู่แล้วสามารถ hold เพื่อรับปันผลต่อเนื่องได้",
-    "strategy": "Hold สำหรับผู้ถือหุ้นอยู่แล้ว เพื่อรับปันผล Dividend King · DCA เล็กน้อยได้ที่ราคาปัจจุบันเนื่องจาก MOS ยังจำกัด ({{mos}}) · รอสะสมเพิ่มเต็มไม้ที่โซน MOS 20% ({{mos20}}) หรือต่ำกว่า เมื่อ bond yield spike หรือ market correction · ไม่เหมาะสำหรับนักลงทุนที่ต้องการ MOS >10% ณ ราคาปัจจุบัน",
-    "disclaimerSources": "ราคา ณ {{priceDate}} · แหล่งข้อมูล: StockAnalysis.com (https://stockanalysis.com/stocks/DUK/), Yahoo Finance (https://finance.yahoo.com/quote/DUK/), Google Finance (https://www.google.com/finance/quote/DUK:NYSE) · EPS(TTM) $6.66 GAAP (สามแหล่งตรงกัน — คำนวณจาก NI $5,183M ÷ หุ้นถัวเฉลี่ยถ่วงน้ำหนักปรับลด 778M)"
+    "chart": "ราคา DUK ในรอบ 52 สัปดาห์อยู่ในกรอบ <b>{{range52w.lo}} – {{range52w.hi}}</b> ลักษณะหุ้นป้องกันตัวที่แกว่งตามอัตราดอกเบี้ย · เปลี่ยนแปลงรอบปี <b>{{chg}}</b> · ราคาปัจจุบัน {{px}}",
+    "valuation": "ขา P/E (มัธยฐานย้อนหลัง 20.0x) ให้ {{leg1}} · DDM ให้ {{leg2}} และ Justified P/BV ให้ {{leg3}} ซึ่งใช้ (r,g) ชุดเดียวกัน จึงเฉลี่ยกันเองก่อน แล้วเฉลี่ยกับขา P/E ได้ <b>FV {{fv}}</b> · DCF ไม่ใช้เป็นขา เพราะ FCF TTM ติดลบจากการลงทุน · ความไวของตระกูล (r,g): r = 7.0% ให้ FV ราว $139.7 · r = 8.0% ให้ราว $121.9 · <b>เรื่องธุรกรรม:</b> EPS GAAP TTM รวมกำไรจากการขายธุรกิจก๊าซ Piedmont ในรัฐ Tennessee และรายการยุติข้อพิพาท/กำกับดูแล ซึ่งใน 9 เดือนแรกปี 2569 หักล้างกันเกือบหมด (reported $5.34 เทียบ adjusted $5.35) · ส่วนการขายหุ้น 19.7% ใน Florida Progress ให้ Brookfield มูลค่า $6B (ประกาศ ส.ค. 2568 ทยอยรับเงินถึงปี 2571) จะเพิ่มส่วนแบ่งกำไรของผู้ถือหุ้นส่วนน้อย — หากสมมติ (ของผู้วิเคราะห์) ว่า EPS ฐานลดลง $0.15 FV จะอยู่ราว $128 ข้อสรุปว่าราคาใกล้มูลค่าไม่เปลี่ยน",
+    "gauge": "ราคาปัจจุบัน <b>{{px}}</b> เทียบ Fair Value {{fv}} (MOS {{mos}}) ซื้อขายใกล้มูลค่าเหมาะสม · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Buy, 19 ราย) · โซน MOS 20% อยู่ที่ {{mos20}}",
+    "mos": "ราคาใกล้ Fair Value — MOS ยังต่ำกว่าเกณฑ์ปลอดภัย 10%",
+    "verdictHeadline": "DUK: utility โตตาม rate base ราคาใกล้มูลค่า — MOS จำกัด",
+    "verdictBody": "งบ Q3/2569 (ประกาศ 5 พ.ย. 2569) EPS $1.99 เทียบ $1.81 ปีก่อน จากการเก็บค่าลงทุนโครงสร้างพื้นฐานและอากาศเอื้อ หักด้วยค่าเสื่อม ดอกเบี้ย ส่วนได้เสียส่วนน้อย และภาษีที่สูงขึ้น บริษัทบีบกรอบ EPS ปรับปรุงปี 2569 เป็น <b>$6.70–$6.80</b> คาดจบใกล้ขอบบน และยืนยันเป้าโต 5–7%/ปี ถึงปี 2573 · แผนลงทุน 5 ปี <b>$103B</b> มาพร้อมความต้องการออกหุ้นสามัญราว $10B ช่วงปี 2570–2573 · ราคา {{px}} ใกล้ FV {{fv}} — ผู้ต้องการ Margin of Safety ควรรอโซน {{mos20}} · ปันผล {{dps}}/ปี จ่ายต่อเนื่อง 100 ปี",
+    "strategy": "ผู้ถืออยู่ถือต่อเพื่อรับปันผลได้ · ผู้ยังไม่มีทยอยได้เพียงเล็กน้อยเพราะ MOS {{mos}} · สะสมเพิ่มจริงจังที่โซน MOS 20% ({{mos20}}) หรือต่ำกว่า · ติดตามงบ Q4 และแผนการเงินใหม่ (กำหนดประกาศ 9 ก.พ. 2570 ตาม StockAnalysis)",
+    "disclaimerSources": "ราคา ณ {{priceDate}} · แหล่งข้อมูล: StockAnalysis.com (https://stockanalysis.com/stocks/DUK/), Yahoo Finance (https://finance.yahoo.com/quote/DUK/), เอกสารผลประกอบการ Q3 2026 ของ Duke Energy ที่ยื่น SEC · EPS(TTM) GAAP $6.84 = FY2025 $6.31 + 9 เดือน 2569 $5.34 − 9 เดือน 2568 $4.81"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธีเหมาะกับ Regulated Utility",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "valHint": "P/E + ตระกูล (r,g) สำหรับ Regulated Utility",
+    "chartHint": "ราคารายเดือนย้อนหลังราว 1 ปี"
   },
   "catalysts": [
-    "<b>AI & Data Center Demand:</b> Hyperscalers เลือก Carolinas/Florida เป็นฐาน Data Center ส่งผลให้ demand ไฟฟ้าโต >5%/ปีในเขตบริการ DUK — เป็น structural tailwind 10+ ปี",
-    "<b>$73B Capital Plan 2025–2029:</b> Rate Base ขยายตัวสนับสนุน EPS growth ~5–7%/ปี ผ่าน regulated returns ที่ regulator อนุมัติ",
-    "<b>Dividend King (52 ปีต่อเนื่อง):</b> ปันผล {{dps}}/ปี เติบโต ~4%/ปี เป็น income play ที่น่าเชื่อถือสำหรับนักลงทุนระยะยาว",
-    "<b>Clean Energy Transition:</b> Solar + Wind buildout ใน Southeast ช่วยลดต้นทุน fuel และขยาย rate base พร้อมกัน",
-    "<b>Defensive Moat:</b> Regulated monopoly ใน NC/SC/FL/IN/OH/KY — ไม่มีคู่แข่ง รายได้ถูก regulator กำกับให้มี ROE ที่แน่นอน",
-    "<b>Grid Modernization:</b> Smart grid investment ใน Carolinas หนุน reliability และ rate case approval ที่ favorable"
+    "<b>Data center:</b> สัญญาบริการไฟฟ้ากับ data center รวม 7.8 GW และบริษัทคาดแตะ 15.4 GW ภายในครึ่งแรกปี 2570 (Utility Dive, ส.ค. 2569)",
+    "<b>แผนลงทุน $103B ใน 5 ปี:</b> ขยาย rate base รองรับเป้า EPS โต 5–7%/ปี โดยบริษัทคาดอยู่ครึ่งบนของกรอบตั้งแต่ปี 2571",
+    "<b>กำลังผลิตใหม่:</b> แผนเพิ่ม 16 GW ภายในปี 2574",
+    "<b>เงินจาก Brookfield:</b> $6B สำหรับหุ้น 19.7% ใน Florida Progress ใช้ลงทุนและลดหนี้บริษัทแม่",
+    "<b>ปันผลต่อเนื่อง 100 ปี:</b> อัตรา {{dps}}/ปี"
   ],
   "risks": [
-    "<b>Interest Rate Risk:</b> Utility bond proxy — bond yield สูงขึ้นกดดัน valuation (ดังที่เห็นใน ธ.ค. 2568 ราคาลดเหลือ $117) และเพิ่มต้นทุนทางการเงินจาก debt load $92.2B",
-    "<b>Regulatory Risk:</b> Rate case ruling ไม่เอื้ออำนวย (North Carolina/Florida PSC) กดดัน ROE ได้",
-    "<b>Leverage สูง:</b> Total debt $92.2B เทียบกับ equity ~$56.9B (D/E ~{{pbv}}x) — ต้นทุนดอกเบี้ยแพงลงเมื่อ rate สูง",
-    "<b>Weather & Climate:</b> Hurricane ใน Carolinas/Florida สร้างความเสียหาย infrastructure สูง (Isabel, Florence, Ian — แต่ละครั้ง cost หลายพัน ล้าน)",
-    "<b>FCF Negative:</b> Capex intensive — FCF ติดลบในช่วงลงทุน ต้องระดมทุนผ่าน equity/debt ซึ่งกดดัน EPS dilution",
-    "<b>Execution Risk:</b> Capital plan $73B ขนาดใหญ่ — ความล่าช้า/ต้นทุนเกิน อาจกระทบ rate base ที่ตั้งใจ"
+    "<b>ดอกเบี้ย:</b> utility อ่อนไหวต่อ bond yield และหนี้รวมราว $92.8B (ดอกเบี้ยจ่าย 9 เดือน $2.9B)",
+    "<b>การออกหุ้นเพิ่ม:</b> ต้องการหุ้นสามัญราว $10B ช่วงปี 2570–2573 กดดัน EPS ต่อหุ้น",
+    "<b>กำกับดูแล:</b> ผล rate case ในแต่ละรัฐ — ใน North Carolina ข้อตกลงยอมความอนุมัติราว $1.1B จากที่ขอ $1.7B สำหรับปี 2570–2571 (Utility Dive, ส.ค. 2569)",
+    "<b>FCF ติดลบ:</b> ลงทุนหนัก ต้องพึ่งเงินกู้และทุนใหม่ · หนี้ต่อส่วนผู้ถือหุ้นรวมราว 1.6 เท่า",
+    "<b>พายุและสภาพอากาศ:</b> พื้นที่ Carolinas/Florida เสี่ยงเฮอริเคน",
+    "<b>ดีมานด์ data center:</b> กลุ่มคัดค้านเช่น NC Warn ระบุว่าบริษัทประเมินการเติบโตของโหลดสูงเกินจริง (Utility Dive)"
   ],
   "extras": [],
-  "v2Display": {
-    "fvRange": [
-      118,
-      133
-    ],
-    "targets": [
-      140.28,
-      167.22,
-      197.6
-    ],
-    "legDescs": [
-      "EPS (TTM) $6.66 × P/E เป้าหมาย 20.0x — มัธยฐาน P/E ย้อนหลัง 5 ปีของ DUK เอง (ราคาเฉลี่ยงวด ÷ EPS งวดนั้น: 19.0/18.5/26.4/32.9/20.0x) ไม่ใช่ P/E ปัจจุบัน",
-      "D₁ = $4.51 (D₀ $4.34 × 1+g); g 4%, r 7.5% (utility discount rate) → V = D₁/(r−g) = 4.51/0.035 — สะท้อน yield-driven pricing",
-      "P/BV เหมาะสม = (ROE 9.9% − g 4%)/(r 7.5% − g 4%) ≈ 1.686 × BVPS $70.02 — ROE พอดีกับ regulated return ไม่โดดเด่น"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$137.28 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา DUK",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.07"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.02"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.71"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.02"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.39"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.02"
-          ]
-        ]
-      }
-    ]
-  },
-  "_sig": "sha256:0d7bc16646e9bb93587ad98b8761214d02e4e257e16b64b0fc3b351fb41a0c97"
+  "_sig": "sha256:92f2ce2f7df8885d528e3400e8dc1d8b1828bf39ae9a3fe8699921144b600a62"
 }
