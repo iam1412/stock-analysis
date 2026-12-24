@@ -7,18 +7,17 @@
   "meta": {
     "company": "Morgan Stanley",
     "exchange": "NYSE",
-    "sub": "Institutional Securities (IB, trading) • Wealth Management (E*TRADE, ~$7.3T client assets) • Investment Management • Global financial services",
+    "sub": "Institutional Securities (IB, trading) • Wealth Management (E*TRADE) • Investment Management • client assets รวม $10.5T (Q3/2569)",
     "headerTags": [
       "Financial Services",
       "Investment Bank & Wealth Mgmt"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Morgan Stanley SEC 8-K (Q3 2026, Q2 2026, Q4 2025)",
       "StockAnalysis.com",
-      "Morgan Stanley SEC 8-K (Q1",
-      "2569)"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#002B5B",
@@ -94,18 +93,19 @@
     }
   },
   "fundamentals": {
-    "eps": 12.38,
+    "eps": 12.61,
     "dps": 4.6,
-    "bvps": 66.18,
-    "shares": 1570566292,
-    "revenue": 77800000000,
-    "aum": 1870000000000,
+    "bvps": 68.59,
+    "shares": 1563043865,
+    "revenue": 79794000000,
+    "aum": 2046000000000,
     "beta": 1.22,
     "fy": {
       "period": "FY2025",
-      "netIncome": 16200000000
+      "netIncome": 16249000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "gaap-ttm",
+    "roe": 19.1
   },
   "legs": [
     {
@@ -115,7 +115,8 @@
         "multiple": 14,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS GAAP diluted TTM $12.61 × 14.0x ซึ่งเป็นมัธยฐาน P/E 5 ปีของ MS เอง (FY2021–25 · ราคาเฉลี่ยรายปี ÷ EPS ปีนั้น · ช่วง 11.2–16.7x) ไม่ได้อิง P/E ปัจจุบัน"
     },
     {
       "method": "pbv",
@@ -124,11 +125,8 @@
         "g": 6,
         "r": 11
       },
-      "override": {
-        "roe": 20,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "rg"
+      "family": "rg",
+      "note": "(ROE 19.1% − g 6%) ÷ (r 11% − g 6%) × BVPS $68.59 (30 ก.ย. 2569) · ROE = ค่าเฉลี่ย ROE รายไตรมาสที่บริษัทรายงาน 4 ไตรมาสล่าสุด (16.9%, 21.0%, 20.7%, 17.8%) · r และ g เป็นสมมติฐานของผู้วิเคราะห์"
     }
   ],
   "fvWeights": null,
@@ -151,32 +149,32 @@
       {
         "label": "P/E เฉลี่ย ~5 ปี",
         "value": "~11.2–16.7x",
-        "note": "มัธยฐาน 14.0x (FY2021–25 · 5 ปี) · ปัจจุบันสูงกว่าสะท้อน Wealth Mgmt shift"
+        "note": "มัธยฐาน 14.0x (FY2021–25) · ปัจจุบันต่ำกว่าเล็กน้อย"
       },
       {
         "label": "BVPS / Tangible BVPS",
-        "value": "~{{bvps}} / $51.58",
-        "note": "Q1/2569 official SEC filing · P/TBV ~4.1x"
+        "value": "~{{bvps}} / $53.96",
+        "note": "ณ 30 ก.ย. 2569 ตาม 8-K Q3"
       },
       {
         "label": "ROE / ROTCE",
-        "value": "~21.0% / 27.1%",
-        "note": "ROE Q1/69 · ROTCE Q1/69 · FY2025 ROTCE 21.6%",
+        "value": "17.8% / 22.6%",
+        "note": "Q3/69 · 9 เดือน 19.8% / 25.4% · FY2025 16.6% / 21.6%",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~1,571M หุ้นคงเหลือ (StockAnalysis)",
-      "pe": "สูงกว่ามัธยฐานย้อนหลัง 14.0x",
-      "pbv": "TBV/S $51.58 (Q1/69 SEC)",
-      "netIncomeFy": "+27% YoY (StockAnalysis) · record EPS $10.21",
-      "eps": "FY25 $10.21 · TTM {{eps}} (Yahoo/StockAnalysis ตรงกัน) · Q1/69 $3.43",
-      "revenue": "FY2025 $70.3B record · Q1/69 $20.6B (record)",
-      "aum": "Total client assets $7.3T (Q1/2569)",
-      "yield": "{{dps}}/หุ้น/ปี · ขึ้นสม่ำเสมอ",
+      "mcap": "~1,563M หุ้นคงเหลือ (StockAnalysis)",
+      "pe": "ใกล้มัธยฐานย้อนหลัง 14.0x",
+      "pbv": "TBVPS $53.96 (Q3/69 SEC)",
+      "netIncomeFy": "ส่วนของผู้ถือหุ้นสามัญ +27% YoY",
+      "eps": "FY25 $10.21 · 9M/69 $9.93 (9M/68 $7.53) · TTM {{eps}} · Q3/69 $3.03",
+      "revenue": "TTM ตาม StockAnalysis · FY2025 $70.6B · Q3/69 $20.3B · 9M/69 $62.3B",
+      "aum": "AUM ของ Investment Management (Q3/69) · client assets รวม WM+IM $10.5T",
+      "yield": "{{dps}}/หุ้น/ปี · ปรับขึ้นเป็น $1.15/ไตรมาส (ประกาศ ก.ค. 2569)",
       "beta": "ผันผวนสูงกว่าตลาด · ตอบสนอง market cycle"
     },
-    "hint": "ข้อมูล ณ ก.ย. 2569 · TTM = 12 เดือนย้อนหลัง"
+    "hint": "งบล่าสุด Q3/2569 (30 ก.ย.) · TTM = 12 เดือนย้อนหลัง"
   },
   "scenarios": {
     "years": 3,
@@ -186,157 +184,62 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
+        "growth": -5,
         "exitMultiple": 11,
         "divCum": 13.8,
-        "desc": "Recession · IB ซบเซา · Wealth outflow"
+        "desc": "ตลาดทุนซบ · IB และ trading หดตัว · สินทรัพย์ลูกค้าลดตามตลาด"
       },
       {
-        "growth": 10,
+        "growth": 7,
         "exitMultiple": 14,
-        "divCum": 14.5,
-        "desc": "IB ฟื้นตัว · AUM เติบโต · ROTCE ทรง 20%+"
+        "divCum": 14.8,
+        "desc": "กำไรโตใกล้ประมาณการตลาด · Wealth Management รับเงินใหม่ต่อเนื่อง"
       },
       {
-        "growth": 18,
+        "growth": 15,
         "exitMultiple": 17,
         "divCum": 16,
-        "desc": "AUM ทะลุ $10T · IB boom · ROTCE 25%+"
+        "desc": "ดีลและตลาดทุนคึกคักต่อ · ROTCE ทรงตัวสูง · ตลาดให้ตัวคูณเพิ่ม"
       }
     ],
     "exitDp": 0,
-    "note": "Base case: EPS ฐาน {{eps}} เติบโต 10%/ปี (consensus FY2026 $12.97, FY2027 $13.64) และ P/E ออก 14x ตามมัธยฐานย้อนหลัง 5 ปี ไม่รวมปันผลในตัวเลขเป้า · Bear case อิงภาวะ recession ที่กดดัน IB fee และ market-linked Wealth AUM ย่อลง กด P/E ลงมา 11x (ต่ำสุดของช่วงประวัติ) · Bull case สะท้อน AUM growth + deal market boom และ P/E ขยาย 17x ตาม franchise premium · ผลตอบแทนรอบปีที่ผ่านมาเป็น outperformance ที่ยากจะ repeat ระยะสั้น"
+    "note": "EPS ฐาน {{eps}} (GAAP TTM) · Base โต 7%/ปี เทียบกับ consensus FY2027 $13.59 ซึ่งสูงกว่า FY2026 $12.81 ราว 6% และออกที่ 14x ตามมัธยฐาน 5 ปี · Bear ให้ EPS หด 5%/ปี (เคยลดจาก $8.03 ใน FY2021 เหลือ $5.18 ใน FY2023) และออก 11x · Bull โต 15%/ปี ออก 17x · ปันผลสะสมเป็นสมมติฐาน ไม่รวมในราคาเป้า"
   },
   "analyst": {
-    "target": 237,
-    "n": 21,
+    "target": 208.91,
+    "n": 22,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคา MS ปรับตัว {{chg}} ตามป้ายรอบปี จาก $164 ปลายเดือน ต.ค. 2568 ไปทำจุดสูงเดือน ส.ค. 2569 ที่ $213 ก่อนย่อตัวลงมาเดือน ก.ย. ขับเคลื่อนด้วย (1) กำไร Q1/2569 record $3.43/หุ้น (+32% YoY) พร้อม ROTCE 27.1%; (2) Wealth Management ขยาย client assets ทะลุ $7.3T; (3) IB backlog ฟื้นตัวจาก deal market ที่กลับมาคึกคัก ช่วงกุมภาพันธ์–มีนาคม 2569 ราคาย่อตัวลงมาที่ $165–167 ตามความกังวล macro แต่ฟื้นกลับแรงตั้งแต่เมษายน ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}}",
-    "valuation": "สองวิธีอยู่คนละตระกูล (P/E ย้อนหลังที่วัดจริง กับ Justified P/BV ที่ใช้สมมติฐาน r,g) และห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยได้: P/E ($173) ต่ำสุด, Justified P/BV ($185) สูงสุด · ไม่ใช้เป้านักวิเคราะห์ ($237) เป็นขา FV แค่เป็นบริบทเทียบ · FV เฉลี่ย {{fv}} หมายความว่าราคาปัจจุบัน {{px}} มี premium เหนือ FV ({{mos}}) ตลาดกำลัง price-in การเติบโต Wealth Management และ ROTCE ต่อเนื่อง · sensitivity: ถ้าใช้ P/E 16x (ขอบบนของช่วงประวัติ) ขา P/E = $198 และ FV ≈ $192 ยังต่ำกว่าราคาตลาด · หมายเหตุ: vendor forward EPS $13.64 เป็นของ FY2027 (FY2026e = $12.97) จึงไม่นำมาใช้เป็นขา",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} ({{mos}}) แต่ยังต่ำกว่า analyst consensus target $237 (เป็นบริบท ไม่ใช่ขา FV) ตลาดให้ premium สำหรับ franchise Wealth Management ($7.3T client assets) และ ROTCE ระดับ 21–27% สำหรับ value investor จุดเข้าที่เหมาะสมคือ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%) ซึ่งต้องรอให้ตลาดปรับตัวลงก่อน",
-    "mos": "ราคาเหนือ Fair Value — ตลาดให้ premium กับ Wealth Management franchise คุณภาพสูง",
-    "verdictHeadline": "Wealth Management Powerhouse — คุณภาพสูง แต่ Premium เหนือ Fair Value",
-    "verdictBody": "Morgan Stanley เป็นสถาบันการเงินชั้นนำที่สำเร็จในการเปลี่ยนผ่านจาก pure Investment Bank สู่ Wealth Management-led model ด้วย client assets $7.3T และ Wealth AUM $1.87T ส่งผล recurring fee income เสถียรกว่าคู่แข่ง กำไร Q1/2569 record $3.43/หุ้น (+32% YoY) และ ROTCE 27.1% สะท้อน operating leverage และ franchise value ที่แข็งแกร่ง อย่างไรก็ตาม ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} ({{mos}}) — ตลาดได้ price-in growth ล่วงหน้าไปแล้ว สำหรับ value investor จุดเข้าที่มี MOS เพียงพอควรรอที่ {{mos20}}–{{fv}}",
-    "strategy": "MS เป็นหุ้นคุณภาพสูงในกลุ่ม Financials — แต่ราคา {{px}} ยังเหนือ Fair Value สำหรับ value investor ที่ต้องการ MOS ที่ดี: (1) ถือรอ correction เข้าใกล้ {{mos20}}–{{fv}} เพื่อ entry ที่ดีกว่า; (2) นักลงทุนที่ถืออยู่แล้วสามารถถือต่อได้ เนื่องจาก franchise Wealth Management ยังแข็งแกร่ง ปันผล {{dps}}/ปี + buyback หนุน total return; (3) พิจารณา partial trim ใกล้กรอบบนของ 52 สัปดาห์ ($232) หาก P/E ขยายเกิน 19x",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (EPS TTM $12.38 · yield 2.27% · 52w range), StockAnalysis.com (EPS $12.38 · revenue TTM $77.8B · analyst target $237.33 · consensus EPS 2026 $12.97), Morgan Stanley Q1 2026 SEC 8-K (EPS $3.43 · ROTCE 27.1% · BVPS $66.18 · client assets $7.3T), Investing.com (analyst consensus) · ราคา ณ {{priceDate}}"
+    "chart": "ราคา MS {{chg}} กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} · ฝั่งผลประกอบการ 9 เดือนแรกปี 2569 รายได้สุทธิ $62.3B (9M/68 $52.8B) และ EPS $9.93 (9M/68 $7.53) ส่วน Q3/69 EPS $3.03 ต่ำกว่า Q2/69 ($3.46) และ Q1/69 ($3.43) แต่สูงกว่า Q3/68 ($2.80)",
+    "valuation": "สองวิธีอยู่คนละตระกูลและให้ค่าใกล้กัน: P/E มัธยฐานย้อนหลัง {{leg1}} กับ Justified P/BV {{leg2}} จึงเฉลี่ยเป็น FV {{fv}} · ความไวที่ควรรู้: (1) P/E ที่ขอบช่วงประวัติ 11.2x–16.7x ให้ขา P/E ราว $141–$211 (2) ถ้า r เป็น 10.5% หรือ 11.5% ขา P/BV ราว $200 หรือ $163 (3) ROE 19.1% สูงกว่า ROE รายปี FY2021–25 ทุกปี (บริษัทรายงาน FY2025 16.6% · FY2024 14.0%) ถ้าใช้ 16.6% ขา P/BV ราว $145 และ FV ราว $161 ซึ่งต่ำกว่าราคาปัจจุบัน · consensus EPS FY2027 $13.59 ใช้เป็นบริบทเท่านั้น",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} ({{mos}}) และเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (บริบท ไม่ใช่ขา FV) · จุดเข้าที่มีส่วนเผื่อ 20% คือ {{mos20}} และ 30% คือ {{mos30}}",
+    "mos": "ส่วนเผื่อความปลอดภัยยังบาง และขึ้นกับว่า ROE ระดับปัจจุบันยืนได้แค่ไหน",
+    "verdictHeadline": "กำไรแข็งแรง ราคาใกล้มูลค่าเหมาะสม",
+    "verdictBody": "Q3/2569 Morgan Stanley มีรายได้สุทธิ $20.3B (Q3/68 $18.2B) EPS $3.03 และ ROTCE 22.6% โดย Institutional Securities ทำรายได้ $10.0B, Wealth Management $9.1B และ Investment Management $1.5B (ลดลงจาก $1.7B ส่วนหนึ่งจากการกลับรายการ carried interest ที่ตั้งค้างไว้) Wealth Management มีเงินใหม่สุทธิ $232.4B และ fee-based flows $80.5B · ราคา {{px}} เทียบ FV {{fv}} ({{mos}}) ยังไม่ถึงระดับส่วนเผื่อ 10%",
+    "strategy": "(1) ผู้ที่ยังไม่มีหุ้นอาจรอราคาใกล้ {{mos20}} จึงมีส่วนเผื่อที่ชัดเจน (2) ผู้ที่ถืออยู่ติดตาม ROTCE เงินใหม่สุทธิ และรายได้ IB/trading ในงบ Q4 (กำหนดประกาศ 14 ม.ค. 2570 ตาม StockAnalysis) (3) ปันผล {{dps}}/ปี และการซื้อหุ้นคืน ($1.54B ใน Q3/69) หนุนผลตอบแทนรวม",
+    "disclaimerSources": "แหล่งข้อมูล: Morgan Stanley SEC 8-K ผลประกอบการ Q3 2026, Q2 2026 และ Q4 2025 (EPS, ROE, ROTCE, BVPS, รายได้, client assets) · StockAnalysis.com (EPS TTM $12.61, หุ้นคงเหลือ, เป้านักวิเคราะห์, consensus EPS) · Yahoo Finance (cross-check ราคา/EPS/52wk) · ราคา ณ {{priceDate}}"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569 · รายเดือน"
+    "chartHint": "ราว 1 ปีล่าสุด · รายเดือน"
   },
   "catalysts": [
-    "<b>Wealth Management Flywheel:</b> client assets $7.3T (Q1/69) + Wealth AUM $1.87T ขับเคลื่อน recurring fee income สูง margin ดีกว่า IB — ทำให้กำไรเสถียรขึ้นตาม cycle",
-    "<b>IB Deal Market ฟื้นตัว:</b> Institutional Securities record $10.7B ใน Q1/69 ยืนยัน M&A, ECM, DCM cycle ขาขึ้น backlog ยังแข็งแกร่ง",
-    "<b>ROTCE ทะลุเป้า 20%+:</b> Q1/69 ROTCE 27.1% และ FY2025 21.6% สูงกว่า long-term target — สะท้อน operating leverage จาก fixed cost ขณะรายได้โต",
-    "<b>Buyback & Capital Return:</b> ซื้อคืน $1.75B ใน Q1/69 + CET1 ratio 15.1% ให้ flexibility ลด share count ช่วย EPS growth · ปันผลเพิ่มต่อเนื่อง",
-    "<b>E*TRADE Digital Integration:</b> platform ดึง younger HNW clients และ self-directed investors เสริม AUM ระยะยาว + cross-sell opportunity",
-    "<b>AI Efficiency Gains:</b> ลงทุน AI เพื่อ advisor productivity — expense ratio ดีขึ้นจาก 68.4% (FY25) → 65% (Q1/69) เป็น structural improvement"
+    "<b>Wealth Management:</b> รายได้ Q3/69 $9.1B (Q3/68 $8.2B) เงินใหม่สุทธิ $232.4B และ fee-based client assets $3.16T ช่วยเพิ่มรายได้ค่าธรรมเนียมประจำ",
+    "<b>สินทรัพย์ลูกค้ารวม:</b> Wealth และ Investment Management รวม $10.5T",
+    "<b>Institutional Securities:</b> รายได้ Q3/69 $10.0B เพิ่มจาก $8.5B ปีก่อน",
+    "<b>ประสิทธิภาพ:</b> efficiency ratio 9 เดือนแรก 66% ดีขึ้นจาก 69%",
+    "<b>คืนทุน:</b> ซื้อหุ้นคืน $1.54B ใน Q3/69 ภายใต้กรอบสูงสุด $20B · CET1 (Standardized) 14.9% · ปันผล $1.15/ไตรมาส"
   ],
   "risks": [
-    "<b>Valuation Premium สูงเกินไป:</b> P/E ~16.4x เทียบมัธยฐานย้อนหลัง 14.0x — หาก multiple compress หรือ EPS miss ราคาอาจย่อลงแรงเกิน 20%",
-    "<b>Market-Linked Revenue:</b> Wealth Management fee ขึ้นลงตาม AUM ซึ่งผูกกับตลาดหุ้น — ปีที่ตลาดร่วง fee income ลดทันที",
-    "<b>Capital Markets Cyclicality:</b> IB fees (M&A, ECM, DCM) ผันผวนตาม deal cycle — ปี bear market กำไรลดลงมาก เหมือนปี 2022",
-    "<b>Credit & Counterparty Risk:</b> ฐานะ total assets $1.58T เปิดรับ credit/market risk ใน stress scenario รวม structured products และ leveraged lending",
-    "<b>Regulatory Capital:</b> Basel III endgame / GSIB surcharge อาจกำหนดทุนสำรองเพิ่ม กด ROE และ buyback capacity ในระยะกลาง",
-    "<b>Competition for HNW Clients:</b> แข่งขันกับ Merrill Lynch, Goldman Sachs, UBS ใน Wealth Management — net new asset inflow อาจชะลอหาก fee ไม่แข่งขัน"
+    "<b>ROE อาจย่อ:</b> ROE รายปี FY2021–25 ต่ำกว่าระดับ TTM ปัจจุบัน ถ้ากลับสู่ 16.6% ของ FY2025 มูลค่าจะต่ำกว่าราคา",
+    "<b>วัฏจักรตลาดทุน:</b> รายได้ IB และ trading ผันผวนมาก EPS เคยลดจาก $8.03 (FY2021) เหลือ $5.18 (FY2023)",
+    "<b>ผูกกับราคาสินทรัพย์:</b> ค่าธรรมเนียม Wealth และ Investment Management ลดตามตลาด และ carried interest กลับรายการได้",
+    "<b>เครดิต:</b> Q3/69 มีการตัดหนี้สูญ $105M ในสินเชื่อ corporate และ commercial real estate (ส่วนใหญ่กันสำรองไว้แล้ว)",
+    "<b>กฎเกณฑ์เงินกองทุน:</b> ข้อกำหนดทุนที่เข้มขึ้นอาจจำกัด ROE และการซื้อหุ้นคืน",
+    "<b>การแข่งขัน:</b> ตลาด wealth management แข่งขันสูง เงินใหม่สุทธิอาจชะลอ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $12.38 × P/E 14.0x = $173 — 14.0x คือมัธยฐาน P/E 5 ปี (FY2021–25 ช่วง 11.2–16.7x · ราคาเฉลี่ยรายปี ÷ EPS diluted) ที่มาจากประวัติของ MS เอง ไม่ใช่จาก P/E ปัจจุบัน · ตระกูล P/E",
-      "P/BV เหมาะสม = (ROE 20% − g 6%)/(r 11% − g 6%) ≈ 2.80x × BVPS $66.18 = $185 — ROE ใช้ค่า conservative 20% (ต่ำกว่า ROTCE 27% Q1/69 และใกล้ ROE TTM ~18–21%) · g=6%, r=11% เป็นสมมติฐานของผู้วิเคราะห์ · BVPS ตาม SEC Q1/69 (ยังไม่ได้ยืนยันงบไตรมาสล่าสุด) · ตระกูล (r,g)/P-BV"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$237 (Buy · 21 analysts)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา MS",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$13.53"
-          ],
-          [
-            "P/E ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.80"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$16.48"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.50"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +18%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$20.34"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$16.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      148.81,
-      230.69,
-      345.79
-    ]
-  },
-  "_sig": "sha256:ab3533c082592eee6e7731b93af0cdf946646aa3a056ef63197fe423fbf8880e"
+  "_sig": "sha256:2ad1c453f84e52d587fe168fbea5ccc587ea7bd47ab042a885fed88dc0ae4354"
 }
