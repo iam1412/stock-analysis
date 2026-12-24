@@ -7,18 +7,18 @@
   "meta": {
     "company": "The Carlyle Group Inc.",
     "exchange": "NASDAQ",
-    "sub": "การจัดการสินทรัพย์ทางเลือก (Alternative Asset Manager) • Global Private Equity • Global Credit • Global Investment Solutions (AlpInvest / Secondaries) • บริหาร AUM รวม $485 พันล้าน",
+    "sub": "การจัดการสินทรัพย์ทางเลือก (Alternative Asset Manager) • Global Private Equity • Global Credit • Carlyle AlpInvest • AUM $479 พันล้าน (30 ก.ย. 2569)",
     "headerTags": [
       "Alternative Asset Management",
       "Private Equity • Credit • Secondaries"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "Carlyle Investor Relations (ir.carlyle.com)",
-      "SEC Form 8-K"
+      "Carlyle Q3 2026 earnings release และ supplement (SEC Form 8-K)",
+      "Carlyle Form 10-Q ไตรมาส 3/2026"
     ],
     "priceNote": "StockAnalysis.com, ตรงกับ Yahoo Finance 0%",
     "migratedFrom": {
@@ -86,11 +86,11 @@
   },
   "fundamentals": {
     "dps": 1.4,
-    "shares": 353400000,
-    "eps": 0.97,
-    "roe": 7.6,
-    "revenue": 3610000000,
-    "aum": 485000000000,
+    "shares": 353700000,
+    "eps": 0.95,
+    "roe": 5.2,
+    "revenue": 2774000000,
+    "aum": 479000000000,
     "fy": {
       "period": "FY2025",
       "netIncome": 809000000
@@ -100,25 +100,28 @@
   "legs": [
     {
       "method": "pe",
-      "label": "P/DE Valuation (Price-to-Distributable-Earnings)",
+      "label": "P/DE มัธยฐาน 5 ปีของ CG เอง",
       "inputs": {
-        "multiple": 12.5,
-        "multipleSource": "author"
+        "multiple": 10.1,
+        "multipleSource": "median5y"
       },
       "override": {
-        "eps": 3.93,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "eps": 4.09,
+        "why": "ใช้ after-tax Distributable Earnings ต่อหุ้น 4 ไตรมาสถึง Q3 2026 (1.01+0.89+1.07+1.12) แทน GAAP EPS"
       },
-      "family": "market"
+      "family": "market",
+      "note": "ตัวคูณ = ราคาเฉลี่ยรายปี ÷ DE ต่อหุ้นของปีนั้น FY2021–FY2025: 9.1x, 8.5x, 10.1x, 12.5x, 13.3x (มัธยฐาน 10.1x)"
     },
     {
       "method": "declared",
-      "label": "Sum-of-the-Parts (ธุรกิจค่าธรรมเนียม + carry สุทธิ + งบดุล)",
+      "label": "Sum-of-the-Parts (FRE × ตัวคูณกลุ่มผู้จัดการสินทรัพย์ + carry สุทธิ + งบดุล)",
       "inputs": {
-        "value": 48.09,
-        "basis": "sotp"
+        "value": 50.86,
+        "basis": "sotp",
+        "extrasRef": 0
       },
-      "family": "asset"
+      "family": "asset",
+      "note": "FRE คิดด้วยมัธยฐานของมัธยฐาน P/E 5 ปี (GAAP) ของ BLK, TROW, BEN, IVZ, AB ซึ่งเป็นตัวคูณจากตลาด"
     }
   ],
   "fvWeights": null,
@@ -143,38 +146,38 @@
     "custom": [
       {
         "label": "P/DE (TTM)",
-        "value": "~10.2x",
-        "note": "ราคา/Distributable Earnings — ต่ำกว่าตัวคูณเป้าหมาย 12.5x ในหัวข้อ 3",
+        "value": "~8.9x",
+        "note": "ราคา {{px}} ÷ DE $4.09 เทียบมัธยฐานตัวเอง 10.1x",
         "tone": "neu"
       },
       {
         "label": "FRE Margin",
         "value": "47%",
-        "note": "Q2 2026 FRE สถิติสูงสุด $357.7M (+11% YoY)",
-        "tone": "pos"
+        "note": "Q3 2026 FRE $292.6M เทียบ $311.9M ใน Q3 2025 (ราว −6%)",
+        "tone": "neu"
       },
       {
         "label": "DE/หุ้น (TTM)",
-        "value": "$3.93",
-        "note": "Q3/25 $0.96+Q4/25 $1.01+Q1/26 $0.89+Q2/26 $1.07 (Carlyle IR)",
+        "value": "$4.09",
+        "note": "Q4/25 $1.01+Q1/26 $0.89+Q2/26 $1.07+Q3/26 $1.12 (เอกสารบริษัท)",
         "tone": "pos"
       },
       {
         "label": "Fee-earning AUM",
-        "value": "$334B",
-        "note": "Perpetual capital 34% ของ fee-earning AUM ($113B)",
+        "value": "$330B",
+        "note": "Perpetual capital $110B หรือ 33% (Q3 2025: $332B)",
         "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "353.4M หุ้นสามัญ (30 มิ.ย. 2569, Carlyle IR)",
+      "mcap": "353.7M หุ้นสามัญคงเหลือ (30 ก.ย. 2569)",
       "pe": "GAAP ผันผวนจาก unrealized carry — ไม่ใช้ตั้งราคา (ดูหัวข้อ 3)",
-      "netIncomeFy": "+11.9% YoY — ผันผวนตามตีมูลค่าพอร์ต (ไม่ใช่กำไรดำเนินงานล้วน)",
-      "eps": "Yahoo $0.96 / StockAnalysis {{eps}} ตรงกัน — แต่แกว่งตาม unrealized carry (ดูหัวข้อ 3)",
-      "roe": "ต่ำกว่า FY2025 (14.1%) เพราะฐาน TTM รวมไตรมาสตีมูลค่าพอร์ตลง",
-      "revenue": "−41.9% YoY — รวม performance allocations ที่ตีมูลค่าผันผวน (ดูหัวข้อ 3) ไม่ใช่ segment revenue จัดการล้วน; Q2/26 segment revenue เดี่ยวไตรมาส $1.11B",
-      "aum": "+4% YoY ณ 30 มิ.ย. 2569 (Carlyle IR)",
-      "yield": "$0.35/ไตรมาส ({{dps}}/ปี) ประกาศจ่าย 26 ส.ค. 2569"
+      "netIncomeFy": "FY2025 ลดลง 20.7% จาก $1,020M ใน FY2024",
+      "eps": "GAAP TTM จาก 10-Q: FY2025 $2.18 − 9M25 $1.22 + 9M26 −$0.01 = $0.95 (StockAnalysis แสดง $0.98)",
+      "roe": "ต่ำกว่า FY2025 (14.1%) เพราะ 9 เดือนแรกปี 2026 ขาดทุน GAAP เล็กน้อย",
+      "revenue": "GAAP TTM (StockAnalysis) รวม performance allocations ที่ผันผวน; FY2025 $4,032M",
+      "aum": "ณ 30 ก.ย. 2569 (Q3 2025: $474B)",
+      "yield": "$0.35/ไตรมาส ({{dps}}/ปี) จ่ายล่าสุด 23 พ.ย. 2569"
     },
     "hint": "ตัวชี้ธุรกิจจริงของกลุ่ม PE = FRE/DE ไม่ใช่ GAAP EPS (เหตุผลเต็มในหัวข้อ 3)"
   },
@@ -187,159 +190,123 @@
     "cases": [
       {
         "growth": -5,
-        "exitMultiple": 10,
+        "exitMultiple": 8.5,
         "divCum": 4.2,
-        "desc": "Fundraising winter + private credit stress กด FRE growth และตัวคูณลงเหลือระดับต่ำสุดของกลุ่ม"
+        "desc": "ตลาด exit ฝืดและค่าธรรมเนียมหด ตัวคูณกลับไปใกล้ระดับต่ำสุดในประวัติ (ปี 2022)"
       },
       {
-        "growth": 8,
+        "growth": 5,
+        "exitMultiple": 10.1,
+        "divCum": 4.4,
+        "desc": "DE โตปานกลาง ตัวคูณอยู่ที่มัธยฐาน 5 ปีของ CG"
+      },
+      {
+        "growth": 10,
         "exitMultiple": 12.5,
-        "divCum": 4.55,
-        "desc": "FRE/DE โตต่อเนื่องในอัตราชะลอจาก double-digit เหลือ high-single-digit ตัวคูณคงที่"
-      },
-      {
-        "growth": 12,
-        "exitMultiple": 14,
-        "divCum": 4.72,
-        "desc": "Realization wave ต่อเนื่อง + perpetual capital ขยายสัดส่วนจน P/DE ไล่ตามกลุ่ม BX/KKR ได้บางส่วน"
+        "divCum": 4.6,
+        "desc": "ระดมทุนและ realization ดีต่อเนื่อง ตัวคูณกลับไประดับปี 2024"
       }
     ],
     "exitDp": 1,
     "baseOverride": {
-      "value": 3.92947,
-      "why": "ฐานฉากถอดกลับจากค่าปลายฉากที่พิมพ์"
+      "value": 4.09,
+      "why": "DE ต่อหุ้น 4 ไตรมาสถึง Q3 2026"
     },
-    "note": "ประมาณการอิงการเติบโตของ Distributable Earnings (DE) ต่อหุ้น ไม่ใช่ GAAP EPS (เหตุผลดูหัวข้อ 3) — Bear สะท้อนภาวะ fundraising winter กดทั้ง FRE growth และตัวคูณ P/DE / Base สอดคล้องแนวโน้มเติบโตของ 4 ไตรมาสล่าสุดที่ชะลอลงจาก double-digit เหลือ high-single-digit / Bull อิงการฟื้นตัวของ realization activity ต่อเนื่องบวกกับ perpetual capital ที่ขยายสัดส่วนจนตัวคูณไล่ตามกลุ่มได้บางส่วน"
+    "note": "อิง Distributable Earnings (DE) ต่อหุ้น ไม่ใช่ GAAP EPS อัตราเติบโตและตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์ DE ต่อหุ้นเคยลดจาก $5.01 (FY2021) เหลือ $3.24 (FY2023) จึงมีความเสี่ยงวัฏจักรจริง"
   },
   "analyst": {
-    "target": 58.24,
-    "n": null,
+    "target": 48.79,
+    "n": 19,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคาไหลลงจากจุดสูง $62.70 (ก.ย. 2568) สู่จุดต่ำสุด $42.11 (มิ.ย. 2569) ก่อนเด้งขึ้นชั่วคราวช่วง ก.ค.–ส.ค. 2569 แล้วร่วงกลับมาที่ {{px}} ปัจจุบัน ซึ่งเป็นจุดต่ำสุดของกราฟรอบปีและใกล้ขอบล่างกรอบ 52 สัปดาห์ — แรงกดดันหลักคือความกังวลเรื่องภาวะ fundraising ที่ชะลอตัวทั่วกลุ่ม private equity/credit ทั้งที่ Carlyle รายงาน Fee Related Earnings (FRE) ทำสถิติสูงสุดทั้งไตรมาส 1 และ 2 ปี 2569 (Carlyle IR, StockAnalysis.com) — ผลตอบแทนรอบปีดูที่ป้ายด้านบน",
-    "valuation": "<b>⚠️ Full disclosure — ทำไมไม่ใช้ P/E บน GAAP EPS:</b> EPS (TTM) ของ CG จาก Yahoo ($0.96) กับ StockAnalysis ({{eps}}) ตรงกันแล้ว แต่ตัวเลขนี้ไม่เหมาะตั้งราคา (P/E ~41x เทียบมัธยฐานย้อนหลัง 13.7x ที่กว้าง 5.6–24.5x) เพราะเป็นธรรมชาติของ GAAP net income ในธุรกิจ alternative asset manager ที่รวม <b>unrealized performance allocations (carried interest ที่ยังไม่รับรู้เป็นเงินสด)</b> ซึ่งต้องตีมูลค่าตาม NAV ของพอร์ตทุกไตรมาสตามมาตรฐานบัญชี — พอร์ตขึ้น กำไร GAAP พุ่ง พอร์ตลง กำไร GAAP หด ทั้งที่ธุรกิจค่าธรรมเนียมจริงไม่เปลี่ยน (หลักฐาน: งบ 5 ปีของ CG เอง มี GAAP EPS(dil) แกว่งจาก −$1.68 ปี 2566 ถึง $8.20 ปี 2564 ขณะที่ FRE เป็นบวกต่อเนื่องทุกปี) จึงใช้ <b>Fee Related Earnings (FRE)</b> และ <b>Distributable Earnings (DE) ต่อหุ้น</b> ที่ Carlyle เปิดเผยเองทุกไตรมาสแทน (ตัด carry ที่ยังไม่รับรู้ออก เหลือค่าธรรมเนียมจัดการที่คาดการณ์ได้ + performance fees ที่ realized แล้วจริง) ซึ่งเป็นตัวชี้ที่ตลาดกลุ่มนี้ใช้ประเมินมูลค่าจริง ทั้ง 2 วิธีข้างต้นลู่เข้าใกล้กันที่ราว $48–49 (ทั้งคู่พึ่งตัวคูณที่ตั้งเอง จึงเป็นกรอบสมมติฐาน ไม่ใช่ค่าที่ยืนยันแล้ว) ส่วนลดที่ CG เทรดต่ำกว่า BX/KKR/APO สมเหตุผลระดับหนึ่งจากพื้นฐานจริง: (1) FRE margin 47% ต่ำกว่า BX ที่มักเกิน 55% (2) perpetual capital เพียง 34% ของ fee-earning AUM เทียบ BX/KKR ที่สูงกว่ามาก (รายได้สม่ำเสมอ ไม่ต้อง fundraise ใหม่ทุกรอบ — ตลาดให้พรีเมียมกับสัดส่วนนี้) (3) ธุรกิจ legacy corporate PE ของ CG มีวัฏจักร fundraising/realization ที่ผันผวนกว่ากลุ่ม credit-heavy — ส่วนเผื่อที่ได้ ({{mos}}) จึงต้องอ่านอย่างระมัดระวัง เพราะสะท้อนทั้งพื้นฐานเหล่านี้และตัวคูณที่ตั้งเอง",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่ามูลค่าเหมาะสม {{fv}} ({{mos}}) และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ 12 เดือน {{analyst.target}} ({{analyst.pct}}) (Buy, 17 ราย) — เป้านักวิเคราะห์ไม่ได้เป็นขาของ FV เป็นเพียงจุดเทียบ ส่วนต่างนี้สะท้อนมุมมองต่างกัน: FV จากวิธี P/DE/SOTP ยึดพื้นฐาน fee-related ปัจจุบัน ขณะที่เป้านักวิเคราะห์อาจรวม upside จาก catalyst การขยาย perpetual capital และ realization wave ที่ยังไม่เกิดขึ้นจริง",
-    "mos": "<b>มี Margin of Safety ระดับปานกลาง</b><br>ราคาปัจจุบันต่ำกว่ามูลค่าเหมาะสมแต่ FV พึ่งตัวคูณ P/DE และ FRE ที่ตั้งเอง CG ถูกกว่ากลุ่ม BX/KKR/APO ด้วยเหตุผลเชิงโครงสร้าง (FRE margin ต่ำกว่า, perpetual capital สัดส่วนน้อยกว่า) — โซน MOS 20% อยู่ที่ {{mos20}} ซึ่งอยู่ใกล้ราคาปัจจุบันมาก",
-    "verdictHeadline": "CG: ถูกกว่ากลุ่มด้วยเหตุผล ไม่ใช่ของถูกที่ตลาดมองข้าม",
-    "verdictBody": "Carlyle ซื้อขายที่ตัวคูณ Distributable Earnings ต่ำสุดในกลุ่ม alternative asset manager ขนาดใหญ่ (~12x เทียบ BX/KKR ที่สูงกว่ามาก) แต่ทั้งวิธี P/DE และ Sum-of-the-Parts ที่แยกอิสระจากกันจริงชี้มูลค่าเหมาะสมสูงกว่าราคาตลาดปัจจุบัน ({{mos}}) — ส่วนลดของ CG สะท้อนพื้นฐานจริง: FRE margin 47% ต่ำกว่า BX ที่มักเกิน 55%, perpetual capital เพียง 34% ของ fee-earning AUM เทียบ BX/KKR ที่สูงกว่ามาก, และธุรกิจ legacy corporate PE ที่วัฏจักรแรงกว่ากลุ่ม credit-heavy จุดแข็งคือ FRE ทำสถิติต่อเนื่อง ปันผล ~3.49% และช่องว่างที่อาจปิดลงบางส่วนถ้าทำได้ต่อเนื่อง ส่วนเผื่อความปลอดภัยมีแต่ FV พึ่งตัวคูณที่ตั้งเอง จึงเหมาะกับการทยอยสะสมเป็นไม้เล็กและติดตามผล 30 ต.ค. 2569",
-    "strategy": "ทยอยสะสมเป็นไม้เล็กเมื่อราคาใกล้โซน MOS 20% ({{mos20}}) หรือต่ำกว่า ซึ่งราคาปัจจุบัน ({{px}}) อยู่ใกล้แล้ว รอผลประกอบการ 30 ต.ค. 2569 ก่อนเพิ่มน้ำหนัก ผู้ที่ถืออยู่แล้วอาจถือรับปันผล ~3.49% ต่อพร้อมติดตาม FRE margin และสัดส่วน perpetual capital ทุกไตรมาสเป็นสัญญาณยืนยันการ re-rate",
-    "disclaimerSources": "ราคา ณ {{priceDate}} จาก StockAnalysis.com (cross-check กับ Yahoo Finance ตรงกัน 0%) • ข้อมูลงบการเงิน/ประมาณการจาก StockAnalysis.com • ตัวเลข FRE/DE/AUM/perpetual capital/net accrued performance revenues จาก Carlyle Reports Second Quarter 2026 Financial Results, Carlyle Reports First Quarter 2026 Financial Results, และ Carlyle Reports Fourth Quarter and Full-Year 2025 Financial Results (ir.carlyle.com, SEC Form 8-K)"
+    "chart": "ราคา {{px}} อยู่ใกล้ขอบล่างของกรอบ 52 สัปดาห์ ($35.09–$67.30) ขณะที่ผลไตรมาส 3/2026 มีทั้ง DE ต่อหุ้น $1.12 (Q3 2025: $0.96) และ FRE ที่ลดลงราว 6% พร้อมขาดทุน GAAP เล็กน้อย — ผลตอบแทนรอบปีดูที่ป้ายด้านบน",
+    "valuation": "<b>ทำไมไม่ใช้ GAAP EPS:</b> กำไร GAAP ของผู้จัดการสินทรัพย์ทางเลือกรวม performance allocations ที่ยังไม่รับรู้ เช่น Q3 2026 ขาดทุน $7.7M (−$0.02/หุ้น) แต่ DE $432.5M ($1.12/หุ้น) และ GAAP EPS รายปีแกว่งจาก −$1.68 (2023) ถึง $8.20 (2021) จึงใช้ DE และ FRE ทั้งสองขาอิงตัวคูณจากตลาด: P/DE ของ CG เอง (ได้ {{fvLow}}) และ SOTP (ได้ {{fvHigh}}) เฉลี่ยเป็น {{fv}}<br><b>ความอ่อนไหว (ตัวเลขสมมติของผู้วิเคราะห์):</b> ใช้ภาษี FRE 10.8% ใกล้อัตราภาษี DE โดยรวม TTM แทน 20% ได้ SOTP ราว $56 และ FV ราว $48.6 · ไม่นับ carry เลย SOTP ราว $46 และ FV ราว $43.7 · ตัวคูณ FRE ตามช่วง peer 12.4–20.8x ให้ SOTP ราว $46–70 · กรณีเลวร้ายร่วมกัน (P/DE 8.5x, FRE 12.4x, ไม่นับ carry) FV ราว $38 ซึ่งส่วนเผื่อเกือบหมด<br><b>ข้อจำกัด:</b> FRE ไม่หักค่าตอบแทนแบบหุ้น ตัวคูณ peer เป็น P/E บน GAAP ของผู้จัดการสินทรัพย์แบบดั้งเดิม ไม่ใช่ P/FRE โดยตรง และเอกสาร Q3 ของบริษัทระบุผลขาดทุนสะสมส่วนของ Carlyle ราว $222M จากกองทุนโครงสร้างพื้นฐานที่นำมารวมงบ ซึ่งคาดว่าจะรับรู้จริงใน Q4 2026",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}} (ส่วนเผื่อ {{mos}}) ส่วนเป้าเฉลี่ยนักวิเคราะห์ 12 เดือนอยู่ที่ {{analyst.target}} ({{analyst.pct}}) (Buy, 19 ราย) — เป้านักวิเคราะห์เป็นเพียงจุดเทียบ ไม่ใช่ขาของ FV",
+    "mos": "<b>ส่วนเผื่ออยู่ราวขอบโซน 20%</b><br>ราคาต่ำกว่ามูลค่าเหมาะสม แต่ผลขึ้นกับตัวคูณ FRE, ภาษี และ carry ที่ยังไม่รับรู้ หากไม่นับ carry ส่วนเผื่อจะต่ำกว่า 20% — โซน MOS 20% อยู่ที่ {{mos20}}",
+    "verdictHeadline": "CG: ถูกกว่ามูลค่าประเมิน แต่ส่วนเผื่อพึ่ง carry และตัวคูณ",
+    "verdictBody": "Q3 2026 ของ Carlyle ให้ DE ต่อหุ้น $1.12 รวม 4 ไตรมาส $4.09 ราคาคิดเป็น P/DE ราว 8.9x ต่ำกว่ามัธยฐาน 5 ปีของบริษัทเอง (10.1x) ด้านลบคือ FRE ไตรมาสนี้ลดลงราว 6% จากปีก่อน fee-earning AUM ทรงตัว ($330B เทียบ $332B) และ net accrued performance revenues ลดเหลือ $2.14B จาก $2.86B ณ สิ้นปี 2025 ส่วนเผื่อ {{mos}} จึงเหมาะกับการทยอยสะสมขนาดเล็กและติดตามผล",
+    "strategy": "ทยอยสะสมเป็นไม้เล็กเมื่อราคาอยู่ที่หรือต่ำกว่าโซน MOS 20% ({{mos20}}) รอผลประกอบการรอบถัดไป (StockAnalysis ระบุ 5 ก.พ. 2570) ดู FRE, fee-earning AUM และยอด carry ก่อนเพิ่มน้ำหนัก",
+    "disclaimerSources": "ราคา ณ {{priceDate}} จาก StockAnalysis.com (cross-check กับ Yahoo Finance) • DE/FRE/AUM/งบดุล จาก Carlyle Q3 2026 earnings supplement (SEC Form 8-K, 5 พ.ย. 2026) • GAAP จาก Form 10-Q ไตรมาส 3/2026 • DE ต่อหุ้น FY2021–FY2023 จากเอกสารบริษัทตามผลค้นหา (ไม่ได้เปิดอ่านตัวเอกสารเต็ม)"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี — บน DE/FRE ไม่ใช่ GAAP EPS",
-    "disclaimerAssump": " P/DE เป้าหมาย, อัตราเติบโต (g), ตัวคูณของธุรกิจค่าธรรมเนียม และอัตราภาษี/discount ที่ใช้กับ carry สุทธิ"
+    "disclaimerAssump": " ตัวคูณ FRE จาก peer, อัตราภาษีของ FRE และ carry, อัตราเติบโตและตัวคูณออกของฉาก"
   },
   "catalysts": [
-    "<b>FRE margin ทำสถิติต่อเนื่อง:</b> Q2 2026 แตะ 47% พร้อม FRE $357.7M สูงสุดเป็นประวัติการณ์ (+11% YoY) — ถ้าต่อเนื่องตลาดอาจให้ตัวคูณสูงขึ้น",
-    "<b>ขยาย perpetual capital:</b> ปัจจุบัน 34% ของ fee-earning AUM ($113B จาก $334B) — สัดส่วนที่มากขึ้นหมายถึงรายได้ค่าธรรมเนียมสม่ำเสมอขึ้น ลดการพึ่งพารอบ fundraising",
-    "<b>Realization wave กลับมา:</b> Q2 2026 กระจายเงินคืนนักลงทุนเกือบ $7B ในไตรมาสเดียว ($37B ใน 12 เดือน) — exit ตลาดที่ดีต่อเนื่องช่วยปลดล็อก net accrued carry $2.4B ที่ยังไม่รับรู้",
-    "<b>ส่วนลดจากกลุ่ม:</b> เทรดที่ P/DE ต่ำสุดในกลุ่ม diversified alt managers — โอกาส re-rate หากปิดช่องว่าง margin/perpetual capital กับ BX/KKR ได้บางส่วน",
-    "<b>เงินปันผลสม่ำเสมอ:</b> ~3.49% ($0.35/ไตรมาส) จ่ายต่อเนื่อง พร้อมโครงการซื้อคืนหุ้น"
+    "<b>Fundraising:</b> CEO ระบุใน release Q3 ว่าบริษัทอยู่ช่วงต้นของ fundraising super-cycle และ pending fee-earning AUM ใกล้ระดับสูงสุด",
+    "<b>DE แข็งแรง:</b> Q3 2026 DE $1.12/หุ้น บริษัทเรียกว่าเป็นหนึ่งในไตรมาสที่แข็งแรงที่สุด",
+    "<b>Carry รอรับรู้:</b> net accrued performance revenues $2.14B (ราว $6/หุ้นก่อนภาษี)",
+    "<b>เงินปันผล:</b> $0.35/ไตรมาส"
   ],
   "risks": [
-    "<b>GAAP earnings ผันผวนสูง:</b> ขึ้นกับการตีมูลค่าพอร์ตทุกไตรมาส (FY2023 ขาดทุนสุทธิ $608M ทั้งที่ FRE เป็นบวก) — นักลงทุนที่ดู headline EPS อาจตีความผิด",
-    "<b>Legacy corporate PE cyclicality:</b> FRE/DE ยังผูกกับวัฏจักร fundraising-realization มากกว่ากลุ่ม credit-heavy (APO/Ares)",
-    "<b>Perpetual capital สัดส่วนต่ำกว่ากลุ่ม:</b> 34% เทียบ BX/KKR ที่สูงกว่ามาก — ตัวคูณอาจติดเพดานนี้ไปอีกนาน",
-    "<b>Carry $2.4B ยังไม่รับรู้จริง:</b> ขึ้นกับสภาวะ exit market — ถ้าตลาดทุน/M&A ชะลอ มูลค่านี้อาจ realize ช้ากว่าคาด",
-    "<b>FV พึ่งตัวคูณที่ตั้งเอง:</b> ทั้ง P/DE 12.5x และ FRE 13x ไม่มีมัธยฐานย้อนหลังรองรับ หากตลาดให้ตัวคูณต่ำกว่านี้ส่วนเผื่อจะหายเร็ว",
-    "<b>ภาวะสินเชื่อตึงตัว:</b> ธุรกิจ Global Credit ที่กำลังขยายตัวเร็วอาจกระทบจากดอกเบี้ย/สภาพคล่องตลาดสินเชื่อ"
+    "<b>FRE ชะลอ:</b> Q3 2026 ลดลงราว 6% จาก Q3 2025 และ fee-earning AUM ไม่โต",
+    "<b>Carry ลดลง:</b> ยอดสะสมลดจาก $2.86B (สิ้นปี 2025) เหลือ $2.14B และขึ้นกับตลาด exit",
+    "<b>GAAP ผันผวน:</b> 9 เดือนแรกปี 2026 ขาดทุน GAAP เล็กน้อย",
+    "<b>รายการกองทุนโครงสร้างพื้นฐาน:</b> ผลขาดทุนสะสมส่วนของ Carlyle ราว $222M คาดรับรู้จริงใน Q4 2026",
+    "<b>สมมติฐาน valuation:</b> ตัวคูณ FRE ยืมจากผู้จัดการสินทรัพย์ดั้งเดิม ซึ่งมีโครงสร้างธุรกิจต่างจาก CG"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "DE ต่อหุ้น (TTM, 4 ไตรมาสล่าสุดที่ Carlyle เปิดเผยเอง: Q3/25 $0.96 + Q4/25 $1.01 + Q1/26 $0.89 + Q2/26 $1.07 = $3.93) × P/DE เป้าหมาย ~12.5x — เป็นตัวคูณที่ตั้งเอง (ไม่มีมัธยฐานย้อนหลังของ P/DE ที่วัดได้ในชุดข้อมูล) สูงกว่าตัวคูณที่ตลาดให้ CG ณ ราคาปัจจุบัน (~10.2x = ราคา ÷ DE $3.93) จึงไม่ใช่สมอวนกลับจากตัวคูณปัจจุบัน สะท้อน FRE margin 47% ที่ยืนได้ต่อเนื่องและ fee-earning AUM ที่โต แต่ยังต่ำกว่ากลุ่ม BX/KKR ที่มี perpetual capital สูงกว่ามาก",
-      "(ก) fee-related business: FRE TTM $1,259.7M (Q3/25 $312M+Q4/25 $290M+Q1/26 $300M+Q2/26 $357.7M) หลังภาษี ~80% = $1,007.8M × 13x (ตัวคูณที่ตั้งเอง ไม่ได้วัดจากประวัติ — ชุดข้อมูลมีเฉพาะมัธยฐาน GAAP P/E 13.7x ซึ่งใช้กับ FRE ตรง ๆ ไม่ได้ จึงเปิดเผยเป็นสมมติฐานที่ยังไม่ผ่านการวัด) = $37.07/หุ้น (ข) net accrued performance revenues (carry ที่ยังไม่รับรู้ สุทธิค่าตอบแทน) $2,414.6M ณ 30 มิ.ย. 2569 หลังภาษี ~80% = $5.47/หุ้น (ค) เงินลงทุน+เงินสด−หนี้ของบริษัทเอง $1,960.4M = $5.55/หุ้น (หาร 353.4M หุ้น)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$58.24 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "DE −5%/ปี",
-        "rows": [
-          [
-            "DE ปี 3",
-            "~$3.37"
-          ],
-          [
-            "P/DE ออก",
-            "10.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.20"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "องค์ประกอบ SOTP ต่อหุ้น (หุ้น 353.7M, ณ 30 ก.ย. 2569)",
+      "headers": [
+        "องค์ประกอบ",
+        "ฐาน ($M)",
+        "ต่อหุ้น"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 1,
+          "unit": "none"
+        },
+        {
+          "dp": 2,
+          "unit": "ccy"
+        }
+      ],
+      "sumCol": 2,
+      "rows": [
+        [
+          "FRE TTM $1,240.7M หลังภาษี 20% × 14.1x",
+          992.6,
+          39.57
+        ],
+        [
+          "Net accrued performance revenues หลังภาษี 20%",
+          1708.6,
+          4.83
+        ],
+        [
+          "เงินลงทุนของ Carlyle (ไม่รวมส่วนที่กู้ผ่าน CLO)",
+          3348,
+          9.47
+        ],
+        [
+          "เงินสด",
+          1583.5,
+          4.48
+        ],
+        [
+          "หนี้บริษัท (ไม่รวมหนี้ CLO และสัญญาเช่า)",
+          -2649,
+          -7.49
+        ],
+        {
+          "kind": "total",
+          "cells": [
+            "รวม",
+            "",
+            50.86
           ]
-        ]
-      },
-      {
-        "head": "DE +8%/ปี",
-        "rows": [
-          [
-            "DE ปี 3",
-            "~$4.95"
-          ],
-          [
-            "P/DE ออก",
-            "12.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.55"
-          ]
-        ]
-      },
-      {
-        "head": "DE +12%/ปี",
-        "rows": [
-          [
-            "DE ปี 3",
-            "~$5.52"
-          ],
-          [
-            "P/DE ออก",
-            "14.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.72"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      33.7,
-      61.88,
-      77.28
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • DE ฐาน (TTM) ~$3.93 • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา CG",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ]
-  },
-  "_sig": "sha256:1f04c136e6f6d8e0f59a7eacba8f586142e185df907d90408973f8bafd9b98fd"
+        }
+      ]
+    }
+  ],
+  "_sig": "sha256:0f79034e6b0f08036f4331653df2a51cdcd168e91c1b1569e937c63ea2ac2555"
 }
