@@ -12,15 +12,15 @@
       "Healthcare REIT",
       "Senior Housing (SHOP)"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Ventas Q3 2026 earnings release (SEC 8-K, 27 ต.ค. 2569)",
+      "Ventas Q1–Q2 2026 และ FY2025 earnings releases",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Ventas IR (SEC 8-K Q1 2569)",
-      "StockAnalysis Q2 2569 headlines"
+      "Yahoo Finance"
     ],
-    "priceNote": "16:00 EDT",
+    "priceNote": "ปิดตลาด",
     "themeLegacy": {
       "accent": "#65a30d",
       "accentDark": "#3f6512",
@@ -96,275 +96,181 @@
   },
   "fundamentals": {
     "dps": 2.08,
-    "bvps": 27,
-    "shares": 516385739,
-    "revenue": 6090000000,
-    "occupancy": 90.4,
-    "roe": 2
+    "bvps": 29.89,
+    "shares": 532259380,
+    "revenue": 6784300000,
+    "roe": 1.9,
+    "ffoPerShare": 3.885,
+    "ffoBasis": "ffo",
+    "ffoForward": {
+      "value": 3.885,
+      "period": "FY2026E",
+      "low": 3.87,
+      "high": 3.9
+    }
   },
   "legs": [
     {
+      "method": "pffo",
+      "label": "P/FFO มัธยฐานย้อนหลังของ VTR",
+      "family": "market",
+      "inputs": {
+        "multiple": 16.91,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          16.86,
+          18.47
+        ]
+      },
+      "override": {
+        "ffoPerShare": 3.8,
+        "why": "ฐานเดิมที่รวมค่าใช้จ่ายหุ้นพนักงาน: guidance กลาง $3.885 หัก $0.08 (ประมาณของผู้วิเคราะห์)"
+      },
+      "note": "ตัวคูณ = ราคาปิดเฉลี่ยรายเดือนของปี ÷ Normalized FFO/หุ้น ที่รายงานในปีนั้น: 2021 18.5x · 2022 16.9x · 2023 15.5x · 2024 16.9x · 2025 20.0x"
+    },
+    {
       "method": "ddm",
       "label": "DDM / Gordon Growth",
+      "family": "rg",
       "inputs": {
         "g": 5.5,
         "r": 8.27
       },
-      "family": "rg"
-    },
-    {
-      "method": "declared",
-      "label": "DCF (FCF/หุ้น 10 ปี)",
-      "inputs": {
-        "value": 72,
-        "basis": "other"
-      },
-      "family": "rg"
+      "note": "g และ r เป็นสมมติฐานของผู้วิเคราะห์ (ปันผลขึ้นล่าสุด 8%)"
     }
   ],
   "fvWeights": null,
   "metrics": {
     "cards": [
       "mcap",
-      "custom:0",
+      "pffoForward",
       "pbv",
-      {
-        "key": "revenue",
-        "tone": "none"
-      },
+      "custom:0",
       "custom:1",
       "custom:2",
-      {
-        "key": "occupancy",
-        "tone": "pos"
-      },
       "custom:3",
-      "yield",
       "custom:4",
-      {
-        "key": "roe",
-        "tone": "none"
-      },
-      "custom:5"
+      "yield",
+      "custom:5",
+      "roe"
     ],
     "custom": [
       {
-        "label": "FCF/หุ้น (TTM, levered)",
-        "value": "$2.94",
-        "note": "FCF 4 ไตรมาส $1.52B ÷ 516.4M หุ้น (Q3 2568–Q2 2569)",
+        "label": "Normalized FFO/หุ้น (FY2569E)",
+        "value": "$3.87–$3.90",
+        "note": "guidance ณ 27 ต.ค. 2569 (เดิม $3.85–$3.90)",
+        "tone": "pos"
+      },
+      {
+        "label": "Normalized FFO/หุ้น (Q3 2569)",
+        "value": "$0.99",
+        "note": "+10% YoY · Nareit FFO $1.01",
+        "tone": "pos"
+      },
+      {
+        "label": "FAD/หุ้น (ประมาณ FY2569E)",
+        "value": "~$3.10",
+        "note": "ประมาณเอง: Normalized FFO $1,978M − FAD capex ~$400M ÷ 509M หุ้น (ใช้แทน AFFO)",
         "tone": "neu"
       },
       {
-        "label": "FFO Norm. (FY2568)",
-        "value": "$3.48/sh",
-        "note": "+9.1% YoY (FY2567 $3.19)",
+        "label": "SHOP Same-Store Cash NOI",
+        "value": "+16% YoY",
+        "note": "Q3 2569 · ทั้งบริษัท +10.6% · occupancy เฉลี่ย +290 bps",
         "tone": "pos"
       },
       {
-        "label": "FFO Norm. (FY2569E)",
-        "value": "$3.85–$3.90/sh",
-        "note": "guidance ที่ปรับขึ้นหลัง Q2 2569 (Q1 คือ $3.82–$3.89)",
+        "label": "Net Debt / Adj. EBITDA",
+        "value": "4.4x",
+        "note": "Q3 2569 (Further Adjusted) · Q2 4.7x",
         "tone": "pos"
       },
       {
-        "label": "NOI (Q2 2569 YoY)",
-        "value": "SHOP +18%",
-        "note": "same-property NOI รวม +10% (Q1: SHOP +15%+)",
-        "tone": "pos"
-      },
-      {
-        "label": "Net Debt / EBITDA",
-        "value": "5.0x",
-        "note": "Q1 2569 — สูงกว่า WELL (2.73x) พอสมควร",
+        "label": "สภาพคล่อง (Q3 2569)",
+        "value": "$4.5B",
+        "note": "รวมเงินสด $202M · Net Debt $12.66B",
         "tone": "neu"
-      },
-      {
-        "label": "Liquidity (Q1 2569)",
-        "value": "$5.5B",
-        "note": "สูงสุดเป็นประวัติการณ์ ณ Q1 2569 — รองรับ investment guidance $3B",
-        "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~516.4M shares (รวมทุกคลาส — ฐานเดียวกับ StockAnalysis)",
-      "pbv": "BVPS ~{{bvps}} (Q1 2569)",
-      "revenue": "+20.7% YoY — SHOP growth + acquisitions",
-      "occupancy": "+310 bps YoY — US +370bps ชนะ NIC Top99 150bps",
-      "yield": "$0.52/Q (ขึ้น 8% ก.พ. 2569) → {{dps}}/yr",
-      "roe": "ต่ำเพราะ D&A/impairment GAAP — เป็นปกติ REIT"
+      "mcap": "~532.3M หุ้น (รวมทุกคลาส ฐาน StockAnalysis)",
+      "pbv": "BVPS ~{{bvps}} (Q3 2569)",
+      "yield": "$0.52/ไตรมาส → {{dps}}/ปี",
+      "roe": "ต่ำเพราะค่าเสื่อมราคาตาม GAAP ซึ่งเป็นปกติของ REIT"
     },
     "hint": "Healthcare REIT — ใช้ FFO แทน EPS"
   },
   "scenarios": {
     "years": 3,
     "divIncluded": true,
-    "perYear": null,
-    "driver": "eps",
-    "exitMetric": "pe",
+    "perYear": "cagr",
+    "driver": "ffo",
+    "exitMetric": "pffo",
+    "exitDp": 1,
     "cases": [
       {
-        "exitMultiple": 3.4,
+        "growth": 4,
+        "exitMultiple": 15.5,
         "divCum": 6.75,
-        "desc": "SHOP occupancy หยุดโตใกล้เพดาน / rate สูงกดดัน cap rate",
+        "desc": "SHOP ชะลอ ดอกเบี้ยสูง ตัวคูณกลับสู่ระดับต่ำสุดของช่วงประวัติ",
         "retNote": "(รวม div)"
       },
       {
-        "exitMultiple": 2.85,
+        "growth": 7,
+        "exitMultiple": 19,
         "divCum": 7.16,
-        "desc": "SHOP โตต่อเนื่องตาม guidance + RevPOR +5%/yr",
+        "desc": "SHOP โตต่อ ตัวคูณอยู่ครึ่งบนของช่วงประวัติ",
         "retNote": "(รวม div)"
       },
       {
-        "exitMultiple": 2.5,
+        "growth": 10,
+        "exitMultiple": 22,
         "divCum": 7.57,
-        "desc": "SHOP เร่งตัว + investment pipeline $3B+/yr + rate cut หนุน re-rate",
+        "desc": "SHOP และการลงทุนเร่งตัว ตลาดยังให้พรีเมียมเหนือช่วงประวัติ",
         "retNote": "(รวม div)"
       }
     ],
-    "exitDp": 2,
-    "baseOverride": {
-      "value": 2.08156,
-      "why": "EPS ฐานฉากถอดกลับจากราคาเป้าที่พิมพ์"
-    },
-    "note": "<b>หมายเหตุ:</b> Scenario ใช้ <b>ปันผล/หุ้น ÷ yield ปันผลขาออก</b> (ไม่ใช้ตัวคูณ P/FFO เพราะไม่มีมัธยฐานที่วัดได้) — ราคาเป้า = ปันผลปี 3 ÷ yield ออก ซึ่งเป็นสมมติฐานของผู้วิเคราะห์ (yield ปัจจุบัน 2.4%) · Base (ปันผล +7%/ปี → $2.55, yield 2.85% → ราว $89) เป็นเส้นที่ FV โตตามผลตอบแทนที่ต้องการ ไม่ได้สมมติให้ราคาตลาดกลับสู่ FV ทันที · Bear (+4%/ปี, yield 3.4%) = de-rating จาก rate สูง/SHOP occupancy ชะลอ · Bull (+10%/ปี, yield 2.5%) = SHOP เร่งตัว + investment pipeline · ปันผลรวม 3 ปี = {{dps}} โต 4% / 7% / 10% ต่อปี (ปีที่ 1–3 หลังปัจจุบัน) · guidance FFO 2569E $3.85–$3.90 ใช้เป็นบริบทว่าปันผลยังจ่ายได้ (payout ต่ำกว่า FFO) แม้ payout บนกำไร GAAP จะสูงมาก"
+    "note": "<b>หมายเหตุ:</b> ฐานคือ Normalized FFO/หุ้น กลาง guidance FY2569E $3.885 (นิยามใหม่) · อัตราโตและ P/FFO ขาออกเป็นสมมติฐานของผู้วิเคราะห์ (ช่วงประวัติ 15.5–20x อยู่บนนิยามเดิม) · ปันผลรวม 3 ปีสมมติ DPS โต 4% / 7% / 10% ต่อปีจาก {{dps}}"
   },
   "analyst": {
-    "target": 101.86,
-    "n": null,
-    "rating": null,
-    "asOf": null
+    "target": 100.36,
+    "n": 22,
+    "rating": "Buy",
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "VTR เริ่มต้นที่ $73.79 ในเดือนตุลาคม 2568 ก่อนไต่ระดับสู่ $80.63 ในพฤศจิกายน 2568 ตามการฟื้นตัวของ SHOP (senior housing) จากนั้นย่อตัวลงสู่ $77.38–$77.67 ในธันวาคม 2568–มกราคม 2569 ก่อนพุ่งสู่ $86.16 ในกุมภาพันธ์ 2569 หลังประกาศผลประกอบการ FY2568 พร้อมขึ้นปันผล 8% และ guidance ปี 2569 ที่แข็งแกร่ง ราคาย่อตัวในมีนาคม ($81.78) ก่อนฟื้นตัวต่อเนื่องเป็น $87.86 (เมษายน) และ $88.80 (มิถุนายน) จนแตะจุดสูงสุดรายเดือนของกราฟที่ $93.51 ในกรกฎาคม 2569 แล้วย่อลงเป็น $91.17 (สิงหาคม) และปัจจุบันอยู่ราว $86.7 · ผลตอบแทนรอบปีดูป้ายที่ส่วนหัว (ไม่รวมปันผล) · กรอบ 52 สัปดาห์ $66.63–$101.60 เป็นราคาระหว่างวัน จึงกว้างกว่าราคาปิดรายเดือนในกราฟ · ที่มา: Yahoo Finance, StockAnalysis.com (ข้อมูล ณ ก.ย. 2569)",
-    "valuation": "<b>วิธี 1 (DDM):</b> ให้ค่า $79 — อิงปันผล {{dps}} ที่ขึ้น 8% (ยืนยัน StockAnalysis: $1.92 → {{dps}}) แต่สมมติ g ระยะยาว 5.5% · <b>วิธี 2 (DCF):</b> ให้ค่า $72 — ตาราง FCF ในช่อง mdesc ทำซ้ำได้ทุกขั้น · <b>ตระกูลเดียว:</b> ทั้งสองวิธีใช้ r เดียวกัน จึงเป็น single-family valuation — ความไม่แน่นอนสูง (DDM: g 5.0% ให้ราว $67 ส่วน g 6.0% ให้ราว $97) FV ที่ใช้ = ค่าเฉลี่ย $76 และถ้าใช้ $72 ราคาปัจจุบันสูงกว่า ~20% แต่ถ้าใช้ $79 สูงกว่า ~10% — ทิศทาง \"แพงกว่ามูลค่า\" ไม่เปลี่ยนในกรอบนี้ · <b>บริบท (ไม่ใช่ขา FV):</b> ขา P/FFO ~24x และ NAV premium 3.2x เดิมถูกถอด เพราะเป็นตัวคูณที่ตั้งเอง (อิง WELL) ไม่มีมัธยฐานที่วัดได้ (P/E ย้อนหลังใช้ไม่ได้ — กำไร GAAP เกือบศูนย์) · เป้านักวิเคราะห์เป็นบริบทเท่านั้น ไม่เป็นขา FV · P/FFO ณ ราคาปัจจุบันบน guidance ราว 22x",
-    "gauge": "VTR ซื้อขายที่ {{px}} สูงกว่า Fair Value {{fv}} (ส่วนต่าง {{mos}}) แสดงว่าตลาดรับรู้การฟื้นตัวของ SHOP และการขึ้นปันผลไว้เต็มและมากกว่าผลจากแบบจำลองกระแสเงินสดของเรา โซน MOS 20% ({{mos20}}) ต้องรอราคาย่อตัวลงอีกมาก เป้า Analyst เฉลี่ย {{analyst.target}} ({{analyst.pct}}, StockAnalysis.com consensus 22-23 ราย) สูงกว่าราคา แต่ไม่ได้ใช้เป็นขา FV — มุมมองนักวิเคราะห์ต่างจากแบบจำลองของเรา ซึ่งอ่อนไหวต่อ g (ดูหมวด 3)",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม — รอราคาย่อตัวเข้าใกล้ Fair Value ก่อนสะสม",
-    "verdictHeadline": "VTR: Trading Above Modeled Fair Value After Strong Re-Rating — Wait for a Pullback",
-    "verdictBody": "Ventas เป็น Healthcare REIT รายใหญ่ที่ได้ประโยชน์จาก <b>SHOP recovery ที่แข็งแกร่งต่อเนื่อง</b> — SHOP NOI โต 18% YoY ใน Q2 2569 และ guidance FFO ปี 2569 ถูกปรับขึ้นเป็น $3.85–$3.90 จุดเด่นคือพอร์ตที่ <b>กระจายตัว</b> (SHOP + Medical Office/Research + Post-acute) ประกอบกับการขึ้นปันผล 8% แต่ในการประเมินรอบนี้ถอดขา P/FFO และ NAV premium ที่เป็นตัวคูณตั้งเองออก เหลือ DDM และ DCF ซึ่งเป็นตระกูลเดียวกัน (single-family) ได้ Fair Value {{fv}} เทียบราคา {{px}} — <b>ราคาปัจจุบันสูงกว่ามูลค่าตามแบบจำลอง</b> และผลไวต่อสมมติฐาน g มาก ตลาดอาจให้ premium กับ SHOP growth สูงกว่าที่แบบจำลองกระแสเงินสดสะท้อน กลยุทธ์ที่เหมาะสมคือ <b>รอโอกาสซื้อเมื่อย่อตัว</b> มากกว่าไล่ซื้อ",
-    "strategy": "VTR เหมาะกับ portfolio ที่เน้น dividend growth + demographic play แต่ราคาปัจจุบันสูงกว่า Fair Value แล้ว ควร <b>รอย่อตัวใกล้ {{fv}}</b> ก่อนทยอยสะสม และ <b>เพิ่มน้ำหนักจริงจังที่โซน MOS 20% ({{mos20}})</b> — thesis ระยะ 5-10 ปียังมี demographic tailwind แต่ต้องระวัง leverage ที่สูงกว่าคู่แข่งหลักและความไวของมูลค่าต่อ g/r",
-    "disclaimerSources": "แหล่งข้อมูลหลัก: Ventas Q1 2026 Earnings Release (SEC 8-K), StockAnalysis.com, Yahoo Finance — ราคา ณ {{priceDate}} ตรวจสอบ ≥2 แหล่งแล้ว (Yahoo Finance, StockAnalysis.com)"
+    "chart": "ภาพรอบประมาณ 1 ปีเป็นขาขึ้น ตลาดรีเรตตามการฟื้นตัวของ senior housing (SHOP) และการลงทุนที่เร่งตัว ระหว่างปีมีช่วงย่อสลับ · ผลตอบแทนรอบปีดูป้ายที่ส่วนหัว (ไม่รวมปันผล) · กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} เป็นราคาระหว่างวัน · ที่มา: Yahoo Finance, StockAnalysis.com",
+    "valuation": "<b>วิธี 1 (P/FFO · ยึดตลาด):</b> {{leg1}} — มัธยฐาน 5 ปีของ VTR เอง 16.9x × FFO ฐานเดิม $3.80 (guidance กลาง $3.885 หัก $0.08 ที่ประมาณว่าเป็นผลของการเลิกหักค่าใช้จ่ายหุ้นพนักงานตั้งแต่ปี 2569) · ถ้าไม่หัก ขานี้สูงขึ้นราว $1.4 · ตัวคูณช่วงกลางประวัติ 16.9–18.5x ให้ราว $64–$70 · ทั้งช่วง 15.5–20.0x ให้ราว $59–$76<br><b>วิธี 2 (DDM):</b> {{leg2}} — ปันผล {{dps}} โต 5.5% คิดลด 8.27% · ไวมาก: g 5.0–6.0% ให้ราว $67–$97 และ r 7.77–8.77% ให้ราว $97–$67<br><b>FV {{fv}}</b> เป็นค่าเฉลี่ยสองตระกูลอย่างละเท่ากัน · DCF รอบก่อน ($72) ใช้เป็นบริบทเท่านั้น เพราะใช้ r ตระกูลเดียวกับ DDM และ FCF ของผู้ให้ข้อมูลไม่หักเงินซื้อกิจการ · ถึงใช้ตัวคูณสูงสุดในประวัติ (FV ราว $78) ราคาก็ยังสูงกว่า · P/FFO ปัจจุบันสูงกว่าช่วง 5 ปีชัดเจน จึงเป็นข้อโต้แย้งหลักว่าตลาดอาจรีเรตถาวร · เป้านักวิเคราะห์เป็นบริบท ไม่เข้า FV",
+    "gauge": "VTR ซื้อขายที่ {{px}} เทียบ Fair Value {{fv}} (ส่วนต่าง {{mos}}) · โซน MOS 20% อยู่ที่ {{mos20}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}} จาก 22 ราย, StockAnalysis) สูงกว่าแบบจำลองของเรามาก เพราะตลาดให้ตัวคูณสูงกว่าประวัติของ VTR เอง",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม — รอราคาย่อเข้าใกล้ Fair Value ก่อนสะสม",
+    "verdictHeadline": "VTR: งบแข็งแรง แต่ราคานำมูลค่าไปแล้ว — รอจังหวะย่อ",
+    "verdictBody": "ไตรมาส 3 ปี 2569 Ventas ทำ Normalized FFO <b>$0.99/หุ้น (+10% YoY)</b> SHOP same-store cash NOI +16% และปรับ guidance ทั้งปีขึ้นเป็น $3.87–$3.90 พร้อมลงทุนสะสมปีนี้ $5.2B ขณะที่หนี้สุทธิต่อ EBITDA ลงเหลือ 4.4x ในช่วงที่บริษัทออกหุ้นระดมทุน พื้นฐานดีขึ้นจริง แต่ Fair Value {{fv}} จาก P/FFO ตามประวัติของตัวเองและ DDM ต่ำกว่าราคา {{px}} — ตลาดจ่ายพรีเมียมให้การเติบโตของ senior housing สูงกว่าที่ VTR เคยได้รับ",
+    "strategy": "เหมาะกับผู้ที่ต้องการ dividend growth และธีมสังคมสูงวัย แต่ที่ราคานี้ควร <b>รอย่อเข้าใกล้ {{fv}}</b> และเพิ่มน้ำหนักที่โซน MOS 20% ({{mos20}}) · จุดติดตาม: occupancy และ NOI ของ SHOP, ผลตอบแทนของเงินลงทุนใหม่ และการออกหุ้นเพิ่ม",
+    "disclaimerSources": "แหล่งข้อมูลหลัก: Ventas Q3 2026 earnings release (SEC 8-K) และ release ก่อนหน้า, StockAnalysis.com, Yahoo Finance — ราคา ณ {{priceDate}} ตรวจสอบ 2 แหล่งแล้ว"
   },
   "text": {
-    "valHint": "2 วิธี — DDM + DCF (ตระกูลกระแสเงินสดเดียวกัน)",
-    "metricsNote": "<b>หมายเหตุ REIT:</b> Ventas เป็น REIT — P/E แบบ GAAP ไม่สื่อความหมาย (P/E TTM ~158x เพราะกำไรสุทธิ FY2568 เพียง $251M ถูกกดจากค่าเสื่อมราคา/impairment) ตัวชี้วัดหลักคือ <b>Normalized FFO (Funds From Operations)</b> ซึ่ง VTR รายงาน $3.48/sh ปี 2568 และคาด $3.85–$3.90/sh ปี 2569E (guidance หลัง Q2) · ไม่มีการ์ด P/E (TTM) — ตั้ง pe:null ใน stock-meta",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " อัตราเติบโต FCF/ปันผล (g), ผลตอบแทนที่ต้องการ (r) และ occupancy assumptions"
+    "valHint": "2 วิธี — P/FFO (ยึดตลาด) + DDM",
+    "chartHint": "รอบประมาณ 1 ปี",
+    "metricsNote": "<b>หมายเหตุ REIT:</b> P/E ตาม GAAP ไม่สื่อความหมาย (กำไรสุทธิถูกกดจากค่าเสื่อมราคา) จึงใช้ Normalized FFO ของบริษัท · Ventas ไม่รายงาน AFFO ในเอกสารที่ใช้ ตัวเลข FAD เป็นการประมาณของผู้วิเคราะห์",
+    "disclaimerAssump": " อัตราเติบโตปันผล (g), ผลตอบแทนที่ต้องการ (r), ตัวคูณ P/FFO และการปรับฐาน FFO"
   },
   "catalysts": [
-    "<b>SHOP Structural Recovery:</b> SHOP NOI โต 18% YoY ใน Q2 2569 (Q1 +15%+) และ same-property NOI รวม +10% เป็นปีที่ 5 ติดต่อกันที่ SHOP โตสองหลัก — Occupancy 90.4% (+310 bps YoY) ยังมี room เข้าใกล้ pre-COVID peak",
-    "<b>Baby Boomer Demographic Wave:</b> ประชากรอเมริกันรุ่น Baby Boomer เข้าสู่ช่วงอายุ 80+ อย่างเต็มที่ในทศวรรษนี้ — demand senior housing มี tailwind เชิงโครงสร้างระยะยาว",
-    "<b>พอร์ตกระจายตัวกว่าคู่แข่ง:</b> Ventas มีทั้ง SHOP, Medical Office/Research (MOB/R&I), และ Post-Acute/SNF ไม่พึ่งพา SHOP เพียงอย่างเดียวเหมือน WELL — ลดความผันผวนจาก single-segment cycle",
-    "<b>External Growth Acceleration:</b> Investment guidance ปี 2569 ปรับขึ้นเป็น $3B (จาก $2.5B ตาม Q1 2569) พร้อม liquidity $5.5B ณ Q1 — SHOP คาดเป็น ~60% ของ enterprise ณ สิ้นปี (ผลไตรมาส 2 ตาม StockAnalysis headline)",
-    "<b>Dividend Growth กลับมา:</b> ขึ้นปันผล 8% ในกุมภาพันธ์ 2569 ($1.92 → {{dps}}/ปี ตาม StockAnalysis) — payout เทียบ FFO guidance ยังต่ำ แต่ payout เทียบกำไร GAAP สูงกว่า 100%",
-    "<b>RevPOR Growth แข็งแกร่ง:</b> Revenue Per Occupied Room โต ~5% YoY บวกกับ occupancy ที่เพิ่มขึ้น สร้าง operating leverage ให้ NOI margin ขยายตัว (+170 bps ใน Q1 2569)"
+    "<b>SHOP ยังโตแรง:</b> same-store cash NOI +16% ใน Q3 2569 (สหรัฐฯ +17%) · occupancy เฉลี่ย +290 bps และฝั่งสหรัฐฯ ทะลุ 90%",
+    "<b>ลงทุนเร่งตัว:</b> ปิดดีล senior housing สะสมปีนี้ $5.2B (เดิมตั้งสมมติฐานราว $4.5B)",
+    "<b>Guidance ขยับขึ้น:</b> Normalized FFO FY2569 $3.87–$3.90/หุ้น จากกรอบเดิม $3.85–$3.90",
+    "<b>งบดุลดีขึ้น:</b> Net Debt / Adj. EBITDA 4.4x จาก 4.7x ใน Q2 พร้อมสภาพคล่อง $4.5B",
+    "<b>ปันผลเติบโต:</b> {{dps}}/ปี คิดเป็นราว 54% ของ FFO และราว 67% ของ FAD ที่ประมาณ",
+    "<b>ประชากรสูงวัย:</b> กลุ่มอายุ 80+ เพิ่มขึ้นเป็นแรงหนุนอุปสงค์ senior housing ระยะยาว"
   ],
   "risks": [
-    "<b>Valuation Re-rate ไปมากแล้ว:</b> ราคาปรับขึ้นแรงในรอบปี จนซื้อขายสูงกว่า Fair Value ตามแบบจำลองของเรา — นักวิเคราะห์บางสำนัก (Seeking Alpha) มองว่า SHOP growth thesis เริ่ม \"priced in\" แล้ว",
-    "<b>Leverage สูงกว่าคู่แข่งหลัก:</b> Net debt/EBITDA 5.0x สูงกว่า WELL (2.73x) เกือบเท่าตัว — มีพื้นที่ re-lever เพื่อขยายธุรกิจน้อยกว่า และอ่อนไหวต่อต้นทุนการรีไฟแนนซ์มากกว่าหากดอกเบี้ยยังสูงต่อเนื่อง",
-    "<b>Interest Rate Sensitivity:</b> REIT โดยทั่วไปอ่อนไหวต่อดอกเบี้ย — ถ้า Fed กลับขึ้นดอกเบี้ยหรือ treasury yield พุ่งสูง cap rate จะขยายตัวกดดัน NAV และ P/FFO multiple",
-    "<b>Occupancy ใกล้เพดาน:</b> SHOP Occupancy 90.4% กำลังใกล้ระดับ pre-COVID ~90-92% — การเติบโตของ occupancy ในอนาคตจะช้าลงตามธรรมชาติ ต้องพึ่ง RevPOR/rate hike มากขึ้น",
-    "<b>Operator & Labor Cost Risk:</b> Operator senior housing เผชิญปัญหาแรงงาน (shortage/cost inflation) ต่อเนื่อง อาจบีบ margin แม้ revenue เติบโตดี",
-    "<b>Regulatory & Reimbursement:</b> พอร์ต post-acute/skilled nursing บางส่วนพึ่งพา Medicare/Medicaid reimbursement — นโยบายลด reimbursement จากรัฐบาลกลางกระทบรายได้ส่วนนี้โดยตรง"
+    "<b>Valuation:</b> P/FFO สูงกว่าช่วง 5 ปีของ VTR หากรีเรตกลับ ราคามีช่องลงมากแม้ FFO โตต่อ",
+    "<b>Dilution จากการระดมทุน:</b> ปีนี้ออกหุ้นผ่าน forward แล้ว 47.3M หุ้น ($3.9B) และยังมีค้างรับรู้ $0.8B ผลตอบแทนต่อหุ้นขึ้นกับการลงทุนใหม่",
+    "<b>ดอกเบี้ย:</b> REIT ไวต่อผลตอบแทนพันธบัตร กระทบทั้ง cap rate และต้นทุนรีไฟแนนซ์",
+    "<b>Occupancy ใกล้เพดาน:</b> การเติบโตช่วงต่อไปต้องพึ่งค่าเช่าและการคุมต้นทุนมากขึ้น",
+    "<b>Operator และค่าแรง:</b> ต้นทุนแรงงานของผู้ดำเนินการ senior housing อาจบีบ margin",
+    "<b>Reimbursement:</b> ทรัพย์สิน post-acute บางส่วนพึ่ง Medicare/Medicaid"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "D₁ = ปันผล $2.08/sh × (1+g 5.5%) = $2.194; r 8.27% → FV = $2.194 / (8.27%−5.5%) = $79 — g 5.5% เป็นสมมติฐานของผู้วิเคราะห์ (ชะลอจากอัตราขึ้นปันผลล่าสุด 8% สู่ระดับยั่งยืน); r = risk-free 4.4% + REIT premium 3.87% (สมมติฐาน ตรวจซ้ำกับ rf ปัจจุบันไม่ได้)",
-      "ตระกูลเดียวกับ DDM (r เดียวกัน 8.27% — นับเป็น 1 เสียง) · FCF/หุ้นฐาน $2.94 = levered FCF TTM $1,517M (Q3 2568 $306M + Q4 $384M + Q1 2569 $374M + Q2 $454M; StockAnalysis) ÷ 516.4M หุ้น · โต 8%, 7.5%, 7%, 6.5%, 6%, 5.5%, 5%, 4.5%, 4%, 3.5% (สมมติฐานผู้วิเคราะห์) → FCF ปี 1–10 = $3.17, 3.41, 3.65, 3.89, 4.12, 4.35, 4.56, 4.77, 4.96, 5.13 · PV ปี 1–10 = $26.89 · TV = 5.13×1.03/(8.27%−3.0%) = $100.3 → PV $45.32 (TV = 63% ของมูลค่า) · รวม $72/sh · ข้อจำกัด: FCF จากผู้ให้ข้อมูลยังไม่ได้หักการซื้อกิจการ (ที่ทุนจากการออกหุ้น) จึงมีโอกาสสูงเกินจริง"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~{{analyst.target}} ({{analyst.pct}})"
-      }
-    ],
-    "s6": [
-      {
-        "head": "ปันผล +4%/ปี",
-        "rows": [
-          [
-            "DPS ปี 3",
-            "~$2.34"
-          ],
-          [
-            "Exit yield",
-            "3.4%"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.75"
-          ]
-        ]
-      },
-      {
-        "head": "ปันผล +7%/ปี",
-        "rows": [
-          [
-            "DPS ปี 3",
-            "~$2.55"
-          ],
-          [
-            "Exit yield",
-            "2.85%"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.16"
-          ]
-        ]
-      },
-      {
-        "head": "ปันผล +10%/ปี",
-        "rows": [
-          [
-            "DPS ปี 3",
-            "~$2.77"
-          ],
-          [
-            "Exit yield",
-            "2.5%"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.57"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      69,
-      89,
-      111
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • ปันผลฐาน $2.08/sh • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา VTR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 76,
-    "fvRange": [
-      72,
-      79
-    ]
-  },
-  "_sig": "sha256:345f963bfaed420a82614b98063929d3baf48da3be42235fe95e0158b761453b"
+  "_sig": "sha256:c19f618af678c750971e43341f7663bc1fc0f4507adbb197be93d5d29cdb304b"
 }
