@@ -7,7 +7,7 @@
  *   convert <SYM> [--reports-dir D] [--write] [--accept-drift] [--head-manifest FILE] [--no-stale]
  *           exit 0 CLEAN · 2 VALUE-DRIFT · 1 HUMAN/error · --write: HUMAN ปฏิเสธ (1) · VALUE-DRIFT ต้อง --accept-drift (2)
  *           เขียน = IO.write(<SYM>.json) → ลบ <SYM>.html → checkDoc ต้อง 0 error ไม่งั้นคืน .html + ลบ .json (exit 1)
- *   batch   <table.csv> --class CLEAN|<driftClass…> --model sonnet|opus [--n N] [--dry-run] [--no-push] [--head-manifest FILE]
+ *   batch   <table.csv> --class CLEAN|<driftClass…> [--n N] [--dry-run] [--no-push] [--head-manifest FILE]
  *           ตาราง = csv รูปเดียวกับ sweep ที่อนุมัติ · migrate ใหม่แล้วเทียบ bucket/driftClass (ต่าง = ปฏิเสธ · exit 3)
  *           CLEAN ≤50 ใบ/commit · VALUE-DRIFT 1 ใบ/commit · convert → build → ship --migrate --no-push → verify + push ทุก N commit
  *   draft   <SYM> [--work-dir .work] [--force] [--reports-dir D] [--head-manifest FILE] [--today YYYY-MM-DD]   (Plan 4c-transcribe)
@@ -56,7 +56,7 @@ class UsageError extends Error {}
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function parseArgs(argv) {
-  const VAL = { '--reports-dir': 'reportsDir', '--head-manifest': 'headManifest', '--out': 'out', '--limit': 'limit', '--today': 'today', '--n': 'n', '--model': 'model', '--work-dir': 'workDir', '--doc': 'doc', '--all-failing': 'allFailing', '--v2-repo': 'v2Repo' };
+  const VAL = { '--reports-dir': 'reportsDir', '--head-manifest': 'headManifest', '--out': 'out', '--limit': 'limit', '--today': 'today', '--n': 'n', '--work-dir': 'workDir', '--doc': 'doc', '--all-failing': 'allFailing', '--v2-repo': 'v2Repo' };
   const o = { _: [], only: null, write: false, acceptDrift: false, noStale: false, force: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -296,7 +296,6 @@ function runRemigrateCli(syms, opts, log) {
 function runBatchCli(tablePath, opts, log) {
   const say = log || ((s) => process.stdout.write(s + '\n'));
   if (!opts.classes || !opts.classes.length) throw new UsageError('batch ต้องมี --class CLEAN|<driftClass…>');
-  if (!opts.model) throw new UsageError('batch ต้องมี --model sonnet|opus (trailer ของ commit migrate)');
   if (!opts.dryRun) {
     if (!isRealReports(opts.reportsDir)) { say(`✗ batch เขียนได้เฉพาะ reports/ ของ checkout นี้ (ship --migrate commit ที่ ${REAL_REPORTS}) — ใช้ --dry-run กับ --reports-dir อื่น`); return 1; }
     if (process.env.MIGRATE_V3_ALLOW_REAL !== '1') { say('✗ batch: เขียน reports/ จริงต้องตั้ง MIGRATE_V3_ALLOW_REAL=1 (Plan 4c เท่านั้น)'); return 1; }
@@ -309,12 +308,12 @@ function runBatchCli(tablePath, opts, log) {
     fresh: (sym) => { const m = migrateOne(sym, o); return { bucket: m.bucket, driftClass: RP.driftClass(rowOf(m, o)) }; },
     convert: (sym, acceptDrift) => runConvert(sym, { ...opts, write: true, acceptDrift }, say),
     build: () => run('npm', ['run', 'build']),
-    ship: (syms) => Sh.shipMigrate(syms.join(' '), { model: opts.model, noPush: true, skipVerify: true }),
+    ship: (syms) => Sh.shipMigrate(syms.join(' '), { noPush: true, skipVerify: true }),
     verify: () => run('npm', ['run', 'verify']),
     push: () => { run('git', ['pull', '--rebase', 'origin', 'main']); run('git', ['push', 'origin', 'HEAD:main']); },
     log: say,
   };
-  return BT.runBatch(rows, { classes: opts.classes, n: opts.n || 1, model: opts.model, noPush: !!opts.noPush, dryRun: !!opts.dryRun }, deps).code;
+  return BT.runBatch(rows, { classes: opts.classes, n: opts.n || 1, noPush: !!opts.noPush, dryRun: !!opts.dryRun }, deps).code;
 }
 
 /** audit — อ่านอย่างเดียว · --out PATHBASE (ค่าตั้งต้น docs/superpowers/specs/<วันนี้>-v3-display-audit) · ห้ามชี้เข้า reports/ */

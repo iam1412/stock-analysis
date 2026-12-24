@@ -164,14 +164,14 @@ const realCasyJson = fs.existsSync(path.join(REAL, 'CASY.json'));   // Plan 4c: 
   const casy = lines.find((l) => l.startsWith('CASY,'));
   const wrong = casy.replace(/^CASY,US,VALUE-DRIFT,/, 'CASY,US,CLEAN,').replace(/,[a-z-]+,([\d.]+)$/, ',,$1');   // ตารางอ้างว่า CLEAN แต่ migrate ใหม่ได้ VALUE-DRIFT
   const TB = path.join(tmp, 'table.csv'); fs.writeFileSync(TB, [lines[0], casy].join('\n') + '\n');   // ตารางตรงกับผล migrate ใหม่
-  const ok1 = cli(['batch', TB, '--class', casy.split(',')[12], '--n', '1', '--model', 'opus', '--dry-run', ...common]);
+  const ok1 = cli(['batch', TB, '--class', casy.split(',')[12], '--n', '1', '--dry-run', ...common]);
   t(ok1.code === 0 && /plan: 1 commit/.test(ok1.out) && /CASY/.test(ok1.out) && fs.existsSync(path.join(REPB, 'CASY.html')) && !fs.existsSync(path.join(REPB, 'CASY.json')), 'batch --dry-run: row matching the fresh bucket → planned, nothing written', ok1.out.slice(-300));
   const TW = path.join(tmp, 'table-wrong.csv'); fs.writeFileSync(TW, [lines[0], wrong].join('\n') + '\n');
-  const bad = cli(['batch', TW, '--class', 'CLEAN', '--n', '1', '--model', 'opus', '--dry-run', ...common]);
+  const bad = cli(['batch', TW, '--class', 'CLEAN', '--n', '1', '--dry-run', ...common]);
   t(bad.code === 3 && /✗ CASY: .*VALUE-DRIFT.* ≠ ตาราง CLEAN/.test(bad.out), 'batch: row whose fresh bucket differs → refused (exit 3)', bad.out.slice(-300));
-  const real = cli(['batch', TB, '--class', 'CLEAN', '--n', '1', '--model', 'opus', '--head-manifest', MAN]);
+  const real = cli(['batch', TB, '--class', 'CLEAN', '--n', '1', '--head-manifest', MAN]);
   t(real.code === 1 && /MIGRATE_V3_ALLOW_REAL=1/.test(real.out), 'batch on the real reports/ without the env → refused', real.out.slice(-200));
-  const tmpw = cli(['batch', TB, '--class', 'CLEAN', '--n', '1', '--model', 'opus', ...common]);
+  const tmpw = cli(['batch', TB, '--class', 'CLEAN', '--n', '1', ...common]);
   t(tmpw.code === 1 && /batch เขียนได้เฉพาะ reports\/ ของ checkout นี้/.test(tmpw.out), 'batch (not dry-run) on a tmp --reports-dir → refused (ship --migrate commits this checkout)', tmpw.out.slice(-200));
   t(fs.readdirSync(REAL).length === realBefore, 'batch tests never touched the real reports/');
 }

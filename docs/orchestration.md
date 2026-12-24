@@ -12,11 +12,11 @@
 - `git pull --rebase` ล้มทันทีเมื่อ tree ไม่สะอาด ⇒ ใบที่ไม่ใช่ใบสุดท้ายจะ **commit แล้วเลื่อน push** (พิมพ์บอก · exit 0 ไม่ใช่ error) แล้วขึ้น origin พร้อมใบถัดไปที่ tree สะอาด — เป็นพฤติกรรมที่ตั้งใจ ไม่ใช่ของเสีย
 - สถานะ "push แล้ว" (`shippedAt`) **ถามจาก git** ไม่ใช่จำว่า "ship ตัวนี้ push เอง": `ship`/`status` เรียก `reconcile()` ที่เทียบ `committedSha` กับ `origin/main` (เป็น ancestor ไหม) แล้วตกมาเทียบ `committedSubject` ใน `git log origin/main --since=<วันของรอบ>` เมื่อ rebase เขียน sha ใหม่ ⇒ ใบที่ถูกใบสุดท้ายพา push ไปด้วยไม่ค้าง "รอ push" อีก
 - `ship <SYM>` ซ้ำบนใบที่ขึ้น origin แล้ว = **ปรับสถานะให้อย่างเดียว** (ข้าม `npm run verify` และข้ามประตู postcheck — ประตูนั้นเป็นของการเผยแพร่ ไม่ใช่ของการแก้สมุดบัญชี) · stage ว่างแยกสามทางแล้ว: `pushed` / `unpushed` (push ต่อ) / `unknown` (worker ยังไม่ได้เขียนจริง)
-- **trailer `Co-Authored-By` มาจากป้ายรุ่นในใบ** (ป้ายรุ่น = v2 `<meta name="ai-model">` / v3 `meta.aiModel` — ship อ่านผ่าน `report-source.metaLite` · รุ่นที่ worker รันจริง ประทับเอง) ไม่ใช่ `state.model` ซึ่งเป็นแค่ *แผน* ของ `prep` · `--model` ที่ขัดกับใบ = ล้ม ไม่เดาให้ · `postcheck` บันทึกรุ่นที่รันจริงจากใบทับแผนให้ด้วย
+- **trailer `Co-Authored-By` มาจากป้ายรุ่นในใบ** (ป้ายรุ่น = v2 `<meta name="ai-model">` / v3 `meta.aiModel` — ship อ่านผ่าน `report-source.metaLite` · รุ่นที่ worker รันจริง ประทับเอง)
 
 ## 2. หุ้นยาก — วางแนวทางก่อน spawn
 
-> เกณฑ์หุ้นยาก + โมเดล/effort = skill `stock-controller` §3.2 (ที่เดียว · CLAUDE.md §3.2 = สรุปย่อ)
+> เกณฑ์หุ้นยาก + effort = skill `stock-controller` §3.2 (ที่เดียว · CLAUDE.md §3.2 = สรุปย่อ)
 
 - controller เขียนแนวทาง valuation ลง prompt worker ก่อน spawn (แทนบรรทัด `<ยังไม่ได้วาง …>` ที่ `prep` พิมพ์ไว้) จากตัวเลขที่ cross-verified แล้ว + ตารางงบย่อ · วางแนวทางไม่ได้ → หยุดถามผู้ใช้
 - worker เจอประเด็นยาก*ใหม่*กลางทาง → คืนคำถามกลับให้ controller
@@ -33,17 +33,17 @@
 
 ## 5. Workflow `analyze-wave` — spawn แบบคุม effort ได้ (ทางเลือก)
 
-ใช้เมื่ออยากลด token ของ worker งาน mechanical (effort ต่ำลง = tool calls กระชับ/turn น้อยลง) — `Agent` tool ปกติตั้ง effort เองไม่ได้ · กติกาโมเดล/1 หุ้น/agent ทุกข้อยังใช้ครบ (skill `stock-controller` §3.2–3.3 · script บังคับ `stocks.length === 1`):
+ใช้เมื่ออยากลด token ของ worker งาน mechanical (effort ต่ำลง = tool calls กระชับ/turn น้อยลง) — `Agent` tool ปกติตั้ง effort เองไม่ได้ · กติกา 1 หุ้น/agent ทุกข้อยังใช้ครบ (skill `stock-controller` §3.2–3.3 · script บังคับ `stocks.length === 1`):
 
 1. controller เตรียม prompt ต่อหุ้นจาก `_template/agent-prompt.md` ตามปกติ (แทน `{{...}}` ครบ รวม `{{FUNDAMENTALS}}`/`{{MEDIANS}}` ที่ pre-fetch มา — ดู §3)
 2. เรียก `Workflow` tool:
    ```
    Workflow { name: "analyze-wave",
-              args: { stocks: [ {label:"AAPL", prompt:"<prompt เต็ม>", model:"sonnet"} ],
+              args: { stocks: [ {label:"AAPL", prompt:"<prompt เต็ม>"} ],
                       effort: "medium" } }
    ```
-   - **เรียก 1 หุ้น/call** (คงพุชรายตัว — workflow คืนผลตอนจบทั้งชุด ส่งหลายตัวใน call เดียวจะพุชคั่นระหว่างตัวไม่ได้) · override รายตัว: `stocks[0].effort` / `stocks[0].model`
-   - model/effort ต่อตัว + ขนาน/verify รายแบตช์/ramp เจอ rate limit = skill `stock-controller` §3.2–3.3
+   - **เรียก 1 หุ้น/call** (คงพุชรายตัว — workflow คืนผลตอนจบทั้งชุด ส่งหลายตัวใน call เดียวจะพุชคั่นระหว่างตัวไม่ได้) · override รายตัว: `stocks[0].effort`
+   - effort ต่อตัว + ขนาน/verify รายแบตช์/ramp เจอ rate limit = skill `stock-controller` §3.2–3.3
    - push ชนกันข้ามรัน **ไม่ใช่ปัญหา** — worker ไม่เคย push อยู่แล้ว controller เป็นคน push ⇒ serialize ผ่าน controller โดยโครงสร้าง
 3. แต่ละ call เสร็จ → controller ตรวจผล (คืนสรุปราคา/FV/MOS จาก worker) → verify + push รายตัวตาม §4 → ค่อยเรียกตัวถัดไป
 
@@ -51,5 +51,5 @@
 
 - ต้นทุน worker อยู่ที่ **จำนวน turn × ~70k cache-read** ไม่ใช่ output (~3-4k/ตัวเท่านั้น) → เป้า: NEW/UPDATE ~15 turns · UPDATE-LIGHT ≤10 turns
 - ฝั่ง controller: cacheR/turn **ไม่คงที่** — โตตาม context (~70k session สั้น → ~139k เมื่อรัน 25 ตัวรวด) — รันยาวได้ ไม่มี chunk/session (CLAUDE.md §4) แต่คุม turn ตัวเองให้น้อย/ตอบสั้นระหว่างเวฟ
-- 3 หุ้นบน Sonnet ≈ 25k output + ~10M cache-read → เย็นเดียวเคลียร์ได้ ~15 ตัวสบาย ๆ · **Opus main เคยกิน ~15% ลิมิต/3 หุ้น** → นี่คือเหตุผลที่ Opus ใช้ escalate รายตัวเท่านั้น ไม่ใช่ default ทั้งเวฟ
+- 3 หุ้น ≈ 25k output + ~10M cache-read → เย็นเดียวเคลียร์ได้ ~15 ตัวสบาย ๆ
 - ต้นทุน `npm run verify` เองต่ำมาก (วัดจริง ~3.5s @761 รายงาน) → นี่คือเหตุผลที่พุชรายตัว (§4) ทำได้โดยไม่แพง

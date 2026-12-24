@@ -6,7 +6,7 @@ description: วิเคราะห์หุ้นรายตัว (ไท�
 # Stock Analyzer — วิเคราะห์หุ้น 1 ตัว → NEW: `reports/<SYMBOL>.json` (v3) · UPDATE: ใบ v2 = `reports/<SYMBOL>.html` (STEP 5B/5C) · ใบ v3 = `reports/<SYMBOL>.json` ผ่าน `report.js export/save` (STEP 5U)
 
 **Single source of truth** ของขั้นตอนวิเคราะห์ต่อหุ้น — ใช้ทั้ง session หลักและ worker agent (agent อ่านไฟล์นี้ตรง ๆ ผ่าน `_template/agent-prompt.md`)
-กติกา orchestration (โมเดล / ห้าม Haiku / controller เป็นคน push) อยู่ `CLAUDE.md §3–5` + `docs/orchestration.md` — รอบเคลียร์คิวใช้ runbook `npm run queue` — skill นี้คือ "ทำ 1 หุ้นให้ถูกและประหยัด token"
+กติกา orchestration (controller เป็นคน push) อยู่ `CLAUDE.md §3–5` + `docs/orchestration.md` — รอบเคลียร์คิวใช้ runbook `npm run queue` — skill นี้คือ "ทำ 1 หุ้นให้ถูกและประหยัด token"
 เวลา = Asia/Bangkok (UTC+7) · วันที่ในรายงานใช้ปี พ.ศ. · ชื่อไฟล์ = `<SYMBOL>` พิมพ์ใหญ่เสมอ — NEW = `.json` ที่ `report.js save` เขียนให้ (worker ไม่ตั้งชื่อไฟล์เอง) · UPDATE = `.html` เดิม (override ชื่อ default อื่นทุกแบบ)
 **★ batch tool calls:** เรียก tool ที่อิสระต่อกันหลายตัวใน**ข้อความเดียว**เสมอ (เช่น รัน script 2 ตัว + อ่านไฟล์พร้อมกัน) — ต้นทุนจริงอยู่ที่จำนวน turn (~70k cache-read/turn) ไม่ใช่ output
 

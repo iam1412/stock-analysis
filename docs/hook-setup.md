@@ -11,13 +11,10 @@ paste **หลัง Plan 2c-i merge** (เอกสาร v3 NEW อยู่�
 
 ## snippet (เจ้าของ paste เอง — Claude ไม่แก้ `.claude/settings.json`)
 
-`.claude/settings.json` ทั้งไฟล์หลัง paste (คง `env` เดิมไว้ตามเดิม):
+`.claude/settings.json` ทั้งไฟล์หลัง paste:
 
 ```json
 {
-  "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
-  },
   "hooks": {
     "PreToolUse": [
       {

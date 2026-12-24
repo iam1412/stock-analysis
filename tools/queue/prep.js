@@ -8,7 +8,7 @@
  *   · ใบ NEW: + sidecar .queue/prep/<SYM>.json (spec §6.4 · อินพุตของ report.js init) — ประกอบไม่ได้ = ⚠ บรรทัดเดียว
  *     แล้วเขียน .md ต่อตามเดิม (NEW ของ v2 ไม่ใช้ sidecar — fail-closed อยู่ที่ init ซึ่งปฏิเสธเมื่อไม่มี sidecar)
  *   · ใบ v3 เดิม (Plan 4a): prompt จากหน้าที่ render + doc (reportSource) · worker เขียนผ่าน report.js export/save — ไม่มี sidecar
- * ★ ไม่ทำแทน: spawn worker (controller ทำ พร้อม pin model) · แนวทางของหุ้นยาก · เลือกสีแบรนด์ NEW (--brand)
+ * ★ ไม่ทำแทน: spawn worker (controller ทำ) · แนวทางของหุ้นยาก · เลือกสีแบรนด์ NEW (--brand)
  */
 const fs = require('fs');
 const path = require('path');
@@ -411,12 +411,11 @@ async function prep(sym, opts) {
     if (lightRule === 'legacy' && !o.mode && mode === 'UPDATE-LIGHT' && epsScreen != null && epsScreen > EPS_SCREEN_PCT) { mode = 'UPDATE'; escalated = true; }
   }
 
-  // 5. tags · 6. ยาก/โมเดล/effort
+  // 5. tags · 6. ยาก/effort
   const tags = T.tagsOf(sym, T.loadTags()).join(' ');
   const hs = hardStock(rec, ctx, vend);
   const priceIso = ctx && ctx.priceAge && ctx.priceAge.iso, lastSession = lastSessionISO(th);
   const priceFresh = priceIso ? priceIso >= lastSession : null;
-  const model = o.model || (hs.hard ? 'opus' : 'sonnet');
   const effort = hs.hard ? 'high' : 'medium';
   const marketOpen = th ? setSessionOpen() : usSessionOpen();   // ใช้ทั้ง extraBlock (worker) และบรรทัด controller ของใบ v3 (re-review R-1)
 
@@ -429,12 +428,12 @@ async function prep(sym, opts) {
   const file = path.join(S.PREP_DIR, sym + '.md');
   fs.writeFileSync(file, prompt);
   if (sc) sidecar = SC.writeSidecar(S.PREP_DIR, sc);
-  S.update(sym, { mode, modeWhy: dm.why, lightRule, escalated, model, effort, prepAt: todayBangkok(), epsScreen, snapDeltas: snap.length, currency: th ? 'THB' : 'USD', fyYears: vend.fyYears });
+  S.update(sym, { mode, modeWhy: dm.why, lightRule, escalated, effort, prepAt: todayBangkok(), epsScreen, snapDeltas: snap.length, currency: th ? 'THB' : 'USD', fyYears: vend.fyYears });
 
   console.log(`\n=== prep ${sym} เสร็จ → ${path.relative(ROOT, file)} ===`);
   if (sidecar) console.log(`sidecar → ${path.relative(ROOT, sidecar)} (อินพุตของ node tools/report.js init ${sym})`);
   else if (scErr) console.log(`⚠ sidecar ไม่ได้เขียน (${scErr}) — report.js init จะปฏิเสธจนกว่าจะ prep ใหม่`);
-  console.log(`โหมด ${mode} (${dm.why})${escalated ? ' (ยกระดับจาก UPDATE-LIGHT เพราะ EPS screen)' : ''} · model **${model}** · effort ${effort}${hs.hard ? ` · หุ้นยาก: ${hs.why}` : ''}`);
+  console.log(`โหมด ${mode} (${dm.why})${escalated ? ' (ยกระดับจาก UPDATE-LIGHT เพราะ EPS screen)' : ''} · effort ${effort}${hs.hard ? ` · หุ้นยาก: ${hs.why}` : ''}`);
   if (epsScreen != null) console.log(`EPS screen: ${epsScreen.toFixed(1)}% ${epsScreen > EPS_SCREEN_PCT ? (lightRule === 'legacy' ? '⇒ UPDATE เต็ม' : '⚠ คำเตือน (กฎใหม่ไม่เปลี่ยนโหมด — ดูสองฐานใน prompt)') : '(ผ่าน)'}`);
   if (snap.length) console.log(`snapshot vendor ค้าง ${snap.length} จุด (อยู่ใน prompt แล้ว)`);
   if (med.warn.length) console.log(`⚠ มัธยฐาน: ${med.warn.join(' · ')}`);
@@ -443,9 +442,9 @@ async function prep(sym, opts) {
   if (src.kind === 'v3' && priceFresh !== true) console.log(`${++n}. ใบ v3 ราคายังไม่สด: node tools/update-prices.js --write --force ${sym} แล้วรัน prep ใหม่ ก่อน spawn (worker ห้ามรันเอง) · ${marketOpen ? 'ตลาดเปิดอยู่ตอนนี้ — รอปิดก่อน' : 'ตลาดปิดแล้ว รันได้'} (--force ข้าม guard intraday — ตลาดเปิดอยู่ = ราคา intraday ลงไฟล์)`);
   if (hs.hard) console.log(`${++n}. หุ้นยาก: แทนบรรทัด "<ยังไม่ได้วาง …>" ใน prompt ด้วยแนวทาง valuation`);
   if (mode === 'NEW' && !o.brand) console.log(`${++n}. NEW: เลือกสีแบรนด์จาก tools/brand-colors.md แล้วรัน prep ใหม่ด้วย --brand "#hex" (หรือให้ worker รัน pick-brand เอง — มี lock แล้ว)`);
-  console.log(`${++n}. spawn worker 1 ตัว: prompt = ไฟล์ข้างบน · pin model:"${model}" · effort ${effort} (Agent tool หรือ analyze-wave stocks=[1 ตัว])`);
-  console.log(`${++n}. worker คืนงานแล้ว → npm run queue -- postcheck ${sym} --model ${model}`);
-  return { file, mode, model, effort, hard: hs.hard };
+  console.log(`${++n}. spawn worker 1 ตัว: prompt = ไฟล์ข้างบน · effort ${effort} (Agent tool หรือ analyze-wave stocks=[1 ตัว])`);
+  console.log(`${++n}. worker คืนงานแล้ว → npm run queue -- postcheck ${sym}`);
+  return { file, mode, effort, hard: hs.hard };
 }
 
 module.exports = { prep, decideMode, lastSessionISO, parseVendor, snapshotDiff, assemblePrompt, extraBlock, hardStock, checkNotPrepatch, reportSource, snapshotDiffV3, medianBlock, TOKENS, EPS_SCREEN_PCT };

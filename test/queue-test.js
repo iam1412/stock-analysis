@@ -171,7 +171,7 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
   const table = P.renderTable(rows);
   ok(/US1/.test(table) && /10→11/.test(table) && /30d/.test(table) && table.split('\n').length === rows.length + 1, 'renderTable: 1 แถว/flag + หัวตาราง');
   const man = P.manualSteps(rows);
-  ok(/probe โมเดล/.test(man) && /US2/.test(man) && /US4\[fetch-failed\]/.test(man) && /prep <SYM>/.test(man), 'manualSteps: probe · DELIST · PLUMBING · ขั้นถัดไป');
+  ok(!/โมเดล/.test(man) && /US2/.test(man) && /US4\[fetch-failed\]/.test(man) && /prep <SYM>/.test(man), 'manualSteps: DELIST · PLUMBING · ขั้นถัดไป');
   ok(man.split('\n').filter((l) => /^\d+\./.test(l)).length <= 5, 'manualSteps: ขั้นที่ต้องทำเอง ≤5 (KPI ระยะ 0)');
   ok(/เปลี่ยนชื่อ/.test(man) && /แท่ง Yahoo ไม่ใช่หลักฐาน/.test(man), 'manualSteps DELIST: เช็คเปลี่ยนชื่อก่อนลบ (THCOM→GST)');
   const manRn = P.manualSteps([{ symbol: 'THCOM', reason: 'ticker-renamed', bucket: 'RENAME', detail: 'ISIN TH0380010Y07 → SET:GST', currency: 'THB', action: 'x', skip: null }]);
@@ -212,7 +212,7 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
 // ── 6c) preflight: plan — แถวอายุสังเคราะห์ (synthetic) ต้อง "ต่อเนื่อง" flaggedAt ข้ามวัน (open-item #26) ──
 //   เดิม plan() ตั้ง flaggedAt: today ให้แถวสังเคราะห์ทุกครั้งไม่ว่าจะเคยเจอมาก่อนหรือไม่ ⇒ preflight ที่รันคนละวัน
 //   ในรอบเดียวกัน (ยังไม่ ship) จะได้ flaggedAt ใหม่ทุกวัน ⇒ isNewFlag() เห็นว่า flag "เปลี่ยน" ⇒ upsertRow ล้าง
-//   model/prepAt/postcheck ของรอบเดิมทิ้งทั้งที่ยังไม่มีอะไรเปลี่ยนจริง — กู้คืนได้ด้วย prep <SYM>/--model มือเท่านั้น
+//   prepAt/postcheck ของรอบเดิมทิ้งทั้งที่ยังไม่มีอะไรเปลี่ยนจริง — กู้คืนได้ด้วย prep <SYM> มือเท่านั้น
 {
   const P = require('../tools/queue/preflight.js');
   const ages = { OLD: 200 };
@@ -223,16 +223,16 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
   const rowDay1 = day1.find((r) => r.symbol === 'OLD');
   ok(rowDay1 && rowDay1.flaggedAt === '2026-09-01', 'plan: แถวอายุครั้งแรก → flaggedAt = วันนี้', JSON.stringify(rowDay1));
 
-  // จำลองว่า prep แล้ว (model/prepAt ถูกเขียนไว้จริง) แต่ยังไม่ ship
+  // จำลองว่า prep แล้ว (prepAt ถูกเขียนไว้จริง) แต่ยังไม่ ship
   const stocks = { OLD: P.upsertRow(undefined, rowDay1) };
-  stocks.OLD.model = 'sonnet'; stocks.OLD.prepAt = '2026-09-01';
+  stocks.OLD.prepAt = '2026-09-01';
 
   // วันถัดมา: preflight รันซ้ำในรอบเดียวกัน (OLD ยังไม่ ship) → flaggedAt ต้องคงเดิม ไม่ใช่วันนี้
   const day2 = P.plan([], '2026-09-02', opts(stocks));
   const rowDay2 = day2.find((r) => r.symbol === 'OLD');
   ok(rowDay2 && rowDay2.flaggedAt === '2026-09-01', 'plan: open-item #26 — แถวอายุยังไม่ ship รันข้ามวัน → flaggedAt คงเดิม (ต่อเนื่อง ไม่ใช่วันนี้)', JSON.stringify(rowDay2));
   const merged = P.upsertRow(stocks.OLD, rowDay2);
-  ok(merged.model === 'sonnet' && merged.prepAt === '2026-09-01', 'plan+upsertRow: open-item #26 — model/prepAt ของรอบเดิมไม่ถูกล้างทั้งที่ preflight รันข้ามวัน', JSON.stringify(merged));
+  ok(merged.prepAt === '2026-09-01', 'plan+upsertRow: open-item #26 — prepAt ของรอบเดิมไม่ถูกล้างทั้งที่ preflight รันข้ามวัน', JSON.stringify(merged));
 
   // หลัง ship แล้ว (shippedAt ติดมา) แต่ ageQueue ยังคืนตัวนี้อีก (ship ล้ม/footer ยังไม่ขยับ) → ต้องถือเป็นรอบใหม่จริง (flaggedAt = วันนี้)
   const shippedStocks = { OLD: { ...merged, shippedAt: '2026-09-02' } };
@@ -478,10 +478,10 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
 
   ok(Pp.hardStock({ bucket: 'FULL' }, ctx, v).hard === true, 'hardStock: suspect-split/bad-chart = ยาก');
   ok(Pp.hardStock({ bucket: 'LIGHT' }, { baseEPS: -1.2 }, v).hard === true && /pre-profit/.test(Pp.hardStock({ bucket: 'LIGHT' }, { baseEPS: -1.2 }, v).why), 'hardStock: EPS ฐาน ≤ 0 = pre-profit = ยาก');
-  ok(Pp.hardStock({ bucket: 'LIGHT' }, ctx, v).hard === false, 'hardStock: LIGHT ปกติ = ไม่ยาก (Sonnet/medium)');
+  ok(Pp.hardStock({ bucket: 'LIGHT' }, ctx, v).hard === false, 'hardStock: LIGHT ปกติ = ไม่ยาก (effort medium)');
 }
 
-// ── 8) postcheck (ส่วนบริสุทธิ์): ราคาเก่าค้างในเนื้อความ · ai-model · pe null เมื่อขาดทุน · footer วันนี้/พ.ศ. ──
+// ── 8) postcheck (ส่วนบริสุทธิ์): ราคาเก่าค้างในเนื้อความ · pe null เมื่อขาดทุน · footer วันนี้/พ.ศ. ──
 {
   const Pc = require('../tools/queue/postcheck.js');
   const html = '<p>ราคาปัจจุบัน $297.21 ยังถูก</p>\n<script id="stock-meta">{"price":297.21}</script>\n<p>เป้า $320</p>\n<p>จากจุดเข้า $297</p>';
@@ -489,11 +489,11 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
   ok(hits.length === 2 && hits[0].line === 1 && hits[1].line === 4, 'findOldPrice: จับทั้งทศนิยมและจำนวนเต็ม · ข้ามบล็อก stock-meta', JSON.stringify(hits));
   ok(Pc.findOldPrice(html, null).length === 0, 'findOldPrice: ไม่มีราคาเดิม → ว่าง');
   const ctxLoss = { aiModel: 'Claude Sonnet 5', baseEPS: -0.5, sm: { ok: true, data: { pe: 12, roe: 4.1 } } };
-  const m1 = Pc.checkMeta(ctxLoss, 'sonnet', { iso: '2026-09-11', era: 'BE' }, '2026-09-11');
-  ok(m1.some((s) => /stock-meta\.pe/.test(s)) && !m1.some((s) => /ai-model/.test(s)), 'checkMeta: EPS ≤ 0 แต่ pe ไม่ null → issue · ai-model ตรง → ไม่ฟ้อง', m1.join('|'));
-  const m2 = Pc.checkMeta({ aiModel: 'Claude Sonnet 5', baseEPS: 5, sm: { ok: true, data: { pe: 20, roe: 10 } } }, 'opus', { iso: '2026-09-10', era: 'CE' }, '2026-09-11');
-  ok(m2.some((s) => /ai-model/.test(s)) && m2.some((s) => /footer.*ไม่ใช่วันนี้/.test(s)) && m2.some((s) => /ค\.ศ\./.test(s)), 'checkMeta: ai-model ไม่ตรง spawn · footer ไม่ใช่วันนี้ · ค.ศ.', m2.join('|'));
-  ok(Pc.checkMeta({ aiModel: 'Claude Opus 5', baseEPS: 5, sm: { ok: true, data: { pe: 20, roe: 10 } } }, 'opus', { iso: '2026-09-11', era: 'BE' }, '2026-09-11').length === 0, 'checkMeta: ทุกอย่างตรง → ว่าง');
+  const m1 = Pc.checkMeta(ctxLoss, { iso: '2026-09-11', era: 'BE' }, '2026-09-11');
+  ok(m1.some((s) => /stock-meta\.pe/.test(s)), 'checkMeta: EPS ≤ 0 แต่ pe ไม่ null → issue', m1.join('|'));
+  const m2 = Pc.checkMeta({ aiModel: 'Claude Sonnet 5', baseEPS: 5, sm: { ok: true, data: { pe: 20, roe: 10 } } }, { iso: '2026-09-10', era: 'CE' }, '2026-09-11');
+  ok(m2.some((s) => /footer.*ไม่ใช่วันนี้/.test(s)) && m2.some((s) => /ค\.ศ\./.test(s)), 'checkMeta: footer ไม่ใช่วันนี้ · ค.ศ.', m2.join('|'));
+  ok(Pc.checkMeta({ aiModel: 'Claude Opus 5', baseEPS: 5, sm: { ok: true, data: { pe: 20, roe: 10 } } }, { iso: '2026-09-11', era: 'BE' }, '2026-09-11').length === 0, 'checkMeta: ทุกอย่างตรง → ว่าง');
 
   // #7 (GABLE): checkFyYears — ป้าย "P/E เฉลี่ย ~N ปี" (f55 ของ manifest) ต้องไม่เกินจำนวน FY ที่มี EPS จริง
   ok(/P\/E เฉลี่ย ~5 ปี.*GABLE/.test(Pc.checkFyYears(5, 3)), 'checkFyYears: f55=5 > fyYears=3 → ฟ้อง (เคส GABLE)', Pc.checkFyYears(5, 3));
@@ -503,17 +503,13 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
   ok(Pc.checkFyYears(5, null) === null, 'checkFyYears: ไม่รู้ fyYears (prep ยังไม่ได้บันทึก) → เทียบไม่ได้ ไม่ฟ้อง');
 }
 
-// ── 9) ship (ส่วนบริสุทธิ์): commit message ตาม CLAUDE.md §5 (1 commit = 1 หุ้น · add/update · trailer ตามโมเดล worker) ──
+// ── 9) ship (ส่วนบริสุทธิ์): commit message ตาม CLAUDE.md §5 (1 commit = 1 หุ้น · add/update · trailer ตามป้ายในใบ) ──
 {
   const Sh = require('../tools/queue/ship.js');
   ok(Sh.commitMessage('AAPL', { mode: 'UPDATE-LIGHT' }, { mos: 3.9 }) === 'analyze: update AAPL — UPDATE-LIGHT (MOS +3.9%)', 'commitMessage: update + MOS');
   ok(Sh.commitMessage('NEWCO', { mode: 'NEW' }, { mos: -12 }) === 'analyze: add NEWCO — NEW (MOS −12%)', 'commitMessage: NEW = add · เครื่องหมายลบ');
   ok(Sh.commitMessage('X', {}, null) === 'analyze: update X — UPDATE', 'commitMessage: ไม่มี mos/mode → ค่าตั้งต้น');
   ok(Sh.commitMessage('OGE', { mode: 'NEW' }, { mos: -27.524244 }) === 'analyze: add OGE — NEW (MOS −27.5%)', 'commitMessage: v3 compute().sm.mos เต็มความละเอียด → ปัด 1 ตำแหน่ง (v2 ≤1dp ไม่เปลี่ยน)');
-  ok(Sh.trailer('opus') === 'Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>' && Sh.trailer('sonnet') === 'Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>', 'trailer: ตามโมเดล worker (CLAUDE.md §5)');
-  // ★ (Task 16 nits) model undefined/ไม่รู้จัก ต้อง throw เหมือนกัน — เดิมเงียบเป็น Sonnet (แก้แล้ว)
-  let undefThrew = null; try { Sh.trailer(undefined); } catch (e) { undefThrew = e.message; }
-  ok(/ไม่รู้จัก/.test(undefThrew || ''), 'trailer: model undefined (ยังไม่ได้ตั้ง) → throw ไม่เงียบเป็น Sonnet', undefThrew);
   ok(/analyze: update|analyze: add/.test(Sh.commitMessage('A', { mode: 'UPDATE' }, {})) && Sh.STOCK_FILES('A').includes('reports/A.html') && !Sh.STOCK_FILES('A').includes('-A'), 'STOCK_FILES: รายการไฟล์ที่ add ชัดเจน (ไม่ใช่ git add -A)');
 }
 // ── 10) dispatcher: usage เมื่อไม่มีคำสั่ง · exit 1 ──
@@ -725,11 +721,6 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
   ok(r2.code !== 0 && /--tags ต้องมีค่า/.test(r2.out + r2.err), 'queue.js: --tags ไม่มีค่า → error ชัด (ไม่ใช่ garbage)');
   const r3 = sh.run('node', ['tools/queue.js', 'ship', 'AAPL', '--tags', '--force']);
   ok(r3.code !== 0 && /--tags ต้องมีค่า/.test(r3.out + r3.err), 'queue.js: --tags ตามด้วย flag → error');
-  const Q = require('../tools/queue/ship.js');
-  let threw = null; try { Q.trailer('haiku'); } catch (e) { threw = e.message; }
-  ok(/ไม่รู้จัก/.test(threw || ''), 'trailer: โมเดลไม่รู้จัก → throw (ไม่เงียบเป็น Sonnet)');
-  ok(/Sonnet 5/.test(Q.trailer('sonnet')) && /Opus 5/.test(Q.trailer('opus')), 'trailer: sonnet/opus ถูก');
-
   const A = require('../tools/queue/args.js');
   const p1 = A.parseArgs(['prep', 'AAPL', '--mode=UPDATE', '--tags', 'a b']);
   ok(p1.val('--mode') === 'UPDATE', 'parseArgs: --flag=value รองรับ');
@@ -781,25 +772,9 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
   ok(rows[0].bucket === 'LIGHT' && rows[0].escalated === 'earnings', 'plan: ส่ง earningsAfterOf เข้า triage แล้ว flip ถูกยกเป็น LIGHT');
 }
 
-// ── 19d) ship: model ต้องมีก่อนลงมือ (C1 · carried จากรีวิว Task 15/16)
-//   เดิม trailer(rec.model) ระเบิดท้ายสุด — หลัง verify (นาที ๆ) + preserve-dates + build ⇒ เสียเวลาฟรีแล้วค่อยบอก ──
+// ── 19d) ship: postcheckGuard ผูกกับขอบเขตรอบ ──
 {
   const Q = require('../tools/queue/ship.js');
-  ok(Q.resolveModel('AAPL', { model: 'sonnet' }) === 'sonnet', 'resolveModel: อ่านจาก state');
-  ok(Q.resolveModel('AAPL', { model: 'sonnet' }, 'opus') === 'opus', 'resolveModel: --model ชนะค่าใน state');
-  ok(Q.resolveModel('AAPL', {}, 'opus') === 'opus', 'resolveModel: ไม่มีใน state แต่ใส่ --model → ผ่าน');
-  {
-    let threw = null;
-    try { Q.resolveModel('AAPL', {}, null); } catch (e) { threw = e.message; }
-    ok(/^AAPL: ไม่มี model ใน state/.test(threw || '') && /npm run queue -- prep AAPL/.test(threw || '') && /--model sonnet\|opus/.test(threw || ''), 'resolveModel: ไม่มี model ใน state → ปฏิเสธพร้อมวิธีแก้', String(threw));
-  }
-  // model ถูกส่งมาแล้ว (state หรือ --model) แต่ไม่รู้จัก → ข้อความต้องต่างจากกรณี "ไม่มี" (ชี้ชื่อโมเดลที่พิมพ์ผิด ไม่ใช่บอกให้ไปรัน prep)
-  for (const [rec, over, label] of [[{ model: 'haiku' }, null, 'model ที่ไม่รู้จักใน state'], [{ model: 'sonnet' }, 'haiku', '--model ที่ไม่รู้จัก']]) {
-    let threw = null;
-    try { Q.resolveModel('AAPL', rec, over); } catch (e) { threw = e.message; }
-    ok(/^AAPL: โมเดล "haiku" ไม่รู้จัก \(ใช้ sonnet\|opus\)$/.test(threw || ''), `resolveModel: ${label} → ปฏิเสธด้วยชื่อโมเดลที่พิมพ์ผิด (ไม่ใช่ "ไม่มี model ใน state")`, String(threw));
-  }
-
   // open-item #27: guard postcheck ของ shipStock ต้องผูกกับขอบเขตรอบ (roundStart) — postcheck:'pass' ที่ค้างจาก
   // รอบก่อน (flaggedAt เก่ากว่า startedAt ของรอบนี้) ต้องไม่พา ship <SYM> commit ได้โดยไม่สั่ง postcheck ใหม่
   ok(Q.postcheckGuard('AAPL', { postcheck: null }, '2026-09-10') != null, 'postcheckGuard: ไม่เคย postcheck → ปฏิเสธ');
@@ -857,22 +832,22 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
   ok(P.roundStart([], null, '2026-09-12') === '2026-09-12', 'roundStart: ยังไม่เคยมีรอบและไม่มี flag → วันนี้');
 
   // (i) LIGHT ที่ ship ไปแล้วรอบก่อน แล้วโดน flag ใหม่ → กลับมาเป็นงานค้าง (ไม่งั้น ship --prepatch ปิด issue · status นับว่า push แล้ว · ship <SYM> ผ่าน guard)
-  const shipped = { reason: 'drift-gt-15pct', bucket: 'LIGHT', flaggedAt: '2026-09-01', oldPrice: 10, currency: 'USD', prePatched: '2026-09-01', prepAt: '2026-09-01', mode: 'UPDATE-LIGHT', model: 'sonnet', postcheck: 'pass', postcheckAt: '2026-09-02', shippedAt: '2026-09-02' };
+  const shipped = { reason: 'drift-gt-15pct', bucket: 'LIGHT', flaggedAt: '2026-09-01', oldPrice: 10, currency: 'USD', prePatched: '2026-09-01', prepAt: '2026-09-01', mode: 'UPDATE-LIGHT', postcheck: 'pass', postcheckAt: '2026-09-02', shippedAt: '2026-09-02' };
   const again = P.upsertRow(shipped, { symbol: 'X', reason: 'drift-gt-15pct', bucket: 'LIGHT', flaggedAt: '2026-09-12', oldPrice: 12, currency: 'USD', footerAge: 40, skip: null });
-  ok(!again.shippedAt && !again.postcheck && !again.postcheckAt && !again.prepAt && !again.mode && !again.model && !again.prePatched && !again.prepatchShippedAt && !again.prePatchRejected, 'upsertRow: flag ใหม่บนแถวที่ ship แล้ว → ล้างฟิลด์ของรอบก่อนครบชุด (กลับเป็นงานค้าง)', JSON.stringify(again));
+  ok(!again.shippedAt && !again.postcheck && !again.postcheckAt && !again.prepAt && !again.mode && !again.prePatched && !again.prepatchShippedAt && !again.prePatchRejected, 'upsertRow: flag ใหม่บนแถวที่ ship แล้ว → ล้างฟิลด์ของรอบก่อนครบชุด (กลับเป็นงานค้าง)', JSON.stringify(again));
   ok(again.flaggedAt === '2026-09-12' && again.oldPrice === 12 && again.bucket === 'LIGHT' && again.reason === 'drift-gt-15pct', 'upsertRow: ค่าที่ preflight เป็นเจ้าของถูกเขียนทับด้วยของรอบใหม่', JSON.stringify(again));
 
-  // flag เดิม = preflight รันซ้ำในรอบเดียวกัน → ห้ามล้าง (ไม่งั้น ship <SYM> ตายที่ guard postcheck/resolveModel)
-  const inflight = { reason: 'drift-gt-15pct', bucket: 'LIGHT', flaggedAt: '2026-09-12', prepAt: '2026-09-12', mode: 'UPDATE-LIGHT', model: 'sonnet', postcheck: 'pass' };
+  // flag เดิม = preflight รันซ้ำในรอบเดียวกัน → ห้ามล้าง (ไม่งั้น ship <SYM> ตายที่ guard postcheck)
+  const inflight = { reason: 'drift-gt-15pct', bucket: 'LIGHT', flaggedAt: '2026-09-12', prepAt: '2026-09-12', mode: 'UPDATE-LIGHT', postcheck: 'pass' };
   const same = P.upsertRow(inflight, { symbol: 'X', reason: 'drift-gt-15pct', bucket: 'LIGHT', flaggedAt: '2026-09-12', oldPrice: 10, currency: 'USD', footerAge: 40, skip: null });
-  ok(same.postcheck === 'pass' && same.model === 'sonnet' && same.prepAt === '2026-09-12', 'upsertRow: flag เดิม (รัน preflight ซ้ำในรอบเดียวกัน) → คงงานที่ทำไปแล้ว', JSON.stringify(same));
-  const synSame = P.upsertRow({ reason: 'age-gt-90d', bucket: 'LIGHT', flaggedAt: '2026-09-12', prepAt: '2026-09-12', model: 'sonnet' }, { symbol: 'A', reason: 'age-gt-90d', synthetic: true, bucket: 'LIGHT', flaggedAt: '2026-09-12', oldPrice: null, currency: null, footerAge: 200, skip: null });
-  ok(synSame.prepAt === '2026-09-12' && synSame.model === 'sonnet', 'upsertRow: แถวอายุของวันเดียวกัน → ไม่ล้าง prepAt/model', JSON.stringify(synSame));
-  const synNew = P.upsertRow({ reason: 'age-gt-90d', bucket: 'LIGHT', flaggedAt: '2026-09-11', prepAt: '2026-09-11', model: 'sonnet' }, { symbol: 'A', reason: 'age-gt-90d', synthetic: true, bucket: 'LIGHT', flaggedAt: '2026-09-12', oldPrice: null, currency: null, footerAge: 200, skip: null });
-  ok(!synNew.prepAt && !synNew.model, 'upsertRow: แถวอายุของวันใหม่ → ล้างของรอบก่อน', JSON.stringify(synNew));
+  ok(same.postcheck === 'pass' && same.prepAt === '2026-09-12', 'upsertRow: flag เดิม (รัน preflight ซ้ำในรอบเดียวกัน) → คงงานที่ทำไปแล้ว', JSON.stringify(same));
+  const synSame = P.upsertRow({ reason: 'age-gt-90d', bucket: 'LIGHT', flaggedAt: '2026-09-12', prepAt: '2026-09-12' }, { symbol: 'A', reason: 'age-gt-90d', synthetic: true, bucket: 'LIGHT', flaggedAt: '2026-09-12', oldPrice: null, currency: null, footerAge: 200, skip: null });
+  ok(synSame.prepAt === '2026-09-12', 'upsertRow: แถวอายุของวันเดียวกัน → ไม่ล้าง prepAt', JSON.stringify(synSame));
+  const synNew = P.upsertRow({ reason: 'age-gt-90d', bucket: 'LIGHT', flaggedAt: '2026-09-11', prepAt: '2026-09-11' }, { symbol: 'A', reason: 'age-gt-90d', synthetic: true, bucket: 'LIGHT', flaggedAt: '2026-09-12', oldPrice: null, currency: null, footerAge: 200, skip: null });
+  ok(!synNew.prepAt, 'upsertRow: แถวอายุของวันใหม่ → ล้างของรอบก่อน', JSON.stringify(synNew));
   // ship ไปแล้วแต่ flag เดิมยังอยู่ใน price-flags.json (cron ยังไม่รันใหม่) — preflight ซ้ำในรอบเดิมห้ามล้าง shippedAt ไม่งั้นตัวนับ X/Y ถอยหลัง
-  const shippedSameRound = P.upsertRow({ reason: 'drift-gt-15pct', bucket: 'LIGHT', flaggedAt: '2026-09-12', model: 'sonnet', postcheck: 'pass', shippedAt: '2026-09-12' }, { symbol: 'X', reason: 'drift-gt-15pct', bucket: 'LIGHT', flaggedAt: '2026-09-12', oldPrice: 10, currency: 'USD', footerAge: 0, skip: 'สด ≤7 วัน (footer)' });
-  ok(shippedSameRound.shippedAt === '2026-09-12' && shippedSameRound.model === 'sonnet', 'upsertRow: ship แล้วแต่ flag เดิม (รอบเดียวกัน) → คง shippedAt ไว้', JSON.stringify(shippedSameRound));
+  const shippedSameRound = P.upsertRow({ reason: 'drift-gt-15pct', bucket: 'LIGHT', flaggedAt: '2026-09-12', postcheck: 'pass', shippedAt: '2026-09-12' }, { symbol: 'X', reason: 'drift-gt-15pct', bucket: 'LIGHT', flaggedAt: '2026-09-12', oldPrice: 10, currency: 'USD', footerAge: 0, skip: 'สด ≤7 วัน (footer)' });
+  ok(shippedSameRound.shippedAt === '2026-09-12', 'upsertRow: ship แล้วแต่ flag เดิม (รอบเดียวกัน) → คง shippedAt ไว้', JSON.stringify(shippedSameRound));
 
   // (ii) prePatchRejected ของรอบก่อน — pre-patch รอบนี้ผ่าน gate ต้องถูกลบ ไม่ใช่ค้างบล็อกการปิด issue ตลอดไป
   const st = { OKSYM: { bucket: 'LIGHT', prePatchRejected: '2026-09-01' }, BADSYM: { bucket: 'LIGHT' } };
@@ -1258,7 +1233,7 @@ const applyEditsRacePromise = testApplyEditsStdin(ok);
   ok(Sh.shipPhaseOf('GNRC', legacy, { ancestor: false, originSubjects: '', unpushed: SUBJ }) === 'unpushed', 'shipPhaseOf: แถวเก่าที่ commit ยังไม่ push → unpushed เหมือนเดิม (ของ pendingCommitFor)');
   ok(Sh.shipPhaseOf('GNRC', {}, { ancestor: false, originSubjects: '', unpushed: '' }) === 'unknown', 'shipPhaseOf: แถวว่าง → unknown');
   // ★ ขาสำรองที่หลวม (รูป analyze: …) ต้องมีหลักฐานว่ารอบนี้ทำงานจริงกำกับ ไม่งั้นกลายเป็นบั๊กเดิมแบบกลับด้าน:
-  //   `ship <SYM> --model X` ตอน state หาย (ทางที่ C1 ออกแบบไว้) จะไปเจอ commit ของการวิเคราะห์ครั้งก่อนบน origin
+  //   `ship <SYM>` ตอน state หาย (ทางที่ C1 ออกแบบไว้) จะไปเจอ commit ของการวิเคราะห์ครั้งก่อนบน origin
   //   แล้วตอบ "ขึ้นไปแล้ว" + ปิด issue ทั้งที่ worker ยังไม่ได้เขียนไฟล์
   ok(Sh.shipPhaseOf('GNRC', {}, { ancestor: false, originSubjects: SUBJ, unpushed: '' }) === 'unknown',
     'shipPhaseOf: แถวว่าง (state หาย) + เจอ commit เก่าของหุ้นนี้บน origin → unknown ไม่ใช่ pushed (กันชี้ผิดทางแบบกลับด้าน)');
@@ -1290,8 +1265,6 @@ const applyEditsRacePromise = testApplyEditsStdin(ok);
 }
 
 // ── 19i) ship: trailer Co-Authored-By ต้องมาจากป้าย <meta ai-model> ในใบ (บั๊ก 2 · รอบ 20 ก.ย. 69) ──
-//   `state.model` เป็นแค่ **แผน** ของ prep (`--model || หุ้นยาก?opus:sonnet`) ไม่มีใครเขียนทับเมื่อ controller เปลี่ยนใจตอน spawn
-//   ⇒ GNRC (แผน sonnet · รัน opus) ได้ trailer "Sonnet 5" · SSP (แผน opus · รัน sonnet) ได้ "Opus 5" — สลับกันพอดีโดยบังเอิญ
 {
   const Sh = require('../tools/queue/ship.js');
   const RM = require('../tools/report-meta.js');
@@ -1301,32 +1274,13 @@ const applyEditsRacePromise = testApplyEditsStdin(ok);
   ok(RM.parseAiModel('Claude Opus 4.8').key === 'opus' && RM.parseAiModel('Claude Opus 4.8').text === 'Claude Opus 4.8', 'parseAiModel: แยกตระกูลแต่เก็บข้อความรุ่นไว้ตรงตัว');
   ok(RM.parseAiModel('Claude Sonnet') === null && RM.parseAiModel('') === null, 'parseAiModel: รูปไม่ครบ → null');
 
-  // เคส GNRC: ใบบอก Opus 5 · state บอก sonnet → ต้องได้ Opus และเตือนว่าไม่ตรงกัน
-  const gnrc = Sh.resolveTrailer('GNRC', 'Claude Opus 5', { model: 'sonnet' }, null);
-  ok(gnrc.key === 'opus' && gnrc.trailer === 'Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>', 'resolveTrailer: เคส GNRC — ใบ Opus ชนะแผน sonnet ของ prep', JSON.stringify(gnrc));
-  ok(/state บอกโมเดล "sonnet"/.test(gnrc.warn || '') && /Claude Opus 5/.test(gnrc.warn || ''), 'resolveTrailer: ไม่ตรงกับ state → เตือนให้เห็น ไม่เงียบ', String(gnrc.warn));
-  // เคส SSP: ใบบอก Sonnet 5 · state บอก opus (prep ตัดสินว่าหุ้นยาก) → ต้องได้ Sonnet
-  const ssp = Sh.resolveTrailer('SSP', 'Claude Sonnet 5', { model: 'opus' }, null);
-  ok(ssp.key === 'sonnet' && ssp.trailer === 'Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>', 'resolveTrailer: เคส SSP — ใบ Sonnet ชนะแผน opus ของ prep', JSON.stringify(ssp));
-  // รุ่นย่อยต้องลอกจากใบตรงตัว ไม่ใช่ MODEL_NAME (ไม่งั้นใบ 4.8 ได้ trailer 5)
-  ok(Sh.resolveTrailer('X', 'Claude Opus 4.8', { model: 'opus' }, null).trailer === 'Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>', 'resolveTrailer: ข้อความ trailer ลอกจากใบตรงตัว (Opus 4.8 ไม่กลายเป็น Opus 5)');
-  ok(Sh.resolveTrailer('X', 'Claude Sonnet 5', { model: 'sonnet' }, null).warn === null, 'resolveTrailer: ใบตรงกับ state → ไม่เตือน');
-  ok(Sh.resolveTrailer('X', 'Claude Opus 5', { model: 'sonnet' }, 'opus').key === 'opus', 'resolveTrailer: --model ตรงกับใบ → ผ่าน');
-
   const thrown = (fn) => { try { fn(); return null; } catch (e) { return e.message; } };
-  const conflict = thrown(() => Sh.resolveTrailer('GNRC', 'Claude Opus 5', { model: 'sonnet' }, 'sonnet'));
-  ok(/--model sonnet ขัดกับป้ายในใบ/.test(conflict || '') && /Claude Opus 5/.test(conflict || ''), 'resolveTrailer: --model ขัดกับใบ → ล้ม ไม่เดาให้ (เดา = ทำบั๊กเดิมซ้ำ)', String(conflict));
-  const haiku = thrown(() => Sh.resolveTrailer('X', 'Claude Haiku 4.5', {}, null));
-  ok(/นอกกติกา/.test(haiku || ''), 'resolveTrailer: ใบประทับ Haiku → ล้ม (CLAUDE.md §3.2)', String(haiku));
-  const fable = thrown(() => Sh.resolveTrailer('X', 'Claude Fable 5.1', { model: 'sonnet' }, null));
-  ok(/นอกกติกา/.test(fable || ''), 'resolveTrailer: ตระกูลนอก sonnet/opus ไม่ถูกกลบด้วย state.model', String(fable));
-  const junk = thrown(() => Sh.resolveTrailer('X', 'Opus', { model: 'sonnet' }, null));
-  ok(/อ่านไม่ออก/.test(junk || ''), 'resolveTrailer: ป้ายรูปผิด → ล้มพร้อมบอกรูปที่ต้องการ (ไม่เงียบไปใช้ state)', String(junk));
-
-  // ไม่มีป้ายในใบเลย (ไฟล์หาย/ยังไม่เขียน) → ทางเดิม: --model > state.model · ไม่มีอะไรเลยก็ล้มข้อความเดิม
-  ok(Sh.resolveTrailer('X', null, { model: 'sonnet' }, null).trailer === Sh.trailer('sonnet'), 'resolveTrailer: ไม่มีป้ายในใบ → ใช้ state.model ตามเดิม');
-  ok(Sh.resolveTrailer('X', null, {}, 'opus').key === 'opus', 'resolveTrailer: ไม่มีป้ายในใบ แต่ใส่ --model → ผ่าน');
-  ok(/ไม่มี model ใน state/.test(thrown(() => Sh.resolveTrailer('X', null, {}, null)) || ''), 'resolveTrailer: ไม่มีทั้งป้ายและ model → ข้อความเดิมของ resolveModel');
+  for (const m of ['Claude Opus 4.8', 'Claude Sonnet 5', 'Claude Haiku 4.5', 'Claude Fable 5.1'])
+    ok(Sh.resolveTrailer('X', m) === `Co-Authored-By: ${m} <noreply@anthropic.com>`, `resolveTrailer: ลอกป้ายในใบตรงตัวทุกตระกูล (${m})`);
+  for (const bad of ['Opus', null]) {
+    const e = thrown(() => Sh.resolveTrailer('X', bad));
+    ok(/^X: ป้าย ai-model ในใบ/.test(e || ''), `resolveTrailer: ป้าย ${bad === null ? 'ไม่มี' : 'รูปผิด'} → ล้มก่อน verify`, String(e));
+  }
 }
 
 // ── W11) กฎ LIGHT/FULL ใหม่ (22 ก.ย. 69): LIGHT ⇔ ไม่มีงบใหม่หลัง footer · ไม่รู้ = FULL · ขยับ >30% = FULL · EPS screen เป็นแค่คำเตือน ──
@@ -1596,16 +1550,14 @@ let v3PrepatchPromise = null;   // Plan 4a fix1 (Review Focus 3) — prep() เ�
     ok(hp.headHash !== hp.workHash && pb67.blocked.join(',') === 'ZTS' && hpBad.headHash === null,
       'v3/ship (4c-prep #67): aiModel-only edit = blocked · market-only = passes · HEAD JSON เสีย = null (unreadable)', JSON.stringify({ hp, hpM, pb67 }));
     // skipVerify (batch runner): ใช้ได้เฉพาะคู่ --no-push — ไม่งั้นล้มก่อนรันอะไร
-    let sv = ''; try { Sh.shipMigrate('BBL', { model: 'opus', skipVerify: true }); } catch (e) { sv = e.message; }
+    let sv = ''; try { Sh.shipMigrate('BBL', { skipVerify: true }); } catch (e) { sv = e.message; }
     ok(/skipVerify ใช้ได้เฉพาะกับ --no-push/.test(sv), 'v3/ship (4c-prep): shipMigrate skipVerify ต้องคู่ noPush (runner verify เองก่อน push)', sv);
-    // ship --migrate: ล้มก่อน verify ทุกทาง (ห้ามรัน npm run verify/convert จริงในเทส) — ไม่มี symbol / ไม่มี --model / ใบไม่มีจริง
+    // ship --migrate: ล้มก่อน verify ทุกทาง (ห้ามรัน npm run verify/convert จริงในเทส) — ไม่มี symbol / ใบไม่มีจริง
     const thr = (fn) => { try { fn(); return null; } catch (e) { return e.message; } };
-    ok(/^ship --migrate: โมเดล "haiku" ไม่รู้จัก/.test(thr(() => Sh.shipMigrate('ZZNOPE1', { model: 'haiku', noPush: true })) || ''), 'v3/ship (4b fix N-1): โมเดลไม่รู้จัก → ข้อความขึ้นต้น "ship --migrate:" ไม่ใช่ "migrate:" เหมือน symbol');
-    ok(/อย่างน้อย 1 ตัว/.test(thr(() => Sh.shipMigrate('', { model: 'sonnet', noPush: true })) || ''), 'v3/ship (4b): shipMigrate ไม่มี symbol → throw ก่อน verify');
-    ok(/ไม่มี model — ต้องใส่ --model/.test(thr(() => Sh.shipMigrate('ZZNOPE1', { noPush: true })) || ''), 'v3/ship (4b): shipMigrate ไม่มี --model → throw ก่อน verify (trailer ต้องระบุ)');
-    ok(/ZZNOPE1: ไม่มี reports\/ZZNOPE1\.json/.test(thr(() => Sh.shipMigrate('zznope1', { model: 'sonnet', noPush: true })) || ''), 'v3/ship (4b): shipMigrate ใบที่ไม่ได้ convert → refuse ก่อน verify (ตัวพิมพ์เล็กถูกยกเป็นใหญ่)');
+    ok(/อย่างน้อย 1 ตัว/.test(thr(() => Sh.shipMigrate('', { noPush: true })) || ''), 'v3/ship (4b): shipMigrate ไม่มี symbol → throw ก่อน verify');
+    ok(/ZZNOPE1: ไม่มี reports\/ZZNOPE1\.json/.test(thr(() => Sh.shipMigrate('zznope1', { noPush: true })) || ''), 'v3/ship (4b): shipMigrate ใบที่ไม่ได้ convert → refuse ก่อน verify (ตัวพิมพ์เล็กถูกยกเป็นใหญ่)');
     const QA = require('../tools/queue/args.js');
-    const qa = QA.parseArgs(['ship', '--migrate', 'BBL CASY', '--model', 'sonnet', '--no-push']);
+    const qa = QA.parseArgs(['ship', '--migrate', 'BBL CASY', '--no-push']);
     ok(qa.val('--migrate') === 'BBL CASY' && qa.sym === '' && qa.has('--no-push') && QA.VALUE_FLAGS.has('--migrate'), 'v3/ship (4b): --migrate เป็น VALUE_FLAG — รายชื่อในเครื่องหมายคำพูดไม่กลายเป็น positional sym', JSON.stringify({ sym: qa.sym, positional: qa.positional }));
     const mv = Sh.prepatchBlockers(Sh.parsePorcelain('R  reports/X.html -> reports/X.json').map((e) => ({ path: e.path, from: e.from, untracked: e.isNew || e.from != null, headFooterISO: '2026-09-01', workFooterISO: '2026-09-01' })));
     ok(mv.blocked.join(',') === 'X' && !mv.foreign.length && /X ถูกวิเคราะห์ใหม่แล้ว/.test(Sh.prepatchRefusal(mv) || ''), 'v3/ship (4b): git mv .html → .json = blocked (ยังปฏิเสธ — migrate ใช้ ship --migrate · Review Focus 4)', JSON.stringify(mv));
@@ -1676,17 +1628,17 @@ let v3PrepatchPromise = null;   // Plan 4a fix1 (Review Focus 3) — prep() เ�
             (e) => ok(/ZTS เป็น PREPATCH/.test(e.message) && netCalls === 0, 'v3/prep (4a fix1): ใบ v3 + bucket PREPATCH → checkNotPrepatch ปฏิเสธก่อน network (Review Focus 3)', `${e.message} · netCalls=${netCalls}`));
       } finally { S.save(before); }
     }
-    // final review M-4: prep() ใบ v3 เดินจบ offline (buildCtx บนหน้า render · ★ 5U ใน .md · ไม่มี sidecar · คืน mode/model)
+    // final review M-4: prep() ใบ v3 เดินจบ offline (buildCtx บนหน้า render · ★ 5U ใน .md · ไม่มี sidecar · คืน mode)
     //   reportSource อ่าน V3DIR แบบ sync ก่อน await แรก ⇒ finally ข้างล่างลบ V3DIR ได้ · .md ลง QUEUE_DIR ชั่วคราว (บรรทัดบนสุด)
     {
       const S = require('../tools/queue/state.js');
       const ZOUT = `=== PREP ZTS (UPDATE) ===\n✅ ราคา 2 แหล่งต่าง 0.10% (≤2%) — ผ่าน\n[1] Yahoo quoteSummary (ZTS):\n    price=71.33 epsTTM=5.9 epsFwd=6.3 PE=12.1 target=90 (n=20) 52wk=60–120\n[2] StockAnalysis (quote/zts):\n    price=71.3 (ณ Sep 24) epsTTM=5.9 PE=12.1 target=90 (20) 52wk=60–120`;
-      const e2e = Pp.prep('ZTS', { reportsDir: V3DIR, run: () => ({ code: 0, out: ZOUT, err: '' }), sec: null, mode: 'UPDATE', model: 'opus',
+      const e2e = Pp.prep('ZTS', { reportsDir: V3DIR, run: () => ({ code: 0, out: ZOUT, err: '' }), sec: null, mode: 'UPDATE',
         medianBlock: async () => ({ text: '=== ตัวคูณมัธยฐานย้อนหลัง: ZTS ===', warn: [], r: null }), statementAfterOf: () => null })
         .then((r) => {
           const md = fs.readFileSync(path.join(S.PREP_DIR, 'ZTS.md'), 'utf8');
-          ok(md.includes('★ ใบ v3 UPDATE — ทำตาม SKILL STEP 5U') && !fs.existsSync(path.join(S.PREP_DIR, 'ZTS.json')) && r.mode === 'UPDATE' && r.model === 'opus',
-            'v3/prep (4a final M-4): prep() ใบ v3 เดินจบ offline — .md มี ★ 5U · ไม่มี sidecar .json · คืน UPDATE/opus', JSON.stringify({ mode: r.mode, model: r.model, sidecar: fs.existsSync(path.join(S.PREP_DIR, 'ZTS.json')) }));
+          ok(md.includes('★ ใบ v3 UPDATE — ทำตาม SKILL STEP 5U') && !fs.existsSync(path.join(S.PREP_DIR, 'ZTS.json')) && r.mode === 'UPDATE',
+            'v3/prep (4a final M-4): prep() ใบ v3 เดินจบ offline — .md มี ★ 5U · ไม่มี sidecar .json · คืน UPDATE', JSON.stringify({ mode: r.mode, sidecar: fs.existsSync(path.join(S.PREP_DIR, 'ZTS.json')) }));
         }, (e) => ok(false, 'v3/prep (4a final M-4): prep() ใบ v3 เดินจบ offline', e && e.message))
         .finally(() => { try { fs.unlinkSync(path.join(S.PREP_DIR, 'ZTS.md')); } catch (_) { /* ไม่มีไฟล์ = assert ข้างบนฟ้องแล้ว */ } const st = S.load(); delete st.stocks.ZTS; S.save(st); });
       v3PrepatchPromise = Promise.all([v3PrepatchPromise, e2e]);
