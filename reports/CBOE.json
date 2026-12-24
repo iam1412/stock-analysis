@@ -6,18 +6,19 @@
   "dateEra": "BE",
   "meta": {
     "company": "Cboe Global Markets",
-    "exchange": "NYSE",
+    "exchange": "Cboe BZX",
     "sub": "S&P 500 Index options (SPX) · VIX Index/futures · equity/ETF options · Cboe Europe · market data/analytics · Chicago IL",
     "headerTags": [
       "Financial Exchanges",
       "Market Infrastructure"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "Cboe Global Markets (SEC filings)"
+      "Cboe Q3 2026 earnings release (PR Newswire, 30 ต.ค. 2026)",
+      "Cboe earnings releases FY2022/2023/2025 (SEC ex-99.1)"
     ],
     "themeLegacy": {
       "accent": "#BE1E2D",
@@ -95,29 +96,36 @@
     }
   },
   "fundamentals": {
-    "eps": 12.83,
-    "dps": 2.88,
-    "bvps": 54.04,
-    "shares": 104430000,
-    "netIncome": 1347000000,
-    "revenue": 5061000000,
-    "opMargin": 36,
-    "fcf": 1875000000,
-    "epsBasis": "gaap-ttm"
+    "eps": 13.93,
+    "dps": 3.44,
+    "bvps": 56.81,
+    "shares": 104330235,
+    "netIncome": 1475000000,
+    "revenue": 5278000000,
+    "opMargin": 36.4,
+    "fcf": 2530000000,
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E Valuation (กำไรปรับปรุง)",
+      "family": "market",
       "inputs": {
-        "multiple": 23,
-        "multipleSource": "peer"
+        "multiple": 19.1,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          17.1,
+          22.3
+        ]
       },
-      "family": "market"
+      "note": "EPS ปรับปรุง TTM = FY2025 $10.67 − 9M2025 $7.62 + 9M2026 $10.88 · มัธยฐานของ (ราคาเฉลี่ยรายปี ÷ adjusted EPS) ปี 2021–2025 = 19.1x (ช่วง 17.1–22.3x)"
     },
     {
       "method": "dcf",
-      "label": "DCF บนกระแสเงินสดอิสระ",
+      "label": "DCF บนกระแสเงินสดอิสระปรับฐาน",
+      "family": "rg",
       "inputs": {
         "g1": 6,
         "years1": 5,
@@ -126,11 +134,11 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 1778000000,
-        "netDebt": -775000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 1684000000,
+        "netDebt": -1276000000,
+        "why": "FCF = adjusted earnings TTM $1,462M × อัตราแปลงเป็นเงินสดสะสม 5 ปี 1.15 เท่า (เพราะ FCF TTM ถูกดันด้วยเงินทุนหมุนเวียน) · เงินสดปรับปรุง $2,720M − หนี้ $1,444M ณ 30 ก.ย. 2026"
       },
-      "family": "rg"
+      "note": "r 9% และ g ปลายทาง 2.5% เป็นสมมติฐานของผู้วิเคราะห์ คงเดิมจากรอบก่อน · สัดส่วน terminal value ราว 74.9%"
     }
   ],
   "fvWeights": null,
@@ -155,22 +163,25 @@
     "custom": [
       {
         "label": "ROE / D-E",
-        "value": "26.3% / 0.28x",
-        "note": "Asset-light · เงินสด $2,355M > หนี้ $1,580M",
+        "value": "27.4% / 0.24x",
+        "note": "เงินสด $2,663M > หนี้ $1,444M (30 ก.ย. 2026)",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "104.43M shares outstanding",
-      "pe": "(GAAP diluted)",
-      "pbv": "BVPS ~{{bvps}} · D/E 0.28x",
-      "eps": "FY2025: $10.42 · FY2024: $7.21",
-      "bvps": "Equity ~$5,643M / 104.43M shares",
-      "revenue": "+11.7% YoY — Data/Access mix ขยาย",
-      "opMargin": "Gross margin 54.1% · Net margin 26.6%",
-      "yield": "Payout ~22% ของ EPS TTM"
+      "mcap": "104.33M หุ้นคงเหลือ",
+      "pe": "(adjusted TTM)",
+      "pbv": "BVPS ~{{bvps}} · D/E 0.24x",
+      "eps": "adjusted TTM · GAAP TTM $14.05",
+      "bvps": "ส่วนผู้ถือหุ้น $5,927M ÷ 104.33M หุ้น",
+      "revenue": "รายได้รวม TTM +14.3% YoY",
+      "opMargin": "Gross margin 53.9% · Net margin 27.9% (ฐานรายได้รวม)",
+      "yield": "ปันผลรายปี $3.44 · Payout ~25% ของ adjusted EPS",
+      "netIncome": "GAAP TTM · FY2025 $1,095M",
+      "fcf": "FCF ตามงบ TTM สูงกว่ากำไรมากจากเงินทุนหมุนเวียน · FY2025 $1,682M",
+      "range52w": "กรอบราคา 52 สัปดาห์"
     },
-    "hint": "TTM ถึง Q2 2569 (มิ.ย. 2026) • งบประกาศ 31 ก.ค. 2569"
+    "hint": "TTM ถึง Q3 2569 (ก.ย. 2026) • งบประกาศ 30 ต.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -181,193 +192,60 @@
     "cases": [
       {
         "growth": 2,
-        "exitMultiple": 18,
-        "divCum": 9.17,
-        "desc": "VIX ต่ำยาวนาน + fee compression จาก CME/Nasdaq กด volume และ de-rating เหลือ 18x"
+        "exitMultiple": 17,
+        "divCum": 10.8,
+        "desc": "ความผันผวนต่ำ ปริมาณซื้อขาย index options ชะลอ และตัวคูณถอยกลับไปขอบล่างของกรอบ 5 ปีที่วัดได้ (ราว 17x)"
       },
       {
         "growth": 8,
-        "exitMultiple": 22,
-        "divCum": 10.1,
-        "desc": "SPX/VIX options โตตามเทรนด์ 0DTE + Data & Access ขยายต่อเนื่อง ตัวคูณคงที่"
+        "exitMultiple": 19,
+        "divCum": 11.8,
+        "desc": "index options และ Data Vantage โตต่อในอัตราปานกลาง ตัวคูณกลับสู่มัธยฐาน 5 ปีของตัวเอง (ราว 19x)"
       },
       {
         "growth": 13,
-        "exitMultiple": 25,
-        "divCum": 10.89,
-        "desc": "prediction markets + extended trading hours ดัน revenue leap พร้อม re-rating กลับสู่ปลายกรอบ 52 สัปดาห์"
+        "exitMultiple": 22,
+        "divCum": 12.6,
+        "desc": "ปริมาณซื้อขายโตต่อเนื่องจากฐานสูง ผลิตภัณฑ์ใหม่เสริมรายได้ และตลาดให้ตัวคูณที่ขอบบนของกรอบ 5 ปี (ราว 22x)"
       }
     ],
     "exitDp": 0,
-    "note": "Base case อิง EPS CAGR +8% ซึ่งอนุรักษ์นิยมกว่าอัตราโตจริงช่วง FY2024 → TTM (EPS $7.21 → {{eps}}) เพราะปรับเผื่อ mean-reversion ของรอบความผันผวนสูง · CBOE มี recurring revenue จากสาย Data & Access ที่ให้ floor earnings แม้ VIX ต่ำ · ตัวเลขทั้งสามฉากคิดจากราคาเป้าเทียบจุดเข้า {{px}} ล้วน ๆ (ปันผลแสดงเป็นรายการแยกเพื่อความโปร่งใส) · ผลตอบแทนรวม 3 ปีของ base case = +30.3% หรือ +9.2% ต่อปี"
+    "note": "ฐาน EPS = adjusted TTM {{baseEps}} ซึ่งเป็นระดับสูงสุดในประวัติ · ตัวคูณออกทั้งสามฉากยึดกรอบ P/E ที่วัดได้ FY2021–FY2025 ไม่ใช่ตัวคูณปัจจุบัน · จุดเข้า {{px}} · ผลตอบแทนจากราคาของฉากฐาน {{scn.base.ret}} ใน 3 ปี (ปันผลแสดงแยก) — ตลาดกำลังให้ราคาการเติบโตหรือตัวคูณสูงกว่าฐานนี้"
   },
   "analyst": {
-    "target": 315.64,
-    "n": null,
+    "target": 374.6,
+    "n": 15,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา CBOE ทรงตัวในกรอบ $245–$258 ช่วง ต.ค.–ธ.ค. 2568 ก่อนไต่ขึ้นต่อเนื่องจนแตะจุดสูงสุดของรอบที่ $333.56 ในเดือน พ.ค. 2569 หนุนโดยปริมาณซื้อขาย SPX/VIX options ที่สูงจากความผันผวนของตลาดสหรัฐฯ จากนั้นดิ่งลงสู่จุดต่ำสุดของรอบที่ $242.67 ในเดือน มิ.ย. 2569 เมื่อ VIX คลายตัว ก่อนเด้งกลับแรงสู่ $310.23 ในเดือน ก.ค. 2569 หลังงบ Q2 2569 (ประกาศ 31 ก.ค. 2569) ออกมาแข็งแกร่ง ก่อนย่อมาที่ $300.20 ในเดือน ส.ค. 2569 และอ่อนลงต่อจนราคาล่าสุด {{px}} (ราคา ณ {{priceDate}}) — ราคาปัจจุบันอยู่ต่ำกว่ามูลค่าเหมาะสม {{fv}} ราว {{mos}}",
-    "valuation": "<b>วิธีถ่วงน้ำหนัก (กฎตระกูลสมมติฐาน):</b> ใช้สองวิธีจาก <b>สองตระกูลสมมติฐานที่อิสระต่อกัน</b> — ขา P/E ยึดตัวคูณที่ตลาดให้จริง ($295.09) ส่วน DCF ยึดกระแสเงินสดกับอัตราคิดลดของตัวเอง ($319.30) ⇒ FV = ($295.09 + $319.30) ÷ 2 = <b>{{fv}}</b> · <b>เหตุผลที่ไม่มีขา Forward P/E:</b> กำไรล่วงหน้าที่ผู้ให้ข้อมูลเผยแพร่ยังไม่ตรงกันว่าเป็นงวดใด (StockAnalysis คาด FY2026 ที่ $14.11 และ FY2027 ที่ $15.22 ต่อหุ้น ส่วน Yahoo ระบุ forward $15.22 ซึ่งตรงกับ FY2027 ไม่ใช่ปีงบถัดไป) และการถอดกำไรล่วงหน้าจาก \"ราคาปัจจุบัน ÷ ตัวคูณล่วงหน้า\" จะทำให้ขานั้นเป็นฟังก์ชันของราคาล้วน ๆ วนกลับมาหาราคาเดิม จึงตัดออกแทนที่จะใส่เป็นขาปลอม · ช่วงระหว่างสองวิธีต่างกันเพียง 1.08 เท่า สะท้อนธุรกิจที่กระแสเงินสดคาดการณ์ได้ค่อนข้างดี · เทียบเคียง: เป้าเฉลี่ยนักวิเคราะห์ 14 คนอยู่ที่ {{analyst.target}} สูงกว่า FV นี้ราว 2.7% (ใช้เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่ได้เป็นขาของ FV) · <b>ตัวคูณ P/E 23x</b> เทียบมัธยฐานย้อนหลัง 5 ปีของ CBOE เอง 23.4x (ช่วง 20.6–54.2x จากราคาเฉลี่ยรายปี ÷ EPS) จึงยึดค่าที่วัดจริง ไม่ได้อิงตัวคูณปัจจุบัน 21.3x · <b>ตรวจซ้ำ DCF:</b> FCF ปีที่ 1–5 = $1,885M / $1,998M / $2,118M / $2,245M / $2,379M คิดลด 9.0% รวม $8,182M · มูลค่าปลายทาง $2,379M × 1.025 ÷ (9.0% − 2.5%) = $37,521M คิดลดเหลือ $24,386M · บวกเงินสดสุทธิ $775M = $33,343M ÷ 104.43M หุ้น = $319.29",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} ({{mos}}) — มีส่วนเผื่อระดับปานกลาง แต่ยังไม่ถึงจุดซื้อ MOS 20% ที่ {{mos20}} นักลงทุนที่ต้องการส่วนเผื่อความปลอดภัยจริงจังควรรอปรับฐาน ส่วนนักวิเคราะห์ 14 คนให้เป้าเฉลี่ย 12 เดือนที่ {{analyst.target}} ({{analyst.pct}}) พร้อม consensus \"Hold\"",
-    "mos": "ส่วนเผื่อความปลอดภัยระดับปานกลาง — ราคาเทรดต่ำกว่า Fair Value {{fv}} แต่ยังไม่ถึงเกณฑ์ 20% · รอย่อเข้าเขต {{mos20}} ลงมาจึงมี margin of safety ตามเกณฑ์",
-    "verdictHeadline": "คุณภาพสูง — ราคาเทรดใกล้มูลค่าเหมาะสม รอส่วนเผื่อจึงค่อยสะสม",
-    "verdictBody": "CBOE เป็น \"infrastructure monopoly\" ของ global derivatives market ด้วย SPX options และ VIX franchise ที่ไม่มีคู่แข่งทดแทนได้ในระดับสิทธิ์ตามกฎหมาย ธุรกิจมีทั้ง recurring revenue จากสาย Data & Access ที่ไม่ขึ้นกับ volume โดยตรง และ transaction revenue ที่ได้ประโยชน์จาก structural growth ของตลาด options ระยะยาว งบ TTM ถึง Q2 2569 ยืนยันคุณภาพ: รายได้ $5,061M (+11.7%) · operating margin 36.0% · ROE 26.3% · FCF $1,875M และงบดุลที่เงินสด $2,355M มากกว่าหนี้ $1,580M อย่างไรก็ตามราคาปัจจุบันเทรดต่ำกว่ามูลค่าเหมาะสม {{mos}} ส่วนเผื่อความปลอดภัยจึงมีบ้างแต่ยังไม่ถึงเกณฑ์ 20% ที่ถือเป็นจุดเข้าเชิงมูลค่า และ EPS TTM ที่ทำสถิติสูงสุดยังมีความเสี่ยง mean-reversion ตามรอบ VIX",
-    "strategy": "ผู้ที่ถืออยู่แล้วถือต่อได้ · ผู้เริ่มสะสมใหม่ควรรอโซนใต้ {{mos20}} (MOS 20%+) ซึ่งมักเปิดให้เห็นเมื่อ VIX เข้าสู่ระบอบต่ำและ volume แผ่ว · ถือระยะยาว 3–5 ปี รับ EPS growth เป็นหลัก (ปันผล 1.06% เป็นส่วนเสริม ไม่ใช่เหตุผลถือ) · Stop/Re-evaluate หาก VIX กลับสู่ระบอบต่ำยาวนาน (<12 ต่อเนื่อง 1 ปี+) หรือกรอบกำกับดูแลเปลี่ยนกระทบสิทธิ์ SPX/VIX licensing",
-    "disclaimerSources": "ที่มา: Yahoo Finance (finance.yahoo.com), StockAnalysis.com, Digrin.com — ราคา ณ {{priceDate}}"
+    "chart": "ในรอบ 1 ปีที่ผ่านมาหุ้น CBOE เคลื่อนไหวผันผวน มีช่วงย่อแรงกลางรอบก่อนฟื้นกลับ จนล่าสุดอยู่ใกล้ขอบบนของกรอบ 52 สัปดาห์ ({{range52w.lo}}–{{range52w.hi}}) · ราคา {{px}} ณ {{priceDate}} สูงกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}})",
+    "valuation": "<b>วิธีประเมิน:</b> ใช้ฐานกำไรปรับปรุง (adjusted) ของบริษัทตลอดทั้งใบ เพราะกำไร GAAP ปี 2026 มีกำไรจากการขาย Cboe Australia ($71.5M) และรายการครั้งเดียวอื่น · สองขาคือ P/E ตัวคูณประวัติของตัวเอง ({{leg1}}) และ DCF ({{leg2}}) ถ่วงตระกูลละเท่ากัน ⇒ FV <b>{{fv}}</b> · สองขาห่างกันราว 1.16 เท่า<br><b>P/E:</b> ราคาเฉลี่ยรายปี ÷ adjusted EPS ปี 2021–2025 = 19.1x, 17.1x, 18.8x, 22.3x, 21.9x (มัธยฐาน 19.1x) × adjusted EPS TTM $13.93<br><b>DCF:</b> FCF ฐาน $1,684M (adjusted earnings TTM $1,462M × 1.15 ซึ่งเป็น FCF สะสม $4,890M ÷ adjusted earnings สะสม $4,246M ปี 2021–2025) โต 6% 5 ปี คิดลด 9% g ปลายทาง 2.5% บวกเงินสดสุทธิ $1,276M ÷ 104.33M หุ้น · FCF เป็นบวก, terminal value ราว 74.9% ของมูลค่า (ใกล้เพดาน 75%) และเมื่อเลื่อนฐาน FCF จาก $1,462M ถึง $2,530M มูลค่าขานี้เปลี่ยนไม่ถึง 2 เท่า (ราว $269–$456)<br><b>ความไว:</b> r 8.5%/9.5% ⇒ FV ราว $299/$276 · ตัวคูณ P/E 17.1–22.3x ⇒ FV ราว $273–$309 · ถ้าใช้ FCF ตามงบ TTM $2,530M ⇒ FV ราว $361 ซึ่งยังต่ำกว่าราคา<br><b>ดีลขายธุรกิจ:</b> Cboe ตกลงขาย Cboe Australia และ Cboe Canada ให้ TMX Group รวม $300M (ประกาศ เม.ย. 2026) ฝั่ง Australia ปิดแล้ว 31 ก.ค. 2026 ส่วนฝั่ง Canada งบ Q3 (30 ต.ค. 2026) ยังไม่รายงานว่าปิดดีล · ตัวเลขในใบใช้ตามงบที่รายงาน · สมมติฐานของผู้วิเคราะห์: ถ้าได้เงินส่วน Canada ไม่เกิน $150M และกำไรหายไปราว 1% ผลสุทธิต่อ FV ไม่ถึง $3 ต่อหุ้น ไม่เปลี่ยนข้อสรุป<br>เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} เป็นบริบทเท่านั้น ไม่ได้เป็นขาของ FV",
+    "gauge": "ราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) ยังไม่มีส่วนเผื่อความปลอดภัย · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} · เป้าเฉลี่ยนักวิเคราะห์ 15 คน {{analyst.target}} ({{analyst.pct}}) คำแนะนำเฉลี่ย Hold",
+    "mos": "ไม่มี margin of safety — ราคาสูงกว่ามูลค่าเหมาะสม {{fv}} แม้งบ Q3 2569 จะแข็งแกร่งมาก",
+    "verdictHeadline": "ธุรกิจคุณภาพสูงและโตแรง แต่ราคาเกินมูลค่าเหมาะสม",
+    "verdictBody": "งบ Q3 2569: net revenue $712.2M (+18%) · adjusted diluted EPS $3.63 (+36%) · GAAP EPS $4.08 (รวมกำไรจากการขาย Cboe Australia) · adjusted EBITDA margin 74.2% · บริษัทปรับเป้า organic net revenue ปี 2026 ขึ้นเป็น high teens และลดกรอบ adjusted opex เป็น $830–845M · FV ใหม่ {{fv}} อิงตัวคูณ P/E ของตัวเองในช่วง 2021–2025 ซึ่งต่ำกว่าที่ตลาดให้ตอนนี้มาก ความเสี่ยงหลักคือกำไรที่ฐานสูงอาจย่อตามรอบความผันผวน พร้อมกับตัวคูณที่หดกลับ",
+    "strategy": "ผู้ถืออยู่แล้วถือได้โดยติดตามปริมาณซื้อขาย index options และ Data Vantage · ผู้ที่ยังไม่มีควรรอราคาใกล้ {{fv}} หรือโซน {{mos20}} หากต้องการส่วนเผื่อ · ทบทวนเมื่อปริมาณซื้อขายชะลอหลายไตรมาสหรือกฎกำกับดูแลผลิตภัณฑ์ options เปลี่ยน · วันประกาศงบถัดไปราว 5 ก.พ. 2570",
+    "disclaimerSources": "ที่มา: Yahoo Finance, StockAnalysis.com, Cboe Q3 2026 earnings release (30 ต.ค. 2026) และ earnings releases ปีก่อน — ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธี",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "valHint": "เฉลี่ย 2 วิธี · สองตระกูลสมมติฐาน",
+    "chartHint": "ช่วงรอบ 1 ปีล่าสุด"
   },
   "catalysts": [
-    "<b>Monopoly SPX/VIX franchise:</b> CBOE ผูกขาดตลาด S&P 500 Index options และ VIX options/futures ทั่วโลก — ไม่มี substitute ทางกฎหมาย (licensed product) ทำให้ pricing power สูงมาก",
-    "<b>ปริมาณ options พุ่งระยะยาว:</b> Retail participation + 0DTE options (zero-days-to-expiry) เป็น secular trend ดัน ADV ของ SPX options สูงขึ้นทุกปี โดยไม่ต้องลงทุน capex มาก",
-    "<b>Data & Analytics expansion:</b> CBOE Data & Access Solutions (~35% net revenue) เป็น recurring subscription — margin สูง ไม่ขึ้นกับ trading volume โดยตรง ขยายต่อเนื่อง",
-    "<b>Extended trading hours (ETH):</b> CBOE เปิดตัว ETH สำหรับ equity options 24x5 — ดึงลูกค้าสถาบันระหว่างประเทศและ global traders สร้างโอกาส volume ใหม่",
-    "<b>Cboe Global expansion:</b> Cboe Europe และ Cboe Australia กระจาย revenue ออกจาก US — capture global derivatives growth โดยเฉพาะ APAC ที่ options ยังโต",
-    "<b>Prediction markets:</b> CBOE ได้รับ regulatory approval ขาย prediction market contracts บน economic events — blue-ocean revenue stream ใหม่ (2025–2026)"
+    "<b>Index options franchise:</b> สัญญาอนุญาตใช้ดัชนี S&P สำหรับ index options ขยายถึงปี 2051 · ปริมาณเฉลี่ยต่อวันของ index options Q3 6.05 ล้านสัญญา โตราว 24%",
+    "<b>Data Vantage:</b> net revenue Q3 $179.1M และบริษัทปรับเป้าโต organic ปี 2026 ขึ้นเป็น mid teens",
+    "<b>ผลิตภัณฑ์ใหม่:</b> SEC อนุมัติ event contracts อิง KPI ของบริษัท บริษัทวางแผนเปิดตัวเดือน พ.ย. 2026",
+    "<b>โฟกัสธุรกิจหลักและคุมต้นทุน:</b> ขาย Cboe Australia แล้ว รอปิดดีล Canada ยุติธุรกิจบางส่วน (เช่น หุ้นญี่ปุ่น, CEDX) และลดกรอบ adjusted opex",
+    "<b>คืนทุนผู้ถือหุ้น:</b> บอร์ดเพิ่มวงเงินซื้อหุ้นคืน $550M (22 ต.ค. 2026) เหลือใช้ได้ราว $1.0B · เงินสดมากกว่าหนี้"
   ],
   "risks": [
-    "<b>VIX cyclicality:</b> รายได้ options trading ผันผวนสูงตาม VIX — เมื่อตลาดสงบ (VIX <15) volume ร่วงแรง EPS TTM {{eps}} ที่ทำสถิติสูงสุดมีส่วนหนึ่งมาจาก high-vol environment ในรอบปีที่ผ่านมา จึงไม่ควรถือเป็นฐานถาวร",
+    "<b>VIX/ปริมาณซื้อขายเป็นวัฏจักร:</b> รายได้ค่าธรรมเนียมผันตามความผันผวน adjusted EPS TTM {{baseEps}} อยู่ระดับสูงสุด ไม่ควรถือเป็นฐานถาวร",
     "<b>Regulatory risk:</b> SEC/CFTC อาจเข้มงวดกฎ 0DTE options หรือ prediction markets — CBOE เป็น regulated exchange ที่ขึ้นกับ regulatory approval ทุกผลิตภัณฑ์ใหม่",
     "<b>Competition จาก CME/Nasdaq:</b> CME ขยาย equity derivatives, Nasdaq แข่งขันตลาด equity options — fee compression อาจกดดัน transaction revenue margin",
-    "<b>Technology disruption:</b> DeFi/on-chain derivatives เริ่มแย่ง market share derivatives — อาจลาม options ดั้งเดิมในระยะ 5–10 ปีข้างหน้า",
-    "<b>Valuation re-rating risk:</b> ดอกเบี้ยสูงยาวนานอาจ de-rate ตัวคูณกลุ่ม exchange จาก ~23x สู่ ~18–20x ทำให้ราคา sideways หรือย่อ แม้ EPS ยังโต (ดูฉาก Bear)"
+    "<b>Restructuring และรายการครั้งเดียว:</b> ค่าปรับโครงสร้าง $45.5M ในช่วง 9 เดือน และตั้งสำรองลูกหนี้ตั๋วเงินที่เกี่ยวกับ Consolidated Audit Trail $14.0M ใน Q3",
+    "<b>Valuation de-rating:</b> ตัวคูณปัจจุบันสูงกว่ากรอบ P/E ที่วัดได้ 2021–2025 (17.1–22.3x) หากตลาดกลับไปให้ตัวคูณเดิม ราคาอาจลงแม้ EPS ยังโต (ดูฉาก Bear/Base)"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS TTM $12.83 × P/E 23x — ตัวคูณตั้งไว้กลางกรอบที่หุ้นซื้อขายจริงตลอด 52 สัปดาห์ (ราคา {{px}} ถึง $371.18 คิดเป็นราว 18 ถึง 29 เท่าของกำไร) และใกล้เคียงกลุ่ม exchange อย่าง CME/ICE/NDAQ ที่ราว 22 ถึง 25 เท่า",
-      "ฐาน FCF ปรับให้เรียบ $1,778M (เฉลี่ย FY2025 $1,682M กับ TTM $1,875M เพื่อเลี่ยงยอดปีที่ความผันผวนสูงผิดปกติ) โตปีละ 6% เป็นเวลา 5 ปี · อัตราคิดลด r = 9.0% (ตั้งสูงกว่า CAPM ที่ได้จาก beta ต่ำ เพื่อความระมัดระวัง) · g ปลายทาง 2.5% · บวกเงินสดสุทธิ $775M · หารด้วยหุ้นคงเหลือ 104.43M หุ้น"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$315.64 (Hold)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +2%/ปี",
-        "rows": [
-          [
-            "ผลตอบแทน/ปี",
-            "-3.5%",
-            "py"
-          ],
-          [
-            "EPS ปี 3",
-            "~$13.62"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.17 (แสดงแยก)"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "ผลตอบแทน/ปี",
-            "+9.2%",
-            "py"
-          ],
-          [
-            "EPS ปี 3",
-            "~$16.16"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.10 (แสดงแยก)"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +13%/ปี",
-        "rows": [
-          [
-            "ผลตอบแทน/ปี",
-            "+19.3%",
-            "py"
-          ],
-          [
-            "EPS ปี 3",
-            "~$18.51"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.89 (แสดงแยก)"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      245.08,
-      355.57,
-      462.81
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • ผลตอบแทนคิดจากราคาเป้าอย่างเดียว (ปันผลแสดงแยก)",
-    "legend": [
-      {
-        "text": "ราคา CBOE",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 307.2,
-    "fvRange": [
-      295,
-      319
-    ],
-    "legValues": [
-      null,
-      319.3
-    ],
-    "cards": {
-      "range52w": {
-        "v": "17.7 – 28.9x",
-        "d": "กรอบราคา $227.15–$371.18 ÷ EPS $12.83"
-      },
-      "netIncome": {
-        "v": "$1,347M",
-        "d": "+23.0% เทียบ FY2025 ($1,095M)"
-      },
-      "fcf": {
-        "v": "$1,875M",
-        "d": "FCF yield ~6.0% · FY2025 $1,682M"
-      }
-    }
-  },
-  "_sig": "sha256:f62e60ffea104c31f4cda9bff88c2ce4356f36ea0d77b95411c9d66cc8be6707"
+  "_sig": "sha256:b98e2dce48bda7c0b0646588257e081ed610367700ac5dc7b69008de538c97f5"
 }
