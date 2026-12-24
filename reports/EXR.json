@@ -7,17 +7,17 @@
   "meta": {
     "company": "Extra Space Storage",
     "exchange": "NYSE",
-    "sub": "Self-storage REIT อันดับ 2 ของสหรัฐฯ (~4,344 สาขา · 335M+ ตร.ฟุต) • ควบรวม Life Storage (ก.ค. 2566) → ก้าวขึ้นเป็นผู้นำระดับชาติ • แพลตฟอร์มบริหาร third-party ~970+ สาขา + tech yield optimization • หุ้นปันผล ~4.7% · REIT (GAAP P/E ถูกกดด้วยค่าเสื่อมราคา — ใช้ประกอบกับ DDM)",
+    "sub": "Self-storage REIT รายใหญ่ของสหรัฐฯ • 4,411 สาขาใน 43 รัฐและ D.C. (30 ก.ย. 2569) • บริหารสาขาให้บุคคลอื่นและกิจการร่วมค้า 2,371 สาขา • ควบรวม Life Storage ปี 2566",
     "headerTags": [
       "Real Estate — Self-Storage REIT",
       "S&P 500"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "EXR Investor Relations"
+      "EXR Q3 2026 earnings release (27 ต.ค. 2569)"
     ],
     "themeLegacy": {
       "accent": "#FF5800",
@@ -94,57 +94,71 @@
   },
   "fundamentals": {
     "dps": 6.48,
-    "bvps": 63.41,
-    "shares": 220600000,
-    "eps": 4.52,
-    "revenue": 3410000000,
-    "roe": 7,
+    "bvps": 61.5,
+    "shares": 218098907,
+    "eps": 4.92,
+    "revenue": 3480000000,
+    "roe": 7.7,
     "roa": 3.5,
     "fy": {
       "period": "FY2025",
       "eps": 4.59
     },
-    "epsBasis": "adj-ttm"
+    "epsBasis": "gaap-ttm",
+    "ffoBasis": "coreFfo",
+    "ffoPerShare": 8.45,
+    "ffoForward": {
+      "value": 8.45,
+      "period": "FY2026E",
+      "low": 8.4,
+      "high": 8.5
+    }
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E Valuation (มัธยฐานประวัติ)",
+      "method": "pffo",
+      "label": "P/Core FFO (มัธยฐานประวัติ)",
+      "family": "market",
       "inputs": {
-        "multiple": 30.1,
-        "multipleSource": "median5y"
+        "multiple": 19.2,
+        "multipleSource": "median5y",
+        "multipleRange": [
+          17.4,
+          24
+        ],
+        "medianWindow": "FY2021–2025"
       },
-      "family": "market"
+      "note": "Core FFO/หุ้น TTM $8.45 (9 เดือนแรกปี 2569 บวกไตรมาส 4/2568 · ตรงกับกึ่งกลาง guidance FY2026) × ตัวคูณมัธยฐานของราคาเฉลี่ยรายปี ÷ Core FFO/หุ้นปีเดียวกัน FY2021–2025 (24.0x, 21.5x, 17.6x, 19.2x, 17.4x) · ตัวคูณมาจากประวัติ ไม่ใช่ตัวคูณปัจจุบัน ({{pffo}}) แม้จะใกล้กัน · Core FFO เป็นตัวเลข non-GAAP ของบริษัท"
     },
     {
       "method": "ddm",
       "label": "DDM / Gordon Growth Model",
+      "family": "rg",
       "inputs": {
         "g": 3,
         "r": 8
       },
-      "family": "rg"
+      "note": "อัตราเติบโตปันผลและผลตอบแทนที่ต้องการเป็นสมมติฐานของผู้วิเคราะห์ · ปันผลต่อไตรมาสยังไม่ขึ้นในช่วงหลัง จึงมีความเสี่ยงที่อัตราเติบโตจะสูงเกินไป (ดูความไวในย่อหน้าประเมินมูลค่า)"
     }
   ],
   "fvWeights": null,
   "metrics": {
     "cards": [
       "mcap",
+      "pffo",
+      {
+        "key": "ffoPerShare",
+        "tone": "pos"
+      },
       {
         "key": "eps",
         "tone": "neu"
       },
-      "custom:0",
       "pbv",
       {
         "key": "revenue",
         "tone": "none"
       },
-      {
-        "key": "epsFy",
-        "tone": "pos"
-      },
-      "custom:1",
       {
         "key": "roe",
         "tone": "none"
@@ -153,216 +167,112 @@
         "key": "yield",
         "tone": "pos"
       },
+      "custom:0",
+      "custom:1",
       "custom:2",
-      "custom:3",
-      "custom:4"
+      "custom:3"
     ],
     "custom": [
       {
-        "label": "EPS คาดการณ์ FY2026E",
-        "value": "$4.66",
-        "note": "FY2027E $4.79 (consensus StockAnalysis)",
-        "tone": "neu"
+        "label": "Guidance Core FFO FY2026",
+        "value": "$8.40–$8.50",
+        "note": "ปรับขึ้นจาก $8.25–$8.40 (27 ต.ค. 2569)",
+        "tone": "pos"
+      },
+      {
+        "label": "Same-store NOI Q3/2569",
+        "value": "+4.6%",
+        "note": "รายได้ +2.7% · ค่าใช้จ่าย −1.8% YoY",
+        "tone": "pos"
+      },
+      {
+        "label": "Occupancy สิ้น Q3",
+        "value": "94.0%",
+        "note": "same-store · ปีก่อน 93.7%"
       },
       {
         "label": "Net Debt / EBITDA",
-        "value": "~6.5x",
-        "note": "Net Debt ~$13.9B · หลัง merger LSI leverage สูง",
+        "value": "~5.7x",
+        "note": "ผู้วิเคราะห์คำนวณ: หนี้ 4 รายการหลัก $13.4B หักเงินสด ÷ (กำไรดำเนินงาน+ค่าเสื่อม Q3 ×4)",
         "tone": "neg"
-      },
-      {
-        "label": "Occupancy",
-        "value": "~92–93%",
-        "note": "Same-store physical occ. ทรงตัว post-COVID"
-      },
-      {
-        "label": "สาขาทั้งหมด",
-        "value": "4,344",
-        "note": "ใน 42 รัฐ · 3rd-party managed ~970+",
-        "tone": "neu"
-      },
-      {
-        "label": "Analyst Consensus",
-        "value": "Buy",
-        "note": "เป้าเฉลี่ย {{analyst.target}} (StockAnalysis) · Yahoo $158.80 (n=20)",
-        "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~220.6M shares",
-      "eps": "มัธยฐาน P/E 5 ปี 30.1x (ช่วง 26.7–38.6x)",
-      "pbv": "post-merger leverage สูง",
-      "revenue": "+3.7% YoY · FY2025 $3.38B",
-      "epsFy": "FY2024 $4.03 · FY2023 $4.74 · FFO ไม่ได้ตรวจซ้ำรอบนี้",
-      "roe": "GAAP ROE · อิง AFFO สูงกว่า GAAP",
-      "yield": "{{dps}}/sh ต่อปี · Ex-div มิ.ย. 2569"
+      "mcap": "หุ้นสามัญรวม OP units ~218.1M",
+      "pffo": "มัธยฐาน 5 ปี 19.2x (ช่วง 17.4–24.0x)",
+      "ffoPerShare": "TTM ถึง 30 ก.ย. 2569",
+      "eps": "GAAP TTM · ถูกกดด้วยค่าเสื่อมราคา",
+      "pbv": "BVPS จากส่วนของผู้ถือหุ้น ÷ หุ้นสามัญ 30 ก.ย. 2569",
+      "revenue": "TTM ถึง Q3/2569 · Q3 $889.8M",
+      "roe": "GAAP ROE (TTM)",
+      "yield": "{{dps}}/หุ้น ต่อปี ($1.62 ต่อไตรมาส)"
     },
-    "hint": "REIT — วัดด้วย FFO/AFFO ไม่ใช่ P/E"
+    "hint": "REIT — วัดด้วย Core FFO และปันผล"
   },
   "scenarios": {
     "years": 3,
     "divIncluded": false,
     "perYear": null,
-    "driver": "eps",
-    "exitMetric": "pe",
+    "driver": "ffo",
+    "exitMetric": "pffo",
+    "exitDp": 1,
     "cases": [
       {
         "growth": -2,
-        "exitMultiple": 26.7,
-        "divCum": 19,
-        "desc": "Street rate ลดต่อ, supply ล้น, leverage กดดัน"
+        "exitMultiple": 17.4,
+        "divCum": 19.44,
+        "desc": "ค่าเช่าลูกค้าใหม่อ่อน ต้นทุนดอกเบี้ยสูง ตัวคูณอยู่ที่ระดับต่ำสุดในรอบ 5 ปี ปันผลไม่ขึ้น"
       },
       {
-        "growth": 4,
-        "exitMultiple": 30.1,
-        "divCum": 20,
-        "desc": "Street rate ฟื้น, synergy merger เต็มที่, platform เติบโต"
+        "growth": 3,
+        "exitMultiple": 19.2,
+        "divCum": 20.62,
+        "desc": "same-store ฟื้นต่อเนื่องแบบค่อยเป็นค่อยไป ตัวคูณกลับสู่มัธยฐาน"
       },
       {
-        "growth": 7,
-        "exitMultiple": 33,
-        "divCum": 20,
-        "desc": "Consumer moves rebound, AI yield tech, sector re-rates"
+        "growth": 5,
+        "exitMultiple": 21.5,
+        "divCum": 21.44,
+        "desc": "supply ใหม่ลดลง ค่าเช่าเร่งตัว ดอกเบี้ยลด ตัวคูณสูงขึ้นใกล้ระดับปี 2565"
       }
     ],
-    "exitDp": 1,
-    "note": "<b>หมายเหตุ:</b> ฉากคำนวณจาก GAAP EPS TTM {{eps}} × P/E ออกที่อิงช่วงประวัติ 5 ปี (26.7x / 30.1x / 33x) — GAAP EPS ของ REIT ถูกกดด้วยค่าเสื่อมราคา จึงเป็นการประมาณคร่าว ๆ Base case สอดคล้องกับ FV: ราคาเป้าอยู่เหนือ FV เพราะรวมการเติบโตของ EPS 3 ปี และผลตอบแทนรวมยังได้ปันผลสะสมอีก ~$20/หุ้น ตัวแปรสำคัญ: (1) การฟื้นตัวของ street rates (2) Fed rate cuts ลดต้นทุน debt ~$13.9B (3) แพลตฟอร์ม 3rd-party management เติบโต ใน Bear case ราคาลดลงแต่ปันผลสะสม ~$19/3ปี ช่วยชดเชยบางส่วน"
+    "note": "<b>หมายเหตุ:</b> ฉากคำนวณจาก Core FFO/หุ้น TTM $8.45 × P/Core FFO ปลายทาง อัตราเติบโตและปันผลรวมเป็นสมมติฐานของผู้วิเคราะห์ ผลตอบแทนในตารางเป็นส่วนต่างราคา ยังไม่รวมปันผลสะสม · ราคาเป้า Base สูงกว่า FV เพราะรวมการเติบโต 3 ปี"
   },
   "analyst": {
-    "target": 159,
-    "n": null,
+    "target": 168.3,
+    "n": 20,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือน ต.ค. 2568 – ก.ย. 2569 เคลื่อนไหวในกรอบ $130–$151 สะท้อนความไม่แน่นอนของเซกเตอร์ self-storage ช่วง ธ.ค. 2568 ราคาแตะจุดต่ำสุดของกราฟที่ ~$130 ก่อนดีดขึ้นแรงใน ก.พ. 2569 สู่ $151 (จุดสูงสุดของกราฟ) จากนั้นย่อลงใน มี.ค. สู่ $131 ฟื้นสู่ $143–$148 ระหว่าง เม.ย.–ก.ค. แล้วอ่อนลงใน ส.ค.–ก.ย. สู่ราคาปัจจุบัน ราคาปลายกราฟสูงกว่าจุดเริ่มกราฟราว 2.4% (ยังไม่รวมปันผล ~4.7%/ปี)",
-    "valuation": "<b>หมายเหตุ:</b> FV = เฉลี่ยสองตระกูลอิสระ (P/E มัธยฐานประวัติ $136 และ DDM $133) เท่ากัน — ตัดขา P/FFO ออกเพราะรอบนี้ไม่มีข้อมูล FFO/ตัวคูณ P/FFO ที่วัดได้จากแหล่งที่เปิดตรวจ และตัดเป้านักวิเคราะห์ออกจาก FV (ใช้เป็นบริบทเท่านั้น: เฉลี่ย {{analyst.target}}) ความไว: ถ้าใช้ P/E ต่ำสุดในประวัติ 26.7x → $121 · สูงสุด 38.6x → $174 · P/E เป็น GAAP ซึ่งถูกกดด้วยค่าเสื่อมราคา (REIT) จึงมีความไม่แน่นอนสูง ณ ราคาปัจจุบัน {{px}} EXR ซื้อขายใกล้มูลค่าเหมาะสม {{fv}} ({{mos}}) — <i>fairly valued</i> เหมาะกับ income investor ที่ต้องการปันผล ~4.7%",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ใกล้ Fair Value {{fv}} ({{mos}}) — ยังไม่ถึงโซนเผื่อความปลอดภัย 20% ({{mos20}}) เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (consensus Buy) เป็นบริบทเท่านั้น ไม่ถูกนับใน FV สำหรับ value investor ที่ต้องการ MOS สูงกว่า ควรรอราคาลงสู่ {{mos20}} ขึ้นไป",
-    "mos": "MOS ต่ำ — ราคาอยู่ใกล้/สูงกว่ามูลค่าเหมาะสมเล็กน้อย ยังไม่ถึงโซน MOS 20%",
-    "verdictHeadline": "EXR: Self-Storage Leader ใกล้ Fair Value — Dividend Shield แต่ MOS ยังต่ำ",
-    "verdictBody": "Extra Space Storage คือ self-storage REIT อันดับ 2 ของสหรัฐฯ ที่สร้างขึ้นจากการควบรวม Life Storage ปี 2566 ทำให้มีสาขา 4,344 แห่งและแพลตฟอร์มบริหาร third-party ที่แข็งแกร่ง ณ ราคา {{px}} EXR ซื้อขายที่ P/E ~30.2x (ใกล้มัธยฐานประวัติ 5 ปี 30.1x) dividend yield ~4.7% และ MOS {{mos}} เทียบ Fair Value {{fv}} ที่ประมาณการไว้ ภาพรวม: ราคา \"ยุติธรรม\" สำหรับ income investor แต่ยังไม่ถึงโซน deep value สำหรับ value investor",
-    "strategy": "สำหรับ <b>income investor</b> — EXR ที่ราคานี้ให้ปันผล ~4.7% + โอกาส capital gain หาก sector ฟื้น เหมาะสำหรับ <b>ทยอยสะสมเล็กน้อย</b> สำหรับ <b>value investor</b> — รอราคาต่ำกว่า {{mos20}} (MOS 20%) จะน่าสนใจกว่า · ปัจจัยเฝ้าดู: street rate trend รายไตรมาส + Fed rate cuts + supply pipeline 2570–71",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา ณ 25 ก.ย. 2569 · EPS TTM $4.52 · forecast FY2026E $4.66 · เป้าเฉลี่ย {{analyst.target}} · 52w $125.71–$158.88), Yahoo Finance (EPS TTM $4.53 · เป้าเฉลี่ย $158.80 n=20 · chart รายเดือน) — ราคา 2 แหล่งต่างกัน 0% · EPS ต่างกัน 0.2% (อยู่ในเกณฑ์ ≤2%) · ตัวเลข FFO/Core FFO guidance ไม่ได้ตรวจซ้ำรอบนี้ จึงไม่นำมาใช้ใน FV"
+    "chart": "ราคาปิดรายเดือนรอบหนึ่งปีแกว่งตัวแล้วฟื้นขึ้นมาใกล้ด้านบนของกรอบ 52 สัปดาห์ ({{range52w.lo}}–{{range52w.hi}}) ผลตอบแทนราคา {{chg}} ยังไม่รวมปันผล",
+    "valuation": "<b>หมายเหตุ:</b> FV เฉลี่ยเท่ากันสองตระกูล คือ P/Core FFO มัธยฐานประวัติ ({{leg1}}) และ DDM ({{leg2}}) ความไว: ตัวคูณ 17.4x–24.0x ให้กรอบกว้างตั้งแต่ใกล้ FV ถึงราว $203 · DDM เมื่อ g 2% ได้ราว $110 และเมื่อ r 7.5%–8.5% ได้ราว $121–$148 · ไม่ใช้ DCF และเป้านักวิเคราะห์ ({{analyst.target}}) เป็นบริบทเท่านั้น ณ ราคา {{px}} MOS อยู่ที่ {{mos}} เทียบ FV {{fv}}",
+    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} ({{mos}}) จึงยังไม่มีส่วนเผื่อความปลอดภัย โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "MOS ติดลบ — ราคาเกินมูลค่าเหมาะสมที่ประเมินเล็กน้อย ยังไม่ถึงโซนเผื่อความปลอดภัย",
+    "verdictHeadline": "EXR: ผลประกอบการดีขึ้น แต่ราคาเกินมูลค่าเหมาะสมเล็กน้อย",
+    "verdictBody": "Q3/2569 Core FFO/หุ้น $2.17 (+4.3% YoY) same-store NOI +4.6% และบริษัทปรับ guidance Core FFO ปี 2569 ขึ้นเป็น $8.40–$8.50 ณ ราคา {{px}} คิดเป็น P/Core FFO {{pffo}} เทียบ Fair Value {{fv}} ({{mos}}) เงินปันผลให้ผลตอบแทน {{yield}} แต่ราคายังไม่เปิดส่วนเผื่อความปลอดภัย",
+    "strategy": "ผู้เน้นเงินปันผลที่ถืออยู่แล้วอาจ<b>ถือต่อ</b>และติดตามการฟื้นของ same-store · ผู้เน้นมูลค่าควรรอราคาใกล้ {{mos20}} (MOS 20%) · ปัจจัยเฝ้าดู: guidance ปี 2570 ดอกเบี้ย supply ใหม่ และการเปลี่ยน CEO ต้นปี 2570",
+    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com และ Yahoo Finance (ราคาและ EPS TTM ตรงกัน · เป้าเฉลี่ย {{analyst.target}}) · Core FFO, guidance, งบดุล จากข่าวผลประกอบการ Q3/2569 ของบริษัท (27 ต.ค. 2569) อ่านผ่านสำเนาบน Finviz · Core FFO รายปี 2564, 2565, 2567, 2568 จากข่าวผลประกอบการของบริษัท · ปี 2566 จากสรุปผลการค้นหา (ไม่กระทบค่ามัธยฐาน)"
   },
   "text": {
-    "valHint": "3 วิธี เหมาะกับ REIT",
-    "disclaimerAssump": " P/FFO เป้าหมาย, อัตราเติบโต FFO (g), required return (r) และ cap rate EXR เป็น REIT — GAAP EPS ไม่เหมาะวัดมูลค่า ใช้ FFO/AFFO เป็นหลัก"
+    "valHint": "2 วิธี: P/Core FFO และ DDM",
+    "disclaimerAssump": " ตัวคูณ P/Core FFO, อัตราเติบโตปันผล (g), required return (r) และอัตราเติบโต Core FFO ในฉาก · EXR เป็น REIT จึงใช้ Core FFO แทน GAAP EPS"
   },
   "catalysts": [
-    "<b>Street rate recovery:</b> ราคาเช่าต่อหน่วยลดลงหนักตั้งแต่ปลาย 2566 แต่ supply pipeline 2570+ คาดลดลง — เมื่อ oversupply หายไป EXR ได้ประโยชน์สูงสุดจาก scale และ national marketing",
-    "<b>Life Storage synergy เต็มที่:</b> ปีที่ 3–4 หลัง merger ก.ค. 2566 คาดประหยัดค่าใช้จ่าย + cross-selling เต็มประสิทธิภาพ ดัน FFO margin สูงขึ้น",
-    "<b>Third-party management platform:</b> ~970+ สาขาที่บริหารให้คนอื่น สร้าง fee income โดยใช้ทุนน้อย — asset-light revenue ช่วยขยาย FFO และลด debt/asset",
-    "<b>Tech yield optimization:</b> ระบบ dynamic pricing + AI ช่วยเพิ่ม revenue per occupied unit 2–4% โดยไม่ต้องเพิ่มสาขา",
-    "<b>การลดดอกเบี้ย Fed:</b> net debt ~$13.9B sensitivity สูง — ทุก 100 bps ที่ลดช่วยประหยัด ~$100–140M/ปี หนุน FFO และ P/FFO multiple",
-    "<b>Demographics + mobility:</b> Gen Z/Millennial ย้ายบ้านบ่อย + aging population ลดขนาดบ้าน = demand self-storage เชิงโครงสร้างระยะยาว"
+    "<b>Same-store ฟื้น:</b> Q3/2569 รายได้ +2.7% ค่าใช้จ่าย −1.8% NOI +4.6% และ occupancy สิ้นงวด 94.0%",
+    "<b>Guidance ปรับขึ้น:</b> Core FFO FY2026 $8.40–$8.50 และ same-store NOI +2.5% ถึง +3.5%",
+    "<b>แพลตฟอร์มบริหารสาขา:</b> บริหารให้บุคคลอื่น 1,963 สาขา และกิจการร่วมค้า 408 สาขา สร้างรายได้ค่าบริการโดยใช้ทุนน้อย",
+    "<b>ซื้อหุ้นคืน:</b> ไตรมาส 3 ซื้อคืน $327.1M และอนุมัติวงเงินใหม่ $500M เมื่อ 15 ต.ค. 2569",
+    "<b>ลงทุนต่อเนื่อง:</b> ซื้อสาขาและลงทุนผ่าน JV พร้อมธุรกิจ bridge loan คงค้างราว $1.4B"
   ],
   "risks": [
-    "<b>Leverage สูง:</b> Net Debt/EBITDA ~6.5x หลัง merger LSI สูงกว่า PSA (~5x) — ดอกเบี้ยขาขึ้นหรือ re-financing ในเวลาไม่ดีกดดัน FCF; มีพันธบัตร $550M ใหม่ใน มิ.ย. 2569",
-    "<b>Oversupply self-storage:</b> ปี 2567–2568 supply ใหม่ทะลักออกมา ส่งผลให้ street rates ต่ำกว่า in-place rates — ถ้า pipeline ไม่ลดตามคาด street rate จะฟื้นช้า",
-    "<b>Consumer move slowdown:</b> ตลาดอสังหาฯ ยังซบ mortgage rates สูง คนย้ายบ้านน้อยลง = demand รายใหม่ลดลง; occ. ~92% ต่ำกว่า peak 95%+ ปี 2564–65",
-    "<b>อัตราดอกเบี้ยระยะยาวสูง:</b> cap rate expansion กดดัน P/FFO multiple และ NAV — Fed cut ช้ากว่าคาดกด REIT ทั้งกลุ่ม",
-    "<b>Competition PSA & CUBE:</b> PSA ใหญ่สุดในโลกมีงบ R&D สูงกว่า; CUBE เน้น infill urban demand เสถียรกว่า — EXR ต้องรักษา tech & marketing edge",
-    "<b>Geographic concentration:</b> Sunbelt states (FL, TX, AZ) มีสาขาหนาแน่น — ภัยธรรมชาติหรือ population outflow จาก Sunbelt อาจกระทบ revenue"
+    "<b>หนี้และดอกเบี้ย:</b> อัตราดอกเบี้ยเฉลี่ย 4.4% อายุหนี้เฉลี่ยราว 4 ปี การรีไฟแนนซ์ในช่วงดอกเบี้ยสูงกด FFO",
+    "<b>ปันผลไม่ขึ้น:</b> ปันผลต่อไตรมาสทรงที่ $1.62 สมมติฐานการเติบโตใน DDM อาจสูงเกินไป",
+    "<b>Oversupply และการแข่งขันด้านราคา:</b> supply ใหม่ในบางตลาดอาจกดค่าเช่าลูกค้าใหม่",
+    "<b>ความต้องการจากการย้ายบ้าน:</b> ตลาดที่อยู่อาศัยซบเซาลดลูกค้าใหม่",
+    "<b>เปลี่ยนผู้นำ:</b> Noah Springer รับตำแหน่ง CEO 1 ม.ค. 2570 แทน Joe Margolis ที่เกษียณ",
+    "<b>คู่แข่งรายใหญ่:</b> การแข่งขันจาก REIT self-storage รายอื่นด้านเทคโนโลยีและการตลาด"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $4.52 (TTM ปรับลด) × P/E 30.1x — 30.1x คือมัธยฐาน 5 ปีที่วัดจริง (ราคาเฉลี่ยรายปี ÷ EPS ปรับลด FY2021–FY2025, ช่วง 26.7–38.6x) ที่มาคือประวัติ ไม่ได้ลอกจาก P/E ปัจจุบัน (~30.2x ซึ่งบังเอิญใกล้กัน) · ข้อจำกัด: GAAP EPS ของ REIT ถูกกดด้วยค่าเสื่อมราคา",
-      "D₁ = ปันผล $6.48 × (1+3%) = $6.67; g 3%, r 8.0% → FV = $6.67 / (8%−3%) = $133 — ปันผลเติบโตปานกลาง 3%/ปี; r 8% = risk-free ~4.3% + REIT premium ~3.7% (leverage, sector risk) อิงได้จาก dividend ที่จ่ายสม่ำเสมอ"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$159.00 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.25"
-          ],
-          [
-            "P/E ออก",
-            "26.7x (ต่ำสุด 5 ปี)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$19.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +4%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.08"
-          ],
-          [
-            "P/E ออก",
-            "30.1x (มัธยฐาน 5 ปี)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$20.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.54"
-          ],
-          [
-            "P/E ออก",
-            "33x (ระหว่างมัธยฐานกับสูงสุด)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$20.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      114,
-      153,
-      183
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$4.52 (TTM)",
-    "legend": [
-      {
-        "text": "ราคา EXR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 135,
-    "fvRange": [
-      133,
-      136
-    ]
-  },
-  "_sig": "sha256:1280c63202a0c8e83f0608737516d650275411bd3102caa3739a0b411268c8b0"
+  "_sig": "sha256:9eb1aefd4012680cd8b2796939642d5ecfd08c78047fd9b9b4fb23ba5a1db961"
 }
