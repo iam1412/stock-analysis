@@ -7,17 +7,17 @@
   "meta": {
     "company": "Digital Realty Trust, Inc.",
     "exchange": "NYSE",
-    "sub": "REIT ดาต้าเซ็นเตอร์ระดับโลก • 310 data centers (ณ 30 มิ.ย. 69) • colocation + hyperscale + interconnection (PlatformDIGITAL) • ได้ประโยชน์ AI/cloud demand",
+    "sub": "REIT ดาต้าเซ็นเตอร์ระดับโลก • 311 data centers (ณ 30 ก.ย. 69) • colocation + hyperscale + interconnection (PlatformDIGITAL) • ได้ประโยชน์ AI/cloud demand",
     "headerTags": [
       "Data Center REIT",
       "Real Estate"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "SEC 8-K (Digital Realty)",
+      "SEC 8-K ผลประกอบการ Q3/69 (29 ต.ค. 69)",
       "Macrotrends"
     ],
     "themeLegacy": {
@@ -95,54 +95,51 @@
   },
   "fundamentals": {
     "dps": 4.88,
-    "bvps": 95.6,
-    "shares": 377663727,
-    "eps": 2.08,
-    "roe": 2.9,
-    "roa": 1.8,
-    "revenue": 6110000000,
-    "backlog": 1900000000,
-    "beta": 0.8,
-    "epsBasis": "gaap-ttm"
+    "bvps": 73.04,
+    "shares": 384974884,
+    "eps": 2.39,
+    "roe": 3.34,
+    "roa": 1.68,
+    "revenue": 7100000000,
+    "backlog": 2500000000,
+    "beta": 1.02,
+    "epsBasis": "gaap-ttm",
+    "ffoPerShare": 8.13,
+    "ebitda": 3180000000,
+    "netDebt": 20089000000
   },
   "legs": [
     {
       "method": "pffo",
-      "label": "P/FFO (TTM)",
+      "label": "P/FFO (Core FFO TTM)",
       "inputs": {
         "multiple": 22.2,
         "multipleSource": "median5y"
       },
-      "override": {
-        "ffoPerShare": 7.92,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "family": "market",
+      "note": "Core FFO/share TTM $8.13 ไม่รวม net promote (Q4/68 1.86 + Q1/69 2.04 + Q2/69 2.13 + Q3/69 2.10) • 22.2x = มัธยฐาน FY21–FY25 (ราคาเฉลี่ยงวด ÷ Core FFO รายปี) ไม่ได้มาจากตัวคูณปัจจุบัน"
     },
     {
-      "method": "pffo",
-      "label": "Forward P/FFO (FY26E) — ตระกูลเดียวกัน นับเสียงเดียว",
+      "method": "evebitda",
+      "label": "EV/EBITDA",
       "inputs": {
-        "multiple": 22.2,
-        "multipleSource": "author"
+        "multiple": 26.9,
+        "multipleSource": "median5y"
       },
-      "override": {
-        "ffoPerShare": 8.175,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "family": "market",
+      "note": "EBITDA TTM ~$3.18B (กำไรดำเนินงาน + D&A จาก StockAnalysis $3.37B หัก net promote ครั้งเดียว ~$0.19B) • หนี้สุทธิ ~$20.09B ณ 30 ก.ย. 69 • 26.9x = มัธยฐาน FY21–FY25 ที่คิดจาก (ราคาเฉลี่ยปีนั้น × หุ้นสิ้นปี + หนี้สุทธิ) ÷ EBITDA ได้ 28.7/26.6/23.6/28.9/26.9x"
     }
   ],
   "fvWeights": null,
   "metrics": {
     "cards": [
       "mcap",
+      "pffo",
       "custom:0",
-      "custom:1",
       "pbv",
-      "custom:2",
+      "custom:1",
       "eps",
-      "custom:3",
+      "custom:2",
       "roe",
       "revenue",
       {
@@ -154,37 +151,31 @@
     ],
     "custom": [
       {
-        "label": "P/FFO (TTM)",
-        "value": "~23.0x",
-        "note": "Core FFO/share $7.92 (TTM ไม่รวม net promote $188M ใน 2Q69 = 2.13+2.04+1.86+1.89 จาก 8-K); GAAP EPS ~{{eps}} → P/E ~87.6x ไม่สื่อความหมาย REIT",
-        "tone": "neu"
-      },
-      {
         "label": "P/FFO มัธยฐาน ~5 ปี",
         "value": "~22.2x",
-        "note": "FY21–FY25 วัดจริง (ราคาเฉลี่ยงวด ÷ Core FFO จาก 8-K) ช่วง 17.8–23.5x; ปัจจุบัน premium เล็กน้อย"
+        "note": "FY21–FY25 (ราคาเฉลี่ยงวด ÷ Core FFO) ช่วง 17.8–23.5x"
       },
       {
         "label": "Core FFO/Share FY25",
         "value": "$7.39",
-        "note": "+10.0% YoY จาก $6.72 (FY24; ผลรวม 4 ไตรมาสจาก 8-K)"
+        "note": "+10.0% YoY จาก $6.72 (FY24)"
       },
       {
-        "label": "FFO Growth FY26E",
-        "value": "+10–11%",
-        "note": "Guidance $8.15–$8.20/share สำหรับ FY2026 (ปรับขึ้นใน Q2/69)",
+        "label": "Guidance Core FFO FY26E",
+        "value": "$8.30–$8.35",
+        "note": "ไม่รวม net promote • ปรับขึ้นจาก $8.15–$8.20 (29 ต.ค. 69)",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~377.7M shares (รวมทุกคลาส)",
-      "pbv": "BVPS ~$95.6 (REIT มักซื้อขายเหนือ book)",
-      "eps": "ต่ำกว่า FFO เพราะ D&A สูง (ปกติสำหรับ REIT)",
-      "roe": "REIT leverage ~4.7x Net Debt/EBITDA (2Q69)",
-      "revenue": "TTM จาก StockAnalysis; 2Q69 รายได้ $1.9B (+29% YoY จาก 8-K)",
-      "backlog": "record · Signed-but-not-commenced backlog หลัง Q2/69 (100% share; $1.4B ตามสัดส่วน DLR); bookings $307M ใน Q2; renewal +25.4% (cash)",
+      "mcap": "~385.0M หุ้น+หน่วย (รวมหุ้นที่ออกให้ Teraco หลังสิ้นไตรมาส)",
+      "pbv": "BVPS ~$73 (REIT มักซื้อขายเหนือ book)",
+      "eps": "ต่ำกว่า FFO เพราะค่าเสื่อมสูง (ปกติสำหรับ REIT)",
+      "roe": "Net Debt/Adj. EBITDA 5.2x (Q3/69)",
+      "revenue": "9 เดือนแรกปี 69 $5.46B + Q4/68",
+      "backlog": "สูงสุดใหม่ • signed-but-not-commenced 100% share ($1.8B ตามสัดส่วน DLR); bookings Q3 $855M",
       "yield": "{{dps}}/share ต่อปี (รายไตรมาส $1.22/share)",
-      "beta": "ความผันผวนต่ำกว่าตลาดรวม (REIT defensive)"
+      "beta": "Beta 5 ปีตาม StockAnalysis"
     },
     "hint": "REIT — ใช้ Core FFO/share แทน GAAP EPS"
   },
@@ -198,157 +189,65 @@
       {
         "exitMultiple": 17.8,
         "divCum": 14.64,
-        "desc": "ดอกเบี้ยสูง กด REIT; FFO โตช้า; P/FFO ลดลงสู่ต่ำสุด 5 ปี (17.8x, FY23)"
+        "desc": "ดอกเบี้ยสูง กด REIT; FFO โตช้า; P/FFO ลงสู่ต่ำสุด 5 ปี (17.8x)",
+        "growth": 3
       },
       {
         "exitMultiple": 22.2,
         "divCum": 14.64,
-        "desc": "AI/cloud demand ต่อเนื่อง; FFO โต steady; ออกที่มัธยฐาน 5 ปี"
+        "desc": "AI/cloud demand ต่อเนื่อง; FFO โตสม่ำเสมอ; ออกที่มัธยฐาน 5 ปี",
+        "growth": 6
       },
       {
         "exitMultiple": 23.5,
         "divCum": 14.64,
-        "desc": "AI boom เร่งตัว; pricing power; P/FFO กลับสูงสุด 5 ปี (23.5x, FY21)"
+        "desc": "AI boom เร่งตัว backlog แปลงเป็นรายได้เร็ว; P/FFO กลับสูงสุด 5 ปี (23.5x)",
+        "growth": 9
       }
     ],
     "exitDp": 1,
     "baseOverride": {
-      "value": 7.92,
-      "why": "ฐานฉากที่ผู้เขียนใช้ (ตัวตั้งที่ขาประเมินพิมพ์)"
+      "value": 8.13,
+      "why": "Core FFO TTM ถึง Q3/69 ไม่รวม net promote"
     },
-    "note": "การฉายภาพใช้ Core FFO/share เป็นตัวชี้วัดหลัก (ปกติสำหรับ REIT) แทน GAAP EPS ซึ่งถูกกด D&A สูง ปันผลรวม 3 ปี ~$14.64 (อิง {{dps}}/ปี คงที่ — DLR มีประวัติขึ้นปันผลสม่ำเสมอ) รวมในทุก scenario Equity issuance เพื่อ fund การพัฒนา (ATM ~13.5M หุ้นตั้งแต่ต้นปี 69 ตาม 8-K) อาจ dilute FFO/share growth ซึ่งไม่ได้หักในตัวเลขที่แสดง Base case เป้า {{scn.base.tgt}} จากจุดเข้า {{px}} (ยังไม่รวมปันผลอีก ~{{scn.base.div}}) สอดคล้อง FV ที่โตตาม FFO ~6%/ปี 3 ปี (จึงสูงกว่า FV ปัจจุบัน) ไม่ได้อิงเป้านักวิเคราะห์; Bear/Bull ใช้ขอบล่าง/บนของ P/FFO ที่วัดจริง (17.8x/23.5x); FFO ฐานไม่รวม net promote ครั้งเดียว"
+    "note": "การฉายภาพใช้ Core FFO/share แทน GAAP EPS ปันผลรวม 3 ปี ~$14.64 (อิง {{dps}}/ปี คงที่) อัตราเติบโตเป็นสมมติฐานของเรา การออกหุ้นเพื่อ fund การพัฒนา (ATM ~15.9M หุ้นใน 9 เดือนแรกปี 69) อาจเจือจาง Core FFO/share ซึ่งไม่ได้หักแยก Base case เป้า {{scn.base.tgt}} จากจุดเข้า {{px}} (ยังไม่รวมปันผล) สูงกว่า FV ปัจจุบันเพราะสมมติให้ FFO โต 3 ปี"
   },
   "analyst": {
-    "target": 223.48,
-    "n": null,
+    "target": 221.91,
+    "n": 33,
     "rating": "Strong Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา DLR เริ่มต้นกราฟที่ <b>$170.41 (ต.ค. 68)</b> ก่อนปรับลงแตะจุดต่ำสุดรอบปีที่ <b>$154.71 (ธ.ค. 68)</b> ปลาย ธ.ค. 68 – ต้นปี 69 ฟื้นตัวต่อเนื่อง <b>เม.ย. 69 ทะลุ $200 (จุดสูงสุดรายเดือน $200.94)</b> <b>23 ก.ค. 69 ผลประกอบการ Q2/69</b> core FFO (ไม่รวม net promote) $2.13/share (+14% YoY) + ปรับเพิ่ม guidance ทั้งปีเป็น $8.15–$8.20 ก่อนราคาย่อลงในเดือนถัดมา ปัจจุบัน <b>{{px}}</b> เทียบต้นกราฟ $170.41 ≈ <b>+6.9%</b>",
-    "valuation": "วิธี TTM ({{fvLow}}) สะท้อน Core FFO 4 ไตรมาสล่าสุด (2.13+2.04+1.86+1.89 ไม่รวม net promote $188M ที่เป็นรายการครั้งเดียว) วิธี FY26E ({{fvHigh}}) อิงกึ่งกลาง guidance ที่บริษัทประกาศใน 8-K ทั้ง 2 วิธีเป็นตระกูล P/FFO เดียวกัน (นับเป็นหนึ่งเสียง — valuation ตระกูลเดียว) ตัวคูณ 22.2x วัดจริงจาก Core FFO รายปีใน 8-K (FY21 6.53 · FY22 6.71 · FY23 6.59 · FY24 6.72 · FY25 7.39 = ผลรวม 4 ไตรมาส) เทียบราคาเฉลี่ยรายเดือนของปีนั้น ได้ 23.5/18.7/17.8/23.3/22.2x (ช่วง 17.8–23.5x) ค่าเฉลี่ย 2 วิธี = $178.66 ปัดเป็น <b>{{fv}}</b> ความไวต่อตัวคูณ: ที่ 20x FV ≈ $161 (ราคาปัจจุบันสูงกว่า ~13%) ที่ 23.5x FV ≈ $189 (ราคาปัจจุบันต่ำกว่า ~3.6%) — ผลจึงอ่อนไหวต่อตัวคูณมาก เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV การใช้ P/FFO แทน GAAP P/E เหมาะสมกว่า เนื่องจาก REIT มี D&A สูงทำให้ GAAP EPS ต่ำกว่าความเป็นจริงของกระแสเงินสด",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} เล็กน้อย ({{mos}}) แม้ Q2/69 core FFO (ไม่รวม net promote) โต +14% YoY และ guidance ปรับขึ้น — ตลาดจ่าย ~23.0x P/FFO เทียบมัธยฐาน 5 ปี 22.2x โซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} เป็นจุดสะสมที่น่าสนใจ หาก REIT sector ปรับฐานจากความกังวลดอกเบี้ย เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}} upside) บ่งชี้ว่านักวิเคราะห์ยังมองบวกกว่าราคาตลาดปัจจุบัน (ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV)",
-    "mos": "ราคาเต็มมูลค่า (สูงกว่า FV เล็กน้อย) — ไม่มี Margin of Safety สำหรับ value investor; รอย่อ MOS 20% (~{{mos20}})",
-    "verdictHeadline": "คุณภาพดี — ราคาพอเหมาะ รอย่อสะสม",
-    "verdictBody": "Digital Realty เป็น data-center REIT ระดับโลกที่มี interconnection moat ผ่าน PlatformDIGITAL ได้ประโยชน์ตรงจาก AI/cloud demand ระลอกใหม่ leasing backlog record $1.9B (100% share) และ net promote $188M จาก development JV สะท้อนความแข็งแกร่งของธุรกิจ Q2/69 core FFO (ไม่รวม net promote) $2.13/share (+14% YoY) + ปรับเพิ่ม guidance ทั้งปีเป็น $8.15–$8.20 อย่างไรก็ตาม P/FFO ปัจจุบัน ~23.0x สูงกว่ามัธยฐาน 5 ปี 22.2x ทำให้ MOS {{mos}} เทียบกับ Fair Value {{fv}} ขณะที่นักวิเคราะห์เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) มองบวกกว่าฝั่งเรา กลยุทธ์: ถือได้สำหรับผู้มีอยู่แล้ว หากต้องการเพิ่ม Position รอโซน MOS 20% ({{mos20}}) จะได้ margin of safety ที่ดีขึ้นชัดเจน",
-    "strategy": "ถือต่อสำหรับผู้มีอยู่แล้ว (AI tailwind + ปันผล 2.68% สม่ำเสมอ) — นักลงทุนใหม่รอโซน MOS 20% ({{mos20}}) เพื่อ margin of safety ที่ดีกว่า; DLR เทียบ EQIX คล้ายกัน — เลือกได้ตามกลยุทธ์ (DLR เน้น hyperscale scale, EQIX เน้น colo/IX premium)",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com / Yahoo Finance / Digital Realty Investor Relations (digitalrealty.com/investors) / Macrotrends"
+    "chart": "กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}} – {{range52w.hi}} ราคาปัจจุบัน <b>{{px}}</b> ({{chg}}) ระหว่างปีราคาเคยขึ้นไปใกล้กรอบบนก่อนย่อลง ขณะที่ผลประกอบการ Q3/69 (29 ต.ค. 69) ทำ bookings สูงสุดใหม่และปรับเพิ่ม guidance ทั้งปีเป็น $8.30–$8.35",
+    "valuation": "สองวิธีเป็นวิธีต่างกัน แต่ <b>ทั้งคู่อิงตัวคูณตลาดในอดีตของ DLR เอง</b> (ตระกูลเดียวกัน) จึงไม่ใช่หลักฐานอิสระจากตลาด และตัวคูณเป้าทั้งสองบังเอิญอยู่ใกล้ตัวคูณปัจจุบัน (หุ้นซื้อขายแถวค่ากลางของตัวเอง) MOS ที่ใกล้ศูนย์จึงแปลว่าไม่ถูกไม่แพงเมื่อเทียบประวัติตัวเองเท่านั้น วิธี P/FFO ได้ {{leg1}} และ EV/EBITDA ได้ {{leg2}} เฉลี่ยเป็น <b>{{fv}}</b> ความไว: P/FFO ช่วง 17.8–23.5x ให้ ~$145–$191; EV/EBITDA ช่วง 23.6–28.9x ให้ ~$143–$187 หากไม่หัก net promote ออกจาก EBITDA ขา EV/EBITDA จะสูงขึ้นราว $13 (มูลค่าเหมาะสมสูงขึ้นราว $6–7) ซึ่งไม่เปลี่ยนข้อสรุปว่าราคาอยู่แถวมูลค่าเหมาะสม ตัวคูณ EV ย้อนหลังใช้หนี้สุทธิอย่างเดียวทั้งอดีตและปัจจุบัน ไม่รวมหุ้นบุริมสิทธิและส่วนได้เสียที่ไม่มีอำนาจควบคุม (ปัจจุบันรวมราว $2.9B) หลังสิ้นไตรมาส DLR ซื้อ Teraco เพิ่ม 16% (~$688M จ่ายด้วยหุ้น) ซื้อที่ดิน/สิทธิ์ถือครอง และได้เงินผูกพันเบื้องต้น $1.4B สำหรับกองทุนถือ data center ที่เช่าแล้ว ผลต่อ FFO ยังไม่อยู่ในตัวเลข TTM เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) — อยู่แถวมูลค่าเหมาะสม ตลาดจ่ายใกล้ {{pffo}} P/FFO เทียบมัธยฐาน 5 ปี 22.2x โซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} เป็นจุดสะสมที่น่าสนใจกว่า",
+    "mos": "ส่วนเผื่อความปลอดภัยบางมาก (MOS {{mos}}) สำหรับ value investor; รอย่อ MOS 20% (~{{mos20}})",
+    "verdictHeadline": "คุณภาพดี — ราคาใกล้มูลค่าเหมาะสม รอย่อสะสม",
+    "verdictBody": "Digital Realty เป็น data-center REIT ระดับโลกที่มี interconnection ผ่าน PlatformDIGITAL และได้ประโยชน์จาก AI/cloud demand Q3/69 bookings สูงสุดใหม่ $855M (100% share) backlog $2.5B และปรับเพิ่ม guidance Core FFO ทั้งปีเป็น $8.30–$8.35 ด้านที่ต้องจับตาคือ Net Debt/Adj. EBITDA ขยับขึ้นเป็น 5.2x จาก 4.7x และการออกหุ้นต่อเนื่อง ราคาอยู่ใกล้ Fair Value {{fv}} (MOS {{mos}}) ขณะที่นักวิเคราะห์เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) มองบวกกว่าฝั่งเรา กลยุทธ์: ถือได้สำหรับผู้มีอยู่แล้ว หากต้องการเพิ่มรอโซน MOS 20% ({{mos20}})",
+    "strategy": "ถือต่อสำหรับผู้มีอยู่แล้ว (AI tailwind + ปันผล {{yield}}) — นักลงทุนใหม่รอโซน MOS 20% ({{mos20}}) เพื่อ margin of safety ที่ดีกว่า",
+    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com / Yahoo Finance / Digital Realty 8-K ผลประกอบการ Q3/69 / Macrotrends"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูล P/FFO เดียวกัน) — REIT",
-    "disclaimerAssump": " P/FFO เป้าหมาย, อัตราเติบโต Core FFO (g), และสภาวะตลาด REIT ในอนาคต"
+    "valHint": "เฉลี่ย P/FFO กับ EV/EBITDA (อิงตัวคูณตลาดทั้งคู่) — REIT",
+    "disclaimerAssump": " ตัวคูณ P/FFO และ EV/EBITDA เป้าหมาย, อัตราเติบโต Core FFO (g), และสภาวะตลาด REIT ในอนาคต"
   },
   "catalysts": [
-    "<b>Demand แข็งแรง:</b> Q2/69 bookings $307M (100% share) รวม 0–1 MW + interconnection >$100M เป็นครั้งแรก; renewal rate +25.4% (cash)",
-    "<b>Record Leasing Backlog:</b> $1.9B backlog (record ใหม่หลัง Q2/69) รับประกัน revenue visibility 2–3 ปีข้างหน้า",
-    "<b>PlatformDIGITAL Moat:</b> 310 data centers, cross-connects ~235,500 (2Q69); ยากสำหรับ hyperscaler สร้าง connectivity ทดแทน",
-    "<b>Development JV:</b> net promote $188M ใน Q2/69 จากการพัฒนา+เช่าเต็ม 3 data centers (รายการครั้งเดียว ไม่รวมใน FFO ฐานของเรา)",
-    "<b>Leverage ลดลง:</b> Net Debt/EBITDA 4.7x ใน 2Q69 (5.1x ใน 2Q68) เปิดช่องรับภาระ funding",
-    "<b>Analyst Consensus Positive:</b> เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}); ส่วนใหญ่ถือ Buy/Outperform"
+    "<b>Bookings สูงสุดใหม่:</b> Q3/69 $855M (100% share; $627M ตามสัดส่วน DLR) รวม 0–1 MW + interconnection $152M; renewal rate +11.8% (cash)",
+    "<b>Record Backlog:</b> $2.5B (100% share) หนุน revenue visibility",
+    "<b>PlatformDIGITAL:</b> 311 data centers, cross-connects ~237,500; IT capacity ที่สร้างต่อได้ ~9.8 GW",
+    "<b>Perpetual capital:</b> เงินผูกพันเบื้องต้น $1.4B สำหรับถือ hyperscale data center ที่เช่าแล้ว ช่วยลดการพึ่งพาการออกหุ้น",
+    "<b>Guidance ปรับขึ้น:</b> Core FFO FY26 $8.30–$8.35 และ same-capital cash NOI +5.25–5.75%",
+    "<b>Analyst Consensus:</b> เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}})"
   ],
   "risks": [
-    "<b>Equity Issuance Dilution:</b> DLR ต้องออกหุ้นใหม่สม่ำเสมอเพื่อ fund capex — เจือจาง FFO/share growth",
-    "<b>ดอกเบี้ยกระทบ REIT:</b> หาก Fed ขึ้นดอกเบี้ยอีก cost of debt เพิ่ม กด FFO + P/FFO multiple ลง",
-    "<b>Hyperscaler Self-Build:</b> AWS/Azure/Google อาจ build data center เองมากขึ้น ลด addressable market",
-    "<b>CAPEX เข้มข้น:</b> การพัฒนา data center ต้องการเงินทุนสูง; ถ้า funding cost สูงขึ้น yield spread แคบลง",
-    "<b>Power Availability:</b> ข้อจำกัดกำลังไฟฟ้าในบาง metro (Northern Virginia, Dublin) อาจชะลอ delivery",
-    "<b>การแข่งขัน EQIX/QTS:</b> Equinix (EQIX) มี colocation moat ใกล้เคียง; QTS (KKR) บุกตลาด hyperscale แข็งขัน"
+    "<b>Equity Dilution:</b> ออกหุ้น ATM ~15.9M หุ้น (~$2.9B) ใน 9 เดือนแรกปี 69 — เจือจาง FFO/share growth",
+    "<b>Leverage:</b> Net Debt/Adj. EBITDA 5.2x (4.7x ใน Q2) และออกหุ้นกู้ใหม่ในเดือน ต.ค. 69",
+    "<b>ดอกเบี้ยกระทบ REIT:</b> ดอกเบี้ยสูงนานกด cost of debt และตัวคูณ",
+    "<b>Hyperscaler Self-Build:</b> AWS/Azure/Google อาจสร้าง data center เองมากขึ้น",
+    "<b>CAPEX เข้มข้น:</b> development capex สุทธิ guidance $4.25–$4.75B ในปี 69",
+    "<b>Power Availability:</b> ข้อจำกัดกำลังไฟฟ้าในบาง metro อาจชะลอการส่งมอบ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "Core FFO/share $7.92 (TTM ไม่รวม net promote) × P/FFO 22.2x — 22.2x คือมัธยฐาน FY21–FY25 ที่วัดจากประวัติ (ราคาเฉลี่ยงวด ÷ Core FFO รายปี) ไม่ได้มาจาก P/FFO ปัจจุบัน",
-      "FY26E Core FFO/share $8.175 × P/FFO 22.2x — กึ่งกลาง guidance $8.15–$8.20 (8-K 23 ก.ค. 69); ใช้มัธยฐานเดียวกันกับข้อ 1 (ตัวคูณย้อนหลังนำมาใช้กับ FFO ปีหน้า ซึ่งเอื้อเล็กน้อย)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$223.48 (Strong Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "Core FFO +3%/ปี",
-        "rows": [
-          [
-            "Core FFO ปี 3",
-            "~$8.65"
-          ],
-          [
-            "P/FFO ออก",
-            "17.8x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.64"
-          ]
-        ]
-      },
-      {
-        "head": "Core FFO +6%/ปี",
-        "rows": [
-          [
-            "Core FFO ปี 3",
-            "~$9.43"
-          ],
-          [
-            "P/FFO ออก",
-            "22.2x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.64"
-          ]
-        ]
-      },
-      {
-        "head": "Core FFO +9%/ปี",
-        "rows": [
-          [
-            "Core FFO ปี 3",
-            "~$10.26"
-          ],
-          [
-            "P/FFO ออก",
-            "23.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.64"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      154.05,
-      209.4,
-      241.03
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • Core FFO ฐาน ~$7.92/share",
-    "legend": [
-      {
-        "text": "ราคา DLR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 179
-  },
-  "_sig": "sha256:db382319a22180c4c1f2fd9387b44faa375065bbfa2a7d8e3d3c431c8d5bdb9c"
+  "_sig": "sha256:802af3c2ea08dfa4f7ab789b7c36ada87aebe4a229c9c0a91c37fa5d4783ce26"
 }
