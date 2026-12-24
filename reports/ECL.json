@@ -7,17 +7,18 @@
   "meta": {
     "company": "Ecolab Inc.",
     "exchange": "NYSE",
-    "sub": "เคมีภัณฑ์บำบัดน้ำ Nalco Water • สุขอนามัยอาหาร/โรงแรม (Institutional) • ป้องกันการติดเชื้อ (Healthcare) • Pest Elimination • Industrial/Life Sciences",
+    "sub": "บำบัดน้ำ (Global Water) • สุขอนามัยอาหาร/โรงแรม (Institutional & Specialty) • Pest Elimination • Life Sciences • ระบบระบายความร้อนด้วยของเหลวสำหรับ data center (CoolIT)",
     "headerTags": [
       "Materials · Specialty Chemicals",
       "สารเคมีบำบัดน้ำ-สุขอนามัย razor-blade"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Ecolab Q3 2026 earnings release (SEC 8-K ex.99.1)",
+      "Ecolab 10-Q Q3 2026",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Ecolab IR"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#005EB8",
@@ -93,14 +94,14 @@
     }
   },
   "fundamentals": {
-    "eps": 7.45,
-    "dps": 2.92,
-    "bvps": 35.98,
-    "shares": 280328603,
-    "netIncome": 2120000000,
-    "roe": 22,
-    "revenue": 16840000000,
-    "opMargin": 18.4,
+    "eps": 7.35,
+    "dps": 3.32,
+    "bvps": 37.17,
+    "shares": 280467785,
+    "netIncome": 2083000000,
+    "roe": 20.8,
+    "revenue": 17372000000,
+    "opMargin": 18.5,
     "beta": 0.91,
     "epsBasis": "gaap-ttm"
   },
@@ -112,16 +113,18 @@
         "multiple": 36.4,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS GAAP ปรับลด TTM $7.35 (ถึง 30 ก.ย. 2026) × 36.4x ซึ่งเป็นมัธยฐาน P/E ของ ECL เอง FY2021–25 (ราคาเฉลี่ยของปี ÷ EPS GAAP ของปีนั้น ช่วง 31.9–55.5x) ใช้ฐาน GAAP ทั้งตัวตั้งและตัวคูณ ไม่ผสมกับ EPS แบบ adjusted"
     },
     {
       "method": "declared",
       "label": "DCF (2-stage, FCF ส่วนของผู้ถือหุ้น)",
       "inputs": {
-        "value": 205,
+        "value": 196,
         "basis": "other"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "FCF TTM $1,795M (CFO − capex ถึง 30 ก.ย. 2026) โต 8%/ปี ปี 1–5 แล้ว 5%/ปี ปี 6–10 · terminal g 3% · r 7.5% ÷ หุ้นคงเหลือ 280.47M · terminal value คิดเป็น 68% ของมูลค่าปัจจุบันรวม · r, g และอัตราโตเป็นสมมติฐานของผู้วิเคราะห์"
     }
   ],
   "fvWeights": null,
@@ -144,23 +147,23 @@
       {
         "label": "P/E เฉลี่ย ~5 ปี",
         "value": "~35–42x",
-        "note": "ค่ามัธยฐาน FY2021–25 = 36.4x"
+        "note": "ค่ามัธยฐาน FY2021–25 = 36.4x (GAAP)"
       }
     ],
     "notes": {
-      "mcap": "~280.3 ล้านหุ้น (คงเหลือ)",
+      "mcap": "~280.5 ล้านหุ้น (คงเหลือ ณ 30 ก.ย. 2026)",
       "pe": "premium",
       "pbv": "(intangible-heavy)",
-      "netIncome": "Net margin ~12.6%",
-      "eps": "FY26E ~$8.17 (consensus SA)",
+      "netIncome": "TTM · Net margin ~12.0%",
+      "eps": "GAAP TTM · guidance adj. FY2026 $8.10–8.20",
       "bvps": "P/BV {{pbv}}x (brand + IP premium)",
-      "roe": "ทุนทำงานมีประสิทธิภาพสูง",
-      "revenue": "▲ +7.1% YoY (FY2025 $16.08B)",
-      "opMargin": "ฟื้นจาก ~13% ปี 2022",
-      "yield": "Dividend Aristocrat 30+ ปี",
+      "roe": "ROE TTM",
+      "revenue": "TTM ▲ +9.3% · Q3/26 +13% (organic +7%)",
+      "opMargin": "TTM (GAAP)",
+      "yield": "ขึ้นปันผลต่อเนื่องครั้งที่ 35 (ธ.ค. 2026)",
       "beta": "ความผันผวนต่ำกว่าตลาด"
     },
-    "hint": "TTM ล่าสุด + Ecolab IR/10-K + StockAnalysis.com"
+    "hint": "TTM ถึง Q3/2026 · Ecolab 8-K/10-Q + StockAnalysis.com"
   },
   "scenarios": {
     "years": 3,
@@ -172,158 +175,64 @@
       {
         "growth": 5,
         "exitMultiple": 28,
-        "divCum": 8.76,
-        "desc": "เศรษฐกิจชะลอ ต้นทุนสูง P/E de-rate",
+        "divCum": 9.96,
+        "desc": "เศรษฐกิจชะลอ ภาระดอกเบี้ยและต้นทุนกดดัน P/E de-rate",
         "retNote": "(รวมปันผล ~{{scn.bear.div}})"
       },
       {
         "growth": 10,
         "exitMultiple": 33,
-        "divCum": 8.76,
-        "desc": "โต EPS ตาม CAGR ประวัติ",
+        "divCum": 9.96,
+        "desc": "EPS โต ~10%/ปี ต่ำกว่าเป้า adj. 12–15% ของบริษัท",
         "retNote": "(รวมปันผล ~{{scn.base.div}})"
       },
       {
         "growth": 15,
         "exitMultiple": 38,
-        "divCum": 8.76,
-        "desc": "water scarcity + pricing power",
+        "divCum": 9.96,
+        "desc": "ธุรกิจ High-Tech/AI cooling โตตามแผน + pricing power",
         "retNote": "(รวมปันผล ~{{scn.bull.div}})"
       }
     ],
     "exitDp": 0,
-    "note": "<b>ความเสี่ยง–ผลตอบแทน:</b> จากจุดเข้า {{px}} Base case ให้ผลตอบแทน {{scn.base.ret}} ซึ่ง <b>ไม่โดดเด่นนักสำหรับ valuation ที่ premium</b> — Bull case (EPS +15%/ปี, P/E 38x) น่าสนใจหาก ECL deliver EPS โตเร็วต่อเนื่อง (FY2022→FY2025 CAGR ~24% แต่ฐาน 2022 ต่ำ และ FY2025 EPS $7.28 ต่ำกว่า FY2024 $7.37 เล็กน้อย) • Bear case เจ็บได้หาก P/E de-rate เหลือ 28x จาก macro ชะลอหรือ cost pressure • <b>จุดเข้าที่ดีกว่าคือโซน pullback ต่ำกว่า {{fv}}</b> เพื่อให้มี MOS บวก"
+    "note": "<b>ความเสี่ยง–ผลตอบแทน:</b> จากจุดเข้า {{px}} Base case ให้ผลตอบแทนรวมปันผล {{scn.base.ret}} ใน 3 ปี ซึ่ง<b>ไม่โดดเด่นสำหรับหุ้นที่ซื้อขายสูงกว่า FV</b> · Bear {{scn.bear.ret}} หาก P/E เหลือ {{scn.bear.exit}} · Bull {{scn.bull.ret}} ต้องได้ทั้ง EPS โต 15%/ปี และ P/E {{scn.bull.exit}} • ฐาน EPS เป็น GAAP TTM · ปันผลรวม 3 ปีคิดแบบคงอัตราใหม่ $3.32/ปี (สมมติฐานของผู้วิเคราะห์ แบบระมัดระวัง)"
   },
   "analyst": {
-    "target": 325,
-    "n": null,
-    "rating": "Buy",
-    "asOf": null
+    "target": 347.33,
+    "n": 21,
+    "rating": "Strong Buy",
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "ราคา ECL รอบ 12 เดือนล่าสุด เริ่มต้นแถว <b>~$256 ปลาย ต.ค. 2025</b> แล้วปรับขึ้นสู่จุดสูงสุดของกราฟ <b>~$308 ปลาย ก.พ. 2026</b> ก่อนย่อลงในช่วง มี.ค.–พ.ค. 2026 ลงแตะ <b>~$256 ปลาย พ.ค.</b> แล้วฟื้นกลับ ส.ค. 2026 (~$283) และปิดล่าสุดที่ {{px}} — ผลตอบแทนรอบปีตามป้ายด้านบน สะท้อน defensive compounder ที่ผันผวนน้อย (Beta 0.91) โดยราคายังอยู่ในกรอบ 52 สัปดาห์ $243.15 – $309.27",
-    "valuation": "<b>หมายเหตุ (ความโปร่งใส):</b> FV = เฉลี่ย 2 ตระกูลที่ต่างกัน: P/E ที่ยึดมัธยฐานย้อนหลัง ($271) และ DCF ที่แสดงตารางทำซ้ำได้ ($205) ต่างกัน 1.3 เท่า (ไม่เกิน 2.0) • รอบนี้ตัดขาเดิมที่ตรวจซ้ำไม่ได้ออก: DCF เดิม (WACC/growth ไม่มีตารางที่ทำซ้ำได้) และ EV/EBITDA 25x (ตัวคูณ peer ที่ยังไม่ได้วัดจริง) • กรอบ {{fvLow}} – {{fvHigh}} = DCF ถึง P/E 36.4x • ความไวของขา P/E: ที่ 31.9x (ต่ำสุด FY2021–25) ได้ $238 ต่อหุ้นก่อนเฉลี่ย, ที่ 42.8x ได้ $319 • ไม่ใช้ DDM (yield ~1.08%) และ Justified P/BV (P/BV ~7.5x จาก intangible) • EPS ล่วงหน้า FY2026e $8.17 / FY2027e $9.42 (StockAnalysis — ตัวเลข \"forward\" $9.42 ของ vendor คือ FY2027 ไม่ใช่ปีถัดไป) ใช้เป็นบริบทฉาก 3 ปีเท่านั้น • เป้านักวิเคราะห์เฉลี่ย $324.95 (Buy, 21 คน) เป็นบริบทเทียบเท่านั้น <b>ไม่ใช่ขาของ FV</b>",
-    "gauge": "ราคาปัจจุบัน {{px}} <b>สูงกว่ามูลค่าเหมาะสม {{fv}}</b> (MOS {{mos}}) สะท้อนว่าตลาดจ่าย premium ให้คุณภาพธุรกิจของ ECL (recurring revenue, Dividend Aristocrat, water scarcity tailwind) ที่ระดับ P/E ใกล้มัธยฐานห้าปี — นักวิเคราะห์ส่วนใหญ่ยังมี Buy target เฉลี่ย <b>$324.95</b> (ใช้เป็นบริบท ไม่เป็นขาของ FV) แต่ต้องอาศัย EPS delivery ที่ดีต่อเนื่องเพื่อรักษา multiple ระดับนี้",
-    "mos": "<b>ราคาสูงกว่ามูลค่าเหมาะสม — ยังไม่มี MOS</b><br>ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} — ECL เป็น <b>wide-moat compounder คุณภาพสูง</b> แต่ราคาสะท้อนมูลค่าพื้นฐานเกินขาที่ยึดกระแสเงินสด แนะนำ <b>ทยอยสะสมในโซน pullback</b> ที่ต่ำกว่า {{fv}}",
-    "verdictHeadline": "Wide-Moat Compounder คุณภาพสูง — ราคาปัจจุบันสะท้อนมูลค่าพื้นฐานเกือบเต็มที่แล้ว",
-    "verdictBody": "Ecolab เป็น defensive compounder ระดับโลกในธุรกิจสารเคมีบำบัดน้ำและสุขอนามัยที่มี recurring revenue สูง pricing power แข็งแกร่ง และเป็น Dividend Aristocrat มากกว่า 30 ปี — คุณสมบัติที่ควรค่าแก่ premium valuation อย่างแน่นอน ณ ราคา {{px}} (P/E ~36x) สูงกว่า Fair Value {{fv}} (MOS {{mos}}) สะท้อนว่าตลาดให้ราคา \"คุณภาพ\" เต็มที่แล้ว FV เฉลี่ยขา P/E (มัธยฐาน 36.4x × EPS {{eps}} = $271) กับ DCF ($205) จึงไวต่อสมมติฐานทั้งสองขา นักวิเคราะห์ส่วนใหญ่ยังมองบวก (Buy, เป้าเฉลี่ย $324.95) แต่ upside จากระดับนี้มีจำกัดตาม FV กลยุทธ์ที่เหมาะคือ ถือหากมีอยู่ หรือทยอยสะสมในโซน pullback ต่ำกว่า {{fv}}",
-    "strategy": "<b>ถือ</b> หากมีอยู่แล้วในพอร์ต — ECL ไม่ใช่หุ้นที่ควรขาย เพียงแต่ระดับ entry ปัจจุบันไม่มี MOS • <b>ทยอยสะสม</b> ที่ต่ำกว่า <b>{{fv}}</b> (ใกล้ FV) หรือ <b>{{mos20}}</b> (MOS 20%) สำหรับสาย value investor • ติดตาม EPS delivery — หาก ECL deliver EPS ~$8.17+ ใน FY2026 ตามคาด multiple ปัจจุบันจะลดลงเองโดยไม่ต้องรอราคาลง",
-    "disclaimerSources": "อ้างอิงราคา ณ {{priceDate}} จาก StockAnalysis.com, Yahoo Finance, Ecolab IR; ข้อมูลพื้นฐานจาก Ecolab IR/10-K + StockAnalysis.com"
+    "chart": "ราคาปิดล่าสุด {{px}} ({{priceDate}}) อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}} – {{range52w.hi}} โดยอยู่ใกล้ขอบบนของกรอบ · ผลตอบแทนรอบกราฟตามป้ายด้านบน",
+    "valuation": "<b>หมายเหตุ (ความโปร่งใส):</b> FV = เฉลี่ย 2 ตระกูล คือ P/E มัธยฐานของหุ้นเอง ({{leg1}}) และ DCF ({{leg2}}) ต่างกันราว 1.36 เท่า • DCF ผ่านเกณฑ์นับเป็นขา: FCF TTM เป็นบวก, terminal value 68% (ไม่เกิน 75%), และเมื่อเปลี่ยนอัตราโตปี 1–5 ระหว่าง 4–12% มูลค่าอยู่ที่ราว $165–233 (ห่างกันไม่ถึง 2 เท่า) • ความไว: r 7.0–8.0% ให้ DCF ราว $222–176 · P/E ช่วง 31.9–42.8x ให้ขา P/E ราว $234–315 • <b>ผลของดีล CoolIT</b> (ซื้อเสร็จ 2 ก.ค. 2026) เข้างบ TTM เพียงไตรมาสเดียว: หากสมมติ (ตัวเลขของผู้วิเคราะห์) ว่า FCF ต่อปีต่างจากฐาน ±$200M มูลค่า DCF จะอยู่ราว $174–218 และ FV ราว $221–243 ข้อสรุปว่าราคาสูงกว่า FV ไม่เปลี่ยน • P/E ใช้ EPS GAAP ซึ่งรวมรายการพิเศษและค่าตัดจำหน่ายจากการซื้อกิจการ (9 เดือนแรก adj. $5.97 เทียบ GAAP $5.37) • เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} เป็นบริบทเท่านั้น <b>ไม่ใช่ขาของ FV</b>",
+    "gauge": "ราคาปัจจุบัน {{px}} <b>สูงกว่ามูลค่าเหมาะสม {{fv}}</b> (MOS {{mos}}) สะท้อนว่าตลาดจ่าย premium ให้รายได้ที่เกิดซ้ำและเรื่องการเติบโตจาก AI cooling · เป้านักวิเคราะห์เฉลี่ย <b>{{analyst.target}}</b> ใช้เป็นบริบท ไม่เป็นขาของ FV",
+    "mos": "<b>ราคาสูงกว่ามูลค่าเหมาะสม — ไม่มี MOS</b><br>ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} — ธุรกิจคุณภาพสูง แต่ราคาต้องพึ่งการเติบโตของกำไรต่อเนื่อง สายเน้นมูลค่าควร<b>รอ</b>โซนที่ต่ำกว่า {{fv}}",
+    "verdictHeadline": "ธุรกิจคุณภาพสูงที่เร่งตัวใน Q3 แต่ราคาล้ำหน้ามูลค่าพื้นฐาน",
+    "verdictBody": "Q3/2026 ยอดขาย $4.69B (+13%, organic +7% จากราคา 5% และปริมาณ 2%) EPS GAAP $1.95 และ adj. $2.18 (+5% ทั้งที่ CoolIT ถ่วงราว 10 จุด) บริษัทให้ guidance adj. FY2026 ที่ $8.10–8.20 และขึ้นปันผล 14% เป็น $0.83/ไตรมาส อย่างไรก็ตามที่ {{px}} (P/E {{pe}}x บน GAAP TTM) ราคาสูงกว่า FV {{fv}} (MOS {{mos}}) และหนี้เพิ่มขึ้นจากการซื้อ CoolIT",
+    "strategy": "<b>ถือ</b> หากมีอยู่แล้ว แต่ยังไม่ใช่จุดเข้าที่มีส่วนเผื่อความปลอดภัย • <b>สนใจสะสม</b>เมื่อราคาต่ำกว่า <b>{{fv}}</b> หรือ <b>{{mos20}}</b> (MOS 20%) สำหรับสาย value • ติดตามงบ Q4/2026 (กำหนด 9 ก.พ. 2027 ตาม StockAnalysis), margin ปี 2027 ที่บริษัทตั้งเป้า 20% และการลดหนี้",
+    "disclaimerSources": "อ้างอิงราคา ณ {{priceDate}} จาก StockAnalysis.com และ Yahoo Finance; งบจาก Ecolab Q3 2026 earnings release และ 10-Q; ข้อมูลพื้นฐานจาก StockAnalysis.com"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (P/E มัธยฐาน + DCF)"
   },
   "catalysts": [
-    "<b>Water Scarcity Megatrend:</b> วิกฤตน้ำทั่วโลกหนุน demand Nalco Water อย่างยั่งยืน — ลูกค้าจำเป็นต้องบำบัดน้ำไม่ว่าเศรษฐกิจจะเป็นอย่างไร กลุ่มนี้คิดรายได้ ~40% ของ ECL",
-    "<b>Razor-blade Recurring Revenue:</b> โมเดลธุรกิจขาย consumables + service สัญญาต่อเนื่อง ทำให้รายได้มีความสม่ำเสมอสูงและ churn ต่ำมาก — switching cost สูงมากเพราะการเปลี่ยนผู้ให้บริการกระทบ operations ลูกค้าโดยตรง",
-    "<b>Pricing Power แข็งแกร่ง:</b> ขึ้นราคาได้ทุกปีเหนือ inflation — รายได้ +7.1% YoY TTM (FY2025 +2.2%) EPS FY2022→FY2025 CAGR ~24% สะท้อน operating leverage ที่ดีเยี่ยม",
-    "<b>Dividend Aristocrat 30+ ปี:</b> ขึ้นปันผลต่อเนื่องกว่า 3 ทศวรรษ — สัญญาณ cash flow มั่นคงและ management discipline สูง ดึงดูด institutional investor ระยะยาว",
-    "<b>EPS Recovery ชัดเจน:</b> EPS จาก $3.81 FY2022 → {{eps}} TTM (FY2024–25 ทรงตัว ~$7.3–7.4) — margin ฟื้นจากช่วง cost pressure หลัง COVID สะท้อน pricing power ที่แท้จริง",
-    "<b>Digital + AI Integration:</b> ขยาย IoT sensor monitoring ใน Pest Elimination และ AI-driven water optimization ช่วยเพิ่ม value-add และ switching cost ให้สูงขึ้นอีก"
+    "<b>Global Water:</b> ยอดขาย Q3/2026 $2.48B (+21%, organic +9%) ราว 53% ของยอดขายรวม",
+    "<b>Global High-Tech และ AI cooling:</b> โต 63% แบบ organic ใน Q3 และบริษัทคาดยอดขาย CoolIT ปีนี้มากกว่า 2 เท่าของก่อนซื้อ",
+    "<b>Pricing power:</b> Q3 ขึ้นราคา 5% บวกปริมาณ 2% · adjusted operating income +14%",
+    "<b>แนวโน้ม 2027 ของผู้บริหาร:</b> organic sales ช่วงบนของกรอบ 5–7%, adjusted operating margin 20% และ EPS adj. เร่งตัวในครึ่งปีหลังจนถึงหรือเกินเป้า 12–15%",
+    "<b>ปันผล:</b> ขึ้น 14% เป็น $0.83/ไตรมาส เป็นการเพิ่มต่อเนื่องครั้งที่ 35 และจ่ายปันผลมา 90 ปีติดต่อกัน",
+    "<b>Pest Elimination และ Life Sciences:</b> organic +8% และ +17% ใน Q3 · Ecolab Digital $129M (+34%)"
   ],
   "risks": [
-    "<b>Valuation Premium สูงมาก:</b> P/E ~36x, P/BV {{pbv}}x — ตลาดต้องการให้ ECL deliver EPS ต่อเนื่องสูง หากผิดหวังแม้เพียงงวดเดียว ราคาอาจ de-rate แรงเนื่องจาก multiple สูง",
-    "<b>Raw Material & Energy Cost:</b> ต้นทุนสารเคมี (caustic soda, surfactants) และพลังงานผันผวน อาจกดดัน margin ใน cycle ต้นทุนสูง — เห็นชัดในปี 2022 ที่ EPS ลดลง",
-    "<b>งบดุลใช้ leverage สูงขึ้น:</b> หนี้รวม TTM $13.9B (FY2025 $9.0B) เงินสด $5.1B D/E 1.38 — ต้องติดตามภาระดอกเบี้ยและที่มาของหนี้ก้อนใหม่จากงบล่าสุด",
-    "<b>FX & Global Exposure:</b> รายได้นอกสหรัฐ ~55%+ — ค่าเงินดอลลาร์แข็งกระทบรายได้/กำไรเมื่อรวมงบ โดยเฉพาะยุโรปและ APAC",
-    "<b>Healthcare / Regulatory Risk:</b> ธุรกิจ Healthcare ต้องเผชิญกฎระเบียบที่เข้มข้นขึ้น + ความเสี่ยงการถูก displace โดยคู่แข่งในโรงพยาบาลขนาดใหญ่ที่ต้องการลดต้นทุน",
-    "<b>Institutional Segment ชะลอ:</b> ลูกค้าหลัก (โรงแรม/ร้านอาหาร) อ่อนแอเมื่อเศรษฐกิจชะลอ อาจลดการใช้จ่ายบริการ — sensitive ต่อ consumer spending",
-    "<b>Competition จาก Specialty Chemicals:</b> ตลาด water treatment มีคู่แข่งระดับโลก เช่น Veolia, Solenis, Baker Hughes, ChemTreat — ต้องลงทุน R&D ต่อเนื่องรักษาความเป็นผู้นำ"
+    "<b>Valuation:</b> P/E {{pe}}x, P/BV {{pbv}}x — หากกำไรพลาดเป้า ตัวคูณอาจหดแรง",
+    "<b>หนี้และดอกเบี้ยหลังซื้อ CoolIT:</b> ออกหุ้นกู้ $5.0B (คูปอง 4.60–5.35%) หนี้สุทธิราว $12.5B ณ 30 ก.ย. 2026 (ไม่รวมสัญญาเช่า) และดอกเบี้ยจ่ายสุทธิ Q3 $125M",
+    "<b>ความเสี่ยงการรวมกิจการและ AI capex:</b> CoolIT (~$4.75B) ผูกกับการลงทุน data center ซึ่งอาจชะลอได้ และค่าตัดจำหน่ายกดกำไร GAAP",
+    "<b>ต้นทุนวัตถุดิบและพลังงาน:</b> บริษัทระบุว่าต้นทุนสินค้าโภคภัณฑ์สูงขึ้น หากขึ้นราคาไม่ทัน margin จะถูกกด",
+    "<b>กระแสเงินสด:</b> capex 9 เดือนแรก $902M (ปีก่อน $716M) ทำให้ FCF TTM ต่ำกว่า FY2025",
+    "<b>อัตราแลกเปลี่ยนและตลาดต่างประเทศ:</b> ดอลลาร์แข็งกระทบรายได้และกำไรเมื่อแปลงค่า",
+    "<b>เศรษฐกิจและคู่แข่ง:</b> ลูกค้าโรงแรม/ร้านอาหารอาจลดการใช้จ่าย (Institutional & Specialty โตเพียง 3% ใน Q3) และมีคู่แข่งด้านบำบัดน้ำระดับโลก"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $7.45 (TTM) × P/E 36.4x — 36.4x คือ<b>มัธยฐานย้อนหลัง FY2021–FY2025</b> (ราคาเฉลี่ยของปี ÷ EPS ปรับลดของปีนั้น: 55.5x/42.8x/36.4x/31.9x/36.2x) ไม่ได้ลอกจาก P/E ปัจจุบันที่บังเอิญใกล้กัน",
-      "FCF TTM $1,875M (StockAnalysis) โต 8%/ปี ปี 1–5 → 5%/ปี ปี 6–10 → terminal g 3%, r 7.5%: FCF ปี 5 $2,755M · ปี 10 $3,516M · PV(FCF ปี 1–10) $18,453M + PV(TV $80,481M) $39,049M = $57,501M ÷ หุ้นคงเหลือ 280.33M — r/g/อัตราโตเป็นสมมติฐานของผู้วิเคราะห์ (ไม่ใช่ตัวเลขวัดจริง)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$325 (Buy, 21 คน)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา ECL",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.62"
-          ],
-          [
-            "P/E ออก",
-            "28x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.76"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.92"
-          ],
-          [
-            "P/E ออก",
-            "33x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.76"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$11.33"
-          ],
-          [
-            "P/E ออก",
-            "38x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.76"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      241.48,
-      327.23,
-      430.56
-    ]
-  },
-  "_sig": "sha256:21c4b6954d65fa1037062c2516ad0ce487928c516310d0aaf3b80aab01d2a5c6"
+  "_sig": "sha256:0ecfdfa8a7305667ca9ad73086578e09334ac2a207abe5cf21c3480847511247"
 }
