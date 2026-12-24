@@ -12,12 +12,13 @@
       "Technology Services",
       "Digital Transformation"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "SET.OR.TH",
-      "Investing.com",
-      "StockAnalysis.com"
+      "StockAnalysis.com",
+      "Yahoo Finance",
+      "Infoquest",
+      "ThaiPublica"
     ],
     "themeLegacy": {
       "accent": "#1a237e",
@@ -99,15 +100,15 @@
     }
   },
   "fundamentals": {
-    "eps": 1.78,
+    "eps": 1.82,
     "dps": 0.48,
-    "bvps": 10.66,
+    "bvps": 11.39,
     "shares": 200000000,
     "peAvg5y": 28,
-    "roe": 17.4,
-    "revenue": 1572000000,
-    "grossMargin": 52,
-    "backlog": 952000000,
+    "roe": 17,
+    "revenue": 1577000000,
+    "grossMargin": 52.9,
+    "backlog": 1189000000,
     "fy": {
       "period": "FY2025",
       "netIncome": 341000000
@@ -122,7 +123,8 @@
         "multiple": 13.7,
         "multipleSource": "author"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS TTM ถึง Q3/2569 × P/E 13.7x ซึ่งคือ FY2025 (ราคาเฉลี่ยปี ÷ EPS) ของหุ้นเอง · บริบท peer FY2025: BE8 36.5x, HUMAN 17.0x, MFEC 10.3x (มัธยฐาน 17.0x · IIG ขาดทุน ใช้ไม่ได้)"
     },
     {
       "method": "ddm",
@@ -131,16 +133,8 @@
         "g": 7,
         "r": 10
       },
-      "family": "rg"
-    },
-    {
-      "method": "pbv",
-      "label": "Justified P/BV",
-      "inputs": {
-        "g": 7,
-        "r": 10
-      },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผล ฿0.48 โต 7% ต่อปี · r 10% · ขยับ r เป็น 9.5–10.5% ขานี้แกว่งราว ฿14.7–20.5 · payout ต่ำ (~27%) ทำให้ DDM ไม่สะท้อนกำไรที่เก็บไว้ลงทุน"
     }
   ],
   "fvWeights": null,
@@ -171,16 +165,16 @@
     "notes": {
       "pe": "ราคา ÷ EPS {{eps}} (TTM)",
       "peAvg5y": "FY23: 42.5x · FY24: 27.3x · FY25: 13.7x (ราคาเฉลี่ยปี ÷ EPS)",
-      "pbv": "(FY2025)",
-      "netIncomeFy": "+13% YoY · New record",
-      "eps": "TTM · 200M shares",
-      "bvps": "Total equity ฿2,144M (FY2025)",
-      "roe": "ทรงตัวดีต่อเนื่อง",
-      "grossMargin": "TTM เพิ่มจาก 48% (FY2024)",
+      "pbv": "(ณ 30 ก.ย. 2569)",
+      "netIncomeFy": "FY2025 +13% YoY · 9M69 ฿238M (+11%)",
+      "eps": "TTM ถึง Q3/2569 · หุ้น 200M",
+      "bvps": "ส่วนผู้ถือหุ้น ฿2,277M (30 ก.ย. 2569)",
+      "roe": "TTM",
+      "grossMargin": "TTM · FY2025 50%",
       "yield": "{{dps}}/หุ้น · Payout ~27%",
-      "backlog": "ณ ธ.ค. 68 · ฿777M รับรู้ใน 69"
+      "backlog": "ณ ก.ย. 69 รวมกิจการร่วมค้า · คาดรับรู้ Q4 ฿582M"
     },
-    "hint": "ข้อมูล TTM (FY2025 + ไตรมาสล่าสุด) · ณ 21 ก.ย. 2569"
+    "hint": "ข้อมูล TTM ถึง Q3/2569 (30 ก.ย. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -199,171 +193,51 @@
         "growth": 12,
         "exitMultiple": 13.7,
         "divCum": 1.53,
-        "desc": "โต 12% ตาม DX trend · P/E คงระดับ FY2025 13.7x"
+        "desc": "โต 12% ใกล้เคียงกำไร 9 เดือนที่โต 11% · P/E คงระดับ FY2025 13.7x"
       },
       {
         "growth": 20,
         "exitMultiple": 18,
         "divCum": 1.58,
-        "desc": "โต 20% ตามเป้าบริษัท · virtual bank + gov หนุน P/E สูง"
+        "desc": "โต 20% ต่อเนื่อง และตลาดให้ P/E สูงขึ้น"
       }
     ],
     "exitDp": 1,
-    "note": "Base case คาดการณ์ที่ EPS growth 12%/ปี (ต่ำกว่า management guidance 20% เพื่อ conservative) และ P/E ออก 13.7x (ตัวคูณจริง FY2025) จะให้ผลตอบแทน ~22%/ปี รวมปันผล — น่าสนใจกว่าตลาดหุ้นไทยโดยรวมอย่างมีนัย Bull case สอดคล้องกับ scenario ที่บริษัทขยาย Bluebik Digital + virtual banking revenue + margin expansion ต่อเนื่อง Bear case ต้องระวัง: หากเศรษฐกิจชะลอหรือลูกค้าลด DX budget จะกดดันราคาต่ำกว่าจุดเข้า"
+    "note": "Base case สมมติ EPS โต 12%/ปี และ P/E ออก {{scn.base.exit}} ได้เป้า {{scn.base.tgt}} ผลตอบแทนรวม {{scn.base.ret}} ฐาน EPS TTM รวม Q4/2568 ที่สูงกว่าไตรมาสอื่นมาก ถ้า Q4/2569 ทำได้ไม่ถึง ฐานนี้จะลดลงและเป้าทุกฉากต่ำลงตาม"
   },
   "analyst": {
-    "target": 26.73,
+    "target": 24.75,
     "n": 6,
     "rating": "Strong Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ในรอบปีที่ผ่านมา BBIK ปรับตัวขึ้นราว 4.8% จาก ฿18.70 (ต.ค. 68) มาที่ {{px}} (ก.ย. 69) โดยระดับต่ำสุดรายเดือนอยู่ที่ ฿15.10 ในเดือน ม.ค. 69 ก่อนดีดขึ้นเป็น ฿22.70 ใน ก.พ. 69 และสูงสุดที่ ฿23.40 ใน ก.ค. 69 ราคาแกว่งกว้างในช่วง ฿15–23 (ไม่ได้ตรวจสาเหตุรายเดือนกับแหล่งปฐมภูมิรอบนี้ จึงไม่ระบุปัจจัย) อย่างไรก็ดี งบ TTM แสดงกำไรสุทธิ ฿357 ล้าน (EPS {{eps}}) สูงกว่า FY2025 ที่ ฿341 ล้าน โดยรายได้ TTM โต 4.1% YoY",
-    "valuation": "วิธี DDM ให้ค่าต่ำสุดเพราะสมมติ payout ratio คงที่และ g ต่ำ — ไม่สะท้อนศักยภาพ reinvestment สูงของบริษัท growth consulting วิธี Justified P/BV ให้ค่าสูงสุดเพราะ ROE ~17% สูงกว่า cost of equity มาก บ่งชี้ธุรกิจมี moat จาก consulting know-how FV = เฉลี่ยของ 2 ตระกูล (P/E ฿24.39 และ DDM/P/BV ฿27.08) ใกล้เคียงเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (n=6) ซึ่งใช้เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่ใช่ขาของ FV ที่ราคาปัจจุบัน {{px}} ยังมี MOS {{mos}} สำหรับนักลงทุนระยะกลาง-ยาว",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่ามูลค่าเหมาะสม {{fv}} ราว {{mos}} อยู่ในโซน \"น่าสะสม\" ตาม MOS 20-30% จุดซื้อ Deep Value (MOS 30%) อยู่ที่ {{mos30}} — ห่างจากราคาปัจจุบันไม่มาก Analyst consensus {{analyst.target}} (Strong Buy, n=6) ให้ upside ราว 37% (StockAnalysis 18 ก.ย. 2569) ประเด็น virtual bank/Bluebik Digital ในหมวด 7 มาจากรายงานรอบก่อน ยังไม่ได้ตรวจซ้ำกับแหล่งปฐมภูมิรอบนี้ จึงไม่ใช้เป็นสมมติฐานใน FV",
-    "mos": "โซนน่าสนใจ — ราคาต่ำกว่ามูลค่าเหมาะสม {{mos}} · เข้าใกล้โซน Deep Value",
-    "verdictHeadline": "น่าสนใจ — ราคาถูกกว่า Fair Value ~24% ในหุ้น DX Consulting ชั้นนำของไทย",
-    "verdictBody": "Bluebik Group เป็น pure-play Digital Transformation Consulting ที่โดดเด่นที่สุดใน SET — สร้างกำไรสุทธิสถิติใหม่ ฿341M ในปี 68 พร้อม gross margin 50%+ บ่งชี้ pricing power และ talent leverage ที่ดีเยี่ยม บริษัทกำลัง transition สู่ phase ใหม่ผ่าน Bluebik Digital (enterprise scale) และ virtual banking ecosystem ที่คาดเปิดตัว mid-69 ซึ่งเป็น catalyst ที่ตลาดยังไม่ได้ price in เต็มที่ ที่ P/E ~11x ต่ำกว่า P/E FY2025 (13.7x) โดยมี backlog ฿777M รองรับ revenue ปีนี้แล้ว เหมาะสำหรับนักลงทุนที่เชื่อใน DX megatrend และรับ volatility ระยะสั้นได้",
-    "strategy": "ที่ราคา {{px}} อยู่ในโซน MOS {{mos}} — เหมาะทยอยสะสม ใกล้โซน MOS 30% ({{mos30}}) ผู้ที่รอ deep value อาจรอบริเวณ ฿18.00–18.50 ก่อนสะสมหนัก · Hold สำหรับผู้ที่ถือแล้ว · Target {{fv}} ใน 12 เดือน · ตัด loss หากราคาหลุด ฿14 (fundamental เปลี่ยน)",
-    "disclaimerSources": "แหล่งข้อมูล: SET.OR.TH (ราคา {{priceDate}}), Investing.com (metrics cross-verify), Bluebik IR (financials), StockAnalysis.com (ratios/balance sheet), Finansia Syrus Securities (analyst target)"
+    "chart": "ราคา {{px}} เปลี่ยนแปลง {{chg}} กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ด้านผลประกอบการ Q3/2569 กำไรส่วนบริษัทใหญ่ ฿75 ล้าน (+11% YoY) รายได้ ฿388 ล้าน ใกล้เคียงปีก่อน รวม 9 เดือนกำไร ฿238 ล้าน (+11%) รายได้ ฿1,127 ล้าน (ราว +3%)",
+    "valuation": "FV {{fv}} เฉลี่ยตระกูลละครึ่งระหว่าง P/E ({{leg1}} · ยึดตลาด) กับ DDM ({{leg2}} · ยึดสมมติฐาน r/g) รอบนี้ถอด Justified P/BV ออกจากขา เหลือเป็นบริบท (ราว ฿38) เพราะใช้ r/g ชุดเดียวกับ DDM แต่ให้ค่าต่างกันเกิน 2 เท่า และโดยนัยต้องจ่ายปันผลราว 59% ของกำไร ขณะที่จ่ายจริงราว 27% การเลือกนี้มีผลมาก: ถ้าใช้ P/BV แทน DDM มูลค่าจะเป็นราว ฿31 ด้านคุณภาพกำไร: Q4/2568 กำไร ฿127 ล้าน เทียบไตรมาสอื่น ฿68–82 ล้าน ส่วนต่างหลักมาจากกำไรจากการดำเนินงาน (฿119 ล้าน เทียบ ฿64–76 ล้าน) จึงไม่พบกำไรพิเศษนอกการดำเนินงานที่มีนัย แต่ยังไม่ได้อ่านหมายเหตุงบฉบับเต็ม หากใช้กำไร 9 เดือนปี 2569 คิดเต็มปี (EPS ราว ฿1.58) ขา P/E จะเหลือราว ฿21.7 และ FV ราว ฿19.4",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}} คิดเป็น MOS {{mos}} ส่วนเผื่อบาง โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}, n=6) ใช้เป็นบริบท ไม่ใช่ขาของ FV",
+    "mos": "ส่วนเผื่อความปลอดภัยบาง — MOS {{mos}} ยังไม่ถึงเกณฑ์ 10%",
+    "verdictHeadline": "ใกล้เคียงมูลค่าเหมาะสม — กำไรยังโต แต่รายได้โตช้า",
+    "verdictBody": "Bluebik ทำกำไร 9 เดือนปี 2569 ได้ ฿238 ล้าน (+11%) โดยรายได้โตเพียงราว 3% งบดุลแข็งแรง เงินสด ฿694 ล้าน หนี้สินที่มีดอกเบี้ย ฿58 ล้าน และ backlog ฿1,189 ล้าน ที่ราคา {{px}} (P/E {{pe}}) เทียบมูลค่าเหมาะสม {{fv}} มี MOS {{mos}} มูลค่านี้ไวต่อการเลือกวิธีและฐานกำไร จึงควรดูกรอบ {{fvLow}}–{{fvHigh}} ประกอบ",
+    "strategy": "ที่ราคา {{px}} MOS {{mos}} เหมาะถือหรือรอจังหวะ ผู้ที่ต้องการส่วนเผื่ออาจรอโซน {{mos20}} หรือต่ำกว่า · ติดตามงบ Q4/2569 (คาดประกาศ ก.พ. 2570) ว่ารับรู้ backlog ได้ตามคาดและกำไรใกล้ระดับ Q4 ปีก่อนหรือไม่",
+    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา {{priceDate}} · งบรายไตรมาส/งบดุล), Yahoo Finance (ตรวจซ้ำราคา/EPS), Infoquest และ ThaiPublica (ผล Q3 และ 9 เดือนปี 2569, backlog), Infoquest (ผลปี 2568)"
   },
   "text": {
-    "valHint": "2 ตระกูล (P/E · DDM+P/BV)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "valHint": "2 ตระกูล (P/E · DDM)",
+    "chartHint": "ม.ค. 2569 – ธ.ค. 2569"
   },
   "catalysts": [
-    "<b>Virtual Banking — ผู้ชนะจาก licenses ใหม่:</b> ธนาคารเสมือน (virtual bank) คาดเริ่มดำเนินการ mid-2026 ในไทย — Bluebik เป็น consulting partner หลักสำหรับสถาบันการเงินที่เตรียม digital infrastructure ล่วงหน้า",
-    "<b>Bluebik Digital — บริษัทย่อยใหม่โจมตี enterprise ขนาดใหญ่:</b> เน้น project มูลค่า ≥฿100M/โครงการ ซึ่ง margin สูงกว่า traditional consulting — เปิดตลาด enterprise ใหม่ที่ยังไม่เคย capture",
-    "<b>Backlog แน่นหนา ฿952 ล้าน:</b> ฿777M จะรับรู้เป็นรายได้ปี 69 แล้ว — ลด revenue visibility risk และ analyst ยืนยัน guidance 20% growth",
-    "<b>ขยายฐาน Government Sector:</b> จาก 5% เป็น 8%+ รายได้ภาครัฐ — diversify จาก private sector ช่วยลด cyclicality",
-    "<b>AI-led DX พลิก productivity:</b> ตลาด enterprise AI adoption ไทยเพิ่งเริ่ม — Bluebik Data & AI team เป็นหนึ่งในไม่กี่รายที่มี capability ครบ end-to-end",
-    "<b>P/E ต่ำกว่าประวัติศาสตร์มาก:</b> ปัจจุบัน 11x เทียบกับ FY2025 13.7x และมัธยฐาน FY22–25 34.9x (ช่วงที่โตแรงกว่าปัจจุบันมาก) — upside re-rating หากการเติบโตกลับมา"
+    "<b>Backlog ฿1,189 ล้าน (ก.ย. 2569):</b> รวมกิจการร่วมค้า คาดรับรู้ใน Q4/2569 ฿582 ล้าน ที่เหลือปี 2570–2573",
+    "<b>ความต้องการ Core System, Cloud และ AI:</b> บริษัทระบุว่าเป็นแรงหนุนผลงาน 9 เดือนปี 2569",
+    "<b>ขยายตลาดต่างประเทศ:</b> บริษัทระบุว่าเน้นเวียดนาม โดยเฉพาะภาคการเงิน",
+    "<b>เป้าหมายระยะยาว:</b> บริษัทตั้งเป้าเข้า SET100 ภายในปี 2572 ทั้งจากการเติบโตเองและ M&A"
   ],
   "risks": [
-    "<b>Concentration Risk — client ใหญ่:</b> งาน consulting มักพึ่งพา key account ไม่กี่ราย การสูญเสีย top client หรือ project ล่าช้าจะกระทบรายได้ทันที",
-    "<b>คนเป็นสินทรัพย์หลัก (Key Man Risk):</b> บริษัทพึ่งพา consultant ที่มีความสามารถเฉพาะทาง — turnover สูงหรือสูญเสีย key talent จะกดดัน margin และ service quality",
-    "<b>Revenue Growth ต่ำกว่า Guidance:</b> FY2025 revenue โต 2.6% YoY (ไม่ถึง guidance) แม้กำไรโต 13% — หาก 2026 growth ไม่ถึง 20% sentiment อาจผิดหวัง",
-    "<b>การแข่งขันจากบริษัทใหญ่ระดับโลก:</b> Accenture, Deloitte, McKinsey ยังมีงบ enterprise ขนาดใหญ่ — BBIK อาจแพ้ bid บน mega project ที่ต้องการ global credibility",
-    "<b>Execution Risk ของ Bluebik Digital:</b> การขยายไปทำ project ≥฿100M ต้องการ project management capability และ capital ใหม่ — risk ของ cost overrun หรือ delay",
-    "<b>เศรษฐกิจไทยและ DX Budget Freeze:</b> หากเศรษฐกิจชะลอ องค์กรลด IT/DX budget — sector consulting รับผลกระทบรวดเร็วเพราะเป็น discretionary spend"
+    "<b>รายได้โตช้า:</b> 9 เดือนปี 2569 รายได้โตราว 3% และ Q3 ใกล้เคียงปีก่อน",
+    "<b>กำไรกระจุกใน Q4:</b> ฐาน TTM มี Q4/2568 ที่สูงผิดจากไตรมาสอื่น หาก Q4/2569 อ่อนกว่า EPS TTM จะลดลง",
+    "<b>ค่าความนิยมสูง:</b> goodwill ฿946 ล้าน คิดเป็นราว 42% ของส่วนผู้ถือหุ้น หากธุรกิจที่ซื้อมาอ่อนแออาจต้องด้อยค่า",
+    "<b>คนเป็นสินทรัพย์หลัก:</b> การเสียบุคลากรสำคัญหรืออัตราใช้งานต่ำจะกดดันอัตรากำไร",
+    "<b>การแข่งขันและงบ IT ลูกค้า:</b> เศรษฐกิจชะลออาจทำให้องค์กรเลื่อนโครงการ และมีคู่แข่งทั้งไทยและต่างชาติ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS ฿1.78 (TTM) × P/E เป้าหมาย 13.7x — ตัวคูณจริง FY2025 (ราคาเฉลี่ยปี ÷ EPS) ไม่ใช้มัธยฐาน 34.9x เพราะ FY22–24 คือช่วงรายได้โต 133%/15% (P/E 68x/42.5x/27.3x) ขณะรายได้ TTM โตเพียง 4.1%",
-      "D₁ = ฿0.48 × (1+7%) = ฿0.514; g 7%, r 10% → FV = 0.514/(0.10−0.07) — อนุรักษ์นิยม ไม่รวม upside growth หากบริษัทเติบโต 20% ตามเป้า",
-      "P/BV เหมาะสม = (ROE 17.4%−g 7%)/(r 10%−g 7%) = 10.4%/3% ≈ 3.47x × BVPS ฿10.66 — DDM กับ Justified P/BV ใช้ (r,g) ชุดเดียวกัน จึงนับเป็น 1 เสียง (ค่าเฉลี่ยสองวิธี ฿27.08)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~฿26.73 (Strong Buy, n=6)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~฿1.78"
-          ],
-          [
-            "P/E ออก",
-            "10x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~฿1.44"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~฿2.50"
-          ],
-          [
-            "P/E ออก",
-            "13.7x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~฿1.53"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +20%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~฿3.08"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~฿1.58"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      17.8,
-      34.3,
-      55.4
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา BBIK",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 25.73,
-    "fvRange": [
-      17.12,
-      37.03
-    ],
-    "legValues": [
-      null,
-      null,
-      37.03
-    ],
-    "cards": {
-      "mcap": {
-        "v": "~฿3,900 ล้าน",
-        "d": "200 ล้านหุ้น · SET mid-cap",
-        "op": "pxTimesBase",
-        "base": 200
-      },
-      "revenue": {
-        "v": "฿1,572 ล้าน",
-        "d": "+4.1% YoY · TTM"
-      }
-    }
-  },
-  "_sig": "sha256:4fa346dcef99620a94b417829e340f2012df12867b7db55f2c8d5cf8a78ac0b0"
+  "_sig": "sha256:c3818946d3e17c009b80d2eceef3771ea218e02b01303f1ee6a9c4dc7b503516"
 }
