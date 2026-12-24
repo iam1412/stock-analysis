@@ -12,12 +12,12 @@
       "Information Services",
       "Legal & Tax Data"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Thomson Reuters Q3 2026 results (SEC 6-K)",
       "Yahoo Finance",
-      "StockAnalysis.com",
-      "Thomson Reuters IR"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#E8401C",
@@ -93,27 +93,43 @@
     }
   },
   "fundamentals": {
-    "eps": 3.78,
+    "eps": 3.7,
     "dps": 2.62,
-    "bvps": 27.2,
-    "shares": 433224578,
+    "bvps": 25.89,
+    "shares": 433458865,
     "peAvg5y": 35.5,
-    "netIncome": 1660000000,
-    "roe": 14.2,
-    "revenue": 7830000000,
-    "opMargin": 27.4,
-    "fcf": 2230000000,
-    "epsBasis": "gaap-ttm"
+    "netIncome": 1627000000,
+    "roe": 14.1,
+    "revenue": 7524000000,
+    "ebitda": 2827000000,
+    "netDebt": 2747000000,
+    "fcf": 2048000000,
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E เทียบกลุ่ม",
       "inputs": {
-        "multiple": 22.4,
-        "multipleSource": "author"
+        "multiple": 23.3,
+        "multipleSource": "peer"
       },
-      "family": "market"
+      "family": "market",
+      "override": {
+        "eps": 3.98,
+        "why": "consensus adjusted EPS ปีบัญชี 2569 (StockAnalysis) ซึ่ง 9 เดือนแรกเป็นผลจริง $2.78 แล้ว — จับคู่กับ forward P/E ของกลุ่ม"
+      },
+      "note": "ตัวคูณ = มัธยฐาน forward P/E ของ RELX 22.35x, FDS 15.13x, MORN 15.79x, VRSK 25.27x, SPGI 24.26x, MCO 26.84x (StockAnalysis ณ 23 ธ.ค. 2569) · ช่วงกว้าง 15.1–26.8x · Wolters Kluwer อยู่ในรายชื่อที่ตั้งไว้แต่ดึงข้อมูลไม่ได้ · EPS = consensus adjusted ปี 2569"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/EBITDA เทียบกลุ่ม",
+      "inputs": {
+        "multiple": 18.5,
+        "multipleSource": "peer"
+      },
+      "family": "market",
+      "note": "ตัวคูณ = มัธยฐาน EV/EBITDA ของกลุ่มเดียวกัน (12.8–22.0x) · EBITDA = adjusted TTM การดำเนินงานต่อเนื่อง $2.83B (ปี 2568 ปรับใหม่ − 9 เดือน 2568 + 9 เดือน 2569) · หัก net debt $2.75B ณ 30 ก.ย. 2569 · EBITDA ของกลุ่มเป็นฐานตาม StockAnalysis ซึ่งนิยามอาจต่างจาก adjusted ของบริษัท"
     },
     {
       "method": "ddm",
@@ -122,7 +138,8 @@
         "g": 6,
         "r": 9.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผล $2.62 ต่อปี · g 6% และ r 9.5% เป็นสมมติฐานของเรา · ใช้ (r,g) ชุดเดียวกับ Justified P/BV จึงนับรวมเป็นตระกูลเดียว"
     },
     {
       "method": "pbv",
@@ -131,7 +148,8 @@
         "g": 6,
         "r": 9.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ROE = adjusted earnings TTM ~$1.63B ÷ equity เฉลี่ย (31 ธ.ค. 2568 กับ 30 ก.ย. 2569) · BVPS จาก equity $11.22B · equity มี goodwill/สินทรัพย์ไม่มีตัวตนสูง ค่าขานี้จึงมักต่ำ"
     }
   ],
   "fvWeights": null,
@@ -139,32 +157,31 @@
     "cards": [
       "mcap",
       "pe",
-      "peAvg5y",
+      "evEbitda",
       "pbv",
       "netIncome",
       "eps",
       "bvps",
       "roe",
       "revenue",
-      "opMargin",
+      "netDebt",
       "yield",
       "fcf"
     ],
     "notes": {
-      "mcap": "~433M หุ้นคงเหลือ (StockAnalysis)",
-      "pe": "Forward P/E ~21x (ฐาน consensus FY2569E ~$4.44)",
-      "peAvg5y": "ช่วง 22.4–50.7x (ตัดปี FY2564 กำไรพิเศษ) — ยุคพรีเมียมก่อน AI-derating",
-      "pbv": "BVPS ~$27.2 (equity ~$11.7B)",
-      "netIncome": "Net margin ~21.2% ของรายได้ TTM",
-      "eps": "diluted · consensus FY2569E ~$4.44",
-      "bvps": "equity ÷ หุ้นคงเหลือ (ประมาณ)",
-      "roe": "ต่ำกว่าค่าในอดีตที่เคยพองจากกำไรพิเศษ (FY2564 47.8%)",
-      "revenue": "Organic growth Q2/69 +8% YoY",
-      "opMargin": "FY2568 26.0% → TTM 27.4%",
-      "yield": "$0.655/ไตรมาส ≈ {{dps}}/ปี (ex-date ล่าสุด 19 ส.ค. 69)",
-      "fcf": "FCF yield ~5.5% ของ market cap (FY2568 ~$2.02B)"
+      "mcap": "~433M หุ้นคงเหลือ (บริษัทระบุ ~433.5M ณ 30 ต.ค. 2569)",
+      "pe": "ฐาน adjusted TTM การดำเนินงานต่อเนื่อง · มัธยฐาน P/E 5 ปีของหุ้นเอง 35.5x เป็นฐาน GAAP เทียบตรงไม่ได้",
+      "pbv": "equity $11.22B ณ 30 ก.ย. 2569",
+      "netIncome": "adjusted earnings TTM การดำเนินงานต่อเนื่อง (คำนวณจากตัวเลขบริษัท)",
+      "eps": "adjusted TTM ≈ Q4/2568 (ปรับใหม่) + 9 เดือน 2569 $2.78",
+      "bvps": "equity ÷ หุ้นคงเหลือ",
+      "roe": "บนฐาน adjusted earnings",
+      "revenue": "TTM การดำเนินงานต่อเนื่อง ไม่รวม Global Print",
+      "netDebt": "ณ 30 ก.ย. 2569 (1.0x adjusted EBITDA) ก่อนรับเงินขาย Global Print",
+      "yield": "$0.655/ไตรมาส ≈ {{dps}}/ปี (จ่าย 10 ธ.ค. 2569)",
+      "fcf": "FCF TTM ตามนิยามบริษัท · เป้าปี 2569 ~$2.1B"
     },
-    "hint": "ข้อมูล ณ ไตรมาส 2/2569 (Q2 2026)"
+    "hint": "ข้อมูล ณ ไตรมาส 3/2569 (Q3 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -189,107 +206,47 @@
         "growth": 13,
         "exitMultiple": 27,
         "divCum": 9.36,
-        "desc": "Westlaw Advantage/CoCounsel เร่ง adoption เร็วกว่ารอบอัปเกรดที่ผ่านมา, cross-sell Tax/Audit เต็มสูบ, ตลาดให้ premium multiple กลับคืนบางส่วนสู่มัธยฐานเดิม ~35x"
+        "desc": "Westlaw/CoCounsel เร่ง adoption, cross-sell Tax/Audit เต็มที่, ตลาดคืน premium multiple บางส่วน (ยังต่ำกว่ามัธยฐาน P/E GAAP เดิม ~35x)"
       }
     ],
     "exitDp": 0,
-    "note": "Bear case (EPS +3%, P/E 18x) สะท้อนสถานการณ์ที่ AI เป็น \"structural threat\" จริง — แต่ต้องใช้เวลาหลายปีกว่า agentic AI จะแทนที่ Westlaw ได้เต็มรูปแบบ เพราะ switching cost/ความน่าเชื่อถือทางกฎหมายยังสูง Base case สอดคล้องกับผลประกอบการจริงล่าสุด (Q2/2569 organic +8%, Big 3 +10%) ที่มาก่อนราคาหุ้นจะสะท้อนอยู่แล้ว — บ่งชี้ว่าตลาด \"overreact\" ต่อ headline risk มากกว่าปัจจัยพื้นฐาน"
+    "note": "ฐาน EPS = adjusted TTM {{eps}} · Bear (EPS +3%/ปี, P/E 18x) คือกรณี AI กัดกร่อน pricing power จริง · Base สอดคล้องกับเป้า organic growth 8.5–9% ของปี 2569 และ adjusted EPS 9 เดือนที่โต 14% · Bull ต้องให้ตลาดคืน premium บางส่วน"
   },
   "analyst": {
-    "target": 122.29,
-    "n": 12,
+    "target": 128.58,
+    "n": 13,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคาร่วงต่อเนื่องจากราว $153 (ต.ค. 2568) จนแตะ $81.67 (มิ.ย. 2569) ตามข้อมูลรายเดือนในกราฟ แรงขายหนักช่วง ธ.ค. 2568–ก.พ. 2569 ท่ามกลางกระแส \"agentic AI disruption\" ของกลุ่ม legal/data software แม้ Q2/2569 TRI ยังโต 8% organic (Big 3 +10%) ราคาฟื้นจาก $81.67 (มิ.ย. 69) ไปที่ $107.32 (ส.ค. 69) ก่อนย่อลงใกล้ระดับปัจจุบัน หลังตลาดเริ่มแยกแยะว่า Thomson Reuters ใช้ AI เป็นตัวเพิ่มรายได้ (Westlaw และ CoCounsel เป็นตัวขับเคลื่อน organic growth ตามที่บริษัทแจ้งผล Q2/2569) ไม่ใช่แค่ถูก disrupt ฝ่ายเดียว",
-    "valuation": "Fair Value = (P/E + ค่าเฉลี่ยของ DDM กับ Justified P/BV) ÷ 2 — สองตระกูลถ่วงเท่ากัน เพราะ DDM/JPBV ใช้ (r,g) ชุดเดียวกัน ตระกูล P/E ใช้ตัวคูณขอบล่างที่วัดได้ 22.4x — หากใช้มัธยฐานเต็ม 35.5x ค่าประเมินรวมจะเป็น ~$102.9 และผลพลิกจากติดลบเป็นบวกเล็กน้อย จึงถือว่าผลไวต่อตัวคูณมาก ตระกูล DDM + Justified P/BV ให้ค่าต่ำกว่า เพราะ ROE ปัจจุบัน (~14.2%) ต่ำกว่าที่ตลาดเคย premium ไว้มาก — ที่ผ่านมา ROE ของ TRI เคยถูกดันสูงจากกำไรพิเศษในอดีต (ROE FY2564 47.8%, FY2566 23.1% ตามตาราง StockAnalysis) ตอนนี้ ROE TTM สะท้อนธุรกิจหลักเป็นหลัก FV ({{fv}}) ต่ำกว่าราคาตลาด — บ่งชี้ว่าตลาดยัง \"จ่ายแพงกว่าพื้นฐานที่วัดได้จริง\" แม้ราคาร่วงมาแล้วมาก ⚠️ เป้านักวิเคราะห์ไม่ใช่ขาของ FV (ใช้เป็นบริบทเปรียบเทียบเท่านั้น)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ \"เหนือ\" Fair Value เชิงอนุรักษ์นิยม {{fv}} ~21% — ยังไม่เข้าเขต MOS ที่น่าซื้อ แต่อยู่ \"ต่ำกว่า\" เป้าหมายเฉลี่ยของนักวิเคราะห์ ({{analyst.target}} จาก 12 สำนัก ตาม Yahoo) อย่างมีนัยสำคัญ ช่องว่างนี้สะท้อนความเห็นต่างชัดเจน: นักวิเคราะห์ส่วนใหญ่ (Buy consensus) มองข้าม AI-fear และให้น้ำหนักการเติบโต organic 8% ขณะที่การประเมินแบบอนุรักษ์นิยมนี้ยึดตามตัวคูณที่วัดได้จริงและ ROE/BVPS — นักลงทุนที่รอ MOS ควรรอราคาลงมาที่ {{mos30}}–{{mos20}}",
-    "mos": "ราคาปัจจุบันแพงกว่า Fair Value เชิงอนุรักษ์นิยม — MOS ติดลบ ยังไม่ใช่จุดเข้าที่ปลอดภัยตามหลัก value investing แม้ราคาร่วงมาแล้วมากจากจุดสูงสุด",
-    "verdictHeadline": "AI-fear ยังไม่ใช่ Structural Collapse — แต่ราคายังไม่ถูกพอ (Watchlist ไม่ใช่ซื้อทันที)",
-    "verdictBody": "ราคาที่ร่วงลงของ TRI ส่วนใหญ่เป็น <b>sentiment/multiple compression</b> ไม่ใช่ earnings collapse จริง — organic revenue growth ยังแข็ง (Q2/2569 +8%, Big 3 +10%) และบริษัทยกเป้ารายได้ปีนี้ สะท้อนว่า AI เป็นทั้งความเสี่ยงและตัวเสริมรายได้ อย่างไรก็ตาม ROE TTM อยู่ที่ ~14.2% เท่านั้น — ต่ำกว่าที่ตลาดเคยให้ premium P/E ~35x ในอดีต ราคาปัจจุบัน {{px}} ยังสูงกว่า Fair Value เชิงอนุรักษ์นิยม ({{fv}}) ~21% ดังนั้นแม้ moat ของ Westlaw/Checkpoint (switching cost, recurring revenue, law-school lock-in) ยังแข็งแกร่ง แต่ราคาหุ้นยังไม่ได้สะท้อนส่วนเผื่อความปลอดภัยที่เพียงพอ เหมาะเป็น <b>watchlist รอสะสมที่โซน {{mos30}}–{{mos20}}</b> มากกว่าเข้าซื้อทันทีที่ราคาปัจจุบัน",
-    "strategy": "รอสะสมทยอยในโซน MOS20 ({{mos20}}) ถึง MOS30 ({{mos30}}) ซึ่งต่ำกว่าจุดต่ำสุด 52 สัปดาห์ ($76.28) พอสมควร — ต้องมี de-rating เพิ่มอีก ติดตามผลประกอบการ Q3/2569 (3 พ.ย. 2569) ว่า organic growth ของ Legal segment ยังทรงตัว ≥7-8% หรือไม่ หากใช่ = ยืนยัน \"AI-fear temporary\" หากเห็น deceleration ชัดเจนต่อเนื่อง 2 ไตรมาส = สัญญาณเตือนว่า structural threat เริ่มกัดกร่อนจริง ควรทบทวน thesis ใหม่",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (finance.yahoo.com/quote/TRI), StockAnalysis.com (stockanalysis.com/stocks/tri), Thomson Reuters IR (ir.thomsonreuters.com), Wells Fargo/UBS analyst notes (ผ่าน Investing.com), SEC 6-K filings — ข้อมูล ณ 22 ก.ย. 2569"
+    "chart": "ราคาในรอบปีที่ผ่านมาร่วงแรงแล้วฟื้นบางส่วน กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ท่ามกลางความกังวลเรื่อง AI ต่อกลุ่มข้อมูลกฎหมาย/วิชาชีพ ขณะที่ผลประกอบการ Q3/2569 รายได้โต 10% (organic 10%) และ adjusted EPS โต 14% เป็น $0.81 · EPS ตาม IFRS (diluted) ลดลง 17% เป็น $0.78",
+    "valuation": "Fair Value {{fv}} = ค่าเฉลี่ยของตระกูลตลาด (P/E {{leg1}} และ EV/EBITDA {{leg2}} จากตัวคูณกลุ่มเทียบ) กับตระกูล (r,g) (DDM {{leg3}} และ Justified P/BV {{leg4}}) ถ่วงตระกูลละครึ่ง · ขาต่างกันไม่ถึง 2 เท่า แต่ต่างกันมาก เพราะ (r,g) ไม่รับ premium ที่ตลาดให้กลุ่มข้อมูล และ BVPS มี goodwill สูง · ฐานกำไรทุกขาเป็นการดำเนินงานต่อเนื่อง (ไม่รวม Global Print) · ความไว: r 9% / 10% → FV ~$92 / ~$82 · ใช้ EPS consensus ปี 2570 ($4.69) กับขา P/E → FV ~$91 · ใช้ตัวคูณต่ำสุด/สูงสุดของกลุ่มทั้งสองขาตลาด → FV ~$69 / ~$96 · ดีล Global Print: ถ้านับเงินรับ ~$500M และให้มูลค่าหุ้นที่เหลือ 49% ~$480M (สมมติของเรา คิดตามสัดส่วนราคาดีล) FV เพิ่มราว $0.6 และ MOS ดีขึ้นไม่ถึง 1 จุด จึงไม่เปลี่ยนข้อสรุป · เป้านักวิเคราะห์ใช้เป็นบริบทเท่านั้น",
+    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} แต่ต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (13 สำนัก) · ตลาดและนักวิเคราะห์ให้น้ำหนักการเติบโตมากกว่าที่ตัวคูณกลุ่มปัจจุบันและ (r,g) ของเรารองรับ · โซน MOS 20–30% อยู่ที่ {{mos30}}–{{mos20}}",
+    "mos": "ราคาสูงกว่า Fair Value จึงยังไม่มีส่วนเผื่อความปลอดภัย แม้ช่องว่างจะแคบลงจากรอบก่อนตามฐานกำไรและวิธีประเมินที่ปรับใหม่",
+    "verdictHeadline": "ธุรกิจหลักยังโตดีใน Q3 แต่ราคายังแพงกว่ามูลค่าที่ประเมินได้ — Watchlist",
+    "verdictBody": "Q3/2569 รายได้ organic โต 10% และบริษัทให้เป้าปี 2569 (ไม่รวม Global Print) รายได้โต ~9.5%, organic 8.5–9%, adjusted EBITDA margin ~39%, FCF ~$2.1B · ขาตัวคูณกลุ่มเทียบให้มูลค่า {{leg1}}–{{leg2}} ใกล้หรือสูงกว่าราคา ส่วนขา (r,g) ต่ำกว่าชัดเจน ค่าถ่วงรวมจึงอยู่ที่ {{fv}} (MOS {{mos}}) · ราคาปัจจุบัน {{px}} ยังไม่ใช่จุดซื้อแบบมีส่วนเผื่อ รอโซน {{mos30}}–{{mos20}}",
+    "strategy": "ทยอยสะสมในโซน MOS20 ({{mos20}}) ถึง MOS30 ({{mos30}}) ซึ่งต่ำกว่าจุดต่ำสุด 52 สัปดาห์ ({{range52w.lo}}) · ติดตามผล Q4/2569 (กำหนด 4 ก.พ. 2570 ตาม StockAnalysis) ว่า organic growth ใกล้ ~8% และ adjusted EBITDA margin ~42% ตามที่บริษัทคาดหรือไม่ หากชะลอชัดต่อเนื่องควรทบทวน thesis",
+    "disclaimerSources": "แหล่งข้อมูล: ผลประกอบการ Q3/2569 ของ Thomson Reuters (SEC 6-K, 3 พ.ย. 2569), Yahoo Finance, StockAnalysis.com (รวมตัวคูณของกลุ่มเทียบ) — ข้อมูล ณ 24 ธ.ค. 2569"
   },
   "text": {
-    "valHint": "2 ตระกูลสมมติฐาน: P/E และ DDM+Justified P/BV (นับเป็นเสียงเดียว)",
-    "chartHint": "รายเดือน ต.ค. 2568 – ก.ย. 2569"
+    "valHint": "2 ตระกูล: ตัวคูณกลุ่มเทียบ และ (r,g) ถ่วงเท่ากัน",
+    "chartHint": "ราคารายเดือนรอบประมาณ 1 ปี"
   },
   "catalysts": [
-    "<b>Westlaw และ CoCounsel เป็นตัวขับเคลื่อน organic growth:</b> บริษัทระบุในผล Q2/2569 ว่ารายได้เติบโตจากทั้งสองผลิตภัณฑ์ — สัญญาณว่า AI ถูกดูดซับเป็น \"upsell\" มากกว่าตัวทำลายรายได้",
-    "<b>ปรับเพิ่มเป้ารายได้ปี 2569:</b> ตอนประกาศ Q2 (5 ส.ค. 2569) บริษัทยกเป้า total/organic เป็น ~8.0% และ Big 3 เป็น 9.5–10.0%",
-    "<b>Recurring/subscription moat สูง:</b> รายได้ recurring majority ของกลุ่ม Legal/Tax — สัญญา multi-year ผูกกับ workflow ของ law firm/บัญชี (Checkpoint ฝังลึกใน tax compliance cycle) switching cost สูงมาก",
-    "<b>Organic growth ยังแข็ง:</b> Q2/2569 total organic +8%, Big 3 (Legal, Corporates, Tax/Audit/Accounting) +10% — ยืนยันว่า AI ยังไม่กัดกร่อนรายได้จริงในตัวเลข",
-    "<b>ปันผลสม่ำเสมอ:</b> จ่ายไตรมาสละ $0.655 (ex-date 19 ส.ค. 2569 ตาม StockAnalysis) ≈ {{dps}}/ปี และ FCF TTM ~$2.23B ครอบคลุมปันผลได้สบาย",
-    "<b>Valuation compression มากเกินพื้นฐาน:</b> ราคาร่วงแรงจากจุดสูงสุด ขณะที่กำไร/รายได้ยังโตต่อเนื่อง — ส่วนหนึ่งของการร่วงเป็น sentiment/multiple compression ไม่ใช่ earnings downgrade"
+    "<b>Q3/2569 โตต่อ:</b> รายได้ $1.83B (+10%, organic +10%) และ adjusted EPS $0.81 (+14%)",
+    "<b>เป้าปี 2569:</b> รายได้โต ~9.5%, organic 8.5–9%, adjusted EBITDA margin ~39%, FCF ~$2.1B · กลุ่ม Big 3 โต 9.5–10%",
+    "<b>ปรับพอร์ต:</b> ขายหุ้น 51% ของ Global Print ให้บัญชีลงทุนที่ KKR ดูแล (ปิดดีล 1 ต.ค. 2569 เงินรับราว $500M) ถือไว้ 49% · บริษัทคาดบันทึกกำไรก่อนภาษีใน Q4",
+    "<b>คืนทุนผู้ถือหุ้น:</b> ซื้อหุ้นคืนครบ $600M (6.2M หุ้น) และจ่ายปันผลไตรมาสละ $0.655",
+    "<b>งบดุลเบา:</b> net debt $2.75B ≈ 1.0x adjusted EBITDA ณ 30 ก.ย. 2569"
   ],
   "risks": [
-    "<b>Agentic AI เป็น structural threat ระยะยาว:</b> หาก AI agent ราคาถูก (จาก startup/Anthropic เอง) ทำ legal research ได้ดีพอ อาจกัดกร่อน pricing power ของ Westlaw ระยะยาว แม้วันนี้ยังไม่เกิด",
-    "<b>Harvey AI และคู่แข่ง AI-native:</b> สตาร์ทอัพ legal-AI (Harvey, CoCounsel คู่แข่งอื่น) ระดมทุนหนักเพื่อแย่งงบประมาณ legal-tech ของ law firm — แม้ยังเป็นส่วนน้อยของตลาด แต่ growth rate สูงกว่า TRI มาก",
-    "<b>ROE ยังไม่สูงมาก:</b> ROE TTM ~14.2% (FY2568 12.4%) ต่ำกว่าช่วงที่ถูกดันจากกำไรพิเศษในอดีต (FY2564 47.8%) จึงไม่มี buffer จาก ROE ระดับสูงมารองรับ multiple พรีเมียม",
-    "<b>Nasdaq/TSX dual-listing + FX:</b> TRI จดทะเบียนคู่ขนานที่ TSX (โควตเป็น CAD) และ Nasdaq (USD) — ตัวเลข P/E/ราคาที่หาเจอบางแหล่งอาจสับสนกับราคา TSX (CAD) ต้องยืนยันสกุลเงิน/ตลาดทุกครั้ง",
-    "<b>ฐานกำไรต่างกันตามแหล่ง:</b> EPS TTM GAAP ~{{eps}} ขณะที่ consensus FY2569 ~$4.44 อาจเป็นฐาน adjusted จึงเทียบตรง ๆ ไม่ได้",
-    "<b>Valuation ยังไม่ถูกจริงเมื่อวัดจาก ROE จริง:</b> แม้ราคาร่วงมาก แต่ P/E TTM ยังคง ~25x และ P/BV ~3.5x ขณะที่ ROE ~14.2% — Justified P/BV บ่งชี้มูลค่าที่เหมาะสมต่ำกว่าราคาตลาดปัจจุบันอยู่ดี"
+    "<b>Agentic AI:</b> หากเครื่องมือ AI ราคาถูกกว่าทำงานค้นคว้ากฎหมายได้ดีพอ อาจกดอำนาจตั้งราคาของ Westlaw ระยะยาว",
+    "<b>คู่แข่ง AI-native:</b> สตาร์ทอัพ legal-AI เช่น Harvey แย่งงบ legal-tech ของสำนักงานกฎหมาย",
+    "<b>กำไร IFRS อ่อนกว่า adjusted:</b> Q3 operating profit ลดลง 22% และ diluted EPS ลดลง 17% — ฐาน adjusted ที่ใช้ประเมินตัดรายการหลายอย่างออก",
+    "<b>หนี้เพิ่ม:</b> ออกหุ้นกู้ราว $2.0B เมื่อ ก.ย. 2569 หนี้รวม $3.81B",
+    "<b>ขาประเมินกระจายกว้าง:</b> ค่าจากแต่ละวิธีต่างกันเกือบ 2 เท่า และ FV ไวต่อ r และตัวคูณกลุ่ม",
+    "<b>ตัวคูณกลุ่มอาจลดต่อ:</b> ขาตลาดอิงราคาปัจจุบันของหุ้นกลุ่มข้อมูล หากกลุ่ม de-rate มูลค่าจะลดตาม"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $3.78 (TTM, GAAP diluted) × P/E 22.4x — 22.4x คือค่าต่ำสุดที่วัดได้จริงของ TRI (FY2566: ราคาเฉลี่ย 131.69 ÷ EPS 5.89) ส่วนมัธยฐาน 5 ปี 35.5x เป็นยุคพรีเมียมก่อน AI-derating จึงไม่ใช้ตรง ๆ — ตัวคูณมาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน",
-      "D₁ = ปันผล $2.62 × (1+g); g 6%, r 9.5% — สมมติฐานของเราเอง · (r,g) ชุดเดียวกับข้อ 3 จึงนับรวมเป็น 1 เสียงกับ Justified P/BV",
-      "P/BV เหมาะสม = (ROE 14.2% − g 6%)/(r 9.5% − g 6%) ≈ 2.34x × BVPS $27.20 — ROE คำนวณจากกำไรสุทธิ TTM หารด้วย equity เฉลี่ย (ตระกูลเดียวกับ DDM)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$122.29 (Buy — 12 สำนัก)"
-      }
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$3.78 • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา TRI",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "titles": {
-      "7": "ปัจจัยบวก & ความเสี่ยง — วิเคราะห์ Moat เชิงลึก"
-    },
-    "fvRange": [
-      63.72,
-      84.67
-    ],
-    "legValues": [
-      null,
-      null,
-      63.72
-    ],
-    "rets": {
-      "texts": [
-        "−21.2% + ปันผล ~$8.34 (ราคาลด, รวม div ~ −12.4%)",
-        "+16.0% + ปันผล ~$8.84 (รวม ~+25.4%)",
-        "+56.0% + ปันผล ~$9.36 (รวม ~+65.9%)"
-      ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": true
-    }
-  },
-  "_sig": "sha256:cb814eecabc9205382bc2caacb8abe6c7d79704ec3fbd640ccec56b354c22271"
+  "_sig": "sha256:202325cbd7d0c24732ede46c733db79db57fb085590185f72dbb903dbfa4122b"
 }
