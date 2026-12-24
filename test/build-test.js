@@ -505,4 +505,25 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
 console.log('\n' + '─'.repeat(50));
 console.log(`build-test: ${n - fails}/${n} ผ่าน`);
 if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด — แก้ build.js ก่อน push\n'); process.exit(1); }
+
+// ── deal-notice: หุ้นที่กำลังถูกซื้อกิจการ — ป้ายดีลแทน MOS ──
+{
+  const DN = require('../tools/deal-notice.js');
+  const D = { acquirer: 'Acme <Co>', terms: 'เงินสด $10', status: 'ประกาศแล้ว', basis: 'cash', source: 'https://example.com/a', checked: '2026-12-24' };
+  ok(DN.validateDeals(DN.loadDeals()).length === 0, 'deals.json: ทุก entry ครบช่อง');
+  ok(DN.validateDeals({ X: { ...D, source: 'javascript:alert(1)' } }).length === 1, 'validateDeals: source ที่ไม่ใช่ https = error');
+  ok(Object.keys(DN.loadDeals('/nonexistent/deals.json')).length === 0, 'loadDeals: ไม่มีไฟล์ = ไม่มีดีล');
+  const src = '<header>h</header><p>คิดเป็น {{rd:mos}}</p><span>{{rd:mos30}}<br><small>MOS 30%</small></span>' +
+    '<div class="mos-verdict {{rd:mosClass}}">\n<div class="big">{{rd:mos}}</div>\n<div class="txt">แพงมาก</div>\n</div>\n<div class="grid g3">\n<div class="metric"><div class="k">จุดซื้อ</div></div>\n</div>\n<div class="calc"><input id="pxIn"><div id="mosOut"></div></div>' +
+    '<div class="vcell"><div class="k">ส่วนต่างจากราคา</div><div class="v {{rd:mosClass}}">MOS ~ {{rd:mos}}</div></div><div class="zone"><b>กลยุทธ์:</b> รอ {{rd:mos20}}</div>';
+  const out = DN.applyDeal(src, D, 'X');
+  ok(!/\{\{rd:mos/.test(out) && !/แพงมาก|จุดซื้อ<|MOS 30%/.test(out), 'applyDeal: ไม่เหลือค่า MOS/จุดซื้อ/ข้อความตัดสินเดิม');
+  ok(/class="deal-notice"/.test(out) && /Acme &lt;Co&gt;/.test(out) && !/<Co>/.test(out), 'applyDeal: มีป้ายดีล + escape ข้อความ');
+  ok(/id="pxIn"/.test(out) && /id="mosOut"/.test(out), 'applyDeal: คง element ที่ engine ต้องใช้ (ซ่อนไว้)');
+  let threw = false; try { DN.applyDeal(src.replace('mos-verdict', 'renamed'), D, 'X'); } catch { threw = true; }
+  ok(threw, 'applyDeal: template เปลี่ยนจนหาจุดไม่เจอ = throw ไม่ปล่อย MOS หลุด');
+  const cm = b.extractMetrics(DN.clearMeta(doc('Claude Opus 4.8', WF, SM), 'X'));
+  ok(cm && cm.mos === null && cm.upside === null && cm.pe === 15, 'clearMeta: mos/upside = null · metric อื่นคงเดิม');
+}
+
 console.log('\n✅ build.js เครดิตโมเดล + freshHash ถูกต้อง\n'); process.exit(0);

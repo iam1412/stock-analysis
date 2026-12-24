@@ -27,6 +27,7 @@ const RV = require('./tools/report-values.js');  // ระยะ 2: schema/valid
 const V3C = require('./tools/v3/compute.js');
 const V3R = require('./_template/v3/render.js');
 const V3IO = require('./tools/v3/io.js');
+const DN = require('./tools/deal-notice.js');    // ป้ายดีลซื้อกิจการแทน MOS (deals.json)
 const SV = require('./tools/safe-values.js');   // allowlist สี/format — เจ้าของเดียวกับ tools/v3/schema.js (#50)
 // โหลดครั้งเดียวต่อ process — ไฟล์หายจริง (ยังไม่ติดตั้งระบบ tag) เท่านั้นที่ fallback เงียบ ๆ
 // ได้ · error อื่น (เช่น tags.json เขียนไม่ครบ/JSON พัง) ต้อง throw ต่อ ไม่งั้น build จะเขียน
@@ -700,6 +701,7 @@ fs.writeFileSync(path.join(OUT, 'assets', `ta-${taHash}.js`), taSrc);
 log('assets:', TA_ASSET);
 
 // ---- 3) อ่านรายงานจาก reports/ → flatten ลง dist/ ----
+const DEALS = DN.loadDeals();
 const reports = [];
 if (fs.existsSync(REPORTS_DIR)) {
   for (const name of reportEntries(REPORTS_DIR)) {
@@ -709,6 +711,8 @@ if (fs.existsSync(REPORTS_DIR)) {
 
     const rec = { symbol, file, ...extractMeta(content, symbol), metrics: extractMetrics(content), updated, hash: h };
     rec.tags = tagLib.tagsOf(symbol, TAG_DATA);
+    const deal = DEALS[symbol];
+    if (deal) rec.metrics = DN.clearMetrics(rec.metrics);
     reports.push(rec);
     // report-data/stock-meta ดิบ (จาก source ต้นฉบับ) → ให้ injectTA ประกอบ __TA_CFG__ ; รายงาน legacy (ไม่มี report-data) → rd=null → injectTA ข้าม
     const rd = parseJsonScript(content, 'report-data');
@@ -719,7 +723,7 @@ if (fs.existsSync(REPORTS_DIR)) {
     rec.accentDark = bt.effectiveHex(_th.accentDark, '#ffffff');
     // expandReport: source แบบ template (content-only) → inject โครงที่ใช้ร่วม ; source เก่า → identity (ไม่เปลี่ยน)
     // injectTA ครอบผลลัพธ์สุดท้าย เพิ่ม __TA_CFG__ + <script src="/assets/ta-*.js"> เฉพาะใน dist (เหมือน decorateReport)
-    fs.writeFileSync(path.join(OUT, file), injectTA(decorateReport(expandReport(content), rec), symbol, rd, meta, TA_ASSET)); // hash อิงต้นฉบับ, share meta+footer+ตัวนับ+TA ใส่เฉพาะใน dist
+    fs.writeFileSync(path.join(OUT, file), injectTA(decorateReport(deal ? DN.clearMeta(expandReport(DN.applyDeal(content, deal, symbol)), symbol) : expandReport(content), rec), symbol, rd, meta, TA_ASSET)); // hash อิงต้นฉบับ, share meta+footer+ตัวนับ+TA ใส่เฉพาะใน dist
     log('report:', file, updated === nowISO ? '(updated)' : '');
   }
 } else {
@@ -823,7 +827,9 @@ const metricStrip = (m) => !m ? '' : `
 
 // ป้ายไฮไลต์ "จุดเด่น" ของหุ้นแต่ละตัว — คำนวณตอน build จาก stock-meta (static, ไม่พึ่ง JS)
 const leaders = computeLeaders(reports);
-const highlightChip = (m) => {
+const highlightChip = (m, sym) => {
+  if (DEALS[sym]) return `
+        <div class="hl hl-inc"><span class="hl-d">กำลังถูกซื้อกิจการ</span></div>`;
   const h = pickHighlight(m, leaders);
   return h ? `
         <div class="hl hl-${h.cls}${h.lead ? ' lead' : ''}"><span class="hl-v">${esc(h.value)}</span><span class="hl-d">${esc(h.desc)}</span></div>` : '';
@@ -836,7 +842,7 @@ const cardHtml = reports.map((r) => {
   const tagAttr = (r.tags && r.tags.length) ? ` data-tags="${escAttr(r.tags.join(' '))}"` : '';
   return `
       <a class="card" style="--c:${c};--cd:${cd}" data-search="${escAttr((r.symbol + ' ' + r.name + ' ' + r.title + ' ' + (r.desc || '')).toLowerCase())}"${metricAttrs(r.metrics)}${marketAttr(r.metrics)}${tagAttr} href="./${encodeURIComponent(r.file)}">
-        <div class="ctop"><div class="badge">${esc(r.symbol)}</div>${highlightChip(r.metrics)}${marketFlag(r.metrics)}</div>
+        <div class="ctop"><div class="badge">${esc(r.symbol)}</div>${highlightChip(r.metrics, r.symbol)}${marketFlag(r.metrics)}</div>
         <div class="cbody">
           <div class="cname">${esc(r.name)}</div>
           <div class="ctitle" title="${escAttr(blurb)}">${esc(blurb)}</div>${metricStrip(r.metrics)}
