@@ -13,14 +13,14 @@
       "Utilities — Regulated Electric & Gas",
       "Michigan Monopoly"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "งบ Q3/2026 ของ DTE (เผยแพร่ 5 พ.ย. 2569 ฉบับเผยแพร่ซ้ำ)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Yahoo Finance Chart API"
+      "Yahoo Finance"
     ],
-    "priceNote": "งบล่าสุด TTM ตาม StockAnalysis · FY2025 ปิดแล้ว · ไตรมาสถัดไปประกาศ 29 ต.ค. 2569",
+    "priceNote": "งบล่าสุด Q3/2026 (ประกาศ 5 พ.ย. 2569) · EPS ฐาน = GAAP TTM $6.56",
     "themeLegacy": {
       "accent": "#2b5fd9",
       "accentDark": "#1a3f99",
@@ -95,41 +95,40 @@
     }
   },
   "fundamentals": {
-    "dps": 4.66,
-    "bvps": 59.24,
-    "shares": 208088069,
+    "dps": 4.98,
+    "bvps": 60.9,
+    "shares": 208163081,
     "peAvg5y": 19.2,
-    "netIncome": 1310000000,
-    "eps": 6.32,
+    "netIncome": 1365000000,
+    "eps": 6.56,
     "roe": 11,
-    "roa": 2.8,
-    "revenue": 16500000000,
-    "grossMargin": 20,
+    "revenue": 16665000000,
     "beta": 0.38,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
     {
       "method": "ddm",
-      "label": "DDM / Gordon Growth (วิธีหลัก)",
+      "label": "DDM / Gordon Growth",
       "inputs": {
         "g": 5,
-        "r": 8
+        "r": 8,
+        "d1": 4.98
       },
-      "family": "rg"
+      "family": "rg",
+      "role": "fv",
+      "note": "D₁ = อัตราปันผลต่อปีที่ประกาศแล้ว $4.98 (ไตรมาสละ $1.245 จ่าย 15 ม.ค. 2570) · g 5% ต่ำกว่าการขึ้นปันผลปี 2027 ที่ 7% · r 8% เป็นสมมติฐานของเรา"
     },
     {
       "method": "pe",
-      "label": "P/E Valuation (เสริม)",
+      "label": "P/E มัธยฐานของหุ้นเอง",
       "inputs": {
         "multiple": 19.2,
         "multipleSource": "median5y"
       },
-      "override": {
-        "eps": 7.03,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "family": "market",
+      "role": "fv",
+      "note": "EPS GAAP TTM $6.56 (ถึง Q3/2026) × มัธยฐาน FY2021–FY2025 19.2x (ช่วง 15.9–24.1x, ราคาเฉลี่ยปี ÷ EPS ปรับลด) · เทียบบริบท: มัธยฐานของมัธยฐาน P/E 5 ปีของ CMS WEC AEE XEL DUK = 20.0x (ช่วง 18.7–22.0x) ไม่นำมาเฉลี่ย"
     }
   ],
   "fvWeights": null,
@@ -144,24 +143,22 @@
       "bvps",
       "roe",
       "revenue",
-      "grossMargin",
       "yield",
       "beta"
     ],
     "notes": {
-      "pe": "Forward P/E ~16.7x (EPS consensus FY2026e $7.71)",
-      "peAvg5y": "มัธยฐาน · FY2021–FY2025 ช่วง 15.9–24.1x (ราคาเฉลี่ยปี ÷ EPS ปรับลด)",
-      "pbv": "(TTM)",
-      "netIncome": "Net margin ~8.0% (FY2025 ~9.2% · กดดันจาก energy trading loss Q1 2569)",
-      "eps": "StockAnalysis {{eps}} · Yahoo {{eps}} · ตารางงบ NI ÷ หุ้น {{eps}} (FY2025 $7.03)",
-      "bvps": "มูลค่าสินทรัพย์สุทธิต่อหุ้น (TTM)",
-      "roe": "สอดคล้องกับ allowed ROE ของ regulated utility มิชิแกน (~9.9–10%)",
-      "revenue": "TTM โต +15.9% YoY (FY2025 $15.8 พัน ล.)",
-      "grossMargin": "Op margin · Net margin ~8.0%",
-      "yield": "Payout ~73.7% ของ EPS TTM · DGR guidance ~6–8%/ปี",
-      "beta": "ต่ำกว่าตลาดมาก — defensive สูง (regulated utility)"
+      "pe": "คิดจาก GAAP TTM · consensus FY2026e EPS $7.71 (ฐาน operating)",
+      "peAvg5y": "มัธยฐาน · FY2021–FY2025 ช่วง 15.9–24.1x",
+      "pbv": "BVPS ประมาณจากหนี้ ÷ D/E ของ StockAnalysis",
+      "netIncome": "GAAP TTM · Net margin ~8.2%",
+      "eps": "GAAP TTM = 9 เดือนปี 2026 $4.79 + Q4/2025 $1.77 · operating TTM ~$7.23",
+      "bvps": "ค่าประมาณ (ส่วนของผู้ถือหุ้น ≈ หนี้ ÷ D/E 2.27)",
+      "roe": "TTM ตาม StockAnalysis",
+      "revenue": "TTM โต +12.4% YoY (StockAnalysis)",
+      "yield": "ปันผลประกาศ $4.98/ปี · payout ~76% ของ GAAP TTM (~65% ของ operating guidance กลางกรอบ $7.66)",
+      "beta": "ต่ำกว่าตลาดมาก"
     },
-    "hint": "ข้อมูล ณ ก.ย. 2569"
+    "hint": "ข้อมูล ณ ธ.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -171,175 +168,60 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 1,
+        "growth": 3,
         "exitMultiple": 16,
-        "desc": "Michigan regulatory risk กดดันต่อเนื่อง + rate pause ยืดเยื้อ"
-      },
-      {
-        "growth": 6,
-        "exitMultiple": 19.2,
-        "desc": "EPS/ปันผลโตตาม guidance rate base growth 6-8%/ปี"
+        "divCum": 14.9,
+        "desc": "ศาล/คณะกรรมการกำกับให้ผลไม่เอื้อ ดีลขาย Vantage ล่าช้า ออกหุ้นเพิ่มเจือจาง EPS โตช้ากว่าเป้าบริษัทมาก"
       },
       {
         "growth": 8,
+        "exitMultiple": 19.2,
+        "divCum": 16,
+        "desc": "EPS GAAP โต 8%/ปีจากฐาน TTM: ปี 2027 ทรงตัวตาม baseline แล้วเร่งตามแผนลงทุน utility"
+      },
+      {
+        "growth": 11,
         "exitMultiple": 21,
-        "desc": "data center demand เร่งตัวเกิน guidance + multiple re-rate"
+        "divCum": 16.3,
+        "desc": "โหลด data center เข้าตามสัญญาและมีดีลเพิ่ม EPS โตตามเป้าเกิน 9% บวกกับฐาน TTM ที่ต่ำ"
       }
     ],
     "exitDp": 1,
-    "baseOverride": {
-      "value": 7.02761,
-      "why": "EPS ฐานฉากถอดกลับจากราคาเป้าที่พิมพ์"
-    },
-    "note": "สมมติฐาน: ราคาเข้า {{px}} · EPS ฐาน $7.03 (FY2025 ที่ปิดแล้ว) · ตัวเลขผลตอบแทนคิดจากราคาเป้าอย่างเดียว ไม่รวมปันผลที่รับระหว่างทาง (แสดงแยกในแต่ละฉาก) Base case ให้ผลตอบแทน ~25.1% ใน 3 ปี (~7.7%/ปี) จาก EPS โต 6%/ปี (ต่ำกว่ากรอบ guidance 6–8% ที่ปลายล่าง) และ P/E ออก {{pe}}x = มัธยฐานย้อนหลัง บวก dividend yield ~3.6% ต่างหาก Bear case ติดลบ ~−9.8% หาก Michigan regulatory risk กดดันต่อเนื่องและ rate pause ยืดเยื้อจน P/E เหลือ 16x แต่ปันผลยังจ่ายได้จาก regulated cash flow ที่มั่นคง Bull case เปิด upside จาก data center demand ที่เร่งตัวเกิน guidance + re-rating multiple ตัวเลขเป็นการประมาณเพื่อการศึกษา ไม่ใช่การรับประกันผลตอบแทน"
+    "note": "สมมติฐานของเรา: ราคาเข้า {{px}} · EPS ฐาน GAAP TTM $6.56 (ต่ำกว่า operating TTM ~$7.23) · ผลตอบแทนคิดจากราคาเป้าอย่างเดียว ไม่รวมปันผล · Base {{scn.base.ret}} · Bear {{scn.bear.ret}} · Bull {{scn.bull.ret}} · ประมาณการเพื่อการศึกษา ไม่ใช่การรับประกัน"
   },
   "analyst": {
-    "target": 156.36,
-    "n": null,
+    "target": 153.7,
+    "n": 15,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคาช่วง ต.ค. 2568 – ก.ย. 2569 แกว่งในกรอบ $128.52–$152.37 (ปิดรายเดือน) จุดต่ำสุดของกราฟคือเดือน ก.ย. 2569 ที่ราคาปัจจุบัน {{px}} ก่อนหน้านั้นฟื้นตัวแรงต้นปี 2569 แตะจุดสูงสุด $152.37 ในเดือน มิ.ย. 2569 หนุนจากดีล data center กับ Google/Oracle ในมิชิแกน และข้อตกลง battery storage 6GWh กับ LG Energy Solution Vertech (ข้อมูลเหตุการณ์จากรายงานรอบก่อน ไม่ได้ตรวจซ้ำในรอบนี้) หลังจากนั้นราคาอ่อนลงต่อเนื่อง 3 เดือนติด มาอยู่ใกล้ขอบล่างของกรอบ 52 สัปดาห์ ($126.23–$155.75) ผลตอบแทนรอบปีดูที่ป้ายราคาด้านบน",
-    "valuation": "DDM ให้ค่าสูงกว่า ({{fvHigh}}) เพราะสะท้อนความมั่นคงของกระแสเงินสด/ปันผลของ regulated utility ที่โตต่อเนื่อง (r 8.0% และ g 5.0% เป็นสมมติฐานของเรา ไม่ได้วัดจากตลาด — ต่างกัน 1.2 เท่าจากขา P/E จึงเฉลี่ยได้) ขณะที่ P/E Valuation ให้ค่าระมัดระวังกว่า ({{fvLow}}) โดยยึดมัธยฐานตัวคูณย้อนหลังของหุ้นเอง — ไม่ใช้เป้าราคานักวิเคราะห์เป็นขา FV (เป้าเฉลี่ย {{analyst.target}} ใช้เป็นบริบทเทียบเท่านั้น) ค่าเฉลี่ยสองวิธี {{fv}} สูงกว่าราคาตลาดปัจจุบัน {{px}} ราว {{mos}} ของ FV บ่งชี้ว่า DTE ซื้อขายต่ำกว่า fair value เล็กน้อย หลังราคาอ่อนลงจากจุดสูงสุด มิ.ย. 2569",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) — ยังต่ำกว่าเกณฑ์ 20% ของเรา นักวิเคราะห์ 14 ราย ให้เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) (Buy consensus) สูงกว่า FV ของเราเล็กน้อย สะท้อนมุมมองบวกต่อดีล data center และแผน grid modernization จุดที่น่าสนใจกว่าสำหรับ value investor คือ {{mos20}}–{{mos30}} (MOS 20–30%) ส่วนราคาปัจจุบันเหมาะกับผู้ถือเดิมที่เน้นรับปันผลต่อเนื่อง และเริ่มทยอยสะสมได้ตามวินัยของแต่ละคน",
-    "mos": "ราคาปัจจุบันต่ำกว่า Fair Value เล็กน้อย มี Margin of Safety {{mos}} — ยังไม่ถึงเกณฑ์ 20% ของเรา จึงเหมาะกับการทยอยสะสมรอจังหวะย่อ มากกว่าซื้อก้อนเดียว",
-    "verdictHeadline": "DTE: Regulated Utility มิชิแกนที่มั่นคง — ราคาต่ำกว่า Fair Value เล็กน้อยหลังอ่อนตัวจากจุดสูงสุด เหมาะกับ Income Investor ที่ทยอยสะสม",
-    "verdictBody": "DTE Energy เป็น regulated utility ผูกขาดครบวงจรในมิชิแกน ทั้งไฟฟ้า (Detroit Edison) และก๊าซ (MichCon) ได้ประโยชน์จากดีล data center กับ Google/Oracle ที่หนุน load growth ใหม่ รวมถึงแผน grid modernization และ battery storage ต่อเนื่อง ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value จากแบบจำลอง DDM+P/E ที่ {{fv}} (MOS {{mos}}) บ่งชี้ว่าหุ้นซื้อขายต่ำกว่ามูลค่าเล็กน้อย หลังราคาอ่อนตัวจากจุดสูงสุด มิ.ย. 2569 ความเสี่ยงหลักคือ Michigan regulatory risk (เพิ่งประกาศ rate pause) และ payout ratio ที่สูงราว 73.7% ซึ่งจำกัดพื้นที่เพิ่มปันผลในอนาคต นักลงทุนที่เน้น dividend income (yield ~3.6%) ถือหรือทยอยสะสมได้ แต่ value investor ที่ต้องการ MOS สูงควรรอจังหวะราคาย่อลงมาที่ {{mos20}}–{{mos30}} (MOS 20–30%)",
-    "strategy": "ราคาปัจจุบันเหมาะสำหรับผู้ถือเดิมที่เน้นรับปันผล (yield ~3.6% + DGR guidance ~6–8%/ปี) และทยอยสะสมได้ นักลงทุนที่ต้องการ margin of safety สูงขึ้นควรรอราคาย่อไปที่ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%) ซึ่งมักเกิดในช่วง sector rotation ออกจาก defensive stocks หรือข่าวลบด้าน regulatory",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (stockanalysis.com/stocks/dte) · Yahoo Finance (finance.yahoo.com/quote/DTE) · Yahoo Finance Chart API (query1.finance.yahoo.com) · งวดล่าสุด: FY2025 (ปีงบเต็ม) + TTM ตาม StockAnalysis — งบไตรมาสถัดไปกำหนดประกาศ 29 ต.ค. 2569"
+    "chart": "ราคาในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ปัจจุบัน {{px}} ({{chg}}) ค่อนไปทางกลางค่อนล่างของกรอบ",
+    "valuation": "สองวิธีต่างตระกูล: DDM {{leg1}} (ไวต่อ r และ g) และ P/E มัธยฐานของหุ้นเอง {{leg2}} (ยึดตลาด) ห่างกันไม่ถึง 2 เท่าจึงเฉลี่ยเท่ากันเป็น FV {{fv}} · ฐาน P/E ใช้ GAAP TTM $6.56 ซึ่งรวมรายการที่บริษัทตัดออกจาก operating EPS ถ้าใช้ EPS ปีงบ FY2025 $7.03 ขา P/E จะเป็นราว $135 (ฐาน operating TTM ~$7.23 ราว $139 แต่เป็นคนละฐานกับมัธยฐาน จึงเป็นบริบทเท่านั้น) · ความไว: r 8.5% → FV ราว $134, r 7.5% → ราว $163 · ดีลขาย DTE Vantage ราว $3 พันล้าน (คาดปิดครึ่งแรกปี 2027): ตัวเลขนี้ยังรวม Vantage อยู่ · สมมติฐานของเราถ้า EPS GAAP หายสุทธิ $0.50 หลังเอาเงินไปลดหนี้ FV จะลดเหลือราว $141 ส่วนเผื่อจะเกือบหมด ถ้าทดแทนได้หมดตามที่บริษัทให้ baseline 2027 เท่าปี 2026 FV ไม่เปลี่ยน",
+    "gauge": "ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) ต่ำกว่าเกณฑ์ 20% ของเรา · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) เป็นบริบทเท่านั้น · โซน MOS 20–30% คือ {{mos20}}–{{mos30}}",
+    "mos": "Margin of Safety {{mos}} ถือว่าบาง และขึ้นกับสมมติฐาน r/g ของ DDM มาก",
+    "verdictHeadline": "DTE: แผนลงทุน utility ใหญ่ขึ้น แต่ราคาใกล้มูลค่าเหมาะสม",
+    "verdictBody": "งบ Q3/2026: operating EPS $2.30 (ปีก่อน $2.25) GAAP $2.25 (ปีก่อน $2.01) · 9 เดือน operating $5.58 ต่ำกว่าปีก่อน $5.71 · บริษัทยืนยันเป้า operating EPS 2026 $7.59–$7.73 ตกลงขาย DTE Vantage ราว $3 พันล้าน และยกแผนลงทุน utility 5 ปีเป็นราว $44 พันล้าน · ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) จึงยังไม่มีส่วนเผื่อมากพอสำหรับผู้ซื้อใหม่ ความเสี่ยงหลักคือคำสั่งคดีอัตราค่าไฟ การออกหุ้นเพิ่ม และ FCF ติดลบ",
+    "strategy": "ผู้ถือเดิมที่เน้นปันผล (yield {{yield}}) ถือต่อได้ · ผู้ซื้อใหม่ที่ต้องการส่วนเผื่อควรรอใกล้ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%) และดูคำสั่งคดีอัตราค่าไฟที่คาดว่าออกราว ก.พ. 2570",
+    "disclaimerSources": "แหล่งข้อมูล: ข่าวงบ Q3/2026 ของ DTE (5 พ.ย. 2569 ผ่านฉบับเผยแพร่ซ้ำบน finviz.com) · ประกาศปันผลของ DTE · บทความ finviz.com เรื่องแผนลงทุน/การออกหุ้น · กระทรวงยุติธรรมสหรัฐ (justice.gov) · StockAnalysis.com · Yahoo Finance"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี — DDM (หลัก) + P/E (เสริม)"
+    "valHint": "เฉลี่ย 2 วิธีต่างตระกูล — DDM + P/E"
   },
   "catalysts": [
-    "<b>Data Center Demand Surge:</b> ดีลจ่ายไฟให้ data center ของ Google และ Oracle ในมิชิแกน หนุน load growth ใหม่และ rate base เพิ่มเติมนอกเหนือจากการเติบโตแบบเดิม",
-    "<b>Grid Modernization + Clean Energy Transition:</b> แผน capex ต่อเนื่องยกเครื่องโครงข่ายไฟฟ้าและเปลี่ยนผ่านจากถ่านหินสู่พลังงานสะอาด หนุน rate base growth ที่คาดการณ์ได้ผ่านกลไก regulated return",
-    "<b>Battery Storage Rollout:</b> ข้อตกลงกับ LG Energy Solution Vertech ติดตั้งระบบกักเก็บพลังงานแบตเตอรี่ 6GWh ใน 8 โครงการทั่วมิชิแกน เสริมความมั่นคงของกริดและรองรับ renewables",
-    "<b>Dividend Growth ต่อเนื่อง:</b> เพิ่มปันผลต่อเนื่องหลายปี (ล่าสุด quarterly $1.165/share, มิ.ย. 2569) yield ~3.6% ดึงดูด income investor",
-    "<b>Rate Base Growth ชัดเจนจาก Regulated Model:</b> ธุรกิจผูกขาด electric (Detroit Edison) + gas (MichCon) ครบวงจรในมิชิแกน ให้กระแสเงินสดที่คาดการณ์ได้สูง",
-    "<b>Analyst Consensus Buy:</b> นักวิเคราะห์ 14 ราย ให้เป้าเฉลี่ย {{analyst.target}} (Buy) สูงกว่าราคาปัจจุบัน {{analyst.pct}}"
+    "<b>แผนลงทุน utility 5 ปีราว $44 พันล้าน:</b> บริษัทตั้งเป้า operating EPS โตระยะยาวเกิน 9% ตามบทความสรุปผลประกอบการ (finviz)",
+    "<b>Data center:</b> ตามบทความ finviz มีสัญญารวม 2.4 GW (Google 1 GW ที่ MPSC อนุมัติแล้ว และ Oracle 1.4 GW) และมี pipeline เพิ่ม",
+    "<b>ขาย DTE Vantage ราว $3 พันล้าน:</b> ผู้ซื้อคือนักลงทุนสถาบันที่ J.P. Morgan Asset Management ให้คำแนะนำ คาดปิดครึ่งแรกปี 2027 (ไม่รวม EES Coke)",
+    "<b>ปันผล:</b> ประกาศไตรมาสละ $1.245 จาก $1.165 (yield {{yield}})"
   ],
   "risks": [
-    "<b>Michigan Regulatory Risk:</b> การขึ้นค่าไฟ/ก๊าซต้องผ่านการอนุมัติจาก Michigan Public Service Commission (MPSC) — บริษัทเพิ่งประกาศ \"Rate Pause\" ชะลอการยื่นขอปรับค่าไฟฟ้าเพิ่มเติม (เม.ย. 2569) ซึ่งอาจกดดัน near-term earnings growth",
-    "<b>Capex หนักกดกระแสเงินสด:</b> แผนลงทุน grid modernization + clean energy transition ขนาดใหญ่ทำให้ FCF ติดลบต่อเนื่อง ต้องพึ่งพาการกู้ยืม/ออกหุ้นเพิ่ม — หนี้สินสูง (D/E ~2.29x)",
-    "<b>Payout Ratio สูง:</b> อัตราจ่ายปันผล ~73.7% ของกำไร TTM ค่อนข้างสูงเทียบ utility peer ทั่วไป จำกัดพื้นที่เพิ่มปันผลในอนาคตหากกำไรโตช้ากว่าคาด",
-    "<b>Aging Nuclear Asset (Fermi 2):</b> โรงไฟฟ้านิวเคลียร์ Fermi 2 กำลังยื่นขอต่อใบอนุญาตดำเนินงาน ความเสี่ยงด้านกฎระเบียบ/ค่าใช้จ่ายบำรุงรักษาหรือปิดซ่อมฉุกเฉินกระทบต้นทุนดำเนินงาน",
-    "<b>Q1 2026 Earnings Miss:</b> ผลประกอบการ Q1 2569 พลาดคาดการณ์กำไร จากธุรกิจเทรดพลังงาน (energy trading) ขาดทุน แม้ธุรกิจ electric utility หลักยังแข็งแกร่ง",
-    "<b>Legal/Environmental Liability:</b> ศาลสั่งจ่ายค่าปรับ $100 ล้าน จากการละเมิด Clean Air Act ที่โรงงาน coke facility (ก.พ. 2569) สะท้อนความเสี่ยงด้านสิ่งแวดล้อม/กฎระเบียบต่อเนื่อง"
+    "<b>คดีอัตราค่าไฟ:</b> ตามบทความ finviz คาดมีคำสั่งคดีค่าไฟราว ก.พ. 2570 มีผู้แทรกแซงกว่า 30 ราย โอกาสตกลงกันเองน้อย",
+    "<b>เจือจางจากการออกหุ้น:</b> ความต้องการเงินทุนส่วนของผู้ถือหุ้นปี 2027–2031 เฉลี่ยราว $1 พันล้าน/ปี (จากเดิม $500–600 ล้าน) ตามบทความ finviz",
+    "<b>ฐานกำไร 2027 ทรงตัว:</b> baseline operating EPS ปี 2027 เท่าปี 2026 ($7.59–$7.73) หลังรวมผลขาย Vantage",
+    "<b>FCF ติดลบและหนี้สูง:</b> FCF TTM ราว −$1,980 ล้าน หนี้ราว $28.8 พันล้าน (D/E ~2.27)",
+    "<b>กำไรธุรกิจไฟฟ้า Q3 ลด:</b> DTE Electric operating earnings $468 ล้าน จาก $541 ล้านปีก่อน",
+    "<b>คดีสิ่งแวดล้อม:</b> ตามกระทรวงยุติธรรมสหรัฐ (ก.พ. 2569) ศาลชั้นต้นเห็นว่าบริษัทในกลุ่ม DTE ต้องรับผิดตาม Clean Air Act ที่โรงงาน EES Coke และสั่งปรับทางแพ่ง $100 ล้าน (ไม่ได้ตรวจสถานะอุทธรณ์)"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "D₀ = ปันผลปัจจุบัน $4.66 → D₁ = D₀×(1+g) = $4.66×1.05 = $4.89; g 5.0% (ระมัดระวังกว่า guidance บริษัท 6–8%/ปี เนื่องจาก payout ratio สูง ~76.7% จำกัดพื้นที่โต), r 8.0% (risk-free ~4.15% + beta 0.38 × ERP ~10%) → FV = D₁/(r−g) = $4.89/(8.0%−5.0%) = $163.10 — เหมาะกับ regulated utility ที่กระแสเงินสด/ปันผลคาดการณ์ได้สูง",
-      "EPS $7.03 (FY2025 ปีงบล่าสุดที่ปิดแล้ว) × P/E เป้าหมาย 19.2x (มัธยฐาน FY2021–FY2025 ของ DTE เอง ช่วง 15.9–24.1x วัดจากราคาเฉลี่ยปี ÷ EPS ปรับลด) = $134.98 — ใช้ EPS ปีงบเต็มให้ฐานเดียวกับที่วัดมัธยฐาน เพราะ TTM ($6.32) ถูกกดจากผลขาดทุนธุรกิจ energy trading ใน Q1 2569 ไม่ใช้ตัวคูณปัจจุบัน (~20.3x) เป็นที่มาของเป้า"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~{{analyst.target}} (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +1%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.24"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลสะสม 3 ปี (แยก ไม่รวมในเป้า)",
-            "~$14.4"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.37"
-          ],
-          [
-            "P/E ออก",
-            "19.2x"
-          ],
-          [
-            "ปันผลสะสม 3 ปี (แยก ไม่รวมในเป้า)",
-            "~$15.4"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.86"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลสะสม 3 ปี (แยก ไม่รวมในเป้า)",
-            "~$16.4"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      115.9,
-      160.76,
-      185.98
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$7.03 (FY2025) • ไม่รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา DTE",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "cards": {
-      "mcap": {
-        "v": "~$25.3 พัน ล.",
-        "d": "~208.09 ล้านหุ้น (คงเหลือ)",
-        "op": "pxTimesBase",
-        "base": 0.20808807
-      }
-    },
-    "rets": {
-      "texts": [
-        "−4.6% รวม / ~−1.6%/ปี",
-        "+32.4% รวม / ~9.8%/ปี",
-        "+53.1% รวม / ~15.3%/ปี"
-      ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": false
-    }
-  },
-  "_sig": "sha256:3436231afe748598a3078dfed17ce9c1ff82c9f84fdd7d673e7ce69503080b22"
+  "_sig": "sha256:edc14af5ccebdf8405a97c0370fbfcf8120105a940eda7ecd5b0287282c74d73"
 }
