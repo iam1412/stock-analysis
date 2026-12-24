@@ -12,13 +12,13 @@
       "Utilities",
       "Electric & Gas Regulated"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Southern Company ข่าวผลประกอบการ Q3/2026 (5 พ.ย. 2569, SEC ex-99.1)",
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Southern Company Investor Relations",
-      "Macrotrends"
+      "ถ้อยแถลงประชุมผลประกอบการ Q3/2026 (Motley Fool)"
     ],
     "themeLegacy": {
       "accent": "#144E8C",
@@ -34,6 +34,9 @@
       "updated": "2026-09-22T00:04:26+07:00",
       "v2Hash": "2e43a9e8d6d5",
       "prevHash": "cdab36158571"
+    },
+    "litReasons": {
+      "$92.47": "ราคาอ้างอิงตายตัวของ equity units พ.ย. 2026"
     }
   },
   "market": {
@@ -95,14 +98,13 @@
   },
   "fundamentals": {
     "dps": 3.04,
-    "bvps": 39,
-    "shares": 1150362966,
+    "shares": 1204261029,
     "peAvg5y": 21.8,
-    "eps": 4.15,
-    "roe": 11.5,
-    "revenue": 30200000000,
-    "netMargin": 15.4,
-    "debtToEquity": 1.82,
+    "eps": 4.38,
+    "roe": 11.9,
+    "revenue": 31199000000,
+    "netMargin": 16,
+    "debtToEquity": 1.69,
     "fy": {
       "period": "FY2025",
       "netIncome": 4340000000
@@ -112,12 +114,13 @@
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (EPS diluted TTM)",
+      "label": "P/E Valuation (GAAP EPS diluted TTM)",
       "inputs": {
         "multiple": 21.8,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "{{leg1.multiple}} คือมัธยฐาน P/E ย้อนหลัง FY2021–FY2025 ของ SO (ราคาเฉลี่ยรายปี ÷ EPS GAAP diluted, ช่วง 19.0–28.0x) · EPS TTM ถึง 30 ก.ย. 2026 = $3.92 (FY2025) + $4.00 − $3.54 (9 เดือน) = $4.38 ฐานเดียวกับตัวคูณ"
     },
     {
       "method": "ddm",
@@ -126,7 +129,8 @@
         "g": 4,
         "r": 7.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D₁ = ปันผล {{dps}} × 1.04; g 4% และ r 7.5% เป็นสมมติฐานของผู้วิเคราะห์ · r 7.0–8.0% ให้ค่าขานี้ราว $105–$79"
     }
   ],
   "fvWeights": null,
@@ -135,10 +139,8 @@
       "mcap",
       "pe",
       "peAvg5y",
-      "pbv",
       "netIncomeFy",
       "eps",
-      "bvps",
       "roe",
       "revenue",
       "netMargin",
@@ -146,19 +148,17 @@
       "debtToEquity"
     ],
     "notes": {
-      "mcap": "หุ้นคงเหลือ ~1.15B หุ้น (StockAnalysis)",
-      "pe": "EPS diluted TTM {{eps}} · fwd P/E ~18.4x (FY27e)",
+      "mcap": "หุ้นคงเหลือ ~1.20B หุ้น (StockAnalysis)",
+      "pe": "GAAP EPS diluted TTM {{eps}} (ณ 30 ก.ย. 2026)",
       "peAvg5y": "วัดจริงช่วง 19.0–28.0x (FY2021–FY2025)",
-      "pbv": "BVPS ~{{bvps}} · utility สูงกว่าค่าเฉลี่ย",
-      "netIncomeFy": "GAAP −1.4% YoY · TTM ~$4.66B",
-      "eps": "FY2025 $3.92 · FY26E $4.59",
-      "bvps": "book value per share FY2025",
-      "roe": "TTM · regulated utility; ROE นิ่ง",
-      "revenue": "TTM +6.4% YoY · FY2025 $29.6B",
-      "netMargin": "FCF TTM −$3.27B (capex cycle)",
-      "debtToEquity": "หนี้ ~$77.1B · bond proxy · rate-sensitive"
+      "netIncomeFy": "FY2025 GAAP · TTM ~$4.99B",
+      "eps": "FY2025 $3.92 · บริษัทคาด adjusted EPS 2026 $4.70",
+      "roe": "TTM · regulated utility",
+      "revenue": "TTM +7.9% · 9 เดือนแรก 2026 $24.2B (+7.3%)",
+      "netMargin": "FCF TTM −$3.76B (รอบลงทุนหนัก)",
+      "debtToEquity": "หนี้ ~$75.5B · ไวต่อดอกเบี้ย"
     },
-    "hint": "ข้อมูล FY2025 / TTM"
+    "hint": "ข้อมูล FY2025 / TTM ถึง Q3/2026"
   },
   "scenarios": {
     "years": 3,
@@ -171,165 +171,61 @@
         "growth": 5,
         "exitMultiple": 18,
         "divCum": 9.12,
-        "desc": "ดอกเบี้ยสูงต่อ, rate case ไม่ผ่าน, load growth ช้ากว่าคาด",
+        "desc": "ดอกเบี้ยสูงต่อ, ดีมานด์ data center ช้ากว่าคาด, การออกหุ้นเจือจางกำไรต่อหุ้น",
         "retNote": "(capital gain)"
       },
       {
         "growth": 7,
         "exitMultiple": 20,
         "divCum": 9.12,
-        "desc": "data-center load growth ต่อเนื่อง, rate-base +6%, Fed ลดดอก",
+        "desc": "สัญญา large load ทยอยรับไฟตามแผน, แผนลงทุนเดินตามกำหนด",
         "retNote": "(capital gain)"
       },
       {
         "growth": 8,
         "exitMultiple": 21,
         "divCum": 9.12,
-        "desc": "AI/hyperscaler load เร่งตัว, multiple expansion, ดอกเบี้ยลงเร็ว",
+        "desc": "โหลด data center เร่งตัว บริษัทปรับกรอบกำไรขึ้น และตลาดให้ตัวคูณสูงขึ้น",
         "retNote": "(capital gain)"
       }
     ],
     "exitDp": 0,
-    "note": "ราคาเป้าคิดจาก EPS diluted TTM ฐาน {{eps}} เติบโต 5–8%/ปีตาม rate-base growth ~5–7%; P/E ออก 18–21x ขึ้นกับ rate environment (ต่ำกว่ามัธยฐานประวัติ 21.8x ทั้งสามฉาก) ตัวเลขผลตอบแทนในการ์ดไม่รวมปันผล · ปันผล {{dps}}/ปี (~$9.12 ใน 3 ปี) เป็นส่วนเสริมที่ช่วย total return ในทุก scenario"
+    "note": "ฐานคือ GAAP EPS diluted TTM {{eps}} โต 5–8%/ปี (บริษัทคงกรอบ adjusted EPS 2028 ที่ $5.25–$5.45 ซึ่งเป็นคนละฐาน ใช้เป็นบริบท) · P/E ออก {{scn.bear.exit}}–{{scn.bull.exit}} ต่ำกว่ามัธยฐาน {{leg1.multiple}} ทั้งสามฉาก · ผลตอบแทนในการ์ดไม่รวมปันผล (ปันผล {{dps}}/ปี รวม ~$9.12 ใน 3 ปีหากคงอัตรา) · ยังไม่หักผลเจือจางจากการออกหุ้นในอนาคตเกินกว่าที่รวมในอัตราโต"
   },
   "analyst": {
-    "target": 100,
-    "n": null,
+    "target": 98.75,
+    "n": 20,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "SO ย่อตัวลงตลอดปี (ต.ค. 68 – ก.ย. 69) จากฐาน $94.04 ลงมาที่ {{px}} ยอดสูงสุดในกราฟที่ ก.พ. 69 ($97.38) ก่อนไหลลงต่อเนื่องตั้งแต่ ส.ค. 69 ราคาล่าสุด {{px}} อยู่ใกล้ 52w low ($83.80) และห่างจาก 52w high ($100.84) พอสมควร ตามแรงกดดันของ utility ที่ไวต่อดอกเบี้ย",
-    "valuation": "สองวิธีจากสองตระกูลอิสระ (P/E ที่ยึดมัธยฐานประวัติ vs DDM ที่ยึด r/g) ให้ค่า $90.47 และ $90.34 ห่างกันไม่ถึง 2 เท่า เฉลี่ย ~$90.4 → ปัด $90 กรอบ FV ตั้ง $87–$93 จาก sensitivity ของ P/E 20x–23x (EPS {{eps}}) และ DDM g 3.5–4.5% · Forward P/E (FY26E EPS $4.59) และเป้านักวิเคราะห์ (~$100, 19 ราย) เป็นเพียงบริบท ไม่ได้นับเป็นขาของ FV g 4% = rate-base growth ระยะยาว, r 7.5% = risk-free + premium เป็นสมมติฐานของผู้วิเคราะห์เอง",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) — ส่วนเผื่อบาง โซนน่าสนใจสำหรับ value คือจุดซื้อ MOS 20% ที่ {{mos20}}, deep value ที่ {{mos30}} นักวิเคราะห์เป้าเฉลี่ยสูงกว่าที่ ~$100 สะท้อน data-center load growth ที่โมเดลนี้ยังไม่ได้คิดเต็มที่",
-    "mos": "ราคาต่ำกว่ามูลค่าเหมาะสมเล็กน้อย — MOS บาง ยังไม่ถึงโซน 20% · ทยอยสะสมได้ระมัดระวัง",
-    "verdictHeadline": "Utility คุณภาพดี — ราคาเต็ม, รอย่อก่อนสะสม",
-    "verdictBody": "Southern Company (SO) คือ regulated utility ขนาดใหญ่ของสหรัฐ — รายได้ TTM ~$30.2B (+6.4%), Vogtle nuclear เสร็จแล้ว, rate-base โต ~5–7%/ปี และ data-center load growth ในจอร์เจียเป็นแรงหนุน ปันผล {{dps}}/ปี (yield ~3.5%) เป็น floor ของ total return ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) เล็กน้อย โดย FV มาจากสองตระกูลที่ให้ค่าใกล้กัน (P/E มัธยฐานประวัติ 21.8x และ DDM) ข้อควรระวังคือ FCF ติดลบ หนี้สูง และความไวต่อดอกเบี้ย — margin of safety บาง กลยุทธ์: ทยอยสะสมอย่างระมัดระวัง หรือรอโซน MOS 20% ที่ {{mos20}} สำหรับจุดเข้าที่ปลอดภัยกว่า",
-    "strategy": "ทยอยสะสมได้เมื่อราคาต่ำกว่า FV ({{fv}}) · yield ~3.5% ช่วย floor · จุด MOS 20% ที่ {{mos20}} คือโซนที่ปลอดภัยกว่า · ถือระยะยาวได้หากรับ rate-sensitive risk และ capex cycle",
-    "disclaimerSources": "ที่มา: StockAnalysis.com / Yahoo Finance / Southern Company Investor Relations / Macrotrends"
+    "chart": "รอบปีราคาเปลี่ยนแปลง {{chg}} ล่าสุด {{px}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · หุ้นสาธารณูปโภคยังไวต่อทิศทางดอกเบี้ย",
+    "valuation": "FV มาจากสองตระกูลสมมติฐานถ่วงเท่ากัน คือ P/E มัธยฐานประวัติ {{leg1.multiple}} (ตัวเลขประวัติที่บังเอิญใกล้ตัวคูณปัจจุบัน ไม่ได้ตั้งจากราคาวันนี้) ({{leg1}}) และ DDM ({{leg2}}) ได้ <b>{{fv}}</b> · ความไว: ถ้าใช้ P/E 19.0x (ต่ำสุดในประวัติ) FV ราว $87 และถ้า r ของ DDM เป็น 8.0% / 7.0% FV ราว $87 / $100.4 · ใช้ GAAP EPS เพราะตัวคูณประวัติวัดบน GAAP (adjusted TTM สูงกว่า ราว $4.94 จึงไม่นำมาปนกัน) · ไม่ใช้ DCF เพราะ FCF TTM ติดลบ · เป้านักวิเคราะห์ {{analyst.target}} เป็นบริบท ไม่นับเป็นขา",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} ได้ MOS {{mos}} — แทบไม่มีส่วนเผื่อความปลอดภัย จุดซื้อ MOS 20% คือ {{mos20}} และ MOS 30% คือ {{mos30}}",
+    "mos": "ราคาใกล้มูลค่าเหมาะสม (MOS {{mos}}) ยังไม่ถึงโซนที่มีส่วนเผื่อ",
+    "verdictHeadline": "Utility คุณภาพดี งบ Q3 แข็งแรง แต่ราคาเต็มมูลค่า",
+    "verdictBody": "Southern Company รายงาน Q3/2026 (5 พ.ย. 2569) GAAP EPS $1.77 (ปีก่อน $1.55) และ adjusted EPS $1.94 (ปีก่อน $1.60) รายได้ไตรมาส $8.8B (+13.0%) และผู้บริหารคาด adjusted EPS ปี 2026 ที่ $4.70 ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} (MOS {{mos}}) จึงสะท้อนการเติบโตไปมากแล้ว จุดที่ต้องระวังคือ FCF ติดลบ หนี้สูง การออกหุ้นและ equity units เพิ่ม และความไวต่อดอกเบี้ย กลยุทธ์: ถือ/รอย่อก่อนสะสม",
+    "strategy": "ผู้ถืออยู่แล้วถือรับปันผล {{dps}}/ปี (yield {{yield}}) ได้ · ผู้ซื้อใหม่รอราคาที่มีส่วนเผื่อ เช่น {{mos20}} (MOS 20%) · ติดตามกรอบกำไรใหม่ที่บริษัทจะอัปเดตใน Q4 call และแผนถึงปี 2031 เดือน ก.พ.",
+    "disclaimerSources": "ที่มา: ข่าวผลประกอบการ Q3/2026 ของ Southern Company / StockAnalysis.com / Yahoo Finance / ถ้อยแถลงประชุมผลประกอบการ (Motley Fool)"
   },
   "text": {
     "valHint": "2 ตระกูลสมมติฐาน"
   },
   "catalysts": [
-    "<b>Data center / AI load growth:</b> Georgia Power เป็นที่ตั้ง data center รายใหญ่ (Google, Microsoft, Meta) demand ไฟพุ่ง → rate-base expansion เร็วกว่า utility ทั่วไป",
-    "<b>Vogtle Nuclear Unit 3 & 4 เสร็จแล้ว:</b> ไม่มีความเสี่ยง cost overrun อีกต่อไป → baseload clean energy เต็มกำลัง → ราคาไฟต่ำกว่าก๊าซ",
-    "<b>ปันผลสม่ำเสมอ:</b> {{dps}}/ปี yield ~3.5% จาก cashflow ของธุรกิจ regulated → ดึงดูด income investor",
-    "<b>Rate-base growth ~5–7%/ปี:</b> regulated business → รายได้แน่นอน, rate case ผ่านง่ายใน Georgia (favorable regulatory)",
-    "<b>Fed rate cut cycle:</b> utility เป็น bond proxy → ราคาหุ้นปรับขึ้นเมื่อดอกเบี้ยลด; lower WACC → multiple expansion",
-    "<b>ประมาณการ FY26E EPS ~$4.59 / FY27E ~$4.92:</b> visible earnings growth → consensus upgrades"
+    "<b>ดีมานด์ data center:</b> การใช้ไฟของ data center เพิ่ม 59% ใน Q3 (52% ใน 9 เดือน) บริษัทระบุสัญญา large load ที่ลงนามแล้ว 21 GW และอีกราว 7 GW อยู่ขั้นท้าย",
+    "<b>แผนลงทุน:</b> เพิ่มเป็นราว $85B จากแผนฐาน $81B เมื่อ ก.พ. โดยราว 90–95% เป็นธุรกิจที่รัฐกำกับ",
+    "<b>กรอบกำไร:</b> คาด adjusted EPS 2026 ที่ $4.70 (สูงกว่ากรอบเดิม $4.50–$4.60) คงกรอบ 2028 ที่ $5.25–$5.45 และอาจปรับขึ้นใน Q4 call",
+    "<b>ยอดขายไฟ:</b> retail sales Q3 +7.7% (ปรับผลอากาศแล้ว +3.5%)",
+    "<b>ปันผล:</b> ไตรมาสละ $0.76 (ปีละ {{dps}}) และเพิ่มปันผลต่อเนื่อง 25 ปี"
   ],
   "risks": [
-    "<b>Rate sensitivity (bond proxy):</b> ดอกเบี้ยสูงต่อ / Fed hawkish → valuation กดดันต่อ; P/E ที่ ~20.6x อาจ re-rate ลงได้",
-    "<b>Capex หนัก → FCF ติดลบ:</b> FCF TTM −$3.27B, หนี้ ~$77.1B (D/E ~1.82x) ต้องออกหุ้น/หนี้ต่อเนื่อง → dilution + leverage เพิ่ม",
-    "<b>Regulatory risk:</b> rate cases ต้องผ่านอนุมัติรัฐ → ล่าช้า/ได้น้อยกว่าขอ → กระทบ ROE",
-    "<b>Valuation ไม่ถูกมาก:</b> ราคาต่ำกว่า FV เพียงเล็กน้อย → margin of safety บาง; ผลขึ้นกับ P/E ที่ตลาดให้ (มัธยฐานประวัติ 21.8x แต่ช่วงกว้าง 19–28x)",
-    "<b>โมเมนตัมราคาอ่อน:</b> ราคาไหลลงใกล้ 52w low ($83.80) → อาจลงต่อหากดอกเบี้ยขึ้น",
-    "<b>Climate / regulatory transition:</b> ต้นทุน decarbonization, retirement โรงไฟฟ้าถ่านหิน, FERC policy เปลี่ยน"
+    "<b>ดอกเบี้ย:</b> หุ้นลักษณะคล้ายพันธบัตร หากดอกเบี้ยสูงต่อ ตัวคูณและค่า DDM ถูกกดดัน",
+    "<b>FCF ติดลบและหนี้สูง:</b> FCF TTM −$3.76B หนี้ราว $75.5B (D/E 1.69x) บริษัทตั้งเป้า FFO/หนี้ 17% ภายในปี 2029",
+    "<b>การเจือจาง:</b> ออก equity units 40 ล้านหน่วย (ราว $2.0B, พ.ย. 2026, ราคาอ้างอิง {{lit:$92.47}}) คาดว่าแปลงเป็นหุ้นได้ราวไม่เกิน ~22 ล้านหุ้น (ประมาณการของผู้วิเคราะห์ ราว 2% ของหุ้นคงเหลือ) และ EPS TTM ยังใช้หุ้นถัวเฉลี่ยที่ต่ำกว่าหุ้นคงเหลือปัจจุบัน",
+    "<b>การกำกับดูแล:</b> อัตราค่าไฟฐานใน Alabama/Georgia ถูกคงไว้ถึงอย่างน้อยปี 2029 และมีคณะกรรมการกำกับชุดใหม่ที่ต้องทำงานด้วย",
+    "<b>ความเสี่ยงโหลด:</b> หากลูกค้า data center ชะลอหรือยกเลิก การลงทุนกำลังผลิตอาจไม่ได้ผลตอบแทนตามคาด (บริษัทระบุว่ามีสัญญา minimum bill และหลักประกัน)",
+    "<b>รายการพิเศษ:</b> ยังมีค่าเสื่อมเร่งจากการ repower กังหันลมของ Southern Power (คาดราว $100M ปี 2026 และ $135M ปี 2027) กด GAAP EPS"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $4.15 × P/E 21.8x = $90.47 — 21.8x คือมัธยฐาน P/E ย้อนหลัง 5 ปีของ SO เอง (ราคาเฉลี่ยรายปี ÷ EPS diluted FY2021–FY2025, ช่วง 19.0–28.0x) มาจากประวัติ ไม่ได้ลอกจาก P/E ปัจจุบัน",
-      "DDM (ตระกูลอิสระจาก P/E): D₁ = $3.04 × 1.04 = $3.162; g 4%, r 7.5% (สมมติฐานของผู้วิเคราะห์เอง) → $3.162 ÷ 0.035 = $90.34"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$100 (Hold)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.80"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.12"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.08"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.12"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.23"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.12"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      86.48,
-      101.69,
-      109.79
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา SO",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 90,
-    "fvRange": [
-      87,
-      93
-    ],
-    "legValues": [
-      null,
-      90.34
-    ]
-  },
-  "_sig": "sha256:9340dc0135b954ecd1215fe99ac42a7e6e0b999296a2acb52fbea79677a865b8"
+  "_sig": "sha256:8953caccad9cb96ce5b47d0d88f0fcdeb6bab9d4fb65c488edf894c809b93747"
 }
