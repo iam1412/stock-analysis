@@ -7,18 +7,17 @@
   "meta": {
     "company": "Kinsale Capital Group",
     "exchange": "NYSE",
-    "sub": "Excess & Surplus (E&S) lines specialty insurer • Hard-to-place risks (construction, marine, environmental, healthcare liability) • Technology-driven underwriting • Combined ratio 75.9% • ROE consistently ~29%+",
+    "sub": "Excess & Surplus (E&S) lines specialty insurer • Hard-to-place risks (construction, marine, environmental, healthcare liability) • Technology-driven underwriting • Combined ratio 75.4% (Q3 2026)",
     "headerTags": [
       "Specialty Insurance",
       "E&S Lines"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "SEC Filings (10-K",
-      "8-K)"
+      "SEC 8-K Q3 2026 earnings release"
     ],
     "themeLegacy": {
       "accent": "#1B3A6B",
@@ -95,10 +94,10 @@
   },
   "fundamentals": {
     "dps": 1,
-    "bvps": 84.25,
-    "shares": 22778425,
+    "bvps": 85.25,
+    "shares": 22509945,
     "peAvg5y": 25.9,
-    "eps": 24.64,
+    "eps": 22.95,
     "fy": {
       "period": "FY2025",
       "netIncome": 503600000
@@ -108,7 +107,7 @@
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E มัธยฐาน 5 ปีของ KNSL × EPS GAAP TTM",
       "inputs": {
         "multiple": 25.9,
         "multipleSource": "median5y"
@@ -117,14 +116,14 @@
     },
     {
       "method": "pbv",
-      "label": "Justified P/BV",
+      "label": "Justified P/BV (ROE ดำเนินงาน 9M 2026)",
       "inputs": {
         "g": 10,
         "r": 14
       },
       "override": {
-        "roe": 29.3,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "roe": 25.6,
+        "why": "operating ROE 9M 2026 annualized จาก 8-K Q3 (ตัดกำไร/ขาดทุนตลาดของพอร์ตลงทุน)"
       },
       "family": "rg"
     }
@@ -147,36 +146,36 @@
     ],
     "custom": [
       {
-        "label": "ROE / Combined Ratio",
-        "value": "~29% / 75.9%",
-        "note": "ดีที่สุดในกลุ่ม E&S",
+        "label": "Operating ROE / Combined Ratio",
+        "value": "26.0% / 75.4%",
+        "note": "ไตรมาส 3/2026",
         "tone": "pos"
       },
       {
-        "label": "เบี้ยประกันรับสุทธิ TTM",
-        "value": "$1.62B",
-        "note": "+19.8% YoY",
+        "label": "เบี้ยรับรวม 9M 2026 (GWP)",
+        "value": "$1.47B",
+        "note": "-3.5% YoY · Q3 -4.8%",
+        "tone": "neg"
+      },
+      {
+        "label": "Operating EPS TTM",
+        "value": "$22.15",
+        "note": "FY2025 $19.51 · 9M 2026 $16.34",
         "tone": "neu"
-      },
-      {
-        "label": "Combined Ratio FY2025",
-        "value": "75.9%",
-        "note": "อุตสาหกรรมเฉลี่ย ~95–100%",
-        "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~23 ล้านหุ้น (Diluted)",
+      "mcap": "~22.5 ล้านหุ้น (คงเหลือ)",
       "pe": "ต่ำกว่ามัธยฐาน 5 ปี 25.9x",
       "peAvg5y": "มัธยฐาน 5 ปี (ช่วง 20.2–35.7x)",
-      "pbv": "(FY2025)",
+      "pbv": "(ณ 30 ก.ย. 2026)",
       "netIncomeFy": "+21.4% YoY (FY2024: $414.8M)",
-      "eps": "FY2025 $21.65 · FY2024 $17.78",
-      "bvps": "เพิ่ม ~30% จาก FY2024",
-      "yield": "{{dps}}/หุ้น/ปี · เติบโตต่อเนื่อง",
-      "range52w": "ปัจจุบันใกล้ระดับต่ำสุด"
+      "eps": "GAAP TTM · 9M 2026 $16.97 (9M 2025 $15.67)",
+      "bvps": "ณ 30 ก.ย. 2026 (31 ธ.ค. 2025: $84.66)",
+      "yield": "{{dps}}/หุ้น/ปี · ไตรมาสละ $0.25",
+      "range52w": "กรอบ 52 สัปดาห์"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -186,157 +185,62 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 5,
-        "exitMultiple": 14,
+        "growth": 0,
+        "exitMultiple": 13,
         "divCum": 3.1,
-        "desc": "E&S softening รุนแรง + cat loss สูง"
+        "desc": "เบี้ยรับหดต่อ soft market ยืดเยื้อ + cat loss"
+      },
+      {
+        "growth": 8,
+        "exitMultiple": 18,
+        "divCum": 3.3,
+        "desc": "เบี้ยกลับมาโตช้า ๆ, ROE ดำเนินงานราว 25%"
       },
       {
         "growth": 13,
-        "exitMultiple": 20,
-        "divCum": 3.2,
-        "desc": "E&S premium ทรงตัว, ROE ~27%"
-      },
-      {
-        "growth": 20,
-        "exitMultiple": 24,
-        "divCum": 3.4,
-        "desc": "E&S ฟื้นตัว, market share เพิ่ม, ROE 30%+"
+        "exitMultiple": 22,
+        "divCum": 3.5,
+        "desc": "วัฏจักรราคาฟื้น, บัญชีเล็กโตเร็ว, ซื้อหุ้นคืนต่อ"
       }
     ],
     "exitDp": 0,
-    "note": "ผลตอบแทนโดดเด่นใน Base/Bull scenario เกิดจากสองแรง: (1) EPS เติบโต 13–20%/ปี จาก EPS ฐาน TTM และการขยายตลาด E&S + (2) P/E re-rating จาก ~14.5x กลับสู่ ~20–24x (ต่ำกว่ามัธยฐาน 5 ปี 25.9x) Bear scenario อิง EPS growth ช้า 5%/ปี และ P/E หดเหลือ 14x — ยังให้ผลตอบแทนบวกเล็กน้อย ชี้ว่า downside จำกัด ณ ราคาปัจจุบัน ไม่รับประกันผลตอบแทน ขึ้นอยู่กับสภาวะตลาดประกัน, ภัยพิบัติ, และการบริหารของบริษัท"
+    "note": "EPS ฐานคือ GAAP TTM $22.95 ตัวคูณออก 13x / 18x / 22x เป็นสมมติฐานของผู้วิเคราะห์ โดยเทียบกับมัธยฐาน P/E 5 ปีของ WRB 13.6x, RLI 17.4x และของ KNSL เอง 25.9x (ต่ำสุดรายปี 20.2x) การเติบโต EPS ปรับลดจากรอบก่อนเพราะเบี้ยรับรวมหดตัว Bear ให้ผลตอบแทนติดลบ ไม่รับประกันผลตอบแทน"
   },
   "analyst": {
-    "target": 355,
-    "n": null,
+    "target": 357.11,
+    "n": 9,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "KNSL ปรับฐานตลอดปีที่ผ่านมา จากราว $399 เดือน ต.ค. 2568 ลงมาแตะ ~$305 เดือน พ.ค. 2569 (กรอบ 52 สัปดาห์ต่ำสุด $287.20) ในช่วงที่ตลาดกังวลเรื่อง E&S premium softening จากนั้นฟื้นตัวช่วง มิ.ย.–ก.ย. 2569 ราคาปัจจุบัน {{px}} ยังต่ำกว่าปีก่อน และต่ำกว่า Fair Value ที่ประเมินไว้ {{fv}} — ส่วนต่างนี้ขึ้นกับสมมติฐาน P/E มัธยฐาน 25.9x ที่ตลาดยังไม่ยอมจ่ายในตอนนี้",
-    "valuation": "วิธี P/E (25.9x = มัธยฐานย้อนหลัง 5 ปี) ให้ค่า $638 — ตัวคูณวัดจากประวัติของ KNSL เอง ไม่ใช่จากราคาวันนี้ และไม่ใช้เป้านักวิเคราะห์เป็นขาของ FV วิธี Justified P/BV ให้ค่า $407 — อิงสูตร (ROE−g)/(r−g) × BVPS: ROE 29.3% สูงกว่า r=14% ทำให้ P/BV เหมาะสมอยู่ที่ ~4.83x (สองขาห่างกัน 1.6 เท่า ไม่เกิน 2.0 จึงเฉลี่ยได้) เฉลี่ย 2 วิธี = {{fv}} · ความไว: ถ้าใช้ P/E ต่ำสุดที่วัดได้ 20.2x (ขา P/E ~$498) FV จะเหลือ ~$452 (ราคาต่ำกว่า FV นั้นราว 21%) และถ้าใช้ขา Justified P/BV เพียงขาเดียว ($407) ราคาต่ำกว่าขานั้นราว 12% — ผลจึงไวต่อตัวคูณ P/E แหล่งข้อมูลราคา: Yahoo Finance และ StockAnalysis.com ตรงกัน 0.0% (ณ 18 ก.ย. 2569) ผ่าน tolerance ≤2% · EPS TTM {{eps}} (StockAnalysis) เทียบ Yahoo $24.62 ต่าง 0.1%",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่าโซน MOS 30% ({{mos30}}) และต่ำกว่า Fair Value {{fv}} ({{mos}}) — อยู่ในโซน deep value ตามสมมติฐาน P/E มัธยฐาน นักวิเคราะห์ consensus target $355 (9 คน, Hold) ใกล้เคียงราคาตลาดปัจจุบัน ใช้เป็นบริบทเปรียบเทียบเท่านั้น ไม่ได้เป็นขาของ FV — ตลาดยังไม่ให้ multiple สูงเพราะกังวล premium cycle ราคาเคยแตะ ~$305 ในเดือน พ.ค. 2569 มาแล้ว",
-    "mos": "โซน deep value — ราคาต่ำกว่า Fair Value {{fv}} มีส่วนเผื่อความปลอดภัยสูง (ไวต่อ P/E เป้าหมาย ดูหมวด 3)",
-    "verdictHeadline": "KNSL — High-Quality Compounder ในราคา Value",
-    "verdictBody": "Kinsale Capital Group คือบริษัทประกันภัย E&S ที่มีคุณภาพสูงที่สุดในกลุ่ม — combined ratio 75.9% ดีกว่าอุตสาหกรรมถึง ~20 pp, ROE ~29% ติดต่อกันหลายปี, และเทคโนโลยี underwriting ที่สร้าง cost moat ยาวนาน ปัจจุบันราคายังต่ำกว่าปีก่อน และซื้อขายที่ P/E เพียง ~14.5x ต่ำกว่ามัธยฐาน 5 ปี (25.9x) สะท้อนความกังวลระยะสั้นเรื่อง premium softening และ cat loss สำหรับนักลงทุน Value ระยะยาวที่ยอมรับ volatility จาก insurance cycle ได้ KNSL ณ ราคานี้มี MOS {{mos}} และ upside {{upside}} สู่ Fair Value {{fv}} (FV ไวต่อ P/E เป้าหมาย: ที่ 20.2x ราคาต่ำกว่า FV ราว 21%)",
-    "strategy": "ราคาปัจจุบัน {{px}} อยู่ในโซน MOS {{mos}} เหมาะสำหรับ \"ทยอยสะสม\" สำหรับนักลงทุนระยะยาว (3–5 ปี) ที่เชื่อใน compound growth ผ่าน insurance cycle ราคาต่ำกว่าโซน MOS 30% ({{mos30}}) แล้ว หากราคาผ่าน Fair Value {{fv}} ควรทบทวนสัดส่วน",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance API และ StockAnalysis.com (ราคาปิด 24 ก.ย. 2569, EPS TTM $24.64, BVPS $84.25), SEC earnings releases (combined ratio 75.9%, ROE 29.3% FY2025)"
+    "chart": "ราคาปัจจุบัน {{px}} อยู่ช่วงบนของกรอบ 52 สัปดาห์ เทียบกับ Fair Value ที่ประเมินใหม่ {{fv}} ซึ่งลดลงจากรอบก่อนตาม EPS GAAP TTM และ ROE ที่ต่ำลง",
+    "valuation": "ขาแรก P/E 25.9x (มัธยฐาน 5 ปีของ KNSL เอง จากราคาเฉลี่ยรายปี) × EPS GAAP TTM $22.95 ให้ราว {{fvHigh}} ขาที่สอง Justified P/BV = (ROE 25.6% − g 10%)/(r 14% − g 10%) = 3.9 เท่า × BVPS $85.25 ให้ราว {{fvLow}} (r และ g เป็นสมมติฐานของผู้วิเคราะห์ คงจากรอบก่อน) สองขาห่างกันราว 1.8 เท่า ยังไม่เกิน 2 เท่าจึงเฉลี่ยเท่ากันคนละตระกูล = {{fv}} ช่องว่างมาจากตัวคูณในอดีตที่ได้มาตอนบริษัทโตเร็ว ขณะที่สูตร P/BV ไวต่อ r−g และ ROE มาก ความไว (ตัวเลขของผู้วิเคราะห์): ใช้ EPS ดำเนินงาน TTM $22.15 ขา P/E เหลือราว $574 และ FV ราว $453 · ใช้ P/E ต่ำสุดรายปี 20.2x FV เหลือราว $398 · ใช้มัธยฐาน P/E ของคู่แข่ง WRB 13.6x, RLI 17.4x, SKWD 12.6x (ค่ากลาง 13.6x · SKWD มีประวัติ 3 ปี) FV เหลือราว $322 ซึ่งต่ำกว่าราคาตลาด · ใช้ ROE เดิม 29.3% ขา P/BV ราว $411 และ FV ราว $503 ข้อสรุปเรื่องส่วนเผื่อจึงไม่แข็งแรง ส่วน EPS: FY2025 $21.65 − 9M 2025 $15.67 + 9M 2026 $16.97 = $22.95 ตรงกับ Yahoo Finance",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} ({{mos}}) เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (9 คน, Hold) ต่ำกว่าราคาตลาด ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV",
+    "mos": "ส่วนเผื่อความปลอดภัยเทียบ {{fv}} อยู่ที่ {{mos}} และหายไปได้ถ้าตลาดให้ตัวคูณใกล้คู่แข่ง (ดูความไวในหมวด 3)",
+    "verdictHeadline": "KNSL — คุณภาพรับประกันสูง แต่เบี้ยรับเริ่มหด",
+    "verdictBody": "งบ Q3 2026: combined ratio 75.4%, operating EPS $5.70 (ปีก่อน $5.21) แต่ EPS GAAP $4.36 (ปีก่อน $6.09) จากมูลค่าหุ้นในพอร์ตที่ลดลง และบริษัทรายงานขาดทุนจากการขายตราสารหนี้เพื่อปรับพอร์ต $37.6M เบี้ยรับรวมลด 4.8% โดย Commercial Property ลด 26.8% ตามการแข่งขันที่รุนแรง ซื้อหุ้นคืน $100M ในไตรมาส ราคา {{px}} เทียบ FV {{fv}} ได้ MOS {{mos}} และ upside {{upside}} แต่ผลขึ้นกับสมมติฐานตัวคูณมาก",
+    "strategy": "ที่ราคา {{px}} ส่วนเผื่อ {{mos}} ยังไม่มาก เหมาะถือหรือรอจังหวะ โซน MOS 30% อยู่ที่ {{mos30}} สิ่งที่ต้องติดตามคือเบี้ยรับรวมกลับมาโตหรือไม่ และ combined ratio ยังอยู่ในกลาง 70% ได้หรือไม่ (ผลประกอบการถัดไปราว ก.พ. 2570)",
+    "disclaimerSources": "แหล่งข้อมูล: Kinsale Q3 2026 earnings release (SEC 8-K, ประกาศ 22 ต.ค. 2569), FY2025 operating EPS จากสำเนาข่าวแจกผลประกอบการปี 2025, Yahoo Finance และ StockAnalysis.com (ราคา, EPS, เป้านักวิเคราะห์)"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "chartHint": "12 เดือนล่าสุด"
   },
   "catalysts": [
-    "<b>ความได้เปรียบเชิงเทคโนโลยี:</b> ระบบ underwriting ที่พัฒนาเองช่วยให้ expense ratio ~20% ต่ำกว่าคู่แข่ง 5–10 pp สร้าง combined ratio ดีที่สุดใน E&S (~75.9% vs อุตสาหกรรม ~95–100%)",
-    "<b>ตลาด E&S ยังเติบโต:</b> risks ที่ซับซ้อนขึ้น (climate change, cyber, AI liability) ทำให้มี risks หลุดมาตรฐาน standard market เข้า E&S มากขึ้น ขยายตลาดต่อเนื่อง",
-    "<b>ROE สูงต่อเนื่อง ~29–30%:</b> ทำให้ book value เพิ่มปีละ ~30% — compounding ที่ทรงพลัง ยิ่ง reinvest เงินสดในตลาดดอกเบี้ยสูงยิ่งได้เปรียบ",
-    "<b>Valuation ต่ำกว่าประวัติ:</b> P/E ~14.5x ต่ำกว่ามัธยฐาน 5 ปี 25.9x (ต่ำสุดที่วัดได้ 20.2x) — นักลงทุน Value มองเป็นโอกาส re-rating เมื่อ sentiment ดีขึ้น",
-    "<b>Balance sheet แข็งแกร่ง:</b> ทุน $1.96B, total assets $6.04B, ไม่มีปัญหาสภาพคล่อง — รับมือ cat loss ได้แม้เจอพายุใหญ่",
-    "<b>Q1 2026 strong momentum:</b> EPS Q1 2026 โต 37.7% YoY แสดงว่าบริษัทยังรักษา momentum ได้แม้ตลาดกดดัน"
+    "<b>ต้นทุนต่ำและวินัยรับประกัน:</b> combined ratio 76.1% ใน 9M 2026 ดีขึ้นจาก 77.5% โดย loss ratio ลดจาก 56.9% เป็น 54.5%",
+    "<b>รายได้ลงทุนเพิ่ม:</b> net investment income 9M 2026 $169.4M จาก $139.9M และผู้บริหารคาดว่าการปรับพอร์ตตราสารหนี้จะเพิ่มรายได้ราว $5.5–6M ต่อปี (จากการประชุมผลประกอบการ)",
+    "<b>ซื้อหุ้นคืน:</b> Q3 ซื้อ 269,004 หุ้น มูลค่า $100M เหลือวงเงิน $237.5M",
+    "<b>ดีลใหม่ยังเข้ามา:</b> ผู้บริหารระบุว่า submission ใหม่เพิ่ม 6% (ไม่รวม Commercial Property 10%)",
+    "<b>ROE ดำเนินงานสูง:</b> 25.6% annualized ใน 9M 2026"
   ],
   "risks": [
-    "<b>E&S Premium Softening:</b> ตลาดประกันกำลังเข้าสู่ soft cycle — คู่แข่งลดราคาแข่งขัน กดดัน premium growth ของ KNSL ให้ชะลอจาก 20%+ เหลือ ~5–10%/ปี",
-    "<b>ภัยพิบัติ (Catastrophe Risk):</b> KNSL รับประกัน property risks ที่เสี่ยง cat loss — เหตุภัยพิบัติใหญ่อาจกระทบ loss ratio และ EPS ได้",
-    "<b>การเติบโตชะลอ:</b> Net written premium เติบโตเพียง 5.6% ใน Q1 2026 เทียบกับ 20%+ ในอดีต — นักลงทุนเริ่มตั้งคำถามว่า growth story จบแล้วหรือไม่",
-    "<b>Concentration Risk:</b> เน้น E&S market เท่านั้น — หาก standard market รับประกัน risks ที่เคยหลุดมา E&S กลับได้ จะลด addressable market ของ KNSL",
-    "<b>ROE ไม่ยั่งยืน:</b> ตลาดยังไม่แน่ใจว่า ROE 29%+ จะยั่งยืนในระยะยาวหรือไม่ — ถ้า ROE ลงมา ~20% Justified P/BV จะต่ำลงมากและ FV จะปรับลง",
-    "<b>ดอกเบี้ยขาลง:</b> หากดอกเบี้ยลด investment income (ส่วนหนึ่งของกำไร) จะลดลง กดดัน EPS มากกว่าที่ตลาดคาด"
+    "<b>เบี้ยรับหด:</b> เบี้ยรับรวม Q3 ลด 4.8% และ 9M ลด 3.5% ตลาด E&S อยู่ในช่วง soft",
+    "<b>การแข่งขันด้านทรัพย์สิน:</b> กลุ่ม property ลด 19.3% ใน Q3 โดย Commercial Property ลด 26.8%",
+    "<b>ราคาเบี้ยอ่อนตัว:</b> ผู้บริหารระบุว่าบางกลุ่มต้นทุนเคลมโตเร็วกว่าอัตราเบี้ยเล็กน้อย",
+    "<b>ภัยพิบัติและเงินสำรอง:</b> เหตุใหญ่หรือเคลมหางยาวที่สูงกว่าคาดจะกระทบ loss ratio",
+    "<b>ความผันผวนของพอร์ตลงทุน:</b> Q3 มีผลขาดทุนมูลค่าหุ้น $37.8M ทำให้ EPS GAAP ผันผวน",
+    "<b>การปรับตัวคูณลง:</b> ถ้าตลาดให้ตัวคูณเท่าคู่แข่งราว 14x ราคามีช่องลงจากระดับนี้"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $24.64 (TTM) × P/E 25.9x — มัธยฐาน P/E ย้อนหลัง 5 ปีของ KNSL เอง (ราคาเฉลี่ยรายปี ÷ EPS diluted, ช่วง 20.2–35.7x) ไม่ได้มาจาก P/E ปัจจุบัน ~14.5x",
-      "P/BV เหมาะสม = (ROE 29.3% − g 10%)/(r 14% − g 10%) ≈ 4.83 × BVPS $84.25 (FY2025) — r และ g เป็นสมมติฐานของผู้วิเคราะห์เอง (คนละตระกูลกับ P/E มัธยฐาน)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$355 (Hold)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา KNSL",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$28.53"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.10"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +13%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$35.55"
-          ],
-          [
-            "P/E ออก",
-            "20x (ต่ำสุดที่วัดได้ 20.2x)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.20"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +20%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$42.58"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.40"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      399.33,
-      711.06,
-      1021.87
-    ]
-  },
-  "_sig": "sha256:f7bb59136a787d17dd373c5cc74857e42ca1aeb14f1d9ab55f2a106234970520"
+  "_sig": "sha256:288c550ccda3a0bbc65086b700fcde17bd7d2a959dce8dd8ced3f8d7afb56b21"
 }
