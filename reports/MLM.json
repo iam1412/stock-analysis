@@ -7,17 +7,20 @@
   "meta": {
     "company": "Martin Marietta Materials, Inc.",
     "exchange": "NYSE",
-    "sub": "Top-2 US aggregates producer (crushed stone / sand / gravel) • IIJA federal infrastructure multi-year tailwind • Local pricing power (quarry monopoly, permits) • Ready-mix concrete & asphalt downstream • Secular infrastructure spending beneficiary",
+    "sub": "US aggregates producer (crushed stone / sand / gravel) • Specialties (lime รวม Lhoist North America ตั้งแต่ 21 ส.ค. 2569) • Local pricing power • Infrastructure spending beneficiary",
     "headerTags": [
       "Basic Materials",
       "Aggregates & Construction"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "StockAnalysis ($490.64)",
-      "Yahoo Finance ($490.64)",
-      "Martin Marietta IR (Q2 2026 release)"
+      "Martin Marietta Q3 2026 release (4 พ.ย. 2569)",
+      "Q4/FY2025 release",
+      "Lhoist announcement 8-K",
+      "10-Q ไตรมาส 3/2569",
+      "StockAnalysis",
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#4A6FA5",
@@ -93,47 +96,42 @@
     }
   },
   "fundamentals": {
-    "eps": 18.77,
+    "eps": 16.65,
     "dps": 3.36,
-    "bvps": 192.27,
-    "shares": 60050000,
-    "peAvg5y": 25,
-    "roe": 10.2,
-    "revenue": 6690000000,
-    "ebitda": 2300000000,
-    "netDebt": 6200000000,
+    "bvps": 248.33,
+    "shares": 71120000,
+    "peAvg5y": 29.5,
+    "roe": 4.7,
+    "revenue": 7211000000,
+    "ebitda": 2323000000,
+    "netDebt": 13110000000,
     "fy": {
       "period": "FY2025",
       "netIncome": 1137000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "fcf": 875000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (ประวัติของตัวเอง)",
       "inputs": {
-        "multiple": 25.3,
+        "multiple": 29.5,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS ปรับปรุงจากการดำเนินงานต่อเนื่อง TTM {{eps}} × มัธยฐาน P/E FY2021–25 (ช่วง 21.5–37.6x)"
     },
     {
-      "method": "dcf",
-      "label": "DCF (FCF to equity)",
+      "method": "evebitda",
+      "label": "EV/EBITDA (ประวัติของตัวเอง)",
       "inputs": {
-        "g1": 8,
-        "years1": 5,
-        "tg": 2.5,
-        "r": 9.5,
-        "rfCurrency": "USD"
+        "multiple": 17.5,
+        "multipleSource": "median5y"
       },
-      "override": {
-        "fcf": 810000000,
-        "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "rg"
+      "family": "market",
+      "note": "Adj EBITDA จากการดำเนินงานต่อเนื่อง TTM $2,323M × มัธยฐาน 17.5x (FY2021–25 ช่วง 13.8–19.4x) ลบหนี้สุทธิหลังดีล — TTM มี Lhoist เพียงราว 6 สัปดาห์"
     }
   ],
   "fvWeights": null,
@@ -158,42 +156,42 @@
     ],
     "custom": [
       {
-        "label": "FCF / หุ้น",
-        "value": "~$16.17",
-        "note": "FY2025 FCF $978M (OCF $1.79B − Capex $807M)"
+        "label": "FCF / หุ้น (TTM)",
+        "value": "~$12.30",
+        "note": "OCF $1,525M − Capex $650M (รวมภาษีจากรายการ QUIKRETE ราว $250M)"
       },
       {
-        "label": "Aggregates ส่งมอบ",
-        "value": "198.5M ตัน",
-        "note": "FY2025 +4% YoY · ชิ้นส่วนหลักธุรกิจ",
+        "label": "Aggregates ปริมาณ FY2026E",
+        "value": "+12.5–13.5%",
+        "note": "guidance 4 พ.ย. 2569 (รวมธุรกิจที่ซื้อเข้ามา)",
         "tone": "pos"
       },
       {
-        "label": "ASP Aggregates",
-        "value": "$23.30/ตัน",
-        "note": "+7% YoY vs $21.80/ตัน ปี 2024",
-        "tone": "pos"
+        "label": "Aggregates ราคาขาย FY2026E",
+        "value": "−3.0% ถึง −2.0%",
+        "note": "guidance ASP ปี 2569 ณ 4 พ.ย. 2569",
+        "tone": "neg"
       },
       {
-        "label": "ประมาณการ FY2026E",
-        "value": "EPS ~$17.38",
-        "note": "Consensus SA · guidance adj EBITDA $2.36–2.50B (ไม่รวม Lhoist)",
-        "tone": "pos"
+        "label": "Guidance FY2026",
+        "value": "$2.45–2.50B",
+        "note": "Adj EBITDA จากการดำเนินงานต่อเนื่อง · รายได้ $7.75–7.85B"
       }
     ],
     "notes": {
-      "mcap": "~60.05 ล้านหุ้น (งบ 30 มิ.ย. 2569)",
-      "pe": "EPS FY2025 {{eps}} (dil.) · TTM GAAP $40.67 รวมกำไรขายกิจการ ไม่ใช้",
-      "peAvg5y": "มัธยฐาน FY2021–25 (ช่วง 17.4–32.3x) · ราคาเฉลี่ยงวด ÷ EPS",
-      "pbv": "(30 มิ.ย. 2569)",
-      "eps": "FY2025 diluted · TTM GAAP $40.67 รวมกำไรขายกิจการ $1.98B (Q1 2569)",
-      "bvps": "Total equity $11.55B / 60.05M shares (30 มิ.ย. 2569)",
-      "roe": "อิง FY2025; equity base ใหญ่จาก M&A",
-      "revenue": "FY2025 $6.15B (+8.6% YoY)",
+      "mcap": "~71.12 ล้านหุ้น (30 ต.ค. 2569)",
+      "pe": "EPS ปรับปรุง TTM {{eps}} · GAAP ต่อเนื่อง $13.40",
+      "peAvg5y": "มัธยฐาน FY2021–25 บน EPS ต่อเนื่องแบบปรับปรุง/ตัดกำไรขายกิจการ",
+      "pbv": "(30 ก.ย. 2569)",
+      "eps": "ปรับปรุง ต่อเนื่อง TTM · GAAP รวม $37.33 มีกำไรจากกิจการที่ยกเลิก",
+      "bvps": "Equity $17.66B / 71.12M หุ้น (30 ก.ย. 2569)",
+      "roe": "กำไรต่อเนื่อง TTM $825M / equity ปลายงวด (ฐานทุนเพิ่งขยายจากดีล)",
+      "revenue": "TTM ถึง 30 ก.ย. 2569",
       "yield": "{{dps}}/หุ้น/ปี (StockAnalysis)",
-      "netDebt": "Debt $6.35B − Cash $0.11B (30 มิ.ย. 2569)"
+      "netDebt": "Debt $13.25B − Cash $0.14B (รวม lease ตาม StockAnalysis)",
+      "netIncomeFy": "FY2025 รวมกิจการที่ยกเลิก (ต่อเนื่อง $990M)"
     },
-    "hint": "ข้อมูล ณ 30 มิ.ย. 2569 / FY2025 = ปีงบ 31 ธ.ค. 2568"
+    "hint": "ข้อมูล ณ 30 ก.ย. 2569 · TTM · EPS ปรับปรุง"
   },
   "scenarios": {
     "years": 3,
@@ -204,188 +202,88 @@
     "cases": [
       {
         "growth": 0,
-        "exitMultiple": 17.4,
+        "exitMultiple": 21.5,
         "divCum": 10.08,
-        "desc": "ก่อสร้างหยุดชะงัก + ดอกเบี้ยสูง + Lhoist dilution"
+        "desc": "กำไรไม่โต ต้นทุนและดอกเบี้ยกดดัน หลังรวม Lhoist ได้ประโยชน์น้อย"
       },
       {
         "growth": 8,
-        "exitMultiple": 22,
+        "exitMultiple": 29.5,
         "divCum": 10.08,
-        "desc": "IIJA ramp + pricing +5–6%/ปี + Lhoist synergies"
+        "desc": "Lhoist เต็มปี + ราคาวัสดุเพิ่ม + ลดหนี้ตามแผน"
       },
       {
         "growth": 12,
-        "exitMultiple": 28,
+        "exitMultiple": 33.7,
         "divCum": 10.08,
-        "desc": "IIJA full ramp + residential recovery + specialty limestone demand"
+        "desc": "อุปสงค์โครงสร้างพื้นฐานแรง + synergy เกินแผน"
       }
     ],
-    "note": "สมมติฐานเป็นของเราเอง: EPS ฐาน {{eps}} (FY2025 diluted — ไม่ใช้ TTM GAAP $40.67 ที่รวมกำไรขายกิจการ $1.98B) · Bear = EPS ไม่โต + P/E ตกลงถึงต่ำสุดในรอบ 5 ปีงบ (17.4x) · Base = EPS +8%/ปี (guidance adj EBITDA ปี 2569 $2.36–2.50B + pricing 4–6%) + P/E ออก 22x (ต่ำกว่ามัธยฐาน 25.3x เพราะการเติบโตชะลอและ leverage สูงขึ้น) · Bull = EPS +12%/ปี + P/E 28x ผลตอบแทนคำนวณจากราคาเป้า ไม่รวมปันผล {{dps}}/หุ้น/ปี (yield ~0.68%) · ยังไม่รวมผลของดีล Lhoist ($13.5B เงินสด + หุ้น — สัดส่วนที่แน่นอนและ dilution ยังไม่เปิดเผยในเอกสารที่ตรวจ) ความเสี่ยงหลัก: ดอกเบี้ยสูงกด residential construction · หนี้รวม $6.35B และ leverage เพิ่มจากดีล Lhoist"
+    "note": "สมมติฐานของเราเอง: EPS ฐาน {{eps}} (ปรับปรุง ต่อเนื่อง TTM) · Bear = ไม่โต และ P/E ออก 21.5x (ต่ำสุดของช่วง 5 ปีงบ) · Base = +8%/ปี และ 29.5x (มัธยฐาน) · Bull = +12%/ปี และ 33.7x (ระดับปี 2025) · ผลตอบแทนคิดจากราคาเป้า ไม่รวมปันผล {{dps}}/หุ้น/ปี"
   },
   "analyst": {
-    "target": 658,
-    "n": null,
+    "target": 630.63,
+    "n": 24,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "ราคารายเดือนไต่ขึ้นจาก ~$613 (ต.ค. 2568) ถึง ~$677 (ก.พ. 2569) ก่อนอ่อนตัวในมี.ค. 2569 และไหลลงต่อเนื่องถึง ~$491 (ก.ย. 2569) ใกล้ต่ำสุด 52 สัปดาห์ $488.74 (สูงสุด $710.97) 27 มิ.ย. 2569 บริษัทลงนามข้อตกลงรวมกิจการกับ Lhoist North America มูลค่า ~$13.5B (เงินสด + หุ้น MLM คาดปิดครึ่งหลังปี 2569 — ที่มา: Q2 2026 release) ราคาย่อลงต่อหลังประกาศ สอดคล้องกับความกังวลเรื่อง leverage/dilution ราคาล่าสุด {{px}} ต่ำกว่าจุดสูงสุด 52 สัปดาห์ราว 31%",
-    "valuation": "Fair Value มาจากสองตระกูลอิสระ: P/E มัธยฐานย้อนหลังของตัวเอง ($475) และ DCF ที่ตั้งสมมติฐานเอง ($249) — ห่างกัน 1.9 เท่า (ไม่เกิน 2.0x) จึงเฉลี่ยได้ · การประเมินนี้ไม่ใช้เป้านักวิเคราะห์และไม่ใช้ตัวคูณ peer ที่ไม่มีการวัด (ชุดเดิม EV/EBITDA 18x และ P/FCF 33x เป็นตัวคูณที่ยืนยันไม่ได้ จึงตัดออก) DCF ต่ำเพราะ FCF ปัจจุบัน ($810M) น้อยเมื่อเทียบมูลค่าตลาด (capex สูง) — อ่อนไหวสูงต่อ r/g: ถ้า r 8.5% และ g 3.0% DCF จะสูงขึ้นมาก จึงแนะนำให้ดู MOS เป็นช่วง ไม่ใช่จุดเดียว · MOS ติดลบ ({{mos}}) อ่านได้ว่าราคาตลาดสะท้อนการเติบโต/คุณภาพสินทรัพย์เกินสมมติฐานเชิงอนุรักษ์นี้ · FV {{fv}} เฉลี่ยสองวิธี (ประมาณการไม่ยืนยันเชิงเดี่ยว: ตัวเลข DCF พึ่งสมมติฐานของเรา)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} ({{mos}}) จัดว่า \"ราคาสูงกว่ามูลค่าเหมาะสมตามสมมติฐานอนุรักษ์\" เป้าเฉลี่ยนักวิเคราะห์ ~$658 (24 คน ส่วนใหญ่ Buy · StockAnalysis/Yahoo) สูงกว่า FV ของเรามาก — ใช้เป็นบริบทเท่านั้น ไม่ได้เป็นขาของ FV โซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} อยู่ต่ำกว่าราคาปัจจุบันมาก จึงเป็นเพียงเกณฑ์อ้างอิงที่ต้องรอตลาดปรับฐานแรงหรือรอดูงบที่ยืนยันการเติบโต",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม — MOS ติดลบ รอโซนที่ดีกว่า",
-    "verdictHeadline": "MLM — คุณภาพสูง แต่ราคาสูงกว่า Fair Value · รอ Lhoist Overhang ผ่านพ้น",
-    "verdictBody": "Martin Marietta Materials เป็นธุรกิจ \"คูเมืองถาวร\" ชั้นยอด — ควบคุม quarry ที่ทดแทนไม่ได้ มี pricing power เหนืออัตราเงินเฟ้อ และได้รับประโยชน์ตรงจาก IIJA infrastructure spending wave ที่กำลัง ramp up ปี 2026–2027 อย่างไรก็ตาม ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} ({{mos}}) ตามสมมติฐานอนุรักษ์ของเรา ขณะที่ตลาดกำลังย่อยดีล Lhoist ~$13.5B ที่เพิ่ม leverage และออกหุ้นใหม่ ตัวเลข GAAP TTM ($40.67/หุ้น) บิดเบือนด้วยกำไรขายกิจการ $1.98B (Q1 2569) จึงใช้ EPS FY2025 {{eps}} เป็นฐาน · โซนที่น่าสนใจตามเกณฑ์ MOS 20% คือ {{mos20}} ซึ่งต่ำกว่าราคาปัจจุบันมาก Base case 3 ปีให้ผลตอบแทน ~2.0%/ปี (ไม่รวมปันผล) ไม่โดดเด่น แต่ bull case อาจให้ ~14.6%/ปี ถ้า IIJA ramp เต็มที่",
-    "strategy": "ราคาปัจจุบัน {{px}} สูงกว่า fair value {{fv}} ({{mos}}) — ยังไม่ใช่โซนน่าสะสม รอราคาย่อหรือรอหลักฐานว่า FCF/EBITDA โตเร็วกว่าสมมติฐาน (DCF พึ่ง r/g ของเรามาก) และรอความชัดเจนของดีล Lhoist ผู้ที่ถือหุ้นแล้ว: ธุรกิจคุณภาพสูง ถือระยะยาวได้หากเชื่อ IIJA tailwind แต่ควรรับทราบว่าราคาตลาดสะท้อนการเติบโตเกินกว่าค่าประเมินเชิงอนุรักษ์ เปรียบเทียบ peer: VMC (Vulcan Materials) เพื่อหา relative value",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา $490.64, งบ, analyst consensus), Yahoo Finance (ราคา $490.64, chart data), GlobeNewswire/Martin Marietta IR (Q2 2026 results 30 ก.ค. 2569, FY2026 guidance), AlphaStreet (aggregates ASP/volume)"
+    "chart": "ราคาล่าสุด {{px}} เทียบกรอบ 52 สัปดาห์ $464.92–$710.97 · เหตุการณ์สำคัญของปี: แลกสินทรัพย์กับ QUIKRETE (ก.พ. 2569) และปิดดีลรวม Lhoist North America วันที่ 21 ส.ค. 2569 ซึ่งทำให้หนี้และจำนวนหุ้นเพิ่มขึ้นมาก",
+    "valuation": "งบใหม่: ไตรมาส 3/2569 (4 พ.ย. 2569) รายได้ $2,369M (+28%) Adj EBITDA ต่อเนื่อง $808M (+21%) แต่ EPS ต่อเนื่องแบบ GAAP $3.94 (จาก $5.97) และแบบปรับปรุง $5.47 (จาก $6.12) · EPS TTM รวม $37.33 ของ vendor มีกำไรจากกิจการที่ยกเลิก จึงแยกออก: ต่อเนื่อง GAAP TTM = 16.34 − 12.49 + 9.55 = $13.40 และปรับปรุง = 16.81 − 12.64 + 12.48 = $16.65 (FY2025 ปรับปรุง = 16.34 + ค่าใช้จ่ายพิเศษ 0.47) · FV {{fv}} เฉลี่ย P/E กับ EV/EBITDA ซึ่งอิงราคาตลาดย้อนหลังทั้งคู่ (ห่างกันไม่ถึง 2 เท่า) · ข้อจำกัดสำคัญ: EV/EBITDA ใช้หนี้หลังดีลเต็มจำนวน แต่ EBITDA TTM มี Lhoist เพียงราว 6 สัปดาห์ จึงมีแนวโน้มต่ำเกินจริง (ดูตารางความไว) · DCF แสดงเป็นบริบทเท่านั้น: สมมติฐานเราเอง (r 9.5%, g 2.5%, โต 8% 5 ปี) ได้ราว $227–292/หุ้น (FCF $875M หรือ $1,125M เมื่อบวกภาษี QUIKRETE คืน) แต่ FCF ยังไม่มี Lhoist เต็มปีและดอกเบี้ยใหม่ ขณะที่หารด้วยจำนวนหุ้นหลังดีล จึงไม่นำมาเฉลี่ย · หากนำมาเฉลี่ย FV จะต่ำลงอีก",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · เป้าเฉลี่ยนักวิเคราะห์ ~$631 (24 คน · StockAnalysis) เป็นบริบทเท่านั้น · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสมบนตัวเลขที่รายงานแล้ว — ขนาดของส่วนต่างไวต่อกำไร Lhoist เต็มปี",
+    "verdictHeadline": "MLM — สินทรัพย์คุณภาพสูง แต่ราคาสูงกว่า Fair Value",
+    "verdictBody": "Martin Marietta ปิดดีลรวม Lhoist North America (21 ส.ค. 2569 · มูลค่ารวมตาม release ไตรมาส 3 ราว $12.9B เป็นเงินสด $7.0B และหุ้น ~11.05 ล้านหุ้น) หนี้รวมขึ้นเป็น ~$12.8B ราคา {{px}} สูงกว่า FV {{fv}} ({{mos}}) บนตัวเลขที่รายงานแล้ว หากใส่กำไร Lhoist เต็มปี (สมมติฐานของเรา) FV จะอยู่ราว $525 ช่องว่างแคบลงมากแต่ยังไม่กลับทิศ",
+    "strategy": "รอราคาใกล้หรือต่ำกว่า FV {{fv}} หรือรองบปี 2569 (ประกาศ ก.พ. 2570) ที่แสดงกำไรรวม Lhoist และความคืบหน้าการลดหนี้ (บริษัทตั้งเป้า net leverage ต่ำกว่า 2.5x ภายใน 24 เดือน จาก ~3.7x ณ วันปิดดีล) · ผู้ถืออยู่แล้วควรติดตามอัตรากำไรและราคาขาย aggregates",
+    "disclaimerSources": "แหล่งข้อมูล: Martin Marietta earnings releases ไตรมาส 3/2569 และปี 2025 (ฉบับเผยแพร่ต่อบน finviz), SEC 8-K/10-Q, StockAnalysis, Yahoo Finance"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (P/E มัธยฐาน + DCF)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569 · รายเดือน"
+    "valHint": "เฉลี่ย 2 วิธี (P/E + EV/EBITDA · อิงตลาดทั้งคู่)"
   },
   "catalysts": [
-    "<b>IIJA Infrastructure Spending:</b> Infrastructure Investment and Jobs Act ($550B, อนุมัติ 2021) กำลัง ramp up ปี 2025–2027 — ถนน, สะพาน, ท่อน้ำ ล้วนต้องการ aggregates ปริมาณมาก; เป็น demand tailwind ที่มั่นคง multi-year ไม่ขึ้นกับ economic cycle",
-    "<b>Aggregates Pricing Power:</b> Aggregates เป็น local monopoly — ต้นทุนขนส่งสูงทำให้ quarry ที่ใกล้ตลาดแข่งกันไม่ได้; MLM เพิ่ม ASP +7% ปี 2025 (เทียบ CPI ~3%) สะท้อนว่าราคาขึ้นได้เหนืออัตราเงินเฟ้อ",
-    "<b>High Incremental Margins:</b> Aggregates gross profit/ton +12% YoY ในปี 2025; ต้นทุนแปรผัน (diesel, explosives) เพิ่มช้ากว่าราคาขาย — operating leverage สูงมากในช่วงขาขึ้นของ volume",
-    "<b>Lhoist North America Combination:</b> ดีล ~$13.5B (เงินสด + หุ้น) ลงนาม 27 มิ.ย. 2569 คาดปิดครึ่งหลังปี 2569 — เพิ่มธุรกิจ lime/specialty limestone กระจายรายได้ออกจากวัฏจักรก่อสร้าง (ผลบวกต้องรอดูหลังปิดดีล)",
-    "<b>Data Center & Energy Infrastructure:</b> Hyperscaler data center boom + grid modernization สร้าง demand aggregates ใหม่ที่ไม่เคยมีในรอบก่อน — MLM ได้ประโยชน์จากทั้ง site grading, concrete, และ road access",
-    "<b>Irreplaceable Asset Base:</b> Quarry permits หายาก กว่าจะได้ใบอนุญาตใหม่ใช้เวลา 10–20 ปี; MLM มี reserve >50 ปีในหลายแหล่ง สร้างคูเมืองถาวรไม่มีคู่แข่งรายใหม่"
+    "<b>Lhoist North America:</b> บริษัทระบุ Adj EBITDA ของ LNA ปี 2025 ที่ $786M และคาด cost synergy ~$85M ต่อปี",
+    "<b>ลดหนี้:</b> เป้า net leverage ต่ำกว่า 2.5x ภายใน 24 เดือนหลังปิดดีล",
+    "<b>Infrastructure:</b> งานโครงสร้างพื้นฐานภาครัฐและ data center หนุนอุปสงค์ aggregates",
+    "<b>Pricing & Quarry moat:</b> ต้นทุนขนส่งสูงและใบอนุญาตเหมืองหายาก ทำให้ผู้ผลิตในพื้นที่มีอำนาจกำหนดราคา"
   ],
   "risks": [
-    "<b>Lhoist Leverage & Dilution:</b> ดีล ~$13.5B จ่ายด้วยเงินสดและหุ้น MLM (บริษัทมี term loan commitment $1.5B ลงวันที่ 15 ก.ค. 2569) — หนี้รวมปัจจุบัน $6.35B จะเพิ่มขึ้นและมีการออกหุ้นใหม่ รายละเอียดสัดส่วนยังไม่ยืนยัน กดดันราคาระยะสั้น",
-    "<b>Residential Construction Slowdown:</b> ดอกเบี้ยสูงยังกด housing starts; residential คิดเป็น ~20–25% demand aggregates; ถ้า Fed ไม่ลด rate ตามคาด volume growth อาจต่ำกว่า guidance",
-    "<b>Input Cost Inflation:</b> ดีเซล, ดินระเบิด, ค่าแรง ล้วนผันผวน; แม้ MLM มี pricing power แต่ gross margin อาจถูกกดได้ถ้าต้นทุนพุ่งเร็วกว่าการขึ้นราคา",
-    "<b>Government Budget Risk:</b> IIJA funding ขึ้นกับรัฐสภาจัดสรรรายปี; ถ้าเกิด government shutdown หรือ delay ของโครงการ demand aggregates จากภาครัฐอาจชะลอ",
-    "<b>Weather & Cyclicality:</b> ฤดูหนาวยาวนาน/ฝนผิดปกติ กระทบ shipment volume ได้ 5–10% (Q1 เป็นไตรมาสอ่อนแออยู่แล้ว); ธุรกิจก่อสร้างมี cyclicality ตาม GDP"
+    "<b>หนี้สูงหลังดีล:</b> หนี้รวม ~$12.8B และ guidance ดอกเบี้ยจ่ายสุทธิปี 2569 $398–408M",
+    "<b>Integration:</b> ค่าใช้จ่ายซื้อกิจการและ inventory markup กดกำไร GAAP ในปี 2569",
+    "<b>ราคาและต้นทุน:</b> guidance ราคาขายเฉลี่ย aggregates ปี 2569 ติดลบ 2–3% และเงินเฟ้อต้นทุนกดดัน",
+    "<b>วัฏจักรก่อสร้าง:</b> ดอกเบี้ยสูงกดที่อยู่อาศัย และสภาพอากาศกระทบปริมาณส่งมอบ"
   ],
-  "extras": [],
-  "v2Display": {
-    "driverEnds": [
-      null,
-      "~$23.65",
-      null
-    ],
-    "cards": {
-      "ebitdaMargin": {
-        "v": "~37.5%",
-        "d": "FY2025 adj EBITDA $2.30B / รายได้ $6.15B"
-      },
-      "netIncomeFy": {
-        "v": "$1,137M",
-        "d": "−43.0% YoY (FY2024 บวม divestiture gain)"
-      }
-    },
-    "fv": 362,
-    "fvRange": [
-      249,
-      475
-    ],
-    "legValues": [
-      475,
-      249
-    ],
-    "targets": [
-      327,
-      520,
-      738
-    ],
-    "rets": {
-      "texts": [
-        "−32.5% (−12.3%/ปี)",
-        "+7.4% (+2.4%/ปี)",
-        "+52.4% (+15.1%/ปี)"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ความไวของดีล Lhoist และตัวคูณ (ตัวเลขสมมติเป็นของเรา)",
+      "headers": [
+        "กรณี",
+        "FV/หุ้น",
+        "MOS"
       ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": false
-    },
-    "legDescs": [
-      "EPS $18.77 (FY2025 diluted) × P/E 25.3x = $475 — 25.3x = มัธยฐาน P/E 5 ปีงบ FY2021–25 ของ MLM เอง (ช่วง 17.4–32.3x) ไม่ได้มาจาก P/E ปัจจุบัน · ไม่ใช้ TTM GAAP $40.67 เพราะรวมกำไรขายกิจการ $1.98B (Q1 2569) — ตระกูล earnings-multiple",
-      "ตั้งสมมติฐานเอง: FCF ฐาน TTM $810M · โต 8%/ปี 5 ปี = $875M, $945M, $1,020M, $1,102M, $1,190M · r 9.5% · g ระยะยาว 2.5% → PV FCF 5 ปี $3,887M + TV ($1,190M×1.025 ÷ 7.0% = $17,427M, PV $11,071M; TV = 74% ของทั้งหมด) = equity $14,957M ÷ 60.2M หุ้น (งบ Q2 2569: 60.2M diluted) — FCF หลังดอกเบี้ยแล้ว จึงไม่หักหนี้ซ้ำ · ไม่รวม Lhoist (ยังไม่ปิดดีล)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$18.77 • ไม่รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$658 (Buy — 24 นักวิเคราะห์)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา MLM",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$18.77"
-          ],
-          [
-            "P/E ออก",
-            "17.4x"
-          ],
-          [
-            "ปันผลรวม 3 ปี (ไม่นับใน %)",
-            "~$10.08"
-          ]
+      "rows": [
+        [
+          "ฐาน: ตัวเลขที่รายงานแล้ว",
+          "{{fv}}",
+          "{{mos}}"
+        ],
+        [
+          "EBITDA +$700M (Lhoist เต็มปี หักส่วนที่รวมแล้ว)",
+          "$525",
+          "−7%"
+        ],
+        [
+          "เพิ่ม synergy $85M อีก",
+          "$536",
+          "−5%"
+        ],
+        [
+          "P/E 25.3x (มัธยฐานเดิมบน GAAP รวม) + EBITDA ตามที่รายงาน",
+          "$404",
+          "−39%"
         ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$23.65"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี (ไม่นับใน %)",
-            "~$10.08"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$26.37"
-          ],
-          [
-            "P/E ออก",
-            "28x"
-          ],
-          [
-            "ปันผลรวม 3 ปี (ไม่นับใน %)",
-            "~$10.08"
-          ]
-        ]
-      }
-    ]
-  },
-  "_sig": "sha256:0a093e02791abd1c4e61bef6af6524ec082bed025fa105af4a401d0c366f3477"
+      ]
+    }
+  ],
+  "_sig": "sha256:6138ffaf86e3f0cc9a97329b87b48b9ac762489fe9453e64986937257afbee27"
 }
