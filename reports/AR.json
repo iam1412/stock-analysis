@@ -7,19 +7,19 @@
   "meta": {
     "company": "Antero Resources Corporation",
     "exchange": "NYSE",
-    "sub": "Appalachian nat gas & NGL E&P • Marcellus & Utica Shale • ~28% Antero Midstream stake • LNG export tailwind • Cyclical — Henry Hub sensitive",
+    "sub": "Appalachian nat gas & NGL E&P • Marcellus Shale • ถือ ~29% Antero Midstream • ส่งออก NGL/LNG • Cyclical ตามราคา Henry Hub",
     "headerTags": [
       "พลังงาน · E&P",
       "Appalachian Nat Gas / NGL"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Antero Resources Q3 2026 release (28 ต.ค. 2569)",
       "StockAnalysis.com",
-      "Finviz",
       "Yahoo Finance",
-      "EIA",
-      "Antero Q1 2026"
+      "Antero Midstream proxy 2026",
+      "EIA STEO (ธ.ค. 2569)"
     ],
     "themeLegacy": {
       "accent": "#2471A3",
@@ -95,47 +95,58 @@
     }
   },
   "fundamentals": {
-    "bvps": 26.02,
-    "shares": 307439000,
-    "eps": 3.49,
-    "roe": 12.6,
-    "roa": 6.8,
-    "revenue": 5780000000,
+    "bvps": 28.14,
+    "shares": 307136000,
+    "eps": 4.43,
+    "roe": 17.4,
+    "roa": 8.8,
+    "revenue": 5981000000,
     "dps": 0,
-    "beta": 0.33,
-    "epsBasis": "gaap-ttm"
+    "beta": 0.52,
+    "epsBasis": "gaap-ttm",
+    "netDebt": 2781812000,
+    "ebitda": 2374800000,
+    "fcf": 799900000
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E (Normalized mid-cycle)",
+      "method": "evebitda",
+      "label": "EV/EBITDA กลางวัฏจักร + หุ้น AM",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 12,
-        "multipleSource": "author"
+        "multiple": 5.19,
+        "multipleSource": "peer",
+        "multipleRange": [
+          4.99,
+          7.4
+        ]
       },
       "override": {
-        "eps": 3,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "ebitda": 1963000000,
+        "netDebt": -239623000,
+        "why": "EBITDAX กลางวัฏจักร (ไม่รวมปันผล AM) · หนี้สุทธิหลังหักมูลค่าตลาดหุ้น AM"
       },
-      "family": "market"
+      "note": "EBITDAX กลางวัฏจักร ~$1.96B = อัตรากำไรเฉลี่ย FY2021–2025 ~$1.28/Mcfe (ตัดปันผล AM ออก · ปี 2021 ประมาณปันผลเอง) × กำลังผลิตปัจจุบัน 4.2 Bcfe/d · ตัวคูณ = มัธยฐานของมัธยฐาน EV/EBITDA FY2021–2025 ของ EQT, EXE, CNX, CRK, GPOR (รายตัว 4.41–13.72x · กรอบใช้ควอร์ไทล์ 4.99–7.4x) · บวกหุ้น AM 139.17 ล้านหุ้น × $21.71/หุ้น (~$3.02B) หักหนี้สุทธิ $2.78B (30 ก.ย. 2569)"
     },
     {
-      "method": "declared",
-      "label": "EV/EBITDA + AM Sum-of-Parts",
+      "method": "pfcf",
+      "label": "P/FCF กลางวัฏจักร",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "value": 42,
-        "basis": "sotp"
+        "multiple": 12.14,
+        "multipleSource": "peer",
+        "multipleRange": [
+          9.29,
+          13.07
+        ]
       },
-      "family": "asset"
-    },
-    {
-      "method": "pbv",
-      "label": "Justified P/BV",
-      "inputs": {
-        "g": 2,
-        "r": 9
+      "override": {
+        "fcf": 871700000,
+        "why": "FCF กลางวัฏจักรบนฐานกำลังผลิตปัจจุบัน (รวมปันผล AM)"
       },
-      "family": "rg"
+      "note": "FCF กลางวัฏจักร ~$872M = FCF เฉลี่ย FY2021–2025 หักปันผล AM แล้วคิดต่อ Mcfe × 4.2 Bcfe/d + ปันผล AM ~$125M · ตัวคูณ = มัธยฐานของมัธยฐาน P/FCF FY2021–2025 ของ EQT, EXE, CNX, GPOR หลังตัดค่าสุดขั้ว (>100x หรือห่างมัธยฐานเกิน 3 เท่า) · กรอบ 9.29–13.07x · CRK ไม่ใช้เพราะมีข้อมูลเพียง 2 ปี"
     }
   ],
   "fvWeights": null,
@@ -147,44 +158,40 @@
       "pbv",
       "custom:1",
       "eps",
-      "custom:2",
+      "netDebtEbitda",
       "roe",
       "revenue",
-      "custom:3",
+      "custom:2",
       "yield",
       "beta"
     ],
     "custom": [
       {
         "label": "Production",
-        "value": "3.9 Bcfe/d",
-        "note": "Q1/69 นิวไฮ (+13% YoY) · guide '69 ~4.1",
+        "value": "4.2 Bcfe/d",
+        "note": "Q3/69 · guide Q4 ~4.3 · ปี 2570 โตหลักเดียวตอนปลาย",
         "tone": "pos"
       },
       {
-        "label": "Realized Gas Price",
-        "value": "$5.57/Mcf",
-        "note": "พรีเมียม Henry Hub (NGL หนุน)"
+        "label": "Realized Price",
+        "value": "$3.76/Mcfe",
+        "note": "Q3/69 รวม hedge · ก๊าซก่อน hedge $2.63/Mcf"
       },
       {
-        "label": "Net Debt / EBITDA",
-        "value": "~1.4x",
-        "note": "Net debt $2.67B (หลังดีล HG)",
-        "tone": "neu"
-      },
-      {
-        "label": "Hedge Coverage",
-        "value": "Swap $3.91",
-        "note": "เม.ย.–ธ.ค. 69 · 2570 swap $3.86 · ไม่ hedge NGL"
+        "label": "Hedge Q4/69–2570",
+        "value": "Swap $3.82–3.91",
+        "note": "ก๊าซ 1.38 ล้าน MMBtu/d (Q4/69) · 1.08 ล้าน (2570)"
       }
     ],
     "notes": {
-      "mcap": "307.4M หุ้น",
-      "pe": "EPS GAAP หนุนด้วยกำไร hedge; adj ต่ำกว่า",
-      "eps": "TTM · FY2569E ~$4.28 (vendor) · adj ~$3.0 mid-cycle",
+      "mcap": "307.1 ล้านหุ้น",
+      "pe": "EPS GAAP TTM — อยู่ช่วงกำไรสูงของรอบ",
+      "eps": "GAAP diluted TTM ถึง Q3/69",
       "roe": "ผันผวนตามราคาพลังงาน",
-      "revenue": "+18.7% YoY (ราคา+ปริมาณ)",
-      "beta": "ต่ำ (ความสัมพันธ์กับตลาดหุ้นต่ำ · เกาะราคาแก๊ส)"
+      "revenue": "+19.4% YoY (TTM)",
+      "netDebtEbitda": "หนี้สุทธิ $2.78B ÷ Adj. EBITDAX LTM $2.37B",
+      "yield": "ไม่จ่ายปันผล · เน้นซื้อหุ้นคืน",
+      "beta": "ความสัมพันธ์กับตลาดหุ้นต่ำ"
     },
     "hint": "E&P — เน้น Production / Realized Price / หนี้ / Hedge"
   },
@@ -192,181 +199,112 @@
     "years": 3,
     "divIncluded": false,
     "perYear": null,
-    "driver": "eps",
-    "exitMetric": "pe",
+    "driver": "fcfPerShare",
+    "exitMetric": "pfcf",
+    "exitDp": 1,
+    "baseOverride": {
+      "value": 2.84,
+      "why": "FCF กลางวัฏจักรต่อหุ้น (~$872M ÷ 307.1 ล้านหุ้น)"
+    },
     "cases": [
       {
-        "growth": -8,
-        "exitMultiple": 9.5,
+        "growth": -10,
+        "exitMultiple": 9.3,
         "divCum": 0,
-        "desc": "Henry Hub ทรุดสู่ ~$2 แก๊สล้นตลาด Permian"
+        "desc": "ก๊าซล้นตลาด Henry Hub ต่ำต่อเนื่อง · NGL อ่อนตามน้ำมัน · ตลาดให้ตัวคูณต่ำสุดของกลุ่ม"
       },
       {
         "growth": 5,
-        "exitMultiple": 12,
+        "exitMultiple": 12.1,
         "divCum": 0,
-        "desc": "Henry Hub ~$3.25 · LNG demand หนุน NGL ค่อยเป็นค่อยไป"
+        "desc": "Henry Hub ใกล้ประมาณการ EIA · ผลิตโตตามแผน · ต้นทุนลด + ซื้อหุ้นคืน"
       },
       {
-        "growth": 18,
-        "exitMultiple": 12,
+        "growth": 14,
+        "exitMultiple": 13.1,
         "divCum": 0,
-        "desc": "LNG export boom · Henry Hub $4+ · NGL premium พุ่ง"
+        "desc": "ดีมานด์ LNG และไฟฟ้าดันราคาก๊าซ/NGL ขึ้นแรง · margin เพิ่มตามแผน $300M"
       }
     ],
-    "exitDp": 1,
-    "baseOverride": {
-      "value": 3,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "หุ้น E&P มีการกระจายผลลัพธ์กว้างมากตามราคา Henry Hub — Bear คิดกรณีราคาแก๊สทรุดสู่ ~$2 (คล้ายปี 2567 ที่ EPS ร่วงเหลือ $0.18) · Base อิงราคาปกติ ~$3.25 · Bull อิง super-cycle LNG ที่ราคาแก๊ส $4+ (เป้า Bull ใกล้ราคาสูงสุดนักวิเคราะห์ $59) · AR ไม่จ่ายปันผล ผลตอบแทนมาจาก capital gain + การลดหนี้/buyback ล้วน ๆ"
+    "note": "ฐานฉากคือ FCF กลางวัฏจักรต่อหุ้น ไม่ใช่กำไรปีล่าสุด · หุ้น E&P ผลลัพธ์กระจายกว้างมากตามราคาก๊าซและ NGL · ไม่มีปันผล ผลตอบแทนมาจากราคาหุ้นล้วน ๆ"
   },
   "analyst": {
-    "target": 49.86,
-    "n": null,
+    "target": 48.21,
+    "n": 24,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา AR แกว่งตามราคาแก๊สธรรมชาติ Henry Hub ตลอดปี — ต้นกราฟ ต.ค. 2568 ที่ ~$30.9 ขึ้นทำจุดสูง ~$42.4 ในเดือน มี.ค. 2569 จากนั้นย่อกลับมาแกว่งบริเวณ $35 (ปลายกราฟ ก.ย. 2569 ~$34.9) ผลตอบแทนรอบปี ~+12.8% สะท้อนธรรมชาติ cyclical ของหุ้น E&P",
-    "valuation": "วิธี 1 (P/E normalized) ให้ค่าต่ำสุด $36 เพราะใช้ EPS mid-cycle ที่ราคาแก๊สปกติ (ไม่ใช่ปีที่ราคาแก๊สแรงอย่าง 2569) — เป็นด่านอนุรักษ์นิยม · วิธี 2 (SOTP) ให้ค่าสูงสุด $42 เพราะแยกมูลค่าหุ้น AM (~$10/หุ้น) ที่ตลาดมองข้ามในราคา AR · วิธี 3 คุมด้วยความสามารถทำกำไรบนส่วนผู้ถือหุ้น · FV กลาง {{fv}} ถ่วงน้ำหนักไปทางอนุรักษ์นิยม เพราะกำไร E&P ผันผวนสูงตาม Henry Hub — ตัวเลข 2569 ที่แรง (EPS ประมาณการ ~$4.3) เป็น \"ยอดรอบ\" ไม่ใช่ค่าปกติ · ตัวคูณของทั้งสองวิธีแรก (P/E 12x, EV/EBITDAX 5.5x) เป็นสมมติฐานกลุ่ม E&P ไม่ได้ผูกกับ P/E ปัจจุบัน (~10x) และไม่มีมัธยฐานย้อนหลังของ AR ที่ใช้ได้ (P/E ย้อนหลังเหลือจุดที่เชื่อได้เพียง 2 จุด) — เป้านักวิเคราะห์ไม่ถูกใช้เป็นขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่ามูลค่าเหมาะสม {{fv}} ({{mos}}) แต่ยังไม่แตะโซน MOS 20% ({{mos20}}) ที่น่าสนใจสำหรับ value · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} สูงกว่ากรอบบน FV ของเรา สะท้อนว่านักวิเคราะห์อิงราคาแก๊ส/NGL ที่แรงต่อเนื่อง — เราอนุรักษ์นิยมกว่าเพราะ normalize รอบสินค้าโภคภัณฑ์",
-    "mos": "มี MOS พอประมาณ — ต่ำกว่ามูลค่าเหมาะสมเล็กน้อย เหมาะทยอยสะสม แต่ยังไม่ใช่โซนถูกมาก (รอย่อใกล้ {{mos20}} จะปลอดภัยกว่าสำหรับหุ้น cyclical)",
-    "verdictHeadline": "ทยอยสะสมเมื่อราคาย่อ — หุ้นแก๊ส cyclical คุณภาพดี เล่นธีม LNG",
-    "verdictBody": "Antero Resources เป็นหนึ่งในผู้ผลิตแก๊สธรรมชาติ + NGL รายใหญ่ของสหรัฐใน Marcellus/Utica Shale มีจุดแข็งเรื่อง NGL premium และธีม LNG export ระยะยาว บวกสัดส่วนใน Antero Midstream (~$10/หุ้น) ที่ตลาดมักมองข้าม ราคาปัจจุบัน {{px}} ต่ำกว่ามูลค่าเหมาะสม {{fv}} ({{mos}}) แต่เนื่องจากกำไรผูกตรงกับ Henry Hub ที่ผันผวนสูง (ปี 2567 เคย EPS แค่ $0.18) ควรมองเป็นหุ้นทยอยสะสมเมื่อราคาย่อ ไม่ใช่ซื้อไล่ ตัวเลขปี 2569 ที่แรง (EPS ประมาณการ ~$4.3) เป็นยอดรอบ ไม่ใช่ค่าปกติ",
-    "strategy": "ทยอยสะสมบริเวณ <{{fv}} · เพิ่มน้ำหนักหนักเมื่อแตะโซน MOS 20% ({{mos20}}) ที่ปลอดภัยกว่าสำหรับหุ้น cyclical · จับตา Henry Hub + ความคืบหน้า LNG export เป็นตัวขับหลัก · เหมาะผู้รับความผันผวนได้และเชื่อธีมแก๊ส/LNG ระยะยาว",
-    "disclaimerSources": "ที่มาข้อมูล: StockAnalysis.com, Finviz, Yahoo Finance, EIA, บริษัท (Q1 2026 results)"
+    "chart": "ราคา AR แกว่งตามราคาก๊าซธรรมชาติและ NGL ผลตอบแทนบนกราฟ {{chg}} ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} สะท้อนธรรมชาติวัฏจักรของหุ้น E&P",
+    "valuation": "ใช้ 2 วิธีที่อิงตลาดทั้งคู่ บนตัวเลข<b>กลางวัฏจักร</b> ไม่ใช่กำไรปีล่าสุด: EV/EBITDA ให้ {{leg1}} และ P/FCF ให้ {{leg2}} เฉลี่ยเท่ากันได้ {{fv}} (กรอบ {{fvLow}}–{{fvHigh}} จากช่วงตัวคูณของ peer) สองขาใช้อัตรากำไรเฉลี่ย 5 ปีและกำลังผลิตปัจจุบันชุดเดียวกัน จึงไม่ได้อิสระต่อกันเต็มที่ ความไว: อัตรากำไรต่อ Mcfe ต่างไป ±$0.20 ขยับมูลค่าขา EV/EBITDA ราว ±$5.2/หุ้น · ถ้าหักหนี้สัญญาเช่าดำเนินงาน $1.87B เพิ่ม ขานี้ลดราว $6/หุ้น (ไม่หักเพราะค่าเช่าอยู่ใน EBITDAX แล้ว) · ถ้าคิดภาษี 21% บนมูลค่าหุ้น AM ทั้งก้อน (สมมติฐานของเรา) ลดราว $2/หุ้น · EBITDAX เป็นนิยาม Adjusted ของบริษัท ส่วนตัวคูณ peer อิง EBITDA ของ StockAnalysis สองนิยามไม่ตรงกันสนิท · ตัวคูณย้อนหลังของ AR เองไม่ใช้ เพราะมีปีที่ผลขาดทุน hedge และกำไรเกือบศูนย์บิดค่า · ไม่ใช้ DCF และ Justified P/BV เป็นขา (P/BV ไม่ขยับตามราคาก๊าซ)",
+    "gauge": "ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} ({{mos}}) อยู่ใกล้มูลค่ากลางวัฏจักร ยังห่างโซน MOS 20% ({{mos20}}) · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} สูงกว่ากรอบบนของเรา เพราะเรา normalize กำไรทั้งรอบแทนการใช้กำไรช่วงแรง",
+    "mos": "ส่วนเผื่อความปลอดภัยน้อยสำหรับหุ้นวัฏจักร ({{mos}}) — รอใกล้ {{mos20}} จะมีกันชนรองรับความผันผวนของราคาก๊าซดีกว่า",
+    "verdictHeadline": "ถือ / รอย่อ — ธุรกิจดีขึ้นหลังดีล HG แต่ราคาสะท้อนมูลค่ากลางวัฏจักรแล้ว",
+    "verdictBody": "Antero Resources รายงาน Q3/2569 แข็งแรง: ผลิต 4.2 Bcfe/d, Adjusted EBITDAX $634M, Adjusted FCF $215M และกำไร GAAP $1.19/หุ้น บวกหุ้น Antero Midstream ที่ถืออยู่ ~29% (~$3B) ราคาปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}} ({{mos}}) กำไรช่วงนี้ได้แรงหนุนจาก NGL และ hedge ส่วน EIA คาด Henry Hub ปี 2570 เฉลี่ย $2.91/MMBtu ต่ำกว่าปี 2569 ที่ $3.42/MMBtu จึงไม่ควรยึดกำไรช่วงแรงเป็นค่าปกติ",
+    "strategy": "ผู้ถืออยู่: ถือได้ · ผู้ยังไม่มี: รอโซน {{mos20}} หรือต่ำกว่า แล้วทยอยเข้า · เข้าหนักเมื่อใกล้ {{mos30}} · จับตา Henry Hub, ราคา C3+ NGL, curtailment และการลดหนี้หลังซื้อกิจการ",
+    "disclaimerSources": "ที่มาข้อมูล: ผลประกอบการ Q1–Q3 2026 และรายปีของบริษัท (SEC exhibit 99.1 / IR), proxy 2026 ของ Antero Midstream (จำนวนหุ้นที่ AR ถือ), StockAnalysis.com (ราคา ตัวคูณ peer เป้านักวิเคราะห์), EIA Short-Term Energy Outlook ธ.ค. 2569"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธี · normalize รอบสินค้าโภคภัณฑ์",
-    "disclaimerAssump": " ราคา Henry Hub/NGL, P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ ROE ในอนาคต — หุ้น E&P เป็น cyclical กำไรผันผวนตามราคาสินค้าโภคภัณฑ์สูงมาก"
+    "valHint": "เฉลี่ย 2 วิธีอิงตลาด · กำไรกลางวัฏจักร",
+    "disclaimerAssump": " ราคา Henry Hub/NGL, อัตรากำไรกลางวัฏจักร, กำลังผลิต, ตัวคูณ peer และมูลค่าหุ้น Antero Midstream — หุ้น E&P เป็นวัฏจักร กำไรผันผวนตามราคาสินค้าโภคภัณฑ์สูงมาก"
   },
   "catalysts": [
-    "<b>LNG export tailwind:</b> ดีมานด์ส่งออก LNG (Sabine Pass, Calcasieu, เทอร์มินัลใหม่) ดึงแก๊ส Appalachian ออก → หนุนราคาแก๊ส + NGL ระยะยาว AR อยู่ตำแหน่งได้ประโยชน์เต็ม",
-    "<b>NGL premium สูง:</b> AR เป็นผู้ผลิต C3+ NGL รายใหญ่ (โพรเพน/อีเทน) ราคาเกาะน้ำมัน — Q1/69 realized $5.57/Mcf พรีเมียมเหนือ Henry Hub; บริษัทยกคาดการณ์ราคา NGL +$12/บาร์เรล = FCF เพิ่ม >$550M",
-    "<b>โต production 20%:</b> guide 2569 ~4.1 Bcfe/d (Q1 นิวไฮ 3.9) หลังดีล HG เพิ่ม 385k เอเคอร์ + ~400 หลุมเจาะ + ~700 MMcfe/d",
-    "<b>สัดส่วน AM ~$3.1B ที่ถูกมองข้าม:</b> ถือ ~28–29% ของ Antero Midstream (AM) มูลค่าตลาด ~$10/หุ้น AR — SOTP ชี้ core E&P ถูกกว่าที่เห็น",
-    "<b>Beta ต่ำ 0.33 + hedge:</b> สหสัมพันธ์กับตลาดหุ้นต่ำ · มี swap แก๊สรองพื้น $3.91 (2569) / $3.86 (2570) กันดาวน์ไซด์ระยะสั้น"
+    "<b>กำลังผลิตโต:</b> Q3/2569 ผลิต 4.2 Bcfe/d guide Q4 ~4.3 Bcfe/d และคาดปี 2570 โตระดับหลักเดียวตอนปลาย หลังซื้อ HG และสินทรัพย์ West Virginia",
+    "<b>เพิ่ม margin:</b> บริษัทตั้งเป้า $300M โดยระบุ $140M ภายในกลางปี 2570 (optimize firm transport, ORRI ที่หมดอายุ, VPP สิ้นสุด ส.ค. 2570)",
+    "<b>หุ้น AM ~29%:</b> 139.17 ล้านหุ้น มูลค่าราว $3B ณ ราคา 24 ธ.ค. และจ่ายปันผลให้ AR ปีละราว $125M",
+    "<b>ซื้อหุ้นคืน:</b> Q3 ซื้อ 1.6 ล้านหุ้น (~$56M) วงเงินคงเหลือราว $821M",
+    "<b>Hedge รองรับ:</b> swap ก๊าซ $3.91/MMBtu (Q4/2569) และ $3.82/MMBtu (2570) สูงกว่าประมาณการ Henry Hub ของ EIA"
   ],
   "risks": [
-    "<b>Henry Hub cyclicality:</b> รายได้/กำไรผูกตรงกับราคาแก๊ส — ปี 2567 ราคาเฉลี่ย $2.21 ทำ EPS ร่วงเหลือ $0.18; ราคาแก๊สทรุดคือความเสี่ยงอันดับ 1",
-    "<b>ราคา NGL/น้ำมัน:</b> NGL เกาะราคาน้ำมันดิบ — AR \"ไม่ hedge NGL\" เลย ดังนั้นดาวน์ไซด์ NGL ไหลตรงเข้ากำไร",
-    "<b>หนี้เพิ่มหลังดีล HG:</b> net debt พุ่งจาก $1.19B (สิ้น 2568) เป็น $2.67B (Q1/69, ~$2.79B ค่าดีล) — ถ้ารอบราคาแก๊สลง หนี้จะกดดันมากขึ้น",
-    "<b>แก๊สพลอยได้ Permian:</b> การผลิตน้ำมัน Permian ปล่อยแก๊ส associated ราคาถูกล้นตลาด กดราคา Henry Hub เชิงโครงสร้าง",
-    "<b>LNG project ล่าช้า:</b> ถ้าเทอร์มินัลส่งออกใหม่เลื่อน/ล่าช้า thesis LNG-demand จะช้าตาม กระทบราคาที่ realize",
-    "<b>ไม่มีปันผล:</b> ผลตอบแทนพึ่ง capital gain ล้วน — ไม่มี yield รองรับช่วงราคาหุ้นซบ"
+    "<b>Henry Hub วัฏจักร:</b> EIA คาดปี 2570 เฉลี่ย $2.91/MMBtu · ปี 2567 กำไรทั้งปีเหลือเกือบศูนย์มาแล้ว",
+    "<b>NGL/น้ำมัน:</b> รายได้ของเหลวเป็นส่วนสำคัญ (C3+ Q3 ขายได้ $42.18/bbl ก่อน hedge) ราคาลงกระทบกำไรโดยตรง",
+    "<b>Curtailment:</b> บริษัทคาดลดกำลังผลิต 15–20 Bcfe ใน Q4/2569 (รวมอยู่ใน guide แล้ว)",
+    "<b>หนี้สูงขึ้นหลังซื้อกิจการ:</b> net debt $2.78B (30 ก.ย. 2569) จาก $1.19B สิ้นปี 2568 (~1.2 เท่าของ Adj. EBITDAX LTM)",
+    "<b>ภาระเช่า/ขนส่ง:</b> หนี้สัญญาเช่าดำเนินงาน $1.87B และค่า firm transport/midstream ที่ผูกพันระยะยาว",
+    "<b>ไม่มีปันผล:</b> ผลตอบแทนพึ่งราคาหุ้นล้วน"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "mid-cycle adj. EPS $3.00 × P/E 12x — Henry Hub ~$3.00–3.25/MMBtu, NGL premium ปกติ (E&P multiple 10–12x)",
-      "Core E&P: EBITDAX ปกติ ~$2.3B × 5.5x = $12.65B; − net debt $2.67B; + สัดส่วน AM ~$3.1B (~$10/หุ้น) → equity ~$13.1B / 309.8M",
-      "P/BV เหมาะสม = (ROE 12.6% − g 2%)/(r 9% − g 2%) ≈ 1.51 × BVPS $26.02"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$49.86 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS -8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.34"
-          ],
-          [
-            "P/E ออก",
-            "9.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "สะพานมูลค่าขา EV/EBITDA (ล้านดอลลาร์)",
+      "headers": [
+        "รายการ",
+        "ล้าน $"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 0,
+          "unit": "none"
+        }
+      ],
+      "sumCol": 1,
+      "rows": [
+        [
+          "Core E&P: EBITDAX กลางวัฏจักร 1,963 × 5.19x",
+          10188
+        ],
+        [
+          "หัก หนี้สุทธิ (30 ก.ย. 2569)",
+          -2782
+        ],
+        [
+          "บวก หุ้น AM 139.17 ล้านหุ้น (ราคา 24 ธ.ค.)",
+          3021
+        ],
+        {
+          "kind": "total",
+          "cells": [
+            "มูลค่าส่วนผู้ถือหุ้น",
+            10427
           ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.47"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +18%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.93"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      22.1,
-      41.7,
-      59.2
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (mid-cycle adj) • ไม่มีปันผล",
-    "legend": [
-      {
-        "text": "ราคา AR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 40,
-    "fvRange": [
-      36,
-      43
-    ],
-    "legValues": [
-      null,
-      null,
-      39.29
-    ],
-    "cards": {
-      "yield": {
-        "v": "ไม่จ่าย",
-        "d": "เน้นลดหนี้ + buyback (พัก Q1/69)"
-      }
+        }
+      ],
+      "note": "หารด้วยหุ้นคงเหลือ 307.14 ล้านหุ้น = มูลค่าขา EV/EBITDA"
     }
-  },
-  "_sig": "sha256:c19d2b51fb8673e72062b9fc550517f01a9f659b4efa5784db9ea50adb1a3e1e"
+  ],
+  "_sig": "sha256:a462090971ddadf256d196821800e796fece9e789e9533ceffda9c5f0d89e77b"
 }
