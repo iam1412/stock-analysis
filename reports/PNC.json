@@ -7,17 +7,18 @@
   "meta": {
     "company": "PNC Financial Services Group",
     "exchange": "NYSE",
-    "sub": "6th largest US bank (~$600B assets) • BBVA USA acquisition 2021 (Sun Belt: TX/AZ/FL/CO/NM/CA) • Corporate & commercial banking • Harris Williams M&A advisory • Treasury management & capital markets • ~3.4% dividend yield (raised 18% Jun 2026) • BlackRock stake fully divested → pure banking focus",
+    "sub": "ธนาคารขนาดใหญ่ของสหรัฐฯ (สินทรัพย์ ~$628B ณ ก.ย. 2026) • ซื้อกิจการ FirstBank (ปิดดีล 5 ม.ค. 2026) และ BBVA USA (2021) • Corporate & commercial banking • Treasury management & capital markets • ปันผล $2.00/ไตรมาส",
     "headerTags": [
       "Financial Services",
       "Regional Banking"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "PNC Q3 2026 earnings release",
+      "PNC Q1 2026 & FY2025 releases",
       "Yahoo Finance",
-      "StockAnalysis",
-      "PNC Investor Relations"
+      "StockAnalysis"
     ],
     "themeLegacy": {
       "accent": "#001f5b",
@@ -93,55 +94,58 @@
     }
   },
   "fundamentals": {
-    "eps": 18.17,
+    "eps": 19.14,
     "dps": 8,
-    "bvps": 145.51,
-    "shares": 399000000,
-    "peAvg5y": 12.3,
-    "roe": 12.6,
+    "bvps": 142.17,
+    "shares": 397000000,
+    "peAvg5y": 12.2,
+    "roe": 13.5,
     "roa": 1.3,
     "fy": {
       "period": "FY2025",
-      "netIncome": 6600000000,
-      "revenue": 22300000000
+      "netIncome": 6997000000,
+      "revenue": 23099000000
     },
     "bank": {
-      "nim": 2.96
+      "nim": 2.94
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (Adjusted)",
+      "family": "market",
       "inputs": {
-        "multiple": 12.3,
+        "multiple": 12.2,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "EPS adjusted TTM $19.14 (4Q25 $4.88 + 1Q26 $4.32 + 2Q26 $4.85 + 3Q26 $5.09) × 12.2x = มัธยฐาน P/E FY2021–FY2025 บนฐาน adjusted เดียวกัน (FY2021 $14.18 · FY2022 $13.96 · FY2023 $14.10 · FY2024 ใช้ GAAP $13.74 เพราะไม่พบตัวเลข adjusted · FY2025 $16.59) ช่วง 9.5–13.2x"
     },
     {
       "method": "pbv",
       "label": "Justified P/BV",
+      "family": "rg",
       "inputs": {
         "g": 4,
         "r": 9.5
       },
       "override": {
-        "roe": 12,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "roe": 13.5,
+        "why": "ROE ฐาน adjusted: EPS TTM $19.14 ÷ BVPS เฉลี่ยสิ้นไตรมาส 3Q25–3Q26 (ประมาณการของผู้วิเคราะห์)"
       },
-      "family": "rg"
+      "note": "(ROE 13.5% − g 4%) / (r 9.5% − g 4%) × BVPS $142.17 (30 ก.ย. 2026)"
     },
     {
       "method": "ddm",
       "label": "DDM (Gordon Growth)",
+      "family": "rg",
       "inputs": {
         "g": 4.5,
         "r": 9.5,
         "d1": 8
       },
-      "family": "rg"
+      "note": "D₁ $8.00 ($2.00 × 4) · r 9.5% · g 4.5% — ไม่นับมูลค่าจากการซื้อหุ้นคืน จึงมักต่ำกว่าขาอื่น"
     }
   ],
   "fvWeights": null,
@@ -170,42 +174,42 @@
     "custom": [
       {
         "label": "CET1 Ratio",
-        "value": "9.9%",
-        "note": "ประมาณการ ณ 30 มิ.ย. 2026 (Q2 2026)",
+        "value": "9.8%",
+        "note": "ณ 30 ก.ย. 2026 (2Q26 9.9% · 3Q25 10.7%)",
         "tone": "neu"
       },
       {
-        "label": "สินเชื่อรวม (Q1 2026)",
-        "value": "$360.9B",
-        "note": "+9% YoY · หลัง FirstBank acquisition ม.ค. 2569"
+        "label": "สินเชื่อเฉลี่ย (3Q26)",
+        "value": "$372.2B",
+        "note": "+14% YoY · รวม FirstBank"
       },
       {
-        "label": "NPL / Credit Quality",
-        "value": "ดีมาก",
-        "note": "SCB depletion 0.3% — ดีสุดในกลุ่ม Stress Test 2026",
+        "label": "คุณภาพสินเชื่อ",
+        "value": "NPL 0.58%",
+        "note": "Net charge-off 0.28% · ACL 1.42% ของสินเชื่อ (3Q26)",
         "tone": "neu"
       },
       {
-        "label": "Loan Growth",
-        "value": "+7–9% YoY",
-        "note": "BBVA USA Sun Belt + FirstBank ขยายฐาน",
+        "label": "ROTCE (3Q26)",
+        "value": "18.3%",
+        "note": "non-GAAP · 2Q26 17.9% · 3Q25 16.8%",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "399M shares outstanding",
-      "pe": "(diluted, ถึง Q2 2026)",
-      "peAvg5y": "มัธยฐาน FY2021–FY2025 (ช่วง 10.5–14.7x)",
-      "pbv": "(StockAnalysis)",
-      "netIncomeFy": "+19.6% YoY (จาก $5.50B FY2024) · TTM $7.26B",
-      "eps": "FY2025 = $16.59 · Q2 2026 = $4.81",
-      "bvps": "Tangible BVPS ~$111 (Q2 2026)",
-      "roe": "FY2025 ROE 12.2% · TTM ROE 12.6%",
-      "revenueFy": "+7.5% YoY · TTM $24.3B (+14.5%)",
-      "nim": "Q2 2026 (+1 bps QoQ); ฝ่ายบริหารคาด >3% ภายในสิ้นปี",
-      "yield": "$2.00/qtr ({{dps}}/ปี) หลังขึ้น +18% จาก $1.70"
+      "mcap": "~397M หุ้นคงเหลือ (30 ก.ย. 2026)",
+      "pe": "(adjusted TTM ถึง 3Q26)",
+      "peAvg5y": "มัธยฐาน FY2021–FY2025 ฐาน adjusted (ช่วง 9.5–13.2x)",
+      "pbv": "(BVPS 30 ก.ย. 2026)",
+      "netIncomeFy": "+17.5% YoY (จาก $5.95B FY2024) · TTM ~$7.96B",
+      "eps": "adjusted TTM · GAAP TTM $18.79 · 3Q26 GAAP $4.97 / adj $5.09",
+      "bvps": "Tangible BVPS $107.64 (3Q26)",
+      "roe": "ฐาน adjusted (คำนวณเอง) · 3Q26 รายไตรมาส GAAP 13.89%",
+      "revenueFy": "TTM ~$25.7B",
+      "nim": "3Q26 (2Q26 2.96% · 3Q25 2.79%)",
+      "yield": "$2.00/ไตรมาส ({{dps}}/ปี)"
     },
-    "hint": "FY2025 / Q2 2026"
+    "hint": "FY2025 / 3Q26"
   },
   "scenarios": {
     "years": 3,
@@ -218,171 +222,60 @@
         "growth": 2,
         "exitMultiple": 10,
         "divCum": 24,
-        "desc": "Recession/credit cycle"
+        "desc": "ถดถอย / วัฏจักรสินเชื่อ"
       },
       {
         "growth": 8,
-        "exitMultiple": 12.3,
+        "exitMultiple": 12.2,
         "divCum": 25,
-        "desc": "NIM ขยาย + loan growth"
+        "desc": "NII และสินเชื่อโตต่อเนื่อง"
       },
       {
         "growth": 13,
         "exitMultiple": 14,
         "divCum": 26,
-        "desc": "M&A growth + NIM >3%"
+        "desc": "Synergy FirstBank + NIM ฟื้น"
       }
     ],
     "exitDp": 1,
-    "note": "Base case (+32% รวมปันผล ใน 3 ปี หรือ ~9.7%/ปี) สะท้อนการเติบโต EPS ~8%/ปี (นักวิเคราะห์คาด $19.31 ปี 2026, ~+6%) ออกที่ P/E มัธยฐาน {{pe}}x บวกกับ NIM ที่คาดว่าจะแตะ >3% ภายในสิ้นปี 2026 จาก NII ที่ขยายตัวหลัง FirstBank และ Floating-rate loan repricing Bear case อาจเกิดถ้า Fed ลดดอกเบี้ยเร็ว → NIM กดดัน + credit quality ถดถอยในพอร์ต BBVA USA (Sun Belt) Bull case ต้องการ M&A ต่อเนื่อง + ตลาด re-rate หุ้นธนาคารขนาดใหญ่ใกล้ Global Systemically Important Bank (GSIB) tier"
+    "note": "ฐาน EPS adjusted TTM {{baseEps}} · กรณี Base ให้ EPS โต 8%/ปี (คาดการณ์ consensus บน StockAnalysis: FY2026 $19.33 · FY2027 $21.34) ออกที่ P/E {{scn.base.exit}} · Bear สะท้อน NIM ถูกกดดันพร้อมหนี้เสียเพิ่ม · Bull ต้องการการเติบโตสูงกว่าคาดและตลาดให้ multiple สูงขึ้น (ตัวเลขการเติบโตและ P/E ออกเป็นสมมติฐานของผู้วิเคราะห์)"
   },
   "analyst": {
-    "target": 278,
-    "n": null,
+    "target": 258.1,
+    "n": 21,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "PNC เริ่มกราฟที่ ~$183 (ต.ค. 2568) แล้วไต่ขึ้นต่อเนื่องจนแตะ ~$250 (ก.ค. 2569) ก่อนย่อลงมาที่ราคาปัจจุบัน กำไรสุทธิ FY2025 $6.6B (+19.6% YoY) และ Q2 2026 EPS $4.81 หนุนราคา; NIM ขยับเป็น 2.96% และปันผลขึ้น 18% เป็น $2.00/qtr ผลตอบแทนรอบปีที่ผ่านมาอยู่ที่ <b>+27.7%</b> (ต.ค. 2568 – ก.ย. 2569) จุดไฮไลต์: ต.ค. 2568 = จุดต่ำสุดของกราฟ ($183) + ก.ค. 2569 = สูงสุดของกราฟ ($250)",
-    "valuation": "P/E ($224) เป็นขามัธยฐานประวัติของตัวเอง — Justified P/BV ($212) และ DDM ($160) ใช้ r 9.5%/g ~4-4.5% ชุดเดียวกัน นับเป็นตระกูล r/g เดียว 1 เสียง (เฉลี่ย $186) ทั้ง 3 ขาห่างกันไม่เกิน 2 เท่า (<b>dispersion gate 0.4c</b>) — FV = (P/E $224 + ตระกูล r/g $186) / 2 = <b>$205</b> · มี 2 ตระกูลอิสระ ค่อนข้างอ่อนไหวต่อ r/g (หาก r/g ตระกูลหลังต่ำลง 10% FV ลดราว 4.5%) ราคาปัจจุบัน {{px}} สูงกว่า FV ~14% สะท้อนว่าตลาดให้ Premium จากการเติบโตของ NIM (คาด >3% ภายในสิ้นปี) และการซื้อกิจการ FirstBank นักวิเคราะห์ 20 คน (Consensus Buy) ให้เป้าเฉลี่ย $277.73 (ใช้เป็นบริบทตรวจสอบ ไม่ได้เป็นขาของ FV) — สูงกว่า FV ของเรา เพราะรวมการเติบโต EPS 2026E ($19.31, ~+6%)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} ประมาณ <b>14%</b> อยู่ในโซน \"Premium\" — ตลาดให้ราคาสะท้อนการเติบโตของ NIM (คาด >3% ภายในสิ้นปี 2026) + EPS 2026E $19.31 + ผลจาก FirstBank acquisition จุดเข้าซื้อที่น่าสนใจ คือ ต่ำกว่า <b>$205</b> (FV) หรือโซน MOS 20% ที่ <b>$164</b> (Deep value) ซึ่งอาจเกิดได้หากตลาดกังวล credit cycle / ดอกเบี้ยลดเร็ว",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม — รอจังหวะดีกว่า",
-    "verdictHeadline": "HOLD — คุณภาพสูงแต่ราคา Premium; รอจังหวะ $185–$205",
-    "verdictBody": "PNC Financial Services เป็นธนาคารภูมิภาคคุณภาพสูงอันดับ 6 ของสหรัฐฯ ด้วยสินทรัพย์ ~$600B (หลัง FirstBank) ที่มีความแข็งแกร่งจาก NIM ขยายตัว (คาด >3% ภายในสิ้นปี 2026), Fee Revenue ที่หลากหลาย, และการเติบโตใน Sun Belt ผ่าน BBVA USA อย่างไรก็ตาม ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} ประมาณ <b>14%</b> สะท้อนว่าตลาดได้ Price-in การเติบโตส่วนใหญ่แล้ว นักวิเคราะห์ให้เป้า $277.73 (Consensus Buy, 20 คน) ซึ่งสูงกว่า FV ของเราเพราะรวม Forward EPS Growth ปี 2026-2027 กลยุทธ์ที่เหมาะสม: <b>ถือหุ้นที่มีอยู่</b> และรอ Pullback สู่โซน $185–$205 ก่อนเพิ่มสถานะ — จุดเข้าซื้อเชิง Value ที่ดีที่สุดคือ <$205 (FV) หรือ <$185 ถ้าต้องการ MOS 10%",
-    "strategy": "HOLD สำหรับผู้ถือหุ้นอยู่ — รอ Pullback <$205 (FV) เพื่อเพิ่มสถานะ · โซน MOS 20% ที่ $164 คือโอกาสสะสมเชิง Deep Value · ปันผลขึ้น 18% (Q3 2026) และ NIM >3% คือ Catalyst ระยะใกล้ที่ต้องติดตาม · ห้ามเข้าซื้อที่ราคาปัจจุบันในเชิง Value",
-    "disclaimerSources": "ข้อมูลราคาจาก Yahoo Finance ({{priceDate}}) · ผลการดำเนินงานจาก PNC Investor Relations / PR Newswire (Q2 2026 Earnings Release 15 ก.ค. 2569; FY2025 Annual Results) · Consensus และงบ 5 ปี จาก StockAnalysis.com (ก.ย. 2569) · เมตริกธนาคารและ Dividend จาก CompaniesMarketCap.com · ราคาทวนสอบ Yahoo Finance กับ StockAnalysis (ต่างกัน 0.03%)"
+    "chart": "ราคาหุ้น PNC ในรอบปีเปลี่ยนแปลง <b>{{chg}}</b> กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ขณะที่กำไรยังโต: 3Q26 EPS adjusted $5.09 (GAAP $4.97) เทียบ $4.35 ใน 3Q25",
+    "valuation": "P/E บนฐาน adjusted ให้ {{leg1}} · Justified P/BV ({{leg2}}) และ DDM ({{leg3}}) ใช้ r 9.5% ชุดใกล้เคียงกัน จึงนับเป็นตระกูล r/g รวมกัน 1 เสียง — ทั้ง 3 ขาห่างกันไม่เกิน 2 เท่า FV = <b>{{fv}}</b> · ไม่ใช้ DCF (กระแสเงินสดของธนาคารไม่เหมาะ) · <b>ความอ่อนไหว (สมมติฐานของผู้วิเคราะห์)</b>: ถ้าใช้ ROE 12% แทน 13.5% FV จะลดเหลือราว $209 · ถ้า r = 10.5% เหลือราว $202 · ถ้า r = 8.5% ขึ้นราว $242 · 4Q25 มีอัตราภาษีต่ำผิดปกติ (12.7%) หากปรับเป็น ~20% EPS TTM จะลดราว $0.4 และ FV ลดราว $3–4 · คอนเซนซัสนักวิเคราะห์ {{analyst.target}} เป็นบริบทเท่านั้น",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) — ส่วนลดยังไม่ถึง 10% ราคาโซน MOS 20% อยู่ที่ <b>{{mos20}}</b>",
+    "mos": "ต่ำกว่ามูลค่าเหมาะสมเล็กน้อย — ส่วนเผื่อความปลอดภัยยังบาง",
+    "verdictHeadline": "HOLD — คุณภาพดี ราคาใกล้มูลค่าเหมาะสม",
+    "verdictBody": "PNC รายงาน 3Q26 กำไรสุทธิ $2.1B EPS $4.97 (adjusted $5.09) รายได้ดอกเบี้ยสุทธิ $4.2B สินเชื่อเฉลี่ย $372.2B NIM 2.94% และ CET1 9.8% หลังปิดดีล FirstBank เมื่อ 5 ม.ค. 2026 (ค่าใช้จ่ายรวมกิจการ 3Q26 เหลือ $36M จาก $127M ใน 2Q26) ราคา {{px}} เทียบ FV {{fv}} ให้ MOS {{mos}} จึงเหมาะถือต่อมากกว่าไล่ซื้อ",
+    "strategy": "ถือสำหรับผู้มีหุ้นอยู่ · สะสมเพิ่มเมื่อ MOS กว้างขึ้นใกล้ <b>{{mos20}}</b> · ติดตาม NIM, คุณภาพสินเชื่อ (net charge-off เพิ่มเป็น 0.28% จาก 0.25%) และผลประกอบการ 4Q26 (StockAnalysis ระบุ 15 ม.ค. 2027)",
+    "disclaimerSources": "ราคาจาก Yahoo Finance ({{priceDate}}) · ผลประกอบการจาก PNC earnings release 3Q26 (15 ต.ค. 2569), 1Q26 (8-K) และ FY2025 (16 ม.ค. 2569) · EPS adjusted FY2021–FY2023 จาก release ของ PNC (release FY2021–FY2023) · คอนเซนซัสและคาดการณ์จาก StockAnalysis.com (24 ธ.ค. 2569)"
   },
   "text": {
-    "valHint": "3 วิธีสำหรับธนาคาร",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "valHint": "3 วิธีสำหรับธนาคาร (ฐาน adjusted)",
+    "chartHint": "ราคาย้อนหลังรอบ 1 ปี"
   },
   "catalysts": [
-    "<b>NIM Expansion:</b> Q2 2026 NIM 2.96% (+1 bps QoQ) — ฝ่ายบริหารคาด >3% ภายในสิ้นปี 2026 จาก floating-rate repricing และ deposit cost stabilization หนุน NII แข็งแกร่ง",
-    "<b>FirstBank Acquisition (ม.ค. 2569):</b> ขยาย Loan book (สินเชื่อเฉลี่ย Q2 2026 $363B, +4% QoQ) — เพิ่มฐานลูกค้า Middle Market ในภาคตะวันออกเฉียงใต้; conversion เสร็จใน Q2 2026 · เป้าลดต้นทุน $350M ปี 2026",
-    "<b>ปันผลขึ้น 18%:</b> ประกาศขึ้น $1.70 → $2.00/qtr หลังผ่าน Fed Stress Test 2026 — CET1 depletion ต่ำสุดในกลุ่ม (0.3%) สะท้อนคุณภาพพอร์ตดีเยี่ยม",
-    "<b>Fee Revenue Diversification:</b> Harris Williams (M&A advisory) + Treasury Management ให้รายได้ค่าธรรมเนียม (Q2 2026 $2.3B, +~20% YoY) ลดการพึ่งพา NIM",
-    "<b>Sun Belt Exposure:</b> BBVA USA acquisition ทำให้ PNC มีฐานใน TX/AZ/FL/CO ที่ประชากรและเศรษฐกิจเติบโตเร็ว — loan demand แข็งแกร่งกว่า Rust Belt",
-    "<b>Capital Return Program:</b> Buyback ต่อเนื่อง ($610M ใน Q2 2026) + ปันผลเติบโต — กดดัน Share count ลง หนุน EPS growth ระยะยาว"
+    "<b>รายได้ดอกเบี้ยสุทธิ:</b> 3Q26 NII $4.21B เพิ่มจาก $4.11B ใน 2Q26 และ $3.65B ใน 3Q25 แม้ NIM อยู่ที่ 2.94% (2Q26 2.96%)",
+    "<b>FirstBank:</b> ปิดดีล 5 ม.ค. 2026 (ณ วันปิด สินทรัพย์ ~$26B สินเชื่อ $16B เงินฝาก $23B) ค่าใช้จ่ายรวมกิจการลดลงเหลือ $36M ใน 3Q26",
+    "<b>สินเชื่อโต:</b> สินเชื่อเฉลี่ย 3Q26 $372.2B จาก $363.2B ใน 2Q26",
+    "<b>รายได้ค่าธรรมเนียม:</b> Fee income 3Q26 $2.14B (+4% YoY) เสริมรายได้ดอกเบี้ย",
+    "<b>ปันผล:</b> ไตรมาสละ $2.00 เพิ่มจาก $1.70",
+    "<b>คืนทุนผู้ถือหุ้น:</b> 3Q26 คืน $1.4B (ปันผล $0.8B ซื้อหุ้นคืน $0.6B) บริษัทคาดว่าการซื้อหุ้นคืน 4Q26 ใกล้เคียง 3Q26"
   ],
   "risks": [
-    "<b>Interest Rate Risk:</b> ถ้า Fed ลดดอกเบี้ยเร็วกว่าคาด → NIM ถูกกดดัน; PNC มี Asset-sensitive balance sheet — ได้ประโยชน์จากดอกเบี้ยสูง แต่เจ็บปวดถ้าลดเร็ว",
-    "<b>Credit Cycle Risk:</b> สินเชื่อภาคพาณิชย์และ CRE (Commercial Real Estate) ใน Sun Belt + Legacy BBVA USA อาจเกิด NPL ถ้าเศรษฐกิจชะลอ — BBVA USA มีพอร์ต Texas Energy ที่ต้องติดตาม",
-    "<b>Integration Risk:</b> FirstBank (ม.ค. 2569) เป็นดีลใหม่ — ความเสี่ยง IT integration, การรักษาพนักงาน, และ Credit quality ของพอร์ตที่รับมา",
-    "<b>Regulatory Pressure:</b> Basel III Endgame proposal (ถ้าบังคับใช้) อาจกำหนด Higher Capital Requirements — กด CET1 headroom สำหรับ buyback / acquisition",
-    "<b>Competition:</b> JPMorgan, Bank of America ขยาย Branch Network เข้า Sun Belt — ท้าทาย Market Share ของ PNC ในตลาดที่ PNC เพิ่งเข้า",
-    "<b>Valuation Premium:</b> P/E 12.8x ใกล้มัธยฐานย้อนหลัง {{pe}}x แต่ราคาสูงกว่า FV ~14% — ถ้าการเติบโตผิดหวังหรือ EPS miss ความเสี่ยง Multiple Compression สูง"
+    "<b>ดอกเบี้ย:</b> ส่วนต่าง NIM ลดจาก 2.96% เป็น 2.94% ใน 3Q26 หากดอกเบี้ยเปลี่ยนทิศเร็ว NII อาจถูกกดดัน",
+    "<b>คุณภาพสินเชื่อ:</b> NPL เพิ่มเป็น $2.19B (0.58%) จาก $2.03B และ net charge-off เพิ่มเป็น $257M ใน 3Q26",
+    "<b>เงินกองทุน:</b> CET1 9.8% ลดจาก 10.7% เมื่อปีก่อน ลดพื้นที่สำหรับซื้อหุ้นคืน",
+    "<b>AOCI:</b> ติดลบ $6.5B ณ 3Q26 (2Q26 ติดลบ $4.1B) กดมูลค่าทางบัญชี BVPS ลดจาก $145.52 เป็น $142.17",
+    "<b>การรวมกิจการ:</b> FirstBank เพิ่งรวมเข้ามา ยังต้องติดตามคุณภาพพอร์ตและการรักษาฐานลูกค้า",
+    "<b>สมมติฐานมูลค่า:</b> Justified P/BV และ DDM อ่อนไหวต่อ r/g มาก"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $18.17 (TTM diluted) × P/E เป้าหมาย 12.3x — มัธยฐาน P/E ย้อนหลัง FY2021–FY2025 ของ PNC เอง (5 จุด ช่วง 10.5–14.7x) มาจากประวัติ ไม่ได้ลอกจาก P/E ปัจจุบัน",
-      "P/BV เหมาะสม = (ROE 12% − g 4%) / (r 9.5% − g 4%) ≈ 1.45x × BVPS $145.51 — มาตรฐานการประเมินธนาคาร; r=9.5% (risk-free 4.2% + ERP 5.3%) g=4% (เติบโตยั่งยืน)",
-      "D₁ = $8.00 ($2.00/qtr × 4); g 4.5%, r 9.5% → $8.00/(9.5%−4.5%) = $160 ค่าเงินปันผลคิดลด — DDM ให้ค่าต่ำเพราะธนาคารมีข้อจำกัดการจ่ายปันผลจาก regulatory capital ไม่สะท้อน Earning power เต็ม"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$278 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$19.28"
-          ],
-          [
-            "P/E ออก",
-            "10x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$24.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$22.89"
-          ],
-          [
-            "P/E ออก",
-            "12.3x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$25.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +13%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$26.22"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$26.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      193,
-      282,
-      367
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา PNC",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 205,
-    "fvRange": [
-      160,
-      224
-    ],
-    "legValues": [
-      224,
-      null,
-      null
-    ],
-    "cards": {
-      "payout": {
-        "v": "~39%",
-        "d": "อนุรักษ์นิยม · รองรับการขึ้นปันผลต่อเนื่อง"
-      }
-    }
-  },
-  "_sig": "sha256:0fda8bb09798a197910e773a65b509221e9bf4855ae4c58e954480d7c7b31aa2"
+  "_sig": "sha256:47d651d5664dc0af07afcdb82f7fddaa61c6c97127873fb900541d3eeae0ff00"
 }
