@@ -7,17 +7,19 @@
   "meta": {
     "company": "Gilead Sciences, Inc.",
     "exchange": "NASDAQ",
-    "sub": "HIV antivirals (Biktarvy) • Oncology (Trodelvy, Kite CAR-T) • Inflammation (filgotinib) • Hepatitis C (Sovaldi, Harvoni) • Hepatitis B/D pipeline",
+    "sub": "HIV (Biktarvy, Descovy, lenacapavir) • Liver disease • Oncology (Trodelvy) • Cell therapy (Kite)",
     "headerTags": [
       "Healthcare / Biotech",
       "Large-Cap Pharma"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "Gilead IR (SEC 8-K Q2 2026)"
+      "Gilead Q3 2026 earnings release (29 ต.ค. 2026)",
+      "Gilead Q4 earnings releases FY2022/FY2024/FY2025",
+      "AJMC (FDA approval 22 ธ.ค. 2026)"
     ],
     "themeLegacy": {
       "accent": "#7B2D8B",
@@ -93,30 +95,37 @@
     }
   },
   "fundamentals": {
-    "eps": 6.78,
+    "eps": 9.25,
     "dps": 3.28,
-    "bvps": 9.49,
-    "shares": 1239955155,
-    "peAvg5y": 17.1,
-    "roe": -20.7,
-    "revenue": 30500000000,
-    "grossMargin": 79.6,
+    "bvps": 10.47,
+    "shares": 1240338614,
+    "peAvg5y": 9.3,
+    "roe": -22.4,
+    "revenue": 30988000000,
+    "grossMargin": 79.9,
     "beta": 0.33,
     "fy": {
       "period": "FY2025",
       "netIncome": 8510000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "fcf": 13780000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP FY2025)",
+      "label": "P/E บน EPS adj. ไม่รวม acquired IPR&D (TTM)",
       "inputs": {
-        "multiple": 17.1,
-        "multipleSource": "median5y"
+        "multiple": 9.3,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          8.4,
+          12.6
+        ]
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS {{eps}} = non-GAAP TTM บวก acquired IPR&D กลับ (คำนวณเอง จากตัวเลขก่อนภาษี ÷ หุ้นปรับลด) × มัธยฐาน 9.3x ของฐานเดียวกันปี FY2021–25 (ราคาเฉลี่ยของปี ÷ EPS non-GAAP+IPR&D ต่อหุ้น ได้ 8.5x, 8.4x, 10.3x, 9.3x, 12.6x) · กรอบใช้ช่วง 8.4–12.6x"
     },
     {
       "method": "ddm",
@@ -125,7 +134,20 @@
         "g": 4,
         "r": 7.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผลปีหน้า {{dps}} × 1.04 หารด้วย (r − g) · r 7.5% / g 4% เป็นสมมติฐานของผู้วิเคราะห์ (คงจากรอบก่อน) · ไวมาก: r ±0.5pp ทำให้ค่าขานี้เปลี่ยนราว −13% ถึง +17%"
+    },
+    {
+      "method": "pfcf",
+      "label": "P/FCF มัธยฐานตัวเอง (บริบท)",
+      "role": "context",
+      "inputs": {
+        "multiple": 10.2,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
+      },
+      "family": "market",
+      "note": "บริบทเท่านั้น ไม่เข้าเฉลี่ย: FCF TTM ต่อหุ้น × 10.2x (ราคาเฉลี่ยปี × หุ้นปรับลด ÷ FCF: 7.9x, 10.2x, 13.4x, 9.5x, 15.0x) · FCF ไม่ได้หักเงินซื้อกิจการ"
     }
   ],
   "fvWeights": null,
@@ -149,30 +171,30 @@
     ],
     "custom": [
       {
-        "label": "P/E (บน EPS GAAP FY2025)",
+        "label": "P/E (บน EPS adj. TTM)",
         "value": "~{{pe}}x",
-        "note": "EPS GAAP TTM −$2.61 (ติดลบจาก acquired IPR&D) จึงใช้ FY2025 {{eps}} เป็นฐาน",
+        "note": "EPS {{eps}} ไม่รวม acquired IPR&D · GAAP TTM −$3.12 (ติดลบ)",
         "tone": "neu"
       },
       {
-        "label": "EPS ex-IPR&D FY2026E",
-        "value": "~$8.6",
-        "note": "guidance non-GAAP −$0.65…−$0.30 (กลาง −$0.475) + IPR&D $9.08/หุ้น"
+        "label": "EPS ไม่รวม IPR&D FY2026E",
+        "value": "~$8.86",
+        "note": "guidance non-GAAP กลาง −$1.025 + IPR&D $9.88/หุ้น"
       }
     ],
     "notes": {
       "mcap": "หุ้นคงเหลือ ~1,240M ใบ",
-      "peAvg5y": "GAAP FY2021–25 ช่วง 13.6–18.6x (ตัด FY2024 ที่ 205x)",
-      "pbv": "(ประมาณจากหนี้สิน/D-E TTM) — equity ลดหลังขาดทุน IPR&D",
-      "netIncomeFy": "GAAP EPS FY25 {{eps}} (FY24 $0.38)",
-      "bvps": "FY2025 ~$18 · ลดลงหลังขาดทุน Q2 2026",
-      "roe": "ROE TTM (FY2025 40.7%) — ติดลบจาก IPR&D ครั้งเดียว",
-      "revenue": "+5.5% YoY — HIV Q2 2026 $5.7B (+12% YoY)",
-      "grossMargin": "FCF TTM $12.9B (FCF yield ~6.9%)",
-      "yield": "forward · จ่ายต่อเนื่อง 10+ ปี",
+      "peAvg5y": "ฐาน adj. ไม่รวม IPR&D FY2021–25 ช่วง 8.4–12.6x (คำนวณเอง)",
+      "pbv": "ส่วนผู้ถือหุ้นบางหลังขาดทุนจาก IPR&D",
+      "netIncomeFy": "GAAP EPS FY25 $6.78 (FY24 $0.38)",
+      "bvps": "ประมาณจากหนี้ ÷ D/E TTM",
+      "roe": "ROE TTM ติดลบจาก IPR&D (FY2025 40.7%)",
+      "revenue": "TTM +6.5% YoY · HIV Q3 2026 $6.2B (+18%)",
+      "grossMargin": "FCF TTM $13.8B",
+      "yield": "ปันผลรายไตรมาส $0.82",
       "beta": "ความผันผวนต่ำมาก เหมาะ defensive"
     },
-    "hint": "ข้อมูล TTM / ณ ก.ย. 2569"
+    "hint": "ข้อมูล TTM ถึง Q3 2026 (สิ้น 30 ก.ย.)"
   },
   "scenarios": {
     "years": 3,
@@ -183,160 +205,62 @@
     "cases": [
       {
         "growth": -2,
-        "exitMultiple": 12,
+        "exitMultiple": 9.3,
         "divCum": 10.04,
-        "desc": "Biktarvy เจอคู่แข่ง; Trodelvy trial ล้มเหลว"
+        "desc": "ตัวคูณกลับสู่มัธยฐาน 5 ปี; ราคายา HIV ถูกกดและ pipeline ใหม่ไม่ชดเชย"
       },
       {
         "growth": 6,
-        "exitMultiple": 15,
+        "exitMultiple": 12.6,
         "divCum": 10.33,
-        "desc": "Biktarvy โต moderate + Trodelvy ขยาย indication"
+        "desc": "HIV โตต่อ แต่ตัวคูณลงมาที่ระดับสูงสุดของ FY2021–25"
       },
       {
         "growth": 12,
-        "exitMultiple": 18,
+        "exitMultiple": 16,
         "divCum": 10.63,
-        "desc": "Lenacapavir blockbuster + Pipeline FDA approval หลายตัว"
+        "desc": "lenacapavir/PrEP โตแรงและตลาดยังให้ตัวคูณสูงกว่าประวัติ"
       }
     ],
-    "exitDp": 0,
-    "baseOverride": {
-      "value": 8.6,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "การคาดการณ์อิงสมมติฐาน EPS ฐาน $8.6 = guidance FY2026 non-GAAP กลาง −$0.475 บวก acquired IPR&D $9.08/หุ้น (ตัดรายการครั้งเดียวออก) — เป็นฐาน non-GAAP ต่างจากขา P/E ของ FV ที่ใช้ EPS GAAP FY2025 {{eps}} ฐาน scenario จึงสูงกว่าและ Base ไม่ได้ผูกกับ FV โดยตรง ปันผลสมมติเติบโต ~2–8%/ปี (ปันผลรายไตรมาส $0.82 ที่ประกาศล่าสุด) · Base สอดคล้องกับ EPS FY2027e ของ vendor $9.89 (ผ่าน EPS ปี 3 ~$10.24) ราคาเป้า Bear {{scn.bear.tgt}} = EPS ~$8.09 × P/E 12x, Base {{scn.base.tgt}} = ~$10.24 × 15x, Bull {{scn.bull.tgt}} = ~$12.08 × 18x (ไม่รวมปันผลในราคาเป้า) · P/E ออก 12–18x ตั้งเป็นกรอบเอง ต่ำ-สูงคร่อมมัธยฐานประวัติ 17.1x บนฐาน GAAP"
+    "exitDp": 1,
+    "note": "ฐานฉาก = EPS adj. ไม่รวม acquired IPR&D TTM {{eps}} (คำนวณเอง) สมมติว่าดีลซื้อ R&D ใหม่ไม่ถูกนับ ถ้ามีดีลใหญ่อีก กำไรที่รายงานจะต่ำกว่านี้ · ราคาเป้า Bear {{scn.bear.tgt}} = EPS {{scn.bear.end}} × {{scn.bear.exit}}, Base {{scn.base.tgt}} = {{scn.base.end}} × {{scn.base.exit}}, Bull {{scn.bull.tgt}} = {{scn.bull.end}} × {{scn.bull.exit}} (ไม่รวมปันผล) · 9.3x และ 12.6x คือมัธยฐานและค่าสูงสุดของประวัติ ส่วน 16x เป็นสมมติฐานของผู้วิเคราะห์"
   },
   "analyst": {
-    "target": 158,
-    "n": null,
+    "target": 178.5,
+    "n": 26,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "กราฟรายเดือนเริ่ม ต.ค. 2568 ที่ $119.79 ขึ้นแตะ $148.95 ในเดือน ก.พ. 2569 จากนั้นแกว่งตัวลงมาต่ำสุดของช่วงที่ $126.34 ในเดือน มิ.ย. 2569 แล้วดีดกลับสู่ {{px}} ณ {{priceDate}} ใกล้ขอบบนของกรอบ 52 สัปดาห์ $108.46–$157.29 แม้กำไร GAAP TTM จะติดลบจาก acquired IPR&D $11.2B ใน Q2 2026 — ตลาดมองข้ามรายการครั้งเดียวนี้ (Beta 0.33 ความผันผวนต่ำ)",
-    "valuation": "<b>ปรับโครงสร้าง FV (21 ก.ย. 2569):</b> ตัดขา FCF Yield เดิม (target yield 5.5% เป็นตัวเลขที่ตั้งเอง ไม่มีค่ามัธยฐานที่วัดได้) และเลิกใช้ EPS adj. ที่ประมาณเอง · เป้านักวิเคราะห์ไม่เป็นขาของ FV (เป็นบริบทเท่านั้น) <b>P/E</b> ($116) = EPS GAAP FY2025 {{eps}} × มัธยฐาน 17.1x (ฐาน GAAP เดียวกับที่วัดมัธยฐาน) · <b>DDM</b> ($97) เป็นตระกูล (r,g) คนละตระกูล → FV = ($116 + $97)/2 = $106.5 ปัดเป็น <b>$107</b> (กรอบ $97–$116) MOS ติดลบมาก (ดูหมวด 5) เป็นค่าประมาณที่ไวต่อฐาน EPS: ขา P/E เป็นพยานที่ไม่ใช้ (r,g) แต่ใช้ EPS GAAP ที่ยังไม่บวก amortization กลับ · หากใช้ EPS ex-IPR&D ปี 2026E ~$8.6 (guidance −0.475 + IPR&D 9.08) × 17.1x = $147 คู่ DDM ได้ FV ~$122 (MOS แคบลงมาก) — ผลจึงยังไม่ยืนยันแน่ชัด ฉันทามตินักวิเคราะห์ ~$158.15 (Buy, 27 คน) อยู่เหนือทั้งสองขา — ใช้ดูความสอดคล้องเท่านั้น · EPS forward FY2027e $9.89 จาก vendor (FY2026e −$0.43 ติดลบเพราะ IPR&D)",
-    "gauge": "ราคา {{px}} สูงกว่ามูลค่าเหมาะสมฐาน GAAP {{fv}} ({{mos}}) — ไม่มีส่วนเผื่อความปลอดภัยเมื่อวัดด้วยกำไรที่รับรู้จริง โซน MOS 20% ({{mos20}}) และ MOS 30% ({{mos30}}) อยู่ห่างจากราคาปัจจุบันมาก ต้องรอราคาย่อตัวหรือ EPS ฟื้นหลังรายการ IPR&D นักวิเคราะห์ 27 คน ฉันทามติ Buy เป้าเฉลี่ย $158.15 — มองข้าม IPR&D ครั้งเดียวไปที่ EPS ปกติ",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสมฐาน GAAP — ไม่มี Margin of Safety; ผลไวต่อฐาน EPS (ตัดรายการ IPR&D แล้ว MOS แคบลงมาก) จึงควรรอโซนราคาที่ดีกว่าก่อนสะสม",
-    "verdictHeadline": "GILD ราคาสูงกว่า FV ฐาน GAAP — ปันผล + FCF แข็ง แต่ยังไม่มี MOS",
-    "verdictBody": "Gilead Sciences เป็น Large-Cap Pharma ฐาน HIV แข็งแกร่ง FCF TTM $12.9B และปันผลรายไตรมาส $0.82 · ราคาปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}} ({{mos}}) ซึ่งคำนวณจาก EPS GAAP FY2025 × มัธยฐาน P/E 17.1x คู่กับ DDM — ผลไวต่อฐาน EPS เพราะ EPS GAAP TTM ติดลบจาก acquired IPR&D $11.2B (ตัดรายการนี้ออก FV จะสูงขึ้นราว $122) จึงประเมินว่ายังไม่ยืนยันแน่ชัด · Beta 0.33 เหมาะ defensive portfolio; ตลาดกำลังให้ราคาตาม EPS ที่ฟื้นหลังรายการครั้งเดียว ซึ่งนักวิเคราะห์เป้าเฉลี่ยราว $158.15",
-    "strategy": "ที่ราคา {{px}} GILD เหมาะ <b>Dividend & Defensive Growth</b> (yield {{yield}}, FCF แข็งแกร่ง, Beta ต่ำ) — hold สำหรับผู้ถือเดิม; ผู้ที่ยังไม่มีรอโซน <$96 (MOS 10%) ก่อนสะสม; {{mos20}} (MOS 20%) คือโซนน่าซื้อจริง · ตรวจ EPS ex-IPR&D ในงบไตรมาสถัดไป (ประกาศ 29 ต.ค. 2569) ก่อนเพิ่มน้ำหนัก",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา {{priceDate}}, กราฟ monthly 1yr API, 52-week range, analyst target), StockAnalysis.com (งบการเงิน TTM/FY2021-2025, FCF, Balance Sheet, Forecast/Analyst estimates), Gilead Q2 2026 earnings release (SEC 8-K exhibit 99.1)"
+    "chart": "ราคาเปลี่ยน {{chg}} ในรอบ ~1 ปี ล่าสุด {{px}} ณ {{priceDate}} ภายในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} แม้กำไร GAAP TTM ติดลบจาก acquired IPR&D ก้อนใหญ่ปีนี้ — ตลาดให้น้ำหนักกับยอดขาย HIV และ pipeline มากกว่ารายการบัญชีดังกล่าว",
+    "valuation": "<b>ปรับฐาน FV หลังงบ Q3 2026:</b> กำไร GAAP ถูกบิดจาก acquired IPR&D (9 เดือนแรก $11.3B) จึงใช้ EPS adj. ที่บวกรายการนี้กลับ และใช้ตัวคูณที่วัดบนฐานเดียวกัน · <b>P/E</b> ({{leg1}}) = {{eps}} × มัธยฐาน 9.3x · <b>DDM</b> ({{leg2}}) → FV = {{fv}} (ถ่วงตระกูลละครึ่ง · กรอบ {{fvLow}}–{{fvHigh}}) · <b>บริบท</b> P/FCF มัธยฐานตัวเอง 10.2x ได้ {{leg3}} — สูงกว่าขา P/E แต่ยังชี้ทางเดียวกัน · ใช้ EPS FY2026E ~$8.86 แทน TTM ขา P/E จะลดลงราว 4% · ถ้าใช้ฐาน GAAP แบบรอบก่อน (EPS FY2025 $6.78 คู่กับมัธยฐาน GAAP และ DDM) FV จะสูงขึ้นราว 16% แต่ยังต่ำกว่าราคามาก · <b>ข้อจำกัด:</b> ประวัติ FY2021–23 เป็นช่วงที่ยอดขายแทบไม่โตและตัวคูณต่ำ หากตลาดปรับมูลค่า GILD ขึ้นถาวรจาก lenacapavir FV นี้จะต่ำเกินไป · นักวิเคราะห์เป้าเฉลี่ย {{analyst.target}} (Buy, 26 คน) สูงกว่า FV มาก ใช้เป็นบริบทเท่านั้น",
+    "gauge": "ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} · MOS {{mos}} — ไม่มีส่วนเผื่อความปลอดภัยบนฐานตัวคูณในอดีต โซน MOS 20% ({{mos20}}) และ 30% ({{mos30}}) อยู่ต่ำกว่าราคามาก ตลาดจ่าย P/E adj. ~{{pe}}x เทียบมัธยฐาน 5 ปี 9.3x",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสมที่อิงตัวคูณในอดีตมาก — ผลขึ้นกับคำถามว่าการปรับมูลค่าขึ้นรอบนี้ยั่งยืนแค่ไหน ควรมองเป็นค่าประมาณเชิงอนุรักษ์",
+    "verdictHeadline": "GILD ธุรกิจ HIV โตดี แต่ราคาสูงกว่า FV บนตัวคูณในอดีตมาก",
+    "verdictBody": "งบ Q3 2026 รายได้ $8.3B, EPS GAAP $1.94 และ non-GAAP $2.55 โดย HIV โต 18% · บริษัทปรับคาดการณ์ยอดขายปี 2026 ขึ้นเป็น $31.0–31.3B แต่ guidance EPS ติดลบจาก acquired IPR&D · ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} · MOS {{mos}} จาก P/E มัธยฐานของตัวเองคู่กับ DDM ตลาดกำลังจ่ายสูงกว่าที่เคยจ่ายในช่วง FY2021–25 อย่างชัดเจน",
+    "strategy": "ที่ราคา {{px}} GILD เป็นหุ้นปันผลเชิงรับ (yield {{yield}}) ที่คุณภาพกระแสเงินสดดี — ผู้ถือเดิมถือได้โดยติดตามการเติบโต HIV; ผู้ที่ยังไม่มีควรรอราคาที่ดีกว่า โซน MOS 20% คือ {{mos20}} ซึ่งอยู่ไกลจากราคาปัจจุบัน · ตรวจงบ Q4 (คาด 9 ก.พ. 2570) ทั้ง guidance ปี 2027 และผลเปิดตัว Zenddmya",
+    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา {{priceDate}}, กราฟ, 52-week range), StockAnalysis.com (งบ TTM/FY2021–2025, ปันผล, เป้านักวิเคราะห์), Gilead Q3 2026 earnings release และ Q4/FY2022, FY2024, FY2025 releases, AJMC (การอนุมัติของ FDA)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (P/E · DDM)",
-    "chartHint": "Oct 2025 – Sep 2026",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ EPS adj. ที่ประมาณการ"
+    "valHint": "เฉลี่ย 2 วิธี (P/E adj. · DDM) · P/FCF เป็นบริบท",
+    "chartHint": "ราคารายเดือน ~1 ปี",
+    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ EPS adj. ที่คำนวณเอง"
   },
   "catalysts": [
-    "<b>HIV โตต่อเนื่อง:</b> ยอดขาย HIV Q2 2026 $5.7B (+12% YoY) — ฐานรายได้หลักที่ทำให้รายได้ TTM $30.5B (+5.5% YoY) และ margin ขั้นต้น ~79.6%",
-    "<b>Guidance ปรับขึ้น:</b> ยอดขายผลิตภัณฑ์ปี 2026 $30.1–30.4B (เดิม $30.0–30.4B); non-GAAP EPS −$0.65…−$0.30 (เดิม −$1.05…−$0.65) ซึ่งรวมผลกระทบ IPR&D $9.08/หุ้น",
-    "<b>Oncology / Cell therapy:</b> Trodelvy และ Kite CAR-T เป็นธุรกิจเติบโตนอก HIV; ดีลใหม่ใน Q2 2026 (Arcellx, Tubulis, Ouro Medicines) เพิ่ม pipeline ให้ทีม R&D",
-    "<b>FCF แข็งแกร่ง:</b> FCF TTM $12.9B (yield ~6.9%) จ่ายปันผลรายไตรมาส $0.82 และมีเงินทุนสำหรับ M&A ต่อเนื่องโดยไม่กระทบ R&D",
-    "<b>EPS ฟื้นเมื่อรายการครั้งเดียวหมด:</b> vendor คาด EPS FY2027e $9.89 เทียบ FY2026e −$0.43 — ตลาดจึงมองข้ามกำไร GAAP ที่ติดลบ"
+    "<b>HIV เร่งตัว:</b> ยอดขาย HIV Q3 2026 $6.2B (+18% YoY) · Biktarvy $4.1B (+10%), Descovy $1.0B (+49%) — ส่วนหนึ่งมาจากราคาเฉลี่ยและสต็อกช่องทางที่เอื้อ",
+    "<b>Guidance ยอดขายปรับขึ้น:</b> ปี 2026 $31.0–31.3B (เดิม $30.1–30.4B) ส่วน non-GAAP EPS −$1.20…−$0.85 รวมผล acquired IPR&D ราว $9.88/หุ้น",
+    "<b>อนุมัติใหม่:</b> FDA อนุมัติ Zenddmya (anito-cel) แบบเร่งรัดสำหรับ multiple myeloma เมื่อ 22 ธ.ค. 2026 และอนุมัติ Bixlenvo (bictegravir/lenacapavir) สำหรับ HIV · EU อนุมัติ Trodelvy คู่ Keytruda ใน TNBC แนวแรก",
+    "<b>กระแสเงินสด:</b> FCF 9 เดือนแรก $10.7B จ่ายปันผล $0.82/ไตรมาส และซื้อหุ้นคืน $1.1B",
+    "<b>ดีลรออยู่:</b> ตกลงซื้อโปรแกรม oral IL-23R inhibitor ของ PepStar (Phase 1) รอเงื่อนไขปิดดีล"
   ],
   "risks": [
-    "<b>พึ่งพา HIV:</b> HIV เป็นสัดส่วนรายได้ใหญ่ ($5.7B ใน Q2 2026 จากรายได้รวม $7.8B) — หากมีคู่แข่ง/generic หรือ long-acting แทนที่เร็วกว่าคาด กระทบหนัก",
-    "<b>ผลข้างเคียงของ M&A IPR&D:</b> acquired IPR&D $11.2B ใน Q2 2026 ($7.0B Arcellx · $3.1B Tubulis · $1.0B Ouro) ทำ GAAP ขาดทุน $10.5B และ EPS GAAP TTM −$2.61 — ดีลที่ยังไม่พิสูจน์ทางคลินิกอาจต้องตัดจ่ายซ้ำ",
-    "<b>GAAP vs Non-GAAP Gap:</b> P/E GAAP TTM ใช้ไม่ได้ (EPS ติดลบ) ต้องใช้ฐาน FY2025/ex-IPR&D ซึ่งไวต่อสมมติฐาน — เสี่ยง investor misread",
-    "<b>IRA Drug Pricing Pressure:</b> Inflation Reduction Act กดราคา Medicare Part D — GILD กำลังเจรจา; อาจกระทบ HIV/Oncology pricing ระยะ 3–5 ปี",
-    "<b>R&D Execution Risk:</b> ประวัติ M&A ราคาสูงบางตัวไม่ได้ผล (Forty Seven ~$4.9B); pipeline late-stage อาจผิดหวัง; competition ใน ADC space สูงขึ้น",
-    "<b>Leverage จาก M&A:</b> หนี้รวม $26.2B, D/E ~2.23 (FY2025 1.13) เงินสด $4.9B (FY2025 $9.6B) — ความยืดหยุ่นทางการเงินลดลงหลังดีลใหม่; ถ้า rates สูงนานกระทบ refinancing cost"
+    "<b>พึ่งพา HIV:</b> HIV ~3 ใน 4 ของยอดขาย Q3 2026 — CMS กำหนดราคา Medicare สูงสุดของ Biktarvy มีผล 1 ม.ค. 2028",
+    "<b>ดีลซื้อ R&D:</b> ปีนี้ซื้อ Arcellx, Tubulis, Ouro และ PepStar ทำให้ acquired IPR&D ราว $12.4B ตามประมาณการบริษัท — ถ้าทดลองไม่สำเร็จเงินจำนวนนี้ไม่คืน",
+    "<b>ตัวคูณหดกลับ:</b> P/E adj. ปัจจุบันสูงกว่าช่วง 8.4–12.6x ของ FY2021–25 มาก หากการเติบโตชะลอ ราคามีโอกาสปรับลงแรง",
+    "<b>GAAP กับ adj. ต่างกันมาก:</b> EPS GAAP TTM ติดลบ ขณะที่ฐาน adj. ที่ใช้ตัดรายการซื้อ R&D ออก ซึ่งบริษัทมีรายการแบบนี้เกือบทุกปี",
+    "<b>Cell therapy:</b> ยอดขาย 9 เดือนแรก $1.2B ต้องพิสูจน์ว่า Zenddmya แย่งตลาดจากคู่แข่งเดิมได้",
+    "<b>ฐานะการเงิน:</b> เงินสดและตราสารหนี้ลดจาก $10.6B (สิ้นปี 2025) เหลือ $6.4B (30 ก.ย. 2026) หลังจ่ายซื้อกิจการ $11.3B"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $6.78 (FY2025 GAAP) × P/E 17.1x — 17.1x คือมัธยฐานประวัติ FY2021–25 ของ GILD เอง (ตัด FY2024 ที่ 205x) ที่มาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน · ใช้ FY2025 เพราะ EPS GAAP TTM ติดลบจาก acquired IPR&D",
-      "D₁ = ปันผล $3.28 × (1+g=4%) = $3.41; ÷ (r=7.5% − g=4%) = $97 — r/g เป็นสมมติฐานของผู้วิเคราะห์เอง (คนละตระกูลกับ P/E)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (adj.)",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$158.15 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา GILD",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.09"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.04"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.24"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.33"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.08"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.63"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      97.13,
-      153.64,
-      217.48
-    ]
-  },
-  "_sig": "sha256:fcf48472450b59a9ccd317f603d7622019402c480457e9df108bd907f4b39135"
+  "_sig": "sha256:95d2be2720b2aaf8a4d604e81f0ab78631f19ca345af4a1e8e7f5cea4a357883"
 }
