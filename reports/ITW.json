@@ -13,12 +13,12 @@
       "Industrial Conglomerate",
       "Dividend Aristocrat"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Illinois Tool Works IR"
+      "ITW Q3 2026 Earnings Release (SEC Form 8-K)"
     ],
     "themeLegacy": {
       "accent": "#C05A2A",
@@ -94,41 +94,48 @@
     }
   },
   "fundamentals": {
-    "eps": 11.04,
+    "eps": 11.21,
     "dps": 6.88,
-    "shares": 284800000,
+    "shares": 284200000,
     "opMargin": 26.8,
-    "roic": 29,
-    "revenue": 16500000000,
-    "grossMargin": 44.2,
+    "roic": 29.1,
+    "revenue": 16646000000,
+    "grossMargin": 44.3,
     "beta": 0.9,
     "fy": {
       "period": "FY2025",
-      "netIncome": 3070000000
+      "netIncome": 3066000000,
+      "eps": 10.49
     },
-    "epsForward": 11.45,
-    "epsBasis": "gaap-ttm"
+    "epsForward": 11.5,
+    "epsBasis": "gaap-ttm",
+    "fcf": 2868000000,
+    "netDebt": 8563000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (TTM)",
+      "label": "P/E มัธยฐาน 5 ปี (EPS TTM)",
       "inputs": {
         "multiple": 24,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS GAAP diluted TTM ถึง Q3 2026 × มัธยฐาน P/E 5 ปี FY2021–25 (ราคาเฉลี่ยของปี ÷ EPS diluted ช่วง 21.3–26.2x)"
     },
     {
-      "method": "pe",
-      "label": "Forward P/E (FY26E)",
+      "method": "pfcf",
+      "label": "P/FCF มัธยฐาน 5 ปี (FCF TTM)",
       "inputs": {
-        "multiple": 24,
-        "multipleSource": "median5y",
-        "base": "epsForward"
+        "multiple": 27.2,
+        "multipleSource": "median5y"
       },
-      "baseLabel": "FY2026E",
-      "family": "market"
+      "family": "market",
+      "override": {
+        "shares": 288000000,
+        "why": "ใช้หุ้นถัวเฉลี่ยปรับลด TTM ให้ตรงฐานเดียวกับมัธยฐาน"
+      },
+      "note": "FCF ต่อหุ้น TTM $9.96 × 27.2x · มัธยฐาน P/FCF FY2021–25 (ราคาเฉลี่ยของปี ÷ FCF ต่อหุ้นปรับลด อยู่ในช่วง 23.8–33.4x)"
     }
   ],
   "fvWeights": null,
@@ -154,27 +161,27 @@
       {
         "label": "P/E เฉลี่ย ~5 ปี",
         "value": "~21–26x",
-        "note": "ปัจจุบันอยู่กลางกรอบ"
+        "note": "มัธยฐาน 24.0x (FY2021–25)"
       },
       {
-        "label": "FCF/Share",
-        "value": "$10.26",
-        "note": "P/FCF ~26.3x (FCF TTM $2.92B)",
+        "label": "FCF/Share (TTM)",
+        "value": "$9.96",
+        "note": "FCF TTM $2.87B · หุ้นปรับลด 288M",
         "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "~284.8M shares outstanding",
+      "mcap": "284.2M หุ้นคงเหลือ",
       "netIncomeFy": "EPS dil. FY2025 $10.49",
-      "eps": "FY2025 $10.49",
-      "opMargin": "ITW 80/20 model หนุน",
-      "roic": "ROE สูงจาก buyback (equity ต่ำ)",
-      "revenue": "TTM +4.3% YoY (FY22–25 ทรงตัว ~$16B)",
-      "grossMargin": "ดีกว่าค่าเฉลี่ยอุตสาหกรรม",
-      "yield": "Aristocrat 63 ปีติด",
+      "eps": "GAAP diluted TTM ถึง Q3 2026",
+      "opMargin": "Q3 2026 ที่ 27.8% (+40bps YoY)",
+      "roic": "หลังภาษี YTD 2026 ตามบริษัท",
+      "revenue": "TTM +4.8% YoY",
+      "grossMargin": "TTM",
+      "yield": "เพิ่มปันผลติดต่อกันปีที่ 63",
       "beta": "ผันผวนต่ำกว่าตลาดเล็กน้อย"
     },
-    "hint": "ข้อมูล TTM / FY2025 · ที่มา StockAnalysis.com / ITW IR"
+    "hint": "ข้อมูล TTM ถึง 30 ก.ย. 2569 / FY2025 · ที่มา StockAnalysis.com / ITW 8-K"
   },
   "scenarios": {
     "years": 3,
@@ -187,153 +194,58 @@
         "growth": 3,
         "exitMultiple": 21,
         "divCum": 20.64,
-        "desc": "อุตสาหกรรมชะลอ/มาร์จินกดดัน"
+        "desc": "อุตสาหกรรมชะลอ Automotive/Construction หดต่อ"
       },
       {
         "growth": 5,
         "exitMultiple": 24,
         "divCum": 21.92,
-        "desc": "โต organic ปกติ + 80/20 หนุน margin"
+        "desc": "โต organic ปกติ + enterprise initiatives + ซื้อหุ้นคืน"
       },
       {
         "growth": 8,
         "exitMultiple": 26,
         "divCum": 23.21,
-        "desc": "auto OEM ฟื้น + re-rating คุณภาพ"
+        "desc": "Test & Measurement/Welding โตแรงต่อ + re-rating"
       }
     ],
     "exitDp": 0,
-    "note": "จากราคาปัจจุบัน {{px}} ที่ P/E ~24x ใกล้มัธยฐาน 5 ปี ผลตอบแทน Base Case {{scn.base.ret}} ใน 3 ปี (EPS +5%/ปี · P/E ออก 24x = มัธยฐาน ยังไม่รวมปันผล) Bull Case {{scn.bull.ret}} ต้องอาศัย re-rating ขึ้น P/E 26x (ขอบบนของช่วงประวัติ) + EPS โต 8%/ปี · Bear Case {{scn.bear.ret}} จาก P/E ลดลงเหลือ 21x (ขอบล่างของช่วงประวัติ) แต่ปันผลสะสม 3 ปีช่วยชดเชยบางส่วน"
+    "note": "จากราคาปัจจุบัน {{px}} ที่ P/E {{pe}} เท่า ผลตอบแทน Base Case {{scn.base.ret}} ใน 3 ปี (EPS +5%/ปี · P/E ออก 24x = มัธยฐาน ยังไม่รวมปันผล) · Bull Case {{scn.bull.ret}} ต้องได้ EPS +8%/ปี และ P/E 26x (ใกล้ขอบบนของประวัติ) · Bear Case {{scn.bear.ret}} จาก EPS +3%/ปี และ P/E 21x · สมมติฐานการเติบโตเป็นของผู้วิเคราะห์"
   },
   "analyst": {
-    "target": 302.5,
-    "n": null,
+    "target": 287.83,
+    "n": 14,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ITW แกว่งในกรอบ $244–$291 ตลอดปีที่ผ่านมา เริ่มต้นที่ $243.92 เมื่อ ต.ค. 2568 ปรับตัวขึ้นแตะจุดสูงสุด $290.63 ใน ก.พ. 2569 ก่อนย่อลงสู่ ~$247 ใน พ.ค. 2569 และฟื้นกลับมาที่ {{px}} ณ ปัจจุบัน ราคาปัจจุบันอยู่ใกล้มูลค่าเหมาะสม {{fv}} ตามวิธี P/E มัธยฐานย้อนหลัง",
-    "valuation": "single-family valuation: ทั้ง 2 วิธีอยู่ในตระกูล P/E (มัธยฐาน 24.0x) จึงนับเป็นหนึ่งเสียง ให้ค่า $265–$275 เฉลี่ย {{fv}} → ปัดเป็น $270 · sensitivity: P/E เป้าหมาย 22x ให้ FV ~$247 (ต่ำกว่าราคาราว 9%) และ 26x ให้ ~$292 (สูงกว่าราคาราว 8%) — ทุก 1x ของ P/E ขยับ FV ราว $11 (~4%) ROE สูงผิดปกติ (~105%) เพราะ equity ต่ำจากการซื้อหุ้นคืนต่อเนื่อง จึงไม่ใช้ Justified P/BV · ไม่นำเป้านักวิเคราะห์หรือ P/FCF (ไม่มีมัธยฐานที่วัดได้) มาเป็นขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} ใกล้เคียงมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ราว {{analyst.target}} (Hold) เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV จุดเข้าซื้อที่มีส่วนเผื่อคือ MOS 20% ที่ {{mos20}} ซึ่งต้องรอย่อราว 20% จากราคาปัจจุบัน",
-    "mos": "ราคาใกล้เคียงมูลค่าเหมาะสม — ส่วนเผื่อความปลอดภัยแทบไม่มี",
-    "verdictHeadline": "ธุรกิจอุตสาหกรรมคุณภาพสูง — ราคาใกล้มูลค่าเหมาะสม แต่ไม่มีส่วนเผื่อ",
-    "verdictBody": "Illinois Tool Works (ITW) คือ Dividend Aristocrat 63 ปีที่ดำเนินธุรกิจ 7 เซกเมนต์ด้วย ITW 80/20 Model สร้าง operating margin ชั้นนำ ~26.8% และ ROIC 29% อย่างสม่ำเสมอ รายได้ TTM ~$16.5B (+4.3%) EPS โต 3-5%/ปี (buyback หนุน) ราคาปัจจุบัน {{px}} ซื้อขาย P/E ~24x ใกล้มัธยฐาน 5 ปี ตามมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) เป็นการประเมินตระกูล P/E เดียว จึงไม่ควรตีความ MOS ใกล้ศูนย์ว่าแม่นยำ นักวิเคราะห์ให้ consensus Hold เป้าเฉลี่ยราว {{analyst.target}} (เป็นบริบท ไม่ใช่ขาของ FV) ควรรอย่อสู่โซน MOS 20% ที่ {{mos20}} เพื่อส่วนเผื่อที่แท้จริง",
-    "strategy": "ITW เป็นหุ้นอุตสาหกรรมคุณภาพสูงที่ถือได้ระยะยาวเพื่อรับปันผล Aristocrat ราคาปัจจุบัน {{px}} ใกล้ FV {{fv}} จึงยังไม่มีส่วนเผื่อความปลอดภัย ผลตอบแทน Base Case {{scn.base.ret}} ใน 3 ปี — ผู้ถือเดิมถือต่อได้ ผู้สนใจเข้าใหม่ควรรอย่อสู่ {{mos20}} (MOS 20%) สำหรับ value entry",
-    "disclaimerSources": "ที่มาข้อมูล: StockAnalysis.com / Yahoo Finance / Illinois Tool Works Investor Relations / Macrotrends"
+    "chart": "ในรอบ 52 สัปดาห์ ITW แกว่งในกรอบ {{range52w.lo}}–{{range52w.hi}} ราคาปัจจุบัน {{px}} เทียบรอบปี {{chg}} และอยู่เหนือมูลค่าเหมาะสม {{fv}} เล็กน้อย",
+    "valuation": "FV ใช้สองวิธีที่ตัวตั้งต่างกันคือ P/E (กำไร) และ P/FCF (กระแสเงินสด) ด้วยมัธยฐาน 5 ปีของหุ้นเอง ทั้งคู่เป็นวิธียึดตลาด จึงไม่ใช่การยืนยันที่อิสระจากราคาตลาดในอดีต · ขา P/E {{leg1}} และขา P/FCF {{leg2}} ให้ค่าใกล้กันมาก เฉลี่ยได้ {{fv}} · ความไว: ขา P/E ที่ตัวคูณ 21.3–26.2x ขยับราว −11% ถึง +9% และขา P/FCF ที่ 23.8–33.4x ขยับราว −12% ถึง +23% · EPS TTM รวมผลประโยชน์ภาษีครั้งเดียว $34M ใน Q1 2026 ถ้าตัดออก ขา P/E ลดราว 1% · DCF ไม่นับเป็นขา: ภายใต้สมมติฐานของผู้วิเคราะห์ (คาดการณ์ 5 ปี โต 5% โตระยะยาว 3% อัตราคิดลด 9%) มูลค่าปลายทางราว 76% ของมูลค่ารวม เกินเกณฑ์ 75%",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (Hold) เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV · จุดที่มีส่วนเผื่อ 20% คือ {{mos20}}",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสมเล็กน้อย — ไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "ธุรกิจอุตสาหกรรมคุณภาพสูง กำไรโตต่อ แต่ราคาเต็มมูลค่า",
+    "verdictBody": "Q3 2026 รายได้ $4.24B (+4.4% YoY, organic +3.8%) operating margin 27.8% (+40bps) และ EPS diluted 3.00 ดอลลาร์ จาก 2.81 ดอลลาร์ (ไตรมาสปีก่อนมีผลประโยชน์ภาษีพิเศษ $27M) บริษัทปรับคาดการณ์ EPS ปี 2026 เป็น 11.45–11.55 ดอลลาร์ ราคาปัจจุบัน {{px}} ที่ P/E {{pe}} เท่า สูงกว่ามัธยฐาน 5 ปีเล็กน้อย เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) ซึ่งประเมินจากวิธียึดตลาดทั้งหมด ควรรอโซน {{mos20}} หากต้องการส่วนเผื่อ",
+    "strategy": "ผู้ถือเดิมถือรับปันผลต่อได้ (ปันผลรายปี {{dps}} ต่อหุ้น) · ผู้สนใจเข้าใหม่ยังไม่มีส่วนเผื่อที่ {{px}} ควรรอย่อสู่ {{mos20}} (MOS 20%) · ผลตอบแทน Base Case {{scn.base.ret}} ใน 3 ปี ไม่รวมปันผล · ติดตามงบ Q4 2026 และคาดการณ์ปี 2027",
+    "disclaimerSources": "ที่มาข้อมูล: StockAnalysis.com / Yahoo Finance / ITW Q3 2026 Earnings Release (SEC Form 8-K, ต.ค. 2569)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูล P/E เดียว)"
+    "valHint": "เฉลี่ย 2 วิธียึดตลาด (P/E และ P/FCF)"
   },
   "catalysts": [
-    "<b>ITW 80/20 Business Model:</b> โมเดลเน้นโฟกัสผลิตภัณฑ์/ลูกค้าหลัก ตัดส่วนที่ไม่ทำกำไร → operating margin 26%+ ชั้นนำอุตสาหกรรม",
-    "<b>Dividend Aristocrat 63 ปี:</b> เพิ่มปันผลติดต่อกัน 63 ปี เป็นหนึ่งใน Dividend King ที่นักลงทุน income ให้ premium valuation",
-    "<b>Diversified 7 end-markets:</b> กระจายความเสี่ยง auto OEM + food + construction + test&measurement ลด cyclicality",
-    "<b>Auto OEM recovery:</b> หากยอดขายรถยนต์ทั่วโลกฟื้น/EV adoption เร่ง ส่วน Automotive OEM (~20% รายได้) ได้ประโยชน์โดยตรง",
-    "<b>Buyback ต่อเนื่อง:</b> ซื้อคืน ~$1-1.5B/ปี EPS โต แม้รายได้ทรงตัว หนุน per-share value",
-    "<b>Free Cash Flow แข็งแกร่ง:</b> FCF TTM ~$2.9B (FCF conversion ~91% ของกำไรสุทธิ) รองรับปันผล + buyback + M&A"
+    "<b>Test &amp; Measurement และ Welding:</b> organic Q3 2026 โต 15.8% และ 6.9% ตามลำดับ เป็นแรงหนุนหลักของการเติบโต",
+    "<b>Enterprise initiatives:</b> บริษัทคาดว่าหนุน operating margin ปี 2026 มากกว่า 100bps ในกรอบคาดการณ์ 26.5–27.5%",
+    "<b>ซื้อหุ้นคืน:</b> แผนราว $1.5B ในปี 2026 หนุนกำไรต่อหุ้น",
+    "<b>ปันผล:</b> เพิ่มติดต่อกันปีที่ 63 เป็น {{dps}} ต่อหุ้นต่อปี (+7%)",
+    "<b>กระแสเงินสด:</b> FCF TTM ราว $2.87B และบริษัทคาด FCF ปี 2026 ราว 100% ของกำไรสุทธิ"
   ],
   "risks": [
-    "<b>การเติบโตช้า:</b> รายได้ทรงตัว ~$16B ใน 3 ปีติด (FY22–FY25) organic growth ต่ำ หากไม่มี M&A ขนาดใหญ่ยากโตเร็ว",
-    "<b>Valuation ไม่มีส่วนเผื่อ:</b> P/E ปัจจุบัน ~24x ใกล้มัธยฐานย้อนหลัง แต่ EPS โตเพียง 3-5% หาก sentiment เปลี่ยน อาจ de-rate ลงสู่ ~21x",
-    "<b>Cyclicality อุตสาหกรรม:</b> auto OEM / construction ไวต่อวัฏจักรเศรษฐกิจ ภาวะถดถอยกดอุปสงค์หนัก",
-    "<b>ต้นทุนวัตถุดิบ/ค่าแรง:</b> ราคาเหล็ก/โพลิเมอร์/แรงงานพุ่ง กดมาร์จินได้ แม้ผ่าน pricing power",
-    "<b>Equity ต่ำ/หนี้สูง:</b> buyback ต่อเนื่องทำ equity ต่ำ (ROE ~105%, D/E ~3.35 ตามงบ TTM) เพิ่มความเสี่ยงงบดุลในภาวะวิกฤต",
-    "<b>FX risk:</b> รายได้ต่างประเทศ ~55% เปลี่ยนแปลง USD แข็ง/อ่อนกระทบตัวเลข"
+    "<b>ความอ่อนแอในบางเซกเมนต์:</b> Q3 2026 organic ของ Automotive OEM −2.1% Specialty −1.2% และ Construction −0.8%",
+    "<b>Valuation ไม่มีส่วนเผื่อ:</b> ราคาสูงกว่า FV เล็กน้อย หากตลาดให้ P/E ลดลงสู่ขอบล่างของประวัติ ~21x ราคาจะถูกกด",
+    "<b>วัฏจักรอุตสาหกรรม:</b> auto OEM และ construction ไวต่อภาวะเศรษฐกิจ",
+    "<b>มาร์จินบางธุรกิจ:</b> operating margin Q3 ของ Automotive OEM และ Construction ลดลง 170bps",
+    "<b>ส่วนทุนต่ำเทียบหนี้:</b> หนี้รวม $9.37B ต่อส่วนทุน $3.14B (D/E ~2.98) จากการซื้อหุ้นคืนต่อเนื่อง ทำให้ ROE สูงผิดปกติ",
+    "<b>เหตุสุดวิสัย:</b> พายุทอร์นาโดปลาย ก.ค. 2569 กระทบโรงงาน Welding สองแห่ง รายได้ Q3 หายราว $40M (บริษัทระบุผลต่อไปข้างหน้าไม่มีนัยสำคัญ)"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $11.04 (TTM) × P/E เป้าหมาย 24.0x — 24.0x คือมัธยฐาน P/E 5 ปีที่วัดจริง (FY2021–25 ราคาเฉลี่ยรายปี ÷ EPS dil., ช่วง 21.3–26.2x) มาจากประวัติ ไม่ได้ยึดจาก P/E ปัจจุบัน",
-      "EPS $11.45 (FY2026E, StockAnalysis forecast) × P/E เป้าหมาย 24.0x — มัธยฐานเดียวกับข้อ 1 · ตระกูล P/E เดียวกัน นับเป็นหนึ่งเสียง (ไม่ใช่วิธีอิสระ)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$302.50 (Hold)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา ITW",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.06"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$20.64"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.78"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$21.92"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$13.91"
-          ],
-          [
-            "P/E ออก",
-            "26x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$23.21"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      253.34,
-      306.72,
-      361.59
-    ]
-  },
-  "_sig": "sha256:a0c05a8785d2bfa6b41774285aa0f71755ff45f390bd1ba830de35187bfeaaef"
+  "_sig": "sha256:d4f77905e0ec003d76397c5f89c49db3b3ac1a97631d6dd5079f8176fbb392f6"
 }
