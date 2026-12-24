@@ -7,17 +7,19 @@
   "meta": {
     "company": "American Electric Power",
     "exchange": "NASDAQ",
-    "sub": "One of the largest US electric utilities • Largest US transmission network (~40K route miles) • 11 states (TX/OH/OK/WV/MI/IN/KY/WI/AR/MN/LA) • $78B+ capex 2026–2030 (grid modernization, generation transition) • Data center load growth in OH/TX • ~3.2% dividend yield • Coal→solar/wind/battery transition",
+    "sub": "หนึ่งในผู้ให้บริการไฟฟ้ารายใหญ่ของสหรัฐ • เครือข่ายสายส่งขนาดใหญ่ • แผนลงทุน $100B ปี 2027–2031 • โหลดตามสัญญาเพิ่ม 84 GW ภายในปี 2031 • ธุรกิจกำกับดูแล (regulated utility)",
     "headerTags": [
       "Regulated Electric Utility",
       "Transmission & Distribution"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "AEP Q3 2026 earnings release (PR Newswire, 28 ต.ค. 2026)",
+      "Investing.com (Q3 2026 slides summary)",
+      "Motley Fool (Q3 2026 call transcript)",
       "StockAnalysis.com",
-      "AEP Investor Relations (PRNewsWire)"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#003DA5",
@@ -93,46 +95,39 @@
     }
   },
   "fundamentals": {
-    "eps": 5.99,
-    "dps": 3.8,
-    "bvps": 46,
-    "shares": 544000000,
+    "eps": 6.13,
+    "dps": 3.88,
+    "bvps": 60.19,
+    "shares": 544530000,
     "peAvg5y": 17,
-    "roe": 9.3,
-    "roa": 2.5,
-    "revenue": 22800000000,
-    "opMargin": 24,
-    "beta": 0.5,
+    "roe": 10.6,
+    "roa": 2.9,
+    "revenue": 23612000000,
+    "opMargin": 24.3,
+    "beta": 0.45,
+    "ebitda": 9460000000,
+    "netDebt": 55730000000,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (มัธยฐาน 5 ปีของ AEP)",
       "inputs": {
-        "multiple": 19,
-        "multipleSource": "author"
+        "multiple": 17,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "override": {
-        "eps": 6.4,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      }
+      "note": "GAAP EPS TTM ถึง Q3 2026 × มัธยฐาน P/E 17.0x (ราคาเฉลี่ยของงวด ÷ EPS ของงวด · ช่วง 16.5–21.2x) • วิธีอิงตลาด • ถ้าใช้ operating EPS TTM $6.43 แทน ขานี้ได้ราว $109"
     },
     {
-      "method": "declared",
-      "label": "DCF (5 ปี + Terminal)",
+      "method": "evebitda",
+      "label": "EV/EBITDA (มัธยฐานหุ้นเทียบเคียง 7 บริษัท)",
       "inputs": {
-        "value": 123,
-        "basis": "other"
-      }
-    },
-    {
-      "method": "declared",
-      "label": "Analyst Consensus",
-      "inputs": {
-        "value": 144,
-        "basis": "other"
-      }
+        "multiple": 12.65,
+        "multipleSource": "peer"
+      },
+      "note": "EBITDA TTM $9.46B × 12.65x หักหนี้สุทธิ $54.46B และส่วนได้เสียที่ไม่มีอำนาจควบคุมราว $1.27B (คำนวณจากส่วนของผู้ถือหุ้นรวมลบส่วนของหุ้นสามัญ) • กลุ่มเทียบ DUK 11.50x, EXC 11.63x, PPL 11.77x, SO 12.65x, ETR 13.65x, XEL 14.40x, WEC 15.05x (StockAnalysis 24 ธ.ค. 2569) • วิธีอิงตลาด • ที่ช่วง 11.5–14.4x ขานี้ได้ราว $98–148"
     }
   ],
   "fvWeights": null,
@@ -153,25 +148,25 @@
     ],
     "custom": [
       {
-        "label": "กำไรดำเนินงาน FY2025",
-        "value": "$3.19B",
-        "note": "Operating EPS $5.97 (+6.2% YoY)"
+        "label": "Operating EPS 9 เดือนปี 2026",
+        "value": "$5.24",
+        "note": "เทียบ $4.78 ปีก่อน · GAAP $5.10 เทียบ $5.61"
       }
     ],
     "notes": {
-      "mcap": "~544M shares outstanding",
-      "pe": "Operating EPS TTM {{eps}} · Forward P/E ~18.8x (guidance 2026 midpoint $6.40)",
-      "peAvg5y": "ปัจจุบัน premium เพราะ data center growth",
-      "pbv": "BVPS ~$46 · สูงกว่า utility ทั่วไป",
-      "eps": "Q3'25 $1.80 · Q4'25 $1.19 · Q1'26 $1.64 · Q2'26 $1.36",
-      "bvps": "Equity base grows ตาม rate base expansion",
-      "roe": "Regulated earned ROE Q1 2026 · target ~9.5% by 2030",
-      "revenue": "Commercial load growth +10.6% in 2024",
-      "opMargin": "Regulated utility: margin มั่นคงจาก rate case",
-      "yield": "{{dps}}/yr ($0.95/Q) · 15 ปีต่อเนื่อง · 5yr CAGR 5.7%",
-      "beta": "Defensive utility · ความผันผวนต่ำกว่า S&P500"
+      "mcap": "~544.5M หุ้น (ยังไม่นับ forward equity ที่รอส่งมอบ)",
+      "pe": "GAAP EPS TTM {{eps}} · operating EPS TTM $6.43",
+      "peAvg5y": "มัธยฐาน FY2021–FY2025 จากราคาเฉลี่ยของแต่ละปี",
+      "pbv": "BVPS $60.19 จากข้อมูลล่าสุด",
+      "eps": "GAAP diluted TTM ถึง 30 ก.ย. 2026",
+      "bvps": "ส่วนของหุ้นสามัญต่อหุ้น",
+      "roe": "GAAP TTM · บริษัทคาด regulated ROE 9.5% ตั้งแต่ปี 2030",
+      "revenue": "TTM · Q3 2026 $6.83B",
+      "opMargin": "TTM",
+      "yield": "{{dps}}/ปี ($0.97/ไตรมาส ปรับขึ้น 2 เซนต์เมื่อ ต.ค. 2026)",
+      "beta": "5 ปี · ความผันผวนต่ำ"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569"
+    "hint": "ข้อมูล ณ 24 ธ.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -181,166 +176,61 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 4,
-        "exitMultiple": 16,
-        "divCum": 11.86,
-        "desc": "Rate case ล้มเหลว · interest rate spike · capex overrun · total return (รวมปันผล) ≈ +6%"
-      },
-      {
-        "growth": 8,
-        "exitMultiple": 18,
-        "divCum": 12.1,
-        "desc": "Capex plan ตามแผน · data center load ตรงเป้า · rate base +10%/ปี"
+        "growth": 6,
+        "exitMultiple": 15,
+        "divCum": 12,
+        "desc": "โหลดจาก data center ล่าช้า · rate case ได้ ROE ต่ำ · ต้นทุนเงินและการออกหุ้นกดดัน"
       },
       {
         "growth": 10,
-        "exitMultiple": 21,
+        "exitMultiple": 17,
         "divCum": 12.1,
-        "desc": "Load growth เกินเป้า ($78B+ capex) · rate base ขยายเร็ว · multiple expansion"
+        "desc": "โตใกล้กรอบที่บริษัทตั้ง 9–11% · P/E กลับสู่มัธยฐาน"
+      },
+      {
+        "growth": 12,
+        "exitMultiple": 19,
+        "divCum": 12.1,
+        "desc": "โหลดเข้าระบบเร็วกว่าแผน · ตลาดให้ตัวคูณสูงกว่ามัธยฐาน"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 6.4,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "Bear case แสดงว่า downside จำกัด (ราคาลดลงราว 4% แต่ได้ปันผล $11.86 รวมแล้ว total return ≈ +6%) เป็น characteristic ของ regulated utility ที่มี earnings floor แข็ง Base case (ราคาเป้า +21% + ปันผล ≈ +31% total return ใน 3 ปี = ~9.5%/ปี) สอดคล้องกับ guidance EPS growth 7–9% + dividend yield ~3.2% Bull case (total return ≈ +59%) อิงการ re-rating P/E ไปที่ 21x (ขอบบนของช่วงย้อนหลัง) จากการ AI/data center demand เกินคาด AEP เป็น dividend growth story ที่เหมาะกับ portfolio ระยะยาว ไม่ใช่ momentum trade"
+    "note": "EPS ฐานคือ GAAP TTM ให้ตรงกับตัวคูณย้อนหลัง ซึ่งต่ำกว่า operating EPS TTM $6.43 อัตราโตในแต่ละฉากเป็นสมมติฐานของผู้วิเคราะห์ โดยกรณีฐานอิงกรอบที่บริษัทประกาศ (9–11% ต่อปีช่วง 2027–2031) ปันผลรวมสมมติให้โตราว 2% ต่อปี การเติบโตต้องแลกกับการออกหุ้นเพิ่ม ซึ่งรวมอยู่ในคำแนะนำ operating EPS ของบริษัทแล้ว"
   },
   "analyst": {
-    "target": 143.57,
-    "n": null,
+    "target": 141.86,
+    "n": 22,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "กราฟเริ่มที่ระดับ $120.26 (ต.ค. 2568) ปรับตัวลงต่ำสุดรายเดือน $115.31 ในเดือน ธ.ค. 2568 แล้วไต่ขึ้นแตะสูงสุดรายเดือน $137.11 ในเดือน เม.ย. 2569 สะท้อนความคาดหวังต่อ $78B capex plan และ data center load growth ในโอไฮโอและเท็กซัส ก่อนย่อลงต่อเนื่องช่วง พ.ค.–ก.ย. 2569 กลับมาใกล้จุดเริ่มต้น ผลตอบแทนรอบปีจึงเกือบทรงตัว แม้ผลประกอบการไตรมาส 2 ปี 2569 จะดีและบริษัทปรับ guidance ขึ้น เป็นการพักตัวของกลุ่ม utility หลัง re-rating จาก AI/data center demand",
-    "valuation": "สามวิธีให้ค่า $122–$144 โดยสองวิธีแรก (P/E 19x และ DCF terminal 17x ซึ่งอิงมัธยฐานย้อนหลัง 17.0x ของ AEP เอง) อยู่ต่ำกว่าราคาเป้าเฉลี่ยของนักวิเคราะห์ ทำให้ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า fair value {{fv}} เพียงเล็กน้อย P/E method ใช้ 19x ซึ่งสูงกว่ามัธยฐานย้อนหลัง เพราะ AEP มี EPS growth 7–9%+ ต่อปีจาก $78B capital plan และ 56 GW load growth ที่ signed ไว้แล้ว ส่วน Analyst consensus เป็นมุมมองตลาดจึงสูงกว่าสองวิธีแรก",
-    "gauge": "ราคา {{px}} อยู่ต่ำกว่า Fair Value {{fv}} ({{mos}} · MOS น้อย) สะท้อนว่าตลาดกำหนดราคา AEP ใกล้ fair value แล้ว โซนน่าสนใจสำหรับ value investor คือต่ำกว่า {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30% deep value) ซึ่งอาจเกิดในช่วง interest rate spike หรือ regulatory headwind ทั่วไป utility สำหรับ long-term investor ที่เน้น dividend growth ราคาปัจจุบันยังถือว่าสมเหตุสมผล",
-    "mos": "MOS น้อย — ราคาใกล้ Fair Value · เหมาะสำหรับ Dividend Growth Investor มากกว่า Deep Value",
-    "verdictHeadline": "Dividend Growth Utility ที่มี AI/Data Center Tailwind — ราคาใกล้ Fair Value แต่ Story ยังแข็งแกร่ง",
-    "verdictBody": "AEP เป็น Regulated Electric Utility ที่ได้รับอานิสงส์โดยตรงจาก AI/Data Center buildout ในโอไฮโอและเท็กซัส ซึ่งอยู่ในพื้นที่ให้บริการของบริษัท capex plan $78B+ (2026–2030) ที่ signed load agreements ไว้แล้ว 56 GW ทำให้ EPS visibility สูงผิดปกติสำหรับ utility ทำให้ EPS growth rate เพิ่มเป็น \"greater than 9%/ปี\" ซึ่งสูงกว่า utility sector ทั่วไปมาก ราคา {{px}} อยู่ใกล้ Fair Value {{fv}} ({{mos}}) จึงเหมาะกับ dividend growth investor มากกว่า deep value hunter การรอโซน {{mos20}}–{{mos30}} จะให้ MOS ที่ดีกว่า แต่ถ้าต้องการ exposure กับ utility + AI demand ณ ราคานี้ก็สมเหตุสมผลในระยะยาว",
-    "strategy": "ณ ราคา {{px}} มี MOS น้อย ({{mos}}) เหมาะกับ dividend growth investor ที่มอง 3–5 ปี รับ yield 3.17% + EPS growth 7–9%/ปี รวม total return ~10–12%/ปี สำหรับ value investor รอสะสมที่ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%) ซึ่งอาจเกิดใน rising rate environment หรือ temporary regulatory setback ไม่แนะนำ overweight ที่ราคาปัจจุบัน เนื่องจาก upside จำกัดในระยะสั้น",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา ณ {{priceDate}}), StockAnalysis.com (EPS/Financials), AEP Press Release Q3 2025, Q1 2026 & Q2 2026 (30 ก.ค. 2569), PRNewsWire (2024 Annual Results, Q3 2025 Results), Investing.com (Q1 2026 Earnings Call Transcript)"
+    "chart": "กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาปัจจุบัน {{px}} อยู่ช่วงกลางของกรอบ แม้บริษัทรายงาน Q3 2026 ดีและขยายแผนลงทุนพร้อมปรับเป้าการเติบโตขึ้น",
+    "valuation": "ใช้ 2 วิธีที่อิงตลาดทั้งคู่ ได้แก่ P/E มัธยฐานของ AEP เอง และ EV/EBITDA มัธยฐานของหุ้นเทียบเคียง ได้ Fair Value {{fv}} ({{mos}} เทียบราคา {{px}}) ไม่ใช้ DCF เป็นขาเพราะ FCF TTM ติดลบ $8.3B จากการลงทุนหนัก Fair Value รอบนี้ต่ำกว่ารอบก่อนเพราะเลิกใช้ตัวคูณ 19x ที่ผู้เขียนกำหนดเอง และไม่นับเป้านักวิเคราะห์เป็นวิธีประเมิน ({{analyst.target}} เป็นบริบทเท่านั้น) ทั้งสองวิธีใช้กำไรย้อนหลัง จึงยังไม่สะท้อนการเติบโตตามแผนใหม่",
+    "gauge": "ราคา {{px}} สูงกว่า Fair Value {{fv}} ({{mos}}) โซนที่มีส่วนเผื่อความปลอดภัยคือต่ำกว่า {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%)",
+    "mos": "ราคาสูงกว่า Fair Value ที่อิงกำไรย้อนหลัง · ตลาดจ่ายล่วงหน้าให้การเติบโตตามแผน",
+    "verdictHeadline": "Utility ที่โตเร็วขึ้นตามความต้องการไฟจาก data center แต่ราคาเกินมูลค่าจากกำไรปัจจุบัน",
+    "verdictBody": "AEP รายงาน Q3 2026 operating EPS $2.23 (GAAP $2.18) เทียบ $1.80 ปีก่อน คาดว่าทั้งปีจะได้ไม่ต่ำกว่าขอบบนของ $6.25–$6.55 และให้คำแนะนำปี 2027 ที่ $6.75–$7.05 พร้อมเป้าโต 9–11% ต่อปีช่วง 2027–2031 บนแผนลงทุน $100B โหลดตามสัญญาภายในปี 2031 เพิ่มเป็น 84 GW (รวมสัญญาแบบ letters of agreement ไม่ใช่สัญญาผูกพันเต็มรูปทั้งหมด) ราคา {{px}} สูงกว่า Fair Value {{fv}} ({{mos}}) นักลงทุนจึงต้องเชื่อการเติบโตตามแผนจึงจะคุ้ม",
+    "strategy": "ณ ราคา {{px}} ({{mos}}) ถือเพื่อรับปันผลและติดตามการดำเนินแผนได้ สำหรับการซื้อเพิ่มแบบ value รอใกล้ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%) สิ่งที่ต้องติดตามคือสัดส่วนหนี้ต่อกระแสเงินสด การออกหุ้นเพิ่ม และผล rate case",
+    "disclaimerSources": "แหล่งข้อมูล: AEP Q3 2026 earnings release (28 ต.ค. 2026), สรุปสไลด์ (Investing.com), บันทึก earnings call (Motley Fool), StockAnalysis.com และ Yahoo Finance (ราคา ณ {{priceDate}})"
   },
   "text": {
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "chartHint": "ราคารายเดือนรอบปี"
   },
   "catalysts": [
-    "<b>$78B+ Capital Plan (2026–2030):</b> แผนลงทุน 5 ปีที่ใหญ่ที่สุดในประวัติศาสตร์บริษัท ครอบคลุม Transmission $30B + Generation $20B+ + Distribution $17B → rate base โต 11% CAGR ถึง $128B ในปี 2030",
-    "<b>Data Center & AI Load Growth:</b> มี signed agreements 56 GW incremental load ภายในปี 2030 (เดิมคาด 28 GW — เพิ่มเป็น 2 เท่า) โดยเฉพาะ OH/TX ที่เป็น hyperscaler hub ขับเคลื่อน revenue certainty",
-    "<b>EPS Growth Rate เพิ่มเป็น >9%:</b> หลัง Q1 2026 AEP ปรับ long-term EPS CAGR จาก 7–9% เป็น \"greater than 9%\" ผ่านการเพิ่ม capex อีก $6B (transmission $3.5B + gas generation $2.5B) และ Q2 2026 (30 ก.ค.) ปรับ guidance 2026 ขึ้นเป็น $6.25–$6.55",
-    "<b>Regulated Business Model:</b> รายได้ 100% regulated = earnings visibility สูง ไม่มีความเสี่ยงตลาด commodity · allowed ROE ~9.5% ใน most jurisdictions ปกป้อง earnings floor",
-    "<b>Dividend Growth 15 ปีต่อเนื่อง:</b> CAGR 5.7% ใน 5 ปีที่ผ่านมา ยังสามารถเติบโตได้ต่อเนื่องตาม payout ratio ที่ ~64% (มี headroom) + EPS growth",
-    "<b>Transmission Network ที่ใหญ่ที่สุดในสหรัฐ:</b> ~40,000 route miles สร้าง competitive moat ที่ยากจะ replicate FERC regulated transmission ให้ ROE allowed ~10.5–11%"
+    "<b>แผนลงทุน $100B (2027–2031):</b> สายส่งราว $37B · การผลิตไฟฟ้า $36B · จำหน่ายราว $22B · rate base คาดแตะ $162B ในปี 2031 (CAGR 13%+)",
+    "<b>โหลดจาก data center และอุตสาหกรรม:</b> โหลดตามสัญญาภายในปี 2031 เพิ่มจาก 69 เป็น 84 GW โดย 15 GW เซ็นใหม่ใน Q3 (สรุปสไลด์ระบุว่า ESA ที่เซ็นแล้ว 35 GW)",
+    "<b>เป้าการเติบโตสูงขึ้น:</b> operating EPS โต 9–11% ต่อปีช่วง 2027–2031 · คำแนะนำปี 2028 ที่ $7.40–$7.70",
+    "<b>ROE ที่คาดว่าจะดีขึ้น:</b> บริษัทคาด regulated ROE 9.5% ตั้งแต่ปี 2030 จาก 8.8% ในปี 2023 (ตามสรุปสไลด์)",
+    "<b>ปันผล:</b> ปรับขึ้นเป็น $0.97 ต่อไตรมาสเมื่อ ต.ค. 2026 · ผู้บริหารคาดโตราว 2% ต่อปีในช่วงแผน ขึ้นกับมติคณะกรรมการ (ตามบันทึก call ของ Motley Fool)"
   ],
   "risks": [
-    "<b>Interest Rate Sensitivity:</b> Utility เป็น bond proxy — ถ้า 10-year Treasury สูงขึ้น (เช่น >5%) P/E multiple จะถูกกด ราคาหุ้นปรับลง แม้ earnings ไม่เปลี่ยน",
-    "<b>Regulatory Risk (Rate Cases):</b> ต้องผ่าน PUC approvals ใน 11 รัฐ หาก regulator ให้ ROE ต่ำกว่าที่ขอ หรือ disallow cost recovery จะกระทบ earnings โดยตรง",
-    "<b>Execution Risk ของ $78B Capex:</b> Capital plan ขนาดใหญ่เป็น unprecedented สำหรับ AEP ความเสี่ยง cost overrun, delay, supply chain · ต้องออก equity เพิ่มกด dilution",
-    "<b>High Leverage (Utility Typical):</b> Debt/equity ratio สูง ต้นทุนดอกเบี้ยกดกำไรถ้า refinancing ราคาสูง · credit rating อยู่ใน investment-grade แต่ต้องรักษา",
-    "<b>Data Center Load: Timing & Cancellation Risk:</b> 56 GW signed ยังต้อง convert เป็น actual construction · ถ้า hyperscaler ชะลอหรือย้าย site จะกระทบ revenue",
-    "<b>Coal Phase-Out & Stranded Assets:</b> การเลิกใช้ถ่านหินก่อนกำหนดอาจมี stranded cost ที่ regulator ไม่ allow recovery ทั้งหมด กดทอน book value"
+    "<b>การจัดหาเงินทุนและ dilution:</b> สรุปสไลด์ระบุว่าแผน 2027–2031 ต้องจัดหาเงิน $58.3B รวมหนี้สุทธิ $44.4B และหุ้นหลายช่องทาง (forward equity, ATM, หุ้นขายตลาด, DRIP)",
+    "<b>ภาระหนี้:</b> หนี้รวม $55.1B · FFO/Debt 14.7% (S&P) เทียบเป้า 14–15% ณ 30 ก.ย. 2026",
+    "<b>อัตราดอกเบี้ย:</b> หุ้น utility มักถูกกดตัวคูณเมื่อผลตอบแทนพันธบัตรสูงขึ้น",
+    "<b>การกำกับดูแล:</b> การลงทุนต้องผ่านการอนุมัติ rate case · ROE ที่ได้จริงของบางบริษัทย่อย เช่น Kentucky Power 7.4% ยังต่ำ",
+    "<b>โหลดล่าช้าหรือยกเลิก:</b> โหลดบางส่วนอยู่ในรูป letters of agreement ถ้าลูกค้าชะลอ การลงทุนและกำไรที่คาดจะกระทบ",
+    "<b>การดำเนินโครงการ:</b> แผนขนาดใหญ่มีความเสี่ยงต้นทุนเกินงบ ความล่าช้า และห่วงโซ่อุปทาน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS oper. adj. $6.40 × P/E 19x = $121.60 — ใช้ EPS guide 2026 midpoint ($6.25–$6.55 หลังปรับขึ้นเมื่อ 30 ก.ค. 2569) × 19x (สูงกว่ามัธยฐานย้อนหลัง 5 ปี 17.0x [ช่วง 16.5–21.2x] เพราะ EPS growth >9% + AI/data center tailwind)",
-      "EPS ฐาน $6.40 เติบโต 8%/ปี (midpoint guidance) 5 ปี · Terminal 17x EPS 2030 (มัธยฐานย้อนหลัง) · Discount rate 8.5% → PV ปันผล 5 ปี $17.1 + Terminal PV $106.3 = $123.4",
-      "Consensus นักวิเคราะห์ (Buy) · ค่าเฉลี่ย $143.57 (StockAnalysis, +19.6% จากราคา) / $143.22 (Yahoo, n=20)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$143.57 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +4%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.20"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.86"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.06"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.10"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.52"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.10"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      115,
-      145,
-      179
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา AEP",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 130,
-    "fvRange": [
-      122,
-      144
-    ]
-  },
-  "_sig": "sha256:e26fb1f353449a75eda7917cfce35f0f9bdade3ff292fa4b30a4a68090ae637c"
+  "_sig": "sha256:bc8af40290b329400c3b6fa332729d4e54048e4eaadb2fd66de6001a1a0fd83e"
 }
