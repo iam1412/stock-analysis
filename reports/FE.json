@@ -7,20 +7,20 @@
   "meta": {
     "company": "FirstEnergy Corp.",
     "exchange": "NYSE",
-    "sub": "Ohio/PA/NJ/WV/MD/NY Electric • Transmission Leader • Scandal Recovery • Grid Modernization",
+    "sub": "Regulated Electric Utility • Ohio/PA/NJ/WV/MD • Transmission • Data Center Load",
     "sectorLine": "FE",
     "headerTags": [
       "Utilities — Regulated Electric",
       "Transmission Leader"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "FirstEnergy IR / SEC ex-99.1 (Q3 2026)",
       "StockAnalysis.com",
-      "Google Finance",
-      "FirstEnergy IR"
+      "Yahoo Finance"
     ],
-    "priceNote": "งบล่าสุด TTM ณ ก.ย. 2569 · ปีงบเต็มล่าสุด FY2025",
+    "priceNote": "ตัวเลขงบถึงไตรมาส 3 ปี 2569 (สิ้นสุด 30 ก.ย. 2569) · EPS ที่ใช้ประเมิน = Core Earnings ย้อนหลัง 12 เดือน (non-GAAP)",
     "themeLegacy": {
       "accent": "#1e6b45",
       "accentDark": "#154d31",
@@ -96,36 +96,39 @@
   },
   "fundamentals": {
     "dps": 1.86,
-    "bvps": 24.39,
-    "shares": 578000000,
-    "peAvg5y": 23.7,
-    "netIncome": 1090000000,
-    "eps": 1.87,
-    "roe": 9.5,
-    "roa": 1.9,
-    "revenue": 15640000000,
-    "grossMargin": 14.7,
+    "bvps": 22.41,
+    "shares": 579010043,
+    "peAvg5y": 17.1,
+    "netIncome": 1201000000,
+    "eps": 2.73,
+    "roe": 10,
+    "revenue": 16045000000,
     "beta": 0.45,
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "debtToEquity": 2.07,
+    "fcf": -2159000000
   },
   "legs": [
     {
       "method": "ddm",
-      "label": "DDM / Gordon Growth (วิธีหลัก)",
+      "label": "DDM / Gordon Growth",
       "inputs": {
         "g": 5,
-        "r": 8.6
+        "r": 9.3
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผลปัจจุบัน $1.86 (ไตรมาสละ $0.465) · g 5% ต่ำกว่าเป้า Core EPS ระยะยาว 6–8% เพราะมีภาระหนี้และหุ้นใหม่ · r 9.3% = risk-free ~5.0% (UST 10 ปี 5.02% ณ 23 ธ.ค. 2569 ตาม CNBC) + ส่วนชดเชยความเสี่ยง 4.3pp (β 0.45 × ERP 9.5% เป็นสมมติฐานของผู้วิเคราะห์ คงส่วนชดเชยเดิม ปรับเฉพาะ risk-free)"
     },
     {
       "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง)",
+      "label": "P/E บน Core EPS (มัธยฐานย้อนหลังของ FE)",
       "inputs": {
-        "multiple": 23.7,
-        "multipleSource": "median5y"
+        "multiple": 17.1,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2025 (4 ปี)"
       },
-      "family": "market"
+      "family": "market",
+      "note": "ราคาเฉลี่ยรายปี ÷ Core EPS ของปีเดียวกัน: 2565 $41.07/$1.78 = 23.1x · 2566 $37.95/$2.20 = 17.2x · 2567 $40.26/$2.37 = 17.0x · 2568 $42.88/$2.55 = 16.8x → มัธยฐาน 17.1x (Core ปี 2564 ไม่มีฐานเดียวกัน จึงมี 4 จุด) · ตัวคูณและตัวตั้งเป็นฐาน Core เดียวกัน · ที่ตัวคูณนี้ใกล้ P/E Core ปัจจุบันเป็นผลจากประวัติที่วัดได้ ไม่ได้ตั้งจากราคาวันนี้"
     }
   ],
   "fvWeights": null,
@@ -140,24 +143,27 @@
       "bvps",
       "roe",
       "revenue",
-      "grossMargin",
+      "debtToEquity",
+      "fcf",
       "yield",
       "beta"
     ],
     "notes": {
-      "mcap": "~578 ล้านหุ้น",
-      "pe": "(GAAP) · Forward P/E ~16.6x (EPS FY2026e ~$2.73 ตาม StockAnalysis)",
-      "peAvg5y": "มัธยฐาน FY2021–FY2025 (GAAP; ช่วง 15.7–57.8x โดย FY2022 ผิดปกติจากกำไรตก)",
-      "pbv": "(TTM)",
-      "netIncome": "+6% เทียบ FY2025 (GAAP EPS $1.70→$1.76→{{eps}} TTM)",
-      "eps": "Core (non-GAAP) EPS 2025 $2.55 · 2026F guidance $2.62–2.82",
-      "bvps": "Equity $14.11 พัน ล. / 578.4 ล้านหุ้น",
-      "roe": "ต่ำกว่าค่าเฉลี่ย utility (10–11%) จากภาระดอกเบี้ย/ค่าปรับค้าง",
-      "grossMargin": "Op margin · Net margin ~6.9% (GAAP)",
-      "yield": "(quarterly $0.465) · Payout ~73% (Core EPS)",
-      "beta": "ต่ำกว่าตลาด — defensive แต่สูงกว่า peer utility ที่ไม่มีคดี"
+      "mcap": "~579 ล้านหุ้นคงเหลือ",
+      "pe": "บน Core EPS (non-GAAP) · บนฐาน GAAP ตัวคูณสูงกว่านี้ (GAAP TTM $2.07)",
+      "peAvg5y": "มีข้อมูลฐาน Core 4 ปี (FY2022–FY2025) ช่วง 16.8–23.1x",
+      "pbv": "BVPS ส่วนของผู้ถือหุ้นสามัญ",
+      "netIncome": "GAAP TTM ถึง 30 ก.ย. 2569",
+      "eps": "Core TTM · GAAP TTM $2.07 · guidance 2026 $2.62–2.82",
+      "bvps": "~$12.98B (ไม่รวมส่วนได้เสียที่ไม่มีอำนาจควบคุม) ณ 30 ก.ย. 2569 ตาม StockAnalysis",
+      "roe": "ตามฐาน StockAnalysis",
+      "revenue": "TTM ถึง 30 ก.ย. 2569 · +12.3% YoY",
+      "debtToEquity": "หนี้รวม ~$30.1B",
+      "fcf": "ติดลบจากรอบลงทุนหนัก จึงไม่ใช้ DCF",
+      "yield": "ไตรมาสละ $0.465 · payout ราว 68% ของ Core EPS",
+      "beta": "ผันผวนต่ำกว่าตลาด"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569"
+    "hint": "งบถึง Q3 2569"
   },
   "scenarios": {
     "years": 3,
@@ -170,164 +176,62 @@
         "growth": 0,
         "exitMultiple": 14,
         "divCum": 5.58,
-        "desc": "Ohio regulatory overhang ยืดเยื้อ + ดอกเบี้ยสูงกดดัน refinancing ต้นทุนหนี้เพิ่ม EPS หยุดโต ตลาดปรับ P/E ลง"
+        "desc": "ต้นทุนดอกเบี้ยสูงและการออกหุ้นเพิ่มกลบการโตของ rate base ทำให้ Core EPS หยุดโต และตลาดลด P/E"
       },
       {
         "growth": 6,
         "exitMultiple": 17,
         "divCum": 6.16,
-        "desc": "ดำเนินตามแผน Energize365 ($36B, 2569–2574) ตามเป้า Core EPS โต ~6%/ปี (กลางกรอบ guidance 6–8%) P/E ทรงตัวใกล้ระดับปัจจุบัน"
+        "desc": "ลงทุนตามแผน Energize365 ($36B ปี 2569–2573) Core EPS โตราว 6%/ปี (ต่ำกว่าที่บริษัทตั้งเป้าไว้ใกล้ขอบบน 6–8%) P/E ใกล้มัธยฐานของตัวเอง"
       },
       {
         "growth": 8,
         "exitMultiple": 19,
         "divCum": 6.52,
-        "desc": "Transmission rate case ผ่านฉลุย + scandal overhang จางหายเต็มที่ นักลงทุนกลับมาให้ premium multiple Core EPS โตแตะขอบบน guidance 8%/ปี"
+        "desc": "ดีมานด์ data center เข้าตามสัญญา การระดมทุนเจือจางน้อย Core EPS โตแตะ 8%/ปี และตลาดให้ premium"
       }
     ],
     "exitDp": 0,
     "baseOverride": {
       "value": 2.72,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
+      "why": "กลางกรอบ guidance Core EPS 2026"
     },
-    "note": "สมมติฐานอิง Core EPS guidance 2026F midpoint $2.72 และ long-term Core EPS CAGR guidance 6–8% (2569–2573) จากแผน Energize365 กรณี Base ใช้อัตราโตกลางกรอบ (6%) และ P/E ทรงตัว ส่วน Bull/Bear ปรับทั้งอัตราโต EPS และ exit multiple ให้สอดคล้องกับความเสี่ยง regulatory/leverage ของ FE"
+    "note": "ฐาน $2.72 = กลางกรอบ guidance Core EPS 2026 ($2.62–2.82; บริษัทคาดอยู่ที่หรือสูงกว่ากลางกรอบเล็กน้อย) · เป้า Core EPS CAGR ใกล้ขอบบน 6–8% ถึงปี 2573"
   },
   "analyst": {
-    "target": 53.17,
-    "n": null,
+    "target": 51.68,
+    "n": 14,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "FE เคลื่อนไหวในกรอบ 52 สัปดาห์ $43.00–$52.34 ราคาปิดรายเดือนสูงสุด $51.16 ในเดือน ก.พ. 2569 และต่ำสุด $44.77 ในเดือน ธ.ค. 2568 ตลอดรอบปีราคาแกว่งในกรอบแคบตามลักษณะหุ้น regulated utility ที่มี beta ต่ำ และปัจจุบันอยู่ใกล้จุดเริ่มต้นช่วง (ต.ค. 2568 ปิดที่ $45.83) หลังย่อตัวจากจุดสูงสุดช่วงต้นปี 2569",
-    "valuation": "DDM ให้ค่าสูงกว่า ({{fvHigh}}) และไวต่อสมมติฐานมาก: ถ้า g เป็น 4.5% แทน 5.0% ค่าจะเหลือราว $47.4 (D₁ $1.94 ÷ 4.1%) — r 8.6% กับ risk-free 4.3% เป็นสมมติฐานของผู้วิเคราะห์ ไม่ได้ตรวจกับแหล่งภายนอกรอบนี้ ส่วน P/E ({{fvLow}}) อิงตัวคูณมัธยฐานที่วัดจริงบน GAAP EPS สองขาเป็นคนละตระกูล (กระแสปันผล vs กำไรเทียบราคาในอดีต) และต่างกันราว 1.2 เท่า จึงเฉลี่ยได้ เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Yahoo $52.92) ไม่นับเป็นขาของ FV เป็นเพียงบริบทเปรียบเทียบเท่านั้น",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ระหว่างโซน MOS 20% ({{mos20}}) กับมูลค่าเหมาะสม ({{fv}}) และต่ำกว่าเป้าหมายนักวิเคราะห์เฉลี่ย {{analyst.target}} บ่งชี้ว่าหุ้นเทรดใกล้เคียง fair value มากกว่าจะถูกมาก เหมาะสำหรับการทยอยสะสมระยะยาวมากกว่าเข้าซื้อจำนวนมากในคราวเดียว",
-    "mos": "MOS ต่ำกว่าเกณฑ์ 10% — ราคาใกล้เคียงมูลค่าเหมาะสมแล้ว ไม่มีส่วนเผื่อความปลอดภัยมากนัก",
-    "verdictHeadline": "HOLD เชิงบวก — ฟื้นตัวจาก Scandal แต่ MOS ยังจำกัด",
-    "verdictBody": "FirstEnergy เป็น regulated electric utility รายใหญ่ในภาค Midwest/Mid-Atlantic ที่กำลังฟื้นตัวหลังผ่านพ้น HB6 bribery scandal และ deferred prosecution agreement $230M มาได้ กลับมามี investment-grade credit และเดินหน้าแผนลงทุน Energize365 $36B หนุน Core EPS โต 6–8%/ปีถึงปี 2573 ราคาปัจจุบัน {{px}} ใกล้เคียง Fair Value จากแบบจำลอง DDM + P/E มัธยฐานย้อนหลัง ที่ {{fv}} (MOS {{mos}}) ต่ำกว่าเกณฑ์ 10% เหมาะกับการทยอยสะสมระยะยาวเพื่อรับปันผล 4.1% ที่กำลังกลับมาโตต่อเนื่อง มากกว่าคาดหวัง capital gain รวดเร็ว โดยต้องติดตาม Ohio regulatory relationship และภาระหนี้ที่ยังสูงอยู่",
-    "strategy": "ทยอยสะสมเป็นงวด (DCA) เน้นที่โซน MOS 20% ({{mos20}}) ลงไป หากราคาปรับลงจากความกังวลอัตราดอกเบี้ยหรือ regulatory noise ระยะสั้น เหมาะกับนักลงทุนสาย income ที่รับความเสี่ยง leverage/regulatory overhang ของ FE ได้ ไม่แนะนำเข้าซื้อจำนวนมากที่ราคาปัจจุบันเพราะ MOS ต่ำกว่า 10%",
-    "disclaimerSources": "ราคา+EPS cross-verify จาก StockAnalysis.com และ Google Finance (21 ก.ย. 2569) · ข้อมูลผลประกอบการ/guidance จาก FirstEnergy IR (firstenergycorp.com)"
+    "chart": "ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ราคาแกว่งแคบตามลักษณะหุ้น regulated utility ที่ beta ต่ำ ผลตอบแทนราคาในรอบปีอยู่ที่ {{chg}}",
+    "valuation": "สองขาคนละตระกูลให้ค่าใกล้กัน: DDM {{leg1}} (อิง r และ g) และ P/E บน Core EPS {{leg2}} (อิงตัวคูณประวัติของ FE) ได้ FV {{fv}} · <b>ความไว:</b> ถ้า r เป็น 8.8% หรือ 9.8% ขา DDM ขยับราว +13% / −10% และ FV ขยับราว +6% / −5% ซึ่งพอให้ MOS เปลี่ยนเครื่องหมายได้ · g 4.5% หรือ 5.5% ให้ผลขนาดใกล้เคียงกัน · ERP ที่ใช้ค่อนข้างสูง ถ้าใช้ต่ำกว่านี้ขา DDM จะสูงขึ้นมาก · <b>DCF ไม่นับเป็นขา</b> เพราะ FCF TTM ติดลบ · ถ้าใช้ GAAP EPS กับตัวคูณ Core จะได้ค่าต่ำกว่านี้ชัดเจน แต่เป็นการจับคู่ข้ามฐาน · เป้านักวิเคราะห์ {{analyst.target}} เป็นบริบทเท่านั้น",
+    "gauge": "ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) อยู่เหนือโซน MOS 20% ({{mos20}}) พอสมควร และต่ำกว่าเป้านักวิเคราะห์เฉลี่ย {{analyst.target}}",
+    "mos": "MOS ต่ำกว่าเกณฑ์ 10% มาก — ราคาใกล้มูลค่าเหมาะสม แทบไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "ถือ — ผลงานตามแผน แต่ราคาสะท้อนมูลค่าแล้ว",
+    "verdictBody": "FirstEnergy รายงาน Core EPS 9 เดือนแรกปี 2569 ที่ $2.20 (+9%) และยืนยัน guidance ทั้งปี $2.62–2.82 โดยมีโหลดลูกค้ารายใหญ่ที่เซ็นสัญญาแล้ว 7.9 GW หนุนแผนลงทุน แต่ risk-free ที่ราว 5% กดมูลค่าของกระแสปันผล ราคา {{px}} จึงใกล้ Fair Value {{fv}} (MOS {{mos}}) เหมาะกับการถือเพื่อรับปันผล {{yield}} มากกว่าคาดหวังส่วนต่างราคาเร็ว ๆ",
+    "strategy": "ผู้ถืออยู่แล้วถือต่อได้ · ผู้ที่จะเข้าใหม่ควรรอใกล้โซน MOS 20% ({{mos20}}) หรือทยอยเก็บเป็นงวด · ติดตามผลคำสั่ง PSC เวสต์เวอร์จิเนียเรื่องโรงไฟฟ้า Maidsville แผนระดมทุนรอบใหม่ และงบ Q4 ปี 2569",
+    "disclaimerSources": "งบและ guidance จากข่าวผลประกอบการ Q3 2026 ของ FirstEnergy (SEC ex-99.1, 27 ต.ค. 2569) และข่าวผลประกอบการ FY2024/FY2025 · ราคา/EPS/ฐานะการเงินจาก StockAnalysis.com และ Yahoo Finance · อัตราผลตอบแทนพันธบัตรจาก CNBC"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี — DDM (r,g) + P/E มัธยฐานย้อนหลัง"
+    "valHint": "เฉลี่ย 2 วิธีคนละตระกูล — DDM (r,g) + P/E บน Core EPS"
   },
   "catalysts": [
-    "<b>Energize365 capex plan:</b> แผนลงทุน 5 ปี $36B (2569–2574) เพิ่มขึ้น ~30% จากแผนเดิม หนุน rate base โต ~10% CAGR ถึงปี 2573",
-    "<b>Transmission leadership:</b> FE เป็นผู้นำโครงข่าย transmission ใน Midwest/Mid-Atlantic ได้ประโยชน์จากดีมานด์ไฟฟ้าที่เพิ่มขึ้นจาก data center/electrification",
-    "<b>Investment-grade credit กลับคืนมา:</b> หลังจ่ายค่าปรับ DPA $230M ครบตามกำหนดปี 2564 บริษัทกลับมามี credit profile แข็งแกร่งขึ้น ต้นทุนเงินทุนลดลง",
-    "<b>Core EPS growth guidance ชัดเจน:</b> 6–8% CAGR (2569–2573) ใกล้ขอบบน ให้ visibility สูงต่อนักลงทุน income",
-    "<b>Dividend กลับมาโตต่อเนื่อง:</b> หลังแช่แข็งที่ $1.56/ปี ช่วงปี 2563–2566 (scandal recovery) ตอนนี้ปรับขึ้นต่อเนื่อง 4 ปีติดจนแตะ {{dps}}/ปี (2569)",
-    "<b>Analyst consensus Moderate Buy:</b> เป้าหมายเฉลี่ย {{analyst.target}} (StockAnalysis) สูงกว่าราคาปัจจุบัน แต่ไม่ได้ใช้เป็นขาของ FV"
+    "<b>Energize365:</b> แผนลงทุน 5 ปี $36B ลงทุนไปแล้ว $4.9B ใน 9 เดือนแรกปี 2569",
+    "<b>Transmission:</b> บริษัทคาดว่าแผนลงทุนระบบส่ง $19B (2569–2573) จะเพิ่มอย่างน้อย 25% เมื่อต่อแผนเป็น 2570–2574",
+    "<b>Data center:</b> สัญญาโหลดลูกค้ารายใหญ่ 7.9 GW และกำลังเจรจาอีกราว 4 GW",
+    "<b>โรงไฟฟ้า Maidsville (WV):</b> ณ วันรายงาน Q3 บริษัทคาดได้คำสั่ง PSC ในไตรมาส 4 ปี 2569",
+    "<b>Guidance:</b> ยืนยันเป้า Core EPS CAGR ใกล้ขอบบน 6–8% ถึงปี 2573"
   ],
   "risks": [
-    "<b>Ohio regulatory relationship:</b> แม้ DPA สิ้นสุดแล้ว (2564–2567) แต่ scandal HB6 ยังทิ้งรอยแผลด้าน political/regulatory ต่อ PUCO อาจกระทบผลการพิจารณา rate case ในอนาคต",
-    "<b>Leverage สูง:</b> D/E ~2.0x กับแผนลงทุน capex ขนาดใหญ่ต้องพึ่งพาตลาดทุน/หนี้ต่อเนื่อง เสี่ยงหากดอกเบี้ยค้างระดับสูงนาน",
-    "<b>Payout ratio สูง:</b> ~73% บน Core EPS basis จำกัดพื้นที่ให้ dividend โตเร็วกว่ากำไร",
-    "<b>Transmission rate case pending:</b> ผลการพิจารณาที่ FERC/state commissions มีผลโดยตรงต่อ allowed ROE และกระแสรายได้",
-    "<b>GAAP EPS ผันผวน:</b> จากรายการพิเศษ (legal/settlement charges) ทำให้ P/E TTM ดูสูงเกินจริงเทียบ Core EPS",
-    "<b>Interest rate risk:</b> ต้นทุนดอกเบี้ยสูงกดดัน margin ของธุรกิจที่ capital intensive สูงเช่นนี้"
+    "<b>คดี HB6 และ PUCO:</b> วันที่ 19 พ.ย. 2568 PUCO สั่งให้บริษัทลูกในโอไฮโอ 3 แห่งจ่ายเงินคืนลูกค้าและค่าปรับรวม $250.7 ล้าน จากการละเมิดกฎหมาย/กฎของรัฐ ต่อมา 19 ธ.ค. 2568 บริษัทประกาศข้อตกลงรวม $275 ล้าน (ขณะประกาศยังรอ PUCO อนุมัติ) และข่าวผลประกอบการยังระบุความเสี่ยงจากการสอบสวนและ DPA ปี 2564",
+    "<b>การระดมทุน:</b> สื่อการเงิน (Finsee) รายงานว่าแผนเดิมรวมการออกหุ้นและหนี้ โดยมีหุ้นสูงสุดราว $2B และการขยายแผนน่าจะต้องระดมเพิ่ม ซึ่งเจือจาง EPS ได้",
+    "<b>ดอกเบี้ยสูง:</b> UST 10 ปีราว 5% กดมูลค่าหุ้นปันผลและเพิ่มต้นทุนรีไฟแนนซ์",
+    "<b>Leverage สูง:</b> D/E ~2.07x และ FCF ติดลบ ต้องพึ่งตลาดทุนต่อเนื่อง",
+    "<b>ช่องว่าง GAAP กับ Core:</b> ปี 2568 GAAP $1.76 เทียบ Core $2.55 จากรายการพิเศษ ถ้ารายการเหล่านี้เกิดซ้ำ ฐาน Core จะมองดีเกินจริง",
+    "<b>กฎระเบียบ:</b> ผล rate case และการอนุมัติของรัฐ/FERC กำหนดผลตอบแทนที่ได้จริง"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "D₀ = ปันผลปัจจุบัน $1.86 → D₁ = D₀×(1+g) = $1.86×1.05 = $1.953; g 5.0% (ระมัดระวังกว่า guidance Core EPS ระยะยาว 6–8% เพราะ payout ratio สูง ~73% และภาระ leverage D/E ~2.0x), r 8.6% (risk-free ~4.3% + beta 0.45 × ERP ~9.5%) → FV = D₁/(r−g) = $1.953/(8.6%−5.0%) = $54.25",
-      "EPS $1.87 (TTM GAAP) × P/E เป้าหมาย 23.7x = $44.32 · 23.7x คือมัธยฐานที่วัดจริง 5 ปีงบ (ราคาเฉลี่ยรายปี ÷ EPS diluted FY2021–FY2025: 15.7x/57.8x/19.7x/23.7x/24.4x) มาจากประวัติของ FE เอง ไม่ได้ตั้งจาก P/E ปัจจุบัน แม้บังเอิญใกล้เคียงกัน · ใช้ GAAP EPS ให้ฐานเดียวกับตัวคูณ (Core EPS สูงกว่า จึงเป็นขาที่ระมัดระวัง)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$53.17 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.72"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.58"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.24"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.16"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.43"
-          ],
-          [
-            "P/E ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.52"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      38.08,
-      55.08,
-      65.17
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา FE",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 49.29,
-    "cards": {
-      "revenue": {
-        "v": "$15.64 พัน ล.",
-        "d": "+4.9% (TTM เทียบ FY2025 $14.90 พัน ล.)"
-      }
-    }
-  },
-  "_sig": "sha256:a98dceb92e52cc5be298468caa803ad34b0ab3f633afbea03385fc976ed08ad0"
+  "_sig": "sha256:37d54112fc502898f4172cf0c6fe726712f8ab282d400ad8fd5c4461c9e119ab"
 }
