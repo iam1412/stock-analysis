@@ -7,19 +7,19 @@
   "meta": {
     "company": "Air Products and Chemicals, Inc.",
     "exchange": "NYSE",
-    "sub": "ก๊าซอุตสาหกรรม (ออกซิเจน/ไนโตรเจน/ไฮโดรเจน) • on-site/merchant สัญญา take-or-pay • โครงการ clean hydrogen NEOM (เลิก Louisiana ก.ค. 2569) • Dividend Aristocrat",
+    "sub": "ก๊าซอุตสาหกรรม (ออกซิเจน/ไนโตรเจน/ไฮโดรเจน) • on-site/merchant สัญญาระยะยาว • กลับมาเน้นธุรกิจหลัก • NEOM green hydrogen",
     "sectorLine": "APD",
     "headerTags": [
       "Industrial Gases",
       "Dividend Aristocrat"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Air Products IR (Q3 FY26 release",
-      "SEC 8-K)"
+      "Air Products FY2026 Q4 release (SEC 8-K ex-99.1, 5 พ.ย. 2569)",
+      "Air Products FY2023 และ FY2025 releases (SEC)"
     ],
     "themeLegacy": {
       "accent": "#0E7C86",
@@ -96,35 +96,44 @@
   },
   "fundamentals": {
     "dps": 7.24,
-    "bvps": 62.35,
-    "shares": 222685530,
-    "epsForward": 13.44,
-    "peAvg5y": 27,
-    "netIncome": -47000000,
-    "revenue": 12600000000,
-    "opMargin": 24.7,
+    "bvps": 64.13,
+    "shares": 222694194,
+    "epsForward": 14.33,
+    "peAvg5y": 24.7,
+    "netIncome": 532000000,
+    "revenue": 12990900000,
+    "opMargin": 24.4,
     "beta": 0.75,
-    "eps": 13.44,
+    "eps": 13.45,
     "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Adj)",
+      "label": "P/E บนกำไร adjusted",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 27,
-        "multipleSource": "median5y"
+        "multiple": 24.7,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2026",
+        "multipleRange": [
+          20.7,
+          25.4
+        ]
       },
-      "family": "market"
+      "note": "adj EPS FY26 {{eps}} (จบ ก.ย. 2569) × {{leg1.multiple}} = มัธยฐานที่วัดจริงของราคาปิดรายเดือนเฉลี่ยทั้งปีงบ ÷ adj EPS ปีเดียวกัน FY22–FY26 (ช่วง 20.7x–25.4x)"
     },
     {
       "method": "ddm",
       "label": "DDM / Gordon Growth",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
         "g": 5.5,
         "r": 8.5
       },
-      "family": "rg"
+      "note": "ปันผลต่อปี {{dps}} โต 5.5%/ปี คิดลด 8.5% · สมมติฐาน g สูงกว่าการขึ้นปันผลรอบล่าสุด (ราว 1%) จึงอิงการเติบโตกำไรระยะยาว ไม่ใช่รอบล่าสุด"
     }
   ],
   "fvWeights": null,
@@ -145,30 +154,30 @@
     ],
     "custom": [
       {
-        "label": "EPS adj FY26E",
-        "value": "~{{eps}}",
-        "note": "guide $13.39–$13.49 · GAAP TTM −$0.21"
+        "label": "EPS adj FY26",
+        "value": "{{eps}}",
+        "note": "+12% YoY · GAAP $2.39"
       },
       {
-        "label": "ROE / ROIC",
-        "value": "~0% / ~8.9%",
-        "note": "ROE GAAP ต่ำจาก charge Q3 FY26",
+        "label": "ROC (adj) FY26",
+        "value": "11.9%",
+        "note": "ดีขึ้น 100bp · ROE GAAP 3.2% เพราะ charge",
         "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "~222M shares",
-      "peForward": "อิง adj EPS guide {{eps}} (GAAP TTM −$0.21)",
-      "peAvg5y": "มัธยฐาน FY21–FY24 (GAAP) ช่วง 15.3x–29.4x",
+      "mcap": "~222.7M shares",
+      "peForward": "อิง adj EPS guide FY27 กลางช่วง ($14.15–$14.50)",
+      "peAvg5y": "มัธยฐาน FY22–FY26 (adj) ช่วง 20.7x–25.4x",
       "pbv": "BVPS ~{{bvps}}",
-      "netIncome": "ขาดทุน GAAP · charge โครงการ $2.9B (ก่อนภาษี) Q3 FY26; adj ~$3.0B",
-      "bvps": "equity รวม NCI ~$16.6B",
-      "revenue": "+4.5% YoY",
-      "opMargin": "FCF TTM −$301M (−$1.35/หุ้น)",
-      "yield": "Dividend Aristocrat",
+      "netIncome": "GAAP FY26 · charge หลังภาษี ~$2.4B ($10.95/หุ้น)",
+      "bvps": "ส่วนของผู้ถือหุ้น APD ~$14.28B (ไม่รวม NCI)",
+      "revenue": "FY26 +7.9% YoY",
+      "opMargin": "adj operating income ~$3.18B",
+      "yield": "ขึ้นปันผลต่อเนื่อง 44 ปี",
       "beta": "ผันผวนต่ำกว่าตลาด"
     },
-    "hint": "งวดล่าสุด Q3 FY26 (มิ.ย. 2569) · ปีงบสิ้น 30 ก.ย. · Adj EPS ปรับรายการพิเศษ"
+    "hint": "งบปี FY26 (สิ้น 30 ก.ย. 2569) · กำไรใช้ฐาน adjusted ที่ตัด charge เลิกโครงการ"
   },
   "scenarios": {
     "years": 3,
@@ -181,165 +190,103 @@
         "growth": 3,
         "exitMultiple": 17,
         "divCum": 23,
-        "desc": "NEOM/ต้นทุนบานปลาย, FCF ฟื้นช้า, de-rate"
+        "desc": "โครงการค้างต้นทุนบาน, กำไรโตช้ากว่า guide, P/E de-rate ต่ำกว่าช่วงที่วัดได้"
       },
       {
         "growth": 6,
         "exitMultiple": 21,
         "divCum": 24.2,
-        "desc": "NEOM คืบหน้า, FCF กลับบวกหลังลด capex"
+        "desc": "กำไร adj โตตามกรอบ guide, NEOM เข้าสู่การผลิตตามแผน, P/E ใกล้ขอบล่างของช่วงประวัติ"
       },
       {
         "growth": 9,
         "exitMultiple": 25,
         "divCum": 25.4,
-        "desc": "FCF ฟื้นเร็ว, re-rating เข้าใกล้มัธยฐาน"
+        "desc": "โตเกินกรอบ guide, capex ลดแล้วเงินสดอิสระเพิ่ม, P/E กลับสู่ระดับมัธยฐาน"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์อิง adj EPS FY26 guide {{eps}} เป็นฐาน (ราคาเป้าเป็นสมมติฐาน ไม่รวมปันผลในผลตอบแทนรวม) สถานการณ์ Base (EPS +6%/ปี, P/E ออก 21x) ให้ผลตอบแทนรวม {{scn.base.ret}} จากจุดเข้า ตัวคูณทุกฉากต่ำกว่ามัธยฐานที่วัดได้ 27.0x เพราะ FCF ยังติดลบและ ROIC ต่ำ Bull case ให้ P/E ออก 25x และต้องการให้ FCF ฟื้นตามแผนลด capex ส่วนความเสี่ยงหลักคือ Bear case ที่ต้นทุน NEOM บานปลายและ P/E compression ลงสู่ 17x"
+    "note": "ฐาน adj EPS FY26 {{eps}} · ราคาเป้าเป็นสมมติฐาน ผลตอบแทนไม่รวมปันผล · Base (EPS +6%/ปี, P/E ออก 21x) ให้ {{scn.base.ret}} จากจุดเข้า · ตัวคูณ Base/Bear ต่ำกว่ามัธยฐานที่วัดได้ {{leg1.multiple}} โดยตั้งใจ เพราะกำไร adj ตัด charge ก้อนใหญ่ออกติดกันสองปี"
   },
   "analyst": {
-    "target": 345.11,
-    "n": null,
+    "target": 344.86,
+    "n": 22,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-21"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือน APD แกว่งในกรอบ $242.59 (ต.ค. 68) ถึง $309.46 (ส.ค. 69) ตลอดปีที่ผ่านมา (กรอบ 52 สัปดาห์ $229.11–$314.87) ราคาปัจจุบัน {{px}} ต่ำกว่าจุดสูงสุดรายเดือนของรอบปี และต่ำกว่า Fair Value {{fv}} เล็กน้อย ({{mos}}) ปลาย มิ.ย. 69 บริษัทประกาศเลิกโครงการ Louisiana Clean Energy Complex, Casa Grande และโครงการ clean energy ขนาดเล็ก (charge ก่อนภาษี ~$2.9B) แล้วยก guide adj EPS FY26 เป็น $13.39–$13.49",
-    "valuation": "รอบนี้จัด FV ใหม่ให้เหลือ 2 ตระกูลอิสระ: P/E ยึดตลาด (ตัวคูณ 27.0x = มัธยฐานที่วัดจริง ไม่ใช่ตัวคูณปัจจุบัน) และ DDM (r/g ชุดเดียว) ทั้งสองขาห่างกัน ~1.4 เท่า จึงเฉลี่ยได้ · เป้านักวิเคราะห์ ({{analyst.target}}) ไม่เป็นขาของ FV เป็นแค่จุดเทียบ · Forward P/E ตัดออกเพราะเป็นตระกูล P/E เดียวกัน · ข้อควรระวัง: มัธยฐาน 27.0x มาจากเพียง 4 ปีฐาน GAAP (FY22–FY23 ช่วงรายได้โต 17–23% และ FCF ยังบวก ต่างจากตอนนี้ที่ FCF ติดลบ) จึงเป็นขาที่ค่อนข้างเอื้อ — ถ้าใช้ P/E 21x แทน FV เฉลี่ยจะลดเหลือประมาณ $268 · ตัวเลขนี้เป็นการประเมินของผู้เขียน ยังไม่ได้ยืนยันด้วยวิธีที่สาม",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} เล็กน้อย ({{mos}}) → MOS บาง ยังไม่ถึงโซนน่าสนใจ (MOS 20%) ที่ {{mos20}} เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) สูงกว่า FV ของผม เพราะให้ตัวคูณสูงกว่าและเครดิตการฟื้นตัวของ FCF หลังลด capex เต็มที่ ซึ่งผมมองว่า risk/reward ในราคานี้ยังพอรับได้แต่ไม่ถูก",
-    "mos": "ราคาต่ำกว่ามูลค่าเหมาะสมเล็กน้อย — Margin of Safety บาง (ยังไม่ถึงโซน 20%)",
-    "verdictHeadline": "APD: Oligopoly Moat แข็งแกร่ง หลังเลิก Louisiana ความเสี่ยง capex ลดลง — ราคาใกล้ Fair Value รอย่อก่อนสะสม",
-    "verdictBody": "Air Products เป็นผู้นำ oligopoly ก๊าซอุตสาหกรรมโลก รายได้มั่นคงจากสัญญา take-or-pay และเป็น Dividend Aristocrat ปลาย มิ.ย. 69 บริษัทเลิกโครงการ Louisiana และ Casa Grande (charge ~$2.9B ก่อนภาษี) ทำให้ GAAP TTM ขาดทุน แต่ adj EPS FY26 guide ยกเป็น $13.39–$13.49 และ capex ลดเหลือ ~$3.5B FCF TTM ยังติดลบ −$1.35/หุ้น ผมประเมิน FV ที่ {{fv}} จาก P/E มัธยฐานที่วัดจริง 27.0x คู่กับ DDM ที่ราคา {{px}} ({{mos}}) ส่วนเผื่อยังบาง ควรรอย่อสู่โซน {{mos20}} (MOS 20%) ก่อนสะสม เป้านักวิเคราะห์ {{analyst.target}} เป็นจุดเทียบ ไม่ใช่ส่วนหนึ่งของ FV",
-    "strategy": "รอราคาย่อสู่โซน MOS 20% ที่ {{mos20}} ก่อนสะสมเต็มที่ · ติดตามความคืบหน้า NEOM + FCF/capex ในงบ Q4 FY26 (5 พ.ย. 2569) · นักลงทุน income-focused รับปันผล ~2.6% ได้ระหว่างรอ · เป้านักวิเคราะห์ {{analyst.target}} ต้องอาศัยตัวคูณสูงกว่าที่ผมใช้ในฉาก Base",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com · Yahoo Finance · Air Products and Chemicals Investor Relations · Macrotrends · ราคา ณ {{priceDate}}"
+    "chart": "ราคา APD {{chg}} กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ล่าสุด {{px}} · เหตุการณ์ใหญ่ของรอบปีคือการเลิกโครงการพลังงานสะอาดหลายแห่งปลาย มิ.ย. 2569 และผลประกอบการ FY26 ที่ประกาศ 5 พ.ย. 2569 ซึ่ง adj EPS อยู่ที่ {{eps}} สูงกว่ากลางกรอบ guide เดิม พร้อม guide FY27 ที่ $14.15–$14.50",
+    "valuation": "FV ใช้ 2 ตระกูลน้ำหนักเท่ากัน: P/E บนกำไร adjusted (ยึดตลาด) และ DDM (r/g) สองขาห่างกันราว 1.3 เท่า จึงเฉลี่ยได้ · ทุกขาฝั่งกำไรใช้ฐาน adjusted เดียวกัน คือ EPS FY26 {{eps}} และมัธยฐาน P/E ที่วัดจาก adj EPS ของแต่ละปี (GAAP FY26 เพียง $2.39 เพราะ charge ก้อนใหญ่) รอบก่อนใช้มัธยฐานจากกำไร GAAP คูณกับกำไร adj ซึ่งคนละฐาน จึงแก้รอบนี้ · ความไว: P/E ตามช่วงที่วัดได้ 20.7x–25.4x ให้ FV ราว {{fvLow}}–{{fvHigh}} · DDM ที่ r 8.0% ถึง 9.0% ให้ FV ราว $319 ถึง $275 · ไม่ใช้ DCF เป็นขา เพราะเงินสดอิสระเพิ่งกลับเป็นบวกและยังมีโครงการค้างจ่าย",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} ({{mos}}) แทบไม่มีส่วนเผื่อ · โซน MOS 20% อยู่ที่ {{mos20}} เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) สูงกว่า FV ของรายงานนี้ เพราะมองกำไรข้างหน้าและให้ตัวคูณสูงกว่า",
+    "mos": "ราคาใกล้มูลค่าเหมาะสมมาก — ยังไม่มี Margin of Safety ที่มีความหมาย",
+    "verdictHeadline": "APD: กลับมาเน้นก๊าซอุตสาหกรรม กำไร adj โตต่อ แต่ราคารับข่าวไปพอสมควร — ถือ/รอส่วนเผื่อ",
+    "verdictBody": "FY26 (สิ้น ก.ย. 2569) adj EPS {{eps}} โต 12% และรายได้โต 7.9% แต่ GAAP EPS เหลือ $2.39 เพราะ charge จากการเลิกโครงการ รวมถึงโรงก๊าซจากถ่านหินในจีน guide FY27 ให้ adj EPS โต 5–8% และ capex ลดเหลือ $3.0–$3.5B FV {{fv}} จาก P/E มัธยฐานบนกำไร adj คู่กับ DDM ที่ราคา {{px}} ({{mos}}) จึงยังไม่มีส่วนเผื่อ ควรรอใกล้ {{mos20}} ก่อนสะสมหนัก",
+    "strategy": "ผู้ถือเดิมถือรับปันผลได้ · ผู้ซื้อใหม่รอโซน {{mos20}} (MOS 20%) หรือทยอยเล็ก · ติดตามการเดินเครื่อง NEOM, การลด capex และงบ Q1 FY27 (ราว 29 ม.ค. 2570) · เป้านักวิเคราะห์ {{analyst.target}} ต้องอาศัยตัวคูณสูงกว่าฉาก Base",
+    "disclaimerSources": "ข้อมูลอ้างอิง: Air Products FY2026 earnings release (5 พ.ย. 2569) และ releases FY2023/FY2025 · StockAnalysis.com · Yahoo Finance · ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "2 ตระกูล (P/E ยึดตลาด + DDM) · อิง Adj EPS FY26 guide {{eps}}"
+    "valHint": "2 ตระกูล (P/E ยึดตลาด + DDM) · ฐาน adj EPS FY26 {{eps}}"
   },
   "catalysts": [
-    "<b>Oligopoly Moat:</b> ตลาดก๊าซอุตสาหกรรมโลก ~80% อยู่ใน Linde / Air Liquide / APD สัญญา take-or-pay ทำให้รายได้มั่นคงมาก",
-    "<b>NEOM + ลดความเสี่ยง capex:</b> บริษัทเลิก Louisiana และ Casa Grande (charge ~$2.9B ก่อนภาษี) เหลือ NEOM ที่เพิ่งตกลงสัญญาขายแอมโมเนียหมุนเวียนกับ Yara · capex FY26 ลดเหลือ ~$3.5B",
-    "<b>Dividend Aristocrat:</b> เพิ่มปันผลต่อเนื่องยาวนาน ปันผล {{dps}}/หุ้น (~2.55%) เหมาะกับผู้ลงทุนระยะยาว income-focused",
-    "<b>ผู้บริหารชุดใหม่:</b> CEO Eduardo Menezes (หลัง proxy contest ที่จบ ม.ค. 2568) หันมาลดความเสี่ยง capex และเลิกโครงการ clean energy ที่ไม่คุ้ม → ลด overspend risk",
-    "<b>Cost Pass-Through:</b> สัญญา on-site ส่วนใหญ่ผ่านต้นทุนพลังงานให้ลูกค้า กัน margin squeeze",
-    "<b>Consensus Upside:</b> นักวิเคราะห์ (~22 ราย) เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) และ adj EPS ปีงบ 2569 ถูกยก guide เป็น $13.39–$13.49"
+    "<b>กลับสู่ธุรกิจหลัก:</b> ผู้บริหารหันมาเน้นก๊าซอุตสาหกรรม เลิกโครงการ Louisiana และ Casa Grande แล้ว · guide capex FY27 $3.0–$3.5B",
+    "<b>กำไร adj โตต่อ:</b> guide FY27 adj EPS $14.15–$14.50 (+5% ถึง +8%) จากราคา ผลิตภาพ และสินทรัพย์ใหม่ในอเมริกาและเอเชีย",
+    "<b>NEOM:</b> ผู้บริหารคาดโรงงานเดินเครื่องเต็มในครึ่งหลังปี 2027 และไม่มีผลต่อกำไร FY27 อย่างมีสาระ",
+    "<b>กระแสเงินสด:</b> FY26 net cash flow เป็นกลาง และผู้บริหารคาดว่า FY27 จะเป็นบวก โดยรวมเงินจากการขายสินทรัพย์ เปิดทางซื้อหุ้นคืนในระยะถัดไปถ้าบอร์ดอนุมัติ",
+    "<b>ปันผล:</b> ขึ้นต่อเนื่อง 44 ปี จ่าย {{dps}}/หุ้นต่อปี (ให้ผลตอบแทน {{yield}})",
+    "<b>ปรับพอร์ตจีน:</b> ขายโรงก๊าซจากถ่านหินแห่งหนึ่งแล้วใน ต.ค. 2569"
   ],
   "risks": [
-    "<b>FCF ติดลบ:</b> FCF TTM −$301M (−$1.35/หุ้น) และ FY25 −$3.77B · หนี้รวม ~$18.3B เทียบเงินสด ~$1.0B กดดัน balance sheet",
-    "<b>กำไร GAAP ถูกกด:</b> TTM ขาดทุน −$0.21/หุ้น จาก charge เลิกโครงการ ~$2.9B ก่อนภาษี (Q3 FY26 GAAP −$6.47/หุ้น) equity ลดลง BVPS ~{{bvps}}",
-    "<b>Execution Risk NEOM:</b> โครงการขนาดใหญ่ยังเหลืออยู่ ความเสี่ยง cost overrun / delay และอาจมี charge เพิ่มถ้าตัดสินใจเลิกอีก",
-    "<b>ราคาพลังงานผันผวน:</b> แม้ pass-through แต่ delay ราคาพลังงานขึ้นกะทันหันกระทบ margin ชั่วคราว",
-    "<b>GAAP EPS ผันผวน:</b> charges ขนาดใหญ่สองปีติด (FY25 และ Q3 FY26) ทำให้ GAAP เข้าใจยาก ต้องพึ่งตัวเลข adj",
-    "<b>Valuation ไม่ถูก:</b> P/E adj FY26E ~21x เมื่อ FCF ยังติดลบ ถ้า NEOM ล่าช้า = P/E compression กดดันราคา"
+    "<b>ฐาน adj สวยกว่า GAAP มาก:</b> FY26 GAAP EPS $2.39 เทียบ adj {{eps}} และ FY25 GAAP ขาดทุน — charge โครงการก้อนใหญ่สองปีติด ถ้ามีอีกตัวเลข adj จะให้ภาพดีเกินจริง",
+    "<b>หนี้:</b> หนี้รวมราว $17.8B เทียบเงินสด $1.33B (ณ 30 ก.ย. 2569) ส่วนหนึ่งเป็นของ NEOM ที่รวมในงบแต่ APD ถือหนึ่งในสาม",
+    "<b>ดำเนินโครงการค้าง:</b> ยังเหลือเงินลงทุนโครงการ energy transition เดิมราว $2B+ และ NEOM/Alberta ยังต้องเดินเครื่องให้ได้ตามแผน โรงงานในจีนอีกแห่งถูกจัดเป็น held for sale และขึ้นกับอนุญาโตตุลาการ",
+    "<b>แรงหนุนกำไรข้างเคียง:</b> ผู้บริหารคาด equity affiliate income FY27 ทรงตัว และอัตราภาษีกับดอกเบี้ยจ่ายสูงขึ้น",
+    "<b>ฮีเลียมและจีน:</b> ฮีเลียมกดกำไร FY26 และ Q1 FY27 ยังเจอราคาต่ำลง ตลาดก๊าซพื้นฐานในจีนแข่งขันสูง",
+    "<b>ไม่มีส่วนเผื่อ:</b> ถ้า P/E ลงสู่ขอบล่างหรือดอกเบี้ย/r สูงขึ้น มูลค่าจะต่ำกว่าราคาปัจจุบัน"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "Adj EPS $13.44 (guide FY2026 กลางช่วง $13.39–$13.49) × P/E 27.0x — มัธยฐาน P/E ย้อนหลัง FY21–FY24 ที่วัดจริง (4 จุด ช่วง 15.3x–29.4x, ฐาน GAAP)",
-      "D₁ = $7.24 × 1.055 = $7.64 ÷ (r 8.5% − g 5.5% = 3.0%) — ปันผลขึ้นต่อเนื่องยาวนาน payout ~54% ของ adj EPS"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~{{analyst.target}} (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา APD",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$14.69"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ที่มาตัวคูณ",
-            "ใกล้ P/E ต่ำสุดที่วัดได้ 15.3x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$23.00"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "P/E บนกำไร adjusted ย้อนหลัง (ราคาเฉลี่ยทั้งปีงบ ÷ adj EPS)",
+      "headers": [
+        "ปีงบ",
+        "adj EPS",
+        "ราคาเฉลี่ย",
+        "P/E"
+      ],
+      "rows": [
+        [
+          "FY2022",
+          "$10.25",
+          "$259.50",
+          "25.3x"
+        ],
+        [
+          "FY2023",
+          "$11.51",
+          "$292.48",
+          "25.4x"
+        ],
+        [
+          "FY2024",
+          "$12.43",
+          "$263.36",
+          "21.2x"
+        ],
+        [
+          "FY2025",
+          "$12.03",
+          "$297.33",
+          "24.7x"
+        ],
+        [
+          "FY2026",
+          "$13.45",
+          "$278.65",
+          "20.7x"
         ]
-      },
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$16.01"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ที่มาตัวคูณ",
-            "~22% ต่ำกว่ามัธยฐาน 27.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$24.20"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$17.41"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ที่มาตัวคูณ",
-            "~7% ต่ำกว่ามัธยฐาน 27.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$25.40"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      249.67,
-      336.15,
-      435.13
-    ]
-  },
-  "_sig": "sha256:2b2ad37da99d28ebe068fd438c1090127f2e3711ca27b3d4d78a11177a19604c"
+      ],
+      "note": "adj EPS จาก earnings release ของบริษัท (FY22 ใช้ตัวเลขที่ปรับใหม่ใน release FY23) · ราคาจาก Yahoo รายเดือน · มัธยฐาน 24.7x"
+    }
+  ],
+  "_sig": "sha256:fc6da623d7a54af6a31cd23df26bc27f5cfb60099e77854ef2173b865658df94"
 }
