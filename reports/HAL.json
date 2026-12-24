@@ -7,17 +7,17 @@
   "meta": {
     "company": "Halliburton Company",
     "exchange": "NYSE",
-    "sub": "Halliburton: #2 global oilfield services (OFS) • Dominant in North American completion/fracking (C&P ~60% revenue) + international Drilling & Evaluation (D&E ~40%) • NA land cyclical (rig count exposure) + international resilience (Middle East/OPEC+ NOC CapEx) • Cyclical EPS normalized at mid-cycle oil $65-70/bbl + NA rig count ~550-600 • ~2% dividend yield + buybacks",
+    "sub": "Oilfield services รายใหญ่ระดับโลก • Completion & Production ~54% และ Drilling & Evaluation ~46% ของรายได้ Q3 2026 • ต่างประเทศ ~62% / อเมริกาเหนือ ~38% • ธุรกิจวัฏจักรตามงบลงทุนของผู้ผลิตน้ำมันและก๊าซ",
     "headerTags": [
       "Energy Services",
       "Oilfield Services (OFS)"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Halliburton Q3 2026 8-K และ 10-Q (SEC)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Halliburton IR"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#CC2200",
@@ -94,15 +94,14 @@
   },
   "fundamentals": {
     "dps": 0.68,
-    "bvps": 12.73,
-    "shares": 833130367,
-    "epsForward": 2.35,
-    "netIncome": 1600000000,
-    "eps": 1.91,
-    "roe": 14.9,
-    "roa": 6.2,
-    "revenue": 22400000000,
-    "ebitda": 3100000000,
+    "bvps": 13.44,
+    "shares": 827126342,
+    "epsForward": 2.94,
+    "netIncome": 2001000000,
+    "eps": 2.38,
+    "roe": 18.8,
+    "revenue": 22476000000,
+    "ebitda": 4099000000,
     "beta": 0.7,
     "epsBasis": "gaap-ttm"
   },
@@ -116,9 +115,10 @@
       },
       "override": {
         "eps": 2.42,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "EPS mid-cycle = ค่าเฉลี่ย EPS diluted GAAP FY2023-FY2025 (2.92, 2.83, 1.50)"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS mid-cycle = ค่าเฉลี่ย EPS diluted FY2023–FY2025 (2.92 / 2.83 / 1.50) · ตัวคูณ = มัธยฐาน P/E ของ HAL เอง FY2021–2025 (13.2 / 19.6 / 12.4 / 11.8 / 16.0x = ราคาเฉลี่ยของปี ÷ EPS diluted)"
     },
     {
       "method": "pfcf",
@@ -128,10 +128,11 @@
         "multipleSource": "median5y"
       },
       "override": {
-        "fcf": 2057832006.4900002,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 2058000000,
+        "why": "FCF mid-cycle = ค่าเฉลี่ย (เงินสดจากการดำเนินงาน - capex) FY2023-FY2025"
       },
-      "family": "market"
+      "family": "market",
+      "note": "FCF mid-cycle ~$2.06B = ค่าเฉลี่ย FY2023–2025 (2,079 / 2,423 / 1,672 ล้านดอลลาร์ · เงินสดจากการดำเนินงาน − capex ไม่รวมเงินขายสินทรัพย์) ÷ หุ้นคงเหลือ 827.1M · ตัวคูณ = มัธยฐาน P/FCF FY2021–2025 บนฐานราคาเฉลี่ยปีเดียวกัน (17.2 / 25.0 / 15.7 / 12.2 / 12.3x) · ตระกูลกำไร-เงินสดเดียวกับ P/E และอิงตลาดทั้งคู่"
     }
   ],
   "fvWeights": null,
@@ -154,19 +155,20 @@
       "beta"
     ],
     "notes": {
-      "mcap": "~833M shares outstanding",
-      "peForward": "EPS FY2026e $2.35 · P/E TTM ~17.6x (EPS {{eps}})",
-      "pbv": "BVPS ~{{bvps}} (Q1 2026)",
-      "netIncome": "FY2024: $2.50B (peak cycle)",
-      "eps": "Norm. mid-cycle EPS ~$2.40",
-      "bvps": "Equity $10.8B · D/E ~0.75x",
-      "roe": "ROE ลดจาก FY2024 ที่ peak ~24%",
-      "revenue": "+0.6% YoY · C&P ~60% · D&E ~40%",
-      "ebitdaMargin": "EBITDA TTM $3.1B · norm ~$4.5B",
-      "yield": "{{dps}}/share ต่อปี · จ่ายสม่ำเสมอ",
-      "beta": "ความผันผวนต่ำกว่าตลาด · cyclical OFS"
+      "mcap": "หุ้นคงเหลือ ~827M (10-Q ณ 16 ต.ค. 2026)",
+      "peForward": "EPS consensus FY2027e $2.94 · FY2026e $2.33",
+      "pe": "EPS TTM GAAP {{eps}} · มัธยฐาน 5 ปีของ HAL 13.2x",
+      "pbv": "BVPS {{bvps}} (30 ก.ย. 2026)",
+      "netIncome": "TTM GAAP ถึง Q3 2026 · FY2025 $1.28B · FY2024 $2.50B",
+      "eps": "adj. TTM $2.39 · mid-cycle ที่ใช้ $2.42",
+      "bvps": "ส่วนของผู้ถือหุ้นบริษัท $11.1B (30 ก.ย. 2026)",
+      "roe": "TTM · FY2024 อยู่ที่ 25.2%",
+      "revenue": "TTM · YoY +1.5%",
+      "ebitdaMargin": "adj. EBITDA TTM ~$4.1B (คำนวณจาก adj. operating income + D&A)",
+      "yield": "{{dps}}/หุ้น ต่อปี ($0.17 ต่อไตรมาส)",
+      "beta": "หุ้นวัฏจักรกลุ่มบริการน้ำมัน"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · ตัวเลข TTM (งบถึง Q2 2026)"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 · ตัวเลข TTM (งบถึง Q3 2026 สิ้นสุด 30 ก.ย. 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -179,170 +181,63 @@
         "growth": -5,
         "exitMultiple": 11,
         "divCum": 2.04,
-        "desc": "น้ำมัน <$55 · NA rig ร่วง · competition เพิ่ม"
+        "desc": "ราคาน้ำมันอ่อนตัว · กิจกรรมขุดเจาะลดลง · แข่งขันด้านราคาเพิ่ม"
       },
       {
         "growth": 8,
         "exitMultiple": 13.2,
         "divCum": 2.04,
-        "desc": "NA rig ทรงตัว-ฟื้น + international ขยาย"
+        "desc": "อเมริกาเหนือทรงตัว + ต่างประเทศโต + ลดต้นทุนได้ตามแผน"
       },
       {
         "growth": 15,
         "exitMultiple": 15,
         "divCum": 2.04,
-        "desc": "NA rig ฟื้นแรง + Middle East เร่ง + pricing power"
+        "desc": "อเมริกาเหนือฟื้นแรง + ตะวันออกกลางเร่งงาน + ปรับราคาบริการได้"
       }
     ],
     "exitDp": 1,
     "baseOverride": {
-      "value": 2.35,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
+      "value": 2.33,
+      "why": "EPS consensus FY2026e (adj. 9 เดือน 1.70 + guidance Q4 0.62-0.64)"
     },
-    "note": "การประมาณการใช้ EPS ฐาน $2.35 (analyst consensus FY2026e) · P/E ออก Base 13.2x = มัธยฐานย้อนหลัง 5 ปี Base case (+8%/yr) ให้ EPS ปี 3 ~$2.96 ใกล้ consensus FY2027e ที่ $2.90 (+23% จาก 2026e) — คือเชื่อว่า EPS ฟื้นแต่ไม่เกินกว่านั้น Bear case สะท้อนความเสี่ยงจากราคาน้ำมันต่ำ/NA rig count ลดเพิ่ม ซึ่ง HAL มีความเสี่ยงสูงกว่า SLB เนื่องจากพึ่งพา NA fracking มากกว่า · ปันผล {{dps}}/yr เป็น cushion เพิ่มเติม (yield ~2%) ควรทบทวนทุก 6 เดือนตามทิศทาง rig count + oil price outlook"
+    "note": "EPS ฐาน $2.33 = consensus FY2026e ซึ่งตรงกับ adj. EPS 9 เดือน $1.70 บวก guidance Q4 $0.62–0.64 · Base (+8%/ปี) ได้ EPS ปี 3 ราว {{scn.base.end}} ใกล้ consensus FY2027e $2.94 · P/E ออก Base 13.2x = มัธยฐานย้อนหลัง 5 ปี ส่วน Bear 11x และ Bull 15x เป็นสมมติฐานของรายงาน · ปันผล {{dps}}/ปี สมมติคงที่ ควรทบทวนเมื่อมีงบไตรมาสใหม่"
   },
   "analyst": {
-    "target": 43.24,
-    "n": null,
+    "target": 43.04,
+    "n": 25,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ในรอบ 1 ปี (ต.ค. 2568 – ก.ย. 2569, ราคาปิดรายเดือน) HAL เคลื่อนไหวระหว่างจุดต่ำ $26.22 (พ.ย. 2568) ไปแตะจุดสูง $42.30 ในเดือน เม.ย. 2569 ก่อนย่อลงมาที่ {{px}} ในปัจจุบัน ตลาดตอบรับเชิงบวกต่อการฟื้นตัวของกิจกรรมอุตสาหกรรมน้ำมัน การขยายงานต่างประเทศ (Middle East/Latin America) และการปรับโครงสร้างต้นทุน ราคาปัจจุบันเทียบกับ Fair Value {{fv}} (mid-cycle normalized) อยู่ต่ำกว่าเล็กน้อย สะท้อนว่าตลาดได้ price in การฟื้นตัวของ EPS ใน FY2026–2027 ไปมากแล้ว",
-    "valuation": "FV = เฉลี่ยสองขา ($31.94 และ $38.78) แต่ทั้งสองอยู่ตระกูลเดียวกัน (กำไร/เงินสดที่ฟื้นตามวัฏจักร ผ่านตัวคูณมัธยฐานของ HAL เอง) จึงเป็นการประเมินตระกูลเดียว ไม่ใช่การยืนยันอิสระ · ความไว: ใช้ P/E ขาเดียวได้ ~$31.94 (ราคาปัจจุบัน {{px}} สูงกว่า ~5%) ใช้ P/FCF ขาเดียวได้ ~$38.78 (ต่ำกว่า ~13%) ⇒ ราคาอยู่ระหว่างสูงกว่า ~5% ถึงต่ำกว่า ~13% ของ FV แต่ละขา จึงบอกถูก/แพงไม่ชัด · ขาเดิม EV/EBITDA 7x และ FCF yield 7% ถูกถอดเพราะเป็นตัวคูณที่ตั้งเองโดยไม่มีมัธยฐานที่วัดได้ · EPS TTM {{eps}} ยังต่ำกว่า normalized $2.42 เพราะฟื้นตัวไม่เต็มรอบ (consensus FY2026e $2.35, FY2027e $2.90)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value mid-cycle {{fv}} เล็กน้อย (MOS {{mos}}) — บางเกินกว่าจะเรียกว่ามี margin of safety และอ่อนไหวต่อขาที่เลือก · EPS ที่ตลาดคาดใน FY2026–2027 อยู่ที่ $2.35–2.90 · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Buy consensus จาก 25 คน) สูงกว่าปัจจุบันราว 29% ใช้เป็นบริบทเท่านั้น ไม่ได้เป็นขาของ FV · โซนสะสมสำหรับ value investor คือ {{mos30}}–{{mos20}} (MOS 20–30%)",
-    "mos": "ราคาปัจจุบันต่ำกว่า Fair Value mid-cycle เพียงเล็กน้อย — MOS บางและอ่อนไหวต่อขาที่เลือก · รอโซนสะสม",
-    "verdictHeadline": "HAL: Leader ใน NA Fracking — ราคาใกล้ Fair Value Mid-Cycle · รอ EPS ฟื้นตัวเต็มรอบ",
-    "verdictBody": "Halliburton เป็นผู้นำอันดับ 1 ใน North America completion services (fracking/stimulation) และมีธุรกิจ Drilling & Evaluation ระดับโลก ธุรกิจฟื้นตัวจากจุดต่ำ 2025 (EPS $1.50) สู่ consensus 2026E $2.35 (+57% YoY) และ 2027E $2.90 ราคาปัจจุบัน {{px}} ใกล้ FV mid-cycle {{fv}} (MOS {{mos}}) จึงยังไม่มี margin of safety ที่พอ และ FV เป็นตระกูลเดียว (P/E + P/FCF มัธยฐานย้อนหลัง) ราคาอยู่ระหว่างสูงกว่า ~5% ถึงต่ำกว่า ~13% ของ FV แต่ละขา สำหรับ cyclical investor ที่รอโอกาส: โซนสะสม {{mos30}}–{{mos20}} (pullback จาก oil price correction/NA rig weakness) ให้ risk/reward ดีกว่า สำหรับ momentum investor: bull case ~$54 ทำได้หาก EPS ฟื้นตามแผน + multiple re-rating ปัจจัยสำคัญที่ต้องติดตาม: ราคา natural gas + NA rig count + international contract wins (Middle East)",
-    "strategy": "ราคาปัจจุบัน {{px}} ใกล้ FV mid-cycle {{fv}} (MOS {{mos}}) — ยังไม่มี margin of safety ที่พอสำหรับ value investor ในจุดนี้ หากราคาลงสู่ {{mos30}}–{{mos20}} (MOS 20–30%) จะเป็นโซนสะสมที่น่าสนใจ · สำหรับ momentum investor ที่รับ cyclical risk ได้ การ hold ที่ราคาปัจจุบันมี upside ถ้า earnings cycle ฟื้นตาม analyst consensus · ติดตาม: Baker Hughes rig count รายสัปดาห์ + ผลกระทบต่อเนื่องจาก Q2 2026 earnings ที่ประกาศแล้ว (EPS TTM {{eps}}) · งบ Q3 คาด 20 ต.ค. 2569",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคาปิด 25 ก.ย. 2569 · EPS TTM $1.91 · revenue/FCF/งบ 5 ปี · analyst consensus {{analyst.target}} จาก 25 คน · forecast FY2026e $2.35 / FY2027e $2.90 · market cap $28.03B), Yahoo Finance (ราคาตรงกัน 0% · 52wk $21.46–$43.59 · EPS TTM ตรงกัน · ROE 14.92%), Halliburton Investor Relations / SEC filings (segment mix C&P/D&E · Net Debt ~$6.1B) — ข้อมูล ณ 21 ก.ย. 2569"
+    "chart": "ราคาปิดรายเดือนในกราฟให้ผลตอบแทนรอบปี {{chg}} · กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} อยู่ต่ำกว่ามูลค่าเหมาะสม {{fv}} (กรณี mid-cycle) โดย Q3 2026 รายได้ $5.7B ทรงตัวจากไตรมาสก่อน ต่างประเทศโต 3% ขณะที่อเมริกาเหนือลดลง 5%",
+    "valuation": "FV = เฉลี่ยสองขา ({{leg1}} และ {{leg2}}) · ทั้งสองอิงตลาดและอยู่ตระกูลเดียวกัน (กำไร/เงินสด mid-cycle FY2023–2025 คูณมัธยฐานของ HAL เอง) จึงไม่ใช่การยืนยันอิสระ · ความไว (ตัวเลขคำนวณโดยรายงานนี้): ถ้าใช้ค่าเฉลี่ย 5 ปี FY2021–2025 (EPS $2.12 และ FCF $1.70B) FV จะเหลือราว $30.2 และถ้าใช้ TTM (EPS $2.38 และ FCF $1.60B) เหลือราว $30.9 ซึ่งส่วนเผื่อความปลอดภัยจะหายไปเกือบหมด · หน้าต่าง 3 ปีมีปีกำไรสูง (2023–2024) สองปี จึงควรอ่าน MOS อย่างระวัง · งบ Q3 2026: GAAP EPS $0.50 (รวมค่าด้อยค่าและรายการอื่น $107M ก่อนภาษี) · adj. EPS $0.60",
+    "gauge": "ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} คิดเป็น MOS {{mos}} ซึ่งขึ้นกับการเลือกช่วงปี mid-cycle · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Buy · 25 คน) ใช้เป็นบริบท ไม่ได้เป็นขาของ FV · โซนสะสมที่เผื่อความเสี่ยงวัฏจักรคือ {{mos30}}–{{mos20}} (MOS 20–30%)",
+    "mos": "ส่วนเผื่อความปลอดภัยมีอยู่บนฐาน mid-cycle 3 ปี แต่แทบไม่เหลือบนฐาน 5 ปีหรือ TTM · รอโซนสะสม",
+    "verdictHeadline": "HAL: ต่างประเทศชดเชยอเมริกาเหนือ — MOS ยังขึ้นกับสมมติฐาน mid-cycle",
+    "verdictBody": "Q3 2026 รายได้ $5.7B ทรงตัว adj. operating income $731M เพิ่มจาก $683M ใน Q2 และบริษัทให้กรอบเบื้องต้นปี 2027 ว่ารายได้โตระดับกลางหลักเดียว อัตรากำไรจากการดำเนินงานราว 15% โดยไม่ต้องพึ่งการฟื้นตัวของ fracking อเมริกาเหนือ · ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) แต่ FV มาจากตระกูลเดียวและไวต่อช่วงปีที่เลือกเป็น mid-cycle จึงยังไม่ใช่ส่วนเผื่อที่หนาพอสำหรับหุ้นวัฏจักร · ติดตาม: งบ Q4 ปลาย ม.ค. 2027, กิจกรรมในอเมริกาเหนือ และความไม่แน่นอนในตะวันออกกลาง",
+    "strategy": "ผู้ลงทุนเน้นคุณค่า: รอโซน {{mos30}}–{{mos20}} (MOS 20–30%) ที่รองรับกรณีกำไรต่ำกว่า mid-cycle · ผู้ถืออยู่แล้วและรับความผันผวนได้: ติดตามว่าอัตรากำไรขยับตามกรอบปี 2027 หรือไม่ · งบ Q4 2026 คาดประกาศ 26 ม.ค. 2027 (guidance ของบริษัท: รายได้ราว $5.7B, EPS $0.62–0.64)",
+    "disclaimerSources": "แหล่งข้อมูล: Halliburton Q3 2026 earnings release (8-K, 20 ต.ค. 2026) และ 10-Q ไตรมาสสิ้นสุด 30 ก.ย. 2026, ผลประกอบการ Q4 2025 และ Q1 2026 (8-K), บันทึกการประชุมผลประกอบการ Q3 2026 (The Motley Fool), StockAnalysis.com และ Yahoo Finance (ราคา, EPS, consensus, เป้านักวิเคราะห์) — ข้อมูล ณ 25 ธ.ค. 2569"
   },
   "text": {
-    "valHint": "2 วิธี (ตระกูลเดียวกัน) — ใช้ mid-cycle normalized (cyclical OFS)",
-    "disclaimerAssump": " ตัวเลข valuation อิงสมมติฐาน mid-cycle normalized ที่อาจคลาดเคลื่อน โดยเฉพาะ normalized EPS, EV/EBITDA multiple, FCF yield target และ oil price outlook หุ้น OFS มีความผันผวนสูงตามวัฏจักรราคาน้ำมัน ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
+    "valHint": "2 วิธีอิงตลาด (ตระกูลเดียวกัน) — ใช้ฐาน mid-cycle สำหรับหุ้นวัฏจักร",
+    "disclaimerAssump": " ตัวเลข valuation อิงสมมติฐานกำไรและกระแสเงินสด mid-cycle และตัวคูณย้อนหลัง ซึ่งอาจคลาดเคลื่อนได้มาก หุ้นบริการน้ำมันผันผวนสูงตามวัฏจักรราคาน้ำมัน ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
   },
   "catalysts": [
-    "<b>International expansion:</b> Middle East, Latin America (Mexico/Saudi Aramco NOC programs) เติบโตแข็งแกร่ง — HAL ดึง margin จาก international ได้ดีขึ้นต่อเนื่อง ลดการพึ่งพา NA cyclicality",
-    "<b>NA rig count recovery:</b> หาก US natural gas price ฟื้น (LNG exports + AI datacenter demand) → frac activity กลับมา → HAL ได้ประโยชน์เต็มๆ ในฐานะผู้นำ NA completion services",
-    "<b>Pricing power ใน completion services:</b> ความต้องการ high-intensity fracking (longer laterals, more proppant) เพิ่มขึ้นต่อเนื่อง — HAL มีเทคโนโลยี Zeus electric frac fleet ที่ efficient และ premium-priced",
-    "<b>FCF generation & capital return:</b> FCF สม่ำเสมอ $1.7–2.4B/yr ใช้ buyback + ลดหนี้ (Net Debt ลดจาก $6.5B → $6.1B) + ปันผล {{dps}}/yr — ROIC ดี",
-    "<b>Analyst consensus:</b> เป้าเฉลี่ย {{analyst.target}} จาก 25 analysts (consensus Buy) สะท้อนความเชื่อมั่นใน earnings recovery cycle FY2026–2027",
-    "<b>Valuation reset ต่ำกว่า peak:</b> ราคาปัจจุบัน {{px}} ต่ำกว่า 52-wk high $43.59 ราว 23% ขณะที่ fundamentals ไม่ได้แย่ลงถาวร — เป็นโอกาส entry สำหรับ cyclical investor"
+    "<b>กรอบปี 2027:</b> บริษัทคาดรายได้โตระดับกลางหลักเดียว และอัตรากำไรจากการดำเนินงานราว 15% (ดีขึ้นราว 200bp) โดยสมมติอเมริกาเหนือทรงตัว",
+    "<b>ลดต้นทุน:</b> ประหยัดเชิงโครงสร้างและสิ้นสุดค่าใช้จ่ายระบบ SAP รวมราว $250–300M ตามที่บริษัทระบุในการประชุมผลประกอบการ",
+    "<b>ต่างประเทศ:</b> รายได้ต่างประเทศ Q3 2026 โต 3% จากไตรมาสก่อน · บริษัทคาดตะวันออกกลางโตใน Q4 โดยมีงาน Jafurah หนุน",
+    "<b>อเมริกาเหนือเป็นส่วนเพิ่ม:</b> กรอบปี 2027 ไม่ได้รวมการฟื้นตัวของ fracking · หากตลาดฟื้นจะเป็น upside",
+    "<b>คืนเงินผู้ถือหุ้น:</b> Q3 2026 ซื้อหุ้นคืนราว $250M เหลือวงเงินราว $1.6B · ปันผล {{dps}}/หุ้น ต่อปี"
   ],
   "risks": [
-    "<b>NA rig count ลดเพิ่มเติม:</b> หากราคา natural gas ต่ำต่อเนื่อง/E&P capex ลด → C&P revenue (60%) กระทบหนัก — HAL sensitive ต่อ NA cycle มากกว่า SLB หลายเท่า",
-    "<b>Oil price downturn:</b> ราคาน้ำมัน Brent ต่ำกว่า $60/bbl → E&P capex freeze → ทั้ง C&P และ D&E ได้รับผลกระทบ — correlation สูง",
-    "<b>OPEC+ supply disruption:</b> การเพิ่ม supply ของ OPEC+ หรือ trade war กดราคาน้ำมัน → กระทบ international activity ที่เป็น bright spot ของ HAL",
-    "<b>Competition จาก SLB & Baker Hughes:</b> SLB มี scale ใหญ่กว่า + international mix ดีกว่า · Baker Hughes มีความแข็งแกร่งใน LNG technology — ราคาบริการอาจถูกกดในช่วง activity ต่ำ",
-    "<b>Net Debt $6.1B:</b> leverage อยู่ที่ D/E ~0.75x — ยังจัดการได้แต่หาก downcycle ยาว FCF ลดอาจกดดัน balance sheet",
-    "<b>EPS ผันผวนสูง (cyclical):</b> EPS จาก $2.92 (2023) → $2.83 (2024) → $1.50 (2025) → คาด $2.35 (2026e) — ความไม่แน่นอนสูง ยากกำหนด \"normalized\" EPS ที่แม่นยำ"
+    "<b>อเมริกาเหนืออ่อนต่อ:</b> รายได้ Q3 2026 ลดลง 5% จากไตรมาสก่อน · หากผู้ผลิตลดงบลงทุน Completion & Production จะถูกกระทบ",
+    "<b>ราคาน้ำมันขาลง:</b> การตัดงบสำรวจและผลิตกระทบทั้งสองกลุ่มธุรกิจ",
+    "<b>ตะวันออกกลาง:</b> บริษัทระบุความไม่แน่นอนจากความขัดแย้ง และต้นทุนโลจิสติกส์/เงินเฟ้อที่สูงขึ้น",
+    "<b>กระแสเงินสดต่ำกว่าฐาน mid-cycle:</b> FCF TTM $1.60B (หลัง capex) ต่ำกว่าค่าเฉลี่ย FY2023–2025 ที่ $2.06B",
+    "<b>หนี้:</b> หนี้สินระยะยาวรวมส่วนครบกำหนดใน 1 ปี $7.16B เทียบเงินสด $1.84B (30 ก.ย. 2026)",
+    "<b>กำไรผันผวนตามวัฏจักร:</b> EPS diluted $2.92 (2023) → $2.83 (2024) → $1.50 (2025) → TTM $2.38"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.42 (normalized, เฉลี่ย FY2023–FY2025 = (2.92+2.83+1.50)/3) × P/E 13.2x = $31.94 · 13.2x = มัธยฐาน P/E ย้อนหลัง 5 ปีของ HAL เอง (FY2021–2025: 13.2 / 19.6 / 12.4 / 11.8 / 16.0x = ราคาเฉลี่ยของปี ÷ EPS diluted) — มาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน",
-      "norm FCF ~$2,058M (เฉลี่ย FY2023–2025: 2,079 / 2,423 / 1,672) ÷ 833.13M หุ้นคงเหลือ = $2.47/หุ้น × P/FCF 15.7x = $38.78 · 15.7x = มัธยฐานย้อนหลัง 5 ปีของ HAL (FY2021–2025: 17.2 / 25.0 / 15.7 / 12.2 / 12.3x = ราคาเฉลี่ยปีเดียวกับ P/E ÷ FCF ต่อหุ้นจากตารางงบ) · เป็นตระกูลกำไร-เงินสดเดียวกับ P/E — นับเป็นเสียงเดียว"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$43.24 (Buy · 25 คน)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.01"
-          ],
-          [
-            "P/E ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.04"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.96"
-          ],
-          [
-            "P/E ออก",
-            "13.2x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.04"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.57"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.04"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      22.16,
-      39.08,
-      53.61
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (2026E)",
-    "legend": [
-      {
-        "text": "ราคา HAL",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fvRange": [
-      32,
-      39
-    ],
-    "cards": {
-      "pe": {
-        "v": "~14x",
-        "d": "Historical OFS range 10–18x ต่อรอบ",
-        "op": "pxOverBase",
-        "base": 2.35
-      }
-    }
-  },
-  "_sig": "sha256:adbeb3583d72bf9ff0f497679d34ee1a32dd4aa0b6efec8309d9d6bb3fb11ea7"
+  "_sig": "sha256:0fa4aefdb89f5f6b71c27fe33ee72c6125132359613b6c56c5eb4b2491156b60"
 }
