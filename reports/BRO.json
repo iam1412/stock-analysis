@@ -7,17 +7,17 @@
   "meta": {
     "company": "Brown & Brown, Inc.",
     "exchange": "NYSE",
-    "sub": "Top-5 US independent insurance brokerage • P&C / Life / Health / Employee Benefits • 30+ yr Dividend Aristocrat • Acquisition-driven compounder • 25%+ revenue CAGR (20 yr) • Daytona Beach, FL",
+    "sub": "US insurance brokerage • P&C / Employee Benefits / Specialty Distribution • เติบโตด้วย M&A รวมดีล Accession ปี 2568 • Daytona Beach, FL",
     "headerTags": [
       "Financial Services",
       "Insurance Brokerage"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Brown & Brown earnings releases (Q3 2026, FY2025, FY2023, FY2022)",
       "StockAnalysis.com",
-      "Digrin.com"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#8B5E3C",
@@ -93,28 +93,41 @@
     }
   },
   "fundamentals": {
-    "dps": 0.66,
-    "bvps": 38.69,
-    "shares": 334610357,
-    "peAvg5y": 26.5,
-    "netIncome": 1190000000,
-    "eps": 3.18,
-    "fcf": 1450000000,
-    "roe": 10,
-    "revenue": 6660000000,
-    "opMargin": 35.9,
+    "dps": 0.72,
+    "bvps": 38.54,
+    "shares": 331691829,
+    "peAvg5y": 23.3,
+    "netIncome": 1218000000,
+    "eps": 4.45,
+    "fcf": 1487000000,
+    "roe": 9.8,
+    "revenue": 6909000000,
+    "opMargin": 26.8,
     "beta": 0.6,
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "ebitda": 2454000000,
+    "netDebt": 6660000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP diluted EPS)",
+      "label": "P/E Valuation (Adjusted diluted EPS)",
       "inputs": {
-        "multiple": 26.5,
+        "multiple": 23.3,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "Adjusted EPS TTM $4.45 (FY2025 $4.26 − 9M25 $3.33 + 9M26 $3.52 ตามตารางกระทบยอดของบริษัท) × มัธยฐาน adjusted P/E FY2021–FY2025 23.3x (ช่วง 20.4–24.7x)"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/EBITDAC (Adjusted)",
+      "inputs": {
+        "multiple": 17.6,
+        "multipleSource": "median5y"
+      },
+      "family": "market",
+      "note": "EBITDAC-Adjusted TTM $2,454M × มัธยฐาน 17.6x (ช่วง 15.1–17.9x) − หนี้สุทธิ $6.66B (หนี้ $7,759M − เงินสด $1,099M ณ 30 ก.ย. 2569 ไม่รวมเงินสดรับแทนลูกค้า)"
     },
     {
       "method": "pfcf",
@@ -123,16 +136,8 @@
         "multiple": 21,
         "multipleSource": "median5y"
       },
-      "family": "market"
-    },
-    {
-      "method": "ps",
-      "label": "P/S Valuation",
-      "inputs": {
-        "multiple": 5,
-        "multipleSource": "median5y"
-      },
-      "family": "market"
+      "family": "market",
+      "note": "FCF TTM $1,487M (OCF − capex) ÷ 331.7M หุ้น × มัธยฐาน 21.0x (ช่วง 19.8–24.7x)"
     }
   ],
   "fvWeights": null,
@@ -155,20 +160,20 @@
       "beta"
     ],
     "notes": {
-      "mcap": "~334.6M shares คงเหลือ (StockAnalysis)",
-      "pe": "GAAP diluted EPS {{eps}} · forward FY2026e EPS $4.48 (ประมาณการ vendor) → fwd P/E ~14.5x",
-      "peAvg5y": "มัธยฐาน · FY2021–FY2025 ราคาเฉลี่ยปี ÷ EPS(dil) · ช่วง 21.8–31.7x",
-      "pbv": "BVPS ~{{bvps}} (ค่าเดิมในรายงาน ตรวจซ้ำกับ vendor ไม่ได้)",
-      "netIncome": "Net margin 17.9% (FY2025 18.1%)",
-      "eps": "dil · FY2025 $3.16 · FY2024 $3.46 · ฐาน GAAP ที่ถูกกดด้วย amortization จาก M&A",
-      "fcf": "FCF/หุ้น ~$4.32 · P/FCF ~15.0x",
-      "roe": "FY2025 11.2% · D/E 0.64 · debt $8.07B vs cash $0.92B",
-      "revenue": "+34.6% YoY · organic growth + M&A",
-      "opMargin": "Gross margin 56.3% · recurring revenue",
-      "yield": "{{dps}}/share · payout ~21% ของ GAAP EPS",
+      "mcap": "~331.7M หุ้น (StockAnalysis) · หุ้นคงเหลือในงบ ณ 30 ก.ย. 327M",
+      "pe": "บนฐาน adjusted EPS {{eps}} (ตัดค่าตัดจำหน่าย) · ฐาน GAAP TTM $3.18 ให้ P/E สูงกว่านี้ชัดเจน",
+      "peAvg5y": "มัธยฐาน adjusted P/E FY2021–FY2025 (ราคาเฉลี่ยปี ÷ adj. EPS)",
+      "pbv": "BVPS ~{{bvps}} (ส่วนทุนรวม $12,601M ÷ 327M หุ้น ณ 30 ก.ย. 2569)",
+      "netIncome": "กำไรส่วนบริษัท TTM · 9M26 $954M (+20.8% YoY)",
+      "eps": "adjusted dil. TTM · GAAP TTM $3.18 · 9M26 adj. $3.52 (+5.7%)",
+      "fcf": "OCF − capex TTM",
+      "roe": "หนี้ $7.76B vs เงินสด $1.10B · D/E ~0.62",
+      "revenue": "รายได้รวมตามงบบริษัท · Q3/26 +7.4% แต่ organic +1.2%",
+      "opMargin": "StockAnalysis TTM · EBITDAC-Adjusted margin ~35.5%",
+      "yield": "{{dps}}/หุ้น ต่อปี (StockAnalysis)",
       "beta": "ความผันผวนต่ำกว่าตลาด · defensive compounder"
     },
-    "hint": "ข้อมูล TTM ณ ก.ย. 2569"
+    "hint": "ข้อมูล TTM ถึง 30 ก.ย. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -178,185 +183,111 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
-        "exitMultiple": 18,
-        "divCum": 2.1,
-        "desc": "organic growth ชะลอ + M&A integration ยาก"
+        "growth": 2,
+        "exitMultiple": 15,
+        "divCum": 2.2,
+        "desc": "organic ใกล้ศูนย์ ราคาเบี้ยประกันอ่อน ตลาดให้ตัวคูณต่ำกว่าช่วงในอดีต"
       },
       {
-        "growth": 10,
-        "exitMultiple": 22,
+        "growth": 6,
+        "exitMultiple": 20,
         "divCum": 2.4,
-        "desc": "organic growth กลับมา + M&A synergy เริ่มเห็นผล"
+        "desc": "organic ฟื้นช้า ๆ บวก M&A ขนาดเล็กและซื้อหุ้นคืน"
       },
       {
-        "growth": 15,
-        "exitMultiple": 26.5,
-        "divCum": 2.6,
-        "desc": "premium hardening + M&A ขนาดใหญ่เพิ่มทั้ง organic และ EPS"
+        "growth": 11,
+        "exitMultiple": 23.3,
+        "divCum": 2.5,
+        "desc": "organic กลับมา synergy จาก Accession และตัวคูณกลับสู่มัธยฐาน"
       }
     ],
     "exitDp": 1,
-    "note": "EPS ฐาน ~{{baseEps}} (GAAP diluted TTM) · EPS ปี 3 = ฐาน × (1+g)³ · FY2021–FY2025 EPS(dil) $2.07 → $3.16 (~11%/ปี) จึงตั้ง Base +10%/ปี · Bear ใช้ P/E 18x ต่ำกว่าช่วงต่ำสุดในอดีต (21.8x) เป็น de-rating จริงจัง ทำให้ผลตอบแทนติดลบ · Bull ใช้มัธยฐาน 26.5x · ปันผลน้อย (yield ~1%) · ตัวเลข forward FY2026e EPS $4.48 ของ vendor ไม่ได้ใช้เป็นฐาน เพราะไม่ทราบนิยาม adjusted ของประมาณการ"
+    "note": "EPS ฐาน {{baseEps}} (adjusted TTM) · ปี 3 = ฐาน × (1+g)³ · adj. EPS FY2021→FY2025 $2.47→$4.26 (ฐาน 2021–2023 ผู้วิเคราะห์บวกค่าตัดจำหน่ายกลับเอง) แต่ 9M26 โตเพียง 5.7% จึงตั้ง Base 6% · P/E ออก: Bear 15x (สมมติฐานของผู้วิเคราะห์ ต่ำกว่าช่วงอดีต) Base 20x (ต่ำกว่าช่วงอดีตเล็กน้อย) Bull 23.3x (มัธยฐาน)"
   },
   "analyst": {
-    "target": 76.69,
-    "n": null,
+    "target": 76.53,
+    "n": 17,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ตามข้อมูลกราฟรายเดือน BRO ปิดที่ ~$80 ช่วง ต.ค.–ธ.ค. 2568 แล้วอ่อนลงต่อเนื่องเหลือ ~$56 ในเดือน พ.ค. 2569 (จุดต่ำของกราฟ) ก่อนฟื้นขึ้น ~$72 ในเดือน ส.ค. และปิดล่าสุดที่ {{px}} ยังต่ำกว่ามูลค่าเหมาะสม {{fv}} ({{mos}}) และต่ำกว่าช่วงบนของกรอบ 52 สัปดาห์ ($96.55) มาก สะท้อนการ re-rating ลงจากระดับ premium ก่อนหน้า",
-    "valuation": "ทุกขาใช้ตัวคูณมัธยฐานย้อนหลัง 5 ปีของ BRO เอง (ไม่ใช้ตัวคูณปัจจุบัน ไม่ใช้เป้านักวิเคราะห์ และไม่ใช้ EV/EBITDA ที่ไม่มีมัธยฐานวัดจริง) — P/E ($84) ต่ำสุดเพราะ GAAP EPS ถูกกดด้วยค่าตัดจำหน่ายจาก M&A, P/S ($99) สูงสุดเพราะรายได้ TTM โต 34.6% จากการซื้อกิจการแต่มาร์จิ้นสุทธิลดลง, P/FCF ($91) อยู่กลาง ข้อจำกัด: ตัวคูณมัธยฐานมาจากช่วงที่หุ้นซื้อขาย premium และ debt ปัจจุบัน $8.07B สูงกว่าอดีตมาก จึงควรมองกรอบ FV เป็นค่าประมาณ ที่มา: Yahoo Finance · StockAnalysis.com · Digrin.com",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า FV {{fv}} ({{mos}}) และต่ำกว่าโซน MOS 20% ({{mos20}}) แต่ยังสูงกว่า MOS 30% ({{mos30}}) เล็กน้อย สะท้อนว่าตลาด discount BRO หนักกว่าตัวคูณมัธยฐานในอดีตหลังการซื้อกิจการขนาดใหญ่ ส่วน analyst consensus target เฉลี่ย {{analyst.target}} (Hold · StockAnalysis) อยู่ใกล้ FV ของเราและต่ำกว่ากรอบบนของ FV แสดงว่า Street ยังระวังตัวในช่วงนี้ (ใช้เป็นข้อมูลเทียบเท่านั้น ไม่เป็นส่วนของ FV)",
-    "mos": "ราคาต่ำกว่า Fair Value มีนัยสำคัญ — โซนสะสมที่น่าสนใจสำหรับนักลงทุนระยะยาว",
-    "verdictHeadline": "Compounder คุณภาพสูงที่ถูก de-rate — MOS {{mos}}",
-    "verdictBody": "Brown & Brown เป็นหนึ่งในบริษัท insurance brokerage ที่ดีที่สุดในสหรัฐฯ ด้วย track record การเติบโต 25% CAGR ใน 20 ปี รูปแบบธุรกิจ recurring revenue ที่ sticky สูง และวัฒนธรรม M&A ที่พิสูจน์แล้ว ราคาปัจจุบัน {{px}} ซื้อขายที่ GAAP P/E ~20.4x ต่ำกว่ามัธยฐาน 5 ปี 26.5x ส่วนหนึ่งจาก de-rating หลัง acquisition ขนาดใหญ่และ margin สุทธิที่ลดลง แต่ debt เพิ่มเป็น $8.07B พื้นฐานระยะยาวยังแข็งแกร่ง · analyst consensus 16 คน ให้ target เฉลี่ย {{analyst.target}} (Hold) ใกล้เคียง FV เราที่ {{fv}} — MOS {{mos}} มาจากตัวคูณย้อนหลัง จึงไม่ควรตีความว่าราคาต่ำเกินไปแน่นอน",
-    "strategy": "ราคาปัจจุบัน {{px}} ต่ำกว่า MOS 20% ({{mos20}}) ของ FV {{fv}} และใกล้ MOS 30% ({{mos30}}) — ทยอยสะสมได้ในมุมมอง 3–5 ปี หากมองว่า organic growth จะกลับมาหลัง acquisition integration เสร็จ ควรติดตามงบไตรมาสถัดไป (ประกาศ 26 ต.ค. 2569 ตาม StockAnalysis) เพื่อดูสัญญาณ organic growth",
-    "disclaimerSources": "ที่มา: Yahoo Finance (finance.yahoo.com/quote/BRO), StockAnalysis.com (stockanalysis.com/stocks/bro), Digrin.com (digrin.com/stocks/detail/BRO) · งบการเงินอ้างอิง FY2025 และ TTM ล่าสุดตาม StockAnalysis · ราคา ณ {{priceDate}}"
+    "chart": "ในรอบปีที่ผ่านมา BRO อ่อนลงแรงช่วงต้นปีแล้วฟื้นกลับมา ({{chg}}) ราคาล่าสุด {{px}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} และต่ำกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}})",
+    "valuation": "ใช้ฐานกำไร adjusted ชุดเดียวกันทั้ง P/E และ EV/EBITDAC เพราะค่าตัดจำหน่ายจากดีล Accession ทำให้ GAAP EPS ต่ำกว่ากำไรเชิงดำเนินงาน บวก P/FCF จากกระแสเงินสดจริง · P/E {{leg1}} · EV/EBITDAC {{leg2}} · P/FCF {{leg3}} · ทั้งสามขาเป็นวิธีอิงตลาด (ตัวคูณมัธยฐานของ BRO เอง) จึงไม่เป็นอิสระต่อกันเต็มที่ และไม่ใช้ DCF · ความไว (สมมติฐานของผู้วิเคราะห์): ถ้าใช้ตัวคูณต่ำสุดของช่วง 5 ปีทุกขา (20.4x / 15.1x / 19.8x) มูลค่าเหมาะสมจะลดลงเหลือราว $90 (ส่วนลดจากราคาแคบลงมาอยู่ต่ำกว่า 20%)",
+    "gauge": "ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (Hold) ต่ำกว่า FV ของเรา จึงใช้เป็นข้อมูลเทียบ ไม่นำมาคิด FV",
+    "mos": "ส่วนลดจากมูลค่าเหมาะสมมาจากการสมมติว่าตัวคูณกลับสู่ระดับในอดีต ขณะที่ organic growth ตอนนี้ต่ำกว่าช่วงนั้นมาก",
+    "verdictHeadline": "ถูกกว่าตัวคูณในอดีต แต่ organic โตช้า — MOS {{mos}}",
+    "verdictBody": "งบ Q3/2569 (ประกาศ 26 ต.ค. 2569): รายได้ $1.7B (+7.4%) organic +1.2% (9M +0.3%) · adjusted EPS $1.07 (+1.9%) · GAAP EPS $0.67 · EBITDAC-Adjusted margin 34.6% จาก 36.6% (ปีก่อนมีดอกเบี้ยรับจากเงินระดมทุนรอซื้อ Accession ราว $29M) · บริษัทซื้อหุ้นคืน $750M ใน 9 เดือน ที่ราคา {{px}} หุ้นมี P/E บนฐาน adjusted {{pe}} เทียบมัธยฐาน 23.3x จึงได้ MOS {{mos}} ที่ FV {{fv}} ความคุ้มค่านี้ขึ้นกับการฟื้นของ organic growth",
+    "strategy": "ราคา {{px}} ต่ำกว่าโซน MOS 20% ({{mos20}}) ของ FV {{fv}} — ทยอยสะสมได้สำหรับมุมมอง 3 ปีขึ้นไป โดยแบ่งไม้ และรอดูงบ Q4 (กำหนดราว 25 ม.ค. 2570 ตาม StockAnalysis) ว่า organic growth ฟื้นหรือไม่",
+    "disclaimerSources": "ที่มา: Brown & Brown earnings releases (Q3 2026, FY2025, FY2023, FY2022 — SEC 8-K ex99.1), StockAnalysis.com (stockanalysis.com/stocks/bro), Yahoo Finance · งบ TTM ถึง 30 ก.ย. 2569 · ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธี (ตัวคูณมัธยฐานที่วัดจริง)"
+    "valHint": "เฉลี่ย 3 วิธีอิงตลาด (ฐาน adjusted)"
   },
   "catalysts": [
-    "<b>Insurance premium hardening:</b> P&C premiums ยังคงอยู่ในวัฏจักรขาขึ้น (hard market) หลังพายุและ catastrophe events — commission-based revenue ของ BRO โตตาม premium โดยอัตโนมัติ",
-    "<b>Acquisition engine:</b> BRO มี M&A pipeline แข็งแกร่งและวัฒนธรรมการซื้อกิจการที่พิสูจน์มากว่า 20 ปี — acquisition FY2568 ขนาดใหญ่จะเห็น synergy เต็มที่ปี 2569–70",
-    "<b>Dividend Aristocrat momentum:</b> ปรับขึ้นปันผล 30+ ปีต่อเนื่อง ล่าสุด +10% พ.ย. 2568 · payout ratio 15% ต่ำมาก ยังมีพื้นที่เพิ่มได้อีกมาก",
-    "<b>Recurring revenue model:</b> ~95% ของ revenue เป็น renewal เก่า — retention สูง, predictable, ทนต่อ economic cycle",
-    "<b>Decentralized model:</b> โครงสร้างกระจายศูนย์ช่วยรักษา talent หลัง acquisition และสร้าง culture ที่ BRO เป็นที่รู้จักในวงการ brokerage",
-    "<b>Employee benefits tailwind:</b> กลุ่ม National Programs & Benefits โตเร็วกว่าเฉลี่ย รับอานิสงส์จากการที่บริษัทต่าง ๆ เพิ่มความครอบคลุมสวัสดิการพนักงาน"
+    "<b>Accession:</b> บริษัทระบุว่าได้ทีมงานเพิ่มราว 5,000 คนจากดีลนี้ · การรวมกิจการและ synergy คือแรงหนุนกำไรช่วงถัดไป",
+    "<b>ซื้อหุ้นคืน:</b> ซื้อคืน $750M ใน 9 เดือนแรกปี 2569 ช่วยหนุนกำไรต่อหุ้น",
+    "<b>กระแสเงินสด:</b> FCF TTM ~$1.49B รองรับการลดหนี้ ปันผล และ M&A ต่อ",
+    "<b>โมเดลนายหน้าประกัน:</b> รายได้ค่านายหน้าส่วนใหญ่เกิดซ้ำตามการต่ออายุกรมธรรม์ ใช้เงินลงทุนต่ำ",
+    "<b>M&A ต่อเนื่อง:</b> การเข้าซื้อนายหน้ารายย่อยเป็นแกนการเติบโตเดิมของบริษัท"
   ],
   "risks": [
-    "<b>Organic growth slowdown:</b> ตลาดกังวล organic growth ชะลอจากระดับสูงช่วง 2564–2567 — หากต่ำกว่า 5% นานขึ้นจะกดดัน valuation ต่อ",
-    "<b>High debt post-acquisition:</b> debt $7.9B หลัง M&A ขนาดใหญ่ปี 2568 เพิ่ม financial leverage · ดอกเบี้ยสูงกดดัน EPS GAAP",
-    "<b>Goodwill & amortization:</b> goodwill/intangibles สูงมาก (>$17B จาก total assets $30B) — หาก acquisition ไม่ได้ผลต้องตัดค่า goodwill impairment",
-    "<b>Insurance market softening:</b> วัฏจักรประกัน soft market จะกดดัน premium และ commission revenue — risk ในระยะ 2–3 ปี",
-    "<b>Key talent retention:</b> โมเดล decentralized พึ่งพา local leader สูง — การลาออกของ producer เก่งคนสำคัญอาจดึง client ออกไปด้วย",
-    "<b>Valuation re-rating risk:</b> หาก interest rate สูงต่อเนื่อง investors อาจต้องการ earnings yield สูงขึ้น ทำให้ P/E ลดลงจากมัธยฐาน 26.5x เหลือ ~18–20x ได้ (Bear case)"
+    "<b>Organic growth ต่ำ:</b> Q3/26 +1.2% และ 9M26 +0.3% · CEO ระบุว่าเป็นสภาพแวดล้อมอัตราเบี้ยที่ท้าทาย",
+    "<b>ผลกระทบจากคดีความ:</b> บริษัทระบุผลกระทบต่อค่านายหน้า $16M ใน Q3 และ $44M ใน 9M จากการเสียลูกค้าและธุรกิจใหม่ของอดีตพนักงานบางส่วน เกี่ยวกับการกระทำของคู่แข่งรายหนึ่งซึ่งอยู่ระหว่างการฟ้องร้องในหลายเขตอำนาจ",
+    "<b>หนี้สูงขึ้นหลังดีล:</b> หนี้ ~$7.76B เทียบ EBITDAC-Adjusted TTM $2.45B",
+    "<b>Goodwill และสินทรัพย์ไม่มีตัวตน:</b> goodwill $15.2B และ intangibles $4.5B จากสินทรัพย์รวม $29.4B เสี่ยงด้อยค่า",
+    "<b>ตลาดประกันขาลง:</b> เบี้ยที่อ่อนลงกดค่านายหน้า",
+    "<b>De-rating ต่อ:</b> ตัวคูณในอดีตมาจากช่วงที่ organic โตสูง อาจไม่กลับไปถึง"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $3.18 (TTM) × P/E 26.5x = $84 — 26.5x คือมัธยฐาน P/E FY2021–FY2025 (ราคาเฉลี่ยปี ÷ EPS(dil) · ช่วง 21.8–31.7x) วัดบนฐาน GAAP เดียวกับ EPS ที่ใช้",
-      "FCF TTM $1,446M ÷ 334.6M หุ้น = $4.32/หุ้น × P/FCF 21.0x = $91 — 21.0x คือมัธยฐาน FY2021–FY2025 (ราคาเฉลี่ยปี × หุ้น wAvgDil ÷ FCF · ช่วง 19.8–24.7x)",
-      "Revenue TTM $6,663M ÷ 334.6M หุ้น = $19.91/หุ้น × P/S 5.0x = $99 — 5.0x คือมัธยฐาน FY2021–FY2025 (ราคาเฉลี่ยปี × หุ้น wAvgDil ÷ รายได้ · ช่วง 4.5–5.7x)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$76.69 (Hold)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.47"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.10"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ตัวคูณย้อนหลังที่ใช้ (วัดบนราคาเฉลี่ยปี)",
+      "headers": [
+        "ปี",
+        "Adj. EPS ($)",
+        "P/E",
+        "EV/EBITDAC",
+        "P/FCF"
+      ],
+      "rows": [
+        [
+          "FY2021",
+          "2.47",
+          "22.2x",
+          "16.41x",
+          "20.0x"
+        ],
+        [
+          "FY2022",
+          "2.68",
+          "23.3x",
+          "17.64x",
+          "21.0x"
+        ],
+        [
+          "FY2023",
+          "3.26",
+          "20.4x",
+          "15.06x",
+          "19.8x"
+        ],
+        [
+          "FY2024",
+          "3.84",
+          "24.7x",
+          "17.81x",
+          "24.7x"
+        ],
+        [
+          "FY2025",
+          "4.26",
+          "23.5x",
+          "17.89x",
+          "22.7x"
         ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.23"
-          ],
-          [
-            "P/E ออก",
-            "22x (ใกล้ต่ำสุดในอดีต 21.8x)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.40"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.84"
-          ],
-          [
-            "P/E ออก",
-            "26.5x (มัธยฐาน)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.60"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      62,
-      93,
-      128
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา BRO",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 91.5,
-    "fvRange": [
-      84,
-      99
-    ],
-    "legValues": [
-      null,
-      null,
-      99
-    ],
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "fvHigh",
-        "label": "กรอบบน FV"
-      }
-    ]
-  },
-  "_sig": "sha256:8a4b50cba83c76f1895c528d2ec97b382896e6ab4119706fb0a0fb281fed00a7"
+      ],
+      "note": "FY2024–2025 = adjusted EPS ของบริษัท · FY2021–2023 = adjusted EPS เดิมของบริษัท + ค่าตัดจำหน่ายหลังภาษีต่อหุ้น (ผู้วิเคราะห์คำนวณ) · EV = ราคาเฉลี่ยปี × หุ้นปรับลดถัวเฉลี่ย + หนี้ − เงินสดปลายปี · FY2025 มี Accession เพียงบางส่วนปี"
+    }
+  ],
+  "_sig": "sha256:c67011488036cfb5d6c92fba72d20e87d7a48b116c0b1ba60ff25e85bdf23555"
 }
