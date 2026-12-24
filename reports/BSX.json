@@ -13,13 +13,15 @@
       "Medical Devices",
       "Cardiovascular & MedSurg"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Boston Scientific (ผลประกอบการ Q3 2026 / Q4 2025, ประกาศดีลและตราสารหนี้)",
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Boston Scientific Investor Relations",
-      "Macrotrends"
+      "MedTech Dive",
+      "Investing.com",
+      "The Inference"
     ],
     "themeLegacy": {
       "accent": "#2660BB",
@@ -95,49 +97,77 @@
     }
   },
   "fundamentals": {
-    "bvps": 21.06,
-    "shares": 1449229526,
-    "peAvg5y": 60,
-    "eps": 3.06,
-    "grossMargin": 69,
-    "beta": 0.85,
+    "bvps": 17.68,
+    "shares": 1449473222,
+    "peAvg5y": 60.3,
+    "eps": 3.19,
+    "grossMargin": 68,
+    "beta": 0.56,
     "fy": {
       "period": "FY2025",
-      "netIncome": 2900000000,
-      "revenue": 20070000000
+      "netIncome": 2898000000,
+      "revenue": 20074000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "epsForward": 3.13
   },
   "legs": [
     {
-      "method": "dcf",
-      "label": "DCF (5 ปี)",
+      "method": "pe",
+      "label": "P/E ล่วงหน้า × มัธยฐาน peer",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "g1": 12,
+        "multiple": 17.215,
+        "multipleSource": "peer",
+        "multipleRange": [
+          15.37,
+          18.63
+        ],
+        "base": "epsForward"
+      },
+      "note": "มัธยฐาน forward P/E ของ MDT 15.4x · SYK 18.6x · ABT 18.4x · ZBH 12.1x · BDX 16.0x · EW 32.6x (StockAnalysis 24 ธ.ค. 2569) = 17.2x × consensus adj EPS FY2027e $3.13 · กรอบ 15.4–18.6x = ค่าลำดับที่ 2 และ 5 จาก 6 ตัว · ยึดตลาด (ตระกูลเดียวกับ EV/EBITDA)"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/EBITDA (TTM) × มัธยฐาน peer",
+      "role": "fv",
+      "family": "market",
+      "inputs": {
+        "multiple": 15.09,
+        "multipleSource": "peer",
+        "multipleRange": [
+          13.03,
+          16.72
+        ]
+      },
+      "override": {
+        "ebitda": 5570000000,
+        "netDebt": 11344000000,
+        "shares": 1452000000,
+        "why": "EBITDA TTM และหนี้สุทธิ ณ 30 ก.ย. 2569 ตาม StockAnalysis (หนี้ $11,953M − เงินสด $609M) · หุ้นปรับลด Q3 1,452M"
+      },
+      "note": "มัธยฐาน EV/EBITDA ของ peer ชุดเดียวกัน: MDT 13.0x · SYK 16.7x · ABT 18.5x · ZBH 10.8x · BDX 13.5x · EW 27.1x = 15.1x · EBITDA TTM $5.57B · หัก net debt $11.34B (นิยาม EV ของ StockAnalysis ไม่บวกส่วนได้เสียส่วนน้อย ~$0.24B)"
+    },
+    {
+      "method": "dcf",
+      "label": "DCF 5 ปี (บริบท — ไม่รวมใน FV)",
+      "role": "context",
+      "family": "rg",
+      "inputs": {
+        "g1": 6,
         "years1": 5,
         "tg": 4,
         "r": 9,
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 3625000000,
-        "netDebt": 12100000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 3331000000,
+        "netDebt": 11344000000,
+        "shares": 1452000000,
+        "why": "FCF TTM และหนี้สุทธิ ณ 30 ก.ย. 2569 · อัตราโต 6% เป็นสมมติฐานของรายงาน"
       },
-      "family": "rg"
-    },
-    {
-      "method": "pfcf",
-      "label": "P/FCF ตัวคูณมัธยฐานย้อนหลัง",
-      "inputs": {
-        "multiple": 43.3,
-        "multipleSource": "median5y"
-      },
-      "override": {
-        "fcf": 3521627748.1800003,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "ไม่นับใน FV: มูลค่าปลายงวด ~80% ของมูลค่าปัจจุบันรวม (เกินเกณฑ์ 75%) · FCF TTM เป็นบวก · ปรับอัตราโต 0–10% ค่าขาเปลี่ยนราว $32–54 (ไม่ถึง 2 เท่า)"
     }
   ],
   "fvWeights": null,
@@ -159,28 +189,28 @@
     "custom": [
       {
         "label": "ROE / ROIC",
-        "value": "~15.3% (TTM GAAP)",
-        "note": "ทุนหมุนเวียนดี",
-        "tone": "pos"
+        "value": "14.1% / 11.0%",
+        "note": "TTM (StockAnalysis)"
       },
       {
         "label": "FCF/Share",
-        "value": "~$2.43",
-        "note": "ไม่ปันผล · reinvest & M&A"
+        "value": "~$2.29",
+        "note": "FCF TTM $3.33B ÷ 1.452B หุ้น · ไม่จ่ายปันผล"
       }
     ],
     "notes": {
       "mcap": "1.45B หุ้นคงเหลือ (StockAnalysis)",
-      "pe": "adj EPS {{eps}} · GAAP TTM $2.47 (P/E GAAP 17.6x)",
-      "peAvg5y": "มัธยฐาน 5 ปีบน GAAP EPS (ช่วง 48.6–94x)",
-      "pbv": "BVPS ~{{bvps}}",
-      "netIncomeFy": "GAAP FY2025 · TTM $3.67B",
-      "eps": "adj; GAAP TTM EPS $2.47",
-      "bvps": "Book Value/Share",
-      "grossMargin": "สูงกว่าค่าเฉลี่ย medtech",
-      "beta": "ต่ำกว่าตลาดเล็กน้อย"
+      "pe": "ฐาน adj EPS TTM {{eps}} (Q4/25 $0.80 + 9M/26 $2.39) · GAAP TTM $2.37",
+      "peAvg5y": "มัธยฐานบน GAAP EPS FY2021–25 (ช่วง 48.6–94x) จากยุคโตสูง — ไม่ใช้ใน FV",
+      "pbv": "BVPS ~{{bvps}} (30 ก.ย. 2569)",
+      "netIncomeFy": "GAAP FY2025 · TTM $3.50B",
+      "eps": "adj TTM (ไม่ใช่ GAAP) · คาด FY2027e $3.13",
+      "bvps": "ส่วนผู้ถือหุ้นต่อหุ้น",
+      "revenueFy": "YoY +19.9% · TTM $21.07B (+8.9%)",
+      "grossMargin": "GAAP TTM",
+      "beta": "5 ปี (StockAnalysis)"
     },
-    "hint": "FY2025 (adj EPS basis)"
+    "hint": "FY2025 / TTM ถึง Q3 2026"
   },
   "scenarios": {
     "years": 3,
@@ -190,171 +220,98 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 8,
-        "exitMultiple": 18,
+        "growth": 0,
+        "exitMultiple": 12,
         "divCum": 0,
-        "desc": "WATCHMAN ชะลอ, การแข่งขัน PFA รุนแรง"
+        "desc": "EPS ไม่โต: WATCHMAN และ EP หดต่อ ตัวคูณลงไปแถวล่างสุดของ peer"
       },
       {
-        "growth": 12,
-        "exitMultiple": 22,
+        "growth": 5,
+        "exitMultiple": 16,
         "divCum": 0,
-        "desc": "FARAPULSE โต, guidance ฟื้น, re-rating กลับ"
+        "desc": "ปี 2027 ทรงตัว แล้วกลับมาโตในปี 2028–2029 พร้อมเงินประหยัดจากการปรับโครงสร้าง ตัวคูณต่ำกว่ามัธยฐาน peer เล็กน้อย"
       },
       {
-        "growth": 15,
-        "exitMultiple": 24,
+        "growth": 10,
+        "exitMultiple": 19,
         "divCum": 0,
-        "desc": "FARAPULSE blockbuster ขยายตลาดโลก, M&A สำเร็จ"
+        "desc": "ฟื้นเร็ว: ส่วนแบ่ง PFA นิ่ง WATCHMAN กลับมาโต ตลาดให้ตัวคูณระดับ SYK/ABT"
       }
     ],
     "exitDp": 0,
-    "note": "Base case adj EPS {{eps}} × (1+12%)³ = $4.30 × 22x = {{scn.base.tgt}} · Bear: {{eps}}×(1+8%)³=$3.85×18x={{scn.bear.tgt}} · Bull: {{eps}}×(1+15%)³=$4.65×24x={{scn.bull.tgt}} · P/E ออกเป็นสมมติฐาน (ไม่ผูกกับตัวคูณปัจจุบัน) และต่ำกว่ามัธยฐานย้อนหลังบน GAAP (~60x) มาก · ผลตอบแทนทุกฉากสูงมากเพราะ EPS ฐานเป็น adj และจุดเข้าต่ำ ควรอ่านเป็นฉากสมมติ · BSX ไม่จ่ายปันผล"
+    "note": "ฐาน adj EPS TTM {{eps}} (ไม่รวม Penumbra) · อัตราโตและ P/E ออกเป็นสมมติฐานของรายงาน โดยอิงช่วง forward P/E ของ peer (12.1–18.6x ไม่นับ EW) · Base {{scn.base.tgt}} · Bear {{scn.bear.tgt}} · Bull {{scn.bull.tgt}} · BSX ไม่จ่ายปันผล"
   },
   "analyst": {
-    "target": 62,
-    "n": null,
+    "target": 49.89,
+    "n": 29,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "BSX ซื้อขายราว $100 ในช่วง ต.ค.–พ.ย. 2568 ก่อนร่วงลงต่อเนื่อง จนราคาปิดรายเดือนต่ำสุดที่ $42.68 (มิ.ย. 69) ใกล้ 52w low $42.20 สาเหตุของการ de-rating ไม่ได้ตรวจยืนยันกับแหล่งปฐมภูมิในรอบนี้ ข้อเท็จจริงที่ตรวจได้คือรายได้ TTM ยังโต +13.5% YoY และ FCF TTM $3.6B ขณะที่ราคาลดลงกว่า 55% จากจุดสูง",
-    "valuation": "FV = เฉลี่ยของ 2 ตระกูลที่เป็นอิสระต่อกัน (DCF ใช้ r,g · P/FCF ใช้ตัวคูณย้อนหลังของหุ้นเอง) ⚠ ประมาณการนี้ยังไม่ผ่านการยืนยันด้วยพยานอิสระ: ห่างกันเกือบ 1.6 เท่า และ MOS เกิน 40% — ตัวคูณ P/FCF ย้อนหลังมาจากช่วงที่ตลาดให้พรีเมียมสูงกว่าปัจจุบันมาก เป้านักวิเคราะห์เฉลี่ยราว $62 (27–29 ราย) ใช้เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่ใช่ส่วนของ FV ไม่มี DDM เนื่องจากไม่ปันผล",
-    "gauge": "ราคา {{px}} อยู่ต่ำกว่าโซน MOS 30% ({{mos30}}) — โซน deep value ห่างจาก FV {{fv}} อยู่มาก (upside {{upside}}) นักวิเคราะห์ 29 รายมีเป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) ซึ่งต่ำกว่า FV ของรายงานนี้ จึงควรมองช่วง FV กว้างและยังไม่ยืนยัน",
-    "mos": "Deep Value (ยังไม่ยืนยัน) — ราคา {{px}} ต่ำกว่า FV {{fv}} มาก แต่ MOS เกิน 40% พึ่งตัวคูณย้อนหลัง จึงใช้อย่างระวัง เหมาะสำหรับนักลงทุนที่รับความเสี่ยงระยะกลางได้",
-    "verdictHeadline": "Deep Value Medtech — ราคาลงแรง ปัจจัยพื้นฐานตัวเลขยังแข็ง (ประมาณการ FV ยังไม่ยืนยัน)",
-    "verdictBody": "Boston Scientific รายได้ TTM $21.0B (+13.5%) Gross Margin 69% FCF $3.6B แต่ราคาลดลงกว่า 55% จากจุดสูง P/E GAAP 17.6x เทียบมัธยฐาน 5 ปี ~60x Fair Value {{fv}} (MOS {{mos}}) มาจากค่าเฉลี่ย DCF และ P/FCF ย้อนหลัง ซึ่งห่างกันมากและ MOS เกิน 40% จึงถือเป็นกรอบกว้างที่ยังไม่ยืนยัน นักวิเคราะห์ 29 รายเป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) ต่ำกว่า FV ของรายงานนี้ สาเหตุการร่วงยังไม่ได้ตรวจกับแหล่งปฐมภูมิ",
-    "strategy": "ราคา {{px}} ต่ำกว่า MOS 30% ({{mos30}}) ตามตัวเลขรายงานนี้ แต่ FV ยังไม่ยืนยัน — ทยอยสะสมได้เฉพาะนักลงทุนระยะกลาง-ยาว (2–3 ปี) ที่ยอมรับความไม่แน่นอน ความเสี่ยงหลัก: ประมาณการลดลงต่อและสาเหตุการร่วงที่ยังไม่ชัด",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com / Yahoo Finance / Boston Scientific Investor Relations / Macrotrends"
+    "chart": "ราคา {{chg}} โดยกรอบ 52 สัปดาห์กว้างตั้งแต่ {{range52w.lo}} ถึง {{range52w.hi}} บริษัทลด guidance ปี 2026 หลายรอบ: การเติบโตของยอดขายตามรายงานจาก 10.5–11.5% (ก.พ.) เหลือราว 4.25% (ต.ค.) และ adj EPS จาก $3.43–3.49 เหลือ $3.16–3.18 สาเหตุที่บริษัทให้ไว้คือ WATCHMAN และ electrophysiology (EP) อ่อนลง และเหตุการณ์ไซเบอร์ที่รายงานครั้งแรกเมื่อ 26 ส.ค. 2569",
+    "valuation": "FV ใช้ 2 วิธีที่ยึดตลาดทั้งคู่ (P/E ล่วงหน้า {{leg1}} และ EV/EBITDA {{leg2}}) จาก peer medtech 6 ตัวที่กำหนดไว้ก่อนคำนวณ (MDT, SYK, ABT, ZBH, BDX, EW) ช่วงตัวคูณกว้าง: forward P/E 12.1–32.6x และ EV/EBITDA 10.8–27.1x ถ้าตัด EW ซึ่งสูงผิดกลุ่มออก FV จะเหลือราว $47 ส่วน DCF ({{leg3}}) เป็นบริบทเท่านั้นเพราะมูลค่าปลายงวดเกิน 75% ของมูลค่ารวม FV เดิมของรายงาน ($85) พึ่ง DCF ที่สมมติโต 12% และตัวคูณ P/FCF ของหุ้นเองจากช่วงที่ยอดขายยังโตสูง ซึ่งไม่สะท้อนแนวโน้มปัจจุบันแล้ว จึงเปลี่ยนมาใช้ peer",
+    "gauge": "ราคา {{px}} เทียบ FV {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) คิดเป็น MOS {{mos}} จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) ใช้เป็นบริบท ไม่รวมใน FV",
+    "mos": "ส่วนเผื่อความปลอดภัยบางมาก — FV ยังไม่รวมดีล Penumbra ซึ่งในกรณีทดสอบของรายงานกด FV ลงเหลือราว $47–49",
+    "verdictHeadline": "ราคาลงแรง แต่ยังไม่ถูกมากเมื่อปี 2027 มีแนวโน้มไม่โต",
+    "verdictBody": "Q3 2026 ยอดขาย $5.14B (+1.5%) adj EPS $0.73 (ปีก่อน $0.75) GAAP EPS $0.40 บริษัทคาด Q4 ยอดขายลด 1–3% และผู้บริหารระบุว่าการทำให้ยอดขายและ adj EPS ปี 2027 โตจะเป็นเรื่องท้าทายหากไม่นับ Penumbra (Investing.com) FV {{fv}} เทียบราคา {{px}} ให้ MOS {{mos}} หุ้นจึงอยู่ใกล้มูลค่าเหมาะสม ไม่ใช่ deep value ตามที่ประเมินไว้รอบก่อน",
+    "strategy": "รอส่วนเผื่อที่มากขึ้น: {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%) สิ่งที่ต้องติดตามคือผล FTC และการปิดดีล Penumbra ในต้นปี 2027 guidance ปี 2027 ที่จะออกพร้อมงบ Q4 และทิศทางส่วนแบ่ง PFA กับปริมาณหัตถการ WATCHMAN",
+    "disclaimerSources": "ข้อมูลอ้างอิง: ข่าวผลประกอบการและประกาศของ Boston Scientific (SEC 8-K) / StockAnalysis.com / Yahoo Finance / MedTech Dive / Investing.com (ผ่าน Yahoo Finance) / The Inference · งบดุลและกระแสเงินสด ณ 30 ก.ย. 2569 จาก StockAnalysis"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ตระกูล (DCF + ตัวคูณ P/FCF ย้อนหลัง · ไม่มี DDM — ไม่ปันผล)"
+    "valHint": "2 วิธียึดตลาด (P/E + EV/EBITDA ของ peer) · DCF เป็นบริบท"
   },
   "catalysts": [
-    "<b>ผลิตภัณฑ์ electrophysiology/FARAPULSE:</b> เป็นตัวขับ growth ตามที่บริษัทรายงาน (ตัวเลขรายผลิตภัณฑ์ไม่ได้ตรวจซ้ำในรอบนี้)",
-    "<b>รายได้โตต่อเนื่อง:</b> FY25 $20.07B (+19.9%) · TTM $21.0B (+13.5%) · consensus FY26E รายได้ $21.31B",
-    "<b>FCF แข็งแรง:</b> FCF TTM $3.6B (~$2.43/หุ้น) และ Gross Margin ~69%",
-    "<b>Valuation ต่ำกว่าประวัติ:</b> P/E GAAP 17.6x เทียบมัธยฐาน 5 ปี ~60x · P/E adj ~14x",
-    "<b>นักวิเคราะห์ consensus:</b> 29 รายมีเป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) · consensus EPS FY26E $3.28",
-    "<b>M&A:</b> FCF ใช้ขยาย portfolio แบบ inorganic ต่อเนื่อง"
+    "<b>Penumbra:</b> ดีลราว $14.5B (EV) ที่ $374/หุ้น จ่ายเงินสดราว 73% หุ้น 27% · EU อนุมัติแบบมีเงื่อนไข 18 ธ.ค. 2569 (The Inference) ยังรอ FTC · คาดปิดต้นปี 2027",
+    "<b>ปรับโครงสร้าง:</b> บริษัทคาดค่าใช้จ่ายก่อนภาษี $700–800M และประหยัดต่อปีราว $500M เมื่อครบในปี 2029 (MedTech Dive)",
+    "<b>ผลิตภัณฑ์ใหม่:</b> เริ่มรับผู้ป่วยในการศึกษา Elite AF ของ WATCHMAN Elite รุ่นถัดไป (ข่าว Q3)",
+    "<b>กระแสเงินสด:</b> FCF TTM $3.33B (FY2025 $3.66B) ใช้ลดหนี้หลังดีลได้"
   ],
   "risks": [
-    "<b>สาเหตุการร่วงยังไม่ยืนยัน:</b> ราคาลง >55% ใน 12 เดือน โดยรอบนี้ไม่ได้ตรวจแหล่งปฐมภูมิ — อาจมีปัจจัยเชิงโครงสร้างที่ตัวเลข TTM ยังไม่สะท้อน",
-    "<b>การแข่งขันใน PFA/LAA:</b> คู่แข่งรายใหญ่อาจกดส่วนแบ่งและ growth",
-    "<b>Guidance/ประมาณการลดต่อ:</b> ถ้า growth ต่ำกว่า consensus ราคาอาจร่วงต่อ",
-    "<b>Valuation de-rating ยังไม่จบ:</b> ตัวคูณย้อนหลังมาจากยุคพรีเมียม อาจไม่กลับมา",
-    "<b>ไม่จ่ายปันผล:</b> นักลงทุน income ไม่ได้ผลตอบแทนระหว่างรอ — พึ่ง capital gain อย่างเดียว",
-    "<b>ความเสี่ยง M&A:</b> integration ซับซ้อน บางดีล dilutive — กดผลตอบแทนระยะสั้น"
+    "<b>EP/PFA แข่งหนัก:</b> Medtronic, J&J และ Abbott แย่งส่วนแบ่ง PFA (MedTech Dive) · ยอดขาย EP ใน Q3 ลด 5% (Investing.com)",
+    "<b>WATCHMAN หด:</b> Q3 ลด 6% หลังโตเกือบ 30% ในปี 2025 (Investing.com)",
+    "<b>หนี้หลังดีล:</b> กำหนดราคาหุ้นกู้ $3.0B และ €4.25B เมื่อ 19 พ.ย. 2569 เพื่อจ่ายดีล · S&P ปรับแนวโน้มเป็นลบ (คงอันดับ A-) โดยคาด adjusted leverage เกิน 3.6 เท่าตอนปิดดีล เทียบเกณฑ์ 2.5 เท่า (Investing.com)",
+    "<b>เจือจาง:</b> บริษัทคาด adj EPS ลดลง $0.06–0.08 ในปีแรกหลังปิดดีล (ประเมิน ม.ค. 2569 ก่อนกำหนดดอกเบี้ยหุ้นกู้)",
+    "<b>เหตุการณ์ไซเบอร์:</b> กระทบยอดขาย Q3 ราว $150M (Investing.com) และบริษัทระบุในข่าวผลประกอบการว่ากระทบการดำเนินงานและผลการเงิน",
+    "<b>ดีลไม่สำเร็จ:</b> หุ้นกู้ชุดอัตราคงที่ต้องไถ่ถอนคืนที่ 101% พร้อมดอกเบี้ยค้างจ่าย"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "FCF TTM $3,625M · โต 12%/ปี 5 ปี (สมมติฐาน) → FCF ปีที่ 5 $6,388M · terminal 4% · WACC 9% → TV $132.9B, PV(TV) $86.4B + PV(FCF 5 ปี) $20.6B = EV $107.0B − หนี้สุทธิ $12.1B (หนี้ $12,624M − เงินสด $539M) = $94.9B ÷ 1.449B หุ้น",
-      "P/FCF: FCF/หุ้น $2.43 × 43.3x (FCF TTM ≈ $3.6B ÷ 1.49B หุ้นปรับลด) — มัธยฐาน P/FCF FY2021–25 (ราคาเฉลี่ยปี ÷ FCF/หุ้น: 45.4x · 64.8x · 42.5x · 43.3x · 41.8x) · ไม่ใช้ P/E มัธยฐาน 60.3x เพราะคำนวณบน GAAP EPS ที่ถูกกดจากค่าตัดจำหน่าย ให้ค่า $149 ซึ่งสูงเกินไป"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$62 (Buy consensus)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.85"
-          ],
-          [
-            "P/E ออก",
-            "18x (สมมติฐาน)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ความไวต่อดีล Penumbra (สมมติฐานของรายงาน ไม่ใช่ประมาณการของบริษัท)",
+      "headers": [
+        "กรณี",
+        "ขา P/E",
+        "ขา EV/EBITDA",
+        "FV เฉลี่ย"
+      ],
+      "rows": [
+        [
+          "ฐานปัจจุบัน (ไม่รวมดีล)",
+          "{{leg1}}",
+          "{{leg2}}",
+          "{{fv}}"
+        ],
+        [
+          "รวมดีล: EPS −$0.07 · EBITDA Penumbra TTM",
+          "$52.7",
+          "$43.5",
+          "$48.1"
+        ],
+        [
+          "รวมดีลแบบตึง: EPS −$0.15 · ค่าธรรมเนียม $0.3B",
+          "$51.3",
+          "$43.3",
+          "$47.3"
+        ],
+        [
+          "รวมดีลแบบดี: EBITDA Penumbra $400M",
+          "$52.7",
+          "$45.5",
+          "$49.1"
         ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.30"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.65"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      69.3,
-      94.6,
-      111.6
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • ไม่รวมปันผล (ไม่มี)",
-    "legend": [
-      {
-        "text": "ราคา BSX",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 85,
-    "fvRange": [
-      64.83,
-      105.22
-    ],
-    "legValues": [
-      64.83,
-      null
-    ],
-    "cards": {
-      "revenueFy": {
-        "v": "$20.07B",
-        "d": "YoY +19.9% · TTM $21.0B"
-      }
+      ],
+      "note": "สมมติ: จ่ายเงินสด ~$11B (ตัวเลขบริษัท) · EBITDA Penumbra TTM $209M และเงินสดสุทธิ $464M (StockAnalysis) · ขายธุรกิจ coil ให้ Merit $750M โดยรายงานสมมติว่าเสีย EBITDA ~$70M · ออกหุ้นใหม่ ~41M หุ้น (ประมาณจากสัดส่วนหุ้น 27%) · ใช้ตัวคูณ peer เดิม ไม่รวม synergy · งบ Q3 ยังไม่มีเงินจากหุ้นกู้ พ.ย. (เงินสดและหนี้เพิ่มพร้อมกัน หนี้สุทธิใกล้เดิม)"
     }
-  },
-  "_sig": "sha256:df1a9262bca324c7c8253c8ebabf60268a7d665c49a5f90e0a0441c8c72a2952"
+  ],
+  "_sig": "sha256:c1c06dd5fe4ab6cb5b863907e7d52520b9f3f87c28492a0cf8f1e155d7f66315"
 }
