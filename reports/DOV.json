@@ -12,12 +12,12 @@
       "Industrials · Diversified",
       "ปันผลต่อเนื่อง"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Dover Investor Relations",
+      "Dover Q3 2026 earnings release (SEC 8-K, 22 ต.ค. 2569)",
       "Macrotrends"
     ],
     "themeLegacy": {
@@ -95,17 +95,17 @@
   },
   "fundamentals": {
     "dps": 2.1,
-    "bvps": 59.5,
-    "shares": 134680225,
+    "bvps": 57.41,
+    "shares": 133007687,
     "peAvg5y": 19.3,
-    "eps": 8.31,
-    "roe": 14.9,
-    "revenue": 8420000000,
-    "grossMargin": 40.1,
-    "beta": 1.15,
+    "eps": 8.59,
+    "roe": 15.2,
+    "revenue": 8577000000,
+    "grossMargin": 40.2,
+    "beta": 1.09,
     "fy": {
       "period": "FY2025",
-      "netIncome": 1090000000
+      "netIncome": 1094000000
     },
     "epsBasis": "gaap-ttm"
   },
@@ -117,7 +117,8 @@
         "multiple": 19.3,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "GAAP diluted EPS TTM {{eps}} × P/E มัธยฐาน 5 ปีของ DOV เอง 19.3x (ราคาเฉลี่ยของปี ÷ EPS ปีนั้น · ช่วง 9.3x–23.1x โดย FY2024 ต่ำเพราะกำไรจากการขายกิจการ)"
     },
     {
       "method": "pfcf",
@@ -127,10 +128,11 @@
         "multipleSource": "median5y"
       },
       "override": {
-        "fcf": 1151515923.75,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 1159905270,
+        "why": "FCF TTM $1,186M ÷ หุ้นปรับลดถัวเฉลี่ย 136M = $8.72/หุ้น ฐานเดียวกับที่ใช้วัดมัธยฐาน แล้วคูณกลับด้วยหุ้นคงเหลือ"
       },
-      "family": "market"
+      "family": "market",
+      "note": "ตัวคูณ 23.5x คือมัธยฐาน P/FCF 5 ปี (FY2021–FY2025 ราคาเฉลี่ยของปี ÷ FCF/หุ้น) · ตัวตั้งคือ FCF TTM หารหุ้นปรับลดถัวเฉลี่ย ฐานเดียวกัน"
     }
   ],
   "fvWeights": null,
@@ -152,17 +154,17 @@
     "notes": {
       "pe": "GAAP diluted EPS {{eps}}",
       "peAvg5y": "กรอบ 9.3x–23.1x (FY2024 มีกำไรพิเศษ)",
-      "pbv": "BVPS ~$59.5",
+      "pbv": "BVPS ~$57.4",
       "netIncomeFy": "GAAP; EPS dil $7.94 · NetM 13.5%",
-      "eps": "diluted; guidance adj FY26 $10.55–$10.75",
+      "eps": "GAAP TTM; guidance adj FY26 $10.60–$10.75",
       "bvps": "Book value per share",
-      "roe": "D/E 0.42 · FY2025 ROE 15.3%",
-      "revenue": "TTM; +7.6% YoY",
-      "grossMargin": "ขยายจาก 37.7% (FY21)",
+      "roe": "D/E 0.43 · FY2025 ROE 15.3%",
+      "revenue": "TTM; +8.2% YoY",
+      "grossMargin": "จาก 37.7% (FY21)",
       "yield": "($0.525/ไตรมาส)",
       "beta": "ความผันผวนใกล้ตลาด"
     },
-    "hint": "TTM ถึง Q2 2026 (30 มิ.ย. 69)"
+    "hint": "TTM ถึง Q3 2026 (30 ก.ย. 69)"
   },
   "scenarios": {
     "years": 3,
@@ -191,137 +193,43 @@
       }
     ],
     "exitDp": 1,
-    "note": "Base case คาดผลตอบแทน {{scn.base.ret}} ใน 3 ปี (รวมปันผล {{scn.base.div}}) อิง GAAP EPS {{eps}} เติบโต 9%/ปี และ P/E ออก 19.3x (มัธยฐานย้อนหลัง) Bear de-rating เหลือ 17x Bull 21x Bull case ได้รับแรงหนุนหากธุรกิจ data-center cooling ใน Climate & Sustainability เติบโตเร็วกว่าคาด Bear case สะท้อนความเสี่ยง industrial capex ชะลอตัว ปันผลรวม 3 ปี ({{scn.base.div}}) มาจากฐาน {{dps}}/ปี เพิ่ม cushion ในทุก scenario"
+    "note": "Base case คาดผลตอบแทน {{scn.base.ret}} ใน 3 ปี (รวมปันผล {{scn.base.div}}) อิง GAAP EPS {{eps}} เติบโต 9%/ปี และ P/E ออก 19.3x (มัธยฐานย้อนหลัง) Bear de-rating เหลือ 17x Bull 21x (อัตราเติบโตและตัวคูณฉากเป็นสมมติฐานของผู้วิเคราะห์) Bull case ได้แรงหนุนหาก Climate & Sustainability โตเร็วกว่าคาด Bear case สะท้อนความเสี่ยง industrial capex ชะลอตัว ปันผลรวม 3 ปี ({{scn.base.div}}) มาจากฐาน {{dps}}/ปี"
   },
   "analyst": {
-    "target": 245.72,
-    "n": null,
+    "target": 233.4,
+    "n": 20,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-23"
   },
   "prose": {
-    "chart": "ราคา DOV เริ่มกราฟที่ ~$181 (ต.ค. 68) ขึ้นแตะจุดสูงสุดรายเดือน $226.41 ในเม.ย. 69 ก่อนย่อกลับมาที่ {{px}} ณ {{priceDate}} แม้ Q2 2026 จะมี adj EPS $2.74 เหนือ consensus $2.72 และบริษัทปรับเป้า adj EPS ทั้งปีขึ้นเป็น $10.55–$10.75 (ตรวจกับ StockAnalysis.com) ราคาก็ยังย่อลงต่อเนื่องตั้งแต่ มิ.ย. 69",
-    "valuation": "FV = เฉลี่ยสองตระกูลอิสระ: P/E ({{fvLow}}) กับ P/FCF ({{fvHigh}}) ต่างกัน ~1.25 เท่า (ต่ำกว่าเกณฑ์ 2.0 จึงเฉลี่ยได้) ตัวคูณทั้งสองมาจากมัธยฐานย้อนหลังของ DOV เอง ไม่ได้อิงตัวคูณปัจจุบัน · P/E ใช้ GAAP EPS เพราะมัธยฐานวัดบนฐานเดียวกัน จึงต่ำกว่าฐาน adj ที่ guidance FY26 ($10.55–$10.75) · Forward P/E, เป้านักวิเคราะห์ และ DDM (yield ต่ำ) ไม่นำมาเป็นขา FV ใช้เป็นบริบทเท่านั้น · ราคา ณ {{priceDate}} เทียบ FV {{fv}}",
-    "gauge": "ราคา {{px}} อยู่เหนือ Fair Value {{fv}} เล็กน้อย ({{mos}}) หลังปรับฐานลงจากจุดสูงสุด $226 เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (ราว +31% จากราคา) เป็นมุมมองของตลาดที่แยกต่างหาก ไม่ได้อยู่ใน FV โซน MOS 20% ที่ {{mos20}} คือระดับที่น่าทยอยสะสม",
+    "chart": "กรอบราคา 52 สัปดาห์ของ DOV อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคา {{px}} ณ {{priceDate}} อยู่ในช่วงล่างของกรอบ แม้งบ Q3 2026 (ประกาศ 22 ต.ค. 2569) จะมี adj EPS $2.88 (+10% YoY) และบริษัทปรับกรอบ adj EPS ทั้งปีเป็น $10.60–$10.75",
+    "valuation": "FV = เฉลี่ยสองวิธีที่อิงตลาดทั้งคู่: P/E ({{fvLow}}) กับ P/FCF ({{fvHigh}}) ต่างกัน ~1.24 เท่า (ต่ำกว่าเกณฑ์ 2.0 จึงเฉลี่ยได้) ตัวคูณทั้งสองมาจากมัธยฐานย้อนหลังของ DOV เอง ไม่ได้อิงตัวคูณปัจจุบัน · P/E ใช้ GAAP EPS ซึ่งฐานเดียวกับที่วัดมัธยฐาน จึงต่ำกว่าฐาน adj ของ guidance FY26 ($10.60–$10.75) · ไม่ได้ใช้ DCF เป็นขา (FCF TTM เป็นบวก แต่ไม่ได้ทำแบบจำลองมาทดสอบสัดส่วน terminal value และความไว) Forward P/E, เป้านักวิเคราะห์ และ DDM (yield ต่ำ) เป็นบริบทเท่านั้น · ราคา ณ {{priceDate}} เทียบ FV {{fv}}",
+    "gauge": "ราคา {{px}} อยู่เหนือ Fair Value {{fv}} เล็กน้อย ({{mos}}) เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} เป็นมุมมองของตลาดที่แยกต่างหาก ไม่ได้อยู่ใน FV โซน MOS 20% ที่ {{mos20}} คือระดับที่น่าทยอยสะสม",
     "mos": "ราคาสูงกว่า Fair Value เล็กน้อย (MOS {{mos}}) — ยังไม่มีส่วนเผื่อความปลอดภัย · ระดับน่าสนใจอยู่ที่ {{mos30}}–{{mos20}}",
-    "verdictHeadline": "Dover — คุณภาพดี ราคาปรับฐานใกล้ Fair Value · ทยอยสะสมได้",
-    "verdictBody": "Dover เป็นกลุ่มอุตสาหกรรมปันผลต่อเนื่องที่มุ่งธุรกิจเติบโตสูง (data-center cooling, biopharma pumps) Q2 2026 adj EPS $2.74 เหนือ consensus และบริษัทปรับเป้า adj EPS ทั้งปี แต่เมื่อประเมินบนฐาน GAAP ด้วยตัวคูณมัธยฐานของตัวเอง Fair Value {{fv}} ต่ำกว่าราคา {{px}} เล็กน้อย ({{mos}}) เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} สูงกว่ามาก แต่ไม่ได้อยู่ใน FV เหมาะถือ/ทยอยสะสมเมื่อราคาย่อ มากกว่าเข้าเต็มไม้",
-    "strategy": "Dover คุณภาพดีเหมาะกับ long-term hold ราคาปัจจุบัน {{px}} เหนือ FV {{fv}} เล็กน้อย — รอเพิ่มน้ำหนักหากย่อกลับใกล้ {{mos30}}–{{mos20}} (MOS 20–30%) เป้าระยะ 3 ปี Base ~$208 · Bull ~$245 (ก่อนปันผล) อิงธีม data-center cooling และ biopharma",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com / Yahoo Finance / Dover Investor Relations / Macrotrends"
+    "verdictHeadline": "Dover — Q3 โตดี แต่ราคายังสูงกว่า Fair Value เล็กน้อย · รอจังหวะสะสม",
+    "verdictBody": "งบ Q3 2026: รายได้ $2,233.8M (+8% · organic +7%) GAAP EPS จากการดำเนินงานต่อเนื่อง $2.50 (+14%) adj EPS $2.88 (+10%) ยอดสั่งซื้อ $2,310.1M (book-to-bill ~1.03) บนฐาน GAAP ด้วยตัวคูณมัธยฐานของตัวเอง Fair Value {{fv}} เทียบราคา {{px}} ({{mos}}) เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} สูงกว่ามากแต่ไม่ได้อยู่ใน FV เหมาะถือ/ทยอยสะสมเมื่อราคาย่อ มากกว่าเข้าเต็มไม้",
+    "strategy": "Dover คุณภาพดีเหมาะกับ long-term hold ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} — รอเพิ่มน้ำหนักหากย่อเข้าใกล้ {{mos20}}–{{mos30}} (MOS 20–30%) ติดตามการส่งมอบ backlog ที่บริษัทระบุว่าส่วนสำคัญกำหนดส่งในปี 2027 และการเติบโตของ Climate & Sustainability",
+    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com / Yahoo Finance / Dover Q3 2026 earnings release (SEC 8-K) / Macrotrends"
   },
   "text": {
     "valHint": "เฉลี่ย 2 ตระกูล (GAAP EPS · P/FCF)"
   },
   "catalysts": [
-    "<b>Data-center cooling:</b> Climate & Sustainability เป็นเซกเมนต์ที่เติบโตเร็วที่สุด หนุนด้วยความต้องการระบบ thermal management สำหรับ AI infrastructure",
+    "<b>Data-center cooling:</b> Climate & Sustainability โต organic 17.9% ใน Q3 2026 และยอดสั่งซื้อ $594.1M สูงกว่ารายได้ $481.5M ของไตรมาส · ธีมระบบ thermal management สำหรับ AI infrastructure",
     "<b>Biopharma & CO₂ pumps:</b> Pumps & Process ได้ประโยชน์จากการขยายโรงงาน biopharma และระบบ CO₂ industrial ทั่วโลก",
-    "<b>Margin expansion:</b> gross margin ขยายจาก 37.7% (FY21) สู่ 40.2% (FY25) และ 40.1% (TTM) สะท้อน pricing power และ mix shift",
+    "<b>Margin:</b> gross margin จาก 37.7% (FY21) เป็น 40.2% (FY25 และ TTM) สะท้อน pricing power และ mix",
     "<b>ปันผลเพิ่มต่อเนื่อง:</b> ปรับปันผลไตรมาสเป็น $0.525 ในส.ค. 2569 (ราว {{dps}}/ปี) ส่งสัญญาณ cash flow stability",
-    "<b>Bolt-on M&A:</b> ปิดดีลซื้อ Cloeren ในส.ค. 2569 และประกาศซื้อ Leistung Engineering (ส.ค. 2569) เสริมความสามารถด้านการผลิต/cryogenic",
-    "<b>เป้านักวิเคราะห์:</b> consensus (18 ราย, Buy) เป้าเฉลี่ย {{analyst.target}} บ่งชี้ยังมี upside จากระดับปัจจุบัน (ไม่ใช้เป็นขา FV)",
-    "<b>Q2 2026 beat + ปรับเป้าขึ้น:</b> adj EPS $2.74 เหนือ consensus $2.72 รายได้ $2.19B บริษัทปรับเป้า adj EPS ทั้งปีขึ้นเป็น $10.55–$10.75 (จาก $10.45–$10.65) และรายได้โต 6–8%"
+    "<b>Bolt-on M&A:</b> บริษัทประกาศดีลซื้อกิจการขนาดเล็ก 2 รายการใน Q3 2026 และซื้อหุ้นคืนกว่า $330M ในไตรมาส",
+    "<b>เป้านักวิเคราะห์:</b> consensus (20 ราย, Buy) เป้าเฉลี่ย {{analyst.target}} (ไม่ใช้เป็นขา FV)",
+    "<b>Q3 2026:</b> adj EPS $2.88 (+10% YoY) บริษัทปรับกรอบ adj EPS ทั้งปีเป็น $10.60–$10.75 และรายได้โต 7–8% (organic 5–6%)"
   ],
   "risks": [
-    "<b>Valuation ยังไม่ถูก:</b> P/E GAAP ~{{pe}}x สูงกว่ามัธยฐาน 5 ปีที่ ~19.3x และราคาอยู่เหนือ FV ({{mos}}) ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "<b>Valuation ยังไม่ถูก:</b> P/E GAAP ~{{pe}}x สูงกว่ามัธยฐาน 5 ปีที่ 19.3x และราคาอยู่เหนือ FV ({{mos}}) ยังไม่มีส่วนเผื่อความปลอดภัย",
     "<b>Cyclical industrial:</b> รายได้พึ่งการลงทุน capex ภาคอุตสาหกรรม ซึ่งอ่อนไหวต่อวัฏจักรเศรษฐกิจและดอกเบี้ย",
-    "<b>GAAP vs adj gap:</b> GAAP EPS TTM {{eps}} ต่ำกว่า guidance adj FY26 ($10.55–$10.75) มาก — ยังไม่ได้ตรวจสาเหตุจากงบ FV จึงใช้ GAAP เพื่อให้ตรงฐานกับ P/E มัธยฐาน หาก adj เป็นตัวแทนกำไรจริงมูลค่าอาจสูงกว่านี้",
+    "<b>GAAP vs adj gap:</b> guidance FY26 adj EPS $10.60–$10.75 เทียบ GAAP $8.93–$9.08 ส่วนต่างหลักคือ purchase accounting $1.16 และ restructuring $0.51 ต่อหุ้น FV ใช้ GAAP ให้ตรงฐานกับมัธยฐาน หากตลาดยึด adj มูลค่าอาจดูสูงกว่านี้",
     "<b>Data-center theme concentration:</b> ถ้าการลงทุน AI infra ชะลอหรือ overcapacity ใน data center เซกเมนต์ Climate & Sustainability จะได้รับผลกระทบโดยตรง",
     "<b>FX และ geopolitical:</b> รายได้จากต่างประเทศ ~40% เสี่ยง USD แข็งค่าและกีดกันการค้า"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $8.31 (GAAP diluted TTM) × P/E เป้าหมาย 19.3x — มัธยฐาน P/E 5 ปีที่วัดจริงบน GAAP EPS (ช่วง 9.3x–23.1x)",
-      "FCF/Share $8.55 × P/FCF เป้าหมาย 23.5x — มัธยฐาน 5 ปีจากราคาเฉลี่ยรายปี ÷ FCF/หุ้น (FCF TTM ÷ หุ้นปรับลด 137M)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$245.72 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา DOV",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.62"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.30"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.76"
-          ],
-          [
-            "P/E ออก",
-            "19.3x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.30"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$11.68"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.30"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      163.54,
-      207.7,
-      245.17
-    ]
-  },
-  "_sig": "sha256:90498b40305d85182f53fad2d8ec089011ea7372f580738fbbf3594528f3cd4b"
+  "_sig": "sha256:ba7e4a7ca1098d11ff91adbabc0ec0bda2af77dd8bf441b2a09340eda078533e"
 }
