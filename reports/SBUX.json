@@ -7,13 +7,13 @@
   "meta": {
     "company": "Starbucks Corporation",
     "exchange": "NASDAQ",
-    "sub": "Global coffeehouse chain (~38,000 stores) • Loyalty program (34M+ active members) • Brian Niccol \"Back to Starbucks\" turnaround • China ~7,000 stores • Coffee-tea-beverage • Roastery experiences",
+    "sub": "เชนร้านกาแฟระดับโลก (41,607 สาขา ณ สิ้น FY2026) • Back to Starbucks turnaround ภายใต้ CEO Brian Niccol • จีนเปลี่ยนเป็น licensed joint venture (ถือ 40%) • Coffeehouse & Channel Development",
     "headerTags": [
       "Consumer Discretionary",
       "QSR / Coffeehouse"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
@@ -93,30 +93,31 @@
     }
   },
   "fundamentals": {
-    "eps": 1.74,
-    "dps": 2.48,
-    "shares": 1140000000,
-    "ebitda": 5400000000,
-    "revenue": 38300000000,
+    "eps": 2.72,
+    "dps": 2.52,
+    "shares": 1140100000,
+    "ebitda": 6107700000,
+    "netDebt": 9412700000,
+    "revenue": 37910600000,
     "beta": 0.98,
-    "epsForward": 2.59,
+    "epsForward": 3.2,
     "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (FY2026E EPS × มัธยฐาน 5 ปี)",
+      "label": "P/E Valuation (Adj. EPS FY2026 × มัธยฐาน P/E 5 ปี ฐาน Adj.)",
       "inputs": {
-        "multiple": 30.9,
+        "multiple": 30.3,
         "multipleSource": "median5y",
-        "base": "epsForward"
+        "medianWindow": "FY2022–FY2026"
       },
-      "baseLabel": "FY2026E consensus",
-      "family": "market"
+      "family": "market",
+      "note": "Adj. (Non-GAAP) EPS FY2026 {{eps}} × {{leg1.multiple}} = {{leg1}} · ตัวคูณคือมัธยฐานของราคาเฉลี่ยรายปีงบ ÷ Adj. EPS ของปีนั้น ซึ่งผู้วิเคราะห์คำนวณเอง: FY2022 30.3x · FY2023 28.4x · FY2024 27.3x · FY2025 44.2x · FY2026 35.0x (ช่วง 27.3–44.2x) · ตัวตั้งและตัวคูณเป็นฐาน Adj. เดียวกัน ไม่รวมกำไรจากการขายกิจการจีน"
     },
     {
       "method": "dcf",
-      "label": "DCF (FCF TTM, r 10%, g 3%)",
+      "label": "DCF (FCF FY2026, r 10%, g 3%)",
       "inputs": {
         "g1": 8,
         "years1": 5,
@@ -125,11 +126,12 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 3642000000,
+        "fcf": 3724800000,
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "FCF FY2026 ตามงบ = เงินสดจากการดำเนินงาน 4,988.4M − capex 1,263.6M · เป็น FCF หลังดอกเบี้ย จึงไม่หักหนี้สุทธิซ้ำ"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "สมมติฐานของผู้วิเคราะห์: FCF 3,724.8M โต 8%/ปี 5 ปี แล้วโตปลาย 3% คิดลดที่ 10% (cost of equity โดยประมาณ จาก rf ราว 4.5% + beta 0.98 × ERP ราว 5.5%) = {{leg2}} ต่อหุ้น · terminal value ราว 74% ของมูลค่ารวม (ไม่เกิน 75%) · เลื่อน g ช่วงแรก 4–12% ได้ราว 50–70 ต่อหุ้น (USD) · ใช้ฐาน FCF FY2025 (2,442M) ได้ราว 39"
     }
   ],
   "fvWeights": null,
@@ -138,69 +140,65 @@
       "mcap",
       "pe",
       "custom:0",
-      "custom:1",
+      "evEbitda",
       {
         "key": "revenue",
         "tone": "none"
       },
+      "custom:1",
       "custom:2",
       "custom:3",
-      "custom:4",
-      "custom:5",
       "yield",
-      "custom:6",
-      "beta"
+      "custom:4",
+      "beta",
+      "custom:5"
     ],
     "custom": [
       {
-        "label": "P/E ล่วงหน้า FY2026",
-        "value": "~{{peForward}}",
-        "note": "EPS FY2026E $2.59 (consensus StockAnalysis)",
+        "label": "P/E ล่วงหน้า FY2027",
+        "value": "~{{peForward}}x",
+        "note": "กลางช่วง guidance Adj. EPS 3.15–3.25 ดอลลาร์",
         "tone": "neu"
       },
       {
-        "label": "EV/EBITDA",
-        "value": "~26.2x",
-        "note": "EBITDA TTM $5.4B; เหนือ MCD ~17x",
+        "label": "Adj. Op. Margin",
+        "value": "11.9%",
+        "note": "FY2026 (+200 bps); GAAP 9.7%",
         "tone": "neu"
       },
       {
-        "label": "EPS Adj. (Non-GAAP)",
-        "value": "$2.13",
-        "note": "FY2025; consensus FY2026E $2.59 / FY2027E $3.12"
-      },
-      {
-        "label": "อัตรากำไร Op. Margin",
-        "value": "10.4%",
-        "note": "TTM (StockAnalysis); FY2025 9.9%",
+        "label": "FCF FY2026",
+        "value": "$3.72B",
+        "note": "capex ลดเหลือ $1.26B จาก $2.31B",
         "tone": "neu"
       },
       {
-        "label": "ROE",
-        "value": "N/A",
-        "note": "ส่วนทุนติดลบ −$8.1B (buyback)",
+        "label": "ส่วนของผู้ถือหุ้น",
+        "value": "−$7.7B",
+        "note": "ติดลบ จึงไม่ใช้ ROE / P/BV",
         "tone": "neg"
       },
       {
-        "label": "EPS ประวัติ GAAP",
-        "value": "$1.63/$3.31/$3.58",
-        "note": "FY25/FY24/FY23 — ปี 25 ต่ำสุดรอบ 5 ปี"
+        "label": "Comp. Sales Q4 FY26",
+        "value": "+7.2%",
+        "note": "Global; สหรัฐฯ +7.7%, International +0.9%",
+        "tone": "pos"
       },
       {
-        "label": "Comp. Sales Q2 FY26",
-        "value": "+7.1% (US)",
-        "note": "Global +6.2%; China +0.5% ยังอ่อน",
-        "tone": "pos"
+        "label": "GAAP EPS FY2026",
+        "value": "2.21 USD",
+        "note": "รวมกำไรขายกิจการจีน ค่าปรับโครงสร้าง และภาษี",
+        "tone": "neu"
       }
     ],
     "notes": {
       "mcap": "หุ้น 1.14B หน่วย",
-      "pe": "GAAP EPS TTM {{eps}} (ต่ำชั่วคราว)",
-      "revenue": "+4.5% YoY; FY2025 $37.2B (+2.8%)",
-      "yield": "{{dps}}/หุ้น/ปี — 62 ไตรมาสต่อเนื่อง",
-      "beta": "ใกล้เคียง S&P 500; ความผันผวนปานกลาง"
+      "pe": "บน Adj. EPS FY2026 {{eps}}",
+      "revenue": "FY2026 +2.0% YoY",
+      "yield": "{{dps}}/หุ้น/ปี — จ่ายต่อเนื่อง 66 ไตรมาส",
+      "beta": "ใกล้เคียงตลาด"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 / FY2025 สิ้นสุด ก.ย. 2568"
+    "hint": "งบ FY2026 สิ้นสุด 27 ก.ย. 2026"
   },
   "scenarios": {
     "years": 3,
@@ -208,48 +206,44 @@
     "perYear": null,
     "driver": "eps",
     "exitMetric": "pe",
+    "exitDp": 0,
     "cases": [
       {
-        "growth": -5,
+        "growth": 0,
         "exitMultiple": 18,
-        "divCum": 7.44,
-        "desc": "Turnaround ล้มเหลว"
+        "divCum": 7.56,
+        "desc": "การฟื้นตัวสะดุด กำไรไม่โตจาก FY2026 และตลาด de-rate"
       },
       {
-        "growth": 12,
+        "growth": 15,
         "exitMultiple": 25,
-        "divCum": 7.65,
-        "desc": "Turnaround ค่อยๆ ฟื้น"
+        "divCum": 7.95,
+        "desc": "ทำได้ตาม guidance FY2027 แล้วโตชะลอลง"
       },
       {
-        "growth": 25,
+        "growth": 22,
         "exitMultiple": 32,
-        "divCum": 8.1,
-        "desc": "Chipotle-like turnaround"
+        "divCum": 8.3,
+        "desc": "margin ฟื้นแรง ซื้อหุ้นคืนหนุน EPS"
       }
     ],
-    "exitDp": 0,
-    "baseOverride": {
-      "value": 2.59,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "การคาดการณ์อิง EPS FY2026E $2.59 (consensus) เป็นฐาน · <b>Base case (ฟื้นค่อยๆ)</b> ให้ผลตอบแทนรวม {{scn.base.ret}} โดยตั้ง P/E ออก 25x ต่ำกว่ามัธยฐานประวัติ 30.9x (สมมติฐานผู้วิเคราะห์) — นักลงทุนต้องพึ่ง <b>Bull case ถึงจะได้ผลตอบแทนดี</b> ซึ่งต้องอาศัย Niccol ทำซ้ำ \"Chipotle playbook\" ได้สำเร็จ (comp sales +5%+ ต่อเนื่อง + margin recovery) ปันผล {{dps}}/ปี ช่วยบรรเทา downside แต่ไม่พอป้องกัน bear case ที่ราคาอาจกลับสู่ Fair Value"
+    "note": "ฐานคือ Adj. EPS FY2026 {{eps}} · อัตราเติบโตและ P/E ออกเป็นสมมติฐานของผู้วิเคราะห์ (guidance FY2027 อยู่ที่ 3.15–3.25 ดอลลาร์ ซึ่งรวมสัปดาห์ที่ 53 กว่า 0.10 ดอลลาร์เล็กน้อย) · <b>Base case</b> ให้ผลตอบแทนรวม {{scn.base.ret}} ที่ P/E ออก 25x ซึ่งต่ำกว่ามัธยฐานประวัติ {{leg1.multiple}} · Bull ต้องอาศัยทั้งกำไรโตแรงและตัวคูณสูง"
   },
   "analyst": {
-    "target": 112,
-    "n": null,
+    "target": 111.48,
+    "n": 31,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนในกราฟเริ่มที่ $80.87 (ต.ค. 68) ช่วง Brian Niccol เพิ่งรับตำแหน่ง CEO ตลาดฟื้นกลับหลัง Q2 FY2026 (มี.ค. 69) แสดงผล US Comp +7.1% ดีกว่าคาด ราคาแตะ $105.33 (เม.ย.) และปิดสูงสุดของกราฟที่ $106.25 (ส.ค. 69) ก่อนย่อลงมาที่ {{px}} ปัจจุบัน ซึ่งยังสูงกว่ามูลค่าเหมาะสม {{fv}} ({{mos}})",
-    "valuation": "<b>dispersion gate 0.4c:</b> 2 ตระกูลอิสระ (P/E มัธยฐานประวัติ vs DCF) ห่างกัน $80/$58 = 1.38× (ไม่เกิน 2 เท่า) จึงเฉลี่ยตรงได้ — FV = ({{fvHigh}} + $58.02)/2 = $69.03 ≈ <b>{{fv}}</b> · การปรับโครงสร้างรอบนี้: ตัดขา EV/EBITDA ที่ตัวคูณ 19x เป็นค่าที่ตั้งเองโดยไม่มีมัธยฐานที่วัดได้, ตัดขา P/E FY2027 ที่ซ้ำตระกูลเดียวกับขา P/E FY2026, และเปลี่ยน P/E 32x ที่ตั้งเองเป็นมัธยฐานประวัติ 30.9x · เป้านักวิเคราะห์ $112.23 ไม่นับเป็นขา FV (ใช้เป็นบริบทเท่านั้น) · ความไว: ถ้าใช้ P/E ขาเดียว FV = $80 ถ้า DCF ขาเดียว = $58 ⇒ ทุกกรณีราคาปัจจุบัน {{px}} สูงกว่า FV · ค่าประเมินเป็นการประมาณ กรอบ {{fvLow}}–{{fvHigh}} คือช่วงระหว่างสองขา",
-    "gauge": "ราคา {{px}} อยู่ <b>สูงกว่า Fair Value {{fv}}</b> ({{mos}}) บ่งชี้ว่าตลาดกำลังฝัง premium สำหรับการฟื้นตัวที่ยังไม่เกิดขึ้นเต็มที่ โซนน่าสนใจสำหรับ value investor คือต่ำกว่า {{fv}} (ใกล้ FV) หรือ {{mos20}} (MOS 20%) โซน deep value ที่ {{mos30}} ลงมา (MOS 30%) เป้า analyst $112 เป็นเพียงมุมมองฝั่งตลาด ไม่ได้ใช้คำนวณ Fair Value",
-    "mos": "ราคาเกิน Fair Value — ไม่มี MOS; ตลาดฝัง recovery premium ล่วงหน้า (ประเมินจาก 2 ตระกูล ค่าไม่แน่นอนสูง)",
-    "verdictHeadline": "SBUX — Turnaround Story ที่น่าสนใจ แต่ราคาไม่ให้ MOS",
-    "verdictBody": "Starbucks กำลังอยู่ในจุดเปลี่ยน (inflection point) ภายใต้ CEO Brian Niccol ซึ่งพลิกฟื้น Chipotle ได้สำเร็จ Q2 FY2026 US Comp Sales +7.1% เป็นสัญญาณแรกที่ดี แต่ <b>ราคา {{px}} ได้ฝัง recovery scenario ไปแล้วเกือบทั้งหมด</b> Fair Value จาก 2 ตระกูล (P/E มัธยฐานประวัติ + DCF ที่แสดงสมมติฐานครบ) ให้ค่าเฉลี่ย {{fvLow}}–{{fvHigh}} ≈ {{fv}} ต่ำกว่าราคาปัจจุบัน นักลงทุนที่ซื้อวันนี้กำลังจ่ายค่า \"option\" ว่า Niccol จะสำเร็จเท่า Chipotle — ผลตอบแทน 3 ปี Bull {{scn.bull.ret}}; Bear {{scn.bear.ret}}",
-    "strategy": "รอจังหวะซื้อที่ {{fv}} (Fair Value) หรือต่ำกว่า เพื่อให้มี MOS; สำหรับนักลงทุนระยะยาวที่เชื่อมั่นในแบรนด์และ Niccol อาจพิจารณา DCA แต่ควรรับรู้ว่าราคาตอนนี้ฝัง \"perfect execution\" ไว้แล้ว — โซนน่าสนใจ MOS 20% ที่ {{mos20}} (FV × 0.8) หากตลาด re-rate ลงจากความกังวล China หรือ execution lag",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา/chart), StockAnalysis.com (financials/forecast), Starbucks Investor Relations (Q2 FY2026/FY2025 earnings), GuruFocus (EV/EBITDA), MarketBeat (analyst consensus) ราคา ณ {{priceDate}}"
+    "chart": "กราฟราคาปิดรายเดือนรอบหนึ่งปีสะท้อนการที่ตลาดให้น้ำหนักกับการฟื้นตัวภายใต้แผน Back to Starbucks · ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} ({{mos}})",
+    "valuation": "<b>สองตระกูลอิสระ:</b> P/E มัธยฐานของตัวเอง {{leg1}} (ยึดตลาด) และ DCF {{leg2}} (สมมติฐาน r, g) ห่างกันราว 1.4 เท่า จึงถ่วงเท่ากัน ได้ FV {{fv}} · ส่วนต่างมาจาก DCF ใช้ FCF ที่ผ่านมา ขณะที่ตัวคูณประวัติสะท้อนความคาดหวังการเติบโตของตลาด · <b>ฐานตัวเลข:</b> ใช้ Adj. EPS ทั้งตัวตั้งและตัวคูณ เพราะ GAAP FY2026 ถูกบิดจากการขายกิจการค้าปลีกจีน (กำไร 0.47 ดอลลาร์ต่อหุ้น) ค่าปรับโครงสร้าง (−0.60) และภาษีจากการเปลี่ยนนโยบายกำไรสะสมต่างประเทศ (−0.24) · FY2026 ยังมีจีนแบบ company-operated ราวครึ่งปีแรก ตั้งแต่เดือนเมษายน 2026 Boyu ถือ 60% และ Starbucks ถือ 40% พร้อมรับค่าลิขสิทธิ์ ตัวเลขบน JV เต็มปีจึงอาจต่างออกไป (ดูตารางความไว) · <b>การอ่านราคาตลาด:</b> ณ วันวิเคราะห์ DCF ต้องใช้อัตราคิดลดราว 7% (ต่ำกว่าที่ใช้ 3 จุด) หรือ FCF ตั้งต้นราว 1.8 เท่าของ FY2026 จึงจะเท่าราคา ตลาดจึงฝังการฟื้นของ margin ไว้แล้ว · ขา P/E ซึ่งไม่ใช้ r, g ก็ชี้ว่าราคาสูงกว่ามูลค่าเช่นกัน",
+    "gauge": "ราคา {{px}} อยู่ <b>สูงกว่ามูลค่าเหมาะสม {{fv}}</b> ส่วนต่างคิดเป็น MOS {{mos}} · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ใช้เป็นบริบทเท่านั้น ไม่ได้นำมาคำนวณ",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม ไม่มี MOS; ความไม่แน่นอนของการประเมินสูง",
+    "verdictHeadline": "SBUX — ธุรกิจฟื้นจริง แต่ราคาจ่ายล่วงหน้าไปมาก",
+    "verdictBody": "FY2026 comparable sales โต 6.2% และ Adj. EPS โต 28% เป็น {{eps}} พร้อม guidance FY2027 ที่ 3.15–3.25 ดอลลาร์ สัญญาณการฟื้นตัวชัดขึ้น แต่ <b>ราคา {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}}</b> (กรอบ {{fvLow}}–{{fvHigh}}) แม้ใช้กำไร guidance มาแทนก็ยังไม่มี MOS · ผลตอบแทน 3 ปี: Base {{scn.base.ret}} · Bull {{scn.bull.ret}} · Bear {{scn.bear.ret}}",
+    "strategy": "รอโซน {{fv}} หรือต่ำกว่าจึงเริ่มมีส่วนเผื่อ (MOS 20% ที่ {{mos20}}) · ผู้ถืออยู่แล้วควรติดตาม operating margin เทียบ guidance 13.5–14.0% ของ FY2027 เงินปันผลที่สูงใกล้ระดับกำไร และหนี้สินในภาวะส่วนทุนติดลบ",
+    "disclaimerSources": "แหล่งข้อมูล: Starbucks Investor Relations (ผลประกอบการ Q4/FY2026 ประกาศ 29 ต.ค. 2026 และประกาศปิดดีล JV จีน), Yahoo Finance (ราคา/chart), StockAnalysis.com (cross-check และเป้านักวิเคราะห์) ราคา ณ {{priceDate}}"
   },
   "text": {
     "valHint": "2 วิธี (2 ตระกูล)",
@@ -257,115 +251,77 @@
     "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ EPS ในอนาคต"
   },
   "catalysts": [
-    "<b>Brian Niccol \"Back to Starbucks\":</b> CEO ใหม่มีประวัติพลิกฟื้น Chipotle ได้สำเร็จ — Q2 FY2026 US Comp +7.1% เป็นสัญญาณแรกที่น่าหวัง",
-    "<b>Loyalty Program ขนาดใหญ่:</b> สมาชิก 34M+ คน ในสหรัฐฯ — ฐานรายได้ประจำที่เหนียวแน่น ใช้สะสมข้อมูลพฤติกรรมและ personalization",
-    "<b>การขยายตัวระยะยาว:</b> Niccol มีแผน 10,000 ร้านในสหรัฐฯ ระยะยาว; ตลาด international ยังมีโอกาสในตลาดเกิดใหม่",
-    "<b>Margin Recovery:</b> Non-GAAP Operating Margin ปรับตัวขึ้น YoY ใน Q2 FY2026 (+120 bps) — หากทำได้ต่อเนื่อง EPS จะฟื้นเร็วกว่าคาด",
-    "<b>เงินปันผลมั่นคง:</b> ปันผล {{dps}}/ปี (~2.6%) 62 ไตรมาสต่อเนื่อง CAGR 18% — สร้าง downside support ในตลาดผันผวน",
-    "<b>China turnaround optionality:</b> Comp +0.5% ใน Q2 FY2026 หยุดการหดตัว — หากพลิกฟื้นได้จะเป็น upside ครั้งใหญ่"
+    "<b>Back to Starbucks:</b> comparable sales Q4 FY2026 โต 7.2% (สหรัฐฯ 7.7%) และ guidance FY2027 ให้ North America โตราว 4%",
+    "<b>Margin recovery:</b> guidance Adj. operating margin FY2027 ที่ 13.5–14.0% จาก 11.9% ใน FY2026",
+    "<b>โมเดล JV ในจีน:</b> เปลี่ยนเป็นธุรกิจ licensed ใช้เงินลงทุนน้อยลง โดยยังถือ 40% และรับค่าลิขสิทธิ์",
+    "<b>ซื้อหุ้นคืน:</b> บริษัทระบุว่ามีแผนกลับมาซื้อหุ้นคืนใน FY2027 หลังไม่ได้ซื้อใน FY2026",
+    "<b>ขยายสาขา:</b> คาดเปิดสุทธิราว 1,200 สาขาใน FY2027 นำโดยตลาดต่างประเทศ",
+    "<b>เงินปันผล:</b> {{dps}}/ปี จ่ายต่อเนื่อง 66 ไตรมาส"
   ],
   "risks": [
-    "<b>Valuation แพงมาก:</b> P/E TTM ~55x, Forward P/E ~37x — ตลาดฝัง recovery expectations ไว้สูง; ถ้า turnaround ช้ากว่าคาดราคาจะปรับลงรุนแรง",
-    "<b>China competition:</b> Luckin Coffee, Cotti Coffee ขยายอย่างรวดเร็วด้วยราคาต่ำกว่ามาก; consumer spending อ่อนแอในจีน — ยากจะฟื้นเร็ว",
-    "<b>ส่วนทุกติดลบ (Negative Equity):</b> Buyback aggressive ทำให้ equity −$8.1B, debt $26.6B — ความยืดหยุ่นทางการเงินจำกัดในภาวะวิกฤต",
-    "<b>Labor cost & unionization:</b> พนักงานในสหรัฐฯ รวมกลุ่มสหภาพมากขึ้น — กดดัน operating costs; ยากต่อการ efficiency ในระยะสั้น",
-    "<b>Execution risk:</b> Niccol อาจใช้เวลานานกว่าคาดใน Starbucks ซึ่งซับซ้อนกว่า Chipotle มาก (ร้านในห้างสรรพสินค้า/licensed stores/international)",
-    "<b>Coffee price inflation:</b> ราคากาแฟดิบ (Arabica) ผันผวนสูง — อาจกดดัน gross margin หากราคาขายปลีกปรับขึ้นได้ยาก"
+    "<b>Valuation สูง:</b> ตลาดฝังการฟื้นของกำไรไว้แล้ว หาก margin ต่ำกว่า guidance ตัวคูณอาจหดแรง",
+    "<b>ส่วนของผู้ถือหุ้นติดลบ:</b> ส่วนทุน −$7.7B หนี้ที่มีดอกเบี้ย $13.3B ยังไม่รวมหนี้สินสัญญาเช่า $9.1B",
+    "<b>ปันผลใกล้ระดับกำไร:</b> ปันผลต่อหุ้นราว 93% ของ Adj. EPS และจ่ายจริง $2.82B เทียบ FCF $3.72B",
+    "<b>คุณภาพ FCF:</b> FY2026 ได้แรงหนุนจากภาษีเงินได้ค้างจ่ายที่เพิ่มขึ้น $427M และ capex ที่ลดลงมาก",
+    "<b>การแข่งขันและกำลังซื้อ:</b> คู่แข่งราคาต่ำโดยเฉพาะในจีน และผู้บริโภคที่ระวังการใช้จ่าย",
+    "<b>ต้นทุน:</b> ราคาเมล็ดกาแฟและค่าแรงผันผวน กดดัน margin ได้"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.59 (FY2026E consensus StockAnalysis) × 30.9x = $80.03 — 30.9x คือมัธยฐาน P/E ย้อนหลัง 5 ปีงบ (ราคาเฉลี่ยของปี ÷ EPS diluted: 57.8x / 27.3x / 28.0x / 31.7x / 30.9x — ช่วงกว้าง 27.3–57.8x) ที่มาจากประวัติ ไม่ได้อิงตัวคูณปัจจุบัน · หมายเหตุ: มัธยฐานคิดบน GAAP EPS แต่ตัวตั้ง $2.59 เป็น consensus (อิง adjusted) จึงอาจสูงกว่าฐานเดียวกันเล็กน้อย",
-      "สมมติฐานของผู้วิเคราะห์เอง: FCF TTM $3,642M (StockAnalysis) โต 8%/ปี 5 ปี, r 10%, g ปลาย 3%, FCF หลังดอกเบี้ยจึงไม่หักหนี้สุทธิซ้ำ · FCF ปี1–5 = $3,933M / $4,248M / $4,588M / $4,955M / $5,351M → PV = $3,576M / $3,511M / $3,447M / $3,384M / $3,323M รวม $17,240M · TV = $5,351M × 1.03 ÷ (10% − 3%) = $78,740M → PV $48,892M (74% ของมูลค่ารวม) · รวม $66,132M ÷ 1.1398B หุ้นคงเหลือ = $58.02 · ตระกูลสมมติฐาน (r,g) ต่างจากขา P/E · ฐาน FCF TTM สูงกว่า FY2025 ($2,442M) จึงไม่หวือหวากว่านี้"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (FY2026E consensus) • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$112 (Buy — 31 นักวิเคราะห์)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา SBUX",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.22"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.44"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ความไวของมูลค่าเหมาะสม (USD ต่อหุ้น)",
+      "headers": [
+        "กรณี",
+        "ขา P/E",
+        "ขา DCF",
+        "FV"
+      ],
+      "rows": [
+        [
+          "ฐานของรายงาน",
+          "{{leg1}}",
+          "{{leg2}}",
+          "{{fv}}"
+        ],
+        [
+          "r 9.5%",
+          "82.4",
+          "64.0",
+          "73.2"
+        ],
+        [
+          "r 10.5%",
+          "82.4",
+          "55.3",
+          "68.9"
+        ],
+        [
+          "FCF หักภาษีค้างจ่ายที่เพิ่มขึ้นออก",
+          "82.4",
+          "52.5",
+          "67.5"
+        ],
+        [
+          "จีนแบบ JV: กำไรและ FCF ต่ำลง 10% (สมมติ)",
+          "74.2",
+          "53.4",
+          "63.8"
+        ],
+        [
+          "กำไรและ FCF สูงขึ้น 10% (สมมติ)",
+          "90.7",
+          "65.3",
+          "78.0"
+        ],
+        [
+          "P/E บน guidance FY2027 ตัดสัปดาห์ที่ 53 (ราว 3.10)",
+          "93.9",
+          "59.3",
+          "76.6"
         ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.64"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.65"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +25%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.06"
-          ],
-          [
-            "P/E ออก",
-            "32x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.10"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      39.97,
-      90.97,
-      161.88
-    ]
-  },
-  "_sig": "sha256:969d466e40b6033cb50a6b70638a2d12770f8508a854b3df3df5055c76e8b9f8"
+      ],
+      "note": "ตัวเลข ±10% เป็นสมมติฐานของผู้วิเคราะห์ ไม่ใช่ตัวเลขบริษัท · ณ ราคาวันวิเคราะห์ MOS ของทุกกรณีอยู่ราว −65% ถึง −35% จึงยังไม่มีกรณีใดพลิกเป็นบวก"
+    }
+  ],
+  "_sig": "sha256:32cada7d3b675a541fecd93968efde7acc83517f3227ab536b9bc319f22b5c92"
 }
