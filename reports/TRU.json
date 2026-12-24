@@ -7,19 +7,19 @@
   "meta": {
     "company": "TransUnion",
     "exchange": "NYSE",
-    "sub": "Credit bureau & data analytics • US Markets + International (India, UK, Africa) • Lending, insurance, tenant screening • Deleveraging post-PE",
+    "sub": "Credit bureau & data analytics • US Markets + International (India, UK, Africa, Latin America) • Lending, insurance, tenant screening",
     "headerTags": [
       "Financial Data & Analytics",
       "Credit Bureau"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "TransUnion earnings releases (Q3 2026, FY2025, FY2023, FY2022)",
       "StockAnalysis",
-      "Finviz"
+      "Yahoo Finance"
     ],
-    "priceNote": "StockAnalysis · Yahoo แสดงจุดสูง $89.25",
+    "priceNote": "ราคาและกรอบ 52 สัปดาห์จาก Yahoo Finance",
     "themeLegacy": {
       "accent": "#1565C0",
       "accentDark": "#0D47A1",
@@ -94,21 +94,55 @@
     }
   },
   "fundamentals": {
-    "eps": 3.79,
-    "dps": 0.5,
-    "bvps": 24.26,
-    "shares": 191600000,
-    "epsForward": 4.75,
-    "roe": 15.8,
+    "eps": 4.11,
+    "dps": 0.54,
+    "bvps": 25.43,
+    "shares": 190700000,
+    "epsForward": 4.845,
+    "roe": 17,
     "roa": 6.1,
     "grossMargin": 58.8,
     "beta": 1.53,
-    "netDebt": 4820000000,
-    "fcf": 788000000,
-    "ebitda": 1433000000,
+    "netDebt": 4573500000,
+    "fcf": 910000000,
+    "ebitda": 1775500000,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
+    {
+      "method": "pe",
+      "label": "P/E บน Adjusted EPS — มัธยฐานของตัวเอง FY2021–25",
+      "inputs": {
+        "multiple": 21.71,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          20.36,
+          22.02
+        ]
+      },
+      "override": {
+        "eps": 4.73,
+        "why": "Adjusted Diluted EPS TTM = FY2025 4.30 − 9M25 3.23 + 9M26 3.66 (เอกสารผลประกอบการบริษัท)"
+      },
+      "family": "market",
+      "note": "ตัวคูณรายปี = ราคาปิดรายเดือนเฉลี่ยของปี ÷ Adj. EPS ปีนั้น: 31.0x, 21.7x, 20.3x, 22.0x, 20.4x (กรอบความไว = เปอร์เซ็นไทล์ 25–75)"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/Adj. EBITDA — มัธยฐานของตัวเอง FY2021–25",
+      "inputs": {
+        "multiple": 14.22,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          13.55,
+          15.07
+        ]
+      },
+      "family": "market",
+      "note": "EV รายปี = ราคาเฉลี่ย × หุ้นปรับลด + หนี้ − เงินสดสิ้นปี: 21.7x, 15.1x, 13.6x, 14.2x, 13.1x · ตัวตั้ง Adj. EBITDA TTM $1,775.5M หนี้สุทธิ $4,573.5M ณ 30 ก.ย. 2569"
+    },
     {
       "method": "dcf",
       "label": "DCF (FCF ถึงผู้ถือหุ้น) — กรณีฐาน",
@@ -121,18 +155,27 @@
       },
       "override": {
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "FCF หลังดอกเบี้ยเป็นกระแสเงินสดของผู้ถือหุ้น จึงคิดลดที่ต้นทุนส่วนทุนและไม่หักหนี้ซ้ำ"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "FCF TTM $910M โต 8%/ปี 5 ปี · TV ราว 74% ของมูลค่า"
     },
     {
-      "method": "declared",
+      "method": "dcf",
       "label": "DCF (FCF ถึงผู้ถือหุ้น) — กรณีระมัดระวัง",
       "inputs": {
-        "value": 65.13,
-        "basis": "other"
+        "g1": 6,
+        "years1": 5,
+        "tg": 2.5,
+        "r": 10,
+        "rfCurrency": "USD"
       },
-      "family": "rg"
+      "override": {
+        "netDebt": 0,
+        "why": "FCF หลังดอกเบี้ยเป็นกระแสเงินสดของผู้ถือหุ้น จึงไม่หักหนี้ซ้ำ"
+      },
+      "family": "rg",
+      "note": "ตระกูลเดียวกับ DCF กรณีฐาน (นับรวมเป็นหนึ่งเสียง) · โต 6%/ปี g ปลายทาง 2.5% · TV ราว 72%"
     }
   ],
   "fvWeights": null,
@@ -172,35 +215,35 @@
     ],
     "custom": [
       {
-        "label": "Adj. EPS Q2/2026",
-        "value": "$1.23",
-        "note": "บีตคาด $1.15 · diluted $0.74 (จาก $0.56)",
+        "label": "Adj. EPS Q3/2026",
+        "value": "$1.25",
+        "note": "จาก $1.10 ใน Q3/2025 · diluted EPS $0.81 (จาก $0.49)",
         "tone": "pos"
       },
       {
-        "label": "รายได้ Q2/2026",
-        "value": "$1,310M",
-        "note": "+15% YoY · บีตคาด $1.28B",
+        "label": "รายได้ Q3/2026",
+        "value": "$1,313M",
+        "note": "+12% YoY · organic constant currency +7.6%",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~191.6M shares",
-      "pe": "GAAP diluted EPS {{eps}} TTM (StockAnalysis $3.78)",
-      "peForward": "Adj. EPS guide $4.75–$4.83",
+      "mcap": "หุ้นคงเหลือ ~190.7M",
+      "pe": "GAAP diluted EPS {{eps}} TTM รวมกำไรจากการซื้อกิจการ Mexico $225.5M",
+      "peForward": "Adj. EPS guide FY26 $4.81–$4.88",
       "pbv": "BVPS ~{{bvps}} (มีหนี้สูง)",
-      "eps": "Adj. EPS guide FY26 $4.75–$4.83",
-      "bvps": "Book value / share (ล่าสุดที่มีข้อมูล)",
-      "roe": "ROIC ~6.9% (heavy debt)",
-      "grossMargin": "Op. margin 18.0% · EBITDA margin 30.3% (FY25)",
-      "yield": "{{dps}}/yr · Payout ~20%",
+      "eps": "GAAP TTM · Adj. EPS TTM $4.73",
+      "bvps": "ส่วนของผู้ถือหุ้น TransUnion $4,850M ณ 30 ก.ย. 2569",
+      "roe": "รวมกำไรครั้งเดียวจากดีล Mexico",
+      "grossMargin": "Op. margin 19.4% (TTM)",
+      "yield": "{{dps}}/ปี (ปันผลรายไตรมาสใหม่ $0.135)",
       "beta": "ความผันผวนสูงกว่าตลาด",
-      "netDebt": "Debt $5.66B − Cash $0.84B · D/E ~1.13x (TTM)",
-      "fcf": "FCF yield ~5.7% ของ Market Cap · FY25 $662M",
-      "evEbitda": "EV ≈ Market Cap + Net Debt ÷ Adj. EBITDA FY25 $1,433M",
-      "analystTarget": "Buy consensus · Yahoo $97.90 (n=21) / StockAnalysis {{analyst.target}}"
+      "netDebt": "หนี้ $5,457M − เงินสด $883M · leverage ratio 2.5x",
+      "fcf": "FCF TTM · FY25 $662M",
+      "evEbitda": "EV ÷ Adj. EBITDA TTM $1,775.5M",
+      "analystTarget": "Buy consensus · StockAnalysis {{analyst.target}} (n=21)"
     },
-    "hint": "ข้อมูล TTM / Q2 2569 · ณ 30 ก.ค. 2569"
+    "hint": "ข้อมูล TTM ณ Q3/2026 (งบ 30 ก.ย. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -210,164 +253,67 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 5,
+        "growth": 3,
         "exitMultiple": 11,
-        "divCum": 1.5,
-        "desc": "อัตราดอกเบี้ยสูงนาน กดตลาดสินเชื่อ momentum จาก Q2 ไม่ต่อเนื่อง"
+        "divCum": 1.75,
+        "desc": "ดอกเบี้ยสูงกดปริมาณสินเชื่อ โดยเฉพาะ mortgage ตลาดให้ตัวคูณต่ำลงอีก"
       },
       {
-        "growth": 11,
-        "exitMultiple": 14.5,
-        "divCum": 1.5,
-        "desc": "guidance FY26 ที่ปรับเพิ่มยืนได้ + international ขยายตัวต่อเนื่อง"
+        "growth": 10,
+        "exitMultiple": 17,
+        "divCum": 1.75,
+        "desc": "กำไรโตใกล้อัตราที่บริษัทให้แนวโน้ม ตัวคูณฟื้นบางส่วนแต่ยังต่ำกว่ามัธยฐานของตัวเอง"
       },
       {
-        "growth": 16,
-        "exitMultiple": 18,
-        "divCum": 1.5,
-        "desc": "ดอกเบี้ยลด + India/EM โตเร็ว + ลดหนี้เร็ว + P/E re-rate ขึ้น"
+        "growth": 13,
+        "exitMultiple": 21.7,
+        "divCum": 1.75,
+        "desc": "สินเชื่อฟื้น ต่างประเทศโตเร็ว ลดหนี้ได้ และตัวคูณกลับสู่มัธยฐาน FY2021–25"
       }
     ],
     "exitDp": 1,
     "baseOverride": {
-      "value": 4.7893,
-      "why": "EPS ฐานฉากถอดกลับจากราคาเป้าที่พิมพ์"
+      "value": 4.845,
+      "why": "จุดกลาง Adj. EPS guide FY2026 ($4.81–$4.88)"
     },
-    "note": "Base case ใช้ EPS ฐาน = guidance FY26 ที่ปรับเพิ่มหลัง Q2 beat ($4.75–$4.83, กลาง $4.79) แล้วโต ~11%/ปีต่อจากนั้น × P/E 14.5x (ตัวคูณที่ FV จาก DCF สื่อ: FV ÷ adj. EPS guide $4.79 ≈ 14.6x — ไม่ใช่ตัวคูณปัจจุบันของตลาด) · Bear 11x, Bull 18x เป็นสมมติฐานฉาก Bull case เป็นไปได้ถ้า Fed ลดดอกเบี้ยหนุนตลาดสินเชื่อ + India/EM growth accelerate + leverage ลดเร็วกว่าคาด Bear case เกิดถ้าอัตราดอกเบี้ยสูงต่อเนื่องกดความต้องการสินเชื่อ P/E ยังถูก re-rate ลง ผลตอบแทนปันผล ~0.7%/ปี (ค่อนข้างต่ำ เน้น growth มากกว่า income) · คำนวณ ณ 22 ก.ย. 2569"
+    "note": "ฉากใช้ EPS ฐาน = จุดกลาง Adjusted EPS guide FY2026 ($4.845) และ P/E บนฐาน adjusted · ตัวคูณออก Bear 11x / Base 17x / Bull 21.7x และอัตราโตเป็นสมมติฐานของผู้วิเคราะห์ Base และ Bull อาศัยตัวคูณที่สูงกว่าระดับปัจจุบัน หากตลาดไม่ re-rate ผลตอบแทนจะใกล้อัตราโตของกำไรบวกปันผล"
   },
   "analyst": {
-    "target": 97.86,
-    "n": null,
+    "target": 89.9,
+    "n": 21,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "TRU ร่วงจากจุดสูงในกรอบ 52 สัปดาห์ที่ $94.23 ลงแตะจุดต่ำสุดของกราฟที่ $69.19 ใน มี.ค. 69 จากแรงกดดันดอกเบี้ยสูงต่อตลาดสินเชื่อ ก่อนฟื้นตัวแรงหลังผลประกอบการ Q2/2026 ที่รายงาน 28 ก.ค. 2569 ขึ้นไปแตะ $84.91 ใน ส.ค. 69 แล้วปรับฐานลงมาที่ {{px}} ณ {{priceDate}} แรงหนุนช่วงฟื้นตัวคือ Adjusted EPS $1.23 (บีตคาด $1.15), diluted EPS $0.74 (จาก $0.56 ปีก่อน), revenue $1,310M (+15% YoY, บีตคาด $1.28B) และบริษัทปรับเพิ่ม guidance FY2026 เป็น adj. diluted EPS growth 11–12% ($4.75–$4.83) หุ้นพุ่ง +10.44% ในวันประกาศงบ ที่มา: Yahoo Finance (รายเดือน)",
-    "valuation": "รอบนี้ปรับโครง FV: ตัดขา P/E 21x, EV/EBITDA 14x และ EV/FCF 18x ออก เพราะเป็นตัวคูณที่ตั้งเองโดยไม่มีมัธยฐานที่วัดได้ (P/E มัธยฐานย้อนหลังที่วัดได้ 57.0x อิง GAAP EPS ที่ถูกกดด้วยค่าตัดจำหน่าย จึงใช้กับ adj. EPS ไม่ได้) และตัดเป้า analyst ออกจากการคำนวณ (ใช้เป็นบริบทเท่านั้น) ⚠ <b>ประเมินตระกูลเดียว (DCF)</b> — สองกรณีต่างกัน 1.15 เท่า จึงเฉลี่ยได้ ให้ Fair Value {{fv}} · ความไว: r 9% + g 3% + โต 6% ให้ ~$80 (สูงกว่าราคาปัจจุบันราว 10%) ส่วน r 10% + g 2.5% ให้ $65 (MOS ติดลบชัดเจน) ⇒ ข้อสรุป \"ราคาใกล้/สูงกว่า FV เล็กน้อย\" ไวต่อ r และ g · Cross-check: ราคาเทียบ adj. EPS guide FY26 $4.79 อยู่ที่ ~15x ส่วนเป้าเฉลี่ย analyst {{analyst.target}} สูงกว่า FV มาก — ไม่ใช้เป็นขา FV",
-    "gauge": "TRU ซื้อขายที่ {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) ราคาอยู่ในโซน \"ใกล้มูลค่าเหมาะสม\" และยังไม่ถึงโซน MOS 20% ({{mos20}}) ที่ถือว่าน่าสนใจสำหรับนักลงทุนเน้นคุณค่า Analyst consensus ที่ {{analyst.target}} (Buy) สูงกว่าราคาตลาดมาก แต่ไม่ได้ใช้เป็นขาของ FV",
-    "mos": "MOS ต่ำ/ติดลบเล็กน้อย — ราคาใกล้ Fair Value · รอโซน MOS 20% ({{mos20}}) เพื่อ margin ที่ดีขึ้น",
-    "verdictHeadline": "TRU — Credit Bureau คุณภาพดี งบ Q2/2026 บีตคาด + ปรับเพิ่ม guidance · ราคาใกล้ Fair Value",
-    "verdictBody": "TransUnion เป็นหนึ่งใน 3 credit bureau ยักษ์ใหญ่ของสหรัฐ มีคูเมืองแข็งแกร่งจากข้อมูลสินเชื่อที่สะสมมาหลายทศวรรษ Q2/2026 (รายงาน 28 ก.ค. 2569) revenue $1,310M +15% YoY บีตคาด $1.28B และ Adj. EPS $1.23 บีตคาด $1.15 บริษัทปรับเพิ่ม guidance FY2026 เป็น adj. diluted EPS growth 11–12% ($4.75–$4.83) — fundamentals แข็งแกร่งขึ้นชัดเจน หุ้นพุ่ง +10.44% วันประกาศ ความท้าทายหลักยังคือหนี้สินจากยุค PE buyout (Net Debt $4.82B, D/E 1.13x) และ sensitivity ต่อ credit cycle ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} ({{mos}} — MOS ต่ำ ประเมินตระกูล DCF เดียว) เหมาะกับนักลงทุนระยะกลาง-ยาวที่รอสะสมในโซน MOS 20%",
-    "strategy": "ราคาปัจจุบัน {{px}} ใกล้ Fair Value แต่ MOS ต่ำ — ทยอยสะสมเมื่อราคาลงมาใกล้ FV โซนน่าสนใจมากขึ้นที่ {{mos20}} (MOS 20%) · เป้า analyst consensus ที่ {{analyst.target}} (ไม่ใช่ขา FV) หุ้นมี beta 1.53 ผันผวนสูง — จัดพอร์ตตามความเสี่ยงที่รับได้ · ไม่ใช่คำแนะนำซื้อ-ขาย",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา/กราฟ ก.ย. 2568–ก.ย. 2569, EPS/target), StockAnalysis.com (financials, forecast, analyst targets), Finviz (ratios, beta) · ราคาครอสเช็ค 2 แหล่ง ต่างกัน 0.12% (Yahoo $71.45, StockAnalysis $71.54 ณ 21 ก.ย. 2569) · งบ Q2/2026 อ้างอิงคำแถลงผลประกอบการบริษัท 28 ก.ค. 2569"
+    "chart": "ราคาในรอบ 52 สัปดาห์แกว่งระหว่าง {{range52w.lo}} ถึง {{range52w.hi}} และอยู่ที่ {{px}} ณ {{priceDate}} งบ Q3/2026 ที่รายงาน 27 ต.ค. 2569 มีรายได้ $1,313M (+12% YoY) Adjusted EPS $1.25 และบริษัทปรับเพิ่ม Adjusted EPS guide ทั้งปีเป็น $4.81–$4.88 จาก $4.75–$4.83 ที่มา: Yahoo Finance (รายเดือน) และเอกสารผลประกอบการบริษัท",
+    "valuation": "งบ Q3/2026 ทำให้ปรับโครง FV: เพิ่มขายึดตลาด 2 วิธี (P/E และ EV/EBITDA เทียบกับมัธยฐานของ TRU เอง FY2021–25 บนฐาน adjusted ที่บริษัทรายงาน) ควบคู่ DCF 2 กรณีซึ่งนับเป็นตระกูลเดียว ให้น้ำหนักตระกูลตลาดกับตระกูล DCF เท่ากัน ได้ Fair Value {{fv}} สองขาตลาดให้ {{leg1}} และ {{leg2}} ส่วน DCF ให้ {{leg3}} และ {{leg4}} ช่องว่างมาจากตัวคูณในอดีตที่สูงกว่าที่กระแสเงินสดปัจจุบันรองรับ (ตัวคูณปีแรกของหน้าต่างมาจากช่วงดอกเบี้ยต่ำ) สองขาตลาดอิงตลาดในอดีตทั้งคู่ · ความไว DCF กรณีฐาน: r 9% ให้ราว $101, r 11% ให้ราว $76 · ถ้าเริ่มจาก FCF FY25 $662M แทน TTM ค่า DCF สองกรณีเหลือราว $63 และ $55 ซึ่งต่ำกว่าราคาปัจจุบัน · ดีล Mexico: TTM นับผลงาน Trans Union de Mexico ไม่เต็มปี สมมติฐานของผู้วิเคราะห์ว่าเต็มปีเพิ่ม Adj. EBITDA อีก $50M จะเพิ่มขา EV/EBITDA ราว $4 และ FV ราว $1 ไม่เปลี่ยนข้อสรุป · เป้าเฉลี่ย analyst {{analyst.target}} ใช้เป็นบริบท ไม่นับเป็นขา",
+    "gauge": "TRU ซื้อขายที่ {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% อยู่ที่ {{mos30}}",
+    "mos": "MOS {{mos}} จาก FV ที่เฉลี่ยตระกูลตลาดกับ DCF · จุดซื้อ MOS 20% ที่ {{mos20}} · ข้อควรระวังคือ DCF อย่างเดียวให้ส่วนเผื่อน้อยกว่ามาก",
+    "verdictHeadline": "TRU — งบ Q3/2026 โตต่อและปรับเพิ่ม guide ราคาต่ำกว่า Fair Value",
+    "verdictBody": "TransUnion เป็นหนึ่งใน 3 credit bureau รายใหญ่ของสหรัฐ Q3/2026 รายได้ $1,313M (+12% YoY, organic constant currency +7.6%) Adjusted EPS $1.25 จาก $1.10 และปรับเพิ่ม Adjusted EPS guide ปี 2026 เป็น $4.81–$4.88 กำไร GAAP 9 เดือนรวมกำไรจากการซื้อ Trans Union de Mexico $225.5M จึงสูงกว่าผลดำเนินงานปกติ ข้อจำกัดหลักคือหนี้สุทธิ $4.57B และความไวต่อวัฏจักรสินเชื่อ ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) โดยค่าจาก DCF อยู่ใกล้ราคามากกว่าขาตัวคูณในอดีต",
+    "strategy": "ราคา {{px}} ต่ำกว่า Fair Value {{fv}} — ผู้ที่เชื่อว่าตัวคูณจะกลับสู่ระดับในอดีตอาจทยอยสะสม ผู้ที่ต้องการส่วนเผื่อมากกว่านี้รอใกล้ {{mos30}} · ติดตามปริมาณสินเชื่อ mortgage และการลดหนี้ · ไม่ใช่คำแนะนำซื้อ-ขาย",
+    "disclaimerSources": "แหล่งข้อมูล: เอกสารผลประกอบการ TransUnion Q3/2026 (27 ต.ค. 2569), FY2025, FY2023, FY2022 · StockAnalysis.com (financials, เป้า analyst) · Yahoo Finance (ราคา/กราฟ) · ราคาครอสเช็ค 2 แหล่งตรงกัน ณ 24 ธ.ค. 2569"
   },
   "text": {
-    "valHint": "DCF 2 กรณี (ตระกูลเดียว)",
-    "chartHint": "ส.ค. 2568 – ก.ค. 2569 · รายเดือน",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r)"
+    "valHint": "ตัวคูณในอดีต 2 วิธี + DCF 2 กรณี",
+    "chartHint": "รายเดือน",
+    "disclaimerAssump": " ตัวคูณเป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r)"
   },
   "catalysts": [
-    "<b>International expansion:</b> ตลาดอินเดีย แอฟริกา ละตินอเมริกา และ UK เติบโตเร็วกว่า US หนุน revenue diversification",
-    "<b>Credit cycle recovery:</b> เมื่อ Fed ลดดอกเบี้ย ตลาดสินเชื่อรายย่อยและ mortgage จะฟื้น หนุน core US Markets revenue",
-    "<b>Deleveraging story:</b> TRU ลดหนี้จากยุค GS Capital PE ต่อเนื่อง — ถ้า net debt ลด → interest expense ลด → EPS เพิ่มขึ้น",
-    "<b>AI & analytics upsell:</b> TruIQ และโซลูชัน data analytics ช่วยเพิ่ม ARPU จากลูกค้าเดิม ไม่ต้องหาลูกค้าใหม่",
-    "<b>Insurance vertical growth:</b> ธุรกิจ insurance data (ประกันรถ ประกันบ้าน) เติบโตสูงจากความต้องการ risk-based pricing",
-    "<b>Q2/2026 beat + guidance raise:</b> Adj. EPS $1.23 (บีตคาด $1.15), revenue +15% YoY $1,310M บีตคาด $1.28B และปรับเพิ่ม guidance FY26 adj. diluted EPS growth เป็น 11–12% ($4.75–$4.83) หุ้นพุ่ง +10.44% วันประกาศ · เป้าเฉลี่ย analyst ~{{analyst.target}} (Buy)"
+    "<b>International:</b> รายได้ International Q3/2026 $339M +30% (รวมผลจากการซื้อกิจการ โดย Latin America +193%)",
+    "<b>US Markets:</b> Financial Services +11% และ Emerging Verticals +6% ใน Q3/2026",
+    "<b>สินเชื่อฟื้น:</b> ดอกเบี้ยลดจะหนุนปริมาณการตรวจเครดิตในตลาดรายย่อยและ mortgage",
+    "<b>ซื้อหุ้นคืน:</b> บริษัทเพิ่มวงเงินอีก $1B รวมเป็น $2B และคาดซื้อคืนปี 2026 สูงสุด $500M",
+    "<b>Guide ปรับเพิ่ม:</b> Adjusted EPS FY26 $4.81–$4.88 (+12–13%) รายได้ $5.13–$5.16B (guide ระบุว่าค่า royalty FICO ฝั่ง mortgage ช่วยการเติบโตราว 3 จุด)"
   ],
   "risks": [
-    "<b>High leverage:</b> Net Debt $4.82B สูงมากเมื่อเทียบกับ equity — ดอกเบี้ยสูงต่อเนื่องกินกำไรและจำกัด buyback/growth investment",
-    "<b>Credit market sensitivity:</b> รายได้ขึ้นกับ volume สินเชื่อ (mortgage, auto, card) ซึ่งผันผวนตาม rate cycle",
-    "<b>Regulatory risk:</b> CFPB และ data privacy regulation เพิ่มขึ้นทั่วโลก กระทบโมเดลธุรกิจที่ใช้ข้อมูลผู้บริโภค",
-    "<b>Competition:</b> Equifax (EFX) และ Experian แข็งแกร่งกว่าในบางตลาด FICO ครองตลาด scoring standard ในสหรัฐ",
-    "<b>Cyber/data breach:</b> บริษัท credit bureau คือเป้าหมายหลักของ hacker — data breach อาจกระทบ brand และนำสู่ค่าปรับใหญ่",
-    "<b>Beta สูง (1.53):</b> หุ้นผันผวนกว่าตลาด ช่วง risk-off หรือ rate spike ราคาอาจร่วงแรงกว่า index"
+    "<b>หนี้สูง:</b> หนี้สุทธิ $4.57B leverage ratio 2.5x (เพิ่มการกู้ revolver ในปี 2026)",
+    "<b>วัฏจักรสินเชื่อ:</b> รายได้ขึ้นกับปริมาณสินเชื่อ (mortgage, auto, card) ซึ่งผันผวนตามดอกเบี้ย",
+    "<b>คุณภาพการเติบโต:</b> รายได้ reported โต 12% แต่ organic constant currency โต 7.6% และ guide Q4 organic โต 3–6%",
+    "<b>กำกับดูแล:</b> กฎคุ้มครองผู้บริโภคและข้อมูลส่วนบุคคลกระทบโมเดลธุรกิจข้อมูลได้",
+    "<b>การแข่งขันและไซเบอร์:</b> แข่งกับ Equifax และ Experian และข้อมูลสินเชื่อเป็นเป้าหมายการโจมตี",
+    "<b>Beta สูง (1.53):</b> ราคาอาจผันผวนกว่าตลาดในช่วง risk-off"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "FCF TTM $788M (หลังดอกเบี้ย จึงคิดลดที่ต้นทุนส่วนของผู้ถือหุ้นโดยตรง) โต 8%/ปี 5 ปี: $851M, $919M, $993M, $1,072M, $1,158M · r 10%, g ปลายทาง 3% (สมมติฐานของเราเอง) · PV 5 ปี $3,730M + TV $17,037M (PV $10,578M, สัดส่วน TV 73.9%) = Equity $14,309M ÷ 191.6M หุ้น = $74.68",
-      "ตระกูลเดียวกับข้อ 1 (นับเป็นเสียงเดียว) · FCF TTM $788M โต 6%/ปี: $835M, $885M, $939M, $995M, $1,054M · r 10%, g 2.5% · PV 5 ปี $3,531M + TV $14,412M (PV $8,949M, สัดส่วน TV 71.7%) = Equity $12,479M ÷ 191.6M หุ้น = $65.13"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$97.86 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.55"
-          ],
-          [
-            "P/E ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$1.50"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +11%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.55"
-          ],
-          [
-            "P/E ออก",
-            "14.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$1.50"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +16%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.48"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$1.50"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      61.05,
-      94.98,
-      134.64
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน (guide FY26) ~$4.79 • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา TRU",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 69.91,
-    "footer": "22 กันยายน 2569"
-  },
-  "_sig": "sha256:7aa4e8a79bc44fd6196a9f3454da6d4e09d97360725f6dd04fe0180e91708f62"
+  "_sig": "sha256:d920a8a672af5a52042aaa1fa723c915618d1fce3fdbb2b810c56dc6c3082fd8"
 }
