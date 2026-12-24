@@ -12,12 +12,12 @@
       "Payroll & HR Services",
       "SMB-focused"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "บริษัท (8-K/press release FY2026 Q4)"
+      "Paychex press release Q2 FY2027 (22 ธ.ค. 2569)"
     ],
     "themeLegacy": {
       "accent": "#ea690c",
@@ -94,30 +94,31 @@
   },
   "fundamentals": {
     "dps": 4.76,
-    "bvps": 10.5,
-    "shares": 355980473,
-    "peAvg5y": 27,
-    "opMargin": 39.5,
-    "eps": 4.89,
-    "roe": 45,
+    "bvps": 10.25,
+    "shares": 356061443,
+    "peAvg5y": 27.15,
+    "opMargin": 39.6,
+    "eps": 5.67,
+    "roe": 48,
     "roa": 12,
-    "revenue": 6510000000,
+    "revenue": 6671000000,
     "beta": 0.82,
     "fy": {
       "period": "FY26",
       "eps": 5.51
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (adj. EPS)",
       "inputs": {
-        "multiple": 27,
+        "multiple": 27.15,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "adj. EPS TTM {{eps}} (FY26 5.51 + 6M FY27 2.64 − 6M FY26 2.48 · ตัดค่าใช้จ่ายจากการซื้อ Paycor และรายการพิเศษออกตามนิยามบริษัท) × {{leg1.multiple}} = มัธยฐาน P/E บนฐาน adj. 5 ปีงบ (ราคาเฉลี่ยรายปี ÷ adj. EPS: FY22 32.1x, FY23 27.2x, FY24 25.3x, FY25 28.4x, FY26 20.8x) • ฐานเดียวกันทั้งตัวตั้งและตัวคูณ"
     },
     {
       "method": "ddm",
@@ -126,7 +127,8 @@
         "g": 4.5,
         "r": 8.3
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผล {{dps}} × (1+4.5%) ÷ (8.3% − 4.5%) • r/g เป็นสมมติฐานของเรา (beta 0.82) • payout ~84% ของ adj. EPS TTM (~94% ของ GAAP)"
     }
   ],
   "fvWeights": null,
@@ -150,24 +152,24 @@
     ],
     "custom": [
       {
-        "label": "Float Income (FY26)",
-        "value": "$210.9M",
-        "note": "~3.2% ของรายได้ • คาด FY27 ลดเหลือ $195–205M (Fed cut)"
+        "label": "Float Income (คาด FY27)",
+        "value": "$210M–$220M",
+        "note": "บริษัทปรับขึ้นจาก $200M–$210M • Q2 FY27 $49.9M (−8% YoY)"
       }
     ],
     "notes": {
-      "pe": "ต่ำกว่าค่าเฉลี่ย 5 ปี (~27x)",
-      "peAvg5y": "FY2022–26 ช่วง 23.4–31.5x (ราคาเฉลี่ยรายปี ÷ EPS)",
-      "pbv": "BVPS ~{{bvps}} (buyback ดันสูง)",
-      "opMargin": "FY26 GAAP (ลดจาก 41.8% เพราะ Paycor) • Adj. margin 43.2% — สูงกว่า ADP ~30%",
-      "eps": "diluted, 4 ไตรมาสล่าสุดถึง พ.ค. 69",
-      "epsFy": "+11% YoY (ไม่รวม one-time/integration cost)",
-      "roe": "โครงสร้าง asset-light, buyback ดัน ROE สูง",
-      "revenue": "+17% YoY (รวม Paycor เต็มปีแรก)",
-      "yield": "payout ~97% ของ GAAP EPS • เพิ่มต่อเนื่อง ~10%/ปี (10y avg)",
+      "pe": "adj. EPS TTM • ต่ำกว่ามัธยฐาน 5 ปี",
+      "peAvg5y": "ฐาน adj. FY2022–26 ช่วง 20.8–32.1x (ค่ามัธยฐาน)",
+      "pbv": "BVPS {{bvps}} ณ 30 พ.ย. 69",
+      "opMargin": "GAAP TTM • Q2 FY27 35.3% (adj. 40.4%) • คาด FY27 adj. ~44%",
+      "eps": "adj. diluted 4 ไตรมาสถึง พ.ย. 69 (GAAP TTM ราว 5.06 ดอลลาร์)",
+      "epsFy": "+11% YoY (adj. FY26)",
+      "roe": "โครงสร้าง asset-light, ฐานทุนบาง",
+      "revenue": "Q2 FY27 +4% YoY • คาด FY27 +5–6%",
+      "yield": "payout ~84% ของ adj. EPS TTM (~94% ของ GAAP)",
       "beta": "ผันผวนต่ำกว่าตลาด"
     },
-    "hint": "FY สิ้นสุด พ.ค. 2569 (May FYE) + TTM"
+    "hint": "TTM ถึง 30 พ.ย. 2569 (FY สิ้นสุด พ.ค.)"
   },
   "scenarios": {
     "years": 3,
@@ -178,164 +180,59 @@
     "cases": [
       {
         "growth": -2,
-        "exitMultiple": 18,
+        "exitMultiple": 16,
         "divCum": 14.28,
-        "desc": "SMB recession, Gusto/Rippling แย่ง share ต่อเนื่อง, float income หดตาม Fed cut"
+        "desc": "SMB ชะลอ คู่แข่งกดราคา float income ลดตามดอกเบี้ย และตลาดให้ตัวคูณต่ำกว่าปัจจุบัน"
       },
       {
         "growth": 7,
-        "exitMultiple": 22,
+        "exitMultiple": 20,
         "divCum": 15.76,
-        "desc": "ตาม FY27 guide (adj. EPS +7–9%), synergy Paycor ทยอยรับรู้, PEO โตต่อ 6–7%"
+        "desc": "โตต่ำกว่าเป้า adj. EPS ของ FY27 เล็กน้อย ตัวคูณใกล้ระดับ FY26"
       },
       {
         "growth": 11,
-        "exitMultiple": 25,
+        "exitMultiple": 24,
         "divCum": 16.69,
-        "desc": "AI HR assistant upsell สำเร็จ, SMB hiring ฟื้นตัว, multiple re-rate กลับใกล้ค่าเฉลี่ยเดิม"
+        "desc": "PEO โตแรงต่อ ฐาน Paycor ขยาย margin และตัวคูณฟื้นขึ้นแต่ยังต่ำกว่ามัธยฐาน 5 ปี"
       }
     ],
     "exitDp": 0,
-    "note": "สมมติฐานอิงกับ guidance ของบริษัท (FY27: รายได้ +5–6%, adj. EPS +7–9%) เป็นฐาน — Bear/Bull ปรับตามความเสี่ยง SMB cycle และการแข่งขันจาก payroll/HR startup"
+    "note": "ฐาน = adj. EPS TTM {{eps}} • ตัวคูณออกอยู่บนฐาน adj. เดียวกัน (ประวัติ 20.8–32.1x) • Base อิงกรอบ FY27 ของบริษัท (adj. EPS +8–9%) โดยเผื่อต่ำลงสำหรับปีถัดไป"
   },
   "analyst": {
-    "target": 121,
-    "n": null,
+    "target": 118.73,
+    "n": 15,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาไหลลงจาก ~$117 (ต.ค. 2568) ต่อเนื่องถึงจุดต่ำ ~$92 (มี.ค. 2569) จากความกังวลเรื่อง การชะลอตัวของ SMB hiring, การแข่งขันจาก Gusto/Rippling ในกลุ่มลูกค้าเล็ก, และแรงกดดันจาก float income ที่คาดว่าจะลดลงตาม Fed rate cut จากนั้นดีดขึ้นไปจุดสูง ~$127 (ส.ค. 2569 ตามข้อมูลรายเดือน) หลัง Paychex รายงานผล Q4/FY2026 ที่ดีกว่าคาด (adj. EPS +11%, synergy จาก Paycor เกินเป้า) แล้วปรับลงมาที่ {{px}} ณ ปลายกราฟ — ยังต่ำกว่าจุดสูง 52 สัปดาห์ ($132.87) และสูงกว่าจุดต่ำสุดของปีพอสมควร",
-    "valuation": "FV เฉลี่ยจากวิธี P/E (มัธยฐานย้อนหลัง 27.0x) และ DDM (สองตระกูลแยกกัน) ได้ {{fv}} — ปรับโครงสร้างรอบนี้: เดิมใช้ P/E เป้าหมาย 22x (ไม่มีมัธยฐานรองรับ) ตอนนี้ใช้มัธยฐานที่วัดจริง ความไว: ถ้า P/E ขาแรกเป็น 22x แทน ขา P/E = $107.58 และ FV ≈ $119.19 (ส่วนต่างจากราคาแทบหายไป) — ผลจึงไวต่อสมมติฐาน P/E; ช่วงมัธยฐานกว้าง 23.4–31.5x เช็คเพิ่มเติมด้วย Justified P/BV = (ROE 45% − g 6%)/(r 11% − g 6%) ≈ 7.8x × BVPS {{bvps}} ≈ $81.90 — ต่ำกว่ามากเพราะ BVPS ถูกกดจาก buyback สะสมหลายปี (ROE สูงผิดปกติเทียบ book ที่เหลือน้อย) จึงไม่นำมารวมเฉลี่ย ใช้เป็นแค่กรอบล่างเชิงทฤษฎีเท่านั้น — เป้านักวิเคราะห์เฉลี่ย $121 (Hold, 14 สำนัก) เป็นแค่บริบทเทียบ ไม่ใช่ขาของ FV และ FV ของเราสูงกว่าเป้านั้น",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ระหว่างโซน MOS 20% ({{mos20}}) กับมูลค่าเหมาะสม ({{fv}}) — มี margin of safety ราว {{mos}} ใกล้เป้าเฉลี่ยนักวิเคราะห์ ($121, การจัดอันดับหลักคือ Hold) — FV ของเราสูงกว่าเป้านั้น จึงควรอ่านด้วยความระมัดระวัง",
-    "mos": "MOS ระดับปานกลาง — ราคาต่ำกว่ามูลค่าเหมาะสมพอสมควร แต่ยังไม่ถึงระดับ \"ถูกมาก\"",
-    "verdictHeadline": "PAYX — Duopoly payroll คู่กับ ADP แต่ margin สูงกว่า, ราคาต่ำกว่าจุดสูง 52 สัปดาห์ ~13% เปิดโอกาส MOS ปานกลาง",
-    "verdictBody": "Paychex เป็นหนึ่งในสองผู้เล่นหลักตลาด payroll/HR services สหรัฐฯ (คู่กับ ADP) แต่โฟกัสกลุ่มลูกค้า SMB ซึ่งทำให้มี operating margin สูงกว่า ADP อย่างชัดเจน (Adj. margin 43.2% vs ADP ~30%) ธุรกิจมี switching cost สูงสำหรับลูกค้า SMB ที่ไม่มีทีม IT/HR ภายใน ทำให้ retention สูงต่อเนื่อง ปีที่ผ่านมาราคาหุ้นย่อลงแรงถึงต่ำ ~$92 (มี.ค. 2569) จากความกังวลเรื่องการเติบโตชะลอตัวและการแข่งขันจาก payroll startup อย่าง Gusto/Rippling ในกลุ่ม micro-SMB ก่อนฟื้นตัวหลังงบ FY2026 แต่ผลประกอบการ FY2026 ยังแข็งแกร่ง (adj. EPS +11%, synergy Paycor เกินเป้า) ทำให้ valuation ปัจจุบันที่ P/E ~23.75x ต่ำกว่าค่าเฉลี่ยระยะยาวพอสมควร FV ประเมินที่ {{fv}} ให้ MOS ~{{mos}} (ไวต่อ P/E ขาแรก: ที่ 22x MOS แทบหายไป) — เป็นระดับที่น่าสนใจสำหรับนักลงทุนสาย income/dividend growth มากกว่าสาย deep-value",
-    "strategy": "เหมาะกับการทยอยสะสมที่ราคาปัจจุบันถึงโซน MOS 20% ({{mos20}}) สำหรับนักลงทุนที่เน้นปันผล (yield ~4.1% + growth streak) มากกว่าการเข้าซื้อเต็มไม้ที่ราคาเดียว — เฝ้าดูทิศทาง SMB hiring และการแข่งขันจาก Gusto/Rippling เป็นตัวชี้วัดหลักของ upside ต่อจากนี้",
-    "disclaimerSources": "ข้อมูล: Yahoo Finance, StockAnalysis.com, Paychex 8-K/press release (FY2026 Q4, 24 มิ.ย. 2569)"
+    "chart": "กราฟรอบ 1 ปี: ราคาแกว่งในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ล่าสุดอยู่ที่ {{px}} ({{chg}}) • ประเด็นที่ต้องติดตามคือการเติบโตของฝั่ง Management Solutions การแข่งขันในกลุ่มธุรกิจเล็ก และทิศทางดอกเบี้ยต่อ float income",
+    "valuation": "FV {{fv}} = เฉลี่ยสองตระกูลเท่ากัน: P/E บน adj. EPS ({{leg1}}) กับ DDM ({{leg2}}) • ใช้ฐาน adj. ทั้งตัวตั้งและตัวคูณหลังซื้อ Paycor (ตัดค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตนและต้นทุนดีล) • ความไว: ถ้าใช้ P/E ของ FY26 (20.8x) แทนมัธยฐาน FV ลงเหลือราว 124 ดอลลาร์ • ถ้าใช้ฐาน GAAP ทั้งคู่ (EPS TTM × มัธยฐาน 27.0x) FV ราว 134 ดอลลาร์ • DDM ที่ r 7.8–8.8% ทำให้ FV อยู่ราว 135–152 ดอลลาร์ • มัธยฐาน P/E มาจากช่วงก่อนมีหนี้ก้อน Paycor เป็นหลัก จึงอาจสูงเกินจริงสำหรับโครงสร้างปัจจุบัน • เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} เป็นบริบท ไม่ใช่ขาของ FV",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}} (ส่วนเผื่อ {{mos}}) • โซน MOS 20% อยู่ที่ {{mos20}} • FV ของเราสูงกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (Hold) จึงควรอ่านอย่างระมัดระวัง",
+    "mos": "ส่วนเผื่อความปลอดภัยพึ่งสมมติฐานตัวคูณมาก — ถ้าตลาดคงตัวคูณระดับ FY26 ส่วนเผื่อจะบางลงชัดเจน",
+    "verdictHeadline": "PAYX — ผู้นำ payroll/HR สำหรับ SMB กำไรมั่นคง ปันผลสูง แต่การเติบโตฝั่งหลักชะลอ",
+    "verdictBody": "Q2 FY2027 (สิ้นสุด 30 พ.ย. 2569) รายได้รวม $1,626M โต 4% • adj. diluted EPS โต 3% (GAAP โต 3%) • PEO &amp; Insurance โต 11% แต่ Management Solutions โต 3% และบริษัทลดกรอบ FY27 ของส่วนนี้เหลือ 4–4.5% (เดิม 5–6%) โดยยังคงกรอบรายได้รวม +5–6% และยกขอบล่าง adj. EPS เป็นโต 8–9% • FV {{fv}} ให้ส่วนเผื่อ {{mos}} บนฐาน adj. ซึ่งไวต่อตัวคูณ P/E ที่เลือก เหมาะกับนักลงทุนสายปันผลมากกว่าสาย deep value",
+    "strategy": "ทยอยสะสมใกล้โซน MOS 20% ({{mos20}}) หรือต่ำกว่า • ติดตามการเติบโตของ Management Solutions และกระแสเงินสดครึ่งปีหลังเทียบกับปันผลจ่าย",
+    "disclaimerSources": "ข้อมูล: Yahoo Finance, StockAnalysis.com, Paychex press release Q2 FY2027 (22 ธ.ค. 2569) และงบ FY2022–FY2026"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธีหลัก (คนละตระกูล) + เช็คด้วย P/BV",
-    "chartHint": "(รายเดือน, ต.ค. 2568 – ก.ย. 2569)"
+    "valHint": "P/E (adj.) + DDM — คนละตระกูล ถ่วงเท่ากัน",
+    "chartHint": "(รายเดือน รอบ 1 ปีล่าสุด)"
   },
   "catalysts": [
-    "<b>AI HR Assistant upsell:</b> Paychex ผลัก AI-powered HR tools (compliance, recruiting, analytics) เป็น upsell margin สูงให้ฐานลูกค้า SMB เดิม",
-    "<b>PEO growth ต่อเนื่อง:</b> PEO & Insurance Solutions โต 9% YoY (Q4 FY26) คาดโตต่อ 6–7% ใน FY27 — high-margin, sticky segment",
-    "<b>Paycor synergy เกินเป้า:</b> ประหยัดต้นทุนรวมกว่า $100M จากดีล Paycor (เม.ย. 2568) เร็วกว่าแผน หนุน margin ขยายต่อ",
-    "<b>401(k)/benefits expansion:</b> คู่ค้า retirement services เป็นอีกช่องทาง cross-sell margin สูง ใช้ประโยชน์จากฐานลูกค้า SMB กว่า 745,000 ราย",
-    "<b>Dividend growth streak:</b> เพิ่มปันผลต่อเนื่องเฉลี่ย ~10%/ปี ใน 10 ปีที่ผ่านมา ดึงดูดนักลงทุนสาย income"
+    "<b>PEO &amp; Insurance:</b> รายได้ Q2 FY27 โต 11% และบริษัทยกกรอบ FY27 เป็น +8.5–9.5% (เดิม 7–8%)",
+    "<b>กรอบกำไร FY27:</b> adj. EPS โต 8–9% (เดิม 7–9%) และ adj. operating margin ราว 44%",
+    "<b>Agentic AI:</b> เปิดตัวโซลูชัน compliance แบบ agentic สองตัว เพิ่มโอกาส upsell ฐานลูกค้าราว 840,000 ราย",
+    "<b>Float income:</b> กรอบ FY27 ปรับขึ้นเป็น $210M–$220M"
   ],
   "risks": [
-    "<b>Gusto/Rippling แย่ง SMB:</b> คู่แข่ง cloud-native เจาะกลุ่มธุรกิจเล็กมาก (micro-SMB) ด้วยราคาถูกกว่าและ UX ทันสมัยกว่า กดดัน pricing power ระยะยาว",
-    "<b>SMB cyclicality:</b> ฐานลูกค้า SMB อ่อนไหวต่อ recession/สภาพเศรษฐกิจสูงกว่า Enterprise — hiring ชะลอ = worksite employee/checks ต่อ client ลด",
-    "<b>Float income sensitivity:</b> รายได้ดอกเบี้ยจากเงินฝากลูกค้า (float) มีสัดส่วน ~3% ของรายได้แต่ margin สูง — Fed cut ต่อเนื่องกดรายได้ส่วนนี้ให้ลดจาก $210.9M เหลือ $195–205M ใน FY27",
-    "<b>Payout ratio สูง (~97% ของ GAAP EPS):</b> พื้นที่เพิ่มปันผลจำกัดถ้า EPS โตช้าลงกว่าคาด — ความเสี่ยงต่อ dividend growth streak ในระยะยาว",
-    "<b>Integration risk Paycor:</b> แม้ synergy เกินเป้าแล้ว แต่การรวมระบบ/ทีมขาย/ลูกค้าเดิมยังมีความเสี่ยง churn หรือ disruption ระยะสั้น"
+    "<b>Management Solutions ชะลอ:</b> กรอบ FY27 ลดเหลือ +4–4.5% จาก 5–6% — ข่าวผลประกอบการไม่ได้ระบุเหตุผล",
+    "<b>กระแสเงินสดครึ่งปี:</b> OCF 6M FY27 $795M ลดจาก $1,163M และเมื่อหัก capex แล้วต่ำกว่าปันผลจ่าย $848M ในช่วงเดียวกัน",
+    "<b>ภาระหนี้หลังซื้อ Paycor:</b> เงินกู้รวมราว $4.6B เทียบเงินสดและเงินลงทุนของบริษัท $861M",
+    "<b>การแข่งขันและวัฏจักร SMB:</b> ผู้ให้บริการ cloud รายใหม่กดดันราคา และการจ้างงานธุรกิจเล็กชะลอจะกระทบรายได้",
+    "<b>Payout สูง:</b> ปันผลราว 84% ของ adj. EPS (~94% ของ GAAP) จำกัดพื้นที่เพิ่มปันผลถ้ากำไรโตช้า"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $4.89 (FY2026, GAAP diluted) × P/E 27.0x — 27.0x คือมัธยฐานย้อนหลัง 5 ปีงบ (FY2022–26: 31.5x, 27.0x, 25.6x, 30.9x, 23.4x = ราคาเฉลี่ยรายปี ÷ EPS ปีนั้น) มาจากประวัติ ไม่ได้ลอกจาก P/E ปัจจุบัน (~23.75x)",
-      "D₁ = ปันผล $4.76 × (1+4.5%) = $4.97; g 4.5%, r 8.3% (beta ต่ำ 0.82) → D₁/(r−g) — r/g เป็นสมมติฐานของเรา; payout ~97% GAAP ทำให้ g สูงกว่า EPS โตได้ยาก"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$121 เฉลี่ย (Hold โดยรวม)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.60"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.28"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.99"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$15.76"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +11%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.69"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$16.69"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      82.84,
-      131.79,
-      167.19
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา PAYX",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 131.41,
-    "fvRange": [
-      130.79,
-      132.03
-    ],
-    "legValues": [
-      null,
-      130.79
-    ],
-    "footer": "21 ก.ย. 2569 (ราคาปิด 18 ก.ย.)"
-  },
-  "_sig": "sha256:2bb9f4d06118e6a05d96ebcadd8800ad5f32a6d702c2105c7fed02803f958c71"
+  "_sig": "sha256:0ac354ef19bc7f5d091add5b2ede882ac2c7218590fa8e73e3f004e0c716434f"
 }
