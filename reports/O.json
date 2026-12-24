@@ -7,18 +7,18 @@
   "meta": {
     "company": "Realty Income Corporation",
     "exchange": "NYSE",
-    "sub": "REIT net-lease รายใหญ่ (The Monthly Dividend Company) • ~15,600 properties • สัญญา triple-net ระยะยาว • retail 79%/industrial 15%/gaming 3% • ปันผลรายเดือน 671+ ครั้งติด",
+    "sub": "REIT net-lease รายใหญ่ (The Monthly Dividend Company) • 15,536 properties • ผู้เช่า 1,842 ราย • retail 77%/industrial 17%/gaming 3.1% ของค่าเช่าต่อปี • ปันผลรายเดือนที่ประกาศต่อเนื่อง 676 ครั้ง",
     "sectorLine": "NYSE · REIT · Net-Lease",
     "headerTags": [
       "Net-Lease REIT",
       "Dividend Aristocrat"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Google Finance"
+      "Realty Income Q3 2026 earnings release และ supplemental (SEC 8-K)"
     ],
     "themeLegacy": {
       "accent": "#2E8B57",
@@ -94,28 +94,30 @@
     }
   },
   "fundamentals": {
-    "shares": 946000000,
+    "shares": 953678856,
     "occupancy": 98.8,
-    "roe": 3.2,
-    "eps": 1.37,
+    "roe": 3.5,
+    "eps": 1.45,
     "beta": 0.95,
     "fy": {
       "period": "FY2025",
       "revenue": 5750000000
     },
     "ffoBasis": "affo",
-    "dps": 3.188,
-    "epsBasis": "gaap-ttm"
+    "dps": 3.258,
+    "epsBasis": "gaap-ttm",
+    "ffoPerShare": 4.44
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง 5 ปี)",
+      "method": "pffo",
+      "label": "P/AFFO (มัธยฐานย้อนหลัง 5 ปี)",
       "inputs": {
-        "multiple": 49.2,
+        "multiple": 14.6,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "AFFO/หุ้น TTM $4.44 (FY2025 $4.28 − 9 เดือนแรก 2025 $3.19 + 9 เดือนแรก 2026 $3.35) × 14.6x · มัธยฐานของราคาเฉลี่ยรายปี ÷ AFFO/หุ้น FY2021–2025: 18.2x, 17.0x, 14.6x, 13.4x, 13.4x"
     },
     {
       "method": "ddm",
@@ -124,11 +126,8 @@
         "g": 2,
         "r": 7
       },
-      "override": {
-        "dps": 3.25,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "rg"
+      "family": "rg",
+      "note": "D₀ $3.258 (ปันผลรายปี ณ 30 ก.ย. 2569) · r 7.0% และ g 2.0% เป็นสมมติฐานของผู้วิเคราะห์ ไม่ใช่ค่าที่วัดจากตลาด"
     }
   ],
   "fvWeights": null,
@@ -159,40 +158,41 @@
     "custom": [
       {
         "label": "AFFO/Share (TTM)",
-        "value": "$4.28",
-        "note": "Cash flow หลักของ REIT",
+        "value": "$4.44",
+        "note": "กระแสเงินสดหลักของ REIT ณ Q3 2026",
         "tone": "pos"
       },
       {
         "label": "P/AFFO (TTM)",
-        "value": "~13.2x",
-        "note": "ราคาต่อ AFFO (บริบท ไม่ใช่ขาของ FV)",
+        "value": "{{pffo}}x",
+        "note": "เทียบมัธยฐาน 5 ปี 14.6x",
         "tone": "neu"
       },
       {
-        "label": "AFFO Growth",
-        "value": "+2.1%",
-        "note": "YoY FY2024→FY2025"
+        "label": "AFFO/Share Q3 2026",
+        "value": "$1.12",
+        "note": "+3.7% YoY จาก $1.08",
+        "tone": "pos"
       },
       {
         "label": "เงินปันผล (รายปี)",
-        "value": "$3.25",
-        "note": "รายเดือน 671+ ครั้งติด",
+        "value": "$3.258",
+        "note": "จ่ายรายเดือน · 72.6% ของ AFFO Q3",
         "tone": "pos"
       },
       {
         "label": "FY26 AFFO Guidance",
-        "value": "$4.44–4.45",
-        "note": "+3.9% growth YoY (ปรับขึ้นหลัง Q2 2026)"
+        "value": "$4.45–4.46",
+        "note": "ปรับขึ้นจาก $4.44–4.45 หลัง Q3"
       }
     ],
     "notes": {
-      "mcap": "~946M หุ้น (Diluted)",
-      "occupancy": "~15,621 properties",
-      "roe": "GAAP (REIT บัญชีสูง Depreciation)",
-      "revenueFy": "+9.1% YoY จาก $5.27B (FY2024)",
-      "eps": "P/E ~41.4x — GAAP ไม่สะท้อน cash flow REIT",
-      "beta": "Rate-sensitive (bond proxy)"
+      "mcap": "~954M หุ้นคงเหลือ",
+      "occupancy": "15,536 properties (30 ก.ย. 2569)",
+      "roe": "GAAP (ค่าเสื่อมราคาของ REIT กดกำไรบัญชี)",
+      "revenueFy": "+9.1% จาก $5.27B (FY2024)",
+      "eps": "GAAP TTM — ไม่สะท้อนกระแสเงินสดของ REIT",
+      "beta": "อ่อนไหวต่อดอกเบี้ย (bond proxy)"
     },
     "hint": "REIT — ประเมินด้วย AFFO ไม่ใช่ GAAP EPS"
   },
@@ -204,177 +204,61 @@
     "exitMetric": "pffo",
     "cases": [
       {
-        "growth": 2,
-        "exitMultiple": 14,
-        "divCum": 9.72,
-        "desc": "ดอกเบี้ยสูงกด valuation"
+        "growth": 1,
+        "exitMultiple": 12,
+        "divCum": 9.97,
+        "desc": "ดอกเบี้ยสูงนาน ตัวคูณหดต่ำกว่าปัจจุบัน"
       },
       {
         "growth": 3,
-        "exitMultiple": 15,
-        "divCum": 9.97,
-        "desc": "Fed ลดดอกเบี้ย + deal flow ดี"
+        "exitMultiple": 14.6,
+        "divCum": 10.17,
+        "desc": "ตัวคูณกลับสู่มัธยฐาน 5 ปี"
       },
       {
-        "growth": 5,
+        "growth": 4,
         "exitMultiple": 16,
-        "divCum": 10.47,
-        "desc": "rate cut เร็ว + European expansion"
+        "divCum": 10.37,
+        "desc": "ดอกเบี้ยลง ดีลลงทุนต่อเนื่อง"
       }
     ],
-    "exitDp": 0,
-    "baseOverride": {
-      "value": 4.28286,
-      "why": "ฐานฉากถอดกลับจากค่าปลายฉากที่พิมพ์"
-    },
-    "note": "การคาดการณ์ใช้ P/AFFO แทน P/E เนื่องจาก O เป็น REIT ที่มี GAAP depreciation สูง ทำให้ GAAP EPS ไม่สื่อถึงความสามารถสร้างกระแสเงินสดจริง AFFO (Adjusted Funds From Operations) คือ metric มาตรฐาน REIT · Upside หลักอยู่ที่ capital gain + ปันผล ~5.7%/ปี รายเดือน รวม Total Return Base case {{scn.base.ret}} ใน 3 ปี (ไม่รวม reinvest ปันผล) · ความเสี่ยงหลักคืออัตราดอกเบี้ยที่กด P/AFFO multiple"
+    "exitDp": 1,
+    "note": "ฉากใช้ P/AFFO แทน P/E เพราะค่าเสื่อมราคาทำให้ GAAP EPS ของ REIT ไม่สื่อถึงกระแสเงินสด · ฐาน AFFO/หุ้น TTM $4.44 · ตัวคูณออกและอัตราเติบโตเป็นสมมติฐานของผู้วิเคราะห์ · ปันผลรวม 3 ปีคิดจาก $3.258 โตปีละ 1%/2%/3% ไม่รวมการลงทุนซ้ำ · Base case รวมปันผล {{scn.base.ret}} ใน 3 ปี"
   },
   "analyst": {
-    "target": 68.16,
-    "n": null,
+    "target": 63.87,
+    "n": 21,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา O เริ่มที่ราว $57.98 (ต.ค. 2568) ลงแตะจุดต่ำ <b>$56.37 (ธ.ค. 2568)</b> ก่อนฟื้นขึ้นแตะจุดสูงสุด $67.00 (ก.พ. 2569) แล้วแกว่งในกรอบ $61–64 ช่วง มี.ค.–ส.ค. 2569 ก่อนอ่อนตัวลงมาใกล้ต่ำสุดของกรอบ 52 สัปดาห์ในเดือน ก.ย. 2569 ผลตอบแทนรอบปีดูที่ป้ายหัวรายงาน (ไม่รวมปันผลรายเดือน ~5.7%) ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} และต่ำกว่าเป้านักวิเคราะห์เฉลี่ย {{analyst.target}}",
-    "valuation": "สองขาให้ค่า {{fvLow}}–{{fvHigh}} (ต่างกันไม่ถึง 2 เท่า) ค่าเฉลี่ย ~$66.86 → FV <b>$66.9</b> · ★ การประเมินนี้มีข้อจำกัด: เป็นตระกูลที่วัดจริงเพียงขาเดียว (P/E มัธยฐาน) ส่วน DDM อิง r/g ของผู้วิเคราะห์ — ถ้า r = 7.5% FV เหลือ ~$63.9 ถ้า r = 6.5% FV ขึ้นเป็น ~$70.5 (ช่วง MOS ตามราคาปัจจุบันจึงกว้างราว 9 จุด) · ตัดขา P/AFFO 15x และ Dividend Yield 5.0% ของรอบก่อนออก เพราะตัวคูณเป็นค่าที่อ้างเอง ไม่มีมัธยฐานย้อนหลังที่วัดได้ · บริบท: P/AFFO ปัจจุบัน ~13.2x (TTM $4.28) และ ~12.7x (FY26E $4.445 ตาม guidance ที่ปรับขึ้นหลัง Q2 2026) ราคา {{px}} เทียบ FV {{fv}} MOS {{mos}}",
-    "gauge": "ราคา {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) — ราคาใกล้ต่ำสุดของกรอบ 52 สัปดาห์ ($55.86) จุดซื้อ MOS 20% ที่ {{mos20}} จะเป็นโซน value ชัดขึ้น นักวิเคราะห์ 20 ราย (เฉลี่ย Hold) มีเป้าเฉลี่ย {{analyst.target}} (อยู่เหนือราคาปัจจุบัน ~20%) + ปันผล ~5.7% เป็นบริบทเปรียบเทียบเท่านั้น ไม่ใช่ขาของ FV",
-    "mos": "MOS ปานกลาง — ราคาต่ำกว่ามูลค่าเหมาะสมพอสมควร (income play เน้นปันผล ~5.7% รายเดือน)",
-    "verdictHeadline": "Income Play คุณภาพสูง — ราคาต่ำกว่ามูลค่า ปันผล ~5.7% รายเดือน",
-    "verdictBody": "Realty Income net-lease REIT อันดับ 1 (The Monthly Dividend Company) คุณภาพสูง (occupancy ~99%, Dividend Aristocrat รายเดือน 671 ครั้ง) ราคา {{px}} ที่ P/AFFO ~13.2x ต่ำกว่า FV {{fv}} (MOS {{mos}}) + ปันผล ~5.7% รายเดือน นักวิเคราะห์ 20 ราย เป้าเฉลี่ย {{analyst.target}} (ฉันทามติ Hold) income play คุณภาพสูงเหมาะนักลงทุนต้องการกระแสเงินสดสม่ำเสมอ ไม่ใช่ growth play · FV อิงสองตระกูลที่ยังไวต่อ r/g ของ DDM",
-    "strategy": "O เหมาะสำหรับ <b>income investor</b> ที่ต้องการกระแสเงินสดรายเดือนสม่ำเสมอ ราคาปัจจุบัน {{px}} ต่ำกว่า FV {{fv}} — ทยอยสะสมได้ (yield ~5.7%) ยิ่งลงใกล้ต่ำสุด 52 สัปดาห์ยิ่งน่าสนใจ สำหรับ growth investor ที่ต้องการ capital gain >20% ควรรอ pullback ถึง {{mos20}} (MOS 20%)",
-    "disclaimerSources": "ที่มา: StockAnalysis.com / Yahoo Finance / Google Finance (ราคา ณ {{priceDate}})"
+    "chart": "ราคา {{px}} เทียบกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · เส้นมูลค่าเหมาะสม {{fv}} คำนวณจาก P/AFFO ย้อนหลังและ DDM ไม่ใช่จากรูปกราฟ · ผลตอบแทนในกราฟไม่รวมปันผลรายเดือน",
+    "valuation": "สองขาให้ค่า {{fvLow}}–{{fvHigh}} ใกล้กัน เฉลี่ยได้ FV <b>{{fv}}</b> · DCF ไม่ถูกใช้เป็นขา · ความไว: ถ้า r ของ DDM = 7.5% FV ราว $62.6 ถ้า r = 6.5% FV ราว $69.3 · ถ้าใช้ P/AFFO ต่ำสุด–สูงสุดของ 5 ปี (13.4–18.2x) ขา P/AFFO อยู่ราว $59.5–80.8 · ช่วงที่ตัวคูณสูง (2021–2022) เป็นยุคดอกเบี้ยต่ำ · MOS {{mos}} จึงเป็นส่วนเผื่อที่ไม่กว้าง",
+    "gauge": "ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} เป็นบริบทเปรียบเทียบ ไม่ใช่ขาของ FV",
+    "mos": "MOS {{mos}} — ส่วนเผื่อความปลอดภัยจำกัด ผลตอบแทนพึ่งปันผลรายเดือนเป็นหลัก",
+    "verdictHeadline": "Income REIT คุณภาพสูง — ราคาต่ำกว่ามูลค่าเหมาะสมไม่มาก",
+    "verdictBody": "งบ Q3 2026: AFFO/หุ้น $1.12 (+3.7% YoY) occupancy 98.8% อัตราค่าเช่าที่ได้คืนเมื่อต่อสัญญา 103.5% และปรับ guidance AFFO ปี 2026 ขึ้นเป็น $4.45–4.46 ขณะที่ลด guidance กำไรสุทธิต่อหุ้นเป็น $1.55–1.56 · ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Hold)",
+    "strategy": "เหมาะกับ <b>นักลงทุนเน้นรายได้</b> ที่ต้องการกระแสเงินสดรายเดือน ราคา {{px}} เทียบ FV {{fv}} — ทยอยสะสมได้แบบไม่รีบ ส่วนผู้ที่ต้องการส่วนเผื่อกว้างควรรอใกล้ {{mos20}} (MOS 20%) และติดตามดอกเบี้ยกับหนี้ที่ครบกำหนดปี 2026–2027",
+    "disclaimerSources": "ที่มา: Realty Income Q3 2026 earnings release และ supplemental · StockAnalysis.com · Yahoo Finance (ราคา ณ {{priceDate}})"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ตระกูล — P/E มัธยฐานย้อนหลัง + DDM",
-    "disclaimerAssump": " P/AFFO เป้าหมาย, อัตราเติบโต AFFO และ yield สมดุล"
+    "valHint": "เฉลี่ย 2 ตระกูล — P/AFFO มัธยฐานย้อนหลัง + DDM",
+    "disclaimerAssump": " P/AFFO เป้าหมาย, อัตราเติบโต AFFO, r และ g ของ DDM"
   },
   "catalysts": [
-    "<b>Fed Rate Cut:</b> REIT เป็น rate-sensitive — ดอกเบี้ยลด กด cap rate → มูลค่า property สูงขึ้น + P/AFFO expand ได้ทันที",
-    "<b>Scale Moat:</b> net-lease REIT อันดับ 1 ของโลก ~15,621 properties, diversification ทำให้ occupancy คงที่ ~98.8% แม้ tenant เดี่ยวมีปัญหา",
-    "<b>ปันผลรายเดือน 671+ ครั้ง:</b> S&P 500 Dividend Aristocrat ปรับเพิ่มปันผลทุกปี ดึงดูด income investor และ ETF ปันผล",
-    "<b>European Expansion:</b> ลงทุนใน UK/Spain/Italy เพิ่ม deal pipeline นอก US → diversify ความเสี่ยง US retail",
-    "<b>$10B Investment Pipeline (2026, ปรับขึ้นจาก $9.5B หลัง Q2):</b> initial yield ~7.3% สูงกว่าต้นทุนเงินกู้ → AFFO accretive ทันที",
-    "<b>Triple-Net + Escalator:</b> สัญญาผู้เช่าครอบครองค่าใช้จ่าย + escalation clause 1.5–2% ต่อปี = รายได้มั่นคงโดยไม่เพิ่ม cost"
+    "<b>ดอกเบี้ยลง:</b> REIT อ่อนไหวต่อดอกเบี้ย หากต้นทุนเงินลด ส่วนต่างการลงทุนและ P/AFFO มีโอกาสขยาย",
+    "<b>ดีลลงทุน:</b> Q3 2026 ลงทุน $2.6B (ส่วนของบริษัท $2.2B) ที่ initial cash yield 6.8% · คงเป้าทั้งปี $10.0B",
+    "<b>ปันผลรายเดือน:</b> ประกาศต่อเนื่อง 676 ครั้ง และขึ้นรายไตรมาสติดต่อกัน 116 ครั้ง",
+    "<b>พอร์ตกระจายตัว:</b> 15,536 properties ผู้เช่า 1,842 ราย 96 อุตสาหกรรม occupancy 98.8%",
+    "<b>แหล่งทุนใหม่:</b> ก.ย. 2569 KKR ลงทุน €528M ถือ 49% ในกิจการร่วมทุนทรัพย์สินยุโรป 54 แห่ง · เพิ่มช่องทางทุนนอกจากออกหุ้น"
   ],
   "risks": [
-    "<b>Rate Sensitivity:</b> O เป็น \"bond proxy\" — Fed ขึ้นดอกเบี้ย/ดอกเบี้ยสูงนานกว่าคาด กด P/AFFO multiple ทันที",
-    "<b>Retail Tenant Risk:</b> ลูกค้า 79% เป็น retail (Dollar General/Walgreens/7-Eleven) — ถ้า retail อิ่มตัว/ล้มละลาย กระทบ occupancy",
-    "<b>AFFO Growth ช้า:</b> ขนาดใหญ่ทำให้ชนะ deal ยากขึ้น growth ~2–3%/ปี ต่ำกว่า REIT ขนาดเล็กที่ grow ได้ >5%",
-    "<b>Equity Dilution:</b> REIT ต้องออกหุ้นลงทุน — ถ้าราคาหุ้นต่ำ dilution กระทบ AFFO/share",
-    "<b>Concentration:</b> แม้ diversify สูง แต่ top tenant ยังเป็น Walgreens (3.4%) ที่มีปัญหาเชิงโครงสร้าง"
+    "<b>ดอกเบี้ย:</b> O เป็น bond proxy ดอกเบี้ยสูงนานกว่าคาดกด P/AFFO และเพิ่มต้นทุนรีไฟแนนซ์",
+    "<b>หนี้ครบกำหนด:</b> ส่วนของบริษัทครบกำหนดปี 2026 ราว $2.2B และปี 2027 ราว $2.9B (ณ 30 ก.ย.) · Net debt/EBITDAre 5.4x · สภาพคล่อง $5.4B",
+    "<b>ผู้เช่าค้าปลีก:</b> retail 77% ของค่าเช่าต่อปี ผู้เช่ารายใหญ่สุดคือ Dollar General 3.3%, 7-Eleven 3.0%, Walgreens 2.9%",
+    "<b>การออกหุ้น:</b> Q3 ออกหุ้นผ่าน ATM forward $472.5M และยังมีที่รอส่งมอบราว 18.5M หุ้น · เพิ่มจำนวนหุ้นและกด AFFO ต่อหุ้นได้",
+    "<b>เติบโตช้า:</b> ค่าเช่าจากพื้นที่เดิมโตราว 1.1% ต่อปี การเติบโตต้องพึ่งการลงทุนใหม่"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $1.37 (GAAP TTM) × P/E 49.2x — 49.2x คือมัธยฐาน P/E ย้อนหลัง 5 ปีของ O เอง (ราคาเฉลี่ยรายปี ÷ EPS ช่วง 46.5–75.4x) ไม่ได้มาจาก P/E ปัจจุบัน · หมายเหตุ: GAAP EPS ของ REIT ถูกกดด้วยค่าเสื่อมราคา จึงใช้เป็นขาเทียบประวัติเท่านั้น",
-      "D₀ $3.25 × (1+2.0%) ÷ (r 7.0% − g 2.0%) = $66.30 — r และ g เป็นสมมติฐานของผู้วิเคราะห์เอง (g ตามการปรับเพิ่มปันผลรายปีที่ช้า) ไม่ใช่ค่าที่วัดจากตลาด"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$68 (Hold โดยเฉลี่ย)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "AFFO +2%/ปี",
-        "rows": [
-          [
-            "AFFO ปี 3",
-            "~$4.54"
-          ],
-          [
-            "P/AFFO ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.72"
-          ]
-        ]
-      },
-      {
-        "head": "AFFO +3%/ปี",
-        "rows": [
-          [
-            "AFFO ปี 3",
-            "~$4.68"
-          ],
-          [
-            "P/AFFO ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.97"
-          ]
-        ]
-      },
-      {
-        "head": "AFFO +5%/ปี",
-        "rows": [
-          [
-            "AFFO ปี 3",
-            "~$4.95"
-          ],
-          [
-            "P/AFFO ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.47"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      63.56,
-      70.2,
-      79.2
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • AFFO ฐาน ~$4.28 • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา O",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 66.9,
-    "fvRange": [
-      66.3,
-      67.41
-    ],
-    "legValues": [
-      67.41,
-      null
-    ],
-    "cards": {
-      "yield": {
-        "v": "~5.74%",
-        "d": "S&P 500 Dividend Aristocrat",
-        "op": "basePct",
-        "base": 3.188
-      }
-    }
-  },
-  "_sig": "sha256:78639c7b260827d1cb3f3e20ddc20a5f276f6746f9539e91b7adf0d17df3ef63"
+  "_sig": "sha256:6c8d8abe0409125f268d14691edfa5a5526c2d0ff9a5de82c1d8904b7a01f732"
 }
