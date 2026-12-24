@@ -13,12 +13,12 @@
       "Utilities — Regulated Electric & Gas",
       "Missouri & Illinois Renewables Buildout"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Ameren Q3 2026 earnings release (SEC 8-K ex99.1)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Digrin.com"
+      "Yahoo Finance"
     ],
     "priceNote": "StockAnalysis.com, ราคาปิด",
     "themeLegacy": {
@@ -96,11 +96,11 @@
   },
   "fundamentals": {
     "dps": 3,
-    "bvps": 49.23,
-    "shares": 276750000,
-    "eps": 5.67,
-    "roe": 11.3,
-    "roa": 3.1,
+    "bvps": 51.31,
+    "shares": 276937491,
+    "eps": 5.75,
+    "roe": 11.2,
+    "roa": 3,
     "netMargin": 16.6,
     "beta": 0.48,
     "fy": {
@@ -108,28 +108,30 @@
       "netIncome": 1461000000,
       "revenue": 8800000000
     },
-    "epsForward": 5.38,
+    "epsForward": 5.83,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
     {
       "method": "ddm",
-      "label": "DDM / Gordon Growth (วิธีหลัก)",
+      "label": "DDM / Gordon Growth",
       "inputs": {
         "g": 5.5,
         "r": 8.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผลปัจจุบันโต 5.5%/ปี ใกล้ sustainable growth (ROE ~11.2% × สัดส่วนกำไรสะสม ~48% ≈ 5.4%) · r 8.5% สำหรับ utility beta ต่ำ · ค่านี้ไวต่อสมมติฐานมาก (ดูความไวในย่อหน้า valuation)"
     },
     {
       "method": "pe",
-      "label": "P/E Valuation (เสริม)",
+      "label": "P/E มัธยฐาน 5 ปีของ AEE",
       "inputs": {
-        "multiple": 20,
+        "multiple": 18.7,
         "multipleSource": "median5y",
-        "base": "epsForward"
+        "base": "eps"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS TTM GAAP สิ้นสุด 30 ก.ย. 2569 × มัธยฐาน P/E ราคาเฉลี่ยรายปี FY2021–2025 (ช่วง 18.0–21.6x) · ใช้ตัวตั้งย้อนหลังให้ตรงกับนิยามของตัวคูณ · ตัวคูณปัจจุบันบังเอิญใกล้ค่านี้ แต่ที่มาคือประวัติ 5 ปี ไม่ใช่ราคาวันนี้"
     }
   ],
   "fvWeights": null,
@@ -151,24 +153,24 @@
     "custom": [
       {
         "label": "P/E เฉลี่ย ~5 ปี",
-        "value": "~18–20x",
-        "note": "กลุ่ม regulated electric utility มักเทรด 17–21x — AEE อยู่ขอบบนจาก renewables/rate-base growth premium"
+        "value": "~18–22x",
+        "note": "มัธยฐาน 18.7x · เทียบมัธยฐาน 5 ปีของ 8 utility (XEL WEC CMS LNT DTE EVRG ETR PPL) อยู่ราว 20.7x ช่วง 17.8–25.8x — เป็นบริบท ไม่ได้ใช้เป็นขา"
       }
     ],
     "notes": {
-      "mcap": "~276.84M shares outstanding",
-      "pe": "(StockAnalysis) · Yahoo $5.68 · Forward P/E ~19.0x (EPS 2026F consensus $5.39)",
-      "pbv": "(FY2025) · ROE (EPS/BVPS) ~11.3%",
+      "mcap": "~276.9M หุ้นคงเหลือ",
+      "pe": "EPS TTM GAAP $5.75 · Forward P/E อิง consensus FY2027 $5.83 (FY2026e $5.44)",
+      "pbv": "BVPS ณ 30 ก.ย. 2569 · ROE (EPS/BVPS) ~11.2%",
       "netIncomeFy": "+23.2% YoY · EPS diluted FY2025 $5.35 (+21.0% YoY)",
-      "eps": "FY2025 diluted $5.35 · TTM ล่าสุด {{eps}} (ต่างจากฐานเดิม $5.56 ราว 2%) · Consensus 2026F $5.39 / 2027F $5.82",
-      "bvps": "Equity $13,530M (FY2025) จาก $12,243M (FY2024) · Total debt $19,830M · D/E 1.47x",
-      "roe": "คำนวณจาก EPS/BVPS · ROE ที่กำกับดูแล (allowed) ~9.5–10.2% ต่อ rate base",
+      "eps": "TTM {{eps}} · 9M 2026 $4.83 (9M 2025 GAAP $4.43) · guidance 2026 $5.35–5.55 / 2027 $5.70–5.90",
+      "bvps": "ส่วนของผู้ถือหุ้นสามัญ $14,207M ณ 30 ก.ย. 2569 · หนี้รวม ~$22,513M · D/E ~1.57x",
+      "roe": "คำนวณจาก EPS TTM/BVPS",
       "revenueFy": "+15.4% YoY (จาก $7.62B) · รายได้เกือบทั้งหมดจากธุรกิจ regulated",
       "netMargin": "$1,461M / $8,799M (FY2025) — สอดคล้องกับ utility regulated ทั่วไป (12–18%)",
-      "yield": "{{dps}}/หุ้น/ปี · เพิ่มต่อเนื่อง 12 ปี (ล่าสุด +5.8%) · Payout ratio 52.6% · เป้า DGR ~6%/ปี ตาม guidance EPS growth 6–8%",
+      "yield": "{{dps}}/หุ้น/ปี · ราว 52% ของ EPS TTM · บริษัทตั้งกรอบ payout 45–55%",
       "beta": "ผันผวนต่ำกว่าตลาดมาก — ธุรกิจ regulated เกือบล้วน ไม่มี merchant/unregulated ขนาดใหญ่"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 — อ้างอิง StockAnalysis.com · Yahoo Finance"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 — งบ Q3 2026 ของบริษัท · StockAnalysis · Yahoo Finance"
   },
   "scenarios": {
     "years": 3,
@@ -181,114 +183,59 @@
         "growth": 1,
         "exitMultiple": 15,
         "divCum": 9.18,
-        "desc": "Regulatory lag Illinois/Missouri ยืดเยื้อ + ดอกเบี้ยระยะยาวพุ่งกดมัลติเปิล utility ทั้งกลุ่ม"
+        "desc": "Regulatory lag ใน Illinois/Missouri ยืดเยื้อ ต้นทุนทุนสูงขึ้น และการออกหุ้นเพิ่มเจือจาง EPS — ตลาดให้ P/E 15x"
       },
       {
         "growth": 6.5,
-        "exitMultiple": 20,
+        "exitMultiple": 18.7,
         "divCum": 10.12,
-        "desc": "EPS/ปันผลโตตาม guidance บริษัท 6–8%/ปี จาก rate base growth (renewables + grid modernization) ตามแผน capex"
+        "desc": "EPS โต ~6.5%/ปีจาก TTM ถึงราว $6.9 ใกล้เส้นทาง guidance (กลางปี 2027 $5.80 แล้วโต 8–10%/ปี) และ P/E กลับสู่มัธยฐาน 18.7x"
       },
       {
         "growth": 9,
-        "exitMultiple": 22,
+        "exitMultiple": 21.5,
         "divCum": 10.52,
-        "desc": "Rate case ได้ผลดีกว่าคาด + data center/industrial load demand เร่งตัวในมิสซูรี/อิลลินอยส์ หนุน rate base growth เกินแผน พร้อม multiple expansion"
+        "desc": "ดีมานด์ data center มาตามสัญญาและ pipeline เพิ่ม rate case ออกมาดี P/E ขึ้นใกล้ขอบบนของช่วง 5 ปี (21.6x)"
       }
     ],
-    "exitDp": 0,
-    "baseOverride": {
-      "value": 5.56315,
-      "why": "EPS ฐานฉากถอดกลับจากราคาเป้าที่พิมพ์"
-    },
-    "note": "สมมติฐานอิง EPS TTM ฐานเดิม $5.56 (ล่าสุด {{eps}} ต่างราว 2% ไม่กระทบข้อสรุป) เป็นฐาน Bear ใช้ P/E ต่ำกว่าปัจจุบันสะท้อนความเสี่ยง regulatory lag/ดอกเบี้ย Base ใช้ guidance EPS growth บริษัท 6–8%/ปี (กลาง 6.5%) กับ P/E คงที่ ~20x Bull รวม upside จาก data center demand + rate case ดีกว่าคาด พร้อม multiple expansion เล็กน้อย"
+    "exitDp": 1,
+    "note": "ฐานคือ EPS TTM GAAP {{eps}} · ปันผลสะสมเป็นสมมติฐาน · ตัวคูณปลายทางอิงช่วง P/E 5 ปีของ AEE (Bear ต่ำกว่าช่วงโดยตั้งใจ)"
   },
   "analyst": {
-    "target": 120.4,
-    "n": null,
+    "target": 119.98,
+    "n": 18,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "AEE เริ่มช่วงต้นที่ราว $99.78 (ส.ค. 2568) ก่อนย่อตัวลงมาแตะจุดต่ำสุดรอบปีที่ $99.86 ในเดือนธันวาคม 2568 ตามความกังวลอัตราดอกเบี้ยระยะยาวที่กดดันกลุ่ม utility ทั้งตลาด จากนั้นฟื้นตัวแรงขึ้นแตะ $113.28 ในเดือนกุมภาพันธ์ 2569 หลังผลประกอบการ FY2568 ออกมาดีกว่าคาด (กำไรสุทธิ +23.2% YoY) ก่อนย่อลงมาที่ $109.92 ในมีนาคม แล้วไต่ขึ้นทำจุดสูงสุดรอบปีที่ $113.65 ในเดือนเมษายน 2569 หนุนจากแผนลงทุน renewables/grid modernization และดีมานด์ data center ที่เร่งตัวในพื้นที่ให้บริการ จากนั้นแกว่งตัวในกรอบ $108–113 ช่วงพฤษภาคม-กรกฎาคม ก่อนปิดที่ $112.59 ปัจจุบัน ผลตอบแทนรอบปี +12.8%",
-    "valuation": "วิธี P/E ({{fvHigh}}) ให้ค่าสูงกว่าเล็กน้อยเพราะอิง EPS ปี 2569 (consensus) ที่ตลาดคาดเติบโตต่อเนื่องคูณ P/E เป้าหมายใกล้เคียงราคาตลาดปัจจุบัน ส่วนวิธี DDM ({{fvLow}}) อนุรักษ์นิยมกว่าเล็กน้อยเพราะอิง dividend growth 5.5%/ปีที่คำนวณจาก sustainable growth rate (ROE×retention) มากกว่า guidance บริษัทที่สูงกว่า (6–8%) Fair Value เฉลี่ย {{fv}} สูงกว่าราคาตลาดปัจจุบัน {{px}} เล็กน้อย ({{mos}}) และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ค่อนข้างมาก สะท้อนว่าตลาดให้ premium กับ AEE จาก renewables/data-center growth story มากกว่าที่โมเดลอนุรักษ์นิยมนี้ประเมิน",
-    "gauge": "ราคาปัจจุบัน <b>{{px}}</b> อยู่ต่ำกว่า Fair Value {{fv}} เล็กน้อย และอยู่ในกรอบล่างของ valuation — ตลาดประเมินใกล้เคียงโมเดลอนุรักษ์นิยมนี้ เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Buy consensus กรอบ $105–$136) ยังคงสูงกว่าราคาตลาดปัจจุบัน สะท้อนมุมมองเชิงบวกกว่าโมเดล DDM+P/E นี้ โซน MOS 20% ที่ {{mos20}} อยู่ต่ำกว่าแม้แต่จุดต่ำสุดรอบ 52 สัปดาห์ ($96.57) สะท้อนว่าเป็นโซนราคาที่หายากสำหรับ utility คุณภาพนี้ นักลงทุนที่ต้องการ MOS เต็มอาจต้องรอ market-wide correction",
-    "mos": "ราคาปัจจุบันสูงกว่า Fair Value ~5.4–5.7% — ไม่มี Margin of Safety ณ ราคานี้ (Overvalued เล็กน้อย)",
-    "verdictHeadline": "AEE: Regulated Utility มั่นคง แต่ราคาปัจจุบันตึงตัวกว่าพื้นฐานเล็กน้อย",
-    "verdictBody": "Ameren เป็น regulated electric & gas utility ครบวงจรใน Missouri (Ameren Missouri) และ Illinois (Ameren Illinois) รายได้เกือบทั้งหมดมาจากธุรกิจกำกับดูแลที่คาดการณ์กระแสเงินสดได้สูง หนุนด้วยแผนลงทุน renewables (wind/solar ตาม Missouri Clean Energy Plan) และ grid modernization มูลค่าหลายหมื่นล้านดอลลาร์ที่ผลักดัน rate base และ EPS/dividend growth ต่อเนื่อง 6–8%/ปี ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} (จากโมเดล DDM+P/E อนุรักษ์นิยม) เล็กน้อย ({{mos}}) สะท้อนว่าตลาดประเมินใกล้เคียงกับเรื่องราวการเติบโตจาก renewables/data-center demand ที่โมเดลนี้รวมไว้ ความเสี่ยงหลักคือ regulatory lag ในทั้งสองรัฐและความอ่อนไหวต่อดอกเบี้ยระยะยาวจาก leverage ที่ค่อนข้างสูง (D/E 1.47x) นักลงทุนเน้น income/defensive ที่ถือหุ้นอยู่แล้วสามารถถือต่อเพื่อรับปันผลเติบโต ~6%/ปีได้ ส่วนนักลงทุนใหม่ควรรอจังหวะราคาย่อลงมาใกล้ $96–100 (ใกล้จุดต่ำรอบ 52 สัปดาห์) ก่อนเข้าซื้อเพื่อให้มี margin of safety ที่เหมาะสมกว่า",
-    "strategy": "รอราคาย่อลงมาโซน $96–100 (ใกล้ 52-week low) ก่อนเข้าซื้อใหม่เพื่อมี MOS ~6–10% ผู้ถือเดิมถือต่อได้สำหรับพอร์ต income/defensive รับ dividend yield 2.93% + DGR guidance ~6%/ปี ส่วนโซน MOS 20% เต็ม ({{mos20}}) หายากสำหรับ utility คุณภาพนี้ อาจไม่มาถึงนอกจาก market-wide correction",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (stockanalysis.com/stocks/aee) · Yahoo Finance (finance.yahoo.com/quote/AEE) · Yahoo Finance Chart API (query1.finance.yahoo.com) · Digrin.com (digrin.com/stocks/detail/AEE) · งวดล่าสุดที่รายงาน: ปีงบประมาณ 2568 (FY2025)"
+    "chart": "ราคาปัจจุบัน {{px}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}}",
+    "valuation": "P/E มัธยฐาน 18.7x บน EPS TTM ให้ {{fvHigh}} ส่วน DDM ให้ {{fvLow}} สองขาใกล้กันและคนละตระกูล จึงเฉลี่ยเป็น Fair Value {{fv}} ({{mos}}) · ต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} · ไม่ใช้ DCF เพราะ FCF TTM ติดลบ (ราว −$2.0 พันล้าน) จากการลงทุนหนัก · ทั้งสองขาเป็นภาพย้อนหลัง/อนุรักษ์ ยังไม่รวมการเร่งโต EPS 8–10% ที่บริษัทตั้งเป้าหลังปี 2027 เต็มที่ · ความไวของ DDM: g 5.0% ได้ราว $90 และ g 6.0% ได้ราว $127 ซึ่งพา Fair Value ไปราว $99–117",
+    "gauge": "ราคาปัจจุบัน <b>{{px}}</b> เทียบ Fair Value {{fv}} ({{mos}}) · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Buy, 18 ราย) · โซน MOS 20% อยู่ที่ {{mos20}} ซึ่งต่ำกว่าจุดต่ำสุดรอบ 52 สัปดาห์ ({{range52w.lo}})",
+    "mos": "ส่วนต่างจากมูลค่าเหมาะสม {{mos}} ที่ราคา {{px}} — ยังไม่มี margin of safety ที่น่าพอใจ",
+    "verdictHeadline": "AEE: แผนลงทุนใหญ่ขึ้นและ guidance สูงขึ้น แต่ราคาสะท้อนไปแล้วเต็มมูลค่า",
+    "verdictBody": "งบ Q3 2026 ของ Ameren ได้ EPS $2.42 (ปีก่อน GAAP $2.35 / ปรับปรุง $2.17) 9 เดือน $4.83 บริษัทปรับ guidance 2026 ขึ้นเป็น $5.35–5.55 ให้ guidance 2027 $5.70–5.90 ตั้งเป้า EPS โต 8–10%/ปี ช่วง 2027–2031 และวางแผนลงทุน $38.1 พันล้าน (rate base โตราว 13.3%/ปี 2026–2031) · จุดแลกคือ FCF ติดลบและต้องระดมทุน: ตามรายงานข่าวของ Finviz แผนออกหุ้นเพิ่มเป็นราว $5 พันล้านจากราว $4 พันล้าน และขายล่วงหน้าไปแล้วราว $1.7 พันล้าน · ที่ราคา {{px}} เทียบ Fair Value {{fv}} ({{mos}}) ผู้ถือเดิมถือเพื่อปันผลเติบโตได้ ผู้ซื้อใหม่ควรรอราคาที่มีส่วนเผื่อ",
+    "strategy": "ผู้ซื้อใหม่รอย่อใกล้จุดต่ำรอบ 52 สัปดาห์ ({{range52w.lo}}) จึงจะมีส่วนเผื่อต่อ {{fv}} · ผู้ถือเดิมถือต่อสำหรับพอร์ต income/defensive · จับตาคำตัดสิน rate review ของ Missouri ความคืบหน้าสัญญา large load และปริมาณหุ้นที่ออกใหม่",
+    "disclaimerSources": "แหล่งข้อมูล: Ameren Q3 2026 earnings release (SEC 8-K ex99.1, 5 พ.ย. 2569) · StockAnalysis.com (stockanalysis.com/stocks/aee) · Yahoo Finance · Finviz (ข่าวแผนระดมทุนและสัญญาไฟฟ้า) · งวดล่าสุดที่รายงาน: Q3 2026 (สิ้นสุด 30 ก.ย. 2569)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี — DDM (หลัก) + P/E (เสริม)"
+    "valHint": "เฉลี่ย 2 วิธีคนละตระกูล — DDM + P/E มัธยฐานย้อนหลัง"
   },
   "catalysts": [
-    "<b>Rate base growth ชัดเจน:</b> แผนลงทุนหลายหมื่นล้านดอลลาร์ถึงปี 2572 ผลักดัน EPS/dividend growth guidance 6–8%/ปี ต่อเนื่อง",
-    "<b>Missouri Clean Energy Plan:</b> wind/solar buildout ขนาดใหญ่ใน Ameren Missouri พร้อมกลไก regulatory pre-approval ที่ลดความเสี่ยง regulatory lag",
-    "<b>Illinois formula rate plan:</b> multi-year formula rate ใน Ameren Illinois ให้การรับรู้ต้นทุนคืนที่คาดการณ์ได้กว่ารูปแบบ rate case ดั้งเดิม",
-    "<b>Dividend growth track record:</b> เพิ่มปันผลต่อเนื่อง 12 ปี เป้าหมาย DGR ~6%/ปี สอดคล้อง EPS growth guidance",
-    "<b>Data center/large-load demand:</b> ดีมานด์ไฟฟ้าอุตสาหกรรม/data center ในพื้นที่ให้บริการเร่งตัว เปิดโอกาสลงทุน rate base เพิ่มเติมระยะยาว",
-    "<b>Beta ต่ำ 0.48:</b> โปรไฟล์ defensive ให้ความมั่นคงต่อพอร์ตในช่วงตลาดผันผวน"
+    "<b>แผนลงทุน $38.1 พันล้าน:</b> บริษัทคาด rate base โตราว 13.3%/ปี ช่วง 2026–2031",
+    "<b>Guidance สูงขึ้น:</b> 2026 $5.35–5.55 · 2027 $5.70–5.90 · เป้า EPS โต 8–10%/ปี ช่วง 2027–2031",
+    "<b>Large load / data center:</b> ตาม Finviz มีสัญญาบริการไฟฟ้าลงนามแล้ว 2.8 GW และ pipeline อีก 5.6 GW",
+    "<b>Missouri rate review:</b> ยื่นต่อ MoPSC แล้วเมื่อมิถุนายน 2569 (ตาม Finviz คาดตัดสินพฤษภาคม 2570)",
+    "<b>ปันผลเติบโต:</b> บริษัทคาดเพิ่มปันผลต่อเนื่องในกรอบ payout 45–55%",
+    "<b>Beta ต่ำ:</b> โปรไฟล์ defensive"
   ],
   "risks": [
-    "<b>Illinois regulatory lag:</b> แม้เป็น formula rate แต่ต้นทุนเงินเฟ้อที่พุ่งเร็วกว่ากลไกปรับอัตราอาจกดดัน ROE ที่รับรู้จริง",
-    "<b>Missouri rate case timing:</b> รอบ rate case ของ Missouri PSC สร้างช่องว่างระหว่างเงินลงทุนกับการคืนทุนผ่านอัตราค่าไฟ กดดัน ROE ระยะสั้น",
-    "<b>ความอ่อนไหวต่อดอกเบี้ย:</b> D/E ~1.47x และแผน capex หนักทำให้ AEE อ่อนไหวต่อดอกเบี้ยระยะยาวที่สูงขึ้น ซึ่งกดมัลติเปิล utility ทั้งกลุ่มด้วย",
-    "<b>ความผันผวนจากสภาพอากาศ:</b> พายุรุนแรงหรือฤดูกาลที่ไม่รุนแรง (mild winter/summer) กระทบปริมาณการใช้ไฟฟ้าและต้นทุน O&M",
-    "<b>Valuation ตึงตัว:</b> P/E เป้า ~20x สูงกว่ามัธยฐานย้อนหลัง 18.7x และราคาใกล้ Fair Value ของโมเดลอนุรักษ์นิยมนี้ เหลือ margin of safety จำกัด",
-    "<b>ความเสี่ยงด้านการก่อสร้าง:</b> โครงการ wind/solar/grid modernization ขนาดใหญ่มีความเสี่ยงต้นทุนบานปลาย/ล่าช้าจาก supply chain และการขออนุญาต"
+    "<b>การเจือจาง:</b> ตาม Finviz แผนออกหุ้นราว $5 พันล้านช่วง 2027–2031 ทำให้ EPS โตช้ากว่า rate base",
+    "<b>FCF ติดลบ/หนี้สูง:</b> FCF TTM ราว −$2.0 พันล้าน · D/E ~1.57x อ่อนไหวต่อดอกเบี้ยระยะยาว",
+    "<b>กำกับดูแล:</b> Illinois — Ameren Illinois อุทธรณ์คำสั่งอัตราก๊าซเมื่อมกราคม 2569 และ Finviz รายงานว่ามีข้อเสนอจากฝั่งกำกับดูแลให้ตัดแผน grid ราว $200 ล้าน",
+    "<b>ดีมานด์ data center:</b> ถ้าลูกค้ารายใหญ่มาช้าหรือน้อยกว่าสัญญา การลงทุนและ EPS โตช้ากว่าแผน",
+    "<b>สภาพอากาศ:</b> ผลดี Q3 2026 ส่วนหนึ่งมาจากอากาศร้อนกว่าปกติ ซึ่งอาจไม่เกิดซ้ำ",
+    "<b>ต้นทุนก่อสร้าง:</b> โครงการผลิตไฟฟ้าและ grid ขนาดใหญ่มีความเสี่ยงล่าช้า/บานปลาย"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "D₀ = ปันผลปัจจุบัน $3.00 → D₁ = D₀×(1+g) = $3.00×1.055 = $3.17; g 5.5% (สอดคล้อง sustainable growth rate = ROE 11.3% × retention 47.5% ≈ 5.36%, ใกล้เคียง guidance บริษัท DGR ~6%/ปี), r 8.5% (risk-free ~4.3% + beta ต่ำ 0.48 กับ utility equity risk premium) → FV = D₁/(r−g) = $3.17/(8.5%−5.5%) = $105.50 — เหมาะกับ regulated utility ที่กระแสเงินสด/ปันผลคาดการณ์ได้สูง",
-      "EPS adj. $5.38 (consensus FY2026) × P/E เป้าหมาย 20x — เทียบมัธยฐาน P/E ย้อนหลัง 5 ปีของ AEE เอง 18.7x (ช่วง 18.0–21.6x) เป้า 20x = premium เล็กน้อยจาก renewables growth และค่าเฉลี่ยกลุ่ม regulated utility ที่มี renewables growth premium"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$120.40 (Buy)"
-      }
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$5.56 • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา AEE",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "targets": [
-      85.95,
-      null,
-      158.4
-    ],
-    "rets": {
-      "texts": [
-        "−4.3% (3 ปี)",
-        "+45.4% (3 ปี) ~13.3%/ปี",
-        "+70.0% (3 ปี) ~19.3%/ปี"
-      ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": true
-    }
-  },
-  "_sig": "sha256:a6153bc2feeddf4a54f7fc8513f8af3091edf07afb6bd9151fedb38d4e315145"
+  "_sig": "sha256:eb8b4f9080248a13e3e9b3772222280a8a74ffe123ee6629d6e9ccc2f9e5eaf4"
 }
