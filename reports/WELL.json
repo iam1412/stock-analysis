@@ -7,17 +7,17 @@
   "meta": {
     "company": "Welltower Inc.",
     "exchange": "NYSE",
-    "sub": "Largest healthcare REIT by market cap • Senior housing (RIDEA direct operations) • Post-acute/skilled nursing • Medical office buildings • Baby boomer demand surge (2025–2040) • Occupancy recovery from COVID lows • Supply/demand imbalance (limited new construction) • ~1.5% dividend yield",
+    "sub": "Healthcare REIT รายใหญ่ของสหรัฐฯ เน้น senior housing ที่ดำเนินงานเอง (RIDEA) ร่วมกับ skilled nursing และ outpatient medical",
     "headerTags": [
       "Healthcare REIT",
       "Senior Housing"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis",
       "Yahoo Finance",
-      "Welltower IR (SEC 8-K)"
+      "Welltower Q3 2026 earnings release (SEC 8-K, 26 ต.ค. 2569)"
     ],
     "themeLegacy": {
       "accent": "#006B77",
@@ -33,6 +33,10 @@
       "updated": "2026-09-22T03:05:24+07:00",
       "v2Hash": "8cd252962a9c",
       "prevHash": "b87b41ce108b"
+    },
+    "litReasons": {
+      "$176": "FV สมมติหากนับ Justified P/BV รวมแบบรอบก่อน",
+      "$180": "DDM ที่ g 6.0% (ความไว)"
     }
   },
   "market": {
@@ -94,11 +98,19 @@
   },
   "fundamentals": {
     "dps": 3.4,
-    "bvps": 62.79,
-    "shares": 720744951,
-    "revenue": 11770000000,
-    "occupancy": 88.8,
-    "roe": 3.8
+    "bvps": 66.37,
+    "shares": 733609863,
+    "revenue": 13790000000,
+    "occupancy": 90.2,
+    "roe": 3.9,
+    "ffoPerShare": 6.19,
+    "ffoBasis": "ffo",
+    "ffoForward": {
+      "value": 6.5,
+      "period": "FY2026E",
+      "low": 6.47,
+      "high": 6.53
+    }
   },
   "legs": [
     {
@@ -108,28 +120,47 @@
         "g": 6.5,
         "r": 8
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D₁ = ปันผล {{dps}} × (1+g 6.5%) · r 8.0% และ g 6.5% เป็นสมมติฐานของผู้วิเคราะห์ (คงจากรอบก่อน) — ค่าขาไวต่อส่วนต่าง r−g มาก"
+    },
+    {
+      "method": "pffo",
+      "label": "P/FFO มัธยฐาน 5 ปีของ WELL",
+      "inputs": {
+        "multiple": 24.3,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
+      },
+      "family": "market",
+      "override": {
+        "ffoPerShare": 6.5,
+        "why": "ใช้กึ่งกลาง guidance Normalized FFO ปี 2026 (ปีปัจจุบัน) ให้ตรงฐานกับตัวคูณรายปี"
+      },
+      "note": "P/FFO รายปี = ราคาเฉลี่ย 12 เดือน ÷ Normalized FFO/หุ้นปีเดียวกัน: FY2021 24.3x · 2022 23.7x · 2023 22.1x · 2024 25.7x · 2025 31.4x → มัธยฐาน 24.3x (ช่วง 22.1–31.4x) · คูณกับกึ่งกลาง guidance FY2026"
     },
     {
       "method": "declared",
-      "label": "Justified P/BV",
+      "label": "Justified P/BV (บริบท ไม่รวมใน FV)",
+      "role": "context",
       "inputs": {
-        "value": 147,
+        "value": 145.7,
         "basis": "other"
       },
-      "family": "rg"
+      "note": "(ROE−g)/(r−g) × BVPS โดย ROE = FFO guidance ÷ BVPS ≈ 9.8% · ไม่นับใน FV เพราะเอา FFO (บวกกลับค่าเสื่อม) ไปหารมูลค่าบัญชีที่หักค่าเสื่อมแล้ว ฐานจึงไม่สอดคล้องกัน และใช้ (r,g) ชุดเดียวกับ DDM"
     }
   ],
   "fvWeights": null,
   "metrics": {
     "cards": [
       "mcap",
-      "custom:0",
+      "pffo",
+      "pffoForward",
       "pbv",
       {
         "key": "revenue",
         "tone": "none"
       },
+      "custom:0",
       "custom:1",
       "custom:2",
       {
@@ -137,60 +168,50 @@
         "tone": "pos"
       },
       "custom:3",
-      "yield",
       "custom:4",
-      {
-        "key": "roe",
-        "tone": "none"
-      },
-      "custom:5"
+      "yield"
     ],
     "custom": [
       {
-        "label": "P/FFO (Norm. 2026E)",
-        "value": "~36.4x",
-        "note": "ที่ราคา {{px}} / FFO $6.28/sh (guidance ณ Q1 2569)",
+        "label": "Normalized FFO (Q3 2026)",
+        "value": "$1.67/sh",
+        "note": "+24.6% YoY · 9 เดือน $4.74",
+        "tone": "pos"
+      },
+      {
+        "label": "Normalized FFO (FY2026E)",
+        "value": "$6.47–$6.53/sh",
+        "note": "guidance ปรับขึ้นจาก $6.36–$6.44 · FY2025 $5.29",
+        "tone": "pos"
+      },
+      {
+        "label": "SS NOI Growth (Q3 2026)",
+        "value": "+15.8%",
+        "note": "ทั้งพอร์ต · SHO +21.0%",
+        "tone": "pos"
+      },
+      {
+        "label": "Net Debt / Adj. EBITDA",
+        "value": "3.02x",
+        "note": "Q3 2026 (ปีก่อน 2.36x)",
         "tone": "neu"
       },
       {
-        "label": "FFO Norm. (FY2568)",
-        "value": "$5.29/sh",
-        "note": "+22.5% YoY — RIDEA platform leverage",
-        "tone": "pos"
-      },
-      {
-        "label": "FFO Norm. (FY2569E)",
-        "value": "$6.21–$6.35/sh",
-        "note": "guidance midpoint $6.28 (+18.7% YoY)",
-        "tone": "pos"
-      },
-      {
-        "label": "SS NOI Growth (Q1 2569)",
-        "value": "+16.4%",
-        "note": "SHO portfolio: +22.1% — RevPOR +5.0%",
-        "tone": "pos"
-      },
-      {
-        "label": "Net Debt / EBITDA",
-        "value": "2.73x",
-        "note": "Q1 2569 — ต่ำมากสำหรับ REIT ขนาดนี้",
-        "tone": "pos"
-      },
-      {
         "label": "Liquidity",
-        "value": "$11.1B",
-        "note": "Q1 2569 — ยืดหยุ่นสูง เพิ่ม deal flow",
+        "value": "$9.5B",
+        "note": "สภาพคล่องพร้อมใช้ Q3 2026",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~720.7M shares outstanding",
-      "pbv": "BVPS ~{{bvps}} (Q1 2569)",
-      "occupancy": "+370 bps YoY · ฟื้นตัวจาก COVID ~73%",
-      "yield": "$0.85/Q (ใหม่ เพิ่ม 15%) → {{dps}}/yr",
-      "roe": "ต่ำเพราะ depreciation GAAP — เป็นปกติ REIT"
+      "mcap": "หุ้นคงเหลือ ~733.6M",
+      "pbv": "BVPS ~{{bvps}} (30 ก.ย. 2569)",
+      "revenue": "TTM ถึง Q3 2026",
+      "occupancy": "SHO same store · เฉลี่ยเพิ่ม 320 bps YoY",
+      "yield": "$0.85/ไตรมาส → {{dps}}/ปี",
+      "roe": "GAAP — ต่ำจากค่าเสื่อม เป็นปกติของ REIT"
     },
-    "hint": "Healthcare REIT — ใช้ FFO/AFFO แทน EPS"
+    "hint": "Healthcare REIT — ใช้ FFO แทน EPS"
   },
   "scenarios": {
     "years": 3,
@@ -201,183 +222,66 @@
     "cases": [
       {
         "growth": 8,
-        "exitMultiple": 28,
-        "divCum": 9.93,
-        "desc": "Occupancy หยุดเติบโต / rate hike กดดัน cap rate"
+        "exitMultiple": 22,
+        "divCum": 10.2,
+        "desc": "occupancy ใกล้เต็ม การเติบโตชะลอ และ P/FFO ถูก de-rate กลับสู่กรอบล่างของประวัติ"
       },
       {
         "growth": 15,
-        "exitMultiple": 32,
+        "exitMultiple": 28,
         "divCum": 10.8,
-        "desc": "Occupancy 91%+ RevPOR +4-5%/yr ต่อเนื่อง"
+        "desc": "SHO ยังโตต่อเนื่อง แต่ P/FFO ลดลงมาอยู่ระหว่างมัธยฐาน 5 ปีกับระดับปี 2025"
       },
       {
         "growth": 20,
-        "exitMultiple": 36,
+        "exitMultiple": 32,
         "divCum": 12.24,
-        "desc": "Baby boomer wave เร่ง + M&A platform ใหม่ + rate cut"
+        "desc": "อุปสงค์ผู้สูงอายุและดีลซื้อกิจการเร่งตัว ตลาดให้พรีเมียมเท่าปีที่สูงสุดในประวัติ"
       }
     ],
     "exitDp": 0,
     "baseOverride": {
-      "value": 6.27928,
-      "why": "ฐานฉากถอดกลับจากค่าปลายฉากที่พิมพ์"
+      "value": 6.5,
+      "why": "กึ่งกลาง guidance Normalized FFO ปี 2026"
     },
-    "note": "<b>หมายเหตุ:</b> Scenario ใช้ <b>Normalized FFO/sh</b> (ไม่ใช่ EPS GAAP) ซึ่งเป็น metric หลักของ REIT สะท้อนกระแสเงินสดจริงหลังปรับค่าเสื่อม · Base Case (+15%/yr FFO) อิง guidance 2569 $6.28 + consensus growth ระยะกลาง — ซึ่ง Conservative เพราะ 2568–69 FFO โตถึง 18-23%/yr · Bear Case (+8%/yr) รับมือกรณี Occupancy ชะลอเมื่อถึง 90%+ และ competition เริ่มสร้าง supply ใหม่ในบางตลาด · Bull Case (+20%/yr) อิงการเร่งตัวของ Baby Boomer wave ปี 2570+ เมื่อ Gen X (เกิด 2503-2508) เข้าสู่ senior housing demand อย่างเต็มที่ · ปันผลรวม 3 ปี คำนวณจาก {{dps}}/yr ฐาน (Bear), $3.60 avg (Base), $4.08 avg (Bull) — สมมติขึ้นตาม FFO growth"
+    "note": "<b>หมายเหตุ:</b> ฉากใช้ <b>Normalized FFO/หุ้น</b> ฐาน FY2026E (กึ่งกลาง guidance) ต่อไปอีก 3 ปี · ตัวคูณออก 22x/28x/32x อิงช่วง P/FFO รายปี FY2021–2025 (22.1–31.4x) ซึ่งต่ำกว่าระดับปัจจุบันมาก — หากตลาดยังให้พรีเมียมสูงต่อไป ผลตอบแทนจะดีกว่าฉากเหล่านี้ · ปันผลรวมเป็นสมมติฐานของผู้วิเคราะห์ (Bear = {{dps}}/ปีคงที่)"
   },
   "analyst": {
-    "target": 262,
+    "target": 270.18,
     "n": 22,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนเริ่มที่ $181.04 ในตุลาคม 2568 พุ่งแตะ $208.22 ในพฤศจิกายน 2568 แล้วย่อลงสู่ $185.61 ในธันวาคม 2568 ก่อนไต่ขึ้นเป็นลำดับ ผ่าน $217.34 (เม.ย. 2569) และ $226.97 (มิ.ย. 2569) จนแตะจุดสูงสุดของกราฟที่ $236.24 ในสิงหาคม 2569 และปิดล่าสุดที่ $228.87 ในกันยายน 2569 — กรอบ 52 สัปดาห์ (อิงราคาระหว่างวัน) $163.75–$255.20 ผลตอบแทนรอบปี: <b>+26.4%</b> (ไม่รวมปันผล ~1.5%) · ที่มา: Yahoo Finance, StockAnalysis (ข้อมูล ณ 22 ก.ย. 2569)",
-    "valuation": "<b>โครงสร้าง FV:</b> ทั้ง DDM ($241) และ Justified P/BV ($147) ใช้ (r 8.0%, g 6.5%) ชุดเดียวกัน = ตระกูลเดียว ⇒ ถ่วงเป็นหนึ่งเสียง FV = ค่าเฉลี่ยของสองขา ≈ $194 (สองขาห่างกัน 1.6 เท่า อยู่ในเกณฑ์ ≤2 เท่า) · <b>ตัดออกจากรอบก่อน:</b> P/FFO เป้าหมาย ~36x (ใกล้ P/FFO ปัจจุบัน = สมอตายวนกลับ และไม่มีมัธยฐานย้อนหลังที่วัดได้ — P/E ย้อนหลังใช้ไม่ได้เพราะเหลือ 2 จุด) · NAV Premium 3.5x (ตัวคูณที่ตั้งเอง ไม่มีที่มา) · เป้านักวิเคราะห์ไม่เป็นขาของ FV ใช้เป็นบริบทเท่านั้น · <b>การประเมินตระกูลเดียว (single-family):</b> FV ไวต่อ (r,g) — g 6.0% ลด DDM เหลือ ~$180 และ FV ลงตาม ส่วน g 7.0% ไม่นิยามได้เมื่อใกล้ r · ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} ({{mos}}) — ราคาตลาดสูงกว่าทั้งสองขาของ FV แสดงว่าตลาดคาดการเติบโตเร็วกว่าสมมติฐานนี้ ไม่มีส่วนเผื่อความปลอดภัย",
-    "gauge": "WELL ซื้อขายอยู่ที่ <b>{{px}}</b> สูงกว่า Fair Value {{fv}} ({{mos}}) แสดงว่าตลาด <b>Pricing-in</b> ประสิทธิภาพของ RIDEA model และ demographic tailwind ไว้เกินสมมติฐาน DDM ของเรา โซน MOS 20% ({{mos20}}) ต่ำกว่าราคาปัจจุบันมาก จึงเป็นจุดที่เกิดได้เฉพาะเมื่อราคาย่อตัวลึกหรือ FV ปรับขึ้น เป้า Analyst เฉลี่ย $262 (consensus Buy — 22 นักวิเคราะห์ สูงสุด $292 ต่ำสุด $219) สูงกว่า FV ของเรา — เป็นบริบทเท่านั้น ไม่ได้เป็นขาของ FV · long-term thesis ยังคงสมบูรณ์",
-    "mos": "ราคาสูงกว่า Fair Value — รอโอกาสราคาย่อก่อนสะสม",
-    "verdictHeadline": "WELL: Priced Above Fair Value — Quality REIT Worth Owning on Dips",
-    "verdictBody": "Welltower เป็น Healthcare REIT คุณภาพสูงที่สุดในโลก ได้รับประโยชน์จาก <b>mega-trend ที่มีความแน่นอนสูงที่สุดประการหนึ่ง</b> — การเพิ่มขึ้นของประชากรสูงอายุในสหรัฐ ที่ Baby Boomer กว่า 70 ล้านคนกำลังเข้าสู่ช่วงที่ต้องการ senior housing อย่างเร่งด่วน ประกอบกับ supply ที่จำกัดเพราะต้นทุนก่อสร้างสูง ด้วย RIDEA structure ที่ให้ WELL รับ upside โดยตรงจาก occupancy และ RevPOR ที่เพิ่มขึ้น บริษัทสามารถเติบโต Same-Store NOI ได้ +22.1% YoY ใน Q1 2569 และขึ้นปันผล 15% — สิ่งเหล่านี้สะท้อนถึงพลังของ platform ที่สร้างมาหลายสิบปี อย่างไรก็ตาม <b>ณ ราคา {{px}} หุ้นซื้อขายเหนือ Fair Value {{fv}}</b> ({{mos}}; P/FFO ~36x ตามกรอบ guidance Q1 2569) โดยพื้นฐานตลาดได้รับรู้ thesis นี้ไว้แล้วเกือบทั้งหมด กลยุทธ์ที่เหมาะสมคือ <b>รอโอกาสซื้อเมื่อย่อตัว</b> มากกว่าไล่ซื้อที่ราคาปัจจุบัน",
-    "strategy": "WELL เป็นหุ้น \"เก็บสะสมระยะยาว\" ที่เหมาะกับ portfolio ที่เน้น dividend growth + demographic play ราคาปัจจุบันสะท้อน Fair Value แล้ว ควร <b>รอทยอยสะสมเมื่อราคาลงมาใกล้/ต่ำกว่า {{fv}}</b> และ <b>เพิ่มน้ำหนักจริงจังที่ MOS 20% ({{mos20}})</b> — thesis ระยะ 5-10 ปีแข็งแกร่งมาก เพราะ demographic wave เพิ่งเริ่มต้น",
-    "disclaimerSources": "แหล่งข้อมูลหลัก: Welltower Q1 2569 Earnings Release (SEC 8-K), StockAnalysis.com, Yahoo Finance, MarketBeat, REITNotes — ราคา ณ {{priceDate}} ตรวจสอบ ≥2 แหล่งแล้ว (Yahoo vs StockAnalysis ต่าง 0.06%; EPS(TTM) $2.21–$2.22 สองแหล่งตรงกัน) · ตัวเลขปฏิบัติการ/guidance ของ FFO อ้าง Q1 2569 (ยังไม่ได้ตรวจงวด Q2)"
+    "chart": "ราคาหุ้นเคลื่อนไหวในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} และปิดล่าสุดใกล้กรอบบนที่ {{px}} ({{chg}}) · ที่มา: Yahoo Finance, StockAnalysis (ข้อมูล ณ {{priceDate}})",
+    "valuation": "<b>โครงสร้าง FV:</b> ถ่วงสองตระกูลเท่ากัน — ตลาด (P/FFO มัธยฐาน 5 ปี {{leg2}}) และสมมติฐาน (r,g) (DDM {{leg1}}) สองขาห่างกันราว 1.5 เท่า อยู่ในเกณฑ์ไม่เกิน 2 เท่า · <b>เปลี่ยนจากรอบก่อน:</b> เพิ่มขา P/FFO เพราะวัดตัวคูณย้อนหลังจาก Normalized FFO ได้ครบ 5 ปี และย้าย Justified P/BV ({{leg3}}) เป็นบริบท หากยังนับรวมแบบเดิม FV จะเหลือราว {{lit:$176}} และส่วนต่างจากราคาจะติดลบมากกว่านี้ · <b>ความไว:</b> DDM ที่ g 6.0% เหลือราว {{lit:$180}} ส่วน g ที่สูงขึ้นเพียง 0.5 จุดจะดันค่าขานี้ขึ้นแรง · ไม่ได้ทำ DCF — REIT ประเมินจาก FFO และปันผล · ราคา {{px}} เทียบ FV {{fv}} ({{mos}})",
+    "gauge": "WELL ซื้อขายที่ <b>{{px}}</b> สูงกว่า Fair Value {{fv}} ({{mos}}) แม้ขาที่ให้ค่าสูงสุดคือ DDM ({{fvHigh}}) ก็ยังต่ำกว่าราคา ตลาดจึงให้พรีเมียมต่อการเติบโตของ senior housing เกินสมมติฐานนี้ โซน MOS 20% อยู่ที่ {{mos20}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (22 ราย) เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV",
+    "mos": "ราคาสูงกว่า Fair Value มาก — ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "WELL: คุณภาพสูง แต่ราคาล้ำหน้ามูลค่า",
+    "verdictBody": "Q3 2026 แข็งแรงมาก — Normalized FFO $1.67/หุ้น (+24.6% YoY) SS NOI ของ SHO +21.0% occupancy same store 90.2% และบริษัทปรับ guidance ทั้งปีขึ้นเป็น $6.47–$6.53 · อย่างไรก็ตาม <b>ณ ราคา {{px}} หุ้นอยู่เหนือ Fair Value {{fv}}</b> ({{mos}}) P/FFO บนฐาน TTM สูงกว่าช่วง 22–31x ของปี 2021–2025 อย่างชัดเจน ตลาดรับรู้การเติบโตไว้ล่วงหน้ามากแล้ว",
+    "strategy": "เหมาะเป็นหุ้นเฝ้าดูสำหรับพอร์ตที่เน้นธีมผู้สูงอายุและปันผลเติบโต · <b>รอทยอยสะสมเมื่อราคาลงมาใกล้ {{fv}}</b> และพิจารณาเพิ่มน้ำหนักที่ MOS 20% ({{mos20}}) · ติดตามงบ Q4 2026 (คาด 9 ก.พ. 2570) ว่าการเติบโตของ SHO และการปิดดีลเป็นไปตามแผนหรือไม่",
+    "disclaimerSources": "แหล่งข้อมูลหลัก: Welltower Q3 2026 Earnings Release และ Supplemental (SEC 8-K, 26 ต.ค. 2569) · Normalized FFO ย้อนหลังจาก earnings release ปี 2021, 2023, 2025 · StockAnalysis และ Yahoo Finance — ราคา ณ {{priceDate}} ตรวจสอบ 2 แหล่งแล้ว"
   },
   "text": {
-    "valHint": "2 วิธี — DDM + Justified P/BV (ตระกูลสมมติฐาน r,g เดียวกัน นับเป็น 1 เสียง)",
-    "metricsNote": "<b>หมายเหตุ REIT:</b> Welltower เป็น REIT — P/E แบบ GAAP ไม่สื่อความหมาย เพราะค่าเสื่อมราคาอสังหาริมทรัพย์ขนาดใหญ่ทำให้กำไรสุทธิต่ำกว่ากระแสเงินสดจริงมาก ตัวชี้วัดหลักคือ <b>Normalized FFO (Funds From Operations)</b> ซึ่ง WELL รายงาน $5.29/sh ปี 2568 และคาด $6.28/sh ปี 2569E · ไม่มีการ์ด P/E (TTM) — ตั้ง pe:null ใน stock-meta",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/FFO เป้าหมาย, อัตราเติบโต FFO (g), ผลตอบแทนที่ต้องการ (r) และ occupancy assumptions"
+    "valHint": "DDM + P/FFO ย้อนหลัง (Justified P/BV เป็นบริบท)",
+    "metricsNote": "<b>หมายเหตุ REIT:</b> P/E แบบ GAAP ไม่สื่อความหมายเพราะค่าเสื่อมอสังหาริมทรัพย์กดกำไรสุทธิ จึงใช้ <b>Normalized FFO</b> (ตัวเลขที่บริษัทปรับรายการพิเศษเอง) เป็นหลัก · guidance ปี 2026 ของ NAREIT FFO ต่ำกว่า Normalized FFO และ Q3 อยู่ที่ $1.42 เทียบ $1.67",
+    "chartHint": "12 เดือนล่าสุด",
+    "disclaimerAssump": " ตัวคูณ P/FFO, อัตราเติบโต FFO (g), ผลตอบแทนที่ต้องการ (r) และสมมติฐาน occupancy"
   },
   "catalysts": [
-    "<b>Baby Boomer Wave (2568–2583):</b> ประชากรอเมริกันรุ่น Baby Boomer กำลังเข้าสู่ช่วงอายุ 80+ อย่างเต็มที่ในทศวรรษนี้ — ความต้องการ senior housing คาดเพิ่มขึ้น 40-50% ภายในปี 2583 โดยไม่มีปัจจัยฝั่ง demand ที่ไม่แน่นอน",
-    "<b>Supply Shortage เชิงโครงสร้าง:</b> ต้นทุนก่อสร้างที่สูงขึ้น (ราคาแรงงาน/วัสดุ) ทำให้นักพัฒนาลดการสร้าง senior housing ใหม่ ส่งผลให้ความไม่สมดุล supply/demand ยืดยาว",
-    "<b>RIDEA Platform Leverage:</b> ไม่เหมือน REIT แบบ triple-net-lease ที่รายได้ตายตัว WELL ดำเนินงาน senior housing เองผ่าน RIDEA structure → รับ upside จาก occupancy ที่เพิ่มขึ้น และ RevPOR ที่ขยับตัวตามเงินเฟ้อ (SS NOI +22.1% Q1 2569)",
-    "<b>Operator Diversification:</b> พันธมิตรหลัก Sunrise Senior Living, Cogir, ProMedica ช่วยกระจายความเสี่ยง ไม่พึ่งพา operator รายเดียว + ความสัมพันธ์ระยะยาวลด turnover risk",
-    "<b>Financial Strength:</b> Net debt/EBITDA เพียง 2.73x (ต่ำมากสำหรับ REIT) + liquidity $11.1B เปิดพื้นที่ deal flow — ลงทุน $3.3B ใน Q1 2569 เดียว",
-    "<b>Dividend Growth Track Record:</b> ขึ้นปันผล 15% ใน Q2 2569 และจ่ายปันผลต่อเนื่อง 220+ ไตรมาส สะท้อน cash flow คุณภาพสูง"
+    "<b>Senior housing เติบโตแรง:</b> Q3 2026 SS NOI ของ SHO +21.0% จาก occupancy เฉลี่ยเพิ่ม 320 bps และ RevPOR +5.3%",
+    "<b>Guidance ปรับขึ้น:</b> Normalized FFO ปี 2026 เป็น $6.47–$6.53/หุ้น จากเดิม $6.36–$6.44",
+    "<b>ดีลลงทุนต่อเนื่อง:</b> ลงทุน 9 เดือนแรก $13.71B และมีดีลปิดแล้วหรือทำสัญญาหลังสิ้นไตรมาสอีก $7.7B (บางส่วนยังขึ้นกับเงื่อนไขปิดดีล และ guidance รวมเฉพาะดีลที่ประกาศหรือปิดแล้ว)",
+    "<b>งบดุลแข็งแรง:</b> Net debt/Adj. EBITDA 3.02x สภาพคล่อง ~$9.5B อันดับเครดิต A- (S&P) และ A3 (Moody's) ทั้งคู่ Positive",
+    "<b>ปันผลสม่ำเสมอ:</b> $0.85/ไตรมาส เป็นการจ่ายต่อเนื่องไตรมาสที่ 222"
   ],
   "risks": [
-    "<b>Valuation Premium สูง:</b> P/FFO ~36x เป็น premium สูงกว่า Healthcare REIT เฉลี่ย ~28x อย่างมีนัย — ถ้า FFO growth ชะลอลงจากคาดหรือ sentiment REIT เปลี่ยน ราคาอาจปรับตัวลงแรง",
-    "<b>Interest Rate Sensitivity:</b> REIT โดยทั่วไปอ่อนไหวต่อดอกเบี้ย — ถ้า Fed กลับขึ้นดอกเบี้ยหรือ treasury yield พุ่งสูง cap rate จะขยายตัวกดดัน NAV และ P/FFO multiple",
-    "<b>Operator Execution Risk:</b> การเติบโตของ FFO พึ่งพา operator ปฏิบัติงานได้ดี — ปัญหาแรงงาน (shortage/cost) ใน senior care เป็นปัจจัยเสี่ยงต่อเนื่อง อาจบีบ margin",
-    "<b>Regulatory & Reimbursement:</b> ผู้พักอาศัยบางส่วนใช้ Medicare/Medicaid สำหรับ skilled nursing — นโยบายลด reimbursement จากรัฐบาลกลางกระทบรายได้พอร์ต",
-    "<b>Occupancy Ceiling:</b> Occupancy 88.8% กำลังใกล้ระดับ pre-COVID ~90-92% — การเติบโต occupancy ในอนาคตจะช้าลงตามธรรมชาติ ต้องพึ่ง RevPOR/rate hike มากขึ้น",
-    "<b>Concentration Risk:</b> พอร์ตหนักสหรัฐ/แคนาดา/สหราชอาณาจักร — เงินดอลลาร์แข็งค่ากระทบการรายงานจาก UK operations; มีความเสี่ยงในตลาด UK ด้านกฎระเบียบ"
+    "<b>Valuation:</b> P/FFO ปัจจุบันสูงกว่าช่วง 22–31x ของปี 2021–2025 มาก หากการเติบโตชะลอ ตัวคูณอาจหดแรง",
+    "<b>Dilution และการลงทุนขนาดใหญ่:</b> การเติบโตพึ่งการระดมทุนหุ้นและหนี้ต่อเนื่อง Net debt/EBITDA สูงขึ้นจาก 2.36x เป็น 3.02x ในหนึ่งปี และดีลใหม่มีความเสี่ยงด้านการบูรณาการ",
+    "<b>อัตราดอกเบี้ย:</b> REIT อ่อนไหวต่อ yield พันธบัตร ซึ่งกระทบทั้งต้นทุนเงินและตัวคูณ",
+    "<b>Operator และต้นทุนแรงงาน:</b> ผลการดำเนินงานของ SHO รับความเสี่ยงด้านค่าแรงและผู้ดำเนินการโดยตรง",
+    "<b>Occupancy:</b> ระดับ 90.2% ทำให้การเติบโตจาก occupancy จะช้าลง ต้องพึ่ง RevPOR มากขึ้น"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "D₁ = ปันผล $3.40/sh × (1+g 6.5%) = $3.621; r 8.0% → FV = $3.621 / (8.0%−6.5%) = $241 — r และ g เป็นสมมติฐานของผู้วิเคราะห์เอง (g อิง FFO growth ระยะกลางและการขึ้นปันผลต่อเนื่อง; r = risk-free 4.4% + REIT premium 3.6%)",
-      "(ROE−g)/(r−g) × BVPS = (10.0%−6.5%)/(8.0%−6.5%) × $62.79 = 2.33 × $62.79 = $147 — ROE 10.0% = FFO $6.28 ÷ BVPS $62.79 (ROE เชิงกระแสเงินสด ไม่ใช่ GAAP ~3.8% ที่ต่ำเพราะค่าเสื่อม) · ตระกูลเดียวกับ DDM (r,g ชุดเดียวกัน) จึงนับรวมเป็น 1 เสียง"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$262 (Buy — 22 analysts)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "FFO +8%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$7.91/sh"
-          ],
-          [
-            "P/FFO ออก",
-            "28x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.93"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +15%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$9.55/sh"
-          ],
-          [
-            "P/FFO ออก",
-            "32x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.80"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +20%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$10.85/sh"
-          ],
-          [
-            "P/FFO ออก",
-            "36x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.24"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      222,
-      306,
-      391
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • FFO ฐาน ~$6.28/sh • ผลตอบแทนคิดจากราคาเป้า (ไม่รวมปันผล)",
-    "legend": [
-      {
-        "text": "ราคา WELL",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 194,
-    "fvRange": [
-      147,
-      241
-    ],
-    "cards": {
-      "revenue": {
-        "v": "$11.77B",
-        "d": "+37.6% YoY (senior housing surge)"
-      }
-    },
-    "rets": {
-      "texts": [
-        "−4.0% (ไม่รวม div)",
-        "+32.3% (ไม่รวม div)",
-        "+69.0% (ไม่รวม div)"
-      ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": false
-    }
-  },
-  "_sig": "sha256:802c1dd035b1dc0b843f96717e1c44aa7cb85f47b26c3fd187793adaed4ae878"
+  "_sig": "sha256:3e9ad417419d55ac0d58e9d4c9402a4324d20dbeaa8a3429721a4d77a1be2c65"
 }
