@@ -12,9 +12,10 @@
       "Healthcare · Medical Devices",
       "Contact Lenses · Women's Health"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-24",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Cooper Companies Q4 FY2026 earnings release (SEC 8-K)",
       "Yahoo Finance",
       "StockAnalysis.com"
     ],
@@ -92,39 +93,59 @@
     }
   },
   "fundamentals": {
-    "eps": 4.12,
-    "bvps": 41.73,
-    "shares": 190155294,
-    "peAvg5y": 47,
-    "roe": 6.8,
-    "revenue": 4230000000,
-    "grossMargin": 66,
+    "eps": 4.54,
+    "bvps": 44.26,
+    "shares": 187228995,
+    "peAvg5y": 45.1,
+    "roe": 7.2,
+    "revenue": 4246300000,
+    "grossMargin": 67,
     "dps": 0,
-    "beta": 0.87,
+    "beta": 0.8,
     "fy": {
-      "period": "FY2025",
-      "netIncome": 374900000
+      "period": "FY2026",
+      "netIncome": 596600000
     },
     "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Non-GAAP Adj.)",
+      "label": "Forward P/E เทียบ peer medtech (FY2027e)",
+      "family": "market",
       "inputs": {
-        "multiple": 20,
-        "multipleSource": "author"
+        "multiple": 16.77,
+        "multipleSource": "peer",
+        "multipleRange": [
+          12.09,
+          21.16
+        ]
       },
-      "family": "market"
+      "override": {
+        "eps": 4.47,
+        "why": "consensus EPS FY2027e (StockAnalysis /forecast/) ฐาน forward ให้ตรงกับ forward P/E ของ peer"
+      },
+      "note": "มัธยฐาน forward P/E ของ ALC 21.16x · STE 21.16x · BLCO 16.96x · TFX 16.57x · ZBH 12.09x · XRAY 6.54x (StockAnalysis ราคาปิด 23 ธ.ค. 2569) คูณ EPS FY2027e $4.47"
     },
     {
-      "method": "declared",
-      "label": "EPS Growth 3 ปี (คิดลด)",
+      "method": "evebitda",
+      "label": "EV/EBITDA เทียบ peer (ไม่รวมค่าคดีความ)",
+      "family": "market",
       "inputs": {
-        "value": 70.2,
-        "basis": "other"
+        "multiple": 14.06,
+        "multipleSource": "peer",
+        "multipleRange": [
+          10.78,
+          16.49
+        ]
       },
-      "family": "rg"
+      "override": {
+        "ebitda": 1249600000,
+        "netDebt": 2950000000,
+        "shares": 189600000,
+        "why": "EBITDA FY2026 ที่ StockAnalysis แสดง $971.9M บวกกลับเฉพาะค่าคดีความ $277.7M ตามข่าวผลประกอบการ · หนี้รวม $3,068M หักเงินสด $118M · หุ้นปรับลดถัวเฉลี่ย Q4 189.6M"
+      },
+      "note": "มัธยฐาน EV/EBITDA ของ ALC 17.10x · TFX 16.49x · STE 15.40x · BLCO 12.72x · ZBH 10.78x · XRAY 7.22x · EBITDA ของ peer เป็นค่าตามที่ StockAnalysis แสดง ไม่ได้ปรับรายการพิเศษ"
     }
   ],
   "fvWeights": null,
@@ -147,20 +168,20 @@
       "beta"
     ],
     "notes": {
-      "mcap": "~190 ล้านหุ้น (คงเหลือ) · Nasdaq",
-      "pe": "Adj. EPS FY2025 {{eps}} · GAAP P/E ~19x (EPS TTM $2.90)",
-      "peAvg5y": "มัธยฐาน GAAP diluted (43–60x) สูงเพราะค่าตัดจำหน่าย · ไม่ใช่ฐาน adj.",
-      "pbv": "goodwill สูง $3.9B",
-      "netIncomeFy": "GAAP · FY สิ้นสุด ต.ค. 2025",
-      "eps": "Non-GAAP FY2025 · GAAP EPS $1.87 · consensus FY2026e $4.53",
-      "bvps": "TTM · equity ใหญ่จาก M&A goodwill",
-      "roe": "ROE TTM (GAAP) ต่ำ เพราะฐาน equity สูงจาก acquisition",
-      "revenue": "+4.7% YoY · CV ~74% / CS ~26%",
-      "grossMargin": "TTM 65.9% · FY2025 65.5% · สม่ำเสมอ",
-      "yield": "ไม่จ่ายปันผล · FCF ใช้ชำระหนี้+buyback",
-      "beta": "ความผันผวนต่ำกว่าตลาด · defensive"
+      "mcap": "~187 ล้านหุ้น (คงเหลือ) · Nasdaq",
+      "pe": "Non-GAAP EPS FY2026 {{eps}} · P/E ฐาน GAAP ($3.08) ~19x",
+      "peAvg5y": "มัธยฐานฐาน GAAP diluted FY2022–FY2026 (23–60x) สูงจากค่าตัดจำหน่าย · ห้ามเทียบกับ P/E ฐาน adj.",
+      "pbv": "goodwill $3.87B ณ 31 ต.ค. 2569",
+      "netIncomeFy": "GAAP · FY สิ้นสุด 31 ต.ค. 2569 · มีผลบวกทางภาษีครั้งเดียว",
+      "eps": "Non-GAAP FY2026 (+10%) · GAAP $3.08 · consensus FY2027e $4.47",
+      "bvps": "ส่วนผู้ถือหุ้น $8.29B ÷ หุ้นคงเหลือ",
+      "roe": "ROE ฐาน GAAP ต่ำ เพราะฐาน equity สูงจากการซื้อกิจการ",
+      "revenue": "FY2026 +4% (organic +3%) · CV $2.84B / CS $1.41B",
+      "grossMargin": "FY2026 GAAP ~67% · non-GAAP 67%",
+      "yield": "ไม่จ่ายปันผล · ซื้อหุ้นคืน FY2026 $610.5M",
+      "beta": "Beta 5 ปี (StockAnalysis)"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · EPS Non-GAAP = FY2025 (ปีงบ ต.ค.)"
+    "hint": "ข้อมูล ณ 24 ธ.ค. 2569 · งบ FY2026 สิ้นสุด 31 ต.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -170,157 +191,62 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 0,
-        "exitMultiple": 14,
+        "growth": -2,
+        "exitMultiple": 12,
         "divCum": 0,
-        "desc": "แข่งขันกดราคา/คดีความหนัก"
+        "desc": "ยอดขายชะงัก คู่แข่ง IUD กดดัน และตลาดให้ตัวคูณใกล้ล่างของกลุ่ม"
       },
       {
-        "growth": 8,
-        "exitMultiple": 18,
+        "growth": 5,
+        "exitMultiple": 16.8,
         "divCum": 0,
-        "desc": "CV+CS เติบโตต่อเนื่อง + หนี้ลด"
+        "desc": "โตช้ากว่าปีก่อน และตัวคูณกลับสู่มัธยฐาน peer"
       },
       {
-        "growth": 12,
-        "exitMultiple": 20,
+        "growth": 10,
+        "exitMultiple": 19,
         "divCum": 0,
-        "desc": "IVF boom + market share gain + FCF ramp"
+        "desc": "CEO ใหม่เร่งการเติบโตและกระแสเงินสดตามเป้า"
       }
     ],
-    "exitDp": 0,
-    "note": "การประมาณการบน Adj. EPS FY2025 {{eps}} ซึ่งสะท้อน earnings power ดีกว่า GAAP EPS ($1.87) ที่ถูกกดจากค่าตัดจำหน่าย intangibles/goodwill จากการซื้อกิจการ COO ไม่จ่ายปันผล แต่ใช้ FCF ($678M TTM) ชำระหนี้ (หนี้รวม $2.8B เงินสด $0.16B) ซึ่งช่วยเพิ่ม EPS ในระยะยาวผ่านการลดดอกเบี้ย ความเสี่ยงหลักในระยะสั้นคือคดีความและ FX headwind ส่วนระยะยาวเป็นเรื่องการแข่งขันจาก J&J Vision และ Alcon ที่มีทรัพยากรใหญ่กว่า"
+    "exitDp": 1,
+    "note": "ฉากทั้งสามใช้ Non-GAAP EPS FY2026 {{eps}} เป็นฐาน อัตราเติบโตและตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์ (ตัวคูณอิงช่วง forward P/E ของ peer) บริษัทให้ guidance เฉพาะ Q1 FY2027: รายได้ $1.027–1.037B (organic +3–4%) และ Non-GAAP EPS $1.00–1.04 ไม่มี guidance ทั้งปี COO ไม่จ่ายปันผล"
   },
   "analyst": {
-    "target": 66.21,
-    "n": 16,
+    "target": 65.73,
+    "n": 15,
     "rating": "Hold",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคา COO ในรอบปีที่ผ่านมาไต่ขึ้นจาก $69.91 (ต.ค. 2568) สู่จุดสูงราว $83.67 ในเดือน ก.พ. 2569 ก่อนร่วงลงต่อเนื่องเหลือ $61.21 ในเดือน พ.ค. 2569 ฟื้นสั้น ๆ ราว $72 ช่วง มิ.ย.–ก.ค. แล้วทรุดลงอีกในเดือน ก.ย. 2569 ปิดที่ระดับต่ำสุดของกราฟ ใกล้ขอบล่างกรอบ 52 สัปดาห์ ({{chg}}) ปัจจุบันต่ำกว่า Fair Value {{fv}} ตามที่ประเมินใหม่ในรอบนี้ (สาเหตุของการร่วงไม่ได้ตรวจสอบจากแหล่งปฐมภูมิในรอบนี้)",
-    "valuation": "รอบนี้ตัดขา EV/EBITDA ออก (EBITDA และตัวคูณ peer เดิมตรวจซ้ำจากแหล่งที่เปิดไม่ได้) และใช้ EPS adj. FY2025 {{eps}} ที่ยืนยันแล้วแทน $4.56 เดิม (สูงกว่า consensus FY2026e $4.53 จึงไม่น่าเชื่อถือ) ทั้งสองขาเป็นตระกูล P/E×EPS เดียวกัน จึงนับเป็นเสียงเดียวโดยเนื้อแท้ และค่า FV เป็นการประมาณที่ยังไม่มีตระกูลอิสระที่วัดได้มายืนยัน เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (16 ราย, Hold) ไม่ใช่ขาของ FV เป็นเพียงบริบทตรวจความสอดคล้อง หมายเหตุ: GAAP EPS ต่ำกว่า Non-GAAP มากเพราะค่าตัดจำหน่าย intangibles/goodwill จากการซื้อกิจการ การใช้ adj. EPS จึงเหมาะสมกว่าสำหรับ valuation บริษัทที่เติบโตผ่าน M&A",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}}) อยู่ระหว่างโซน MOS 30% ({{mos30}}) และ MOS 20% ({{mos20}}) นักวิเคราะห์ 16 ราย (consensus Hold) ให้เป้าเฉลี่ย {{analyst.target}} ซึ่งต่ำกว่า Fair Value ของเรา สะท้อนความระมัดระวังของตลาด ควรมองประมาณการ FV นี้เป็นสมมติฐานที่ยังไม่ผ่านการยืนยันจากตระกูลอิสระ",
-    "mos": "MOS สูงตามการประเมินนี้ — ราคาต่ำกว่า FV · โซนสะสมทยอย (สมมติฐานยังไม่ยืนยันข้ามตระกูล)",
-    "verdictHeadline": "น่าสะสมระยะยาว — Recurring Revenue + IVF Growth ที่ Adj. P/E ต่ำกว่า Historical",
-    "verdictBody": "COO เป็นหุ้น medical device ที่มีพื้นฐานแข็งแกร่งและ moat ชัดเจน: CooperVision เป็น #2 ตลาดโลก contact lens ด้วยรายได้ recurring สูง และ CooperSurgical ที่เติบโตกับตลาด IVF/fertility แบบ secular trend ราคาปัจจุบัน {{px}} ซื้อขายที่ adj. P/E ~13x บน EPS FY2025 สะท้อน MOS {{mos}} จาก Fair Value {{fv}} โดยโซน MOS 30% อยู่ที่ {{mos30}} FCF TTM $678M แข็งแรง หนี้รวมยัง $2.8B นักวิเคราะห์ 16 ราย consensus Hold เป้า {{analyst.target}} ซึ่งต่ำกว่า FV ของเรา จึงควรมอง FV เป็นสมมติฐานที่ตรวจข้ามตระกูลไม่ได้",
-    "strategy": "ทยอยสะสมที่โซน MOS 20–30% ({{mos20}}–{{mos30}}) · รอ re-rating สู่ adj. P/E 18–20x · ระยะยาว 3–5 ปีรับ upside จาก IVF growth + FCF improvement",
-    "disclaimerSources": "ที่มา: Yahoo Finance (yahoo.com/quote/COO), StockAnalysis.com (stockanalysis.com/stocks/coo), MarketBeat (marketbeat.com/stocks/NASDAQ/COO), Cooper Companies IR (coopercos.com/investors) ราคา ณ {{priceDate}}"
+    "chart": "ราคา COO ลดลงจากช่วงต้นกราฟอย่างชัดเจน ({{chg}}) กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} และราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} ที่ประเมินรอบนี้",
+    "valuation": "รอบนี้เปลี่ยนมาใช้ 2 วิธีที่ต่างกัน คือ forward P/E ({{leg1}}) และ EV/EBITDA ({{leg2}}) โดยกำหนดกลุ่ม peer (ALC, BLCO, STE, ZBH, TFX, XRAY) และใช้ค่ามัธยฐานก่อนคำนวณ ทั้งสองวิธีเป็นวิธีอิงราคาตลาดเหมือนกัน จึงไม่มีมูลค่าจากกระแสเงินสดมายืนยันอิสระ และตัวคูณของ peer กระจายกว้าง (กรอบ {{fvLow}}–{{fvHigh}}) ความไวที่สำคัญ: ขา EV/EBITDA บวกกลับค่าคดีความ $277.7M ถ้าใช้ EBITDA ตามที่รายงาน $971.9M ขานี้จะเหลือราว $56.5 และมูลค่าเฉลี่ยราว $65.7 ส่วนต่างจากราคาจะแคบลงเหลือราว 10% ด้านกำไร: GAAP EPS $3.08 ต่างจาก Non-GAAP $4.54 จากค่าตัดจำหน่าย ค่าคดีความ และรายการภาษี รวมการกลับรายการสถานะภาษีที่ไม่แน่นอน $307.2M หลังการตรวจภาษีสิ้นสุด ไม่ใช้ DCF เป็นขา (FCF ที่รายงาน $444M เป็นบวก ส่วน $709.5M ไม่รวมเงินจ่ายยอมความ $265.8M)",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} โดยมี MOS {{mos}} โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% อยู่ที่ {{mos30}} นักวิเคราะห์ 15 ราย (Hold) ให้เป้าเฉลี่ย {{analyst.target}} ซึ่งต่ำกว่า Fair Value นี้",
+    "mos": "ราคาต่ำกว่า FV ฐานปรับค่าคดีความ แต่ส่วนต่างแคบลงมากถ้าใช้ EBITDA ตามที่รายงาน",
+    "verdictHeadline": "ราคาต่ำกว่ามูลค่าเทียบ peer — รอดูการสรรหา CEO และการเติบโต",
+    "verdictBody": "งบ FY2026 รายได้ $4.246B (+4%) Non-GAAP EPS $4.54 (+10%) แต่ Q4 รายได้โตเพียง +1% โดย CooperVision -1% และ CooperSurgical +4% Non-GAAP EPS Q4 อยู่ที่ $1.08 เทียบ $1.15 ปีก่อน ราคา {{px}} เทียบ Fair Value {{fv}} ({{mos}}) บริษัทตั้งเป้า FCF สะสม FY2027–FY2029 ราว $2.5B และระบุว่าภารกิจอันดับหนึ่งของบอร์ดคือการหา CEO ที่เหมาะสม หนี้ระยะสั้นเพิ่มเป็น $601M เป็นประเด็นที่ต้องติดตาม",
+    "strategy": "ทยอยสะสมเป็นไม้ในโซน MOS 20–30% ({{mos20}}–{{mos30}}) · ติดตามการแต่งตั้ง CEO ยอดขาย CooperVision และความคืบหน้าเป้า FCF",
+    "disclaimerSources": "ที่มา: Cooper Companies ข่าวผลประกอบการ Q4/FY2026 (SEC 8-K, 3 ธ.ค. 2569) และ Q3/FY2026, Yahoo Finance, StockAnalysis.com (รวมสถิติ peer) ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (P/E family เดียวกัน)",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ Adj. EPS ในอนาคต"
+    "valHint": "เฉลี่ย 2 วิธีเทียบ peer (P/E และ EV/EBITDA)",
+    "disclaimerAssump": " กลุ่ม peer และตัวคูณ, การบวกกลับค่าคดีความ, อัตราเติบโต และ EPS ในอนาคต"
   },
   "catalysts": [
-    "<b>Recurring revenue model:</b> ผู้สวมคอนแทคเลนส์ต้องสั่งซื้อซ้ำทุก 1–3 เดือน ทำให้รายได้ CooperVision (~74%) มีความสม่ำเสมอและคาดการณ์ได้ต่างจากหุ้น medtech ทั่วไป",
-    "<b>IVF / fertility megatrend:</b> CooperSurgical ได้ประโยชน์จากตลาด IVF โลกที่เติบโต 7–10%/ปี ความต้องการบุตรผ่านเทคโนโลยีช่วยการเจริญพันธุ์เพิ่มสูงขึ้นทั่วโลกโดยเฉพาะเอเชียและยุโรป",
-    "<b>Premium silicone hydrogel lenses:</b> ตลาดเปลี่ยนจาก conventional สู่ premium daily silicone hydrogel ที่มาร์จิ้นสูง CooperVision มีส่วนแบ่งตลาดและเติบโตใน segment นี้ต่อเนื่อง",
-    "<b>FCF improvement:</b> FCF TTM $678M (FY2025 $434M) ช่วยลดภาระหนี้ ปัจจุบันหนี้รวม $2.8B เงินสด $0.16B เปิดทางสำหรับ M&A เพิ่มหรือ buyback ในอนาคต",
-    "<b>Gross margin expansion:</b> Gross margin Q2 FY2026 ปรับขึ้น 68% สะท้อน product mix shift สู่ premium lens + economies of scale ที่ดีขึ้น",
-    "<b>Valuation re-rating:</b> adj. P/E ปัจจุบัน ~13x (บน EPS FY2025) และ forward ~12x บน consensus FY2026e หาก sentiment ฟื้น re-rating สู่ 18x บน EPS {{eps}} จะให้ราคาราว $74"
+    "<b>กระแสเงินสด:</b> FY2026 FCF $709.5M (+64%) ไม่รวมเงินจ่ายยอมความ $265.8M และบริษัทตั้งเป้าสะสม FY2027–FY2029 ราว $2.5B",
+    "<b>ซื้อหุ้นคืน:</b> FY2026 ซื้อคืน $610.5M (~9.1M หุ้น) เหลือวงเงินราว $1.4B จาก $3.0B",
+    "<b>รายได้ซื้อซ้ำ:</b> CooperVision รายได้ FY2026 $2.84B จากคอนแทคเลนส์ที่ผู้ใช้ต้องสั่งต่อเนื่อง",
+    "<b>CooperSurgical:</b> Q4 รายได้ +4% (organic +5%) จากธุรกิจสุขภาพสตรีและการเจริญพันธุ์",
+    "<b>CEO ใหม่:</b> บอร์ดระบุว่าการหา CEO ที่เหมาะสมเป็นภารกิจอันดับหนึ่ง โดย Walt Rosebrough เป็น Executive Chair"
   ],
   "risks": [
-    "<b>คดีความและค่าใช้จ่ายพิเศษ:</b> Q2 FY2026 มีค่าใช้จ่ายพิเศษจากคดีความที่กด GAAP EPS ติดลบ ทำให้ราคาหุ้นร่วงแรง ความเสี่ยงด้าน litigation ยังเป็นปัจจัยกดดันใน medical device industry",
-    "<b>การแข่งขันสูง:</b> ตลาด contact lens ถูกครองโดย J&J Vision (#1) และ Alcon (#3) ที่มีทรัพยากร R&D ใหญ่กว่า การแข่งขันด้านนวัตกรรมและราคาในตลาด daily lens สูงต่อเนื่อง",
-    "<b>Goodwill / M&A risk:</b> Goodwill $3.9B (31% ของสินทรัพย์) หากธุรกิจที่ซื้อมา (เช่น PARAGARD) ไม่เป็นไปตามคาด อาจต้องตั้ง impairment charge กด GAAP EPS และ sentiment",
-    "<b>FX exposure:</b> รายได้ต่างประเทศสูง USD ที่แข็งค่ากดรายได้และกำไรที่รายงาน ความผันผวน FX เป็น headwind ที่ควบคุมไม่ได้",
-    "<b>Debt load:</b> หนี้รวม $2.8B (net ~$2.6B) แม้ทรงตัว แต่ยังกดความยืดหยุ่นทางการเงินและเพิ่ม interest expense ในสภาวะดอกเบี้ยสูง",
-    "<b>ต้นทุนวัตถุดิบ / supply chain:</b> การผลิต contact lens ต้องอาศัย specialty polymers ความผันผวนต้นทุนวัตถุดิบและ logistics อาจกดมาร์จิ้น gross ที่ปัจจุบัน ~66%"
+    "<b>CooperVision ชะลอ:</b> Q4 FY2026 รายได้ -1% (organic ทรงตัว) เป็นธุรกิจหลักราวสองในสามของรายได้",
+    "<b>คดีความ:</b> FY2026 มีค่าใช้จ่ายคดีความและกฎหมายที่เกี่ยวข้อง $277.7M และจ่ายเงินยอมความ $265.8M",
+    "<b>คู่แข่ง IUD:</b> บริษัทระบุในข่าว Q3 ว่าความคืบหน้าของคู่แข่งรายใหม่ในตลาด IUD แบบไม่ใช้ฮอร์โมนกระทบมูลค่าที่รับรู้ของ CooperSurgical",
+    "<b>เปลี่ยนผู้บริหาร:</b> ยังอยู่ระหว่างสรรหา CEO ทิศทางกลยุทธ์อาจเปลี่ยน",
+    "<b>หนี้:</b> หนี้ตามงบดุล $2.76B โดยเป็นระยะสั้น $601M (ปีก่อน $48M) เงินสด $118M",
+    "<b>Goodwill:</b> $3.87B ราว 31% ของสินทรัพย์ หากผลประกอบการต่ำกว่าคาดอาจเกิดการด้อยค่า"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS adj. $4.12 (FY2025 actual) × P/E 20x — สมมติฐานตัวคูณ adj. ของ medtech recurring revenue (ไม่มีมัธยฐาน adj. ที่วัดได้ · มัธยฐานที่วัดได้เป็นฐาน GAAP 47x ใช้กับ adj. EPS ไม่ได้) และไม่ใช่การลอก P/E ปัจจุบัน",
-      "EPS adj. $4.12 เติบโต 8%/ปี 3 ปี → EPS ปี 3 ~$5.19 × P/E ออก 18x = $93.4 คิด PV ที่ r=10% (÷1.331) = $70.2"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • ไม่มีปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "$66.21 (Hold, n=16)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา COO",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.12"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.19"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.79"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      57.68,
-      93.42,
-      115.77
-    ]
-  },
-  "_sig": "sha256:722c92796d75c92cf5aed368f48515075d93e0aa859c338d6ef24e55ff9eb889"
+  "_sig": "sha256:b821f2f47cb8bcfb5cb362deba45fa224832beeaa5fda2bf8b21ec5be9f1f2fb"
 }
