@@ -12,12 +12,12 @@
       "Industrial",
       "Compressed Air & Fluid Management"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Ingersoll Rand earnings releases (Q4 2022, Q4 2023, Q4 2025, Q3 2026)",
       "StockAnalysis.com",
-      "IR Investor Relations"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#006E7F",
@@ -93,41 +93,56 @@
     }
   },
   "fundamentals": {
-    "eps": 2.43,
-    "bvps": 26.2,
-    "shares": 388000000,
-    "peAvg5y": 38,
-    "netIncome": 959000000,
-    "opMargin": 18.6,
-    "roe": 9.5,
-    "revenue": 7940000000,
-    "fcf": 1220000000,
+    "eps": 3.6,
+    "bvps": 27.35,
+    "shares": 384019778,
+    "peAvg5y": 24.4,
+    "netIncome": 1385000000,
+    "opMargin": 18.2,
+    "roe": 13.4,
+    "revenue": 8052000000,
+    "fcf": 1517000000,
     "dps": 0.08,
-    "debtToEquity": 0.48,
-    "epsBasis": "gaap-ttm"
+    "debtToEquity": 0.45,
+    "epsBasis": "adj-ttm",
+    "ebitda": 2121000000,
+    "netDebt": 3393800000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP TTM)",
+      "label": "P/E (Adjusted EPS TTM)",
+      "family": "market",
       "inputs": {
-        "multiple": 38.1,
-        "multipleSource": "median5y"
+        "multiple": 24.4,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          20.7,
+          28.5
+        ]
       },
-      "family": "market"
+      "note": "Adj. EPS TTM {{eps}} = FY2025 $3.34 − 9M2025 $2.38 + 9M2026 $2.70 − $0.06 (ผลบวกเงินคืนภาษี IEEPA ใน Q3 2026) × มัธยฐาน P/E adj. ของ IR เอง (ราคาเฉลี่ยรายปี ÷ adj. EPS: 24.4x, 20.7x, 21.4x, 28.5x, 24.5x สำหรับ FY2021–25)"
     },
     {
-      "method": "pfcf",
-      "label": "P/FCF Valuation (ตระกูลเดียวกับ P/E)",
+      "method": "evebitda",
+      "label": "EV/EBITDA (Adjusted EBITDA TTM)",
+      "family": "market",
       "inputs": {
-        "multiple": 26.9,
-        "multipleSource": "median5y"
+        "multiple": 17.4,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          14.8,
+          20.5
+        ]
       },
       "override": {
-        "fcf": 1198920000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "shares": 388100000,
+        "netDebt": 3458800000,
+        "why": "หุ้น diluted Q3 2026 388.1M · หนี้สุทธิ $3,394M บวกส่วนได้เสียที่ไม่มีอำนาจควบคุม $65M"
       },
-      "family": "market"
+      "note": "Adj. EBITDA TTM $2,121M (ไม่รวมเงินคืนภาษี IEEPA) × มัธยฐาน EV/EBITDA adj. ของ IR เอง (19.1x, 14.8x, 15.1x, 20.5x, 17.4x สำหรับ FY2021–25; EV = ราคาเฉลี่ยปี × หุ้น diluted + หนี้สิ้นปี − เงินสด) · หนี้สุทธิ ณ 30 ก.ย. 2569 รวมส่วนได้เสียที่ไม่มีอำนาจควบคุม · หาร 388.1M หุ้น"
     }
   ],
   "fvWeights": null,
@@ -146,23 +161,24 @@
       "roe",
       "revenue",
       "fcf",
-      "yield",
+      "evEbitda",
       "debtToEquity"
     ],
     "notes": {
-      "mcap": "388M shares · NYSE: IR",
-      "pe": "EPS diluted TTM {{eps}} · FY2026e ฉันทามติ $3.56 (ฐาน adj.)",
-      "peAvg5y": "มัธยฐาน FY2021–25 บน EPS diluted (ช่วง 33–56x)",
-      "pbv": "BVPS ~$26 · Goodwill สูงจาก M&A",
-      "netIncome": "GAAP · FY2025 $581M",
-      "eps": "FY2025 $1.45 · FY2024 $2.06 · FY2023 $1.90",
-      "opMargin": "FY2025 19.7% · FY2021 12.1% · Gross 42.8%",
-      "roe": "FY2025 5.8% · ต่ำจาก goodwill สูง",
-      "revenue": "+7.8% YoY (TTM) · FY2025 $7.65B",
-      "yield": "เน้น buyback & M&A",
-      "debtToEquity": "หนี้ $4.9B · เงินสด $1.18B"
+      "mcap": "384M หุ้นคงเหลือ · NYSE: IR",
+      "pe": "บน Adj. EPS TTM {{eps}} · GAAP TTM $3.53 มีกำไรจากเงินชดเชย ILC Dover",
+      "peAvg5y": "มัธยฐาน FY2021–25 บน Adj. EPS (ช่วง 20.7–28.5x)",
+      "pbv": "BVPS ~$27 · goodwill สูงจาก M&A",
+      "netIncome": "GAAP TTM · รวมกำไรเงินชดเชย ILC Dover $405M ก่อนภาษี (9M2026)",
+      "eps": "Adj. TTM · FY2025 $3.34 · FY2024 $3.29 · FY2023 $2.96",
+      "opMargin": "ตาม StockAnalysis (TTM) · Adj. EBITDA margin Q3 2026 = 28.3%",
+      "roe": "GAAP · FY2025 5.8% ถูกกดด้วยการด้อยค่า",
+      "revenue": "+8.0% YoY (TTM) · FY2025 $7.65B",
+      "fcf": "TTM · รวมเงินชดเชย ILC Dover ที่รับแล้ว $187.5M",
+      "debtToEquity": "หนี้ $4.74B · เงินสด $1.34B (30 ก.ย. 2569)",
+      "evEbitda": "บน Adj. EBITDA TTM $2.12B"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · EPS = GAAP diluted (TTM) ตามงบ StockAnalysis"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 · EPS/EBITDA = ฐาน adjusted ตามประกาศบริษัท · กำไรสุทธิ/ROE = GAAP"
   },
   "scenarios": {
     "years": 3,
@@ -172,172 +188,62 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
-        "exitMultiple": 26,
+        "growth": 2,
+        "exitMultiple": 19,
         "divCum": 0.24,
-        "desc": "อุตสาหกรรมชะลอ, M&A ล้มเหลว, ภาษีนำเข้ากระทบ"
+        "desc": "capex อุตสาหกรรมชะลอ กำไร adj. แทบไม่โต และตลาดให้ตัวคูณต่ำกว่าช่วง FY2021–25"
       },
       {
-        "growth": 9,
-        "exitMultiple": 32,
+        "growth": 8,
+        "exitMultiple": 24,
         "divCum": 0.24,
-        "desc": "IRX ขับเคลื่อน margin + organic growth 4-5% + M&A bolt-on ต่อเนื่อง"
+        "desc": "organic ฟื้นแบบค่อยเป็นค่อยไป บวก bolt-on M&A และซื้อหุ้นคืน ตัวคูณใกล้มัธยฐานเดิม"
       },
       {
-        "growth": 14,
-        "exitMultiple": 38,
+        "growth": 12,
+        "exitMultiple": 28,
         "divCum": 0.24,
-        "desc": "Industrial automation boom + AI cooling demand + M&A re-rating; re-rate ขึ้นสู่ Roper/Danaher multiple"
+        "desc": "ออเดอร์อุตสาหกรรมเร่งตัว M&A เพิ่มกำไรได้ดี ตัวคูณกลับไปใกล้ขอบบนของช่วง"
       }
     ],
     "exitDp": 0,
-    "note": "ทุก scenario ใช้ GAAP diluted EPS ฐาน {{eps}} (FY2025 $1.45 → TTM {{eps}}) Base โต 9%/ปี และ P/E ออก 32x ต่ำกว่ามัธยฐาน 38.1x ของ IR เอง Bull โต 14%/ปี กลับสู่ P/E มัธยฐาน 38x Bear โต 3%/ปี และ de-rate ลงต่ำกว่าช่วงประวัติ (ต่ำสุด 33x) เหลือ 26x ปันผลน้อยมาก ({{dps}}/ปี) จึงไม่ใช่ปัจจัยหลักของ return"
+    "note": "ฐาน Adj. EPS TTM {{eps}} (guidance FY2026 ของบริษัท $3.58–3.70 ไม่รวมเงินคืนภาษี IEEPA) · Base โต 8%/ปี ต่ำกว่า CAGR ของ Adj. EPS FY2021–25 (ราว 12%) เพราะปี 2025 โตเพียง 1.5% · ปันผล {{dps}}/ปี จึงมีผลน้อยมาก"
   },
   "analyst": {
-    "target": 96.25,
-    "n": null,
+    "target": 97.07,
+    "n": 15,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคารายเดือนเริ่มที่ $76.33 (ต.ค. 2568) ขึ้นไปสูงสุดในกรอบกราฟ $94.14 (ก.พ. 2569) ก่อนย่อลงต่ำสุด $71.64 (พ.ค. 2569) ฟื้นที่ $83.38 (ก.ค. 2569) แล้วอ่อนลงอีกจนล่าสุดอยู่ที่ {{px}} กรอบ 52 สัปดาห์กว้างกว่า $68.07–$100.96 ราคาปัจจุบันต่ำกว่า Fair Value {{fv}} โดยมี MOS {{mos}} · งบไตรมาสถัดไปคาดออก 29 ต.ค. 2569",
-    "valuation": "ปรับโครง FV รอบนี้: ตัดขา EV/EBITDA และ FCF yield เดิมออก (ตัวคูณเป้าหมายมาจาก peer ที่ไม่มีค่ามัธยฐานวัดจริง) เหลือ P/E และ P/FCF ที่ใช้ตัวคูณมัธยฐานย้อนหลังของ IR เอง ทั้งสองเป็นตระกูลเดียวกัน (อิงกำไร/เงินสดต่อหุ้นและตัวคูณประวัติเดียวกัน) จึงนับเป็นเสียงเดียว = <b>การประเมินตระกูลเดียว</b> ความไวของผล: ถ้าใช้ P/E ขาเดียว ($92.6) ราคาต่ำกว่า FV ราว 22% ถ้าใช้ P/FCF ขาเดียว ($83.2) ต่ำกว่าราว 14% เป้านักวิเคราะห์ ({{analyst.target}}) ใช้เป็นการตรวจความสอดคล้องเท่านั้น ไม่เป็นขา FV · EPS ที่ใช้เป็น GAAP diluted ซึ่งถูกกดด้วยค่าตัดจำหน่ายจาก M&A (FY2025 $1.45) ตัวคูณมัธยฐานจึงสูงและแกว่งกว้าง (33–56x)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) ใกล้โซน MOS 20% ที่ {{mos20}} นักวิเคราะห์ 13 คน consensus เป้า {{analyst.target}} (Buy) สูงกว่า Fair Value ของเรา แต่ไม่ได้นำมาเป็นขา FV · กรอบต่ำ 52 สัปดาห์ $68.07 อยู่ต่ำกว่าโซน MOS 30% เล็กน้อย",
-    "mos": "MOS พอใช้ ใกล้โซนดี — ราคาต่ำกว่า Fair Value แต่ FV มาจากตระกูลเดียว (P/E + P/FCF) จึงมีความไม่แน่นอนสูง · รอย่อสู่โซน MOS 20% เพื่อส่วนเผื่อที่ดีขึ้น",
-    "verdictHeadline": "IR — Quality IRX Compounder ราคาต่ำกว่า Fair Value",
-    "verdictBody": "Ingersoll Rand เป็น \"quality compounder\" ที่มีระบบ IRX ขับเคลื่อน margin expansion (Operating margin 12.1% FY2021 → 18.6% TTM) รายได้ TTM $7.9B โต 7.8% พร้อม M&A bolt-on portfolio ครอบคลุม compressed air และ fluid management (life science/pharma) ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) โดย FV มาจากตระกูลเดียว (P/E + P/FCF ที่ตัวคูณมัธยฐานของตัวเอง) ความเสี่ยงหลักคือ goodwill สูงและช่องว่าง GAAP vs adj. EPS ที่ใหญ่ สำหรับ long-term investor การรอโซน MOS 20% ที่ {{mos20}} จะได้ส่วนเผื่อที่ดีขึ้น",
-    "strategy": "ราคาปัจจุบัน {{px}} น่าสนใจสำหรับ long-term investor ที่เชื่อใน IRX execution story — แต่ FV ตระกูลเดียวและ MOS {{mos}} ยังไม่ถึงโซน MOS 20% ที่ {{mos20}} สำหรับ value investor เคร่งครัด ควรรอผลงบ 29 ต.ค. 2569 Base case return 3 ปี {{scn.base.ret}}",
-    "disclaimerSources": "ที่มา: Yahoo Finance (ราคา/กราฟ), StockAnalysis.com (งบการเงิน/สถิติ), BusinessWire & IR Investor Relations (earnings releases Q4 2025, Q1 2026), MarketBeat (analyst ratings), TipRanks (analyst consensus & price targets)"
+    "chart": "กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · บริษัทประกาศ Q3 2026 เมื่อ 29 ต.ค. 2569: รายได้ $2.06B · Adj. EPS $1.07 (รวมเงินคืนภาษี IEEPA ราว $0.06) และปรับเพิ่ม guidance Adj. EPS ปี 2026 เป็น $3.58–3.70 · งบรอบถัดไปคาดราว 11 ก.พ. 2570",
+    "valuation": "รอบนี้เปลี่ยนมาใช้ฐาน <b>adjusted</b> ทั้งตัวตั้งและตัวคูณ เพราะ GAAP ถูกบิดสองทาง: ปี 2025 มีการด้อยค่า goodwill และสินทรัพย์ไม่มีตัวตน $266M ส่วนปี 2026 มีกำไรจากเงินชดเชยที่เกี่ยวกับธุรกรรม ILC Dover ($405M ใน 9 เดือน) · ขา P/E ({{leg1}}) และ EV/EBITDA ({{leg2}}) ใช้มัธยฐาน FY2021–25 ของ IR เอง <b>ทั้งสองอิงราคาตลาดในอดีต</b> จึงไม่ได้ยืนยันกันแบบอิสระ · ช่วง {{fvLow}}–{{fvHigh}} มาจากตัวคูณต่ำสุด–สูงสุดในช่วงเดียวกัน · ไม่ใช้ DCF เป็นขา · เป้านักวิเคราะห์ ({{analyst.target}}) เป็นบริบทเท่านั้น",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) ยังห่างจากโซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · นักวิเคราะห์ 15 คนให้เป้าเฉลี่ย {{analyst.target}} (Buy)",
+    "mos": "MOS บาง — ราคาอยู่ใกล้มูลค่าเหมาะสมที่ประเมินจากตัวคูณในอดีตของ IR เอง จึงยังไม่มีส่วนเผื่อความปลอดภัยพอสำหรับนักลงทุนเน้นคุณค่า",
+    "verdictHeadline": "IR — ธุรกิจคุณภาพ ราคาใกล้มูลค่าเหมาะสม",
+    "verdictBody": "Q3 2026 ออกมาดี (Adj. EPS $1.07 · Adj. EBITDA margin 28.3%) และหนี้สุทธิ ณ 30 ก.ย. อยู่ที่ 1.6 เท่าของ Adj. EBITDA ย้อนหลัง 12 เดือน แต่บน Adj. EPS {{eps}} ราคา {{px}} สะท้อน P/E ราว {{pe}} เท่า เทียบ Fair Value {{fv}} (MOS {{mos}}) · กำไร GAAP TTM และ FCF TTM มีเงินชดเชย ILC Dover ปนอยู่ จึงไม่ควรอ่านเป็นกำไรปกติ",
+    "strategy": "ถือ/ติดตามได้สำหรับผู้ที่เชื่อในการเติบโตจาก M&A และ IRX · ผู้ซื้อใหม่แบบเน้นคุณค่ารอโซน MOS 20% ที่ {{mos20}} · Base case 3 ปี {{scn.base.ret}}",
+    "disclaimerSources": "ที่มา: ประกาศผลประกอบการ Ingersoll Rand (Q4 2022, Q4 2023, Q4 2025 จาก SEC; Q3 2026 จากสำเนา BusinessWire บน FinancialContent), StockAnalysis.com (สถิติ/เป้านักวิเคราะห์), Yahoo Finance (ราคา/กราฟ)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูลเดียวกัน)",
+    "valHint": "เฉลี่ย 2 วิธี (อิงตลาดทั้งคู่)",
     "chartHint": "รายเดือน · ข้อมูลจริง Yahoo Finance",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ Adj EPS ที่ปรับปรุงแล้ว"
+    "disclaimerAssump": " ตัวคูณเป้าหมายจากประวัติ, อัตราเติบโต และฐาน adjusted ที่บริษัทรายงาน"
   },
   "catalysts": [
-    "<b>IRX Operating System:</b> ระบบ continuous improvement คล้าย Danaher Business System — ผลักดัน Operating margin จาก 12.1% (FY2021) สู่ 18.6% (TTM) ยังมี runway ต่อเนื่อง",
-    "<b>Industrial Automation & AI Cooling:</b> ความต้องการ compressed air สำหรับ data center cooling, EV battery manufacturing, semiconductor fab เติบโตเร็ว — IR เป็นผู้นำตลาดนี้",
-    "<b>Precision & Science Technologies:</b> ส่วน pharma/life science pump เติบโตเร็วกว่าค่าเฉลี่ย ได้ประโยชน์จาก drug manufacturing boom (GLP-1, biologics)",
-    "<b>M&A Machine:</b> ทำ bolt-on acquisitions ต่อเนื่อง ใช้ IRX integrate → margin expansion",
-    "<b>Strong Balance Sheet:</b> D/E 0.48 · FCF $1.22B/ปี · รองรับ M&A ต่อเนื่อง + buyback โดยไม่กดดันงบการเงิน",
-    "<b>Valuation vs History:</b> P/E GAAP ปัจจุบันต่ำกว่ามัธยฐาน 5 ปีของตัวเอง (38.1x) — re-rating upside หาก IRX execution ต่อเนื่อง"
+    "<b>Guidance ปี 2026:</b> Adj. EPS $3.58–3.70 (จากเดิม $3.45–3.57) และ Adj. EBITDA $2.13–2.19B ไม่รวมเงินคืนภาษี IEEPA",
+    "<b>เงินชดเชย ILC Dover:</b> ยอดรวมราว $425M รับแล้ว $187.5M ที่เหลือบริษัทคาดรับใน Q4 2026",
+    "<b>Bolt-on M&A:</b> ใช้เงินกับ M&A $90M ใน Q3 รวม Lone Star Blower และบริษัทระบุว่าคาดปิดดีลผู้ผลิตปั๊มในสหรัฐฯ 30 ต.ค. 2569",
+    "<b>ซื้อหุ้นคืน:</b> Q3 2026 ซื้อคืน $350M",
+    "<b>งบดุล:</b> หนี้สุทธิ 1.6 เท่าของ Adj. EBITDA · สภาพคล่อง $3.9B"
   ],
   "risks": [
     "<b>ภาษีนำเข้า (Tariff Risk):</b> IR มีห่วงโซ่อุปทานข้ามประเทศสูง — ภาษีนำเข้าสหรัฐฯ กดดัน margin ระยะสั้น แม้จะส่ง cost ได้บางส่วน",
-    "<b>M&A Execution Risk:</b> เติบโตพึ่ง acquisition มาก — หาก integration ล้มเหลวหรือจ่าย premium แพงเกิน จะกระทบ ROE ที่ต่ำอยู่แล้ว (~9.5%)",
-    "<b>Goodwill Heavy Balance Sheet:</b> Goodwill สูงมากจาก M&A ทำให้ GAAP EPS ({{eps}} TTM) ต่ำกว่า EPS ฐาน adj. ที่ฉันทามติใช้ (FY2026e $3.56) มาก — เสี่ยง impairment หาก economic downturn",
+    "<b>M&A Execution Risk:</b> การเติบโตพึ่ง acquisition มาก (guidance ปี 2026 มี M&A ราว 2.5 จุด) หาก integration พลาดหรือจ่ายแพง ผลตอบแทนต่อทุนจะลดลง",
+    "<b>Goodwill และการด้อยค่า:</b> M&A สะสม goodwill จำนวนมาก ปี 2025 มีการด้อยค่า goodwill/สินทรัพย์ไม่มีตัวตน $266M และ GAAP EPS กับ Adj. EPS ต่างกันมาก",
     "<b>Industrial Cycle Sensitivity:</b> แม้มีส่วน recurring (aftermarket/service) แต่ capital equipment ผูกกับ capex cycle อุตสาหกรรม — ถดถอยจะกระทบ orders",
     "<b>คู่แข่งแข็งแกร่ง:</b> Atlas Copco (สวีเดน), Kaeser, Sullair ในส่วน compressor; IDEX, Graco ในส่วน fluid — ตลาดแข่งขันสูง"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.43 (GAAP diluted TTM) × P/E 38.1x — มัธยฐาน 5 ปี (FY2021–25, ช่วง 33.1–56.4x) ของ IR เอง วัดจากราคาเฉลี่ยรายปี ÷ EPS diluted ฐานเดียวกัน ไม่ได้อิงตัวคูณปัจจุบัน",
-      "FCF TTM $1,219M ÷ 394M หุ้น (wAvg diluted) = $3.09/หุ้น × 26.9x — มัธยฐาน 5 ปีของ P/FCF (ราคาเฉลี่ยปี ÷ FCF/หุ้น: 26.9x, 30.5x, 20.3x, 26.2x, 38.9x สำหรับ FY2025→FY2021) · ตระกูลเดียวกับ P/E นับเป็นเสียงเดียว"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$96 (Buy · 13 คน)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.66"
-          ],
-          [
-            "P/E ออก",
-            "26x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.24"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.15"
-          ],
-          [
-            "P/E ออก",
-            "32x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.24"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +14%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.60"
-          ],
-          [
-            "P/E ออก",
-            "38x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.24"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      69.04,
-      100.7,
-      136.8
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา IR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 88,
-    "fvRange": [
-      83,
-      93
-    ],
-    "legValues": [
-      null,
-      83.2
-    ],
-    "cards": {
-      "fcf": {
-        "v": "$1.22B / 4.4%",
-        "d": "FCF/share ~$3.14 (÷388M) · แข็งแกร่ง"
-      }
-    }
-  },
-  "_sig": "sha256:986bc252f9dd1a97a069cae2270e591717b848e5e4783057e24ec4c20eaf3efb"
+  "_sig": "sha256:e4b56974411e651f36be6882e6c1b0dba7e233b2d839dd3a69beceb60699021d"
 }
