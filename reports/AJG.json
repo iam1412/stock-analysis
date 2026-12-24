@@ -12,13 +12,14 @@
       "Insurance Brokerage",
       "Risk Management"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Arthur J. Gallagher IR",
-      "Macrotrends"
+      "งบ Q3 2026 ของ Arthur J. Gallagher (8-K)",
+      "Motley Fool (transcript Q3 2026)",
+      "งบ Q3 2026/Q4 2025 ของ Marsh, Aon, WTW, Brown & Brown"
     ],
     "themeLegacy": {
       "accent": "#1C5D7A",
@@ -95,55 +96,41 @@
   },
   "fundamentals": {
     "dps": 2.8,
-    "shares": 256341000,
-    "eps": 11.96,
-    "bvps": 79.5,
-    "roe": 12.8,
-    "roa": 3.2,
-    "opMargin": 18.3,
-    "beta": 0.72,
+    "shares": 256415000,
+    "eps": 12.7,
+    "bvps": 93.75,
+    "roe": 7.2,
+    "roa": 2.15,
+    "opMargin": 20.6,
+    "beta": 0.45,
     "fy": {
       "period": "FY2025",
-      "netIncome": 1490000000,
-      "revenue": 13010000000
+      "netIncome": 1494000000,
+      "revenue": 13009000000
     },
-    "epsForward": 13.18,
-    "epsBasis": "adj-ttm"
+    "epsForward": 13.03,
+    "epsBasis": "adj-ttm",
+    "ebitda": 4600000000,
+    "netDebt": 12280000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Adj TTM)",
+      "label": "P/E (Adj TTM) เทียบ peer",
       "inputs": {
-        "multiple": 21,
+        "multiple": 18.2,
         "multipleSource": "peer"
-      }
+      },
+      "note": "มัธยฐาน P/E บน adjusted EPS (Q4 2025 + 9M 2026) ของ MRSH 20.5x · AON 17.7x · WTW 18.8x · BRO 16.6x ณ 24 ธ.ค. 2569"
     },
     {
-      "method": "pe",
-      "label": "Forward P/E (FY2026E)",
+      "method": "evebitda",
+      "label": "EV/EBITDA เทียบ peer",
       "inputs": {
-        "multiple": 21,
-        "multipleSource": "author",
-        "base": "epsForward"
+        "multiple": 13.6,
+        "multipleSource": "peer"
       },
-      "baseLabel": "FY26E"
-    },
-    {
-      "method": "dcf",
-      "label": "DCF (5Y FCF growth)",
-      "inputs": {
-        "g1": 10,
-        "years1": 5,
-        "tg": 3,
-        "r": 7,
-        "rfCurrency": "USD"
-      },
-      "override": {
-        "fcf": 1835401560,
-        "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      }
+      "note": "มัธยฐาน EV/EBITDA (StockAnalysis) ของ MRSH 15.4x · AON 13.8x · WTW 13.0x · BRO 13.4x · คูณ EBITDA TTM ของ AJG บนฐานเดียวกัน ($4.60B) หักหนี้สุทธิ $12.28B"
     }
   ],
   "fvWeights": null,
@@ -164,25 +151,25 @@
     ],
     "custom": [
       {
-        "label": "P/E เฉลี่ย ~5 ปี",
-        "value": "~22–25x",
-        "note": "de-rate จาก AssuredPartners"
+        "label": "P/E (adj) มัธยฐาน peer",
+        "value": "18.2x",
+        "note": "ช่วง 16.6–20.5x (4 บริษัท)"
       }
     ],
     "notes": {
-      "mcap": "~256.3M shares",
-      "pe": "Adj EPS {{eps}} · GAAP P/E ~40x ($6.03)",
+      "mcap": "~256.4M หุ้น",
+      "pe": "Adj EPS {{eps}} · GAAP EPS TTM $6.55",
       "pbv": "goodwill สูงจาก M&A",
-      "netIncomeFy": "GAAP · Adj. operating income สูงกว่า",
-      "eps": "GAAP EPS $6.03 · distorted by M&A amort",
-      "bvps": "goodwill heavy balance sheet",
-      "roe": "adj basis · ROIC ~3% (goodwill)",
-      "revenueFy": "+19% YoY รวม AssuredPartners",
-      "opMargin": "Adj EBITDAC margin ~33%",
-      "yield": "19 ปีติดเพิ่มปันผล",
-      "beta": "FCF/Share $7.16 · defensive sector"
+      "netIncomeFy": "GAAP · FY2025",
+      "eps": "Adj TTM · GAAP $6.55 (ถูกกดด้วยค่าตัดจำหน่ายจาก M&A)",
+      "bvps": "ส่วนผู้ถือหุ้น ณ 30 ก.ย. 2026",
+      "roe": "ฐาน GAAP (TTM)",
+      "revenueFy": "FY2025 · TTM $15.77B",
+      "opMargin": "ฐาน GAAP (TTM)",
+      "yield": "ปันผลไตรมาสละ $0.70",
+      "beta": "5 ปี (StockAnalysis)"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 (หลังผลประกอบการ Q2 2026) · Adj EPS แทน GAAP (M&A amortization)"
+    "hint": "ข้อมูลงบถึง Q3 2026 · EPS และ P/E ใช้ฐาน adjusted (ตัดค่าตัดจำหน่ายสินทรัพย์จากการซื้อกิจการ)"
   },
   "scenarios": {
     "years": 3,
@@ -192,157 +179,60 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 5,
-        "exitMultiple": 17,
+        "growth": 6,
+        "exitMultiple": 16,
         "divCum": 8.4,
-        "desc": "integration ล่าช้า · organic ชะลอต่ำกว่า 5%"
+        "desc": "ค่าเบี้ยอ่อนตัวต่อ · synergy ล่าช้า · ตลาดให้ตัวคูณต่ำกว่ากลุ่ม"
       },
       {
         "growth": 10,
-        "exitMultiple": 21,
+        "exitMultiple": 18.2,
         "divCum": 8.4,
-        "desc": "organic ~5% + synergy AssuredPartners เต็มรูปแบบ"
+        "desc": "organic ~5–6% + tuck-in M&A + synergy ตามแผน · P/E กลับเข้าค่ากลางกลุ่ม"
       },
       {
-        "growth": 13,
+        "growth": 14,
         "exitMultiple": 22,
         "divCum": 8.4,
-        "desc": "re-rate หลัง synergy + hard market"
+        "desc": "synergy เกินเป้า · M&A เร่ง · ตลาดยังให้ premium"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์อิง Adj EPS ฐาน {{eps}} (TTM ผ่าน Q2 2026 = FY25 adj $10.69 + 1H26 $7.31 − 1H25 $6.04) — ไม่ใช่ GAAP $6.03 ที่ถูกกดด้วย M&A amortization Base case (+10%/ปี) สอดคล้องกับ organic growth ~6% (Q2 2026) + contribution จาก AssuredPartners synergy ปันผลสะสม 3 ปี ~$8.40 (3 × {{dps}}) เพิ่ม total return ราว 3.5 จุด% ความเสี่ยงหลัก: P/E multiple compression หาก organic growth ชะลอต่อเนื่องหรือ leverage post-M&A กดดัน re-rating นักลงทุน"
+    "note": "อิง Adj EPS TTM {{eps}} (Q4 2025 $2.38 + 9M 2026 $10.32) · อัตราโตและตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์ (Base ใช้มัธยฐาน peer) · ปันผลสะสม 3 ปีคิดจาก 3 × {{dps}}"
   },
   "analyst": {
-    "target": 291.72,
-    "n": null,
+    "target": 304.05,
+    "n": 19,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "AJG ลดลง −4.0% ตลอดรอบปี จาก $249.49 (ต.ค. 2568) มาอยู่ที่ {{px}} (ก.ย. 2569) หุ้นพุ่งแตะ $309.74 ในก.ย. 2568 ก่อน sell-off จากการประกาศซื้อ AssuredPartners มูลค่า $13.5B ทำให้เกิดความกังวลด้าน leverage และ goodwill จุดต่ำสุดอยู่ที่ $201.11 ในพ.ค. 2569 ก่อนฟื้นตัวแรงถึง $262.15 (ส.ค. 2569) หลัง Q1 2026 adj EPS โต +20% YoY แล้วย่อลงหลังงบ Q2 2026 (adj EPS $2.84 vs $2.30 · organic 6%)",
-    "valuation": "DCF ($250.62) ให้ค่าต่ำสุด และ P/E Adj TTM ($251.16) ใกล้เคียงกัน เพราะ TTM ยังไม่รวม synergy เต็มปี Forward P/E ให้ค่าสูงสุด ({{fvHigh}}) สะท้อน consensus FY26E EPS $13.18 (+10% จาก TTM {{eps}}) หลัง Q2 2026 adj EPS โต +23% YoY DDM ใช้เป็นแค่อ้างอิงรอง (yield 1.2% ต่ำ ไม่ใช่ primary valuation driver) FV เฉลี่ย {{fv}} สะท้อนว่าราคาปัจจุบัน {{px}} ต่ำกว่า fair value เล็กน้อย — MOS เป็นบวกเล็กน้อย {{mos}}",
-    "gauge": "ราคา {{px}} ต่ำกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) — FV ปรับขึ้นตาม Adj EPS TTM ที่โตแรงหลัง Q2 2026 ขณะที่ราคาย่อลงหลังงบ นักวิเคราะห์ 18 รายให้เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}} upside) สูงกว่า FV model ของเรา โซน MOS 20% ({{mos20}}) และ MOS 30% ({{mos30}}) เป็นจุดเข้าสะสมที่น่าสนใจกว่า หากราคาย่อลงอีก",
-    "mos": "MOS เป็นบวกเล็กน้อย — ราคาต่ำกว่ามูลค่าเหมาะสมเล็กน้อย · ยังไม่ถึงโซนเข้าซื้อที่มี margin เพียงพอ",
-    "verdictHeadline": "AJG: นายหน้าประกันคุณภาพสูง งบ Q2 2026 แข็งแรง — ราคาต่ำกว่า Fair Value เล็กน้อย",
-    "verdictBody": "Arthur J. Gallagher เป็นนายหน้าประกัน/บริหารความเสี่ยงชั้นนำ (อันดับ 3 โลก) มีรายได้ recurring commission คุณภาพสูงและ business model capital-light ที่พิสูจน์แล้วผ่าน roll-up M&A มากกว่า 40 ปี ดีล AssuredPartners $13.5B (2025) เพิ่ม scale อย่างมีนัยสำคัญ หุ้นเคยร่วงแรงถึง $201 (พ.ค. 2569) จากความกังวล leverage/goodwill ก่อนฟื้นตัวสู่ $262 (ส.ค. 2569) และย่อลงหลังงบ Q2 2026 ซึ่ง adj EPS โต +23% YoY เป็น $2.84 แม้ organic growth ~6% (จากเดิม 6-8%) และ GAAP EPS ลดลงเป็น $1.25 Adj P/E ~20x ต่ำกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) นักวิเคราะห์ 18 รายให้เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) — สูงกว่า FV model ของเรา",
-    "strategy": "AJG เหมาะกับนักลงทุนระยะยาวที่เชื่อใน roll-up M&A thesis และ recurring insurance commission — ราคาปัจจุบัน {{px}} ต่ำกว่า fair value เล็กน้อย (MOS {{mos}}) ยังไม่ใช่ margin of safety ที่มีนัยสำคัญ ควรชะลอการซื้อเพิ่ม และรอเพิ่มพอร์ตหากราคาย่อสู่โซน {{mos20}}–{{mos30}} (MOS 20–30%) · หลีกเลี่ยงซื้อมากในระดับที่สูงกว่า {{fv}} (เหนือ fair value) · จับตา organic growth ที่ชะลอลงว่าเป็นแนวโน้มถาวรหรือชั่วคราว",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com · Yahoo Finance · Arthur J. Gallagher Investor Relations · Macrotrends"
+    "chart": "ราคา AJG เปลี่ยนแปลง {{chg}} มาอยู่ที่ {{px}} ({{priceDate}}) ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}}",
+    "valuation": "ใช้สองวิธีอิงตลาดจาก peer 4 ราย (Marsh, Aon, WTW, Brown & Brown) ได้แก่ P/E บน Adj EPS ({{leg1}}) และ EV/EBITDA ({{leg2}}) เฉลี่ยเป็น FV {{fv}} · ทั้งสองวิธีสะท้อนราคาตลาดของกลุ่มเหมือนกัน จึงไม่ใช่หลักฐานอิสระต่อกัน · ไม่ใช้ DCF เป็นขา เพราะมูลค่าปลายทางเกิน 75% ของมูลค่าปัจจุบันรวม (r 7% · g 3%) · AJG ซื้อขายที่ {{pe}} เท่าของ Adj EPS สูงกว่ามัธยฐานกลุ่ม 18.2x · ความไวของ EV/EBITDA: ถ้าสมมติ (ตัวเลขของผู้วิเคราะห์เอง) ว่า EBITDA หลังตัดรายการพิเศษเป็น $5.0B ขานี้จะราว $217 และ FV ราว $224 ซึ่งยังต่ำกว่าราคา",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · นักวิเคราะห์ 19 ราย ให้เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) สูงกว่า FV ของรายงาน เพราะรายงานนี้ไม่ให้ premium เหนือกลุ่ม · โซน MOS 20% = {{mos20}} และ MOS 30% = {{mos30}}",
+    "mos": "MOS {{mos}} — ราคาสูงกว่ามูลค่าที่ได้จากตัวคูณของกลุ่ม ยังไม่มี margin of safety",
+    "verdictHeadline": "AJG: งบ Q3 2026 แข็งแรง แต่ราคาแพงกว่ากลุ่มนายหน้าประกัน",
+    "verdictBody": "Q3 2026 Adj EPS $3.00 (จาก $2.31) · 9M $10.32 (จาก $8.35) · organic ของ Brokerage +5% และ Risk Management +10% · GAAP EPS Q3 $1.55 ต่ำกว่า adjusted มากจากค่าตัดจำหน่ายและรายการจากการซื้อกิจการ · ตลาดให้ {{pe}} เท่าของ Adj EPS สูงกว่ามัธยฐาน peer 18.2x ทำให้ FV {{fv}} (MOS {{mos}}) · นักวิเคราะห์เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) มองว่า premium นี้สมควร",
+    "strategy": "ที่ราคา {{px}} (MOS {{mos}}) รายงานนี้ไม่เห็นส่วนลดพอสำหรับการซื้อเพิ่ม · ผู้ที่ถืออยู่และเชื่อในการโตผ่าน M&A อาจถือต่อโดยติดตาม organic growth และ synergy ของ AssuredPartners · จุดที่น่าสนใจกว่าคือราคาใกล้ {{fv}} หรือต่ำกว่า · โซน MOS 20% อยู่ที่ {{mos20}}",
+    "disclaimerSources": "ข้อมูลอ้างอิง: งบ Q3 2026 ของ Arthur J. Gallagher · transcript (Motley Fool) · StockAnalysis.com · Yahoo Finance · งบของ Marsh, Aon, WTW, Brown & Brown"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธี · ใช้ Adj EPS"
+    "valHint": "เฉลี่ย 2 วิธีอิงตลาด · Adj EPS"
   },
   "catalysts": [
-    "<b>AssuredPartners synergy:</b> ดีล $13.5B เพิ่ม scale อย่างมีนัยสำคัญ ในตลาดนายหน้า SME/specialty อเมริกา — synergy cost + cross-sell คาดเต็มรูปแบบปี 2027",
-    "<b>Gallagher Bassett #1 TPA:</b> ธุรกิจ Risk Management บริหารสินไหม third-party admin ผู้นำตลาด รายได้ recurring ไม่ขึ้นกับ insurance pricing cycle",
-    "<b>Q2 2026 Adj EPS +23% YoY:</b> Adj diluted EPS $2.84 (จาก $2.30) · 1H26 $7.31 (+21%) · organic 6% · รายได้รวม +24% รวมดีลซื้อกิจการ",
-    "<b>Roll-up M&A flywheel:</b> ประวัติ 40+ ปีซื้อกิจการนายหน้าขนาดเล็กต่อเนื่อง ทำให้ talent retention ดีและ revenue retention สูง",
-    "<b>Hard market insurance:</b> ราคาประกัน P&C ยังแข็งในบางสาย (property catastrophe, cyber) → เพิ่ม commission revenue",
-    "<b>Analyst consensus {{analyst.target}}:</b> นักวิเคราะห์ 18 ราย (Yahoo) เป้าเฉลี่ย {{analyst.target}} (+21.8%) — consensus Buy (StockAnalysis)"
+    "<b>Synergy AssuredPartners:</b> ผู้บริหารระบุใน call Q3 2026 ว่าเดินตามเป้า run-rate $160M ภายในสิ้นปี 2026 และ $325M ต้นปี 2028 (ส่วนใหญ่จากค่าใช้จ่าย)",
+    "<b>งบ Q3 2026:</b> Adj EPS $3.00 (+30%) · รายได้ Brokerage + Risk Management +18% · Q3 2025 มีดอกเบี้ยรับพิเศษจากเงินระดมทุนซื้อ AssuredPartners (ราว $0.22 ต่อหุ้น)",
+    "<b>M&A แบบ tuck-in:</b> Q3 2026 ปิด 5 ดีล รายได้ต่อปีราว $102M · ผู้บริหารระบุว่ามีกำลังซื้อกิจการกว่า $12B ใน 2 ปีข้างหน้า",
+    "<b>Gallagher Bassett:</b> organic ของ Risk Management +10% ใน Q3 2026 และคาดราว 9% ทั้งปี",
+    "<b>คืนเงินผู้ถือหุ้น:</b> 9M 2026 ซื้อหุ้นคืนราว 2.7M หุ้น ($580M) และปันผลไตรมาสละ $0.70"
   ],
   "risks": [
-    "<b>Organic growth ~5–6%:</b> Q1 2026 5% · Q2 2026 6% ต่ำกว่าช่วงก่อน 6-8% — GAAP EPS Q2 $1.25 ลดจาก $1.40 (แม้ adj EPS โตดี) และหุ้นร่วงหลังงบ",
-    "<b>Integration AssuredPartners:</b> ดีลใหญ่สุดในประวัติ AJG — integration cost $87M ใน Q1 2026 เพียงไตรมาสเดียว ความเสี่ยง talent churn, culture clash ระยะ 18-24 เดือนแรก",
-    "<b>ROIC ต่ำ (~3%):</b> goodwill สูงจาก M&A serial ทำให้ ROIC กดต่ำ — ถ้า synergy ต่ำกว่าเป้า ROE จะไม่ดีขึ้น",
-    "<b>GAAP vs Adj gap:</b> P/E GAAP ~40x vs Adj ~20x — ความแตกต่างใหญ่ขึ้นสร้าง narrative risk หาก amortization ยืดนานกว่าคาด",
-    "<b>Leverage post-M&A:</b> debt เพิ่มจาก AssuredPartners กดดัน balance sheet flexibility + ดอกเบี้ยสูง",
-    "<b>Valuation premium:</b> adj P/E ~20x ต่ำกว่า historical แต่ยังไม่ถือว่า cheap — MOS เป็นบวกเล็กน้อยเพียง {{mos}} คุ้มค่าเฉพาะนักลงทุนระยะยาว"
+    "<b>ค่าเบี้ยอ่อนตัว:</b> เบี้ยต่ออายุ property ลดลง 6% ใน Q3 2026 (casualty +4%) · ผู้บริหารคาดว่าอัตราเบี้ยช่วย organic ราว 1 จุด",
+    "<b>AssuredPartners ฉุด organic:</b> ผู้บริหารคาด headwind ราว 40–50 bps ในปี 2027 เพราะ AP โตช้ากว่าธุรกิจเดิมราว 1–1.5 จุด",
+    "<b>ช่องว่าง GAAP กับ Adj:</b> GAAP EPS TTM $6.55 เทียบ Adj {{eps}} ส่วนใหญ่เป็นค่าตัดจำหน่ายจาก M&A",
+    "<b>หนี้และ goodwill:</b> หนี้รวมราว $13.5B จากดีลขนาดใหญ่ · ROE ฐาน GAAP เพียง 7.2%",
+    "<b>ตัวคูณหด:</b> P/E {{pe}} เท่า สูงกว่ากลุ่ม ถ้าการเติบโตชะลอ ตัวคูณอาจลดลงเข้าหากลุ่ม"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "Adj EPS (TTM) $11.96 × P/E เป้าหมาย ~21x — peer/historical de-rated post AssuredPartners",
-      "FY26E Adj EPS $13.18 × P/E เป้าหมาย ~21x — consensus (StockAnalysis) หลัง Q2 2026 beat บน adj basis",
-      "FCF/Share $7.16 เติบโต 10%/ปี 5 ปี · terminal g 3% · r 7% — capital-light recurring commission"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$291.72 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา AJG",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$13.85"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.40"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$15.92"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.40"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +13%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$17.26"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.40"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      235.37,
-      334.29,
-      379.66
-    ]
-  },
-  "_sig": "sha256:3023a0e56a8fc02b8f7cb376c4cf0310bfabf6284ae514d65814546b48cc6855"
+  "_sig": "sha256:4166f7f19421fdebb702ca55c113c65dfbc429ed424a8cbe7ccedce0370cb603"
 }
