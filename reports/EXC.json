@@ -7,17 +7,17 @@
   "meta": {
     "company": "Exelon Corp",
     "exchange": "NASDAQ",
-    "sub": "Regulated electric & gas T&D utility · ~10M customers · 6 utilities: ComEd · PECO · BGE · Pepco · DPL · ACE · Pure T&D (ไม่มี generation หลัง CEG spin-off ก.พ. 2022) · ~4.0% dividend yield · Chicago IL",
+    "sub": "Regulated electric & gas T&D utility · ~10M customers · 6 utilities: ComEd · PECO · BGE · Pepco · DPL · ACE · Pure T&D (ไม่มี generation หลัง CEG spin-off ก.พ. 2022) · ปันผลรายไตรมาส · Chicago IL",
     "headerTags": [
       "Utilities",
       "Regulated T&D"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Exelon Q3 2026 earnings release (SEC 8-K, 30 ต.ค. 2026)",
       "Yahoo Finance",
-      "StockAnalysis.com",
-      "Digrin.com"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#0054A6",
@@ -93,13 +93,13 @@
     }
   },
   "fundamentals": {
-    "eps": 2.72,
+    "eps": 2.56,
     "dps": 1.68,
-    "bvps": 28.84,
-    "shares": 1032253967,
-    "peAvg5y": 17,
-    "roe": 9.7,
-    "revenue": 25300000000,
+    "bvps": 29.12,
+    "shares": 1034896686,
+    "peAvg5y": 17.1,
+    "roe": 9.1,
+    "revenue": 25940000000,
     "debtToEquity": 1.77,
     "fy": {
       "period": "FY2025",
@@ -115,7 +115,8 @@
         "multiple": 17.1,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS TTM แบบ GAAP × มัธยฐาน P/E 5 ปีงบของ EXC (2021–2025 ช่วง 15.3–19.9x · ราคาเฉลี่ยของปี ÷ EPS diluted) · ตัวคูณปัจจุบันบังเอิญใกล้มัธยฐาน ขานี้จึงออกมาใกล้ราคาตลาด · ปี 2021 อยู่ก่อนแยก Constellation"
     },
     {
       "method": "ddm",
@@ -124,7 +125,8 @@
         "g": 5,
         "r": 8.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผลปัจจุบันต่อปี {{dps}} โต 1 ปีตาม g · r และ g เป็นสมมติฐานของผู้วิเคราะห์ คงเดิมจากรอบก่อน"
     },
     {
       "method": "pbv",
@@ -133,7 +135,8 @@
         "g": 5,
         "r": 8.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ROE TTM แบบ GAAP และ BVPS ณ 30 ก.ย. 2026 · ใช้ (r,g) ชุดเดียวกับ DDM จึงนับเป็นตระกูลเดียวกันหนึ่งเสียง"
     }
   ],
   "fvWeights": null,
@@ -158,25 +161,25 @@
     "custom": [
       {
         "label": "Analyst EPS (fwd)",
-        "value": "$2.86 / $3.04",
+        "value": "$2.87 / $3.02",
         "note": "FY2026e / FY2027e (StockAnalysis)",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~1,032M shares outstanding",
+      "mcap": "~1,035M หุ้นคงเหลือ",
       "pe": "(GAAP diluted)",
       "peAvg5y": "มัธยฐาน 5 FY (ช่วง 15.3–19.9x)",
-      "pbv": "(TTM Mar 2026)",
+      "pbv": "(ส่วนผู้ถือหุ้น ณ 30 ก.ย. 2026)",
       "netIncomeFy": "+12.5% YoY (vs $2,460M FY2024)",
       "eps": "FY2025 $2.73 · FY2024 $2.45",
-      "bvps": "Total equity TTM ~$29.8B (Debt $52.7B ÷ D/E 1.77)",
-      "roe": "ROE TTM (Yahoo) · Net income $2.78B",
-      "revenue": "+6.6% YoY · Net margin 11.0%",
-      "yield": "{{dps}}/share · Payout ~62%",
-      "debtToEquity": "Debt $52.7B · Cash $1.8B (TTM)"
+      "bvps": "ส่วนผู้ถือหุ้น $30.13B ÷ หุ้นคงเหลือ",
+      "roe": "TTM แบบ GAAP",
+      "revenue": "TTM · +6.7% YoY · Net margin 10.2%",
+      "yield": "{{dps}}/share · ปันผลไตรมาสละ $0.42",
+      "debtToEquity": "Debt $53.2B · Cash $1.47B (30 ก.ย. 2026)"
     },
-    "hint": "ข้อมูล ณ Q1/2569 (มี.ค. 2026)"
+    "hint": "ข้อมูลงบ ณ Q3/2026 (30 ก.ย. 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -186,156 +189,59 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 2,
+        "growth": 3,
         "exitMultiple": 14,
         "divCum": 5.04,
-        "desc": "Rate case ถูกลด · ดอกเบี้ยสูงนาน"
-      },
-      {
-        "growth": 6,
-        "exitMultiple": 17,
-        "divCum": 5.29,
-        "desc": "EPS โตตาม consensus · P/E กลับมาใกล้มัธยฐาน"
+        "desc": "Rate case และ grid plan ถูกตัด · ต้นทุนดอกเบี้ยสูง · P/E หดต่ำกว่ากรอบประวัติ"
       },
       {
         "growth": 8,
+        "exitMultiple": 17,
+        "divCum": 5.29,
+        "desc": "กำไร GAAP ฟื้นจากรายการพิเศษ แล้วโตตามกรอบบริษัท · P/E ใกล้มัธยฐาน"
+      },
+      {
+        "growth": 10,
         "exitMultiple": 19,
         "divCum": 5.54,
-        "desc": "Data center demand surge · Rate case wins ทุก jurisdiction"
+        "desc": "โหลด data center เข้าระบบตามแผน · ผลการกำกับอัตราออกมาดี"
       }
     ],
     "exitDp": 0,
-    "note": "กรณี Base อิง EPS growth 6% ต่อปี สอดคล้อง consensus ($2.86 FY2026e → $3.04 FY2027e) และ P/E ออก 17x ใกล้มัธยฐานย้อนหลัง ปันผลสะสม ~$5.29 ใน 3 ปี (dividend growth ~5%/ปี) เป็นแรงรองรับสำคัญ กรณี Bear เกิดขึ้นหากดอกเบี้ยสูงนานผิดคาด ทำให้ต้นทุน financing สูงขึ้นและ P/E compression กรณี Bull ต้องการ demand surge จาก data centers/AI ใน service territory + rate case wins ทุก jurisdiction ผลตอบแทนราคาใน base case = {{scn.base.ret}} ใน 3 ปี (ยังไม่รวมปันผล) · dividend เป็นส่วนเพิ่มสำคัญทุก scenario"
+    "note": "EPS ฐานเป็น GAAP TTM {{baseEps}} ซึ่งถูกกดด้วยรายการพิเศษ อัตราโตของแต่ละฉากจึงรวมการฟื้นกลับ กรณี Base ให้ EPS ปีที่ 3 ราว {{scn.base.end}} ใกล้กับการต่อยอด consensus FY2027e $3.02 อีกหนึ่งปี และ P/E ออกใกล้มัธยฐานย้อนหลัง ผลตอบแทนราคา {{scn.base.ret}} ยังไม่รวมปันผลสะสม {{scn.base.div}} ตัวเลขอัตราโตและ P/E ออกเป็นสมมติฐานของผู้วิเคราะห์"
   },
   "analyst": {
-    "target": 48.88,
-    "n": null,
+    "target": 47.82,
+    "n": 17,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ตามกราฟรายเดือน EXC เริ่มที่ราว $46.12 (ต.ค. 68) ขึ้นทำจุดสูงสุดในกราฟที่ ~$49.47 (ก.พ. 69) จากนั้นไหลลงต่อเนื่องจนเดือน ก.ย. 69 เป็นระดับต่ำสุดของกราฟ ใกล้ขอบล่างกรอบ 52 สัปดาห์ ($42.01 – $50.65) ตลอดรอบปีราคาอ่อนลงตามป้ายผลตอบแทนด้านบน ขณะที่กำไรต่อหุ้นเพิ่มขึ้น ทำให้ P/E หดลงมาอยู่ต่ำกว่ามัธยฐานย้อนหลัง ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} เล็กน้อย",
-    "valuation": "FV ถ่วงตามตระกูลสมมติฐาน (กฎ 0.4c-bis): ตระกูล P/E (มัธยฐานย้อนหลัง) = $46.51 และตระกูล (r,g) = เฉลี่ย DDM {{fvHigh}} กับ Justified P/BV {{fvLow}} = $44.57 FV = ($46.51 + $44.57) ÷ 2 ≈ {{fv}} ปัดเป็น {{fv}} · เป้านักวิเคราะห์ ({{analyst.target}}) ไม่ใช่ขาของ FV ใช้เป็นบริบทเท่านั้น ราคาปัจจุบัน {{px}} ต่ำกว่า FV ({{mos}}) บ่งชี้ว่าตลาดซื้อขาย EXC ใกล้ fair value ส่วนเผื่อยังบาง การเปลี่ยนโครงสร้าง FV รอบนี้: ตัดสมอ P/E 18x ที่ตั้งเอง แทนด้วยมัธยฐานที่วัดได้ 17.1x และแก้ D₁ ของ DDM ให้เป็นเงินปันผลปีหน้า",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} เล็กน้อย ({{mos}}) Analyst consensus \"Hold\" มีเป้าเฉลี่ย {{analyst.target}} (สูงกว่าราคาปัจจุบันราว 16% ตาม StockAnalysis) ใช้เป็นบริบทเท่านั้น โซน MOS 20% ที่ {{mos20}} เป็นจุดเข้าที่น่าสนใจสำหรับ value investor โซน MOS 30% ที่ {{mos30}} เป็น deep value zone (มักเกิดในช่วงดอกเบี้ยพุ่งสูง)",
-    "mos": "ราคาต่ำกว่า Fair Value เล็กน้อย · ส่วนเผื่อยังบาง รอโซน MOS 20% จะมั่นใจกว่า",
-    "verdictHeadline": "Fairly Valued — ราคาต่ำกว่า FV เล็กน้อย",
-    "verdictBody": "Exelon เป็น regulated utility ที่ใหญ่สุดในสหรัฐฯ วัดจากจำนวนลูกค้า (~10M) ครอบคลุม 6 รัฐ/DC ธุรกิจ T&D ล้วนๆ หลัง spin-off Constellation Energy (CEG) ในปี 2022 ทำให้ earnings มี predictability สูงมากอิงจาก regulated rate base เติบโต ~7.5%/ปี ราคาปัจจุบัน {{px}} ต่ำกว่า fair value {{fv}} เล็กน้อย ({{mos}}) และใกล้ขอบล่างกรอบ 52 สัปดาห์ ส่วนเผื่อยังบางสำหรับ value investor ที่ต้องการ MOS 20% ส่วนผู้ต้องการ income + defensive play ยังน่าถือ",
-    "strategy": "ถือเพื่อ income (~4.0% yield) · ทยอยสะสมที่ต่ำกว่า {{fv}} · เพิ่ม position จริงจังที่โซน MOS 20% ({{mos20}}) · หลีกเลี่ยงซื้อหนักเกินเป้า analyst",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (finance.yahoo.com/quote/EXC) · StockAnalysis.com (stockanalysis.com/stocks/exc) · Digrin.com (digrin.com/stocks/detail/EXC) · Exelon Investor Relations (exeloncorp.com/investors) · ราคาและข้อมูลทางการเงิน ณ {{priceDate}}"
+    "chart": "กราฟรายเดือนแสดงราคาอ่อนลงในรอบปีตามป้ายผลตอบแทนด้านบน โดยราคาปัจจุบัน {{px}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}} – {{range52w.hi}} และ P/E อยู่ใกล้มัธยฐานย้อนหลังของบริษัทเอง",
+    "valuation": "FV ถ่วงตามตระกูลสมมติฐาน: ขา P/E มัธยฐาน {{leg1}} เป็นหนึ่งเสียง และค่าเฉลี่ยของ DDM {{leg2}} กับ Justified P/BV {{leg3}} เป็นอีกหนึ่งเสียง ได้ FV {{fv}} (ส่วนเผื่อ {{mos}}) ขาต่างกันไม่ถึง 2 เท่า ช่องว่างระหว่าง DDM กับ P/BV มาจาก ROE แบบ GAAP ที่ต่ำ ขณะที่ DDM ยืนบนปันผลและการเติบโตที่สมมติ ไม่ได้ใช้ DCF เพราะ FCF TTM ติดลบ (ลงทุนโครงข่าย) ความไว: r 8.0% ได้ FV ราว $46.5 และ r 9.0% ได้ราว $40.4 · ใช้ P/E ช่วง 15.3–19.9x ได้ขา P/E ราว $39–51 · ใช้มัธยฐานเฉพาะ 2022–2025 (16.7x) ได้ขา P/E ราว $43 · เป้านักวิเคราะห์ {{analyst.target}} เป็นบริบท ไม่ใช่ขาของ FV",
+    "gauge": "ราคาปัจจุบัน {{px}} ใกล้ Fair Value {{fv}} (ส่วนเผื่อ {{mos}}) เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) เรตติ้ง Hold ใช้เป็นบริบทเท่านั้น โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาใกล้มูลค่าเหมาะสม ไม่มีส่วนเผื่อ · รอโซน MOS 20%",
+    "verdictHeadline": "Fairly Valued — ราคาใกล้ FV",
+    "verdictBody": "งบ Q3 2026: EPS แบบ GAAP $0.70 (ปีก่อน $0.86) แต่ adjusted operating EPS $0.87 (ปีก่อน $0.86) โดยรายการพิเศษหลักคือ regulatory matters $130M หลังภาษี บริษัทบีบกรอบ guidance ปี 2026 เป็น $2.85–2.91 และยืนยันการเติบโตใกล้ขอบบนของ 5–7% ต่อปี (2025–2029) FV ใหม่ {{fv}} ต่ำลงจากรอบก่อนเพราะ EPS TTM และ ROE แบบ GAAP ลดลงตามงบล่าสุด ราคา {{px}} จึงใกล้ FV (ส่วนเผื่อ {{mos}})",
+    "strategy": "ถือเพื่อรับปันผล (yield {{yield}}) · ยังไม่มีส่วนเผื่อสำหรับซื้อเพิ่มแบบ value · พิจารณาสะสมจริงจังที่โซน MOS 20% ({{mos20}})",
+    "disclaimerSources": "แหล่งข้อมูล: Exelon Q3 2026 earnings release (SEC 8-K) · Yahoo Finance · StockAnalysis.com · Citizens Utility Board · 24/7 Wall St. · ราคา ณ {{priceDate}}"
   },
   "text": {
     "valHint": "2 ตระกูลสมมติฐาน (3 วิธี)"
   },
   "catalysts": [
-    "<b>EPS visibility:</b> ธุรกิจ T&D ที่ถูกกำกับดูแล กำไรสุทธิโต 12.5% ใน FY2025 (ตารางงบ) และ consensus คาด EPS $2.86 FY2026e → $3.04 FY2027e",
-    "<b>Rate case wins:</b> ComEd IL, BGE MD, Pepco DC/MD ต่อคิวขอขึ้น rate ต่อเนื่อง ช่วยคงมาร์จิ้น regulated earnings",
-    "<b>ดอกเบี้ยลดลง:</b> utility valuation sensitive ต่อ rate — หาก Fed ลดดอกเบี้ยตามคาด P/E re-rating เป็นไปได้",
-    "<b>Defensive:</b> ธุรกิจสาธารณูปโภคที่ถูกกำกับดูแล ดึงดูด income investor",
-    "<b>ปันผล:</b> yield ~4.0% + payout ratio ~62% เหลือ room เพิ่มตามกำไร"
+    "<b>แนวโน้มกำไร:</b> guidance adjusted EPS ปี 2026 $2.85–2.91 และบริษัทยืนยันการเติบโตใกล้ขอบบนของ 5–7% ต่อปีถึง 2029",
+    "<b>แผนลงทุน:</b> 24/7 Wall St. รายงานแผนลงทุน $41.7B โดยมีโหลด data center ที่มีโอกาสสูงราว 11 GW รองรับ",
+    "<b>Rate case:</b> Maryland PSC อนุมัติเพิ่มอัตราค่าไฟ Pepco $51M ต่อปี (ROE 9.40%) มีผล 10 ส.ค. 2026",
+    "<b>ปันผล:</b> ไตรมาสละ $0.42 (yield {{yield}})"
   ],
   "risks": [
-    "<b>ดอกเบี้ยสูงนาน (Interest rate risk):</b> Total debt ~$52.7B สูง interest expense เพิ่มตามดอกเบี้ย + discount rate สูงทำ P/E compression",
-    "<b>Rate case rejection/delay:</b> หน่วยงาน regulator ใน IL/MD/DC อาจอนุมัติ rate น้อยกว่าที่ขอ กระทบ allowed ROE และ EPS guidance",
-    "<b>Grid reliability incidents:</b> ไฟดับครั้งใหญ่หรือ storm damage ทำให้เกิดต้นทุนพิเศษ + ถูกบังคับลงทุนเพิ่มโดยไม่ได้ rate",
-    "<b>Regulatory/political risk:</b> เปลี่ยน governor ใน IL/MD อาจเปลี่ยน energy policy กระทบแผน capex และ rate approval",
-    "<b>Debt leverage:</b> D/E สูง (~1.8x) ทำให้ต้นทุนทางการเงินสูง + credit rating อ่อนไหวต่อ cash flow disruption",
-    "<b>Grid cybersecurity:</b> ในฐานะ critical infrastructure operator ความเสี่ยงจาก cyberattack เพิ่มขึ้นต่อเนื่อง อาจกระทบ reliability penalty"
+    "<b>Grid plan ถูกตัด:</b> Citizens Utility Board ระบุว่า ICC มีคำสั่งสุดท้าย (ธ.ค. 2026) ลดแผนโครงข่าย ComEd ปี 2028–2031 ที่เสนอ $15.3B ลง $2.3B (14.7%)",
+    "<b>หนี้สูงและดอกเบี้ย:</b> หนี้รวมราว $53.2B (D/E ~1.8x) และ FCF ติดลบต่อเนื่อง ต้องพึ่งการกู้และออกหุ้น",
+    "<b>อันดับเครดิต:</b> 24/7 Wall St. รายงานว่า BGE และ PECO ถูก Moody's และ S&P ปรับลดอันดับในไตรมาสนี้",
+    "<b>รายการกำกับดูแล:</b> Q3 2026 มีรายการ regulatory matters $130M และการด้อยค่าโครงการ $26M หลังภาษี",
+    "<b>Rate case ที่รออยู่:</b> 24/7 Wall St. ระบุว่าคำสั่ง rate case ไฟฟ้าของ BGE คาดว่าจะออก ม.ค. 2027"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.72 (TTM) × P/E เป้าหมาย 17.1x — มัธยฐาน P/E ย้อนหลัง 5 FY ของ EXC เอง (ช่วง 15.3–19.9x) ไม่ได้อิงจาก P/E ปัจจุบัน",
-      "D₁ = $1.68 × 1.05 = $1.76; g 5.0%, r 8.5% → $1.76 ÷ (8.5% − 5.0%) = $50.40 · g และ r เป็นสมมติฐาน (g ต่ำกว่าอัตราเติบโต EPS ที่ analyst คาด ~5–6%)",
-      "P/BV เหมาะสม = (ROE 9.7% − g 5.0%) ÷ (r 8.5% − g 5.0%) ≈ 1.34 × BVPS $28.84 · (r,g) ชุดเดียวกับ DDM จึงนับเป็นเสียงเดียวกัน"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$48.88 (Hold)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา EXC",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.89"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.04"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.24"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.29"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.43"
-          ],
-          [
-            "P/E ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.54"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      40.41,
-      55.07,
-      65.1
-    ]
-  },
-  "_sig": "sha256:25dbf70fe30b55934750ecee8512a0ae2a561094c1414b1cfe28876b5aa2d3f5"
+  "_sig": "sha256:9b720a7b4e7422715b48231827d4fc3eb210edbed08bb9fd0948c7643c046338"
 }
