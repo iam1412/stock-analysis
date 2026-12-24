@@ -12,13 +12,12 @@
       "Financial Services",
       "Investment Banking & Wealth"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Stifel Q3 2026 earnings release (SEC 8-K Ex.99.1, 21 ต.ค. 2569)",
       "Yahoo Finance quoteSummary",
-      "StockAnalysis.com financials",
-      "StockAnalysis.com forecast",
-      "statistics"
+      "StockAnalysis.com financials/forecast/statistics"
     ],
     "themeLegacy": {
       "accent": "#003087",
@@ -94,15 +93,14 @@
     }
   },
   "fundamentals": {
-    "eps": 5.59,
-    "bvps": 34.43,
-    "shares": 151001734,
+    "eps": 5.77,
+    "shares": 149236808,
     "peAvg5y": 14.2,
-    "roe": 16.4,
-    "netMargin": 15.7,
+    "roe": 16.5,
+    "netMargin": 16.1,
     "dps": 1.36,
     "fy": {
-      "period": "FY2568",
+      "period": "FY2025",
       "netIncome": 646000000,
       "revenue": 5490000000
     },
@@ -111,25 +109,28 @@
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (TTM)",
+      "label": "P/E (TTM × มัธยฐานประวัติ)",
+      "family": "market",
       "inputs": {
         "multiple": 14.2,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "EPS TTM GAAP diluted (FY2025 $3.91 − 9M25 $2.37 + 9M26 $4.23) × มัธยฐาน P/E ราคาเฉลี่ยรายปีของ FY2021–25 (ช่วง 10.0–18.6x)"
     },
     {
-      "method": "pe",
-      "label": "Forward P/E (FY2026e)",
+      "method": "pbv",
+      "label": "Justified P/TBV (ROTCE)",
+      "family": "rg",
       "inputs": {
-        "multiple": 14.2,
-        "multipleSource": "median5y"
+        "r": 11,
+        "g": 5
       },
       "override": {
-        "eps": 6.52,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "bvps": 26.05,
+        "roe": 24,
+        "why": "ใช้ Tangible BVPS $26.05 (30 ก.ย. 2569) และ ROTCE ~24% (กำไรส่วนผู้ถือหุ้นสามัญ TTM GAAP $939M ÷ tangible equity ปลายงวด ~$3.9B) จากงบ Q3 2026"
       },
-      "family": "market"
+      "note": "(ROTCE − g)/(r − g) × Tangible BVPS โดย r 11% และ g 5% เป็นสมมติฐานของผู้วิเคราะห์"
     }
   ],
   "fvWeights": null,
@@ -138,37 +139,45 @@
       "mcap",
       "pe",
       "peAvg5y",
-      "pbv",
       "netIncomeFy",
       "eps",
-      "bvps",
+      "custom:0",
+      "custom:1",
       "roe",
       "revenueFy",
       "netMargin",
       "yield",
-      "custom:0"
+      "custom:2"
     ],
     "custom": [
       {
-        "label": "Beta",
-        "value": "1.3–1.5",
-        "note": "ผันผวนตามตลาด IB/capital markets"
+        "label": "Tangible BVPS",
+        "value": "$26.05",
+        "note": "ณ 30 ก.ย. 2569 · +12% YoY"
+      },
+      {
+        "label": "ROTCE (non-GAAP, 9M26)",
+        "value": "24.1%",
+        "note": "9M25 17.3%"
+      },
+      {
+        "label": "Tier 1 common",
+        "value": "14.5%",
+        "note": "ปีก่อน 14.8%"
       }
     ],
     "notes": {
-      "mcap": "151.0M shares outstanding (StockAnalysis)",
-      "pe": "(GAAP diluted)",
+      "mcap": "149.2M หุ้นคงเหลือ (StockAnalysis)",
+      "pe": "(GAAP diluted TTM)",
       "peAvg5y": "มัธยฐาน FY2021–25 (ช่วง 10.0–18.6x)",
-      "pbv": "(ยกจากรอบก่อน)",
       "netIncomeFy": "GAAP EPS $3.91 (diluted)",
-      "eps": "diluted · NI TTM ~$916M",
-      "bvps": "Tangible BV $24.89/share",
-      "roe": "GAAP · StockAnalysis",
-      "revenueFy": "+11.0% YoY · TTM ~$5.84B (+14.6%)",
-      "netMargin": "TTM · FY2568 11.8% · Op margin TTM 21.8%",
-      "yield": "$0.34/Q · {{dps}}/ปี"
+      "eps": "diluted · กำไรสามัญ TTM ~$939M",
+      "roe": "GAAP TTM · StockAnalysis",
+      "revenueFy": "+11.0% YoY · TTM ~$5.84B (+10.2%)",
+      "netMargin": "TTM · FY2025 11.8%",
+      "yield": "$0.34/ไตรมาส · {{dps}}/ปี"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · EPS/หุ้นเป็นฐานหลังปรับ split ตามที่ vendor แสดง"
+    "hint": "งบล่าสุด Q3 2026 (ประกาศ 21 ต.ค. 2569) · ตัวเลขต่อหุ้นเป็นฐานหลังแตกหุ้น 3:2 (ก.พ. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -197,146 +206,43 @@
       }
     ],
     "exitDp": 0,
-    "note": "EPS ฐาน {{eps}} (TTM GAAP diluted); EPS consensus FY2026e = $6.52 หนุน base case ที่ +10% ต่อปี ตัวคูณออก 11x/14x/15x อ้างมัธยฐานประวัติ 14.2x (ช่วง 10.0–18.6x) ปันผล $0.34/ไตรมาส ({{dps}}/ปี) ความเสี่ยงหลักคือวัฏจักร IB และอัตราดอกเบี้ย"
+    "note": "EPS ฐาน {{eps}} (TTM GAAP diluted); คาดการณ์ FY2026e $6.16 และ FY2027e $7.02 (StockAnalysis) หนุน base case ที่ +10% ต่อปี ตัวคูณออก 11x/14x/15x อ้างมัธยฐานประวัติ 14.2x (ช่วง 10.0–18.6x) ปันผล {{dps}}/ปี ความเสี่ยงหลักคือวัฏจักร IB และอัตราดอกเบี้ย"
   },
   "analyst": {
-    "target": 89,
-    "n": null,
+    "target": 80.63,
+    "n": 8,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา SF ใน 12 เดือนย้อนหลัง (ต.ค. 2568 – ก.ย. 2569) แกว่งในกรอบ 52 สัปดาห์ $67.81–$89.83 ระดับปิดรายเดือนสูงสุดราว $83 ช่วง ธ.ค. 2568 ก่อนอ่อนตัวลงมาแถว $70 ในเดือน พ.ค.–มิ.ย. 2569 แล้วดีดกลับมาราว $83 ในเดือน ก.ค. 2569 และย่อลงอีกครั้ง ปัจจุบัน {{px}} ต่ำกว่า fair value {{fv}} ราว {{mos}}",
-    "valuation": "การประเมินนี้เป็น single-family valuation: ทั้งสองวิธีอยู่ตระกูล P/E ที่ยึดมัธยฐานประวัติ 14.2x (ห่างกันเพียง ~1.2 เท่า จึงเฉลี่ยได้) จึงมีความเชื่อมั่นจำกัด — ถ้าใช้เฉพาะวิธี 1 (EPS TTM × 14.2x = $79) ส่วนต่างจากราคาจะเหลือราว +4% แทน · ตัด Justified P/BV เดิมออกเพราะ BVPS ตรวจซ้ำกับแหล่งที่เปิดรอบนี้ไม่ได้ และตัดเป้านักวิเคราะห์ออกจาก FV (ใช้เป็นบริบทเท่านั้น) · ยืนยัน EPS ด้วย 3 ทาง (Yahoo, StockAnalysis, ตารางงบ)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} ประมาณ {{mos}} ยังสูงกว่าโซน MOS 20% ({{mos20}}) เป้าเฉลี่ยนักวิเคราะห์ $89 (consensus Buy, 8 นักวิเคราะห์) สูงกว่า FV ที่คิดจากประวัติเล็กน้อย — ใช้เป็นข้อมูลประกอบเท่านั้น ผู้สนใจสะสมระยะกลางอาจรอโซนใกล้ MOS 20% เป็นจุดเข้าที่ดีขึ้น",
-    "mos": "MOS ระดับกลาง — ราคาต่ำกว่า Fair Value · โซน MOS 20% ยังต่ำลงไปอีก",
-    "verdictHeadline": "Stifel Financial — Quality IB/Wealth Platform ราคาต่ำกว่า FV · MOS ระดับกลาง",
-    "verdictBody": "Stifel เป็น investment bank และ wealth management ของสหรัฐฯ มีเครือข่าย advisor, Stifel Bank ที่ให้ NII recurring และ IB pipeline ที่กำลังฟื้น ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}}) ซึ่งคำนวณจากตระกูล P/E เดียวที่ยึดมัธยฐานประวัติ 14.2x จึงมีความเชื่อมั่นจำกัด (single-family) นักวิเคราะห์ 8 รายให้เป้าเฉลี่ย $89 (consensus Buy) ใช้เป็นข้อมูลประกอบ ไม่ใช่ส่วนของ FV กรณี Base 3 ปีให้ผลตอบแทน {{scn.base.ret}} จาก EPS ฐาน {{eps}} โต 10% ต่อปี",
-    "strategy": "ราคาปัจจุบัน {{px}} เหมาะสำหรับทยอยสะสมระยะยาว โซน MOS 20% ({{mos20}}) เป็นจุดเข้าที่ดีขึ้นสำหรับ value investor — เฝ้าผลประกอบการไตรมาสถัดไป (คาดประกาศ 21 ต.ค. 2569) และ IB pipeline หลีกเลี่ยงซื้อหนักครั้งเดียวเพราะรายได้ IB ผันผวน",
-    "disclaimerSources": "ที่มา: Yahoo Finance, StockAnalysis.com, StockAnalysis.com (financials/forecast/statistics)"
+    "chart": "ราคา SF รอบ 52 สัปดาห์เคลื่อนในกรอบ {{range52w.lo}}–{{range52w.hi}} ปัจจุบัน {{px}} เทียบกับ fair value {{fv}} (MOS {{mos}}) ตัวเลขต่อหุ้นทั้งหมดเป็นฐานหลังแตกหุ้น 3 ต่อ 2 ที่มีผลซื้อขาย 27 ก.พ. 2569",
+    "valuation": "ประเมิน 2 ตระกูลและถ่วงเท่ากัน: (1) P/E ตลาด = EPS TTM {{eps}} × มัธยฐานประวัติ 14.2x = {{leg1}} (2) Justified P/TBV = (ROTCE 24% − g 5%) / (r 11% − g 5%) × Tangible BVPS $26.05 = {{leg2}} สองขาใกล้กันแต่ขาที่สองไวต่อสมมติฐานมาก: r 10% ให้ราว $99 · r 12% ให้ราว $71 และถ้าใช้ ROTCE ระดับกลางวัฏจักรราว 17.5% (สมมติฐานของผู้วิเคราะห์) จะเหลือราว $54 ซึ่งทำให้ FV เฉลี่ยลงมาราว $68 (ส่วนเผื่อความปลอดภัยแทบหมด) · Forward P/E ใช้เป็นบริบทเท่านั้น (ตระกูลเดียวกับขา 1): $6.16 × 14.2x ≈ $87 · ไม่ใช้ DCF เพราะกระแสเงินสดของธุรกิจ broker-bank แกว่งตามเงินลูกค้าและงบดุล · เป้านักวิเคราะห์ไม่รวมใน FV · TTM GAAP มีกำไรจากการขายธุรกิจ Stifel Independent Advisors และค่าใช้จ่ายควบรวมปนอยู่ ส่วน 9M26 non-GAAP EPS $4.33 ใกล้เคียง GAAP $4.23",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% อยู่ที่ {{mos30}} เป้าเฉลี่ยนักวิเคราะห์ 8 ราย {{analyst.target}} (consensus Buy) ใช้เป็นข้อมูลประกอบเท่านั้น",
+    "mos": "MOS คำนวณจาก FV ที่พึ่งกำไรระดับสูงของรอบนี้ — ถ้า ROTCE หรือกำไรกลับสู่กลางวัฏจักร ส่วนเผื่อจะแคบลงมาก",
+    "verdictHeadline": "Stifel Financial — ธุรกิจ Wealth แข็งแรง ชดเชย IB และเทรดดิ้งที่ชะลอใน Q3",
+    "verdictBody": "ไตรมาส 3/2026 รายได้สุทธิ $1.43B ทรงตัว YoY แต่ GAAP EPS เพิ่มเป็น $1.40 จาก $1.22 (non-GAAP $1.46 จาก $1.30) Global Wealth Management โตเป็น $980M ขณะที่ Institutional Group ลดเหลือ $430M จาก $500M ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) โดย FV ได้จาก P/E ประวัติและ Justified P/TBV ซึ่งอิงกำไรปัจจุบันที่สูงกว่าค่าเฉลี่ยหลายปี กรณี Base 3 ปีให้ผลตอบแทน {{scn.base.ret}} จาก EPS ฐาน {{eps}} โต 10% ต่อปี",
+    "strategy": "ทยอยสะสมระยะยาวได้เมื่อราคาอยู่แถวหรือต่ำกว่าโซน MOS 20% ({{mos20}}) ไม่ควรซื้อหนักครั้งเดียวเพราะรายได้ IB ผันผวน ติดตามงบ Q4 (คาดประกาศ 27 ม.ค. 2570) โดยเฉพาะ IB, รายได้เทรดดิ้ง และการเติบโตของสินเชื่อธนาคาร",
+    "disclaimerSources": "ที่มา: Stifel Q3 2026 earnings release (SEC 8-K), Yahoo Finance, StockAnalysis.com (financials/forecast/statistics)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูล P/E เดียว)"
+    "valHint": "เฉลี่ย 2 วิธี ต่างตระกูล (P/E + Justified P/TBV)"
   },
   "catalysts": [
-    "<b>IB Pipeline ฟื้นตัว:</b> ถ้า M&A และ ECM/DCM กลับมาต่อเนื่อง หนุน advisory fee ที่ margin สูง — รายได้ TTM โต +14.6% YoY แล้ว",
-    "<b>Stifel Bank — NII แข็งแกร่ง:</b> ธนาคารในเครือให้ NII เป็นรายได้ recurring หนุน EPS เมื่ออัตราดอกเบี้ยยังสูง",
-    "<b>กลยุทธ์ Acquisition:</b> Stifel เติบโตผ่านการซื้อกิจการ broker-dealer/RIA มาอย่างต่อเนื่องตั้งแต่ก่อตั้ง 2433 ทำให้เครือข่าย advisor และ AUM ขยายตัว",
-    "<b>ปันผล + ซื้อหุ้นคืน:</b> ปันผล $0.34/ไตรมาส (yield ~1.8%) และจำนวนหุ้นถัวเฉลี่ยลดจาก 178M (FY2021) เหลือ 164M (TTM) สะท้อน capital return",
-    "<b>Earnings momentum:</b> EPS TTM {{eps}} เทียบ FY2025 $3.91, Op margin TTM 21.8% เทียบ 18.0% บ่งชี้ operating leverage",
-    "<b>Valuation vs ประวัติ:</b> P/E TTM {{pe}}x ต่ำกว่ามัธยฐาน 5 ปีงบที่ 14.2x เล็กน้อย — ยังไม่ใช่ส่วนลดเชิงลึก"
+    "<b>Wealth Management โตต่อ:</b> Q3 รายได้ GWM $980M (ปีก่อน $907M) client assets $576B และ fee-based $240B",
+    "<b>รายได้ค่าบริหารสินทรัพย์:</b> Q3 $492M จาก $431M เป็นฐานรายได้ประจำที่ใหญ่ขึ้น",
+    "<b>Stifel Bank:</b> สินเชื่อธนาคาร $26.1B จาก $21.6B และ NII ของ GWM $285M จาก $257M",
+    "<b>ซื้อหุ้นคืน + ปันผล:</b> Q3 ซื้อคืน 1.6M หุ้น เฉลี่ย $76.95 · ย้อนหลัง 12 เดือน 7.3M หุ้น เฉลี่ย $77.05 · ปันผล {{dps}}/ปี",
+    "<b>ประสิทธิภาพต้นทุน:</b> pre-tax margin 9M26 21.5% (9M25 14.2%) compensation ratio ลดเป็น 57.3% จาก 59.1%",
+    "<b>ทุนแข็งแรง:</b> Tier 1 common 14.5% เปิดทางให้ขยายงบดุลและคืนทุน"
   ],
   "risks": [
-    "<b>Cyclicality of IB Revenue:</b> รายได้ investment banking ผันผวนตาม market conditions รุนแรง — EPS diluted แกว่งระหว่าง $2.85 (FY2023) ถึง {{eps}} (TTM) ยากคาดการณ์ในระยะสั้น",
-    "<b>ความเสี่ยงด้านกฎหมาย:</b> ธุรกิจ broker-dealer อาจมีสำรองคดีความ/รายการพิเศษที่กดดัน GAAP EPS (กำไร FY2025 ต่ำกว่า TTM มาก)",
-    "<b>Advisor Attrition & Competition:</b> แย่งตัว financial advisor กับ Merrill Lynch, Morgan Stanley, LPL Financial; การสูญเสีย top advisor ส่งผลต่อ AUM",
-    "<b>Credit Risk ใน Stifel Bank:</b> loan portfolio มีความเสี่ยง credit ถ้าเศรษฐกิจชะลอ NPL สูงขึ้น กดดัน NII net",
-    "<b>Interest Rate Sensitivity:</b> เมื่อ Fed ลดดอกเบี้ย NII จากธนาคารจะลดลง แม้ IB จะฟื้น แต่ net effect ต้องติดตาม",
-    "<b>Integration Risk จาก Acquisitions:</b> การซื้อกิจการต่อเนื่องมีความเสี่ยง culture fit, IT integration, goodwill write-off — goodwill บนงบดุลอาจถูกตัดจำหน่าย"
+    "<b>IB และเทรดดิ้งชะลอ:</b> Q3 Investment banking $299M (ปีก่อน $317M) fixed income transactional $80M (จาก $123M) equity $41M (จาก $58M)",
+    "<b>กำไรอยู่ช่วงสูงของวัฏจักร:</b> ROTCE 9M26 24.1% เทียบ 9M25 17.3% หากกลับลงมา มูลค่าตาม P/TBV จะลดแรง",
+    "<b>ความเสี่ยงกฎหมาย:</b> ธุรกิจ broker-dealer มีสำรองคดีความได้ (9M26 มีรายการดอกเบี้ยก่อนคำพิพากษาคดี $13.1M ตาม earnings release)",
+    "<b>Credit Risk ใน Stifel Bank:</b> สินเชื่อเติบโตเร็ว ถ้าเศรษฐกิจชะลอ สำรองหนี้อาจกดกำไร",
+    "<b>Interest Rate Sensitivity:</b> ดอกเบี้ยลดอาจกด NII ของธนาคาร",
+    "<b>Advisor Attrition:</b> การแข่งขันแย่งตัว financial advisor กับคู่แข่งรายใหญ่อาจกระทบ client assets"
   ],
   "extras": [],
-  "v2Display": {
-    "fv": 86,
-    "legValues": [
-      79,
-      93
-    ],
-    "fvRange": [
-      79,
-      93
-    ],
-    "legDescs": [
-      "EPS $5.59 × P/E 14.2x — EPS TTM diluted (GAAP) × มัธยฐาน P/E 5 ปีงบ FY2021–25 (ราคาเฉลี่ยรายปี ÷ EPS ของปีนั้น · ช่วง 10.0–18.6x) ตัวคูณมาจากประวัติของหุ้นเอง ไม่ได้มาจาก P/E ปัจจุบัน",
-      "EPS $6.52 × P/E 14.2x — EPS FY2026e (StockAnalysis forecast · ปีงบถัดไป) × มัธยฐานเดิม 14.2x · ตระกูล P/E เดียวกับวิธี 1 นับเป็นเสียงเดียว (single-family) · ตัวคูณย้อนหลังเป็นแบบ trailing เมื่อใช้กับ EPS อนาคตจึงค่อนข้างเอื้อ"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$89 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา SF",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.10"
-          ],
-          [
-            "P/E ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.40"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.44"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.60"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +17%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.95"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      56.12,
-      104.16,
-      134.3
-    ]
-  },
-  "_sig": "sha256:2516233872b184a20c2827edb33b5e8f87f6c6f4e46275ecdde61375bcfe9bc6"
+  "_sig": "sha256:396966534e63cb4e9e00674a8b777ffbe69daba11f1a80d57054fb33bccf407a"
 }
