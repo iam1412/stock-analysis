@@ -7,21 +7,21 @@
   "meta": {
     "company": "Abbott Laboratories",
     "exchange": "NYSE",
-    "sub": "เครื่องมือแพทย์กระจายตัว • Medical Devices (FreeStyle Libre CGM, structural heart) • Diagnostics • Established Pharmaceuticals (EM) • Nutrition (Ensure/Similac)",
+    "sub": "Healthcare กระจายธุรกิจ • Medical Devices (FreeStyle Libre, electrophysiology, structural heart) • Diagnostics รวม Cancer Diagnostics • Established Pharmaceuticals • Nutrition (ประกาศแผนแยกกิจการ)",
     "sectorLine": "NYSE · Healthcare · Medical Devices",
     "headerTags": [
       "Healthcare",
       "Medical Devices & Diagnostics"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Abbott Investor Relations",
-      "Macrotrends",
-      "อิงงบ Q2 2026 (TTM)",
-      "Adj. EPS ยืนยันจากประกาศผลประกอบการ Abbott"
+      "Abbott ประกาศงบ Q3 2026 (21 ต.ค. 2569)",
+      "Abbott Form 10-Q งวด 30 ก.ย. 2026",
+      "Abbott ประกาศงบประจำปี FY2022, FY2023, FY2025",
+      "Abbott ประกาศปันผล (11 ธ.ค. 2569)"
     ],
     "themeLegacy": {
       "accent": "#0095CA",
@@ -97,34 +97,32 @@
     }
   },
   "fundamentals": {
-    "dps": 2.52,
-    "bvps": 24.09,
-    "shares": 1730000000,
-    "peAvg5y": 31.2,
-    "netIncome": 9000000000,
-    "eps": 5.26,
-    "revenue": 46600000000,
-    "grossMargin": 56.8,
+    "dps": 2.68,
+    "bvps": 29.46,
+    "shares": 1731941601,
+    "peAvg5y": 23.6,
+    "netIncome": 9400000000,
+    "eps": 5.38,
+    "revenue": 48229000000,
+    "grossMargin": 57.2,
     "beta": 0.62,
     "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP TTM × มัธยฐาน 5 ปี)",
+      "label": "P/E Valuation (Adj. EPS TTM × มัธยฐาน Adj. P/E 5 ปี)",
       "inputs": {
-        "multiple": 31.2,
-        "multipleSource": "median5y"
+        "multiple": 23.6,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "override": {
-        "eps": 3.09,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "family": "market",
+      "note": "Adj. EPS TTM ถึง 30 ก.ย. 2026 = FY2025 5.15 − 9M25 3.65 + 9M26 3.88 · ตัวคูณ = ราคาเฉลี่ยปี ÷ Adj. EPS ที่บริษัทรายงาน (FY2021 5.21 · FY2022 5.34 · FY2023 4.44 · FY2024 4.67 · FY2025 5.15) ได้ 23.6, 20.8, 23.6, 23.8, 25.4 เท่า มัธยฐาน 23.6 เท่า · ตัวตั้งและตัวคูณเป็นฐาน adjusted เดียวกัน"
     },
     {
       "method": "dcf",
-      "label": "DCF (10 ปี, FCF-based)",
+      "label": "DCF (FCFF 10 ปี หักหนี้สุทธิ)",
       "inputs": {
         "stages": [
           {
@@ -141,11 +139,12 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 7819600000,
-        "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2 · FCF/Share $4.52 × 1.73B หุ้น (TTM FCF $7,824M)"
+        "fcf": 7356000000,
+        "netDebt": 27140000000,
+        "why": "FCFF = FCF TTM ที่รายงาน 6.757B + ดอกเบี้ยจ่ายสุทธิ TTM 706M หลังภาษี 15.2% · หนี้สุทธิ ณ 30 ก.ย. 2026 = หนี้ 31.44B − เงินสดและเงินลงทุนระยะสั้น 4.30B"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "FCF TTM = FY2025 7.395B − 9M25 4.769B + 9M26 4.131B (OCF หัก capex) · บวกดอกเบี้ยสุทธิหลังภาษีกลับเพราะหักหนี้สุทธิแยกแล้ว · g 8% ปี 1–5, 5% ปี 6–10, terminal 3%, WACC 8.5% (สมมติฐานเดิมของรายงาน) · มูลค่าปลายทาง ~62% ของมูลค่ากิจการ"
     }
   ],
   "fvWeights": null,
@@ -166,25 +165,25 @@
     ],
     "custom": [
       {
-        "label": "ROE / ROIC",
-        "value": "~10.6% (GAAP TTM)",
-        "note": "FCF/Share ~$4.52 · D/E 0.63",
+        "label": "ROE (GAAP TTM)",
+        "value": "~9.1%",
+        "note": "FCF TTM 6.76B · D/E 0.61",
         "tone": "pos"
       }
     ],
     "notes": {
-      "pe": "อิง Adj. EPS TTM {{eps}} (GAAP TTM EPS $3.09 → P/E 33.2x)",
-      "peAvg5y": "วัดจริง FY2021–25 ช่วง 14.6–35.2x · GAAP TTM ปัจจุบัน 33.2x",
-      "pbv": "BVPS ~{{bvps}}",
-      "netIncome": "adj FY25 · GAAP TTM ~$5.40B (FY25 $6.50B)",
-      "eps": "adj · FY25 $5.15 − H1'25 $2.35 + H1'26 $2.46 · GAAP TTM $3.09 ถูกกดจากรายการพิเศษ/ต้นทุนดีล",
-      "bvps": "Book Value ~$41.7B",
-      "revenue": "TTM · YoY +8.1% (FY25 $44.3B)",
-      "grossMargin": "Margin ดีในอุตสาหกรรม",
-      "yield": "Dividend King 50 ปีต่อเนื่อง",
+      "pe": "อิง Adj. EPS TTM {{eps}} · GAAP TTM EPS ต่ำกว่ามากจากค่าตัดจำหน่ายและค่ายุติคดี",
+      "peAvg5y": "Adj. P/E วัดจากราคาเฉลี่ยปี ÷ Adj. EPS FY2021–25 ช่วง 20.8–25.4x",
+      "pbv": "BVPS ~{{bvps}} (30 ก.ย. 2026)",
+      "netIncome": "adj TTM โดยประมาณ (Adj. EPS × หุ้นถัวเฉลี่ย) · GAAP TTM 4.68B",
+      "eps": "Adj. TTM = FY25 5.15 − 9M25 3.65 + 9M26 3.88 · GAAP TTM 2.69",
+      "bvps": "ส่วนผู้ถือหุ้น Abbott 51.0B",
+      "revenue": "TTM · YoY +10.0% รวม Exact Sciences ตั้งแต่ 23 มี.ค. 2026",
+      "grossMargin": "TTM ตาม StockAnalysis",
+      "yield": "อัตราใหม่ {{dps}} ต่อปี · เพิ่มปันผลต่อเนื่องปีที่ 55",
       "beta": "ผันผวนต่ำกว่าตลาด"
     },
-    "hint": "Adj. EPS TTM {{eps}} · Dividend King 50 ปี"
+    "hint": "ฐาน adjusted TTM {{eps}} · งบล่าสุด Q3 2026"
   },
   "scenarios": {
     "years": 3,
@@ -192,161 +191,140 @@
     "perYear": "cagr",
     "driver": "eps",
     "exitMetric": "pe",
-    "baseOverride": {
-      "value": 5.2605,
-      "why": "เป้า Bear/Base/Bull ที่ผู้เขียนพิมพ์ ($87.70/$122.63/$151.08) ถอดกลับได้ฐาน Adj. EPS TTM ~5.2605 ก่อนปัด (หน้า v2 แสดง ~$5.26)"
-    },
     "cases": [
       {
         "growth": 6,
         "exitMultiple": 14,
-        "divCum": 7.56,
-        "desc": "NEC liability ใหญ่ + Libre growth ชะลอ"
+        "divCum": 8.04,
+        "desc": "คดี NEC และภาระดอกเบี้ยกดดัน · Nutrition อ่อนแอต่อ · ตลาดลดตัวคูณแรง"
       },
       {
         "growth": 9,
         "exitMultiple": 18,
-        "divCum": 7.56,
-        "desc": "Libre CGM เติบโต + NEC ค่อยๆ คลาย"
+        "divCum": 8.04,
+        "desc": "Medical Devices โตต่อเนื่อง · Cancer Diagnostics เสริมการเติบโต · หนี้ทยอยลด"
       },
       {
         "growth": 11,
         "exitMultiple": 21,
-        "divCum": 7.56,
-        "desc": "Libre dominates CGM + NEC ยุติ + M&A Exact Sciences"
+        "divCum": 8.04,
+        "desc": "อุปกรณ์การแพทย์และ Cancer Diagnostics โตเกินคาด · ความเสี่ยงคดีคลี่คลาย"
       }
     ],
     "exitDp": 0,
-    "note": "ผลตอบแทนอิง Adj. EPS TTM ฐาน {{eps}} · P/E ออก Bear 14x (ใกล้จุดต่ำสุด GAAP 5 ปีที่วัดได้ 14.6x — อ้างอิงคนละฐาน EPS) / Base 18x / Bull 21x (สมมติฐาน ไม่ใช่ค่าที่วัด) · Base scenario คาด +9%/ปี สะท้อน FreeStyle Libre CGM +13%/ปี + Structural Heart recovery + Diagnostics base ที่มั่นคง · Bear scenario ฉุดราคาได้หาก NEC settlement ขนาดใหญ่บีบ EPS ลง · ปันผลรวม 3 ปี ~$7.56 เพิ่ม cushion ทุก scenario"
+    "note": "ฐาน Adj. EPS TTM {{eps}} · อัตราโตและตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์ (คงจากรายงานเดิม) โดย 14x/18x ต่ำกว่าช่วง Adj. P/E ที่วัดได้ 20.8–25.4x เพื่อเผื่อการลดตัวคูณ · ยังไม่จำลองผลการแยกธุรกิจ Nutrition · ปันผลรวมคิดอัตราปัจจุบันคงที่ 3 ปี"
   },
   "analyst": {
-    "target": 120.26,
-    "n": null,
+    "target": 119.35,
+    "n": 27,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ABT ปรับตัวลงในปีที่ผ่านมา จากระดับ ~$129 (พ.ย. 2568) ร่วงแตะจุดต่ำสุด ~$85.60 (พ.ค. 2569) คิดเป็น −34% จากจุดสูง แรงกดดันหลักมาจาก 1) กระแส Sector Rotation ออกจาก Healthcare 2) ความกังวลเรื่องคดี NEC litigation (สูตรนมสำหรับทารกคลอดก่อนกำหนด) ซึ่งตลาดวิตกว่าอาจนำไปสู่ liability ขนาดใหญ่คล้ายคดี Talc ของ J&J 3) ยอดขาย COVID test ที่หายไป ก่อนจะรีบาวด์กลับมาที่ ~$110 ในเดือน ส.ค. 2569 หลังนักลงทุนบางส่วนเริ่มเห็นว่า Core Business (Libre CGM, Structural Heart) ยังแข็งแกร่ง แล้วย่อลงอีกในเดือน ก.ย. 2569",
-    "valuation": "สองตระกูลที่เป็นอิสระต่อกัน (P/E ตัวคูณมัธยฐานที่วัดจริง · DCF ที่แสดงตารางกระแสเงินสด) ให้ค่า {{fvLow}} และ $112.53 ห่างกัน ~17% และคร่อมราคาตลาด — Fair Value {{fv}} เป็นค่าเฉลี่ยของสองขา ไม่ได้ผูกกับตัวคูณปัจจุบัน · เป้านักวิเคราะห์และ forward P/E (FY26E adj EPS $5.52) ไม่ใช่ขาของ FV เป็นเพียงบริบทเปรียบเทียบ · Adj. EPS TTM {{eps}} คำนวณจากประกาศผล Abbott (FY25 $5.15 − H1'25 $2.35 + H1'26 $2.46) · ปันผล Dividend King 50 ปี yield 2.46% สะท้อนความยั่งยืนของกระแสเงินสด",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) อยู่ในโซนใกล้เคียงมูลค่าเหมาะสม ยังไม่ถึง Deep Value (MOS 20% = {{mos20}}) นักวิเคราะห์ 25 ราย เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน) สะท้อนว่าตลาดนักวิเคราะห์ยังเห็น upside มากกว่ามูลค่าเหมาะสมของรายงานนี้",
-    "mos": "MOS บางมาก — ราคา {{px}} ต่ำกว่า Fair Value {{fv}} เพียงเล็กน้อย NEC litigation overhang ยังกดดัน sentiment ระยะสั้น ควรรอย่อกลับสู่โซน {{mos20}}–$95 ก่อนทยอยสะสมเพิ่ม",
-    "verdictHeadline": "ABT — Healthcare กระจายตัวคุณภาพสูง · ถูกกด Sector Selloff + NEC Overhang · Value Play พร้อม Income",
-    "verdictBody": "Abbott เป็นบริษัท Healthcare ระดับโลกที่มีธุรกิจกระจายตัวดีเยี่ยม โดย FreeStyle Libre CGM เป็น Growth Engine หลักที่เติบโต +13% ต่อเนื่อง ราคาลดลงในรอบปีจาก Sector Selloff + ความกังวล NEC litigation ทำให้ P/E (adj TTM) อยู่ที่ ~19.5x (GAAP 33.2x ใกล้มัธยฐาน 5 ปี 31.2x) Fair Value {{fv}} (เฉลี่ย 2 ตระกูล: P/E GAAP มัธยฐาน + DCF) ให้ MOS {{mos}} บนราคาปัจจุบัน (ราคาใกล้เคียง Fair Value) บวกปันผล Dividend King 2.46%/ปี รวม Total Return Potential ยังน่าสนใจสำหรับ value investor ที่รับ litigation overhang ได้ แต่ควรรอจังหวะย่อก่อนเพิ่มพอร์ต",
-    "strategy": "ทยอยสะสมในโซน {{mos20}}–$95 (ปัจจุบัน {{px}} ยังสูงกว่าโซนสะสม รอย่อกลับ) · ถือได้ใน Port สำหรับ income + capital gain · ตั้ง stop-loss หาก NEC settlement ใหญ่ผิดปกติ ($70–75) · เป้าหมายระยะกลาง (3 ปี) $88–151 (Bear–Bull) ผลตอบแทนราคา ~−15% ถึง ~+47% (ไม่รวมปันผล)",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com · Yahoo Finance · Abbott Investor Relations (ir.abbott.com) · Macrotrends.net · ราคา ณ {{priceDate}}"
+    "chart": "ราคาในรอบ 52 สัปดาห์เคลื่อนในกรอบกว้าง {{range52w.lo}}–{{range52w.hi}} ล่าสุดอยู่ที่ {{px}} ({{chg}}) ระหว่างปีมีเหตุการณ์ใหญ่สามเรื่อง คือการซื้อ Exact Sciences (ปิดดีล 23 มี.ค. 2569) ข้อตกลงยุติคดี NEC บางส่วน (20 ส.ค. 2569) และแผนแยกธุรกิจ Nutrition (21 ต.ค. 2569)",
+    "valuation": "<b>ฐานงบ:</b> งบ Q3 2026 (ประกาศ 21 ต.ค. 2569) ใช้ตัวเลขที่รายงานจริง รวม Exact Sciences ตั้งแต่วันปิดดีล ไม่ทำ pro forma และยังรวม Nutrition ไว้ · <b>ใช้กำไร adjusted</b> เพราะ GAAP ถูกบิดจากรายการครั้งเดียว: FY2024 มีประโยชน์ภาษีที่ไม่ใช่เงินสดราว 7.5B (GAAP EPS 7.64 เทียบ adjusted 4.67) ส่วน 9M 2026 มีค่าตัดจำหน่าย 1.92B ค่ายุติคดีราว 1.07B และรายการภาษีปีก่อน (GAAP EPS 1.67 เทียบ adjusted 3.88) · ขา P/E ให้ {{leg1}} ขา DCF ให้ {{leg2}} เฉลี่ยเท่ากันคนละตระกูลได้ Fair Value {{fv}} · DCF ผ่านเกณฑ์นับเป็นขา: FCF TTM เป็นบวก 6.76B, มูลค่าปลายทางราว 62% (ไม่เกิน 75%) และเลื่อนอัตราโตจาก 6%/3% ถึง 10%/7% ค่าขาเปลี่ยนราว 1.4 เท่า (ไม่ถึง 2 เท่า) · เทียบรายงานก่อนหน้า วิธีเปลี่ยนสองจุด คือ P/E ย้ายจากฐาน GAAP เป็น adjusted และ DCF หักหนี้สุทธิหลังดีล",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} ได้ MOS {{mos}} จัดว่าใกล้มูลค่าเหมาะสม จุดที่มีส่วนเผื่อ 20% คือ {{mos20}} · เป้าเฉลี่ยนักวิเคราะห์ 27 ราย {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน) เป็นบริบท ไม่ใช่ขาของ FV",
+    "mos": "ส่วนเผื่อความปลอดภัยแทบไม่มี (MOS {{mos}}) ขณะที่ยังมีคดี NEC ค้างและหนี้สูงขึ้นหลังดีล ผู้ที่ต้องการส่วนเผื่ออาจรอโซน {{mos20}} หรือ {{mos30}}",
+    "verdictHeadline": "ABT — ธุรกิจสุขภาพคุณภาพดี ราคาใกล้มูลค่าเหมาะสม",
+    "verdictBody": "งบ Q3 2026 ยอดขาย 13.0B โต 14.5% (7.0% แบบ comparable) Adjusted EPS 1.42 ดอลลาร์ โต 9.2% แต่ GAAP EPS ลดเหลือ 0.53 ดอลลาร์จากค่าตัดจำหน่ายและค่ายุติคดี บริษัทคงค่ากลางเป้า Adjusted EPS ปี 2026 และบีบกรอบเป็น 5.50–5.55 ดอลลาร์ · P/E บนฐาน adjusted {{pe}} เท่า ต่ำกว่ามัธยฐาน 5 ปี 23.6 เท่า แต่ DCF ที่หักหนี้หลังซื้อ Exact Sciences ให้ค่าต่ำกว่าราคา เมื่อเฉลี่ยแล้ว Fair Value {{fv}} MOS {{mos}}",
+    "strategy": "ถือ/ติดตาม สำหรับผู้เน้นปันผลและความมั่นคง (อัตราปันผล {{yield}}) · สะสมเมื่อราคาเข้าใกล้ {{mos20}} · ติดตามงบ Q4 (คาดประกาศ 21 ม.ค. 2570) ภาระหนี้ และความคืบหน้าคดี NEC · ฉาก 3 ปีให้ราคาเป้า {{scn.bear.tgt}} / {{scn.base.tgt}} / {{scn.bull.tgt}}",
+    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com · Yahoo Finance · ประกาศผลประกอบการและข่าวบริษัทของ Abbott · Form 10-Q งวด 30 ก.ย. 2026 · ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ตระกูล: P/E (GAAP มัธยฐาน) + DCF"
+    "valHint": "เฉลี่ย 2 ตระกูล: P/E (adjusted) + DCF (หักหนี้สุทธิ)"
   },
   "catalysts": [
-    "<b>FreeStyle Libre CGM Growth Engine:</b> ยอดขาย +13% YoY ต่อเนื่อง ตลาด CGM ยังเติบโตสูงจาก Type 2 Diabetes ที่แพร่หลาย + ABT กำลัง expand ใน non-diabetic wellness monitoring",
-    "<b>Structural Heart Leadership:</b> ผลิตภัณฑ์ TAVR/MitraClip ขยายตลาด structural heart intervention ซึ่งยังมี unmet need สูง",
-    "<b>Dividend King 50 ปี:</b> เพิ่มปันผลต่อเนื่อง 50 ปี สะท้อนความมั่นคงของ cash flow และ commitment ต่อผู้ถือหุ้น · yield 2.46% เป็น income ที่ดี",
-    "<b>Healthcare Diversification:</b> รายได้กระจาย 4 segments (Medical Devices 48% · Diagnostics 20% · Nutrition 19% · Est. Pharma 12%) ลด single-point risk",
-    "<b>M&A / Diagnostics:</b> หนี้สินรวมเพิ่มเป็น ~$32.7B (FY25 $14.1B) สะท้อนการซื้อกิจการ (ข่าว Exact Sciences · EXAS) เสริม Diagnostics ด้วย cancer liquid biopsy — ควรติดตามการ integrate และภาระหนี้",
-    "<b>Analyst Support:</b> 25 นักวิเคราะห์มีเป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) สะท้อนว่า consensus ยังเห็น upside เหนือมูลค่าเหมาะสมของรายงานนี้"
+    "<b>Medical Devices:</b> ยอดขาย Q3 2026 5.8B โต 7.8% แบบ comparable โดย Electrophysiology และ Rhythm Management โตเลขสองหลัก ส่วนเครื่องวัดน้ำตาลต่อเนื่องโต 7.7%",
+    "<b>Cancer Diagnostics:</b> ธุรกิจจาก Exact Sciences ทำยอดขาย Q3 968M โต 13.8% แบบ comparable โดยมี Cologuard เป็นตัวขับ",
+    "<b>แยกธุรกิจ Nutrition:</b> บริษัทประกาศแผนแจกหุ้นบริษัทใหม่ (ยอดขายราว 8.5B ต่อปี) ให้ผู้ถือหุ้นแบบปลอดภาษีสหรัฐ คาดเสร็จภายในสิ้นปี 2027 ขึ้นกับการอนุมัติ",
+    "<b>ปันผล:</b> เพิ่มเป็น 0.67 ดอลลาร์ต่อไตรมาส (จ่าย 16 ก.พ. 2570) นับเป็นการเพิ่มต่อเนื่องปีที่ 55",
+    "<b>มุมมองนักวิเคราะห์:</b> เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}})"
   ],
   "risks": [
-    "<b>⚠️ NEC Litigation (ความเสี่ยงหลัก):</b> คดีเกี่ยวกับสูตรนมสำหรับทารกคลอดก่อนกำหนด (premature-infant formula) เสี่ยง settlement ขนาดใหญ่คล้าย Talc — ยังเป็น overhang กดราคา จนกว่าตัวเลขจะชัดเจน",
-    "<b>CGM Competition:</b> Dexcom (DXCM) ยังแข็งแกร่ง + Google/Samsung เข้าสู่ wearable glucose monitoring อาจกดดัน margin ระยะยาว",
-    "<b>Reimbursement Risk:</b> นโยบาย Medicare/Medicaid ในสหรัฐ + CMS coverage ของ CGM สำหรับ non-insulin users ยังอยู่ระหว่างปรับ",
-    "<b>FX Exposure:</b> รายได้ Established Pharmaceuticals เน้น Emerging Markets (EM) มี FX risk สูง หากดอลลาร์แข็งค่า",
-    "<b>GAAP vs Adjusted Gap:</b> ช่องว่าง GAAP EPS $3.09 vs Adj. EPS {{eps}} สูงกว่า ~70% (adj TTM {{eps}}) สะท้อนรายการพิเศษที่บ่อยกว่าปกติ อาจทำให้นักลงทุนบางส่วนกังขา · หนี้สินรวมเพิ่มขึ้น (D/E 0.63 จาก 0.27) เพิ่มภาระดอกเบี้ย"
+    "<b>คดี NEC (สูตรนมทารกคลอดก่อนกำหนด):</b> บริษัทตกลงจ่ายราว 670M เพื่อยุติคดี Gill และข้อเรียกร้องของทารกอีกราว 2,000 ราย โดยไม่ยอมรับความรับผิด ตามประกาศ 20 ส.ค. 2569 ยังเหลือคดีราว 1,700 คดี ครอบคลุมทารกราว 12,700 ราย",
+    "<b>หนี้และดอกเบี้ยหลังดีล:</b> ซื้อ Exact Sciences ราว 20.6B โดยใช้หนี้ระยะยาว 20B หนี้รวมขึ้นเป็น 31.4B จาก 14.1B สิ้นปี 2025 ดอกเบี้ยจ่ายสุทธิ 9M เพิ่มเป็น 664M จาก 143M และมี goodwill 8.9B (การปันส่วนราคาซื้อยังเป็นตัวเลขเบื้องต้น)",
+    "<b>Nutrition:</b> ยอดขาย 9M 2026 ลดลง 2.1% แบบ comparable แม้ Q3 กลับมาโต 4.9%",
+    "<b>ช่องว่าง GAAP กับ adjusted:</b> 9M 2026 มีรายการพิเศษรวมค่ายุติการสอบสวนของกระทรวงยุติธรรมสหรัฐ (DOJ) และคดี qui tam ของผู้ฟ้องบางราย ราว 400M (รวมค่าทนายและดอกเบี้ยค้างจ่าย) ตามประกาศงบ Q3",
+    "<b>การแข่งขันและอัตราแลกเปลี่ยน:</b> ตลาดเครื่องวัดน้ำตาลต่อเนื่องแข่งขันสูง และ Established Pharmaceuticals พึ่งตลาดเกิดใหม่จึงมีความเสี่ยงค่าเงิน"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $3.09 (GAAP TTM) × P/E 31.2x — มัธยฐาน P/E (ราคาเฉลี่ยปี ÷ EPS diluted) วัดจริง FY2021–25 ช่วง 14.6–35.2x ฐาน GAAP ตรงกับ EPS ที่ใช้ · GAAP TTM ถูกกดจากรายการพิเศษ/ต้นทุนดีล Exact Sciences จึงเป็นขาที่ระวัง (เทียบ adj TTM $5.26 ขานี้ = ~18.3x adj)",
-      "FCF/Share $4.52 (TTM FCF $7,824M ÷ 1.73B หุ้น) · g 8% ปี 1–5 (FCF ปี 5 $6.64), 5% ปี 6–10 (ปี 10 $8.48), terminal 3% · WACC 8.5% → PV ปี 1–10 $42.33 + PV มูลค่าปลายทาง $70.21 (TV $158.7 = 8.476×1.03÷0.055) = $112.53 — มูลค่าปลายทาง ~62% ของผล · TTM FCF ยังไม่สะท้อนดีล Exact Sciences เต็มรอบ/ดอกเบี้ยหนี้ใหม่ จึงเป็นขาที่อ่อนไหวต่อสมมติฐาน g/WACC"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$120.26 (Buy consensus)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา ABT",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.26"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.56"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ความไวของ Fair Value และ MOS (สมมติฐานทดสอบของผู้วิเคราะห์)",
+      "headers": [
+        "กรณีทดสอบ",
+        "Fair Value",
+        "MOS ณ ราคาปิด 23 ธ.ค. 2569"
+      ],
+      "rows": [
+        [
+          "กรณีฐาน",
+          108.52,
+          1.6
+        ],
+        [
+          "ตัวคูณ P/E ต่ำสุดที่วัดได้ 20.8x",
+          100.99,
+          -5.7
+        ],
+        [
+          "ตัวคูณ P/E สูงสุดที่วัดได้ 25.4x",
+          113.36,
+          5.8
+        ],
+        [
+          "ใช้ค่ากลางเป้า Adj. EPS ปี 2026 (5.525) แทน TTM",
+          110.23,
+          3.1
+        ],
+        [
+          "WACC 9.0%",
+          103.93,
+          -2.7
+        ],
+        [
+          "WACC 8.0%",
+          114.03,
+          6.4
+        ],
+        [
+          "อัตราโต DCF 6% แล้ว 3%",
+          100.95,
+          -5.8
+        ],
+        [
+          "อัตราโต DCF 10% แล้ว 7%",
+          117.36,
+          9
+        ],
+        [
+          "DCF ใช้ FCF ที่รายงาน ไม่บวกดอกเบี้ยกลับ",
+          104.22,
+          -2.5
+        ],
+        [
+          "สมมติคดีค้างมีภาระเพิ่ม 3B หลังภาษี (ตัวเลขสมมติ)",
+          107.66,
+          0.8
         ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.81"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.56"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +11%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.19"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.56"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      87.71,
-      122.63,
-      151.08
-    ]
-  },
-  "_sig": "sha256:03a5676d5a8d6002e5352511b4b79a86280de4aadc74620e08bdc051df048736"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 2,
+          "unit": "ccy"
+        },
+        {
+          "dp": 1,
+          "unit": "pct",
+          "signed": true
+        }
+      ],
+      "note": "เปลี่ยนทีละปัจจัยจากกรณีฐาน · ผลของการแยกธุรกิจ Nutrition ยังไม่ได้จำลอง เพราะยังไม่มีงบแยกของบริษัทใหม่"
+    }
+  ],
+  "_sig": "sha256:2dfec489f86d220205b711ddaf5dcdc282ee6f5520870b041d72f53c77aef871"
 }
