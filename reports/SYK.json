@@ -13,13 +13,13 @@
       "Medical Devices",
       "Orthopedics / MedSurg"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Stryker Q3 2026 earnings release (SEC 8-K, 29 ต.ค. 2569)",
+      "Stryker earnings releases FY2022–FY2024",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Stryker Investor Relations",
-      "Macrotrends"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#b28926",
@@ -95,37 +95,38 @@
     }
   },
   "fundamentals": {
-    "dps": 3.52,
-    "bvps": 27.7,
-    "shares": 383573046,
-    "peAvg5y": 45,
-    "eps": 13.95,
-    "revenue": 25800000000,
-    "grossMargin": 65,
+    "dps": 3.68,
+    "bvps": 61.62,
+    "shares": 380691004,
+    "peAvg5y": 27.7,
+    "eps": 14.28,
+    "revenue": 26300000000,
+    "grossMargin": 65.7,
     "beta": 0.85,
-    "fy": {
-      "period": "FY25",
-      "netIncome": 5500000000
-    },
-    "epsBasis": "adj-ttm"
+    "epsBasis": "adj-ttm",
+    "fcf": 4573000000,
+    "netDebt": 12162000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP EPS TTM)",
+      "label": "P/E (Adjusted EPS TTM)",
+      "family": "market",
       "inputs": {
-        "multiple": 45,
-        "multipleSource": "median5y"
+        "multiple": 27.7,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          24.8,
+          28.8
+        ]
       },
-      "override": {
-        "eps": 9.65,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "Adj. EPS TTM {{eps}} (Q4/68 $4.47 + 9M/69 $9.81) × {{leg1.multiple}} = มัธยฐานของ ราคาเฉลี่ยรายปี ÷ Adj. EPS ที่บริษัทรายงาน FY2021–FY2025 ($9.09 · $9.34 · $10.60 · $12.19 · $13.63 → 28.1x · 24.8x · 26.6x · 28.8x · 27.7x) ตัวตั้งและตัวคูณอยู่บนฐาน adjusted เดียวกัน"
     },
     {
       "method": "dcf",
       "label": "DCF (FCF 10 ปี)",
+      "family": "rg",
       "inputs": {
         "g1": 8,
         "years1": 10,
@@ -133,12 +134,7 @@
         "r": 9,
         "rfCurrency": "USD"
       },
-      "override": {
-        "fcf": 4702000000,
-        "netDebt": 11970000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "rg"
+      "note": "สมมติฐานของผู้วิเคราะห์: FCF TTM $4,573M โต 8%/ปี 10 ปี · r 9% · g ปลายทาง 3% · หนี้สุทธิ $12,162M (หนี้ $15,433M − เงินสด $3,271M) · หุ้นคงเหลือ 380.7M · ความไว: โต 5%/ปี หรือ 11%/ปี ให้ผลต่างกันไม่ถึง 2 เท่า"
     }
   ],
   "fvWeights": null,
@@ -148,7 +144,7 @@
       "pe",
       "peAvg5y",
       "pbv",
-      "netIncomeFy",
+      "custom:1",
       "eps",
       "bvps",
       "custom:0",
@@ -159,26 +155,31 @@
     ],
     "custom": [
       {
-        "label": "ROE / ROIC",
-        "value": "~16.1% / 11.8%",
-        "note": "ROIC สูงกว่า WACC → value creation",
+        "label": "ROE (TTM, GAAP)",
+        "value": "~16.0%",
+        "note": "ฐานกำไรตามบัญชี",
+        "tone": "pos"
+      },
+      {
+        "label": "Adj. Net Earnings (9M/69)",
+        "value": "$3.79B",
+        "note": "GAAP $2.77B",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~383.6M shares outstanding",
-      "pe": "adj EPS {{eps}} · GAAP EPS $9.65",
-      "peAvg5y": "ช่วง 34.2–49.1x · ปัจจุบัน (GAAP) 28.5x ต่ำกว่ามาก",
-      "pbv": "BVPS ~$27.7 · goodwill สูง (M&A)",
-      "netIncomeFy": "+11.8% YoY (adj)",
-      "eps": "FY26E adj $14.95–$15.10",
+      "mcap": "หุ้นคงเหลือ ~380.7M หุ้น",
+      "pe": "Adj. EPS {{eps}} · GAAP EPS TTM $9.39",
+      "peAvg5y": "ฐาน adjusted FY2021–25 ช่วง 24.8–28.8x",
+      "pbv": "BVPS ~$61.6 (ส่วนผู้ถือหุ้น 30 ก.ย. 69) · goodwill สูงจาก M&A",
+      "eps": "ไกด์ FY69 adj $14.80–$14.90",
       "bvps": "goodwill/intangibles สูงจาก M&A",
-      "revenue": "FY25 CAGR ~10% ต่อปี",
-      "grossMargin": "FCF/Share $12.18 · FCF margin ~18%",
-      "yield": "เพิ่มต่อเนื่อง >14 ปี",
-      "beta": "ความผันผวนต่ำกว่าตลาด (defensive)"
+      "revenue": "TTM · 9M/69 +6.6% YoY",
+      "grossMargin": "TTM (GAAP) · FCF TTM ~$4.57B",
+      "yield": "ปันผลต่อปี $3.68",
+      "beta": "ความผันผวนต่ำกว่าตลาด (ค่าจากรอบก่อน)"
     },
-    "hint": "ใช้ Adjusted EPS สำหรับ P/E — GAAP ถูกบิดเบือนด้วย amortization ของ intangibles"
+    "hint": "ใช้ Adjusted EPS ทั้งตัวตั้งและตัวคูณ — GAAP ถูกกดด้วย amortization และการด้อยค่า goodwill"
   },
   "scenarios": {
     "years": 3,
@@ -188,157 +189,62 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 7,
-        "exitMultiple": 22,
-        "divCum": 10.56,
-        "desc": "growth ชะลอ + P/E re-rate ลง"
+        "growth": 5,
+        "exitMultiple": 18,
+        "divCum": 11.04,
+        "desc": "growth ชะลอเพราะข้อสะโพก/เข่าอ่อนต่อเนื่อง + P/E ถูกลดระดับต่อ"
       },
       {
-        "growth": 10,
-        "exitMultiple": 24,
-        "divCum": 10.56,
-        "desc": "organic ~10% + Mako installed base"
+        "growth": 9,
+        "exitMultiple": 23,
+        "divCum": 11.04,
+        "desc": "โตใกล้ไกด์ปีนี้ + P/E ฟื้นบางส่วน แต่ยังต่ำกว่ามัธยฐาน"
       },
       {
-        "growth": 12,
-        "exitMultiple": 25,
-        "divCum": 10.56,
-        "desc": "Mako penetration เร็ว + M&A bolt-on"
+        "growth": 11,
+        "exitMultiple": 26,
+        "divCum": 11.04,
+        "desc": "โตกลับสู่เลขสองหลัก + Mako หนุน + P/E เข้าใกล้มัธยฐาน"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์อิง adj EPS ฐาน {{eps}} (TTM หลังงบ Q2/69) เติบโต 7–12%/ปี สะท้อนประวัติ CAGR EPS ~10% ของ SYK ในช่วง 5 ปีที่ผ่านมา แม้แต่ในสถานการณ์ Bear (P/E re-rate ลง 22x + growth ชะลอ 7%) ยังได้ผลตอบแทน +40% ใน 3 ปี (รวมปันผล) สะท้อน downside protection ของ medtech compounder คุณภาพ · ราคาปัจจุบันต่ำกว่า FV พอสมควร — upside ทั้งจาก EPS growth และ re-rating"
+    "note": "อิง Adj. EPS ฐาน {{eps}} (TTM หลังงบ Q3/69) · อัตราโตและ P/E ออกเป็นสมมติฐานของผู้วิเคราะห์ ปรับลงจากรอบก่อนในฝั่ง Bear หลังบริษัทลดไกด์ · ปันผลสะสมคิดแบบคงที่ $3.68/ปี"
   },
   "analyst": {
-    "target": 374.88,
-    "n": null,
+    "target": 339.86,
+    "n": 29,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนไต่จาก $356 (ต.ค. 68) ขึ้นสูงสุด $387 (ก.พ. 69) แล้วอ่อนลงต่อเนื่องผ่าน $305 (พ.ค. 69) และ $324 (ส.ค. 69) ก่อนร่วงแรงในเดือน ก.ย. 69 ตามข่าวที่ StockAnalysis รายงาน: วันที่ 8 ก.ย. 69 หุ้นลง $26.70 หลังเปิดเผยเรื่องกลุ่ม peripheral vascular และ joint replacement ในงาน Wells Fargo conference และวันที่ 16 ก.ย. 69 ลง 8.8% หลัง CFO เปิดเผยว่าปัญหา peripheral vascular ยังคงอยู่ · งบ Q2/69 (30 ก.ค. 69) ออกมาดี (organic +9%, adj EPS +17.9% YoY) แต่ narrow guidance หลังเหตุ cyberattack เดือน มี.ค. · กรอบ 52 สัปดาห์ $267–$392.55",
-    "valuation": "เฉลี่ย 2 วิธีต่างตระกูล (P/E มัธยฐานย้อนหลัง {{fvHigh}} กับ DCF {{fvLow}} — ห่างกัน 1.57 เท่า ไม่เกิน 2 เท่า) = {{fv}} · ปรับโครงสร้างรอบนี้: ตัด Forward P/E 24x และ P/FCF 28x ออกเพราะเป็นตัวคูณที่ตั้งเองไม่มีมัธยฐานที่วัดได้รองรับ · เป้านักวิเคราะห์ใช้เป็นบริบทเท่านั้น ไม่เป็นขาของ FV · ความอ่อนไหว: ถ้าใช้ขา P/E อย่างเดียว ราคาต่ำกว่าขานั้นราว 37% ถ้าใช้ DCF อย่างเดียวต่ำกว่าเพียงราว 1% — FV จึงไม่แน่นอนสูง ขึ้นกับว่า P/E จะกลับสู่มัธยฐานประวัติ (45x GAAP) หรือไม่",
-    "gauge": "SYK ซื้อขายที่ {{px}} ต่ำกว่า Fair Value {{fv}} อยู่ในโซน MOS {{mos}} (โซนน่าสนใจ ≥20% แต่ไม่ห่างขอบ 20% มาก) หลังราคาย่อแรงในเดือน ก.ย. 69 จุดซื้อ MOS 20% ({{mos20}}) ราคาผ่านแล้ว · จุดซื้อ MOS 30% ({{mos30}}) ยังห่างจากราคาปัจจุบันพอสมควร เป้าเฉลี่ยนักวิเคราะห์ (Yahoo 25 ราย $374.28 / StockAnalysis {{analyst.target}}) ประมาณ +37% จากราคาปัจจุบัน — ใช้เป็นบริบทเทียบเท่านั้น ไม่ใช่ขาของ FV",
-    "mos": "ราคาต่ำกว่า Fair Value — MOS {{mos}} อยู่ในโซนน่าสนใจ (≥20%) แต่ FV มีความไม่แน่นอนสูง (ขา P/E กับ DCF ห่างกัน) · ทยอยสะสมได้ รอโซน MOS 30% เพื่อเพิ่มน้ำหนัก",
-    "verdictHeadline": "Medtech Compounder คุณภาพสูง — ราคาร่วงเดือน ก.ย. 69 ต่ำกว่า Fair Value",
-    "verdictBody": "Stryker เป็นผู้นำ medtech ระดับโลกที่มี Mako robotic surgery เป็น moat หลัก สร้าง recurring revenue จาก implant/consumable; organic growth ~10%/ปีต่อเนื่อง; aging population เป็น structural tailwind ระยะยาว Q2/69 (30 ก.ค. 69) organic +9% และ adj EPS +17.9% YoY แต่ narrow guidance หลังเหตุ cyberattack เดือน มี.ค. · เดือน ก.ย. 69 ราคาร่วงหนักจากข่าว peripheral vascular และ joint replacement — ปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) แต่ FV มาจากสองขาที่ห่างกัน สำหรับ compounder คุณภาพ P/E ปัจจุบัน (adj TTM) ~19.7x ต่ำกว่ามัธยฐาน P/E ย้อนหลัง 5 ปี (GAAP basis) ที่ 45.0x มาก เปิดโอกาสสะสมที่ดี เมื่อเทียบกับ EPS CAGR ~10% และ track record อันแข็งแกร่ง",
-    "strategy": "SYK เป็น compounder คุณภาพที่ได้ MOS อยู่ในโซนน่าสนใจ (≥20%) หลังปฏิกิริยาตลาดต่องบ Q2/69 — ทยอยสะสมได้ที่ระดับนี้หากมีขอบเขตการลงทุนระยาว (3–5 ปี); รอซื้อเพิ่มในโซน MOS 30% ({{mos30}}) หากตลาดให้โอกาส; ไม่แนะนำซื้อในราคาเกิน {{fvHigh}} (FV กรอบบน)",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com · Yahoo Finance · Stryker Investor Relations (Q2 2026 earnings release, 30 ก.ค. 2569) · Macrotrends (ราคา ณ {{priceDate}})"
+    "chart": "การเปลี่ยนแปลงราคาในรอบปี {{chg}} · กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · เหตุการณ์พื้นฐานล่าสุดคืองบ Q3/69 (29 ต.ค. 69) ซึ่งบริษัทลดไกด์ปีนี้และระบุว่าผลประกอบการต่ำกว่าที่บริษัทคาดเอง",
+    "valuation": "เฉลี่ย 2 วิธีต่างตระกูลน้ำหนักเท่ากัน: P/E บน Adjusted EPS {{leg1}} กับ DCF {{leg2}} = {{fv}} · สองขาต่างกันแต่ไม่เกิน 2 เท่า: P/E อิงระดับที่ตลาดเคยให้ในช่วง FY2021–25 ส่วน DCF ใช้สมมติฐานโต 8% และ r 9% ซึ่งระมัดระวังกว่า · รอบก่อนใช้ตัวคูณฐาน GAAP ({{leg1.multiple}} รอบนี้เป็นฐาน adjusted) จึงเทียบ FV กันตรง ๆ ไม่ได้ · ตัวเลขใช้งบที่รายงาน ไม่ทำ pro forma · สมมติฐานของผู้วิเคราะห์: ถ้าใช้เงินสดเพิ่ม $0.5B หลังวันงบ มูลค่าขา DCF ลดราว $1.3/หุ้น ไม่เปลี่ยนข้อสรุป",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) ใช้เป็นบริบทเท่านั้น",
+    "mos": "MOS {{mos}} — มีส่วนเผื่อความปลอดภัยพอประมาณ ยังไม่กว้าง และ FV ขึ้นกับว่า P/E จะกลับเข้าใกล้ระดับเดิมหรือไม่",
+    "verdictHeadline": "Medtech คุณภาพดี แต่โมเมนตัมข้อสะโพก/เข่าชะลอ",
+    "verdictBody": "งบ Q3/69: ยอดขาย $6.52B (+7.7%) · Adj. EPS $3.52 (+10.3%) แต่ GAAP EPS $1.96 (−11.7%) โดยมีการด้อยค่า goodwill $293M (เอกสารไม่ระบุหน่วยธุรกิจ) · เข่าโตเพียง +1.1% และสะโพก −1.0% · บริษัทให้ไกด์ปี 69 organic growth 6.5–7.0% และ Adj. EPS $14.80–$14.90 (รอบก่อน $14.95–$15.10) · P/E adjusted ปัจจุบัน {{pe}} เท่า ต่ำกว่ามัธยฐาน FY2021–25 · ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}})",
+    "strategy": "ทยอยสะสมได้แบบจำกัดน้ำหนัก สำหรับผู้ลงทุนระยะ 3–5 ปี · เพิ่มน้ำหนักเมื่อราคาเข้าโซน MOS 20% ({{mos20}}) · ติดตามยอดข้อสะโพก/เข่าใน Q4/69 และไกด์ปี 2027 (ประกาศงบถัดไปราว 28 ม.ค. 2570)",
+    "disclaimerSources": "ข้อมูลอ้างอิง: Stryker Q3 2026 earnings release (29 ต.ค. 2569) · StockAnalysis.com · Yahoo Finance (ราคา ณ {{priceDate}})"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี · P/E มัธยฐานย้อนหลัง + DCF"
+    "valHint": "เฉลี่ย 2 วิธี · P/E (Adjusted) + DCF"
   },
   "catalysts": [
-    "<b>Mako Robotic Surgery Moat:</b> ระบบหุ่นยนต์ผ่าตัด Mako สร้าง installed base ที่ดึงรายได้ implant/consumable recurring ต่อเนื่อง — ยิ่ง install มาก ยิ่ง lock-in",
-    "<b>Aging Population Tailwind:</b> ประชากรสูงอายุทั่วโลก (โดยเฉพาะ US/EU/Japan) ขับเคลื่อนความต้องการผ่าตัดข้อสะโพก/เข่าระยะยาว",
-    "<b>Organic Growth ~10%:</b> SYK รักษา organic revenue growth ~9–11% ต่อเนื่องมา 10 ปี — track record แข็งแกร่ง",
-    "<b>M&A Bolt-on Strategy:</b> ประวัติซื้อกิจการเสริมแบบวินัย (Wright Medical, Vocera, Spine Wave) เพิ่ม portfolio โดยไม่ dilute EPS",
-    "<b>Analyst Consensus:</b> นักวิเคราะห์ราว 25 ราย เป้าเฉลี่ย ~{{analyst.target}} (~+37%) — consensus Buy สะท้อนความเชื่อมั่นในระยะยาว (ใช้เป็นบริบท ไม่ใช่ขาของ FV)",
-    "<b>Dividend Growth:</b> เพิ่มปันผลต่อเนื่อง >14 ปี แม้ yield ต่ำ แต่สะท้อน FCF discipline และ management ที่เชื่อถือได้"
+    "<b>Mako:</b> ฐานเครื่องหุ่นยนต์ผ่าตัดหนุนรายได้ implant และ consumable ต่อเนื่อง",
+    "<b>MedSurg and Neurotechnology:</b> Q3/69 โต +9.2% เป็นกลุ่มที่ใหญ่ที่สุด",
+    "<b>ประชากรสูงอายุ:</b> หนุนความต้องการผ่าตัดข้อระยะยาว",
+    "<b>Margin:</b> Adj. operating margin Q3/69 26.2% เพิ่มจาก 25.6%",
+    "<b>ซื้อหุ้นคืน:</b> ซื้อคืน $1.0B ใน Q3/69 และบอร์ดอนุมัติวงเงินเพิ่ม $3.0B ใน ต.ค. 69"
   ],
   "risks": [
-    "<b>Peripheral Vascular / Cyberattack:</b> วันที่ 16 ก.ย. 69 CFO เปิดเผยว่าปัญหา peripheral vascular ยังคงอยู่ ทำให้หุ้นลง 8.8% (StockAnalysis) และ guidance ปี 69 ถูก narrow หลังเหตุ cyberattack เดือน มี.ค. — ความเสี่ยงการฟื้นกำลังผลิต/ยอดสะสมงานล่าช้า",
-    "<b>Valuation vs History:</b> P/E ปัจจุบัน (adj TTM) ~19.7x ต่ำกว่ามัธยฐาน P/E ย้อนหลัง 5 ปี (GAAP basis) ที่ 45.0x มาก — ถ้า growth ชะลอหรือ miss consensus EPS ตลาดอาจไม่ re-rate กลับตามประวัติ (de-rating ต่อเนื่องแทน mean-reversion) เพิ่งเห็นตัวอย่างจากปฏิกิริยาราคาต่อ narrow guidance ในงบ Q2/69",
-    "<b>Hospital Capex Cyclical:</b> การตัดงบโรงพยาบาลในช่วง macro อ่อนกระทบยอดขาย equipment รวมถึง Mako",
-    "<b>GAAP vs Adj EPS Gap:</b> gap ขนาดใหญ่ ({{eps}} adj vs $9.65 GAAP TTM) เพราะ intangible amortization จาก M&A — ต้องติดตามว่า amortization ลดลงจริงตามเวลา",
-    "<b>การแข่งขัน Ortho:</b> J&J DePuy และ Zimmer Biomet แข่งขันในตลาด knee/hip implant และมีระบบ robotic ของตัวเอง",
-    "<b>Reimbursement & Regulatory:</b> นโยบาย Medicare/Medicaid ของสหรัฐฯ และ FDA approval timeline กระทบ pricing power",
-    "<b>FX Risk:</b> รายได้จาก international ~40% — dollar แข็งกดรายได้และ EPS ที่รายงานเป็น USD"
+    "<b>ข้อสะโพก/เข่าชะลอ:</b> Q3/69 เข่า +1.1% สะโพก −1.0% และบริษัทระบุว่าไตรมาสนี้ต่ำกว่าที่คาด",
+    "<b>ไกด์ถูกลด:</b> หากไตรมาส 4 ไม่ฟื้น ตลาดอาจไม่ให้ P/E กลับไปใกล้มัธยฐานเดิม",
+    "<b>เหตุไซเบอร์:</b> บริษัทระบุเหตุ cybersecurity ที่รายงานครั้งแรก 11 มี.ค. 69 เป็นปัจจัยเสี่ยง",
+    "<b>GAAP vs Adjusted:</b> Adj. EPS TTM {{eps}} เทียบ GAAP $9.39 — ส่วนต่างมาจาก amortization การด้อยค่า และค่าปรับโครงสร้าง",
+    "<b>หนี้และ goodwill:</b> หนี้สุทธิ ~$12.2B และมีประวัติด้อยค่า goodwill",
+    "<b>Capex โรงพยาบาลและการแข่งขัน:</b> กระทบยอดขายอุปกรณ์และ implant",
+    "<b>Reimbursement / กฎระเบียบ / FX:</b> กระทบราคาขายและรายได้ต่างประเทศ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $9.65 (GAAP TTM) × 45.0x — มัธยฐาน P/E ย้อนหลัง 5 ปี (ราคาเฉลี่ยรายปี ÷ EPS diluted GAAP ปีนั้น, ช่วง 34.2–49.1x, ทั้ง 5 จุดเชื่อได้) มาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน — P/E ปัจจุบัน (GAAP) 28.5x ต่ำกว่ามัธยฐานมาก",
-      "สมมติฐานของผู้วิเคราะห์เอง: FCF TTM $4,702M (ตารางงบ) โต 8%/ปี 10 ปี (ปี 1 $5,078M → ปี 10 $10,151M), r 9%, g ปลายทาง 3% · PV FCF 10 ปี $44,712M + PV มูลค่าปลายทาง $73,611M (TV = 62% ของ EV) = EV $118,323M − หนี้สุทธิ $11,970M (หนี้ $15,446M − เงินสด $3,476M) = equity $106,353M ÷ 383.57M หุ้นคงเหลือ = $277.27"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$374.88 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$17.09"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.56"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$18.58"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.56"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$19.60"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.56"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      375.98,
-      445.92,
-      490
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา SYK",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ]
-  },
-  "_sig": "sha256:9b229289725b7fb830ffe54c4286f4df10bf641699cb7be42428117848b9faf9"
+  "_sig": "sha256:f2615d9fc41f613d3a5ae2c19a7b2c51978eefc1a3693ce6454390fd9adf6d5d"
 }
