@@ -7,17 +7,17 @@
   "meta": {
     "company": "Walmart Inc.",
     "exchange": "NYSE",
-    "sub": "World's largest retailer (~$736B revenue TTM) • 3-for-1 split ก.พ. 2567 • US stores + Sam's Club + Walmart International • E-commerce +22%+ YoY • Walmart+ membership • Flipkart/PhonePe (India) • Advertising (Walmart Connect) high-margin growth • Higher-income shopper capture",
+    "sub": "ค้าปลีกรายใหญ่ของโลก • Walmart US + Sam’s Club + International • E-commerce • โฆษณา • สมาชิก Walmart+ • แตกหุ้น 3:1 ก.พ. 2567",
     "headerTags": [
       "Consumer Staples",
       "Discount Retail"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Walmart Q3 FY27 earnings release (19 พ.ย. 2026) และ Q4 release FY2023 / FY2024 / FY2026",
       "StockAnalysis.com",
-      "งบการเงิน Walmart FY2026"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#1d8fed",
@@ -93,43 +93,55 @@
     }
   },
   "fundamentals": {
-    "eps": 2.76,
+    "eps": 2.85,
     "dps": 0.99,
-    "bvps": 12.42,
-    "shares": 7933746241,
-    "epsForward": 2.89,
-    "roe": 22.3,
-    "roa": 7.9,
-    "revenue": 735800000000,
-    "grossMargin": 24.8,
+    "bvps": 12.66,
+    "shares": 7918469898,
+    "epsForward": 2.865,
+    "roe": 20.6,
+    "roa": 7.2,
+    "revenue": 745179000000,
+    "grossMargin": 24.9,
     "beta": 0.6,
-    "fcf": 14900000000,
+    "fcf": 12913000000,
     "fy": {
       "period": "FY2026",
       "netIncome": 21900000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "ebitda": 49039000000,
+    "netDebt": 57398000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (TTM)",
+      "label": "P/E (Adj. EPS TTM)",
+      "family": "market",
       "inputs": {
-        "multiple": 31.2,
-        "multipleSource": "median5y"
+        "multiple": 23.4,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2026",
+        "multipleRange": [
+          21.9,
+          38.5
+        ]
       },
-      "family": "market"
+      "note": "Adj. EPS TTM = FY2026 2.64 − 9M FY26 1.91 + 9M FY27 2.12 ตามตัวเลขบริษัท · ตัวคูณ = มัธยฐานของ (ราคาเฉลี่ยปีงบ ÷ Adj. EPS ปีงบเดียวกัน ปรับแตกหุ้นแล้ว) 5 ปี: 21.9 / 22.0 / 23.4 / 29.9 / 38.5 เท่า · กรอบใช้ค่าต่ำสุด–สูงสุด"
     },
     {
-      "method": "pe",
-      "label": "P/E Valuation (Forward FY2027E)",
+      "method": "evebitda",
+      "label": "EV/EBITDA (Adj.)",
+      "family": "market",
       "inputs": {
-        "multiple": 31.2,
+        "multiple": 11.9,
         "multipleSource": "median5y",
-        "base": "epsForward"
+        "medianWindow": "FY2022–FY2026",
+        "multipleRange": [
+          11.8,
+          19.1
+        ]
       },
-      "baseLabel": "FY2027E consensus",
-      "family": "market"
+      "note": "Adj. EBITDA = adjusted operating income + D&A (TTM = 33.5 + 15.5 พันล้านดอลลาร์) · หนี้สุทธิใช้หนี้และ finance lease (ไม่รวม operating lease) บวกส่วนได้เสียที่ไม่มีอำนาจควบคุม หักเงินสด ณ 31 ต.ค. 2569 · มัธยฐาน 5 ปีคำนวณบนฐานเดียวกันจากราคาเฉลี่ยปีงบ: 11.8 / 11.9 / 11.9 / 15.3 / 19.1 เท่า"
     }
   ],
   "fvWeights": null,
@@ -157,39 +169,39 @@
     ],
     "custom": [
       {
-        "label": "E-Commerce Growth",
-        "value": "+22%+ YoY",
-        "note": "Walmart US e-com เติบโตต่อเนื่อง",
+        "label": "Global E-Commerce",
+        "value": "+17% YoY",
+        "note": "Q3 FY27 · Walmart US +23% · Sam’s Club +30%",
         "tone": "pos"
       },
       {
         "label": "หนี้สิน / เงินสด",
-        "value": "D/E 0.72",
-        "note": "Debt $75.1B · Cash $11.5B (TTM)",
+        "value": "D/E 0.77",
+        "note": "หนี้รวมสัญญาเช่า $82.5B · เงินสด $13.4B (31 ต.ค. 2569)",
         "tone": "neu"
       },
       {
-        "label": "Walmart Connect (Ads)",
-        "value": "+~30%/ปี",
-        "note": "High-margin advertising business",
+        "label": "โฆษณา (ทั่วโลก)",
+        "value": "+25% YoY",
+        "note": "Q3 FY27 · Walmart US +37%",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~7.93B shares outstanding",
-      "pe": "GAAP EPS TTM {{eps}} • พรีเมียมสูง",
-      "peForward": "FY2027E EPS $2.89 (consensus)",
-      "pbv": "(FY2026)",
-      "netIncomeFy": "+12.6% YoY • EPS FY2026 $2.73",
-      "eps": "FY2026 $2.73 · FY2025 $2.41 · FY2024 $1.91",
-      "bvps": "FY2026 · ส่วนผู้ถือหุ้น $106B",
-      "roe": "TTM · สูงสำหรับ low-margin retail",
-      "grossMargin": "TTM · เพิ่มขึ้นจากสินค้า high-margin + Ads",
-      "yield": "{{dps}}/share · Dividend Aristocrat 51+ ปี",
-      "beta": "ป้องกัน downside · ผันผวนต่ำกว่า S&P 500",
-      "fcf": "FCF TTM $13.5B · FCF/share ~$1.70"
+      "mcap": "~7.92B หุ้นคงเหลือ",
+      "pe": "Adj. EPS TTM {{eps}}",
+      "peForward": "ค่ากลาง guidance Adj. EPS FY27 $2.84–2.89",
+      "pbv": "ส่วนผู้ถือหุ้น ณ 31 ต.ค. 2569",
+      "netIncomeFy": "FY2026 (สิ้นสุด ม.ค. 2569) · GAAP",
+      "eps": "Adjusted · FY2026 $2.64 · FY2025 $2.51",
+      "bvps": "ส่วนผู้ถือหุ้น Walmart $100.2B",
+      "roe": "TTM (GAAP)",
+      "grossMargin": "TTM",
+      "yield": "{{dps}}/หุ้น",
+      "beta": "ผันผวนต่ำกว่าตลาด",
+      "fcf": "TTM · 9M FY27 $6.8B เทียบ $8.8B ปีก่อน"
     },
-    "hint": "ข้อมูล ณ 22 ก.ย. 2569 — FY2026 สิ้นสุด ม.ค. 2569"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 — งวดล่าสุด Q3 FY27 สิ้นสุด 31 ต.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -199,167 +211,60 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
-        "exitMultiple": 27.2,
+        "growth": 4,
+        "exitMultiple": 21.9,
         "divCum": 2.97,
-        "desc": "ถดถอย + P/E compression"
+        "desc": "ยอดขายชะลอ ตัวคูณกลับไปขอบล่างของประวัติ"
       },
       {
         "growth": 9,
-        "exitMultiple": 31.2,
+        "exitMultiple": 23.4,
         "divCum": 2.97,
-        "desc": "เติบโตสม่ำเสมอ ad+ecom"
+        "desc": "กำไรโตตามแนวปีนี้ ตัวคูณกลับสู่มัธยฐาน"
       },
       {
-        "growth": 15,
-        "exitMultiple": 37.3,
+        "growth": 12,
+        "exitMultiple": 38.5,
         "divCum": 2.97,
-        "desc": "India IPO + Ads ฉลุย + re-rate"
+        "desc": "โฆษณาและสมาชิกโตเร็ว ตลาดคงตัวคูณระดับ FY2026"
       }
     ],
     "exitDp": 1,
-    "note": "Base case (EPS +9%/ปี, P/E ออก 31.2x = มัธยฐาน 5 ปีงบ) ให้ผลตอบแทนต่ำ เพราะตัวคูณปัจจุบันสูงกว่ามัธยฐาน — ดูตัวเลขในการ์ด สอดคล้องกับ FV ที่ต่ำกว่าราคา Bear ใช้ P/E ต่ำสุดของประวัติ 27.2x + EPS +3%/ปี Bull ใช้ P/E สูงสุดของประวัติ 37.3x + EPS +15%/ปี (India optionality/Walmart Connect โตเร็วกว่าคาด) · EPS growth FY2024-2026 CAGR ~19% (ฐานต่ำ FY2024); normalized 3Y forward คาด 8-10%"
+    "note": "อัตราโตของ Adj. EPS และตัวคูณออกเป็นสมมติฐานของรายงาน · ตัวคูณออกมาจากประวัติ FY2022–FY2026 (ต่ำสุด / มัธยฐาน / สูงสุด) · ปันผลรวมคิดคงที่จากอัตราปัจจุบัน"
   },
   "analyst": {
-    "target": 127.42,
-    "n": null,
+    "target": 136.52,
+    "n": 42,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "กราฟ ~1 ปีเริ่มที่ ~$101 (ต.ค. 2568) ไต่ขึ้นต่อเนื่องถึงจุดสูงสุด ~$131.93 (เม.ย. 2569) แล้วปรับลงมาเคลื่อนไหวแถว ~$105–107 ช่วง ส.ค.–ก.ย. 2569 (ลดจากจุดสูงสุดราว 19%) ผลตอบแทนรอบปีดูที่ป้ายใต้ราคา — การลดลงจากจุดสูงสุดสะท้อนตัวคูณ P/E ที่ถูกลดลง ขณะที่กำไรยังโต (EPS TTM {{eps}} เทียบ FY2025 $2.41)",
-    "valuation": "WMT เป็นหุ้นที่ตลาด re-rate เป็น quality compounder — P/E มัธยฐานย้อนหลัง 5 ปีงบของตัวเอง ~31.2x (ช่วง 27.2–37.3x) แต่ปัจจุบันเทรดที่ ~39x เพราะ e-commerce/Walmart Connect (advertising)/India optionality FV นี้เป็น **ตระกูลเดียว (P/E)** สองขา (TTM + FY2027E) ที่ยึดมัธยฐานย้อนหลัง จึงไม่มีขาอิสระมายืนยัน: sensitivity — ถ้าตลาดคงตัวคูณช่วงสูงของประวัติ 37.3x FV ขยับเป็น ~$103–108 (ยังไม่เกินราคาตลาดมาก) แต่ถ้ากลับไปตัวคูณต่ำ 27.2x FV ~$75–79 · เป้านักวิเคราะห์ (~$127 จาก 40 คน, Buy) ไม่ใช่ขาของ FV ใช้เป็นบริบทเท่านั้น · ราคาปัจจุบัน {{px}} สูงกว่า FV {{fv}} (MOS {{mos}}) — เป็น quality business ที่ตลาดให้พรีเมียมเหนือมูลค่า P/E ย้อนหลัง",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่า Fair Value {{fv}} (MOS {{mos}}) — ไม่มีส่วนเผื่อความปลอดภัย จุดเข้าซื้อสำหรับ value คือใกล้ MOS 20% ({{mos20}}) หรือต่ำกว่า ซึ่งมักเกิดเฉพาะตอน market sell-off หรือ earnings miss ชั่วคราว นักวิเคราะห์ 40 คน (Buy consensus) เห็นเป้า ~{{analyst.target}} สูงกว่า FV ของเรา สะท้อนความเชื่อว่า WMT จะ re-rate ต่อจาก ad revenue + India อย่างไรก็ตามที่ ~39x P/E upside จำกัดหาก P/E compression มา",
-    "mos": "MOS ติดลบ — ราคาตลาดสูงกว่า Fair Value (ตามมัธยฐาน P/E ย้อนหลัง) ไม่มี Margin of Safety สำหรับ value investor ผู้ที่ถือเพราะคุณภาพธุรกิจต้องยอมจ่ายพรีเมียมเหนือมูลค่า",
-    "verdictHeadline": "Quality Compounder ราคาพรีเมียม — ราคาสูงกว่า FV แต่ธุรกิจแข็งแกร่ง",
-    "verdictBody": "Walmart เป็น world-class retailer ที่กำลัง transform ตัวเองจาก \"discount grocery chain\" สู่ \"omnichannel ecosystem\" ที่มี e-commerce, advertising, fintech (India), และ membership revenue คุณภาพธุรกิจดีขึ้นอย่างมีนัยสำคัญในช่วง 3-5 ปีที่ผ่านมา — ทั้ง margin expansion, e-commerce share gain, และ premium shopper acquisition อย่างไรก็ตาม ราคาปัจจุบัน {{px}} ที่ ~39x P/E สะท้อน optimism ไปมากแล้ว เทียบ FV {{fv}} (MOS {{mos}}) ซึ่งไม่มี margin of safety สำหรับ value investor แต่สำหรับ long-term quality investor ที่ยอมจ่ายพรีเมียมเพื่อ compounding ที่น่าเชื่อถือ WMT ยังเป็นตัวเลือกในพอร์ต defensive (ตระหนักว่า FV นี้อิงตระกูล P/E เพียงตระกูลเดียว)",
-    "strategy": "ณ ราคาปัจจุบัน {{px}} WMT เหมาะกับ long-term compounder investor (ถือ 5+ ปี) ที่เน้นคุณภาพธุรกิจและยอมรับว่าจ่ายเกิน FV จุดเข้าซื้อที่ดีกว่าคือใกล้ {{mos20}} (MOS 20%) หรือต่ำกว่า หากเกิด market pullback การถือยาวได้ปันผลที่โตสม่ำเสมอ + EPS growth + India optionality · ไม่เหมาะสำหรับ short-term trade เพราะไม่มี MOS",
-    "disclaimerSources": "ราคา ณ {{priceDate}} จาก Yahoo Finance ($107.48) · ยืนยัน StockAnalysis.com ($107.47) · EPS GAAP TTM $2.76 จาก StockAnalysis.com (ตรง Yahoo) · ข้อมูลงบการเงิน FY2026 จาก StockAnalysis.com · นักวิเคราะห์ 40 คน (consensus Buy, เป้า {{analyst.target}}) จาก StockAnalysis.com/Yahoo Finance"
+    "chart": "กราฟราคาราว 1 ปีมีการแกว่งตัวกว้าง ผลตอบแทนรอบปีดูที่ป้ายใต้ราคา กรอบ 52 สัปดาห์คือ {{range52w.lo}}–{{range52w.hi}} ตัวเลขกำไรล่าสุดคือ Adj. EPS TTM {{eps}} ขณะที่ P/E ปัจจุบันอยู่ที่ {{pe}} เท่า สูงกว่ามัธยฐาน 5 ปีงบของบริษัทมาก",
+    "valuation": "งบใหม่คือ Q3 FY27 (สิ้นสุด 31 ต.ค. 2569): รายได้รวม $188.8B (+5.2%) Adj. EPS $0.65 (GAAP $0.62) และบริษัทปรับเป้า Adj. EPS FY27 เป็น $2.84–2.89 ใช้กำไรแบบ adjusted ทั้งสองขา เพราะ GAAP มีกำไรขาดทุนจากเงินลงทุนปนอยู่ FV {{fv}} มาจากสองวิธี คือ P/E ({{leg1}}) และ EV/EBITDA ({{leg2}}) ซึ่ง<b>ยึดตลาดทั้งคู่</b>และอิงประวัติของ Walmart เอง จึงไม่ใช่หลักฐานที่เป็นอิสระจากกันเต็มที่ กรอบ {{fvLow}}–{{fvHigh}} มาจากตัวคูณต่ำสุดถึงสูงสุด 5 ปี: แม้ใช้ตัวคูณของ FY2026 ที่สูงสุด มูลค่าก็ยังต่ำกว่าราคา บริบทจากคู่ค้าปลีก (มัธยฐาน P/E 5 ปีบนฐาน GAAP): COST 44.3 · DG 21.1 · BJ 18.2 · TGT 16.3 · KR 15.9 เท่า ค่ากลาง 18.2 เท่า แต่กระจายกว้าง ไม่นับเข้า FV ส่วน DCF ไม่ใช้เป็นขา เพราะในการทดสอบ (r 8% · โตช่วงแรก 8% 5 ปี · terminal growth 3%) มูลค่าปลายทางเกิน 75% ของมูลค่ารวม เป้านักวิเคราะห์ {{analyst.target}} เป็นบริบทเท่านั้น รายงานรอบก่อนใช้ GAAP และตัวคูณ P/E 31.2 เท่า รอบนี้เปลี่ยนเป็น adjusted ทั้งตัวตั้งและตัวคูณ FV ที่ลดลงมากจึงมาจากการเปลี่ยนวิธีวัดเป็นหลัก",
+    "gauge": "ราคา {{px}} อยู่เหนือ Fair Value {{fv}} (MOS {{mos}}) ไม่มีส่วนเผื่อความปลอดภัย โซน MOS 20% อยู่ที่ {{mos20}} เป้าเฉลี่ยนักวิเคราะห์ 42 รายคือ {{analyst.target}} สูงกว่า FV ของรายงานมาก สะท้อนว่าตลาดคาดว่าตัวคูณระดับสูงจะคงอยู่",
+    "mos": "MOS ติดลบมาก ข้อสรุปนี้ขึ้นกับสมมติฐานว่าตัวคูณจะกลับเข้าหาประวัติ 5 ปี หากตลาดให้ Walmart เป็นหุ้นคุณภาพที่ตัวคูณสูงถาวร มูลค่าตามประวัติจะต่ำเกินจริง",
+    "verdictHeadline": "ธุรกิจดีขึ้น แต่ราคาสูงกว่าประวัติการประเมินมูลค่ามาก",
+    "verdictBody": "ไตรมาสล่าสุด e-commerce โฆษณา และค่าสมาชิกยังโตเร็ว และบริษัทปรับเป้ากำไรขึ้น ด้านที่ต้องจับตาคือยอดขายสาขาเดิมของ Walmart US ไม่รวมน้ำมันโต 2.9% เทียบ 4.5% ปีก่อน และ FCF 9 เดือนลดลงเพราะลงทุนสูง ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) จึงแพงเมื่อวัดด้วยตัวคูณของตัวเอง",
+    "strategy": "ผู้ที่ยังไม่มีหุ้นควรรอราคาหรือกำไรที่ทำให้ส่วนเผื่อดีขึ้น โซน MOS 20% คือ {{mos20}} ผู้ที่ถืออยู่เพราะคุณภาพธุรกิจต้องยอมรับความเสี่ยงที่ตัวคูณหดตัว และติดตามงบ Q4 FY27 กับ guidance ปีถัดไป",
+    "disclaimerSources": "ราคา ณ {{priceDate}} จาก Yahoo Finance · ตรวจเทียบ StockAnalysis.com · งบ Q3 FY27 และงบปีจาก earnings release ของ Walmart · เป้านักวิเคราะห์ {{analyst.target}} จาก StockAnalysis.com/Yahoo Finance · ตัวคูณย้อนหลังคำนวณจากราคาเฉลี่ยปีงบ"
   },
   "text": {
-    "valHint": "P/E 2 ขา (ตระกูลเดียว)"
+    "valHint": "P/E + EV/EBITDA (ประวัติของตัวเอง)"
   },
   "catalysts": [
-    "<b>Share gain จากผู้บริโภคระดับบน:</b> กลุ่ม household income $100k+ เข้า Walmart มากขึ้น — brand perception เปลี่ยน, quality ดีขึ้น ยกระดับ basket size ต่อครั้ง",
-    "<b>E-Commerce acceleration:</b> Online sales โต +22%+ YoY; Walmart.com + Delivery ลดช่องว่างกับ Amazon; Walmart+ มีสมาชิกเพิ่มต่อเนื่อง",
-    "<b>Walmart Connect (Advertising):</b> Ad revenue เติบโต ~30%/ปี — high-margin stream จาก first-party retail data ประมาณ $4-5B/ปี ช่วยขยาย operating margin โดยรวม",
-    "<b>India optionality (Flipkart + PhonePe):</b> Flipkart valued ~$36B (post Tata deal); PhonePe (87% stake) valued $12B+ — India digital market growth ยังสูง; IPO อาจ unlock มูลค่ามหาศาล",
-    "<b>Sam's Club momentum:</b> comparable sales เติบโตแข็งแกร่ง; กดดัน Costco ด้วย Scan & Go + e-commerce; membership revenue recurring",
-    "<b>Defensive ใน recession:</b> Consumer staples-like; beta 0.60 ป้องกัน downside; ยอดขายไม่ตกในช่วง downturn (ผู้บริโภค trade down มา Walmart)"
+    "<b>E-commerce:</b> ยอดขายออนไลน์ทั่วโลกโต 17% ใน Q3 FY27 โดย Walmart US โต 23% และ Sam’s Club โต 30%",
+    "<b>โฆษณา:</b> รายได้โฆษณาทั่วโลกโต 25% และ Walmart US โต 37% เป็นรายได้มาร์จินสูง",
+    "<b>สมาชิก:</b> รายได้ค่าสมาชิกทั่วโลกโต 17% ใน Q3 FY27",
+    "<b>เป้าปีนี้สูงขึ้น:</b> บริษัทคาด adjusted operating income โต 8.0–8.6% (ค่าเงินคงที่) และ Adj. EPS $2.84–2.89",
+    "<b>คืนทุนผู้ถือหุ้น:</b> ซื้อหุ้นคืน $7.8B ใน 9 เดือน วงเงินคงเหลือ $22.4B"
   ],
   "risks": [
-    "<b>Tariff & Supply chain disruption:</b> สินค้าจำนวนมากผลิตในจีน; ภาษีนำเข้าสูงอาจกดดัน margin หรือบังคับขึ้นราคา กระทบความสามารถแข่งขันด้านราคา",
-    "<b>Valuation premium ที่ต้อง justify:</b> P/E ระดับสูงกว่ามัธยฐาน 5 ปี (31.2x) สำหรับ grocery/retail ที่ net margin ~3% ต้องการการเติบโต high-margin segment ต่อเนื่อง — P/E compression risk ถ้าการเติบโตชะลอ",
-    "<b>Competition จาก Amazon ใน e-commerce:</b> Amazon Grocery, Whole Foods, Prime delivery ยังแข็งแกร่ง; WMT ต้องลงทุน last-mile delivery ต่อเนื่อง กดดัน capex (แพง $26B+/ปี)",
-    "<b>Geopolitical risk — India:</b> Flipkart ต้องเผชิญ regulatory uncertainty ใน India; ความสัมพันธ์ US-India และกฎหมาย FDI อาจกระทบ exit options",
-    "<b>Labour cost และ min wage:</b> Walmart จ้างงาน ~2.1M คนใน US; การขึ้นค่าแรงขั้นต่ำหรือ labour market ตึงตัวกระทบต้นทุนหลัก SG&A",
-    "<b>Grocery deflation:</b> ถ้าราคาสินค้า grocery ปรับลง (deflation) อาจกดดัน revenue growth ทั้งที่ volume ยัง ok — same-store sales อาจชะลอกระทบ EPS growth"
+    "<b>ตัวคูณหดตัว:</b> P/E {{pe}} เท่า สูงกว่ามัธยฐาน 5 ปีบนฐาน adjusted (23.4 เท่า) มาก",
+    "<b>ยอดสาขาเดิมชะลอ:</b> Walmart US ไม่รวมน้ำมัน +2.9% เทียบ +4.5% ปีก่อน",
+    "<b>ราคายาที่ถูกกำหนดเพดาน:</b> กลุ่ม health and wellness ถูกกดดันจากภาวะราคาลดตามกฎ maximum fair price ราว 70bps",
+    "<b>เงินลงทุนสูง:</b> capex 9 เดือน $22.6B ทำให้ FCF ลดเหลือ $6.8B จาก $8.8B",
+    "<b>สต็อกและภาษีนำเข้า:</b> สินค้าคงคลังเพิ่ม 8.1% และบริษัทระบุภาษีนำเข้าใหม่หรือที่เปลี่ยนแปลงเป็นปัจจัยเสี่ยง"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.76 (TTM, diluted) × P/E เป้าหมาย 31.2x (มัธยฐานย้อนหลัง 5 ปีงบของ WMT เอง จากราคาเฉลี่ยรายปี ÷ EPS diluted ปีนั้น ช่วง 27.2–37.3x — มาจากประวัติ ไม่ได้ลอกจาก P/E ปัจจุบัน) · ตระกูล P/E เดียวกับขาที่ 2 นับเป็น 1 เสียง",
-      "EPS $2.89 (FY2027E consensus จาก StockAnalysis /forecast/) × P/E เป้าหมาย 31.2x (มัธยฐานย้อนหลัง 5 ปีงบชุดเดียวกับขาที่ 1) — ตระกูล P/E เดียวกัน นับรวมเป็น 1 เสียง; ขาทั้งสองห่างกันไม่ถึง 2 เท่า"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$127.42 (Buy · 40 คน)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.02"
-          ],
-          [
-            "P/E ออก",
-            "27.2x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.97"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.57"
-          ],
-          [
-            "P/E ออก",
-            "31.2x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.97"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.20"
-          ],
-          [
-            "P/E ออก",
-            "37.3x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.97"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      82,
-      112,
-      157
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา WMT",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 88,
-    "fvRange": [
-      75,
-      108
-    ],
-    "cards": {
-      "revenue": {
-        "v": "$735.8B",
-        "d": "+6.2% YoY · FY2026 $713.2B"
-      }
-    }
-  },
-  "_sig": "sha256:7b1eed37456da193cde3e89ded0c04ccb0061279f185d5c2496e8dd6fcfdaf1e"
+  "_sig": "sha256:6f6c7ef435cdc2b8da4fa0b83f2676b3433910e46a108099f8ea3ada5686923a"
 }
