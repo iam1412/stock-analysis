@@ -12,13 +12,13 @@
       "Financial Exchanges & Data",
       "Fintech / SaaS Transition"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Nasdaq Q3 2026 results (SEC 8-K Ex.99.1, 22 ต.ค. 2569)",
+      "Nasdaq FY2025/FY2023/FY2022 results (ฉบับ syndicate: Mondo Visione)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Nasdaq Investor Relations",
-      "Macrotrends"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#0072C6",
@@ -95,25 +95,27 @@
   },
   "fundamentals": {
     "dps": 1.24,
-    "bvps": 21.4,
-    "shares": 558977372,
-    "peAvg5y": 25.9,
-    "netIncome": 1970000000,
-    "eps": 3.43,
-    "roe": 16.5,
-    "revenue": 5610000000,
-    "opMargin": 48.1,
-    "epsBasis": "gaap-ttm"
+    "bvps": 21.62,
+    "shares": 554962751,
+    "peAvg5y": 23.4,
+    "netIncome": 2084000000,
+    "eps": 4.03,
+    "roe": 17.3,
+    "revenue": 5780000000,
+    "opMargin": 49,
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (adjusted)",
       "inputs": {
-        "multiple": 25.9,
-        "multipleSource": "median5y"
+        "multiple": 23.4,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "family": "market",
+      "note": "non-GAAP diluted EPS TTM {{eps}} (Q4 2025 $0.96 + 9M 2026 $3.07) × มัธยฐาน P/E บนฐาน non-GAAP ของ NDAQ เอง (ราคาเฉลี่ยของปี ÷ non-GAAP EPS ปีนั้น FY2021–FY2025: 23.4x / 21.9x / 19.1x / 23.7x / 25.0x)"
     },
     {
       "method": "dcf",
@@ -134,11 +136,12 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 1900523064.8,
+        "fcf": 2168000000,
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "FCF TTM $2,258M (StockAnalysis) หัก $90M ค่าธรรมเนียม Section 31 ค้างจ่าย ณ 30 ก.ย. 2569 (ประมาณการของผู้วิเคราะห์เรื่องจังหวะเงินสด) · เป็น FCF หลังดอกเบี้ย จึงไม่หักหนี้ซ้ำ"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "สมมติฐานของผู้วิเคราะห์: FCF โต 8%/ปี ปี 1–5 · 5%/ปี ปี 6–10 · r 8.5% · terminal g 3% · มูลค่าปลายทางราว 62% ของมูลค่ารวม · ปรับโตช่วงแรก 5–11% (และช่วงหลัง 4–6%) ให้ราว $83–114 · r 8–9% ให้ราว $89–107"
     }
   ],
   "fvWeights": null,
@@ -160,25 +163,25 @@
     "custom": [
       {
         "label": "ARR (Recurring)",
-        "value": "$3.1B",
-        "note": "+10% YoY · SaaS +13%",
+        "value": "$3.4B",
+        "note": "Q3 2026 +12% (organic +14%)",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~559M shares outstanding",
-      "pe": "(GAAP diluted)",
-      "peAvg5y": "มัธยฐาน 5 FY · range 25.1x–34.7x",
+      "mcap": "~555M หุ้นคงเหลือ",
+      "pe": "(non-GAAP diluted TTM)",
+      "peAvg5y": "มัธยฐาน non-GAAP 5 FY · ช่วง 19.1x–25.0x",
       "pbv": "BVPS ~{{bvps}}",
-      "netIncome": "GAAP · FY2568 $1.79B (+10% vs FY2568)",
-      "eps": "diluted TTM · FY2568 $3.09",
-      "bvps": "หลัง goodwill จาก Adenza (คำนวณจาก D/E 0.78)",
-      "roe": "FY2568 15.3% · FY2567 10.1%",
-      "revenue": "TTM +14% YoY · FY2568 $5.25B",
-      "opMargin": "TTM (vendor) · FY2568 47.3%",
-      "yield": "FCF TTM ~$1.95B"
+      "netIncome": "GAAP TTM · FY2025 $1.79B",
+      "eps": "non-GAAP TTM · GAAP TTM $3.66",
+      "bvps": "ส่วนผู้ถือหุ้น $12.0B ณ 30 ก.ย. 2569",
+      "roe": "GAAP TTM · FY2025 15.3%",
+      "revenue": "รายได้สุทธิ TTM +14% · FY2025 $5.25B",
+      "opMargin": "GAAP TTM · non-GAAP Q3 2026 57%",
+      "yield": "FCF TTM ~$2.26B"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · ปีงบการเงิน 2568 + TTM"
+    "hint": "งบล่าสุด Q3 2026 (ประกาศ 22 ต.ค. 2569) · TTM ถึง 30 ก.ย. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -188,163 +191,59 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 8,
+        "growth": 6,
         "exitMultiple": 19,
         "divCum": 3.72,
-        "desc": "Adenza integration ล่าช้า, trading volume ซบเซา"
+        "desc": "ปริมาณซื้อขายชะลอ ARR โตช้าลง P/E ลงสู่ปลายล่างของประวัติ"
       },
       {
-        "growth": 12,
-        "exitMultiple": 21,
-        "divCum": 3.72,
-        "desc": "ARR โต 10–13%, deleveraging ดี, re-rating fintech"
-      },
-      {
-        "growth": 15,
+        "growth": 10,
         "exitMultiple": 22,
         "divCum": 3.72,
-        "desc": "Verafin/Adenza crosssell ดีเกินคาด, P/E re-rating 22x+"
+        "desc": "ARR โตเลขสองหลักระดับต้น ทยอยลดหนี้และซื้อหุ้นคืน"
+      },
+      {
+        "growth": 14,
+        "exitMultiple": 25,
+        "divCum": 3.72,
+        "desc": "ขายข้ามผลิตภัณฑ์ได้ดี ตลาดให้ตัวคูณที่ปลายบนของประวัติ"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์อิง EPS ฐาน {{eps}} (TTM, GAAP diluted) · ทั้ง 3 scenario รวมปันผลรวม 3 ปี ~$3.72 ({{dps}}/ปี) · Bear case ให้ผล {{scn.bear.ret}} เพราะ de-rating เหลือ 19x และ EPS โตช้า · Base case {{scn.base.ret}} ใช้ P/E ออก 21x (ต่ำกว่ามัธยฐานย้อนหลัง 25.9x) ซึ่งสมเหตุสมผลถ้า ARR โตต่อเนื่องและ D/E ลดลง · Bull case {{scn.bull.ret}} ต้องการทั้ง EPS growth แข็งและ multiple expansion · ผลตอบแทนจริงขึ้นอยู่กับ integration Adenza, ดอกเบี้ย, และ sentiment ตลาด fintech/exchange"
+    "note": "อิง EPS ฐาน {{eps}} (non-GAAP TTM) · non-GAAP EPS FY2021–FY2025 โตเฉลี่ยราว 8%/ปี ($2.52 → $3.48) · P/E ออกอิงช่วงประวัติ 19.1x–25.0x · ปันผลรวม 3 ปี ~$3.72 ({{dps}}/ปี คงที่) · Bear {{scn.bear.ret}} · Base {{scn.base.ret}} · Bull {{scn.bull.ret}}"
   },
   "analyst": {
-    "target": 109.67,
-    "n": null,
+    "target": 122.25,
+    "n": 16,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-25"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนของ NDAQ เพิ่มขึ้น +9.4% ในช่วง 1 ปี (ต.ค. 2568 – ก.ย. 2569) จาก $85.49 ผันผวนตลอดปี ขึ้นไปที่ $97.13 ในเดือน ธ.ค. 2568 ก่อนร่วงลงไปทำจุดต่ำสุดที่ $78.82 ในเดือน มิ.ย. 2569 แล้วดีดกลับแรงเป็น $94.19 ในเดือน ก.ค. 2569 (+19.5% จากจุดต่ำสุด) และแตะจุดสูงสุดของช่วงที่ $98.61 ในเดือน ส.ค. 2569 สะท้อน sentiment ที่ฟื้นต่อหุ้น fintech/exchange ระดับปัจจุบันอยู่สูงกว่า Fair Value {{fv}} เล็กน้อย แต่ยังต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}})",
-    "valuation": "FV เฉลี่ยของ 2 ตระกูลอิสระ: P/E มัธยฐานย้อนหลังให้ {{fvHigh}} และ DCF ให้ {{fvLow}} (ห่างกันน้อยกว่า 2 เท่า จึงเฉลี่ยได้) · เป้านักวิเคราะห์ ({{analyst.target}}, Buy, 15 ราย) และ forward P/E ของ vendor ใช้เป็นบริบทเท่านั้น ไม่เป็นขาของ FV (vendor forward EPS $4.68 เป็นของ FY2027E ไม่ใช่ FY2026E $4.14 ซึ่งให้ P/E ราว 22.6x จากราคาล่าสุด) · ผลอ่อนไหวต่อสมมติฐาน: P/E ที่ 22x ให้ $75.5 · DCF ที่ r 9% ให้ $77.3 · แหล่ง: StockAnalysis.com, Yahoo Finance, Nasdaq IR, Macrotrends",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่า Fair Value {{fv}} (MOS {{mos}}) — ตลาดให้ premium กลับมาหลังจากร่วงลงไปใกล้ 52w low ในเดือน มิ.ย. 2569 ยังมี upside ต่อเป้านักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) · โซน MOS 20% ({{mos20}}) และ MOS 30% ({{mos30}}) อยู่ต่ำกว่าราคาปัจจุบันมาก เป็นสัญญาณว่า NDAQ ไม่ใช่ deep value ที่ระดับนี้ นักลงทุนที่รอจังหวะเข้าซื้อควรรอย่อตัวลงมาใกล้ Fair Value หรือต่ำกว่า",
-    "mos": "MOS ติดลบ — ราคาแพงกว่ามูลค่าเหมาะสมเล็กน้อย หลังดีดตัวขึ้นจาก 52w low ยังไม่ใช่จังหวะเข้าซื้อเชิง value investing รอย่อตัวลงมาใกล้ Fair Value ก่อน",
-    "verdictHeadline": "Fairly Valued — ราคาสูงกว่า Fair Value เล็กน้อย หลัง Re-rate สู่ Fintech/SaaS",
-    "verdictBody": "Nasdaq กำลังเปลี่ยนจาก exchange แบบดั้งเดิมสู่ recurring fintech/data platform — ARR $3.1B โต 10% ต่อปี (SaaS +13%), Verafin ใน anti-financial crime และ Adenza ใน RegTech คือเครื่องยนต์ใหม่ที่ตลาดยังให้ multiple ต่ำอยู่ ราคาปัจจุบัน {{px}} ดีดตัวขึ้นมาจาก 52w low $76.55 หลังตลาดคลาย sentiment ลบต่อ fintech/exchange sector Fair Value {{fv}} (เฉลี่ย P/E มัธยฐานย้อนหลังกับ DCF) ให้ MOS {{mos}} — ราคาแพงกว่ามูลค่าเหมาะสมเล็กน้อย ไม่ใช่จุดเข้าที่มี margin of safety แม้ธุรกิจพื้นฐาน (deleveraging + ARR growth) ยังไปได้ดี นักวิเคราะห์ consensus 15 ราย ให้เป้า {{analyst.target}} ({{analyst.pct}}) เป็นบริบทที่ไม่ได้นับใน FV",
-    "strategy": "รอย่อตัวเข้าใกล้ Fair Value {{fv}} หรือต่ำกว่าก่อนทยอยสะสม · ที่ราคาปัจจุบัน {{px}} ยังไม่มี margin of safety พอ · ติดตาม catalyst: deleveraging ต่อ + ARR โต 10%+ ต่อเนื่อง · MOS 20% ({{mos20}}) คือโซน aggressive accumulate ถ้าตลาดขายเกินอีกครั้ง · ตั้ง stop ต่ำกว่า 52w low $76.55 อย่างชัดเจน · ถือระยะ 2–3 ปีเพื่อ benefit จาก fintech transition full",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com · Yahoo Finance · Nasdaq Investor Relations · Macrotrends · งบการเงิน FY2568 (Q4 2025) · ราคา ณ {{priceDate}}"
+    "chart": "ราคา NDAQ เปลี่ยน {{chg}} ในช่วงของกราฟ กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ระดับปัจจุบันอยู่ใกล้ขอบบน สูงกว่า Fair Value {{fv}} และเป้าเฉลี่ยนักวิเคราะห์อยู่ที่ {{analyst.target}} ({{analyst.pct}})",
+    "valuation": "FV {{fv}} เฉลี่ย 2 ตระกูลเท่ากัน: P/E บนฐาน adjusted ให้ {{leg1}} และ DCF ให้ {{leg2}} (ห่างกันเล็กน้อย) · DCF ผ่านเกณฑ์ใช้เป็นขา: FCF TTM เป็นบวก มูลค่าปลายทางราว 62% และปรับอัตราโตในกรอบแล้วแกว่งไม่ถึง 2 เท่า · ความไว: P/E 19.1x–25.0x ให้ราว $77–101 · ถ้าไม่หักรายการ Section 31 $90M ขา DCF ราว $101 · LeveL Markets (ปิดดีลต้น Q4 2026 ไม่เปิดเผยราคา) ยังไม่อยู่ในงบ สมมติของผู้วิเคราะห์ว่าใช้เงิน $500M โดยยังไม่มีกำไรเพิ่ม FV จะลดราว $1/หุ้น ข้อสรุปไม่เปลี่ยน · เป้านักวิเคราะห์ {{analyst.target}} เป็นบริบทเท่านั้น",
+    "gauge": "ราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) · โซน MOS 20% ({{mos20}}) และ MOS 30% ({{mos30}}) อยู่ต่ำกว่าราคาปัจจุบันมาก",
+    "mos": "MOS ติดลบ: ราคาแพงกว่ามูลค่าเหมาะสมที่ประเมินจากกำไร adjusted และกระแสเงินสด ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "ธุรกิจเดินหน้าดี แต่ราคาสูงกว่า Fair Value",
+    "verdictBody": "Q3 2026 รายได้สุทธิ $1.48B โต 13% non-GAAP EPS $1.04 โต 18% (GAAP $0.96) และ ARR $3.4B โต 12% (organic 14%) หนี้รวมลดจากราว $9.0B สิ้นปี 2025 เหลือ $8.74B ณ 30 ก.ย. 2569 ราคา {{px}} สูงกว่า Fair Value {{fv}} ทำให้ MOS {{mos}} ตลาดจ่ายล่วงหน้าให้การเติบโตแล้ว นักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) เป็นบริบทที่ไม่ได้นับใน FV",
+    "strategy": "รอราคาย่อเข้าใกล้ Fair Value {{fv}} ก่อนทยอยสะสม · โซน MOS 20% ({{mos20}}) น่าสนใจกว่าชัดเจน · ติดตาม ARR organic, การลดหนี้ และการรวม LeveL Markets · จุดทบทวนถัดไปคืองบ Q4 2026 (กำหนดราว 28 ม.ค. 2570)",
+    "disclaimerSources": "ข้อมูลอ้างอิง: Nasdaq ผลประกอบการ Q3 2026 และปีก่อนหน้า · StockAnalysis.com · Yahoo Finance · ราคา ณ {{priceDate}}"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (คนละตระกูล)"
   },
   "catalysts": [
-    "<b>ARR โต 10%+ ต่อเนื่อง:</b> Annual Recurring Revenue $3.1B (+10% YoY) กับ SaaS segment +13% คือเครื่องยนต์ใหม่ที่กำลัง replace รายได้ transaction ที่ผันผวน",
-    "<b>Verafin anti-financial crime:</b> RegTech สำหรับธนาคารทั่วโลก — market ขนาดใหญ่ penetration ยังต่ำ crosssell กับ Adenza ยิ่งเพิ่ม TAM",
-    "<b>Adenza (AxiomSL + Calypso) deleveraging:</b> D/E ลดจาก 1.01 (FY2566) → 0.78 (TTM) หนี้รวมลดจาก $10.9B เหลือ $9.3B FCF TTM ~$1.95B → multiple re-rating เป็น catalyst",
-    "<b>Index/data recurring monopoly:</b> ดัชนี Nasdaq-100 + data licensing ขึ้นราคาได้ แทบไม่มีต้นทุนแปรผัน margin ดี",
-    "<b>นักวิเคราะห์ consensus Buy:</b> เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) จาก 15 ราย (Yahoo, ระดับ Buy) — ใช้เป็นบริบท ไม่ใช่ขาของ FV"
+    "<b>ARR โตต่อเนื่อง:</b> ARR $3.4B ณ Q3 2026 (+12%, organic +14%) · SaaS คิดเป็น 38% ของ ARR",
+    "<b>Solutions:</b> รายได้ $1.17B ใน Q3 2026 โต 17% (organic 18%) เป็นสัดส่วนราว 79% ของรายได้สุทธิ",
+    "<b>คืนทุนและลดหนี้:</b> คืนเงินผู้ถือหุ้นกว่า $1.7B ในปีนี้ถึง Q3 วงเงินซื้อคืนคงเหลือ $2.2B หนี้รวม $8.74B",
+    "<b>LeveL Markets:</b> ปิดการซื้อ ATS สหรัฐฯ ต้น Q4 2026 เสริม Market Services (ราคาไม่เปิดเผย)"
   ],
   "risks": [
-    "<b>Goodwill จาก Adenza:</b> ROE ขึ้นจาก 10.1% (FY2567) เป็น 16.5% (TTM) แล้ว แต่ถ้า Adenza ไม่ deliver revenue synergy ตามแผน จะกดดัน multiple ต่อเนื่อง",
-    "<b>Market Services cyclical:</b> รายได้ trading/clearing ~23% ของรายได้รวมผันผวนตาม volume ตลาด — ตลาดซบเซา/ผันผวนต่ำกดรายได้ segment นี้",
-    "<b>Integration risk fintech:</b> Verafin + Adenza ยังอยู่ระหว่าง integration ความล่าช้าหรือ churn ลูกค้า = ความเสี่ยงต่อ ARR growth",
-    "<b>ภาระดอกเบี้ย:</b> หนี้จาก Adenza deal ยังมีนัยสำคัญ ดอกเบี้ยสูงกดดัน GAAP EPS และลด flexibility ด้านทุน",
-    "<b>การแข่งขัน ICE / CME ใน data & tech:</b> Intercontinental Exchange และ CME Group ลงทุน fintech/data อย่างหนัก — space ไม่ใช่ monopoly ยาวนาน"
+    "<b>Valuation:</b> ราคาสูงกว่า Fair Value หากการเติบโตชะลอ ตัวคูณอาจลงสู่ปลายล่างของประวัติ",
+    "<b>Market Services ตามวัฏจักร:</b> ราว 21% ของรายได้สุทธิ Q3 ขึ้นกับปริมาณซื้อขาย และโตเพียง 2% ใน Q3 2026",
+    "<b>Goodwill และการรวมกิจการ:</b> หลังดีล Adenza และ LeveL Markets หาก synergy ไม่มาตามแผนจะกดผลตอบแทน",
+    "<b>ภาระหนี้:</b> หนี้รวม $8.74B เทียบเงินสด $365M ณ 30 ก.ย. 2569",
+    "<b>การแข่งขัน:</b> ผู้เล่นตลาดซื้อขายและข้อมูลรายใหญ่ เช่น ICE และ CME ลงทุนในข้อมูลและเทคโนโลยีเช่นกัน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $3.43 (TTM, GAAP diluted) × P/E 25.9x — มัธยฐานย้อนหลัง 5 FY ของ NDAQ เอง (ราคาเฉลี่ยของปี ÷ EPS ปีนั้น: 28.1x / 34.7x / 25.9x / 25.8x / 25.1x) ไม่ได้อิงจาก P/E ปัจจุบัน",
-      "FCF TTM $1,951M ÷ 574M หุ้น (diluted) = $3.40/หุ้น · สมมติฐานของผู้วิเคราะห์: FCF โต 8%/ปี ปี 1–5 และ 5%/ปี ปี 6–10 · r 8.5% · terminal g 3.0% · FCF/หุ้นรายปี $3.67, 3.96, 4.28, 4.62, 4.99, 5.24, 5.51, 5.78, 6.07, 6.37 · PV ของ 10 ปี ≈ $31.83 · TV = 6.37×1.03÷(0.085−0.03) = $119.37 → PV ≈ $52.79 (TV = 62% ของมูลค่า) · รวม ≈ $84.62/หุ้น"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~{{analyst.target}} (Buy consensus)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.32"
-          ],
-          [
-            "P/E ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.72"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.82"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.72"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.22"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.72"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      82.1,
-      101.2,
-      114.8
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (TTM) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา NDAQ",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 86.73,
-    "fvRange": [
-      84.62,
-      88.84
-    ],
-    "legValues": [
-      null,
-      84.62
-    ]
-  },
-  "_sig": "sha256:9b135c2cf1110c84ada5b36c0dc125697b312e20c6cac16654c39ff89cda8da3"
+  "_sig": "sha256:8d6074af31a06345ed9baadd3d54c239f7508a456adceb812a8280648d337dd3"
 }
