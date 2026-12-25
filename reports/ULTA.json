@@ -7,18 +7,18 @@
   "meta": {
     "company": "Ulta Beauty, Inc.",
     "exchange": "NASDAQ",
-    "sub": "ค้าปลีกความงามใหญ่สุดในสหรัฐ • เครื่องสำอาง/สกินแคร์/น้ำหอม/ผม mass+prestige ในร้านเดียว • salon services • ~1,505 สาขา • loyalty 44M สมาชิก",
+    "sub": "ค้าปลีกความงามรายใหญ่ของสหรัฐ • เครื่องสำอาง/สกินแคร์/น้ำหอม/ผม ทั้ง mass และ prestige ในร้านเดียว • salon services • 1,643 สาขา (ต่างประเทศ 90) • Space NK (UK/ไอร์แลนด์)",
     "headerTags": [
       "Consumer Discretionary",
       "Beauty Retail"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Ulta Beauty IR (ผลประกอบการ Q3 FY2026, 3 ธ.ค. 2569)",
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Ulta Beauty IR",
-      "Macrotrends"
+      "Retail Dive"
     ],
     "themeLegacy": {
       "accent": "#DD5C34",
@@ -94,41 +94,68 @@
     }
   },
   "fundamentals": {
-    "eps": 27.45,
-    "bvps": 62,
-    "shares": 42757471,
+    "eps": 28.22,
+    "bvps": 60.06,
+    "shares": 41986162,
     "peAvg5y": 17.9,
-    "revenue": 13000000000,
+    "revenue": 13179000000,
     "grossMargin": 43.1,
     "dps": 0,
     "beta": 0.9,
     "fy": {
       "period": "FY25",
-      "netIncome": 1210000000
+      "netIncome": 1153000000
     },
-    "epsForward": 28.99,
-    "epsBasis": "gaap-ttm"
+    "epsForward": 29.15,
+    "epsBasis": "gaap-ttm",
+    "ebitda": 1976000000,
+    "netDebt": 462000000,
+    "fcf": 1265000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (TTM)",
+      "label": "P/E (TTM GAAP × มัธยฐาน 5 ปี)",
       "inputs": {
         "multiple": 17.9,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "role": "fv",
+      "note": "EPS TTM = FY25 $25.64 + 39 สัปดาห์ FY26 $20.23 − งวดเดียวกันปีก่อน $17.65 = $28.22 · P/E เฉลี่ยราคารายปีงบ 5 ปี: 15.9–19.8x มัธยฐาน 17.9x"
     },
     {
-      "method": "pe",
-      "label": "Forward P/E (ตระกูลเดียวกับวิธี 1)",
+      "method": "evebitda",
+      "label": "EV/EBITDA (มัธยฐาน 5 ปีของตัวเอง)",
       "inputs": {
-        "multiple": 17.9,
-        "multipleSource": "median5y",
-        "base": "epsForward"
+        "multiple": 11.6,
+        "multipleSource": "median5y"
       },
-      "baseLabel": "FY2026E",
-      "family": "market"
+      "family": "market",
+      "role": "fv",
+      "override": {
+        "shares": 42626000,
+        "why": "มูลค่าต่อหุ้นใช้หุ้นปรับลดถัวเฉลี่ย Q3 FY2026 (42.626M) · market cap ใช้หุ้นคงเหลือ"
+      },
+      "note": "วัดเอง: (ราคาเฉลี่ยปีงบ × หุ้นปรับลด + หนี้การเงิน − เงินสดและเงินลงทุนสั้น) ÷ (กำไรดำเนินงาน + D&A) ได้ 10.0–12.2x มัธยฐาน 11.6x · ไม่นับ lease liabilities ทั้งตัวตั้งและ EV (ค่าเช่าหักใน EBITDA แล้ว) · EBITDA TTM $1.98B · หนี้สุทธิ $462M ณ 31 ต.ค. 2569"
+    },
+    {
+      "method": "dcf",
+      "label": "DCF (FCF TTM, 5 ปี + terminal)",
+      "inputs": {
+        "g1": 6,
+        "years1": 5,
+        "tg": 2.5,
+        "r": 9.5,
+        "rfCurrency": "USD"
+      },
+      "family": "rg",
+      "role": "fv",
+      "override": {
+        "shares": 42626000,
+        "why": "มูลค่าต่อหุ้นใช้หุ้นปรับลดถัวเฉลี่ย Q3 FY2026 (42.626M) · market cap ใช้หุ้นคงเหลือ"
+      },
+      "note": "สมมติฐานของผู้วิเคราะห์: FCF TTM $1.265B โต 6%/ปี 5 ปี · terminal 2.5% · r 9.5% · terminal value ราว 73% ของมูลค่ารวม · r 9.0%/10.0% ได้ราว $533/$460 ต่อหุ้น · ถ้าใช้ FCF FY25 $1.07B เป็นฐาน มูลค่าลดลงราว 16%"
     }
   ],
   "fvWeights": null,
@@ -150,27 +177,27 @@
     "custom": [
       {
         "label": "FCF/Share",
-        "value": "~$26.9",
-        "note": "FCF TTM ~$1.15B · conversion แข็งแกร่ง"
+        "value": "~$29.7",
+        "note": "FCF TTM $1.265B ÷ หุ้นปรับลด Q3 · สูงกว่า FY25 ($1.07B)"
       },
       {
-        "label": "ROE / ROIC",
-        "value": "~46.1% / 26.1%",
-        "note": "ROE สูงจาก buyback หนัก",
+        "label": "ROE",
+        "value": "~47.7%",
+        "note": "ส่วนหนึ่งมาจาก buyback ที่ทำให้ส่วนผู้ถือหุ้นเล็กลง",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~42.8M shares outstanding",
-      "peAvg5y": "ช่วง 15.9–19.8x · ปัจจุบันสูงกว่ามัธยฐาน",
-      "pbv": "BVPS ~$62 (buyback กด BV)",
-      "netIncomeFy": "TTM · Net margin ~9.3%",
-      "eps": "FY25: $25.64 · FY24: $25.34",
-      "revenue": "TTM YoY +11.2% (FY25 +9.7%)",
-      "grossMargin": "นิยาม StockAnalysis · Op. Margin 12.5% (vs พีค 16%)",
+      "mcap": "หุ้นคงเหลือ ~41.99M",
+      "peAvg5y": "ช่วง 15.9–19.8x (ราคาเฉลี่ยของปีงบ)",
+      "pbv": "BVPS ~$60.06 (ส่วนผู้ถือหุ้น $2.53B)",
+      "netIncomeFy": "FY25 (สิ้นสุด 31 ม.ค. 2569)",
+      "eps": "TTM GAAP · FY25: $25.64 · FY24: $25.34",
+      "revenue": "TTM · guidance FY26 โต 7.9–8.0%",
+      "grossMargin": "นิยาม StockAnalysis · Op. Margin TTM 12.5%",
       "beta": "ความผันผวนใกล้ตลาด"
     },
-    "hint": "ข้อมูล TTM / FY2025 (ม.ค. 2569)"
+    "hint": "TTM ถึง Q3 FY2026 (สิ้นสุด 31 ต.ค. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -183,164 +210,58 @@
         "growth": 5,
         "exitMultiple": 16,
         "divCum": 0,
-        "desc": "margin บีบต่อ แข่งดุ"
+        "desc": "แข่งขันกดมาร์จิน ตลาดให้ตัวคูณต่ำลง"
       },
       {
         "growth": 8,
         "exitMultiple": 17.9,
         "divCum": 0,
-        "desc": "rev re-accelerating ต่อ"
+        "desc": "โตตามแนวโน้ม บวก buyback"
       },
       {
         "growth": 11,
         "exitMultiple": 19,
         "divCum": 0,
-        "desc": "margin ฟื้น loyalty ขยาย"
+        "desc": "comp แข็งแรงต่อ มาร์จินฟื้น"
       }
     ],
     "exitDp": 1,
-    "note": "Base case อิง EPS เติบโต 8%/ปี จากฐาน TTM และ P/E ออก 17.9x (= มัธยฐาน 5 ปีงบ ไม่ใช่ตัวคูณปัจจุบัน) Bear case ราคาแทบไม่ขึ้นเพราะ margin หด P/E re-rate ลง 16x · Bull case ต้องอาศัย margin ฟื้น + loyalty expand <b>ไม่มีปันผลทุกกรณี</b> — ผลตอบแทนมาจาก capital gain ล้วน"
+    "note": "Base อิง EPS โต 8%/ปีจากฐาน TTM และ P/E ออก 17.9x (มัธยฐาน 5 ปีงบ) · Bear โต 5% และ P/E 16x · Bull โต 11% และ P/E 19x · ทุกกรณีไม่มีปันผล ผลตอบแทนมาจากราคาล้วน"
   },
   "analyst": {
-    "target": 631,
-    "n": null,
+    "target": 696.8,
+    "n": 25,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือน ต.ค. 68 อยู่ที่ $519.88 ก่อนพุ่งแรงจาก ธ.ค. 68 ($605.01) ถึงพีค <b>$684.79 ก.พ. 69</b> จากนั้นร่วงรุนแรงลงมาใกล้ 52w low (ช่วง 52 สัปดาห์ต่ำสุด $443.60) โดยปิดรายเดือน มิ.ย. 69 ที่ <b>$450.98</b> ก่อนฟื้นตัวกลับขึ้นมาเหนือ $500 ตั้งแต่ ก.ค. 69 · ราคาปลายกราฟสูงกว่าจุดเริ่มต้นเล็กน้อย สะท้อนความผันผวนสูงระหว่างทาง (สาเหตุของการร่วงในบทความนี้ไม่ได้ตรวจกับแหล่งปฐมภูมิรอบนี้)",
-    "valuation": "P/E TTM ($491.36) ต่ำกว่า Forward P/E ($518.92) เพราะ EPS TTM ยังไม่รวมการฟื้นตัวที่ประมาณการไว้ · ทั้งสองวิธีใช้ตัวคูณมัธยฐาน 17.9x ตัวเดียว = <b>ตระกูลเดียว (single-family valuation)</b> ไม่ใช่การยืนยันอิสระ · FV = เฉลี่ยสองวิธี ≈ $505 (กรอบ $491–$519) และไวต่อตัวคูณ: ทุก ±1x ของ P/E ≈ ±$28 ต่อ FV (ที่ 16x ≈ $451, ที่ 19.8x ≈ $559) · ไม่ใช้เป้านักวิเคราะห์เป็นขา FV (ใช้เป็นเพียงบริบท) · P/FCF ตัดออกเพราะไม่มีตัวคูณมัธยฐานที่วัดได้ · ไม่มี DDM เพราะ Ulta ไม่จ่ายปันผล คืนทุนผ่าน buyback ล้วน",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) — ราคาตึงกว่ามูลค่าเหมาะสม ยังไม่มีส่วนเผื่อ นักวิเคราะห์ 25 รายให้เป้าเฉลี่ย <b>$631</b> สูงกว่าราคาปัจจุบัน (เป็นแค่บริบทตลาด ไม่ใช่ส่วนของ FV) โซนสะสมที่น่าสนใจกว่าคือ <b>ใกล้ MOS 20% ที่ {{mos20}}</b>",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสมเล็กน้อย — ยังไม่มี Margin of Safety สำหรับ value investor",
-    "verdictHeadline": "คุณภาพดี ราคาตึงเล็กน้อย — รอโซนสะสม MOS ≥20% ที่ {{mos20}}",
-    "verdictBody": "Ulta Beauty คือค้าปลีกความงามอันดับ 1 ในสหรัฐ (1,505 สาขา, loyalty 44M สมาชิก, ROIC 26%) ราคาปรับตัวจากพีครายเดือน $684.79 (ก.พ. 69) ลงแตะจุดต่ำ ~$450.98 (มิ.ย. 69) ก่อนฟื้นขึ้นมาที่ {{px}} สะท้อนความกังวล margin compression และการแข่งขัน FV จากตัวคูณมัธยฐาน 17.9x (ตระกูล P/E เดียว) ราคาสูงกว่ามูลค่าเหมาะสมเล็กน้อย ยังไม่มี margin of safety จริงจัง (MOS {{mos}}) นักวิเคราะห์เป้า $631 ชี้ upside ระยะกลาง หาก revenue re-acceleration ต่อเนื่องและ margin ทรงตัว จุดเข้าซื้อที่น่าสนใจกว่าคือ MOS 20% ที่ <b>{{mos20}}</b>",
-    "strategy": "ราคาตึงเล็กน้อย เหมาะสำหรับถือระยะกลาง-ยาวที่เชื่อใน loyalty moat สำหรับ value investor แนะนำ <b>รอสะสมใกล้ {{mos30}}–{{mos20}} (MOS 30%–20%)</b> ระวัง margin compression เป็น risk หลักที่ต้องติดตาม Q-to-Q",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com / Yahoo Finance / Ulta Beauty Investor Relations / Macrotrends"
+    "chart": "ช่วง 52 สัปดาห์ราคาเคลื่อนไหวระหว่าง {{range52w.lo}}–{{range52w.hi}} ลงแรงช่วงกลางทางแล้วฟื้นตัวกลับ ผลตอบแทนรอบปีตามกราฟ {{chg}} · บริษัทประกาศผล Q3 FY2026 เมื่อ 3 ธ.ค. 2569 พร้อมปรับเพิ่มเป้าทั้งปี",
+    "valuation": "FV {{fv}} ถ่วงตามตระกูลสมมติฐาน: ขาอิงตลาด P/E ({{leg1}}) กับ EV/EBITDA ({{leg2}}) เฉลี่ยกันนับเป็นหนึ่งเสียง แล้วเฉลี่ยกับ DCF ({{leg3}}) อีกหนึ่งเสียง · สองขาแรกใช้ประวัติตัวคูณของ ULTA เอง จึงไม่ใช่หลักฐานอิสระจากกัน · DCF พึ่งสมมติฐานของผู้วิเคราะห์ (r 9.5%, โต 6%, terminal 2.5%) โดย terminal value คิดเป็นราว 73% ของมูลค่า · บริบท: EPS guidance FY26 กลางช่วง $29.15 × 17.9x ≈ $522 ยังต่ำกว่าราคาตลาด · เป้านักวิเคราะห์ไม่เป็นขา FV · ไม่มี DDM เพราะไม่จ่ายปันผล",
+    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}}) · นักวิเคราะห์ 25 รายให้เป้าเฉลี่ย {{analyst.target}} ซึ่งเป็นบริบทตลาด ไม่ใช่ส่วนของ FV · โซนสะสมที่เผื่อความผิดพลาดคือ <b>MOS 20% ที่ {{mos20}}</b>",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม จึงไม่มี Margin of Safety สำหรับนักลงทุนแบบ value",
+    "verdictHeadline": "ผลประกอบการแข็งแรง แต่ราคาเกินมูลค่าเหมาะสม รอ {{mos20}}",
+    "verdictBody": "Q3 FY2026 (สิ้นสุด 31 ต.ค. 2569) ยอดขาย $3.08B โต 7.8% comparable sales +5.8% โดยจำนวนธุรกรรม +4.0% และ EPS $5.90 โต 14.8% บริษัทปรับเป้าทั้งปีขึ้นเป็น EPS $29.05–29.25 อย่างไรก็ตามราคา {{px}} สูงกว่า FV {{fv}} (MOS {{mos}}) เพราะตลาดให้ตัวคูณสูงกว่าค่าเฉลี่ย 5 ปีของตัวเอง กำไร TTM เทียบราคาได้ P/E {{pe}} จุดเข้าที่น่าสนใจกว่าคือ <b>{{mos20}}</b>",
+    "strategy": "เหมาะกับผู้ถือที่เชื่อในความแข็งแรงของแบรนด์ร้านและพร้อมรับความผันผวน ส่วนนักลงทุนแบบ value ควร <b>รอสะสมช่วง {{mos30}}–{{mos20}} (MOS 30%–20%)</b> ติดตาม comparable sales ช่วงเทศกาล มาร์จิน และระดับหนี้ระยะสั้น",
+    "disclaimerSources": "แหล่งข้อมูล: ข่าวผลประกอบการ Q3 FY2026 ของ Ulta Beauty / StockAnalysis.com / Yahoo Finance / Retail Dive"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูล P/E เดียวกัน = 1 เสียง)"
+    "valHint": "เฉลี่ยตามตระกูล: (P/E + EV/EBITDA) ÷ 2 แล้วเฉลี่ยกับ DCF"
   },
   "catalysts": [
-    "<b>Loyalty Program 44M สมาชิก:</b> สร้าง switching cost สูง รายได้ 95% มาจากสมาชิก Ultamate Rewards",
-    "<b>Re-accelerating Revenue:</b> รายได้ FY25 +9.7% YoY และ TTM +11.2% — เร่งขึ้นจาก FY24 (+0.8%) บ่งชี้การฟื้นตัว demand",
-    "<b>Buyback โปรแกรมใหญ่:</b> หุ้นถัวเฉลี่ยลดจาก 54.8M (FY22) → 44.1M (TTM) หนุน EPS/Share เติบโตแม้ยอดขายชะลอ",
-    "<b>Prestige Beauty Growth:</b> ตลาด prestige/skincare โตเร็วกว่า mass — Ulta มีทั้งสองใน one-stop format",
-    "<b>Analyst Target $631:</b> consensus 25 ราย (Buy) สูงกว่าราคาปัจจุบัน",
-    "<b>ROIC 26%:</b> สูงกว่า cost of capital มาก — business ยังสร้าง economic value ได้ดี"
+    "<b>Q3 FY2026 แข็งแรง:</b> ยอดขาย +7.8% comparable sales +5.8% EPS +14.8% เป็น $5.90",
+    "<b>ปรับเป้าทั้งปีขึ้น:</b> ยอดขาย +7.9–8.0% comparable sales +4.4–4.5% กำไรดำเนินงาน +9.6–10.3% EPS $29.05–29.25",
+    "<b>ค่าใช้จ่ายดีขึ้น:</b> SG&A ต่อยอดขายลดจาก 29.4% เป็น 29.1% และ gross margin ขยับจาก 40.4% เป็น 40.5%",
+    "<b>Buyback:</b> 9 เดือนซื้อคืน 2.1M หุ้น ราว $1.2B เหลือวงเงิน $644.3M หุ้นปรับลดลดจาก 44.9M เป็น 42.6M",
+    "<b>ลูกค้าย้ายกลับ:</b> Retail Dive รายงานว่าความร่วมมือกับ Target สิ้นสุดเมื่อสิงหาคม และผู้บริหารระบุว่าการดึงลูกค้ากลับช่วยหนุนธุรกรรม"
   ],
   "risks": [
-    "<b>Margin Compression:</b> Operating margin หดจาก 16% (พีค) → 12.4% จากการแข่ง Sephora ใน Kohl's และ prestige brand expansion",
-    "<b>Discretionary Spending Risk:</b> ความงามเป็น discretionary — อ่อนไหวต่อ macro slowdown / consumer confidence",
-    "<b>Competition ทวีความรุนแรง:</b> Sephora (LVMH) รุกผ่าน Kohl's, prestige brand เปิด DTC, Amazon beauty section",
-    "<b>ไม่ปันผล:</b> ผู้ลงทุนที่ต้องการ income ไม่ได้ประโยชน์ระหว่างรอ",
-    "<b>Same-Store Sales ผันผวน:</b> comp sales มีโอกาสหดถ้า traffic ลดจากการแข่งขัน",
-    "<b>Valuation MOS ติดลบ:</b> MOS {{mos}} — ราคาสูงกว่ามูลค่าเหมาะสม ยังไม่มีส่วนเผื่อ ต้องการ execution ที่ดีต่อเนื่อง"
+    "<b>หนี้ระยะสั้นเพิ่ม:</b> $700M ณ สิ้น Q3 (ปีก่อน $552M) ใช้กับเงินทุนหมุนเวียนและการซื้อหุ้นคืน เงินสดเหลือ $239M",
+    "<b>มาร์จินระยะยาว:</b> Operating margin TTM 12.5% ต่ำกว่าระดับราว 16% ในช่วงก่อน",
+    "<b>ใช้จ่ายฟุ่มเฟือย:</b> ความงามอ่อนไหวต่อกำลังซื้อและความเชื่อมั่นผู้บริโภค",
+    "<b>การแข่งขัน:</b> Sephora ช่องทางออนไลน์ และผู้เล่นรายใหม่",
+    "<b>ภาษี:</b> อัตราภาษี Q3 ขึ้นเป็น 25.3% จาก 24.1% เพราะค่าใช้จ่ายภาษีรายการพิเศษระดับรัฐ (บริษัทไม่ได้ระบุผลต่อ EPS)",
+    "<b>Valuation:</b> MOS {{mos}} ไม่มีส่วนเผื่อ หากการเติบโตชะลอ ตัวคูณอาจหดเข้าหาค่าเฉลี่ย"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS (TTM) $27.45 × P/E เป้าหมาย 17.9x — มัธยฐานย้อนหลัง 5 ปีงบของ ULTA เอง (ช่วง 15.9–19.8x) มาจากประวัติ ไม่ได้ตั้งตาม P/E ปัจจุบัน",
-      "EPS $28.99 (FY2026E ปีงบสิ้นสุด ม.ค. 2570) × P/E เป้าหมาย 17.9x — ตัวคูณมัธยฐานตัวเดียวกับวิธี 1 จึงนับเป็นเสียงเดียวกัน · EPS ประมาณการจาก StockAnalysis forecast"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$631 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$31.78"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$34.58"
-          ],
-          [
-            "P/E ออก",
-            "17.9x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +11%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$37.54"
-          ],
-          [
-            "P/E ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      508.48,
-      618.98,
-      713.26
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • ไม่รวมปันผล (ไม่มี)",
-    "legend": [
-      {
-        "text": "ราคา ULTA",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 505,
-    "fvRange": [
-      491,
-      519
-    ],
-    "cards": {
-      "yield": {
-        "v": "ไม่ปันผล",
-        "d": "คืนทุนผ่าน buyback ล้วน"
-      }
-    }
-  },
-  "_sig": "sha256:9d3c2749cf9e306f240d493817fab4cda49d99297e86e5d0a71b89c8f5be9354"
+  "_sig": "sha256:5e383da2db9f27252b4d67f8a12fd536383ac9e16a61c422ba7b936372ca494a"
 }
