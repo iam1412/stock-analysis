@@ -12,12 +12,14 @@
       "P&C Insurance",
       "Specialty Lines"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "W.R. Berkley IR (SEC 8-K)"
+      "ผลประกอบการ W.R. Berkley Q3/2026 (InsuranceNewsNet)",
+      "ผลประกอบการ W.R. Berkley FY2025 (IR)",
+      "ประกาศปันผล 4 ธ.ค. 2026 (Finviz)"
     ],
     "themeLegacy": {
       "accent": "#1B3A6B",
@@ -95,26 +97,27 @@
   "fundamentals": {
     "eps": 4.86,
     "dps": 0.4,
-    "bvps": 25.31,
-    "shares": 388606339,
-    "peAvg5y": 13.6,
+    "bvps": 24.72,
+    "shares": 388827000,
+    "peAvg5y": 14.7,
     "revenue": 14900000000,
     "beta": 0.65,
     "fy": {
       "period": "FY2568",
       "netIncome": 1779000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (operating) Valuation",
       "inputs": {
-        "multiple": 13.6,
+        "multiple": 14.7,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "operating EPS TTM $4.86 (Q4/2025–Q3/2026) × 14.7x ซึ่งเป็นมัธยฐาน P/E บนฐาน operating EPS ของ FY2021–2025 (ราคาเฉลี่ยรายปี ÷ operating EPS ปรับ split แล้ว · ช่วง 13.0–16.3x · FY2021–2023 ใช้ตัวเลขตามประกาศเดิมที่ยังไม่ปรับนิยาม FX) · เป็นขาที่ยึดตลาด"
     },
     {
       "method": "pbv",
@@ -125,9 +128,10 @@
       },
       "override": {
         "roe": 20.2,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "operating ROE 9 เดือนแรกปี 2026 (annualized) ตามประกาศ Q3"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "(ROE 20.2% − g 5%)/(r 10% − g 5%) ≈ 3.04 × BVPS $24.72 (รวมหุ้นใน grantor trust) · r และ g เป็นสมมติฐานของผู้วิเคราะห์"
     }
   ],
   "fvWeights": null,
@@ -148,28 +152,28 @@
     ],
     "custom": [
       {
-        "label": "ROE / Combined Ratio",
-        "value": "~20.2% / 90.7%",
-        "note": "ROE TTM · CR FY2568 · 5 ปีเฉลี่ย ROE 20.4%",
+        "label": "Operating ROE / Combined Ratio",
+        "value": "20.2% / 90.5%",
+        "note": "9 เดือนแรกปี 2026",
         "tone": "pos"
       },
       {
-        "label": "Combined Ratio",
-        "value": "90.7%",
-        "note": "FY2568 · 5 ปีเฉลี่ย 89.9%",
+        "label": "Net Investment Income",
+        "value": "$1.21B",
+        "note": "9 เดือนแรกปี 2026 · +10.6% YoY",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~389M shares outstanding",
-      "pe": "GAAP diluted",
-      "peAvg5y": "มัธยฐาน FY2564–2568 · ช่วง 12.7–15.9x",
-      "pbv": "(StockAnalysis)",
-      "netIncomeFy": "สูงสุดเป็นประวัติการณ์ ปีที่ 5 ติดต่อกัน",
-      "eps": "TTM · FY2568 $4.45",
-      "bvps": "งวดล่าสุด (StockAnalysis) · ลดลงจาก $26.13 ที่รายงานเดิม",
-      "revenue": "Net premiums $3.12B/Q (Q1 2569)",
-      "yield": "{{dps}}/yr regular + special dividends",
+      "mcap": "~389M หุ้น (รวม grantor trust)",
+      "pe": "บน operating EPS",
+      "peAvg5y": "มัธยฐาน operating P/E FY2021–2025 · ช่วง 13.0–16.3x",
+      "pbv": "BVPS รวมหุ้น grantor trust",
+      "netIncomeFy": "FY2025 สถิติสูงสุด",
+      "eps": "operating TTM · GAAP TTM $4.73",
+      "bvps": "30 ก.ย. 2026 · ตัวเลขที่บริษัทแสดง (ไม่รวม trust) $25.87",
+      "revenue": "TTM · net premiums written Q3/2026 $3.27B",
+      "yield": "{{dps}}/ปี เฉพาะปันผลปกติ · ปี 2026 มีพิเศษเพิ่ม $1.50",
       "beta": "ความผันผวนต่ำกว่าตลาด"
     },
     "hint": "TTM"
@@ -182,155 +186,60 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
+        "growth": 0,
         "exitMultiple": 12,
         "divCum": 1.2,
-        "desc": "Soft market กดดัน premium rate · catastrophe loss สูง"
+        "desc": "เบี้ยแข่งขันแรง เบี้ยรับทรงตัว ภัยพิบัติสูง EPS ไม่โต"
       },
       {
-        "growth": 8,
+        "growth": 6,
         "exitMultiple": 14,
-        "divCum": 1.5,
-        "desc": "Hard market ต่อเนื่อง · premium growth + investment income record"
+        "divCum": 1.3,
+        "desc": "EPS โตใกล้ Q3/2026 (operating EPS +6.4% YoY) หนุนด้วยรายได้ลงทุนและซื้อหุ้นคืน"
       },
       {
-        "growth": 12,
+        "growth": 10,
         "exitMultiple": 16,
-        "divCum": 2,
-        "desc": "Specialty expansion · investment yield สูงต่อ · M&A เสริมขนาด"
+        "divCum": 1.5,
+        "desc": "underwriting รักษามาร์จิน เบี้ยกลับมาโตเร็ว และรายได้ลงทุนโตต่อ"
       }
     ],
     "exitDp": 0,
-    "note": "Base case ถือว่า hard market ยังคงอยู่ในหลายสายประกันเฉพาะทาง (cyber, marine, aviation) ประกอบกับ investment income ที่ยังได้ประโยชน์จากอัตราดอกเบี้ยสูง ซึ่งช่วยให้ EPS เติบโต ~8%/ปี · Bear case เกิดหาก catastrophe losses พุ่งสูงหลายเหตุการณ์ หรือ rate environment กลับมา soft · ทุก scenario ไม่รวม special dividends ซึ่ง WRB จ่ายไม่สม่ำเสมอ (FY2568 รวมพิเศษ $1.86/share)"
+    "note": "สมมติฐานของผู้วิเคราะห์ · Base ปรับลงจาก 8% เป็น 6%/ปี เพราะ net premiums written Q3/2026 โตเพียงราว 1% YoY · ปันผลรวมคิดเฉพาะปันผลปกติ ไม่รวมปันผลพิเศษ"
   },
   "analyst": {
-    "target": 69.4,
-    "n": null,
+    "target": 70.88,
+    "n": 17,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "WRB เคลื่อนไหวระหว่าง $63.54–$78.96 ตลอดปีที่ผ่านมา โดยทำ high ที่ $77–78 ช่วง ก.ย.–พ.ย. 2568 หลังจากนั้นย่อลงมาช่วง ม.ค.–พ.ค. 2569 กดต่ำสุดที่ ~$63.54 ในเดือน พ.ค. 2569 ก่อนจะ rebound กลับมาแถว {{px}} ปัจจุบัน ทรงตัวเมื่อเทียบรอบปี ต่ำกว่าตลาดโดยรวมเล็กน้อย แต่ business fundamentals แข็งแกร่ง — รายรับ underwriting record สูงสุดปีที่ 5 ติดต่อกัน",
-    "valuation": "ปรับโครง FV รอบนี้: ตัดขา Historical P/BV 3.2x เพราะเป็นตัวคูณที่อ้างเอง ไม่มีมัธยฐานที่วัดได้รองรับ และปรับขา P/E เป็นมัธยฐานที่วัดจริง 13.6x (เดิม 16x) · P/E ({{fvLow}}) อิงประวัติตลาด ส่วน Justified P/BV ({{fvHigh}}) อิงสมมติฐาน r/g ของผู้วิเคราะห์ — 2 ตระกูล ห่างกันไม่ถึง 2 เท่าจึงเฉลี่ยได้ · FV เฉลี่ย {{fv}} · ความไว: ถ้าใช้ P/E ขาเดียว ราคา {{px}} จะสูงกว่าขานั้นราว 6% ถ้าใช้ P/BV ขาเดียวราคาจะต่ำกว่าขานั้นราว 9% ⇒ ข้อสรุปว่า \"ถูก\" ขึ้นกับสมมติฐาน ROE 20% ที่คงอยู่ยาว",
-    "gauge": "ราคาปัจจุบัน {{px}} ใกล้เคียง เป้า Analyst ($69.4) และอยู่ต่ำกว่า Fair Value {{fv}} เพียงเล็กน้อย — ยังไม่ถึงโซน MOS 20% · เป้า analyst consensus ที่ $69.4 (Hold rating จาก 17 นักวิเคราะห์) ใกล้ราคาปัจจุบัน สะท้อนมุมมองระมัดระวัง · specialty insurer ที่มีประสิทธิภาพสูงมักซื้อขายที่ premium ต่อ sector average",
-    "mos": "MOS บาง — ราคาใกล้ Fair Value · ส่วนเผื่อยังไม่เพียงพอ ควรรอจุดซื้อ MOS 20%",
-    "verdictHeadline": "Specialty Insurer ชั้นนำ — ราคาใกล้ Fair Value ยังไม่มี MOS เพียงพอ",
-    "verdictBody": "W.R. Berkley Corporation เป็นหนึ่งใน specialty P&C insurers ที่มีประสิทธิภาพสูงที่สุดในอเมริกาเหนือ ด้วย combined ratio เฉลี่ย 89.9% ใน 5 ปีที่ผ่านมา และ ROE ระดับ 20%+ ที่คงเส้นคงวา สะท้อน underwriting discipline และ investment acumen ที่หาได้ยากในธุรกิจนี้ ราคาปัจจุบัน {{px}} ใกล้ Fair Value {{fv}} (MOS {{mos}}) ยังไม่มีส่วนเผื่อเพียงพอ เหมาะสำหรับนักลงทุนระยะกลาง-ยาวที่ต้องการ exposure กับ hard insurance market และ investment income ที่ยังได้ประโยชน์จาก higher-for-longer rate environment",
-    "strategy": "ราคาปัจจุบัน {{px}} ยังไม่ถึงโซน MOS 20% ({{mos20}}) ที่น่า aggressive · รอสะสมบนจุดอ่อนตัว หากราคาลงใกล้โซนดังกล่าวจะมี MOS ที่ดีขึ้นชัดเจน · ถือยาวได้หาก thesis (hard specialty market + high investment yield) ยังครบ",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา {{px}} ณ {{priceDate}}), StockAnalysis.com (EPS TTM $4.86, BVPS $25.31), StockTitan/SEC 8-K (Q4 2568/Q1 2569 results), W.R. Berkley IR (combined ratio, ROE, FY2568 annual)"
+    "chart": "กรอบ 52 สัปดาห์ของ WRB อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาปัจจุบัน {{px}} ({{chg}}) · ผลประกอบการ Q3/2026: operating EPS $1.17 (จาก $1.10) combined ratio 90.8% ส่วน GAAP EPS $1.14 ลดจาก $1.28 เพราะปีก่อนมีกำไรจากการลงทุน แต่ปีนี้ขาดทุน",
+    "valuation": "FV รอบนี้ใช้ operating EPS (ตัดกำไรขาดทุนจากการลงทุนและ FX) ทั้งตัวตั้งและตัวคูณ: ขา P/E {{leg1}} ยึดประวัติตลาด ส่วน Justified P/BV {{leg2}} ยึดสมมติฐาน r/g เฉลี่ยเป็น FV {{fv}} · ความไว (ตัวเลขสมมติของผู้วิเคราะห์): ถ้าใช้ BVPS ที่ไม่รวม grantor trust ($25.87) ขา P/BV จะเป็นราว $79 ถ้า r = 9% หรือ 11% ขา P/BV จะเป็นราว $94 หรือ $63 ถ้าใช้ฐาน GAAP (13.6x × $4.73) ขา P/E จะเป็นราว $64",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) จาก 17 ราย คำแนะนำรวม Hold",
+    "mos": "ราคาใกล้ Fair Value ไม่มีส่วนเผื่อความปลอดภัยที่มีนัย — จุด MOS 20% อยู่ที่ {{mos20}}",
+    "verdictHeadline": "Specialty insurer คุณภาพสูง แต่ราคาใกล้มูลค่า ยังไม่มีส่วนเผื่อ",
+    "verdictBody": "W.R. Berkley ทำ combined ratio 90.7% ในปี 2025 และ 90.5% ใน 9 เดือนแรกปี 2026 พร้อม operating ROE ราว 20% ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) สะท้อนคุณภาพนี้ไว้แล้ว ขณะที่การเติบโตของเบี้ยรับชะลอชัด ข้อสรุปอ่อนไหวต่อสมมติฐาน ROE ที่ต้องคงระดับสูงยาว",
+    "strategy": "ราคาปัจจุบัน {{px}} ยังห่างโซน MOS 20% ({{mos20}}) · รอสะสมเมื่อย่อ และติดตามผลไตรมาส 4 (ประกาศราว 25 ม.ค. 2027) ว่าเบี้ยรับกลับมาโตและ combined ratio ยังอยู่แถว 90% หรือไม่",
+    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance และ StockAnalysis.com (ราคา {{px}} ณ {{priceDate}}, เป้านักวิเคราะห์), ประกาศผลประกอบการ W.R. Berkley Q3/2026 (19 ต.ค. 2026) และ FY2025, ประกาศปันผล 4 ธ.ค. 2026"
   },
   "text": {
     "valHint": "เฉลี่ย 2 ตระกูล"
   },
   "catalysts": [
-    "<b>Hard market ต่อเนื่อง:</b> ตลาดประกันเฉพาะทางยังคงเป็น hard market ในหลาย segment โดยเฉพาะ cyber, marine, aviation และ construction — ให้ pricing power แก่ WRB ที่ focus specialty",
-    "<b>Investment income สูง:</b> อัตราดอกเบี้ยสูงช่วยให้ net investment income เติบโต +12.2% YoY ใน Q1 2569 ไปทำ record $404M/ไตรมาส — เป็น structural tailwind ต่อเนื่อง",
-    "<b>Underwriting discipline:</b> WRB รักษา combined ratio ที่ 89–91% มาหลายปี ดีกว่า sector average อย่างมีนัย บ่งชี้ถึง pricing discipline และ risk selection ที่เป็นเลิศ",
-    "<b>Decentralized model:</b> ~60 operating units แต่ละหน่วยมีความเป็นอิสระ ช่วยให้ปรับตัวได้เร็ว เข้าหรือออก specialty line ตามโอกาส ลดความเสี่ยงสมาธิ",
-    "<b>Founder-led quality:</b> William Berkley ในฐานะ Executive Chairman สร้างวัฒนธรรมการรับประกันภัยระยะยาว เน้นกำไรสุทธิมากกว่า premium growth ซึ่งหายากในธุรกิจนี้",
-    "<b>Book value growth:</b> BVPS เติบโต +26.7% YoY ใน FY2568 สูงที่สุดใน peer group — สะท้อน capital generation ที่แข็งแกร่งและ share buyback ที่มีวินัย"
+    "<b>Underwriting:</b> combined ratio 9 เดือนแรกปี 2026 อยู่ที่ 90.5% ดีขึ้นจาก 91.1% ปีก่อน",
+    "<b>รายได้ลงทุน:</b> net investment income 9 เดือน $1.21B โต 10.6% และบริษัทระบุว่าผลตอบแทนการลงทุนใหม่ยังสูงกว่าผลตอบแทนในพอร์ตอย่างมีนัย",
+    "<b>คืนทุน:</b> ซื้อหุ้นคืน 9 เดือน 6.47 ล้านหุ้น ($435M) และปันผลพิเศษปี 2026 รวม $1.50 ต่อหุ้น (ก้อนล่าสุด $1.00 จ่าย 28 ธ.ค. 2026)",
+    "<b>โครงสร้างกระจายอำนาจ:</b> หลายหน่วยธุรกิจเฉพาะทาง ปรับเข้าออกสายงานตามราคาเบี้ยได้",
+    "<b>Book value:</b> ปี 2025 มูลค่าบัญชีต่อหุ้นโต 26.7% ก่อนปันผลและซื้อหุ้นคืน"
   ],
   "risks": [
-    "<b>Catastrophe exposure:</b> หากเกิดภัยพิบัติขนาดใหญ่ (hurricane, wildfire, earthquake) หลายเหตุการณ์ในปีเดียวกัน combined ratio อาจกระโดดขึ้นเกิน 95% กดกำไรลงอย่างมีนัย",
-    "<b>Soft market cycle:</b> หากการแข่งขันเพิ่มขึ้นจาก capacity surplus ใน specialty market อาจทำให้ premium rate ลดลง กดดัน underwriting margin ในช่วง 2–3 ปีข้างหน้า",
-    "<b>Interest rate reversal:</b> หากอัตราดอกเบี้ยลดลงเร็ว investment income ที่เป็น key driver จะชะลอ — portfolio duration ~3–4 ปี จะ reprice ช้ากว่า market",
-    "<b>Analyst consensus ระมัดระวัง:</b> consensus target ~$69.4 (Hold) ใกล้ราคาปัจจุบัน สะท้อน upside ที่จำกัดในมุม Wall Street อาจมีแรงกด sentiment ในระยะสั้น",
-    "<b>Litigation / reserve risk:</b> specialty lines เช่น professional liability, D&O และ cyber มีความเสี่ยงจาก long-tail claims ที่ประเมินได้ยาก การ reserve ผิดพลาดอาจส่งผลต่องบการเงินล่าช้า"
+    "<b>เบี้ยรับชะลอ:</b> net premiums written Q3/2026 โตเพียงราว 1% YoY หากแข่งขันแรงขึ้นอาจกดมาร์จินในปีถัด ๆ ไป",
+    "<b>ภัยพิบัติ:</b> ความเสียหายจากภัยพิบัติ Q3/2026 $86M หากปีใดเกิดเหตุใหญ่หลายครั้ง combined ratio จะสูงขึ้นมาก",
+    "<b>ดอกเบี้ยลง:</b> พอร์ตตราสารหนี้ duration 3.3 ปี รายได้ลงทุนจะถูก reprice ลงเมื่อดอกเบี้ยลดต่อเนื่อง",
+    "<b>Reserve / long-tail:</b> สายความรับผิดมีหางยาว หากตั้งสำรองต่ำไปจะกระทบกำไรย้อนหลัง",
+    "<b>มูลค่า:</b> P/BV {{pbv}} ต้องอาศัย ROE สูงต่อเนื่อง และเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} อยู่ต่ำกว่าราคา"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS adj. $4.86 × P/E 13.6x — 13.6x คือมัธยฐาน P/E ย้อนหลัง FY2564–2568 (ราคาเฉลี่ยรายปี ÷ EPS diluted, 5 จุด ช่วง 12.7–15.9x) มาจากประวัติ ไม่ได้ตั้งจาก P/E ปัจจุบัน",
-      "P/BV เหมาะสม = (ROE 20.2% − g 5.0%)/(r 10.0% − g 5.0%) ≈ 3.04 × BVPS $25.31 — ROE TTM 20.2% ที่คงระดับ · r และ g เป็นสมมติฐานของผู้วิเคราะห์ (คนละตระกูลกับขา P/E ที่ยึดประวัติตลาด)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$69.4 (Hold · 17 นักวิเคราะห์)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา WRB",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.31"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$1.20"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.12"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$1.50"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.83"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      63.73,
-      85.71,
-      109.25
-    ]
-  },
-  "_sig": "sha256:1f49bb3935887b22f7c19396319366544097ac93873c0e1ae61f2e4670cf0365"
+  "_sig": "sha256:2e8d2a589f822b7cbb9df81f43c730553c3e9f5f28ddc81b51fc4de45b053ac5"
 }
