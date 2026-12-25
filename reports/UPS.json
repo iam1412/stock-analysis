@@ -10,14 +10,14 @@
     "sub": "US Domestic Package delivery • International Package • Supply Chain Solutions • \"What can Brown do for you?\" • Fit to Serve cost transformation program",
     "headerTags": [
       "Logistics & Delivery",
-      "Dividend Aristocrat"
+      "High Dividend"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "investors.ups.com"
+      "UPS earnings releases (SEC 8-K Ex.99.1)"
     ],
     "themeLegacy": {
       "accent": "#6B4226",
@@ -33,6 +33,9 @@
       "updated": "2026-09-22T01:46:25+07:00",
       "v2Hash": "c387d61b6e80",
       "prevHash": "feb8210eded0"
+    },
+    "litReasons": {
+      "$6.56": "EPS GAAP FY2025 ซึ่งบังเอิญเท่ากับปันผลต่อปี"
     }
   },
   "market": {
@@ -93,38 +96,36 @@
     }
   },
   "fundamentals": {
-    "eps": 7.2,
+    "eps": 6.9,
     "dps": 6.56,
-    "bvps": 18.54,
-    "shares": 850781582,
-    "epsForward": 7.2,
-    "roe": 29.6,
-    "revenue": 89900000000,
-    "opMargin": 9.2,
-    "fcf": 5500000000,
+    "bvps": 17.66,
+    "shares": 851469372,
+    "epsForward": 7.28,
+    "roe": 28.6,
+    "revenue": 91368000000,
+    "opMargin": 9.1,
+    "fcf": 6351000000,
     "fy": {
       "period": "FY2025",
-      "netIncome": 5570000000
+      "netIncome": 5572000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP EPS × มัธยฐานย้อนหลัง)",
+      "label": "P/E (adjusted EPS × มัธยฐาน adjusted P/E 5 ปี)",
+      "family": "market",
       "inputs": {
-        "multiple": 15.1,
+        "multiple": 15.8,
         "multipleSource": "median5y"
       },
-      "override": {
-        "eps": 6.56,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "EPS adjusted TTM {{eps}} = Q4/2025 $2.38 + 9 เดือน 2026 $4.52 · {{leg1.multiple}} = มัธยฐานของราคาเฉลี่ยรายปี ÷ adjusted EPS ปีงบ FY2021–FY2025 (15.8 / 14.5 / 19.5 / 17.8 / 13.8x · ตัวเลข EPS ตามที่บริษัทรายงานในปีนั้น) ฐานตัวคูณกับตัวตั้งจึงเป็น adjusted เหมือนกัน · ตัวคูณนี้ใกล้ P/E ปัจจุบันโดยบังเอิญ ที่มาคือมัธยฐานที่วัดจริง ไม่ใช่ราคาวันนี้"
     },
     {
       "method": "dcf",
       "label": "DCF (FCF to equity, 5 ปี)",
+      "family": "rg",
       "inputs": {
         "g1": 3,
         "years1": 5,
@@ -133,11 +134,11 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 5457000000,
+        "fcf": 5600000000,
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "FCF ปกติ $5.6B = เฉลี่ย CFO−capex ของ FY2023, FY2024, FY2025 และ TTM"
       },
-      "family": "rg"
+      "note": "สมมติฐานของเราเอง: FCF ฐาน $5.6B (เฉลี่ย CFO − capex ของ FY2023–FY2025 และ TTM ไม่รวมเงินขายสินทรัพย์) โต 3%/ปี 5 ปี, r 9%, g ปลาย 2.5% · FCF หลังดอกเบี้ยแล้วจึงไม่หักหนี้ซ้ำ · TV ราว 74% ของมูลค่า"
     }
   ],
   "fvWeights": null,
@@ -162,23 +163,23 @@
     "custom": [
       {
         "label": "EPS GAAP TTM",
-        "value": "~$5.38",
-        "note": "NI TTM $4.57B ÷ 851M หุ้น"
+        "value": "$5.19",
+        "note": "ต่างจาก adjusted จากค่าใช้จ่ายปรับโครงสร้างเป็นหลัก"
       }
     ],
     "notes": {
-      "mcap": "850M shares outstanding",
-      "peForward": "EPS คาดการณ์ FY2026: {{eps}}",
+      "mcap": "851M หุ้นรวมทุกคลาส",
+      "peForward": "บริษัทคาด adjusted EPS FY2026 ราว $7.28",
       "pbv": "(leverage สูง)",
-      "netIncomeFy": "EPS GAAP dil. {{dps}} (−2.8% vs FY2024 $6.75)",
-      "bvps": "D/E 1.90x (buyback ดัน ROE)",
-      "roe": "ROE สูงจาก leverage + buyback",
+      "netIncomeFy": "EPS GAAP dil. {{lit:$6.56}} (−2.8% จาก FY2024 $6.75)",
+      "bvps": "คำนวณจากหนี้ $30.5B และ D/E 2.03x",
+      "roe": "ROE สูงส่วนหนึ่งจาก leverage",
       "revenue": "FY2025: $88.7B (ลด 2.6% YoY)",
-      "opMargin": "Gross 22.4% · Net 5.1%",
+      "opMargin": "GAAP TTM · Q3/2026 adjusted 9.0%",
       "yield": "($1.64/ไตรมาส)",
-      "fcf": "ปันผลจ่ายจริง ~$5.6B/ปี สูงกว่า FCF"
+      "fcf": "CFO − capex TTM · ปันผลปี 2026 ราว $5.4B"
     },
-    "hint": "ข้อมูล ณ 22 ก.ย. 2569"
+    "hint": "งบล่าสุด Q3/2026 (สิ้นสุด 30 ก.ย. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -188,173 +189,59 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": -2,
+        "growth": -3,
         "exitMultiple": 12,
         "divCum": 19.68,
-        "desc": "Volume ลดต่อ, USPS หดตัว"
+        "desc": "ปริมาณพัสดุลดต่อ margin ไม่ฟื้น ตลาดให้ P/E ต่ำกว่าช่วงประวัติ"
       },
       {
         "growth": 5,
         "exitMultiple": 15,
         "divCum": 19.68,
-        "desc": "Cost saves เต็มที่, SMB เติบโต"
+        "desc": "ประหยัดต้นทุนจากการปรับโครงสร้างเห็นผล margin ฟื้นทีละขั้น"
       },
       {
-        "growth": 10,
+        "growth": 9,
         "exitMultiple": 18,
         "divCum": 19.68,
-        "desc": "Healthcare + B2B boom, margin ฟื้น"
+        "desc": "Healthcare และ International โตดี margin สหรัฐฟื้นชัด"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 6.56,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "ทุก scenario เริ่มจาก EPS GAAP FY2025 {{dps}} (ฐานเดียวกับมัธยฐาน P/E) โต −2% / +5% / +10% ต่อปี — Base ใช้ P/E ออก 15x ใกล้มัธยฐานย้อนหลัง 15.1x ส่วน Bear 12x ต่ำกว่าต่ำสุดในประวัติ 13.1x และ Bull 18x ปันผลรวม 3 ปี $19.68 เป็นส่วนสำคัญของผลตอบแทน — Bear case ยังเสียหายแม้รวมปันผลเพราะ de-rating จริงจัง ความเสี่ยงหลักคือ recession ที่กดดัน volume หนัก หรือ tariff ที่ทำให้ e-commerce อ่อนแอ หมายเหตุ: ปันผลคำนวณอิง {{dps}}/ปีคงที่ และปันผลปัจจุบันสูงกว่า FCF TTM จึงมีความเสี่ยงถูกปรับลดใน Bear"
+    "note": "ฐานคือ adjusted EPS TTM {{eps}} โต −3% / +5% / +9% ต่อปี · P/E ออก 12x / 15x / 18x เทียบช่วง adjusted P/E 13.8–19.5x (มัธยฐาน {{leg1.multiple}}) · ปันผลรวม 3 ปี $19.68 สมมติคงที่ปีละ {{dps}} · กรณี Bear อาจมีการลดปันผล ซึ่งจะทำให้ผลตอบแทนแย่กว่าที่แสดง"
   },
   "analyst": {
-    "target": 116.08,
-    "n": null,
+    "target": 115.92,
+    "n": 26,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ตามกราฟรายเดือน UPS อยู่แถว $96 ในเดือน ต.ค. 2568 ก่อนขึ้นไปทำจุดสูงสุด $115.96 ในเดือน ก.พ. 2569 แล้วย่อลงสู่ $98 ในเดือน มี.ค. 2569 จากนั้นแกว่งในกรอบ $104–$109 ช่วง เม.ย.–ส.ค. 2569 ก่อนอ่อนลงมาที่ {{px}} ณ {{priceDate}} กรอบ 52 สัปดาห์ $82–$122.41 · การลดปริมาณ Amazon (glide-down) เสร็จสิ้นเมื่อ มิ.ย. 2569 ตามที่ StockAnalysis สรุปไว้ และบริษัทเริ่มใช้โครงสร้างปฏิบัติการใหม่ตั้งแต่ 1 ก.ย. 2569",
-    "valuation": "FV = เฉลี่ยของ 2 วิธีคนละตระกูล (P/E ย้อนหลัง กับ DCF) ที่ $99.06 และ $103.36 ห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยได้ — กรอบล่าง $99 = ขา P/E, กรอบบน $108 = มัธยฐาน 15.1x × EPS consensus FY2026E {{eps}} (เป็นบริบท ไม่ใช่ขา) รอบนี้ตัดขา EV/EBITDA และ Forward P/E เดิมออก: EV/EBITDA อ้างตัวคูณ 10.8x/EBITDA ที่ตรวจซ้ำจากแหล่งที่เปิดไม่ได้ ส่วน Forward P/E ใช้ 18x ที่ตั้งเอง และ EPS adj. ที่ไม่ตรงฐาน GAAP ของมัธยฐาน เป้า consensus analyst ~$116 ใช้เป็นบริบทเทียบเท่านั้น ไม่ใช่ขาของ FV · ความไว: ถ้า P/E ใช้ 13.1x (ต่ำสุดในประวัติ) ขา P/E = $85.9 และ FV ≈ $95 (MOS ติดลบ) ถ้าใช้ 18x ขา P/E = $118.1 และ FV ≈ $111 ปันผล {{dps}}/ปี (~$5.6B) สูงกว่า FCF TTM $5.5B — yield สูงแต่ไม่มี cushion จาก FCF",
-    "gauge": "ราคา {{px}} ใกล้เคียงมูลค่าเหมาะสม {{fv}} ({{mos}}) — ยังไม่มีส่วนเผื่อความปลอดภัยที่มีนัย จุดเข้าซื้อที่มี MOS 20% คือ {{mos20}} และ MOS 30% คือ {{mos30}} ซึ่งต่ำกว่าราคาปัจจุบันชัดเจน dividend yield ~6.6% สูงมากสำหรับ blue-chip logistics แต่ปันผลสูงกว่า FCF TTM นักวิเคราะห์ 26 คน (Yahoo) ตั้งเป้าเฉลี่ย ~$116 — สูงกว่า FV ของเรา (เราไม่นับเป้านี้เป็นขา FV) ช่วง 52 สัปดาห์ $82–$122.41 ราคาปัจจุบันอยู่ค่อนไปทางล่างของกรอบ",
-    "mos": "MOS ต่ำ — ราคาใกล้มูลค่าเหมาะสม แทบไม่มีส่วนเผื่อ<br>เหมาะสำหรับ income investor ที่รับความเสี่ยงเรื่องปันผลสูงกว่า FCF",
-    "verdictHeadline": "UPS: Transformation Play + High Dividend — MOS ต่ำ",
-    "verdictBody": "United Parcel Service (NYSE: UPS) เป็น logistics giant ที่ผ่านการลดปริมาณ Amazon (เสร็จ มิ.ย. 2569) และกำลังเปลี่ยนไปเน้น SMB และ Healthcare ที่ margin สูงกว่า ที่ราคา {{px}} หุ้นเทรดใกล้ Fair Value {{fv}} ({{mos}}) และให้ dividend yield ~6.6% แต่ปันผลสูงกว่า FCF และกำไร GAAP ยังลดลง เหมาะกับ income investor ที่รอ turnaround และรับความเสี่ยงได้",
-    "strategy": "ยังไม่มี MOS ที่มีนัย — รอโซน MOS 20% ที่ {{mos20}} หรือ MOS 30% ที่ {{mos30}} ก่อนทยอยสะสม ผู้ถือเพื่อ income ควรติดตามว่าปันผลยังจ่ายไหวเทียบ FCF ติดตาม: (1) ผลงบ Q3-26 (คาด 27 ต.ค. 2569) (2) operating margin เทียบ FY2025 9.7% (3) ผลของโครงสร้างปฏิบัติการใหม่ (4) ผลกระทบ tariff ต่อ international UPS เป็นหุ้น \"slow but steady\" — ไม่เหมาะสำหรับ growth investor แต่ดีสำหรับ income + value investor ที่มี horizon 3-5 ปี",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา {{px}} ณ {{priceDate}}), StockAnalysis.com (EPS GAAP TTM $5.38, FY2025 $6.56, FCF TTM $5.5B, งบย้อนหลัง 5 ปี, forecast FY2026E $7.20)"
+    "chart": "ราคาล่าสุด {{px}} ณ {{priceDate}} กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · Q3/2026 (ประกาศ 27 ต.ค. 2569) รายได้ $22.9B (+6.7%) adjusted EPS $1.69 เทียบ $1.74 ปีก่อน GAAP EPS $1.37 และบริษัทปรับเป้าทั้งปีขึ้นเป็นรายได้ราว $92.6B กับ adjusted EPS ราว $7.28",
+    "valuation": "FV = เฉลี่ย 2 วิธีคนละตระกูล: P/E บน adjusted EPS ({{leg1}}) และ DCF ({{leg2}}) · ใช้ adjusted เพราะ GAAP TTM $5.19 ถูกกดด้วยค่าใช้จ่ายปรับโครงสร้าง (9 เดือนแรก $1.26/หุ้น) และด้อยค่า goodwill ($0.21/หุ้น) ค่าใช้จ่ายเหล่านี้บางส่วนเป็นเงินสดจริง และบริษัทบันทึกต้นทุน transformation ต่อเนื่องทั้งปี 2025 และ 2026 ตัวเลข adjusted จึงอาจดูดีกว่าความเป็นจริง<br>ความไว: P/E 13.8x–19.5x (ต่ำสุด–สูงสุดในประวัติ) ให้ขา P/E ราว $95–$135 และ FV ราว $101–$120 · DCF ถ้าใช้ FCF ฐาน FY2025 $4.8B จะได้ราว $90 (FV ราว $100) ถ้าใช้ TTM $6.35B จะได้ราว $120.2 (FV ราว $114.6) · DCF ผ่านเกณฑ์: FCF TTM เป็นบวก, TV ราว 74%, และช่วง FCF margin 5.4–9.3% เปลี่ยนค่าขาไม่ถึง 2 เท่า",
+    "gauge": "ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} ({{mos}}) จุดที่มี MOS 20% คือ {{mos20}} และ MOS 30% คือ {{mos30}} เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV",
+    "mos": "ไม่มีส่วนเผื่อความปลอดภัยที่เพียงพอ<br>ผลตอบแทนหลักมาจากปันผล ซึ่งความคุ้มครองยังบาง",
+    "verdictHeadline": "UPS: ปรับโครงสร้างอยู่ ปันผลสูงแต่คุ้มครองบาง",
+    "verdictBody": "UPS ลดปริมาณงาน Amazon และปรับโครงสร้างต้นทุน Q3/2026 margin ของ U.S. Domestic แบบ adjusted ดีขึ้นเป็น 7.0% จาก 6.4% แต่ margin รวมยังลดเป็น 9.0% จาก 10.0% ที่ราคา {{px}} เทียบ FV {{fv}} ({{mos}}) ปันผล {{yield}} จ่ายไหวตามแผนปี 2026 แต่เหลือส่วนเผื่อน้อย",
+    "strategy": "<b>ความคุ้มครองปันผล:</b> ปันผล {{dps}}/ปี คิดเป็นราว 95% ของ adjusted EPS TTM {{eps}}, ราว 90% ของคาดการณ์ FY2026 $7.28 และราว 126% ของ GAAP TTM $5.19 · ด้านเงินสด คาดจ่ายปันผลราว $5.4B เทียบ adjusted FCF ราว $6.1B (ราว 1.13 เท่า) ซึ่งนิยามของบริษัทรวมเงินขายสินทรัพย์ (9 เดือนแรก $473M) ส่วน CFO − capex TTM $6.35B คุ้มราว 1.2 เท่า บริษัทประกาศปันผลไตรมาส $1.64 (จ่าย 3 ธ.ค. 2569)<br>รอโซน {{mos20}} หรือต่ำกว่าก่อนสะสม ติดตามงบ Q4/2026 (คาด 26 ม.ค. 2570) margin สหรัฐ FCF และท่าทีต่อปันผลปี 2027",
+    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา {{px}} ณ {{priceDate}}), StockAnalysis.com (งบย้อนหลัง, เป้านักวิเคราะห์), UPS earnings releases ที่ยื่น SEC (Q3/2026 และ FY2021–FY2025)"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (คนละตระกูล)"
   },
   "catalysts": [
-    "<b>Amazon glide-down เสร็จสิ้น:</b> StockAnalysis ระบุว่าการลดปริมาณ Amazon เสร็จเมื่อ มิ.ย. 2569 บริษัทหันไปเน้นการเติบโตที่ทำกำไร (SMB/B2B/Healthcare)",
-    "<b>ลงทุนกลุ่มกำไรสูง:</b> มีแผนลงทุนกว่า $2B ถึงปี 2028 ใน International, Healthcare และ Supply Chain Solutions",
-    "<b>โครงสร้างปฏิบัติการใหม่:</b> เริ่มใช้ 1 ก.ย. 2569 มาตรฐานกระบวนการเดียวกันทุกภูมิภาค หวังลดต้นทุน",
-    "<b>ผลไตรมาสล่าสุด:</b> Q2 2026 รายได้และ adj. EPS สูงกว่าที่ตลาดคาด (ตามหน้าสรุป StockAnalysis)",
-    "<b>ปันผล ~6.6%:</b> $1.64/ไตรมาส ({{dps}}/ปี) ดึงดูด income investor แต่ต้องดูความยั่งยืนเทียบ FCF",
-    "<b>สัญญาภาครัฐ:</b> ได้รับสัญญา Transportation Command มูลค่า $2.72B"
+    "<b>บริษัทปรับเป้าปี 2026 ขึ้น:</b> รายได้ราว $92.6B, adjusted operating profit ราว $8.75B และคาด Q4 adjusted operating profit ราว $3.3B",
+    "<b>U.S. Domestic ฟื้น:</b> Q3/2026 รายได้ต่อชิ้น +6.1% adjusted margin 7.0% จาก 6.4%",
+    "<b>International:</b> Q3/2026 รายได้ +7.1% รายได้ต่อชิ้น +15.0% adjusted margin 14.9%",
+    "<b>กระแสเงินสดดีขึ้น:</b> 9 เดือนแรก adjusted FCF $4.22B จาก $2.74B และ capex ลดลง"
   ],
   "risks": [
-    "<b>รายได้ไม่โต / กำไรลด:</b> รายได้ FY2025 ลด 2.6% และ EPS GAAP ลดจาก $7.80 (FY2023) เป็น {{dps}} (FY2025) และ $5.38 (TTM) — Operating margin TTM 9.2% ต่ำกว่า FY2022 (14.3%)",
-    "<b>Tariff & Trade War:</b> ภาษีนำเข้ากดดัน cross-border e-commerce — ผลกระทบต่อ International segment และ Supply Chain Solutions",
-    "<b>Recession Risk:</b> UPS เป็น economic barometer — ภาวะถดถอยกดปริมาณทุก segment พร้อมกัน FCF อาจลดจนกดดัน dividend",
-    "<b>FedEx Competition & USPS Self-delivery:</b> FedEx ก็ pursuit SMB และ healthcare เช่นกัน ขณะที่ USPS พยายาม in-house delivery มากขึ้น",
-    "<b>Labor & Union Risk:</b> UPS Teamsters contract (IBT) — รอบถัดไปอาจมีการเจรจาที่ยาก ค่าแรงสูงขึ้นกระทบ margin",
-    "<b>Capital Allocation:</b> ปันผล ~$5.6B/ปี สูงกว่า FCF TTM $5.5B และ FY2025 FCF $4.8B; หนี้ $28.7B เทียบเงินสด $4.7B หากธุรกิจแย่ลง อาจต้องลดปันผลหรือเพิ่มหนี้"
+    "<b>ปันผลคุ้มครองบาง:</b> คาดจ่ายราว $5.4B เทียบ adjusted FCF ราว $6.1B หากเศรษฐกิจชะลอ อาจต้องลดปันผลหรือกู้เพิ่ม (หนี้ $30.5B เงินสด $6.8B)",
+    "<b>ค่าใช้จ่ายปรับโครงสร้าง:</b> บริษัทคาด transformation costs ปี 2026 ราว $1.4–1.6B โดย $1.2B เกี่ยวกับ Driver Choice Program",
+    "<b>ปริมาณพัสดุลด:</b> U.S. average daily volume Q3/2026 ลดเหลือ 15.62 ล้านชิ้นจาก 16.15 ล้าน",
+    "<b>Supply Chain Solutions:</b> Q3/2026 adjusted margin ลดเป็น 9.2% จาก 21.3% และมีการด้อยค่า goodwill $182M",
+    "<b>การค้าโลกและแรงงาน:</b> ภาษีนำเข้า เศรษฐกิจถดถอย การแข่งขัน และต้นทุนแรงงานกดดัน margin ได้"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $6.56 (FY2025 GAAP dil.) × P/E 15.1x — 15.1x คือมัธยฐานของ P/E (ราคาเฉลี่ยรายปี ÷ EPS) 5 ปีงบ FY2021–FY2025 (ช่วง 13.1–21.9x) ที่ controller วัดมา ไม่ได้ลอกจาก P/E ปัจจุบัน (~18x บน EPS TTM $5.38)",
-      "สมมติฐานของเราเอง: FCF TTM $5,457M โต 3%/ปี → ปี1–5 = $5,621 / 5,789 / 5,963 / 6,142 / 6,326M; r 9% · g ปลาย 2.5%; PV ปี1–5 = $23,097M; TV = 6,326×1.025÷0.065 = $99,759M, PV(TV) = $64,836M (TV = 74% ของมูลค่า); มูลค่าส่วนผู้ถือหุ้น $87,933M ÷ 850.78M หุ้น (FCF หลังดอกเบี้ยแล้วจึงไม่หักหนี้ซ้ำ)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$116.08 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.17"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$19.68"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.59"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$19.68"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.73"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$19.68"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      74,
-      114,
-      157
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (GAAP FY2025) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา UPS",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 101,
-    "fvRange": [
-      99,
-      108
-    ],
-    "cards": {
-      "pe": {
-        "v": "~17.5x",
-        "d": "EPS GAAP TTM $5.38 (dil.)",
-        "op": "pxOverBase",
-        "base": 5.38
-      }
-    }
-  },
-  "_sig": "sha256:d925750e526c574889f7a619b92a8881385e13269d4f008edff3a41744bf363b"
+  "_sig": "sha256:6c0aaee2db0bc38afd4d27cb37ac230c3f971f9de7c38c7403cdbc9811bd481d"
 }
