@@ -7,17 +7,18 @@
   "meta": {
     "company": "Insulet Corporation",
     "exchange": "NASDAQ",
-    "sub": "Medical devices • OmniPod 5 (tubeless insulin pump) • AID system (Automated Insulin Delivery) • Type 1 & 2 diabetes • International expansion • Recurring pod revenue",
+    "sub": "Medical devices • Omnipod 5 (tubeless insulin pump) • AID system (Automated Insulin Delivery) • Type 1 & 2 diabetes • International expansion • Recurring pod revenue",
     "headerTags": [
       "Healthcare / Medical Devices",
       "Diabetes Tech"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Insulet Q3 2026 earnings release (SEC ex-99.1, 4 พ.ย. 2569)",
+      "Insulet Q4/FY2025 8-K ex-99.1 (สำเนา StockTitan)",
       "StockAnalysis.com",
-      "Finviz.com"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#0096D6",
@@ -95,53 +96,49 @@
     }
   },
   "fundamentals": {
-    "eps": 5.34,
-    "bvps": 20.71,
-    "shares": 70200000,
-    "epsForward": 7.73,
-    "netIncome": 375000000,
-    "fcf": 294000000,
-    "roe": 25.8,
-    "roa": 10.4,
-    "revenue": 3050000000,
-    "grossMargin": 71.1,
+    "eps": 6.61,
+    "bvps": 22.76,
+    "shares": 69371043,
+    "epsForward": 7.51,
+    "netIncome": 462000000,
+    "fcf": 260000000,
+    "roe": 28.9,
+    "roa": 13.3,
+    "revenue": 3189000000,
+    "grossMargin": 71.9,
     "dps": 0,
-    "beta": 1.2,
-    "epsBasis": "gaap-ttm"
+    "beta": 1.06,
+    "epsBasis": "adj-ttm",
+    "ebitda": 693300000,
+    "netDebt": 454000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "Fwd P/E Valuation",
+      "label": "Forward P/E เทียบกลุ่ม",
       "inputs": {
-        "multiple": 23,
-        "multipleSource": "sector"
+        "multiple": 19.72,
+        "multipleSource": "peer",
+        "base": "epsForward",
+        "multipleRange": [
+          18.74,
+          27.58
+        ]
       },
-      "override": {
-        "eps": 7.73,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      }
+      "note": "มัธยฐาน forward P/E ของ DXCM, RMD, EW, BSX, SYK (StockAnalysis ณ 24 ธ.ค. 2569 · ช่วง 15.3–32.6x · กรอบ = ค่าลำดับที่ 2 และ 4) × EPS ล่วงหน้า (consensus แบบ adjusted) ตามนิยามเดียวกันของแหล่ง"
     },
     {
-      "method": "evsales",
-      "label": "EV/Revenue (Fwd)",
+      "method": "evebitda",
+      "label": "EV/EBITDA เทียบกลุ่ม",
       "inputs": {
-        "multiple": 3.5,
-        "multipleSource": "author"
+        "multiple": 16.78,
+        "multipleSource": "peer",
+        "multipleRange": [
+          15.8,
+          20.03
+        ]
       },
-      "override": {
-        "revenue": 3660000000,
-        "netDebt": 410000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      }
-    },
-    {
-      "method": "declared",
-      "label": "EV/FCF",
-      "inputs": {
-        "value": 119.8,
-        "basis": "other"
-      }
+      "note": "มัธยฐาน EV/EBITDA ของกลุ่มเดียวกัน (ช่วง 14.3–27.2x) × EBITDA TTM $693M ตามนิยาม StockAnalysis (ฐานเดียวกับ peer ไม่ใช่ adjusted EBITDA ของบริษัท) หักหนี้สุทธิ $454M"
     }
   ],
   "fvWeights": null,
@@ -167,19 +164,19 @@
       "beta"
     ],
     "notes": {
-      "mcap": "70.2 ล้านหุ้น · EV $10.32B",
-      "pe": "Fwd P/E ~18.3x",
-      "peForward": "Fwd EPS $7.73 · เติบโต +44.8%",
-      "pbv": "ROE 25.8%",
-      "netIncome": "Net margin 12.3%",
-      "eps": "Fwd EPS 2026: $7.73 (+44.8%)",
-      "fcf": "FCF yield ~3.0% · ลดจาก recall cost",
-      "roe": "ROIC ~15.3% · D/E 0.65",
-      "revenue": "+29.4% YoY · FY2025 $2.71B",
-      "grossMargin": "Op margin 16.9% · Net 12.3%",
-      "beta": "ผันผวนสูง · medtech growth stock"
+      "mcap": "69.4 ล้านหุ้น · EV ~$10.44B",
+      "pe": "ฐาน adjusted EPS TTM · GAAP TTM $6.13",
+      "peForward": "EPS ล่วงหน้า $7.51 (consensus)",
+      "pbv": "ส่วนผู้ถือหุ้น $1,579M ณ 30 ก.ย. 2569",
+      "netIncome": "Adjusted TTM · GAAP $429M",
+      "eps": "Adjusted TTM: Q4/25 $1.55 + 9M/26 $5.06",
+      "fcf": "OCF − capex TTM · 9M/26 $212M (9M/25 $330M)",
+      "roe": "ฐาน GAAP",
+      "revenue": "TTM · Q3/26 +19.2% YoY",
+      "grossMargin": "Op margin GAAP TTM 18.4%",
+      "beta": "5 ปี"
     },
-    "hint": "ข้อมูล TTM / FY2025 · ณ ส.ค. 2569"
+    "hint": "ข้อมูล TTM ถึง 30 ก.ย. 2569 (Q3 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -190,182 +187,60 @@
     "cases": [
       {
         "growth": 8,
-        "exitMultiple": 18,
+        "exitMultiple": 15,
         "divCum": 0,
-        "desc": "GLP-1 กัดกิน + guidance อ่อนต่อเนื่อง"
+        "desc": "การแข่งขันและยากลุ่ม GLP-1 กดการเติบโต ตลาดให้ P/E เท่าขอบล่างของกลุ่ม"
       },
       {
-        "growth": 20,
-        "exitMultiple": 23,
+        "growth": 18,
+        "exitMultiple": 20,
         "divCum": 0,
-        "desc": "OmniPod 5 ขยายสู่ T2D + EU ตามคาด"
+        "desc": "เติบโตใกล้เคียงแนวโน้มปีล่าสุดแบบชะลอลง P/E ใกล้มัธยฐานกลุ่ม"
       },
       {
-        "growth": 30,
+        "growth": 25,
         "exitMultiple": 27,
         "divCum": 0,
-        "desc": "Omnipod 5 ครอง AID + Asia breakout + FCF ฟื้นตัว"
+        "desc": "ต่างประเทศและ T2D โตแรงต่อ margin ขยาย ตลาดให้ premium"
       }
     ],
     "exitDp": 0,
-    "note": "การประมาณการ Base case อิง EPS Fwd 2026 ที่ $7.73 เติบโตต่อเนื่อง ~20%/ปี สอดคล้องกับ Street consensus ผลตอบแทนไม่มีปันผล ขึ้นอยู่กับ P/E ที่ตลาดให้ เมื่อกำไรเติบโต ความเสี่ยงหลัก GLP-1 อาจลด TAM ระยะยาว และตลาดยังกังวลแนวโน้มหลังงบ Q2/26 ที่ประกาศ 5 ส.ค. 2569"
+    "note": "EPS ฐานเป็น adjusted TTM $6.61 · บริษัทให้แนวโน้ม adjusted EPS ปี 2026 โตมากกว่า 30% (ณ 4 พ.ย. 2569) อัตราเติบโตและตัวคูณออกเป็นสมมติฐานของรายงาน ไม่มีปันผล"
   },
   "analyst": {
-    "target": 171.91,
-    "n": null,
+    "target": 167.36,
+    "n": 25,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "หุ้น PODD ปรับตัวลงอย่างหนักในช่วงปี 2568–2569 โดยเริ่มต้นที่ราวๆ $340 ใน ก.ค. 2568 ฟื้นตัวขึ้นมาแตะ $165 ในเดือน ก.ค. 2569 ก่อนร่วงลงอีกครั้งหลังประกาศงบไตรมาสล่าสุด (5 ส.ค. 2569) มาปิดที่ {{px}} ต่ำกว่าจุดสูงสุดเดิม $354.88 ถึง 60% แม้ EPS TTM เพิ่มขึ้นเป็น {{eps}} (+24% YoY) แต่ตลาดยังกังวลการแข่งขัน GLP-1 drugs, การชะลอตัวของตลาด US และผลจาก voluntary Medical Device Correction ขณะที่ตลาดต่างประเทศยังเติบโตแข็งแกร่ง",
-    "valuation": "วิธี Fwd P/E และ EV/Revenue ให้ผลใกล้เคียงกันที่ราว $177 สอดคล้องกับ multiple ที่ตลาด de-rate ลงมาหลังงบ Q2/26 ส่วนวิธี EV/FCF ให้ค่าต่ำกว่ามากที่ $120 เพราะใช้ FCF TTM ที่ถูกกดดันจาก recall cost one-time มูลค่าเหมาะสมเฉลี่ย {{fv}} ต่ำกว่า Consensus analyst target {{analyst.target}} (22 นักวิเคราะห์) เล็กน้อย ควรปรับขึ้นถ้า FCF ฟื้นตัวหลัง recall cost หมดผลกระทบ และปรับลดถ้า GLP-1 competition กัดกินตลาดมากกว่าคาด",
-    "gauge": "ราคา {{px}} ยังอยู่ต่ำกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}}) ยังไม่ถึงโซน MOS 20% ที่ {{mos20}} หลังราคาร่วงแรงต่อเนื่องหลังงบ Q2/26 นักวิเคราะห์ 22 คนมองเป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) สูงกว่า FV ของเราเล็กน้อย บ่งชี้ว่าตลาดยังมองบวกกว่าการคำนวณ conservative ของเราเล็กน้อย",
-    "mos": "ราคาต่ำกว่ามูลค่าเหมาะสมเล็กน้อย — margin of safety จำกัด รอราคาลงมาใกล้โซน MOS 20% ก่อนสะสมหนัก",
-    "verdictHeadline": "PODD: OmniPod Leader ราคาร่วงต่อหลังงบ Q2/26 — MOS จำกัด รอจังหวะสะสมเพิ่ม",
-    "verdictBody": "Insulet Corporation เป็นผู้นำตลาด tubeless insulin pump ที่แท้จริงด้วย OmniPod 5 AID system ที่มีเศรษฐศาสตร์คล้าย SaaS (gross margin ~71%, recurring pod revenue) EPS TTM เพิ่มขึ้นเป็น {{eps}} (+24% YoY) แต่ราคาร่วงต่อเนื่องอีก ~15% หลังประกาศงบไตรมาสล่าสุด (5 ส.ค. 2569) ปิดที่ $141.17 ต่ำกว่าจุดสูงสุดเดิม $354.88 ถึง 60% ทำให้เกิด MOS เพียง {{mos}} จาก Fair Value {{fv}} นักวิเคราะห์ 22 คนมองเป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) สูงกว่า FV ของเราเล็กน้อย สะท้อนว่าตลาดยังมองบวกกว่าการคำนวณ conservative ของเรา ความเสี่ยงหลักคือ GLP-1 กัดกิน T2D TAM ระยะยาว แต่ T1D ยังต้องใช้ insulin ไม่เปลี่ยน และ international growth ยังแข็งแกร่ง",
-    "strategy": "ราคาปัจจุบัน {{px}} ยังไม่ถึงโซน MOS 20% ({{mos20}}) — margin of safety ปัจจุบันจำกัด ({{mos}}) เหมาะทยอยสะสมเบา ๆ เท่านั้น รอราคาลงมาใกล้ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%, deep value) ก่อนสะสมหนัก ระวัง: ไม่เหมาะสำหรับ value investor แบบ conservative เพราะความเสี่ยง GLP-1 และปฏิกิริยาตลาดต่องบล่าสุดยังไม่นิ่ง ผลตอบแทนขึ้นอยู่กับ EPS growth ที่ต้องการ ~20%+ ต่อปีในระยะ 3 ปี",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา $140.07 ณ 21 ก.ย. 2569 · ราคาย้อนหลัง ~1 ปี), StockAnalysis.com (งบการเงิน TTM/FY2025 · analyst consensus · forecast)"
+    "chart": "ราคา {{px}} เปลี่ยนแปลง {{chg}} โดยกรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ขณะที่ผลประกอบการยังโต: ไตรมาส 3/2026 รายได้ $842M (+19.2%) adjusted EPS $1.99 เทียบ $1.24 ปีก่อน (GAAP $2.03)",
+    "valuation": "ใช้ 2 วิธีที่เป็นอิงตลาดทั้งคู่ (forward P/E และ EV/EBITDA เทียบ DXCM, RMD, EW, BSX, SYK กำหนดรายชื่อและใช้ค่ามัธยฐานก่อนคำนวณ) ได้ {{leg1}} และ {{leg2}} เฉลี่ยเป็น {{fv}} ไม่ใช้ DCF เป็นขา FV · ความไว: หากใช้ adjusted EBITDA TTM ของบริษัท $809M (บวกกลับค่าตอบแทนเป็นหุ้นและรายการพิเศษ) กับตัวคูณเดียวกัน ขา EV/EBITDA จะอยู่ราว $189 และ FV ราว $169 แต่ฐานนั้นไม่ตรงกับตัวเลขของ peer จึงไม่ใช้เป็นฐานหลัก · ตัวคูณกลุ่มกระจายกว้าง (P/E 15–33x)",
+    "gauge": "ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) · โซน MOS 20% อยู่ที่ {{mos20}} · เป้าเฉลี่ยนักวิเคราะห์ 25 ราย {{analyst.target}} ({{analyst.pct}})",
+    "mos": "ส่วนเผื่อความปลอดภัยเทียบ FV อยู่ที่ {{mos}} และผลขึ้นกับตัวคูณของกลุ่มเปรียบเทียบมาก รอราคาใกล้ {{mos20}} จึงมีกันชนพอ",
+    "verdictHeadline": "PODD: กำไร Q3 ดีกว่าปีก่อนชัด แต่ส่วนเผื่อความปลอดภัยยังบาง",
+    "verdictBody": "Insulet เป็นผู้ผลิตปั๊มอินซูลินแบบไร้สาย Omnipod ที่มีรายได้ pod ต่อเนื่อง adjusted EPS TTM {{eps}} และ gross margin ราว 72% บริษัทให้แนวโน้มปี 2026 รายได้โต 21–22% (constant currency) และ adjusted EPS โตมากกว่า 30% พร้อมอนุมัติโครงการซื้อหุ้นคืน $1,000M (คาดใช้ราว $400M ใน Q4) มูลค่าเหมาะสม {{fv}} จากตัวคูณกลุ่ม ให้ MOS {{mos}} ความเสี่ยงคือการแข่งขัน การแก้ไขอุปกรณ์ (medical device correction) และการชะลอของตลาดสหรัฐฯ",
+    "strategy": "ที่ราคา {{px}} MOS {{mos}} เหมาะถือหรือทยอยสะสมเพียงเล็กน้อย รอ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%) จึงเพิ่มน้ำหนัก ติดตามการเติบโตในสหรัฐฯ และผลของ medical device correction · การซื้อหุ้นคืน: สมมติฐานของรายงานว่าใช้ $400M ที่ราคาใกล้ {{px}} จะลดหุ้นราว 2.8 ล้านหุ้นและเพิ่มหนี้สุทธิเท่ากัน ขา EV/EBITDA เปลี่ยนไม่ถึง 1%",
+    "disclaimerSources": "แหล่งข้อมูล: Insulet Q3 2026 earnings release (4 พ.ย. 2569) และ Q4/FY2025 release, StockAnalysis.com (ราคา งบ TTM ตัวคูณกลุ่ม consensus), Yahoo Finance"
   },
   "text": {
-    "chartHint": "ก.ค. 2568 – ก.ค. 2569"
+    "chartHint": "ราคารายเดือน ~1 ปีล่าสุด"
   },
   "catalysts": [
-    "<b>OmniPod 5 AID ขยายสู่ Type 2 Diabetes:</b> ตลาด T2D ใหญ่กว่า T1D 10 เท่า FDA clearance ใหม่เปิดตลาดใหม่ขนาดใหญ่ — รายได้จาก T2D เพิ่งเริ่มต้น",
-    "<b>International Expansion:</b> ยุโรปและเอเชียเติบโตเร็วกว่า US ระบบ OmniPod 5 ได้รับ CE mark และกำลังขยายใน markets ใหม่อย่างต่อเนื่อง",
-    "<b>Algorithm Enhancement FDA-Cleared:</b> US rollout อัลกอริทึมใหม่สำหรับ OmniPod 5 AID — ปรับปรุง Time-in-Range ให้ผู้ใช้ ทำให้ switching cost สูงขึ้น",
-    "<b>Recurring Revenue Model:</b> Pod ต้องเปลี่ยนทุก 3 วัน สร้าง revenue stream ที่คาดเดาได้และ margin สูง gross margin ~71% เป็น SaaS-like economics",
-    "<b>FCF สะสมได้ต่อเนื่องแม้มี one-time cost:</b> FCF จาก $70M (FY23) → $305M (FY24) → $378M (FY25) → $294M (TTM, ลดชั่วคราวจาก recall cost) — พื้นฐานยัง generate เงินสดได้แข็งแกร่ง",
-    "<b>Analyst Consensus ยังเป็นบวก:</b> 22 นักวิเคราะห์ เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน) สะท้อนมุมมองว่าราคาที่ร่วงมาอาจ overreact ต่อความเสี่ยงระยะสั้น"
+    "<b>International Omnipod:</b> ไตรมาส 3/2026 รายได้ $266M โต 31.7% (33.0% constant currency) และบริษัทปรับแนวโน้มทั้งปีเป็น 32–33%",
+    "<b>Type 2 Diabetes:</b> การขยายฐานผู้ใช้ Omnipod 5 ในกลุ่มเบาหวานชนิดที่ 2 เป็นตลาดที่ใหญ่กว่าชนิดที่ 1",
+    "<b>Margin ขยาย:</b> adjusted operating margin ไตรมาส 3 อยู่ที่ 22.0% (+490 bps) และเป้าทั้งปีขยายราว 150 bps",
+    "<b>Recurring Revenue:</b> pod ต้องเปลี่ยนสม่ำเสมอ สร้างรายได้ต่อเนื่อง gross margin ราว 72%",
+    "<b>ซื้อหุ้นคืน:</b> โครงการ $1,000M คาดใช้ราว $400M ใน Q4/2026 จากเงินสดที่มี"
   ],
   "risks": [
-    "<b>GLP-1 Competition Risk:</b> ยา semaglutide (Ozempic/Wegovy) และ tirzepatide ลด insulin dependence ในผู้ป่วย T2D อาจกดดัน TAM ระยะยาว แม้ T1D ยังต้องใช้ insulin",
-    "<b>Medical Device Correction:</b> Voluntary recall สำหรับ OmniPod lot บางรุ่น ค่าใช้จ่ายสูงสุด $50M กดดัน margin ระยะสั้น และสร้างความกังวลด้าน brand",
-    "<b>Valuation ยังลุ้นทิศทาง Multiple:</b> P/E TTM 26.4x ลดลงจากเดิมมากแล้ว แต่ราคาลงมาแล้วถึง 60% จากจุดสูงสุด หากการเติบโตชะลอต่อ multiple compression อาจรุนแรงเพิ่มอีก",
-    "<b>US Market Slowdown:</b> รายได้ US ชะลอตัวขณะที่ International ยังแข็งแกร่ง การแข่งขันจาก Tandem Diabetes และ Medtronic MiniMed เพิ่มขึ้น",
-    "<b>Currency Risk:</b> รายได้ต่างประเทศสัดส่วนสูงและเพิ่มขึ้น USD แข็งค่าจะกดดัน reported revenue",
-    "<b>Supply Chain / Manufacturing:</b> การผลิต pod ต้องการ precision manufacturing สูง disruption หรือ QC issue กระทบ recurring revenue ได้ทันที"
+    "<b>Medical Device Correction:</b> บริษัทออกการแก้ไขอุปกรณ์โดยสมัครใจใน มี.ค. และ พ.ค. 2026 ผลสุทธิต่อกำไรขั้นต้น 9 เดือน $26.4M และยังระบุเป็นความเสี่ยง",
+    "<b>US ชะลอ:</b> รายได้ Omnipod สหรัฐฯ Q3 โต 14.7% ต่ำกว่าภาพรวม การแข่งขันในปั๊มอินซูลินเพิ่มขึ้น",
+    "<b>GLP-1:</b> ยากลุ่มนี้อาจลดความจำเป็นใช้อินซูลินในผู้ป่วยชนิดที่ 2 บางส่วนในระยะยาว",
+    "<b>FCF ลดลง:</b> FCF 9 เดือน $212M เทียบ $330M ปีก่อน โดย capex เพิ่มเป็น $114M",
+    "<b>Multiple compression:</b> การเติบโตชะลออาจทำให้ตลาดให้ตัวคูณต่ำลง",
+    "<b>ค่าเงินและการผลิต:</b> รายได้ต่างประเทศมีสัดส่วนสูง และปัญหาคุณภาพหรือการผลิต pod กระทบรายได้ประจำโดยตรง"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "adj. EPS $7.73 (Fwd 2026) × P/E 23x — ลดจากเดิม 35x สะท้อน multiple de-rating ทั่วเซกเตอร์ medtech growth หลังราคาร่วงและความกังวล GLP-1/recall",
-      "Fwd Revenue 2026 $3.66B × 3.5x EV/Revenue = EV $12.83B; หัก Net debt $0.41B ÷ 70.2M shares — ลด multiple จากเดิม 5x ตามการเติบโตที่ชะลอ (+29.4% → คาด ~+20%)",
-      "FCF TTM $294M × 30x EV/FCF = EV $8.82B; หัก Net debt $0.41B ÷ 70.2M shares — FCF TTM ลดจาก FY25 ($378M) เพราะ recall cost one-time กดดันฐาน FCF"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$171.91 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.73"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +20%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.23"
-          ],
-          [
-            "P/E ออก",
-            "23x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +30%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$11.73"
-          ],
-          [
-            "P/E ออก",
-            "27x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      121,
-      212,
-      317
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$5.34 • ไม่มีปันผล",
-    "legend": [
-      {
-        "text": "ราคา PODD",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 158,
-    "fvRange": [
-      120,
-      178
-    ],
-    "legValues": [
-      null,
-      176.85,
-      null
-    ],
-    "cards": {
-      "yield": {
-        "v": "ไม่มี",
-        "d": "PODD ไม่จ่ายปันผล · reinvest growth"
-      }
-    },
-    "rets": {
-      "texts": [
-        "−14.3% รวม 3 ปี",
-        "+50.2% รวม 3 ปี (~14.5% CAGR)",
-        "+124.5% รวม 3 ปี (~31.1% CAGR)"
-      ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": false
-    }
-  },
-  "_sig": "sha256:4c48dcab60803e51e117e1c11a99c383a28b6f23a87928f521579cb1321519b3"
+  "_sig": "sha256:7d86bd2e8f7d2d3f00454ac77a32434331cadba49de9bade437a6754fcd4d667"
 }
