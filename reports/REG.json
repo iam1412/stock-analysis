@@ -7,17 +7,18 @@
   "meta": {
     "company": "Regency Centers Corporation",
     "exchange": "NYSE",
-    "sub": "Grocery-Anchored Retail REIT • 480+ Shopping Centers • ~59M sq ft • Kroger • Publix • Whole Foods • Sprouts • Merged with Urstadt Biddle (2023) → เพิ่มพอร์ตตะวันออกเฉียงเหนือ • Credit rating สูงสุดในกลุ่ม (Moody's A3, S&P A-) • REIT วัดมูลค่าด้วย P/E ประวัติ + DDM (ตรวจเทียบด้วย P/AFFO)",
+    "sub": "Grocery-Anchored Retail REIT • 480+ Shopping Centers • ~59M sq ft • Kroger • Publix • Whole Foods • Sprouts • Merged with Urstadt Biddle (2023) → เพิ่มพอร์ตตะวันออกเฉียงเหนือ • Credit rating Moody's A3, S&P A- • REIT วัดมูลค่าด้วย P/Core Operating Earnings ประวัติ + DDM",
     "headerTags": [
       "Real Estate • REIT",
       "Grocery-Anchored Retail"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Regency Centers Q3 2026 earnings release (5 พ.ย. 2569)",
+      "Regency Centers Q4/FY2025 earnings release",
       "StockAnalysis.com",
-      "Google Finance",
-      "Regency Centers IR"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#0d9488",
@@ -93,32 +94,34 @@
     }
   },
   "fundamentals": {
-    "dps": 3.02,
-    "bvps": 36.44,
-    "shares": 186547145,
-    "occupancy": 96.6,
-    "revenue": 1650000000,
-    "eps": 2.97,
-    "epsBasis": "gaap-ttm"
+    "dps": 3.2,
+    "shares": 186547114,
+    "occupancy": 97,
+    "eps": 2.79,
+    "epsBasis": "gaap-ttm",
+    "ffoPerShare": 4.62,
+    "ffoBasis": "coreFfo"
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง 5 ปี)",
+      "method": "pffo",
+      "label": "P/Core Operating Earnings (มัธยฐาน 5 ปีของ REG)",
       "inputs": {
-        "multiple": 30.2,
+        "multiple": 16.32,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "Core Operating Earnings TTM $4.62 = FY2025 $4.41 + 9M2026 $3.50 − 9M2025 $3.29 · ตัวคูณ = ราคาเฉลี่ยรายปี ÷ Core OE/sh FY2021–25 แล้วเอามัธยฐาน (ต่ำสุด FY2023 สูงสุด FY2021)"
     },
     {
-      "method": "declared",
-      "label": "DDM / Gordon Growth Model",
+      "method": "ddm",
+      "label": "DDM / Gordon Growth",
       "inputs": {
-        "value": 82.37,
-        "basis": "other"
+        "g": 3.5,
+        "r": 7.3
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D0 = ปันผลรายปี $3.20 ($0.80 ต่อไตรมาส) × (1+g) · r และ g เป็นสมมติฐานของเรา คงเดิมจากรอบก่อน"
     }
   ],
   "fvWeights": null,
@@ -138,223 +141,126 @@
         "key": "yield",
         "tone": "pos"
       },
-      "revenue",
       "custom:5",
-      "pbv",
       "custom:6"
     ],
     "custom": [
       {
-        "label": "AFFO/sh (FY2025A)",
-        "value": "$3.83",
-        "note": "Primary valuation metric — ใช้ P/AFFO แทน P/E",
+        "label": "Core OE/sh (TTM)",
+        "value": "$4.62",
+        "note": "ฐานของขา P/Core OE · guidance FY2026 $4.65–$4.67",
         "tone": "pos"
       },
       {
-        "label": "FFO/sh (2026E)",
-        "value": "$4.83–$4.87",
-        "note": "Nareit FFO guidance midpoint $4.85 (+4.5% YoY)",
+        "label": "Nareit FFO/sh (2026E)",
+        "value": "$4.86–$4.88",
+        "note": "guidance ปรับ 5 พ.ย. 2569 (เดิม $4.84–$4.88)",
         "tone": "neu"
       },
       {
-        "label": "P/AFFO (current)",
-        "value": "~19.0x",
-        "note": "อิง AFFO FY25A $3.83 — บริบท ไม่ใช่ขาของ FV",
+        "label": "AFFO/sh (TTM)",
+        "value": "~$3.99",
+        "note": "คำนวณเองจากยอด AFFO และหุ้นถัวเฉลี่ยในประกาศผลประกอบการ — บริบท ไม่ใช่ขาของ FV",
         "tone": "neu"
       },
       {
         "label": "Same-Property NOI Growth",
-        "value": "+4.4%",
-        "note": "YoY Q1 2569 — สูงกว่าค่าเฉลี่ยกลุ่ม",
+        "value": "+5.1%",
+        "note": "Q3 2569 (YTD +4.4% · guidance ปี 4.25%+)",
         "tone": "pos"
       },
       {
         "label": "Leasing Spreads",
-        "value": "+12.1% / +24.3%",
-        "note": "Cash / straight-line, blended Q1 2569",
+        "value": "+11.9% / +21.8%",
+        "note": "Cash / straight-line, Q3 2569",
         "tone": "pos"
       },
       {
-        "label": "Net Debt / EBITDA",
-        "value": "~4.89x",
-        "note": "A3(Moody's)/A-(S&P) — leverage ต่ำสุดในกลุ่ม",
+        "label": "Net Debt+Pref / EBITDAre",
+        "value": "4.9x",
+        "note": "pro-rata ณ 30 ก.ย. 2569 · A3 (Moody's) / A- (S&P)",
         "tone": "pos"
       },
       {
-        "label": "ROE / Beta",
-        "value": "~8.0% / 0.82",
-        "note": "Beta ต่ำกว่าตลาด — defensive income profile"
+        "label": "GAAP EPS (TTM)",
+        "value": "$2.79",
+        "note": "รวมด้อยค่า $65.1M ใน Q3 2569 · guidance FY2026 $2.31–$2.33",
+        "tone": "neu"
       }
     ],
     "notes": {
       "mcap": "186.55M หุ้น (รวมทุกคลาส)",
-      "occupancy": "Anchors 98.2% • Shop spaces 94.1% (Q1 2569)",
-      "yield": "{{dps}}/sh ปี ($0.755/qtr)",
-      "revenue": "ค่าเช่าขั้นต่ำ + recoveries + อื่นๆ",
-      "pbv": "BVPS ~{{bvps}} — premium สะท้อน NAV เติบโต"
+      "occupancy": "Leased (same property) · Anchor 98.5% • Shop 94.6% • Commenced 95.1% (Q3 2569)",
+      "yield": "{{dps}}/sh ปี ($0.80/ไตรมาส ขึ้น 6%)"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 — REIT ใช้ FFO/AFFO เป็นบริบท, FV ใช้ P/E ประวัติ + DDM"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 (งบ Q3 2569) — FV ใช้ P/Core OE ประวัติ + DDM"
   },
   "scenarios": {
     "years": 3,
     "divIncluded": true,
     "perYear": null,
-    "driver": "eps",
-    "exitMetric": "pe",
+    "driver": "ffo",
+    "exitMetric": "pffo",
+    "exitDp": 1,
     "cases": [
       {
         "growth": 0,
-        "exitMultiple": 23,
-        "divCum": 9.06,
-        "desc": "Rate สูงต่อ, EPS ทรงตัว, multiple ลงต่ำสุดในช่วง 5 ปี"
+        "exitMultiple": 15.8,
+        "divCum": 9.6,
+        "desc": "ดอกเบี้ยสูงต่อ Core OE ทรงตัว ตัวคูณลงไปต่ำสุดในช่วง 5 ปี (FY2023)"
       },
       {
         "growth": 4,
-        "exitMultiple": 25.5,
-        "divCum": 9.34,
-        "desc": "Same-property NOI +4%, rate ลด, multiple ระดับ FY2025 (25.5x)"
+        "exitMultiple": 16.3,
+        "divCum": 9.9,
+        "desc": "Core OE โต ~4%/ปี ตัวคูณอยู่ที่ระดับมัธยฐาน 5 ปี"
       },
       {
         "growth": 6,
-        "exitMultiple": 30.2,
-        "divCum": 9.52,
-        "desc": "Re-rating สู่มัธยฐาน 5 ปี, redevelopment upside, rate ลดแรง"
+        "exitMultiple": 17.4,
+        "divCum": 10.08,
+        "desc": "โครงการพัฒนาหนุนการเติบโต ตัวคูณกลับไประดับสูงสุดในช่วง 5 ปี (FY2021)"
       }
     ],
-    "exitDp": 1,
-    "note": "<b>หมายเหตุสำหรับ REIT:</b> ฉากคำนวณจาก EPS (GAAP diluted) และ P/E ที่วัดได้จริงของ REG (ต่ำสุด 23.0x · FY2025 25.5x · มัธยฐาน 30.2x) เพราะ AFFO อนาคตตรวจซ้ำไม่ได้ · ราคาเป้าเป็นสมมติฐาน ส่วนผลตอบแทนคำนวณจากจุดเข้าปัจจุบัน Bear case ยังได้ผลตอบแทนบวกเล็กน้อยเพราะ dividend yield ~4.1% ช่วยพยุงแม้ multiple ลงไปต่ำสุดในช่วง 5 ปี · Base ใช้ multiple ระดับ FY2025 จึงต่ำกว่า FV เล็กน้อย การประมาณการไม่รับประกันผลตอบแทนจริง — ขึ้นอยู่กับ rate environment, occupancy, และ M&A/redevelopment execution"
+    "note": "<b>หมายเหตุสำหรับ REIT:</b> ฉากคำนวณจาก Core Operating Earnings ต่อหุ้น (TTM $4.62) และตัวคูณราคาเฉลี่ยรายปีของ REG เอง FY2021–25 · อัตราเติบโตและปันผลรวมเป็นสมมติฐานของเรา ราคาเป้าไม่ใช่การรับประกันผลตอบแทน"
   },
   "analyst": {
-    "target": 87,
-    "n": null,
+    "target": 84.17,
+    "n": 18,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "REG ขยับขึ้น <b>+5.8%</b> ในรอบปี (ต.ค. 2568 ถึง ก.ย. 2569) จากปิดรายเดือน $68.95 สู่ {{px}} บวก dividend yield ~4.1% ต่อปี กรอบ 52 สัปดาห์อยู่ที่ <b>$66.86 – $83.66</b> — ราคาขึ้นไปแตะ $80 ในช่วง มิ.ย.–ก.ค. 2569 แล้วย่อลงต่อเนื่องใน ส.ค.–ก.ย. 2569 แรงหนุนเชิงธุรกิจจากรายงาน Q1 2569: occupancy 96.6%, leasing spread cash +12.1% (straight-line +24.3%), และ same-property NOI growth +4.4% ราคาปัจจุบันอยู่ห่างจุดสูงสุด 52 สัปดาห์ราว 12% — เปิดพื้นที่ margin of safety มากกว่าช่วงกลางปี",
-    "valuation": "<b>หมายเหตุวิธี valuation (แก้โครงสร้างรอบ 21 ก.ย. 2569):</b> ขา P/AFFO เดิมสองขา (19x/21x) ถูกถอดออก เพราะตัวคูณเป็นค่าที่ตั้งเองไม่มีมัธยฐานที่วัดได้ และขา 21x ใกล้ตัวคูณปัจจุบัน (สมอตายวนกลับ) ส่วน AFFO FY2026E $4.00 ตรวจซ้ำจากแหล่งปฐมภูมิรอบนี้ไม่ได้ · P/AFFO เหลือเป็นบริบทเท่านั้น (AFFO FY2025A $3.83) FV = เฉลี่ยของ 2 ตระกูล: P/E มัธยฐานประวัติ {{fvHigh}} กับ DDM {{fvLow}} (สองขาห่างกันไม่ถึง 2 เท่า) · <b>ตระกูล P/E มีมัธยฐานที่วัดได้ 1 ชุดเท่านั้น</b> และ DDM ใช้ r/g ที่เป็นสมมติฐานของเราเอง — ความไวต่อสมมติฐาน: ถ้าใช้ DDM ขาเดียว MOS จะต่ำลงราว 5 จุด, ถ้าใช้ P/E ขาเดียว MOS สูงขึ้นราว 3 จุดเมื่อเทียบกับ FV เฉลี่ย ราคาปัจจุบัน {{px}} ต่ำกว่า fair value เฉลี่ย {{fv}} (MOS {{mos}}) — ยังไม่ถึงโซน MOS 20% ที่ {{mos20}}",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า fair value {{fv}} (MOS {{mos}}) — มี margin of safety ระดับปานกลาง แต่ยังไม่ถึงเกณฑ์ 20% โซนทยอยสะสมที่น่าสนใจจริง: <b>ต่ำกว่า {{mos20}}</b> (MOS 20%) ซึ่งต่ำกว่า 52W low $66.86 — ต้องรอ correction ก่อนเข้าซื้อแบบมี margin เต็มเกณฑ์ เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (n=18, Buy) ใกล้เคียง fundamental FV ของเรา — ใช้เป็นเพียงเครื่องตรวจความสอดคล้อง ไม่ได้เป็นขาของ FV",
-    "mos": "MOS ปานกลาง — ราคาต่ำกว่า fair value พอสมควรแต่ยังไม่ถึงโซน 20% เหมาะกับการทยอยสะสมเป็นงวดและถือรับ dividend มากกว่าเข้าซื้อก้อนใหญ่",
-    "verdictHeadline": "REG — Premium Grocery-Anchored REIT ราคาใกล้มูลค่าเหมาะสม | Quality สูงแต่ Margin of Safety จำกัด",
-    "verdictBody": "Regency Centers เป็นผู้นำ grocery-anchored shopping center REIT คุณภาพสูงสุดของสหรัฐฯ ด้วย credit rating A3/A- สูงสุดในกลุ่ม, leverage ต่ำที่สุด (~4.9x), occupancy 96.6% และ leasing momentum แข็งแกร่ง (cash spread +12.1%) — fundamentals แข็งแกร่งกว่า KIM ในหลายมิติ (leverage ต่ำกว่า, credit สูงกว่า) แต่ valuation ก็แพงกว่าตามไปด้วย (P/AFFO ~19.0x ปัจจุบัน — เป็นบริบท) ที่ราคาปัจจุบัน {{px}} ต่ำกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}}) — อยู่ในโซนปานกลาง ยังไม่ถึงเกณฑ์ MOS 20% และ FV มาจากสองตระกูลที่ต่างกัน (P/E ประวัติ + DDM) ซึ่งเป้านักวิเคราะห์ {{analyst.target}} ใกล้เคียง เหมาะสำหรับนักลงทุนที่ต้องการ income-quality holding ระยะยาว — ทยอยสะสมได้ และควรรอจังหวะราคาย่อตัวสู่โซน MOS 20% ({{mos20}}) เพื่อเพิ่ม margin of safety ก่อนสะสมเพิ่ม",
-    "strategy": "ทยอยสะสมเป็นงวดเมื่อราคาต่ำกว่ามูลค่าเหมาะสม เป้าหมายซื้อที่ดีที่สุดคือโซน MOS20 ({{mos20}}) ซึ่งให้ dividend yield ~4.4% ถือระยะยาวรับ dividend สะสม + growth ค่อยเป็นค่อยไป ~4-6%/ปี ลดสัดส่วนหากราคาขึ้นเหนือกรอบบน FV ({{fvHigh}}) หรือ same-property NOI growth ชะลอต่ำกว่า 2% ต่อเนื่อง 2 ไตรมาส",
-    "disclaimerSources": "ที่มา: StockAnalysis.com (ราคา $73.25 ณ 21 ก.ย. 2569, EPS TTM $2.97), Yahoo Finance (ราคา $73.14, EPS TTM $2.97, เป้านักวิเคราะห์ $87), Regency Centers IR — Q1 2026 & FY2025 Earnings Releases (AFFO/sh $3.83 FY2025, FFO guidance $4.83–$4.87 FY2026, occupancy 96.6%, leasing spread +12.1%/+24.3%)"
+    "chart": "ในรอบปี REG {{chg}} ราคาล่าสุด {{px}} กรอบ 52 สัปดาห์ <b>{{range52w.lo}} – {{range52w.hi}}</b> ด้านธุรกิจยังแข็ง: Q3 2569 same-property NOI โต 5.1%, leased 97.0% และ cash leasing spread +11.9% บริษัทขึ้นปันผลรายไตรมาส 6% เป็น $0.80 (dividend yield {{yield}})",
+    "valuation": "<b>เปลี่ยนฐานในรอบนี้:</b> ขา P/E บน GAAP EPS ถูกแทนด้วย P/Core Operating Earnings เพราะ GAAP ของ REIT รวมกำไรขายทรัพย์สินและด้อยค่า (Q3 2569 ด้อยค่า $65.1M) Core OE TTM $4.62 × มัธยฐาน 16.3x = {{leg1}} (ถ้าใช้ ค่ากลาง guidance Core OE ปี 2026 ที่ $4.66 ได้ราว $76) · FY2021 ของประวัติมีรายรับจากการเก็บหนี้ที่เคยตั้งสำรอง $0.27/หุ้น · DDM = {{leg2}} (ถ้าใช้ $3.20 เป็นปันผลปีหน้าโดยไม่โตเพิ่ม ได้ราว $84) · สองขาคนละตระกูล ถ่วงเท่ากัน FV {{fv}} (MOS {{mos}}) · ความไวของ DDM สูง: g 3.0% ได้ราว $77, g 4.0% ได้ราว $101 · ไม่ใช้ DCF เป็นขา · ตัวคูณมัธยฐานอยู่ใกล้ตัวคูณที่ตลาดให้ตอนนี้ ขา P/Core OE จึงให้ค่าใกล้ราคาตลาดเป็นธรรมดา — มาจากประวัติที่วัดได้ ไม่ได้ลอกจากราคาวันนี้",
+    "gauge": "ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) โซน MOS 20% อยู่ที่ {{mos20}} เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (n=18, Buy) ใช้เป็นเครื่องตรวจความสอดคล้องเท่านั้น ไม่ได้เป็นขาของ FV",
+    "mos": "MOS จำกัดถึงปานกลาง — ธุรกิจคุณภาพดีแต่ส่วนลดจากมูลค่าไม่มากพอเป็นเบาะรองความผิดพลาดของสมมติฐาน r และ g",
+    "verdictHeadline": "REG — REIT ศูนย์การค้า grocery-anchored คุณภาพสูง ส่วนเผื่อความปลอดภัยยังไม่ถึง 20%",
+    "verdictBody": "งบ Q3 2569 แสดงการเติบโตเชิงปฏิบัติการที่ดี (same-property NOI +5.1%, leased 97.0%, spread สองหลัก) และบริษัทปรับเพิ่ม guidance Core Operating Earnings เป็น $4.65–$4.67 ส่วน GAAP EPS guidance ลดเหลือ $2.31–$2.33 หลังด้อยค่า $65.1M ที่ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) เหมาะกับการถือรับปันผลระยะยาว และรอราคาใกล้ {{mos20}} หากต้องการ margin of safety เต็มเกณฑ์",
+    "strategy": "ทยอยสะสมเป็นงวดเมื่อราคาต่ำกว่า {{fv}} เป้าซื้อที่มีส่วนเผื่อคือ {{mos20}} ถือระยะยาวรับปันผล ลดน้ำหนักหากราคาขึ้นเหนือกรอบบน FV ({{fvHigh}}) หรือ same-property NOI ชะลอต่ำกว่า 2% ต่อเนื่อง 2 ไตรมาส",
+    "disclaimerSources": "ที่มา: Regency Centers ประกาศผล Q3 2569 (5 พ.ย. 2569) และ Q4/FY2025, ผลประกอบการ FY2022–FY2023 ของบริษัท (Core OE ย้อนหลัง), StockAnalysis.com และ Yahoo Finance (ราคา, EPS TTM, เป้านักวิเคราะห์, ราคาเฉลี่ยรายปี)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (2 ตระกูลสมมติฐาน) — P/E ประวัติ + DDM",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569 (รายเดือน)",
-    "disclaimerAssump": " P/AFFO เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ AFFO ในอนาคต"
+    "valHint": "เฉลี่ย 2 วิธี (2 ตระกูลสมมติฐาน) — P/Core OE ประวัติ + DDM",
+    "chartHint": "รอบ 12 เดือน (รายเดือน)",
+    "disclaimerAssump": " ตัวคูณเป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และกำไรในอนาคต"
   },
   "catalysts": [
-    "<b>Grocery-anchor moat:</b> ~485 centers ยึดโยงกับ grocery ชั้นนำ (Kroger, Publix, Whole Foods, Sprouts) ดึง foot traffic รายสัปดาห์ กันผลกระทบ e-commerce ได้ดีกว่า retail ทั่วไป",
-    "<b>Credit rating + leverage ดีที่สุดในกลุ่ม:</b> Moody's A3 / S&P A- — สูงสุดในกลุ่ม grocery REIT, Net Debt/EBITDA ~4.9x ต่ำที่สุด เปิดทางต้นทุนทุนถูกและ flexibility สำหรับ M&A",
-    "<b>Occupancy + leasing momentum แข็งแกร่ง:</b> Same-property leased 96.6%, blended cash spread +12.1% (straight-line +24.3%) → embedded rent growth แม้ไม่มี occupancy เพิ่ม",
-    "<b>Urstadt Biddle merger synergies:</b> การควบรวมปี 2566 เพิ่มพอร์ตหนาแน่นโซนตะวันออกเฉียงเหนือ (NY-NJ-CT) cost synergies ยังไหลเข้า same-property NOI growth (+4.4% Q1 2569)",
-    "<b>Fed rate-cut tailwind:</b> ดอกเบี้ยระยะยาวที่ลดลงช่วยลดแรงกด cap rate และต้นทุนการเงิน หนุน multiple re-rating ต่อสำหรับ premium REIT อย่าง REG",
-    "<b>Redevelopment pipeline:</b> โครงการพัฒนา/ปรับปรุงศูนย์การค้าคุณภาพสูงสร้าง embedded NAV growth ที่ยังไม่ถูก price in เต็มที่ใน P/AFFO ปัจจุบัน"
+    "<b>Grocery-anchor:</b> ศูนย์การค้าที่มีซูเปอร์มาร์เก็ตเป็นผู้เช่าหลัก ดึงคนเข้าใช้สม่ำเสมอ",
+    "<b>Leasing momentum:</b> leased 97.0% และ cash spread Q3 +11.9% (straight-line +21.8%)",
+    "<b>Commenced ตาม leased:</b> commenced 95.1% ต่ำกว่า leased 97.0% — สัญญาที่เซ็นแล้วยังรอเริ่มจ่ายค่าเช่า",
+    "<b>พัฒนาโครงการ:</b> โครงการระหว่างก่อสร้างต้นทุนสุทธิ $682M yield ผสมราว 9% และเริ่มโครงการใหม่ราว $241M ในช่วง 9 เดือน",
+    "<b>งบดุล:</b> หนี้สุทธิรวมหุ้นบุริมสิทธิ/EBITDAre 4.9x และวงเงินหมุนเวียนคงเหลือราว $1.4B",
+    "<b>ปันผล:</b> ขึ้น 6% เป็น $0.80 ต่อไตรมาส"
   ],
   "risks": [
-    "<b>Valuation ค่อนข้างเต็มแล้ว:</b> FV พึ่ง P/E มัธยฐาน 30.2x ซึ่งวัดจาก GAAP EPS ที่รวมกำไรขายทรัพย์สิน — ถ้า EPS ปกติต่ำกว่านี้ ขา P/E จะสูงเกินจริง; P/AFFO ปัจจุบัน ~19.0x ไม่ถูกเมื่อเทียบ KIM",
-    "<b>Interest rate sensitivity:</b> แม้ leverage ต่ำ แต่การ refinance หนี้ที่ rate สูงกว่าเดิมยังกดดัน AFFO growth ได้ถ้า rate สูงต่อเนื่องนานกว่าคาด",
-    "<b>Anchor tenant concentration:</b> พึ่งพา grocery chain หลัก (Kroger, Publix) สูง — การควบรวม/ล้มละลาย/ปิดสาขาของ anchor กระทบ co-tenancy และ shop occupancy ได้",
-    "<b>Cap rate expansion risk:</b> valuation ฐาน NAV เปราะบางถ้า cap rate อสังหาฯ ขยายตัวอีกครั้ง (เคยเห็นในปี 2565-2566) กดราคาหุ้นแม้ AFFO stable",
-    "<b>Shop-space ยังตามหลัง anchor:</b> shop occupancy 94.1% ตามหลัง anchor 98.2% สะท้อน demand ร้าน inline ยังไม่ฟื้นเต็มที่ — consumer spending ชะลอตัวอาจถ่างช่องว่างนี้เพิ่ม",
-    "<b>Integration/execution risk:</b> การผสาน Urstadt Biddle ต่อเนื่องและการดำเนินโครงการ redevelopment มีความเสี่ยง cost overrun/delay"
+    "<b>ดอกเบี้ย:</b> การรีไฟแนนซ์ที่อัตราสูงกว่าเดิมกดการเติบโตของกำไร และทำให้ผลตอบแทนที่ตลาดต้องการสูงขึ้น",
+    "<b>การด้อยค่า:</b> Q3 2569 บันทึกด้อยค่าอสังหาฯ $65.1M กด GAAP EPS",
+    "<b>Anchor concentration:</b> พึ่งผู้เช่าซูเปอร์มาร์เก็ตรายใหญ่ การควบรวมหรือปิดสาขากระทบร้านค้ารอบข้าง",
+    "<b>Cap rate ขยายตัว:</b> กดมูลค่าทรัพย์สินและราคาหุ้นแม้กำไรทรงตัว",
+    "<b>สมมติฐาน DDM:</b> มูลค่าไวต่อ r และ g มาก",
+    "<b>พัฒนาโครงการ:</b> ต้นทุนบานปลายหรือเปิดล่าช้า"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.97 (TTM, GAAP diluted) × P/E 30.2x — 30.2x คือมัธยฐานที่วัดจากราคาเฉลี่ยรายปี ÷ EPS ของ FY2021–FY2025 (ช่วง 23.0–31.6x) ไม่ได้มาจาก P/E ปัจจุบัน · ข้อควรระวัง: EPS ของ REIT รวมกำไรจากขายทรัพย์สินและหักค่าเสื่อม จึงผันผวนกว่า AFFO",
-      "D₁ = $3.13 (forward, +3.5% growth สอดคล้อง same-property NOI growth +4.4%); g = 3.5%; r = 7.3% (required return, ต่ำกว่า KIM เพราะ credit rating สูงกว่า) → FV = $3.13 / (7.3%−3.5%)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน $2.97 (TTM) • รวมปันผล ~$3.02/ปี",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$87.00 (Buy consensus)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา REG",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.97"
-          ],
-          [
-            "P/E ออก",
-            "23.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.06"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +4%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.34"
-          ],
-          [
-            "P/E ออก",
-            "25.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.34"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.54"
-          ],
-          [
-            "P/E ออก",
-            "30.2x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.52"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      68.31,
-      85.19,
-      106.83
-    ]
-  },
-  "_sig": "sha256:38b819d5525bbd7a3089f23977a48b2e35d5026f08704e04e287795c97bcf726"
+  "_sig": "sha256:abb979b52abae86f2c46ba9bfa8932b64927e4fb42fb7bea0ae24b85c1108086"
 }
