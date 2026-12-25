@@ -17,6 +17,7 @@ function validateDeals(deals) {
   const errs = [];
   for (const [sym, d] of Object.entries(deals)) {
     for (const k of ['acquirer', 'terms', 'status']) if (typeof d[k] !== 'string' || !d[k].trim()) errs.push(`${sym}.${k} ว่าง`);
+    for (const k of ['headline', 'chip', 'follow']) if (d[k] !== undefined && (typeof d[k] !== 'string' || !d[k].trim())) errs.push(`${sym}.${k} ว่าง`);
     if (!['cash', 'stock'].includes(d.basis)) errs.push(`${sym}.basis ต้องเป็น cash|stock`);
     if (!/^https:\/\/[^\s"<>]+$/.test(d.source || '')) errs.push(`${sym}.source ต้องเป็น https`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d.checked || '')) errs.push(`${sym}.checked ต้องเป็น YYYY-MM-DD`);
@@ -48,22 +49,22 @@ function applyDeal(src, d, sym) {
   let h = src;
   const banner = `
 <aside class="deal-notice" role="note" style="max-width:1080px;margin:18px auto 0;padding:16px 20px;border:1px solid #f0b429;border-left-width:6px;border-radius:14px;background:#fff8e1;color:#4a3500;line-height:1.7">
-  <b style="font-size:17px">กำลังถูกซื้อกิจการโดย ${esc(d.acquirer)}</b><br>
+  <b style="font-size:17px">${esc(d.headline || `กำลังถูกซื้อกิจการโดย ${d.acquirer}`)}</b><br>
   ${esc(d.terms)} · ${esc(d.status)}<br>
-  ${esc(why(d))} จึงไม่แสดง MOS · มูลค่าเหมาะสม ฉาก 3 ปี และบทสรุปในหน้านี้เขียนก่อนประกาศดีล และประเมินบริษัทแบบไม่มีดีล ·
+  ${esc(why(d))} จึงไม่แสดง MOS · มูลค่าเหมาะสม ฉาก 3 ปี และบทสรุปในหน้านี้ประเมินบริษัทแบบไม่มีดีล ·
 ที่มา: ${esc(new URL(d.source).hostname)} (ตรวจล่าสุด ${esc(d.checked)})
 </aside>`;
   h = must(h, /<\/header>/, () => '</header>' + banner, 'header', sym);
   h = must(h, /<div class="mos-verdict \{\{rd:mosClass\}\}">\s*<div class="big">\{\{rd:mos\}\}<\/div>\s*<div class="txt">[\s\S]*?<\/div>\s*<\/div>\s*<div class="grid g3">[\s\S]*?<\/div>\s*<div class="calc">/,
     () => `<div class="mos-verdict ok">
         <div class="big" style="font-size:26px">มีดีล</div>
-        <div class="txt"><b>ไม่แสดง MOS ระหว่างรอดีล</b><br>${esc(d.acquirer)} กำลังซื้อกิจการ ${esc(d.terms)} ${esc(why(d))}</div>
+        <div class="txt"><b>ไม่แสดง MOS ระหว่างรอดีล</b><br>${esc(d.headline || `${d.acquirer} กำลังซื้อกิจการ`)} ${esc(d.terms)} ${esc(why(d))}</div>
       </div>
       <div class="calc" hidden style="display:none">`, 'กล่อง MOS', sym);
   h = must(h, /<div class="vcell"><div class="k">ส่วนต่างจากราคา<\/div><div class="v \{\{rd:mosClass\}\}">[^<]*<\/div><\/div>/,
     () => `<div class="vcell"><div class="k">ส่วนต่างจากราคา</div><div class="v">${HIDDEN}</div></div>`, 'ช่องสรุปส่วนต่าง', sym);
   h = must(h, /<div class="zone">[\s\S]*?<\/div>/,
-    () => `<div class="zone">\n        <b>กลยุทธ์:</b> ไม่ใช้จุดซื้อจาก MOS ระหว่างรอดีล ติดตามมติผู้ถือหุ้น การอนุมัติของหน่วยงานกำกับ และเงื่อนไขปิดดีลแทน\n      </div>`, 'กลยุทธ์', sym);
+    () => `<div class="zone">\n        <b>กลยุทธ์:</b> ไม่ใช้จุดซื้อจาก MOS ระหว่างรอดีล ติดตาม${esc(d.follow || 'มติผู้ถือหุ้น การอนุมัติของหน่วยงานกำกับ และเงื่อนไขปิดดีล')}แทน\n      </div>`, 'กลยุทธ์', sym);
   h = h.replace(/\{\{rd:mos(20|30)\}\}<br><small>MOS \1%<\/small>/g, '');   // ขีด MOS ใต้แถบราคา
   return h.replace(/\{\{rd:mos(?:20|30)?\}\}/g, HIDDEN);                    // สำเนาใน prose
 }

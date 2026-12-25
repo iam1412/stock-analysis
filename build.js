@@ -829,7 +829,7 @@ const metricStrip = (m) => !m ? '' : `
 const leaders = computeLeaders(reports);
 const highlightChip = (m, sym) => {
   if (DEALS[sym]) return `
-        <div class="hl hl-inc"><span class="hl-d">กำลังถูกซื้อกิจการ</span></div>`;
+        <div class="hl hl-inc"><span class="hl-d">${esc(DEALS[sym].chip || 'กำลังถูกซื้อกิจการ')}</span></div>`;
   const h = pickHighlight(m, leaders);
   return h ? `
         <div class="hl hl-${h.cls}${h.lead ? ' lead' : ''}"><span class="hl-v">${esc(h.value)}</span><span class="hl-d">${esc(h.desc)}</span></div>` : '';
