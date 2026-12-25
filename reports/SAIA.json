@@ -7,17 +7,19 @@
   "meta": {
     "company": "Saia Inc.",
     "exchange": "NASDAQ",
-    "sub": "LTL carrier · Network expansion · 213 terminals/facilities (ธ.ค. 2568) · Revenue $3.4B TTM",
+    "sub": "LTL carrier · ขยายเครือข่าย · 219 terminals (FreightWaves, ต.ค. 2569) · รายได้ TTM ~$3.5B",
     "headerTags": [
       "Transportation / LTL Trucking",
       "Freight Cycle Recovery"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Saia Q3 2026 earnings release (SEC 8-K ex.99.1)",
+      "Saia Q4 2022 / Q4 2023 / Q4 2025 releases",
       "Yahoo Finance",
       "StockAnalysis.com",
-      "Saia IR"
+      "FreightWaves"
     ],
     "themeLegacy": {
       "accent": "#D91C24",
@@ -95,38 +97,45 @@
     }
   },
   "fundamentals": {
-    "eps": 10.36,
-    "bvps": 98,
-    "shares": 26605107,
+    "eps": 10.56,
+    "bvps": 106.03,
+    "shares": 26613725,
     "opMargin": 89.3,
-    "roe": 10.8,
-    "revenue": 3390000000,
-    "netDebt": 185000000,
-    "fcf": 255000000,
-    "epsBasis": "gaap-ttm"
+    "roe": 10.6,
+    "revenue": 3535000000,
+    "netDebt": -102500000,
+    "fcf": 284000000,
+    "epsBasis": "gaap-ttm",
+    "ebitda": 631800000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Normalized EPS)",
+      "label": "P/E (EPS เฉลี่ยรอบวัฏจักร 5 ปี)",
       "inputs": {
         "multiple": 26.2,
         "multipleSource": "median5y"
       },
       "override": {
-        "eps": 13.4,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "eps": 11.83,
+        "why": "เฉลี่ย EPS diluted FY2021–FY2025"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS เฉลี่ย FY2021–FY2025 $11.83 × 26.2x (มัธยฐาน P/E ของหุ้นเอง 5 ปี คิดจากราคาเฉลี่ยรายปี · ช่วง 16.8–34.8x) · ขายึดตลาด"
     },
     {
-      "method": "pe",
-      "label": "P/E Valuation (TTM EPS)",
+      "method": "evebitda",
+      "label": "EV/EBITDA (EBITDA เฉลี่ยรอบวัฏจักร 5 ปี)",
       "inputs": {
-        "multiple": 26.2,
+        "multiple": 14.13,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "override": {
+        "ebitda": 607400000,
+        "why": "เฉลี่ย EBITDA (กำไรดำเนินงาน + D&A) FY2021–FY2025 จากงบบริษัท"
+      },
+      "family": "market",
+      "note": "EBITDA เฉลี่ย ~$607M × 14.13x บวกเงินสดสุทธิ ~$103M (ณ 30 ก.ย. 2569) · 14.13x = มัธยฐาน EV/EBITDA FY2021–FY2025 ที่คำนวณเอง (ราคาเฉลี่ยรายปี × หุ้นปรับลด + หนี้ − เงินสดสิ้นปี · ช่วง 9.3–18.4x) · เป็นขายึดตลาดเช่นเดียวกับข้อ 1"
     }
   ],
   "fvWeights": null,
@@ -134,7 +143,6 @@
     "cards": [
       "mcap",
       "pe",
-      "custom:0",
       "pbv",
       {
         "key": "opMargin",
@@ -147,57 +155,52 @@
         "tone": "neu"
       },
       "revenue",
+      "custom:0",
       "custom:1",
-      "custom:2",
       "netDebt",
-      "custom:3",
+      "custom:2",
       "fcf",
       "range52w",
-      "custom:4"
+      "custom:3"
     ],
     "custom": [
       {
-        "label": "P/E บน EPS ปกติ",
-        "value": "~24.9x",
-        "note": "EPS norm. $13.40 · มัธยฐาน P/E 5 ปี 26.2x"
-      },
-      {
         "label": "Operating Income TTM",
-        "value": "~$363M",
-        "note": "margin 10.7% · Gross margin 23.6%"
+        "value": "~$378M",
+        "note": "margin 10.7% · D&A ~$253M"
       },
       {
         "label": "เงินปันผล",
         "value": "ไม่มี",
-        "note": "Reinvest growth · terminal expansion"
+        "note": "บอร์ดอนุมัติซื้อหุ้นคืน $250M (Q3 2026)"
       },
       {
-        "label": "Facilities",
-        "value": "213",
-        "note": "owned + leased ณ 31 ธ.ค. 2568",
+        "label": "Terminals",
+        "value": "219",
+        "note": "ตาม FreightWaves หลัง Q3 2026",
         "tone": "pos"
       },
       {
         "label": "Analyst Consensus",
         "value": "Buy",
-        "note": "เป้าเฉลี่ย $433 · 22 analysts",
+        "note": "เป้าเฉลี่ย {{analyst.target}} · 21 ราย",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~26.6M shares คงเหลือ",
-      "pe": "ฟื้นจาก FY2025 $9.52",
-      "pbv": "BVPS $98 · equity $2.6B",
+      "mcap": "~26.6M หุ้นคงเหลือ",
+      "pe": "บน EPS TTM {{eps}}",
+      "pbv": "BVPS $106 · equity $2.82B (30 ก.ย. 2569)",
       "opMargin": "ต่ำกว่า = ดีกว่า · = 100 − OpM 10.7%",
       "eps": "FY2025 $9.52 · FY2024 $13.51",
-      "bvps": "Tangible book value ต่อหุ้น",
-      "roe": "FY2024 17.0% → FY2025 10.4% (freight downcycle)",
-      "revenue": "+4.8% YoY (TTM) · FY2025 +0.8%",
-      "netDebt": "Debt $269M − Cash $84M · D/E 0.10",
-      "fcf": "FY2025 $27M · FY2024 −$460M (capex สูง)",
-      "range52w": "High volatility · freight cycle swings"
+      "bvps": "ส่วนผู้ถือหุ้นต่อหุ้น",
+      "roe": "FY2024 17.0% → FY2025 10.4% → TTM 10.6%",
+      "revenue": "+9.3% (TTM เทียบ FY2025) · Q3 2026 +17% YoY",
+      "netDebt": "เงินสด $203M − หนี้ $100M = เงินสดสุทธิ (30 ก.ย. 2569)",
+      "fcf": "9M 2026 $245M · capex สุทธิปี 2026 ~$350M",
+      "range52w": "ผันผวนตามวัฏจักร freight"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · LTL-specific metrics"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 · งบล่าสุด Q3 2026"
   },
   "scenarios": {
     "years": 3,
@@ -207,171 +210,62 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": -5,
-        "exitMultiple": 22.5,
+        "growth": -3,
+        "exitMultiple": 17,
         "divCum": 0,
-        "desc": "freight ซบเซาต่อ OR >92%"
+        "desc": "freight ถดถอย กำไรหดเล็กน้อย ตัวคูณกลับไปใกล้จุดต่ำ 5 ปี"
       },
       {
-        "growth": 15,
-        "exitMultiple": 22.5,
+        "growth": 17,
+        "exitMultiple": 24,
         "divCum": 0,
-        "desc": "freight ฟื้น OR 85% FY2027"
+        "desc": "ราคาค่าขนส่งและปริมาณฟื้น OR ดีขึ้นต่อเนื่อง"
       },
       {
-        "growth": 25,
-        "exitMultiple": 24.3,
+        "growth": 27,
+        "exitMultiple": 30,
         "divCum": 0,
-        "desc": "freight boom OR 82% network synergy"
+        "desc": "วัฏจักรขาขึ้นแรง เครือข่ายใหม่เต็มกำลัง"
       }
     ],
     "exitDp": 1,
-    "baseOverride": {
-      "value": 13.4,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "EPS ฐาน ~$13.40 (normalized เฉลี่ย FY2022–2024 ไม่ใช่ EPS TTM {{eps}}) · SAIA ไม่จ่ายปันผล ผลตอบแทนมาจาก capital gain ล้วน · P/E ออก 22.5x (Bear/Base) เป็นสมมติฐานที่ต่ำกว่ามัธยฐาน 5 ปี 26.2x เพื่อเผื่อ de-rating · Base อิงเส้นทาง EPS ที่ vendor คาด FY2026e $11.34 → FY2027e $14.22 แล้วโตต่อ EPS ~$20 ปีที่ 3 · Bull EPS ~$26 ใน 3 ปี · Bear freight ซบเซา EPS ~$11.50 · ความเสี่ยงหลัก: operating leverage ทำงานทั้งสองทิศ ราคาเป้าเป็นสมมติฐาน"
+    "note": "EPS ฐาน = TTM {{eps}} · SAIA ไม่จ่ายปันผล ผลตอบแทนมาจากราคาล้วน · Base อิงเส้นทาง vendor FY2026e $11.49 → FY2027e $14.27 แล้วโตต่อ · ตัวคูณออก 17x/24x/30x เป็นสมมติฐานของผู้วิเคราะห์ เทียบช่วงประวัติ 5 ปี 16.8–34.8x (มัธยฐาน 26.2x) · ราคาเป้าเป็นสมมติฐาน"
   },
   "analyst": {
-    "target": 433,
-    "n": null,
+    "target": 411.19,
+    "n": 21,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "SAIA ฟื้นตัวจากระดับต่ำ ~$282 ช่วง พ.ย. 2568 ขึ้นสู่จุดสูงสุด ~$472 ในเดือน พ.ค. 2569 (+68% จากจุดต่ำ) ก่อนปรับตัวลงมาที่ {{px}} ปัจจุบัน (ผลตอบแทนรอบปีดูป้ายด้านบน) การฟื้นตัวสะท้อนความคาดหวังว่า EPS จะฟื้นใน FY2026–2027 (vendor: FY2026e $11.34, FY2027e $14.22) ราคาปัจจุบันอยู่เหนือ Fair Value {{fv}} สะท้อน premium ที่นักลงทุนจ่ายสำหรับการฟื้นตัวของกำไร",
-    "valuation": "Fair Value ใช้ P/E ตระกูลเดียว 2 ขา (EPS ปกติ และ EPS TTM ใช้มัธยฐาน 26.2x ตัวเดียวกัน จึงนับเป็นหนึ่งเสียง) เฉลี่ยที่ {{fv}} ขา EV/EBITDA และ P/S เดิมถูกถอดเพราะตัวคูณตั้งเองโดยไม่มีมัธยฐานที่วัดได้ และเป้านักวิเคราะห์ไม่ใช่ขา FV · ความไว: ถ้าใช้ EPS TTM ล้วนได้ราว $271 (ราคาสูงกว่าราว 26%) ถ้าใช้ EPS ปกติล้วนได้ราว $351 (ราคาต่ำกว่าราว 3%) ผลจึงขึ้นกับว่ากำไรฟื้นสู่ระดับ FY2022–2024 เมื่อไร · ราคาปัจจุบัน {{px}} สูงกว่า FV {{fv}} · EPS forward ที่ vendor แสดง $14.22 เป็นของ FY2027e ไม่ใช่ปีงบถัดไป (FY2026e $11.34) จึงไม่ใช้เป็นขา FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ (ดูป้ายบนสเกล) ราคาต้องปรับลงมาที่ {{mos20}} (MOS 20%) หรือ {{mos30}} (MOS 30%) จึงจะน่าสนใจสำหรับ value investor",
-    "mos": "ราคาสูงกว่า Fair Value — ตลาด priced in การฟื้นตัวแล้ว ยังไม่มี MOS",
-    "verdictHeadline": "SAIA: LTL ที่กำไรกำลังฟื้น · ราคาสูงกว่า Fair Value · รอจังหวะ Dip",
-    "verdictBody": "Saia Inc. เป็น LTL carrier ที่ลงทุนขยายเครือข่ายต่อเนื่อง แต่กำไรยังต่ำกว่าช่วง FY2022–2024 (EPS TTM {{eps}} เทียบ $13.4 เฉลี่ย) ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} ({{mos}}) สะท้อนว่าตลาด priced in การฟื้นตัวบางส่วนแล้ว OR ยังอยู่ที่ ~89% ต้องเห็นการดีขึ้นยั่งยืนจึงจะ re-rate ขึ้นได้ ผู้ลงทุนเชิง value ควรรอให้ราคาลงใกล้โซน {{mos20}}–{{fv}} ก่อน",
-    "strategy": "ถือถ้ามีต้นทุนต่ำกว่า FV · รอซื้อเพิ่มที่โซน {{mos20}}–{{fv}} · ไม่แนะนำซื้อเพิ่มที่ราคาปัจจุบัน {{px}} เพราะไม่มี MOS · ถ้า OR ดีขึ้นยั่งยืนและ EPS ฟื้นชัดเจนจึงพิจารณาใหม่",
-    "disclaimerSources": "ที่มาข้อมูล: Yahoo Finance (finance.yahoo.com), StockAnalysis.com (stockanalysis.com/stocks/saia), Saia IR / SEC Filings (ir.saia.com) · ราคา ณ {{priceDate}}"
+    "chart": "ราคา SAIA ในรอบปีแกว่งตามความคาดหวังเรื่องวัฏจักร freight ({{chg}}) ปัจจุบันอยู่ที่ {{px}} เทียบกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · งบล่าสุด Q3 2026 (ประกาศ 29 ต.ค. 2569) รายได้ $982M (+17% YoY) และ EPS ปรับลด $3.41 เทียบ $2.81 ปีก่อนแบบไม่รวมกำไรขายอสังหาฯ",
+    "valuation": "Fair Value {{fv}} ({{fvLow}}–{{fvHigh}}) มาจาก 2 วิธีบนฐานเฉลี่ยรอบวัฏจักร FY2021–FY2025: P/E และ EV/EBITDA ใช้มัธยฐานของหุ้นตัวเอง ทั้งคู่เป็นวิธีอิงตลาด จึงไม่ใช่หลักฐานอิสระจากกัน · เครือข่ายวันนี้ใหญ่กว่าช่วงที่เฉลี่ย ถ้าใช้ตัวเลข TTM แทน P/E ได้ราว $277 และ EV/EBITDA ราว $339 (เฉลี่ย ~$308) · ความไวต่อตัวคูณบนฐานเฉลี่ย: P/E 16.8–34.8x = ~$199–$412 · EV/EBITDA 9.3–18.4x = ~$216–$425 · ไม่ใช้ DCF เป็นขา เพราะกระแสเงินสดขึ้นกับสมมติฐาน capex และ margin ปลายทางมาก (terminal value ราว 71–78% ของมูลค่า) · มัธยฐาน P/E ของคู่แข่งกระจายกว้าง (ARCB 12.8x · ODFL 32.3x · XPO 37.0x) จึงใช้เป็นบริบทเท่านั้น",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} ({{mos}}) และเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} · โซนที่มีส่วนเผื่อ 20% คือ {{mos20}} และ 30% คือ {{mos30}}",
+    "mos": "ราคาใกล้หรือเหนือ Fair Value — ไม่มีส่วนเผื่อความปลอดภัยที่เพียงพอ",
+    "verdictHeadline": "SAIA: กำไรเริ่มฟื้น ราคาสะท้อนการฟื้นตัวแล้ว · รอจังหวะย่อ",
+    "verdictBody": "Q3 2026 SAIA ทำรายได้สูงขึ้น 17% และ tonnage +8.9% · OR 87.6% เท่ากับ Q3 2025 แบบปรับปรุง (85.9% ตามรายงาน) · งบดุลกลับเป็นเงินสดสุทธิ และ FCF 9M 2026 ~$245M หลัง capex ลดลง · ด้านราคา {{px}} เทียบ Fair Value {{fv}} ({{mos}}) จึงยังไม่ถูกพอ นักลงทุนเชิงมูลค่าควรรอโซน {{mos20}} หรือต่ำกว่า",
+    "strategy": "ผู้ถืออยู่ถือต่อได้หากรับความผันผวนของวัฏจักรได้ · รอซื้อเพิ่มเมื่อราคาลงมาที่ {{mos20}} หรือต่ำกว่า · ติดตาม OR ของ Q4 2026 และราคาค่าขนส่งตามสัญญา",
+    "disclaimerSources": "ที่มาข้อมูล: Saia earnings releases (SEC 8-K), Yahoo Finance, StockAnalysis.com, FreightWaves · ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ขา (ตระกูล P/E เดียว) · EPS กลางวัฏจักร"
+    "valHint": "เฉลี่ย 2 วิธีอิงตลาด · ฐานเฉลี่ยรอบวัฏจักร 5 ปี"
   },
   "catalysts": [
-    "<b>Freight Cycle Recovery:</b> ถ้า LTL demand ฟื้น operating leverage ช่วยได้ · รายได้ TTM +4.8% YoY หลัง FY2025 +0.8% · OpM 10.7% TTM เทียบ FY2022 16.9%",
-    "<b>Network Densification:</b> ลงทุนขยายเครือข่าย (FCF FY2024 −$460M) → เมื่อ volume เต็มเครือข่ายช่วยลด cost/shipment · ปัจจุบันมี 213 facilities (ธ.ค. 2568)",
-    "<b>Market Share Gains:</b> เป็นสมมติฐานเชิงคุณภาพ ยังไม่มีตัวเลขยืนยันจากแหล่งที่เปิดตรวจรอบนี้ · ไม่ได้ใส่ในตัวเลข FV",
-    "<b>Margin Recovery:</b> Gross margin TTM 23.6% (FY2024 26.6%) · ถ้าราคา/yield ฟื้น margin มีที่ว่างกลับ (ยังเป็นสมมติฐาน)",
-    "<b>EPS Recovery Path:</b> FY2026e $11.34 → FY2027e $14.22 (+25% YoY) ตาม StockAnalysis · ไม่มีค่า FY2028 ที่ตรวจได้",
-    "<b>Low Leverage:</b> Net Debt ~$185M (Debt $269M − Cash $84M) · D/E 0.10 → ยืดหยุ่น ลงทุนต่อได้โดยไม่เสี่ยงงบดุล"
+    "<b>Pricing:</b> ต่ออายุสัญญาเฉลี่ย +10.8% ใน Q3 2026 และ GRI 7.1% (ตาม FreightWaves)",
+    "<b>ปริมาณ:</b> tonnage Q3 2026 +8.9% YoY · เดือนตุลาคม +10% (ตาม FreightWaves)",
+    "<b>Network Densification:</b> มี 219 terminals · terminal ใหม่ยังทำ OR ระดับ low-90% จึงมีช่องให้ดีขึ้น (ตาม FreightWaves)",
+    "<b>Capex ลดลง:</b> capex สุทธิปี 2026 ~$350M เทียบ $544M ปี 2025 และ ~$1.0B ปี 2024 · FCF 9M 2026 ~$245M",
+    "<b>ซื้อหุ้นคืน:</b> บอร์ดอนุมัติวงเงินไม่เกิน $250M ไม่มีวันหมดอายุ (ยังไม่รวมในตัวเลข FV)",
+    "<b>งบดุล:</b> เงินสด $203M เทียบหนี้ $100M ณ 30 ก.ย. 2569"
   ],
   "risks": [
-    "<b>Freight Cycle Risk:</b> LTL เป็น cyclical สูง — ถ้า GDP ชะลอหรือ recession OR อาจแย่ลงแทนที่จะดีขึ้น · EPS TTM {{eps}} ต่ำกว่า FY2024 $13.51",
-    "<b>Network Over-Expansion:</b> เพิ่ม terminal เร็วเกินไป fixed cost สูงขึ้น แต่ volume ยังไม่เต็ม → OR แย่ลงในระยะสั้น · ต้องอาศัย patience 2–3 ปี",
-    "<b>High Valuation Premium:</b> P/E TTM ~33x สูงกว่ามัธยฐาน 5 ปี 26.2x · ถ้า EPS ไม่ฟื้นตามคาด de-rating แรง",
-    "<b>Competition:</b> FedEx Freight, XPO, Old Dominion (ODFL) เป็นคู่แข่งรายใหญ่ → pressure ด้านราคา (ไม่ได้ตรวจตัวเลข OR ของคู่แข่งรอบนี้)",
-    "<b>Fuel & Labor Costs:</b> ต้นทุน diesel และ driver wages สูงขึ้น กดกำไรถ้าไม่สามารถ pass-through ได้ · unionization risk ระยะยาว",
-    "<b>Macroeconomic Sensitivity:</b> ผันผวนสูง — กรอบ 52 สัปดาห์ $249–$495 · หุ้นวัฏจักรมักลงแรงเมื่อตลาดปรับตัว"
+    "<b>Freight Cycle:</b> LTL เป็นวัฏจักรสูง EPS FY2025 $9.52 ลดจาก $13.51 ใน FY2024",
+    "<b>Yield ไม่รวมเชื้อเพลิง:</b> revenue per cwt ex-fuel Q3 2026 −2.2% YoY (น้ำหนักต่อ shipment เพิ่ม 8.1%)",
+    "<b>Q4 ตามฤดูกาล:</b> บริษัทคาด OR แย่ลงราว 200bp จาก Q3 (ตาม FreightWaves)",
+    "<b>เชื้อเพลิง:</b> ส่วนหนึ่งของรายได้ที่โตมาจาก fuel surcharge (revenue per cwt รวมเชื้อเพลิง +7.4% แต่ ex-fuel ลด) ถ้าราคาน้ำมันลงรายได้จะชะลอ",
+    "<b>Valuation:</b> P/E TTM {{pe}} สูงกว่ามัธยฐาน 5 ปี 26.2x ถ้ากำไรไม่ฟื้นตามคาด ตัวคูณจะหดแรง",
+    "<b>ต้นทุนและการแข่งขัน:</b> ค่าแรง เชื้อเพลิง และคู่แข่ง LTL รายใหญ่กดดันราคาได้"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS norm. $13.40 (เฉลี่ย FY2022–FY2024 $13.26–$13.51) × P/E 26.2x = $351 — 26.2x คือมัธยฐาน P/E ย้อนหลัง 5 ปีที่วัดจากราคาเฉลี่ยรายปี ÷ EPS (ช่วง 16.8–34.8x) ไม่ได้มาจาก P/E ปัจจุบัน · ตระกูล P/E (ตระกูลเดียวกับข้อ 2)",
-      "EPS $10.36 (TTM) × P/E 26.2x = $271 — ใช้มัธยฐานตัวเดียวกับข้อ 1 (ตระกูล P/E เดียวกัน นับเป็นหนึ่งเสียง) ให้ขอบล่างที่ไม่พึ่งการฟื้นตัวของกำไร"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$433 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS -5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$11.50"
-          ],
-          [
-            "P/E ออก",
-            "22.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$20.40"
-          ],
-          [
-            "P/E ออก",
-            "22.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +25%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$26.20"
-          ],
-          [
-            "P/E ออก",
-            "24.3x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      259,
-      459,
-      636
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} · EPS ฐาน ~{{baseEps}} norm. · ไม่มีปันผล",
-    "legend": [
-      {
-        "text": "ราคา SAIA",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 311,
-    "fvRange": [
-      271,
-      351
-    ],
-    "custom": {
-      "0": {
-        "op": "pxOverBase",
-        "base": 13.4
-      }
-    }
-  },
-  "_sig": "sha256:9d9a18eb71acd1c2bc4cbd6a1920617f94f028d090cf0e83cefa079a1e23333f"
+  "_sig": "sha256:190343f7236e8c5217195c8f7224c8ce711dea85c989f209daea6379961718aa"
 }
