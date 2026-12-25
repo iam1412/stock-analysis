@@ -7,17 +7,18 @@
   "meta": {
     "company": "Truist Financial Corporation",
     "exchange": "NYSE",
-    "sub": "7th largest US bank (BB&T + SunTrust merger 2019, ~$530B assets) • SE US geography (Sun Belt growth) • McGriff Insurance divested 2023 ($7.75B) → capital return focus • CEO transition 1 ก.ย. 2569 (Lyons succeeds Rogers) • ~4.0% dividend yield • Q2 2026 EPS beat +37% YoY",
+    "sub": "Truist: ธนาคารภูมิภาคสหรัฐจากการควบรวม BB&T + SunTrust (2019) • ฐานธุรกิจภาคตะวันออกเฉียงใต้ • สินทรัพย์ $554B (30 ก.ย. 2569) • ซีอีโอใหม่ Mike Lyons • ตกลงขายพอร์ต LightStream ให้ Carlyle",
     "headerTags": [
       "Financials",
       "Regional Bank"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Truist Q3 2026 earnings release (8-K ex99.1)",
       "Yahoo Finance",
-      "Finviz",
-      "StockAnalysis.com"
+      "StockAnalysis.com",
+      "Q4 2025 earnings call transcript (Motley Fool)"
     ],
     "themeLegacy": {
       "accent": "#5B2C8D",
@@ -93,33 +94,30 @@
     }
   },
   "fundamentals": {
-    "eps": 4.35,
+    "eps": 4.6,
     "dps": 2.08,
-    "shares": 1240000000,
-    "bvps": 50.04,
-    "revenue": 18700000000,
+    "shares": 1198488412,
+    "bvps": 46.78,
+    "revenue": 18277000000,
     "beta": 0.88,
     "fy": {
       "period": "FY2025",
       "netIncome": 5310000000
     },
     "bank": {
-      "nim": 2.98
+      "nim": 3
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Forward EPS)",
+      "label": "P/E เทียบ peer (Adjusted TTM EPS)",
       "inputs": {
-        "multiple": 12,
+        "multiple": 11.2,
         "multipleSource": "peer"
       },
-      "override": {
-        "eps": 4.85,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      }
+      "note": "EPS adjusted TTM {{eps}} (4Q25 $1.12 + 1Q26 $1.09 + 2Q26 $1.23 + 3Q26 $1.16) × 11.2x = มัธยฐานของค่ามัธยฐาน P/E ย้อนหลังของ PNC 12.3x, USB 11.6x, MTB 11.2x, RF 9.5x, CFG 10.1x, FITB 11.2x, HBAN 11.8x, KEY 10.9x (ราคาเฉลี่ยงวด ÷ EPS GAAP) ช่วง 9.5–12.3x · 4Q25 เป็นการบวกกลับรายการ $0.12 ที่บริษัทเปิดเผย"
     },
     {
       "method": "ddm",
@@ -127,15 +125,17 @@
       "inputs": {
         "g": 4,
         "r": 8.5
-      }
+      },
+      "note": "ปันผลปีละ {{dps}} (ไตรมาสละ $0.52) โต 4% คิดลดที่ 8.5% · ไม่นับการซื้อหุ้นคืน จึงน่าจะต่ำกว่ามูลค่าที่คืนผู้ถือหุ้นจริง"
     },
     {
       "method": "declared",
       "label": "Justified P/TBV",
       "inputs": {
-        "value": 56.8,
+        "value": 56.36,
         "basis": "other"
-      }
+      },
+      "note": "(ROTCE adjusted 14.6% − g 4%) ÷ (r 10% − g 4%) = 1.77 เท่า × TBVPS $31.90 (30 ก.ย. 2569) · ROTCE 14.6% = 3Q26 adjusted"
     }
   ],
   "fvWeights": null,
@@ -164,54 +164,52 @@
     "custom": [
       {
         "label": "P/E เฉลี่ย ~5 ปี",
-        "value": "~11–14x",
-        "note": "ส่วนลดจากรอบ integration"
+        "value": "~11.9x",
+        "note": "มัธยฐานของ 4 ปีที่มีกำไรใน FY2021–25 (ฐาน GAAP)"
       },
       {
-        "label": "ROE / ROTCE",
-        "value": "~4.3% / ~14.2%",
-        "note": "ROE TTM (GAAP) · ROTCE Q1 13.8%→Q2 15.4%, guide FY26 >14%",
+        "label": "ROTCE (3Q26)",
+        "value": "14.6%",
+        "note": "adjusted · GAAP 7.2% · 2Q26 15.4%",
         "tone": "pos"
       },
       {
         "label": "Efficiency Ratio",
-        "value": "57.9%",
-        "note": "ปรับดีขึ้น Q1 26 · เป้า <56% ปลาย 26"
+        "value": "82.9%",
+        "note": "GAAP 3Q26 บิดจากขาดทุนขายหลักทรัพย์ · 2Q26 58.0%"
       },
       {
         "label": "CET1 Ratio",
-        "value": "10.8%",
-        "note": "Q1 26 · buyback $1.1B Q1 · โปรแกรม $5B",
-        "tone": "pos"
+        "value": "10.7%",
+        "note": "30 ก.ย. 2569 (preliminary) · ซื้อหุ้นคืน $1.2B ใน 3Q26"
       },
       {
-        "label": "ROA",
-        "value": "~0.97%",
-        "note": "FY25 · ปรับดีขึ้นจาก -0.008% FY24"
+        "label": "NPL / สินเชื่อ",
+        "value": "0.40%",
+        "note": "3Q26 (2Q26 0.51%) · NCO 0.77%"
       },
       {
         "label": "Total Assets",
-        "value": "$547B",
-        "note": "อันดับ 7 สหรัฐ · ฐานใน SE US"
+        "value": "$554B",
+        "note": "30 ก.ย. 2569"
       },
       {
-        "label": "Stress Test",
-        "value": "ผ่าน Strong",
-        "note": "Fed stress test 2026 · ทุนแข็งแกร่ง",
-        "tone": "pos"
+        "label": "TBVPS",
+        "value": "$31.90",
+        "note": "2Q26 $33.40 · 3Q25 $32.57"
       }
     ],
     "notes": {
       "mcap": "ในตลาด",
-      "pe": "Forward P/E ~10.7x",
-      "netIncomeFy": "EPS $3.82 · +14% YoY (vs FY24 -\\$45M)",
-      "eps": "TTM · Q1 26 $1.09 (+25%) → Q2 26 $1.23 (+37% YoY)",
-      "nim": "-4bp QoQ (Q1 26: 3.02%) · trading revenue surge ช่วยชดเชย",
-      "revenue": "FY25 $18.4B · +61% vs FY24 (revenue recovery)",
-      "yield": "payout ~50% · ทรงตัว 3 ปี",
+      "pe": "ฐาน adjusted TTM EPS",
+      "netIncomeFy": "EPS $3.82 (FY2024 $3.35)",
+      "eps": "TTM adjusted · GAAP TTM $3.88",
+      "nim": "3Q26 (TE) · +2bp QoQ",
+      "revenue": "TTM ตาม StockAnalysis (รวมขาดทุนขายหลักทรัพย์ 3Q26)",
+      "yield": "ปันผลไตรมาสละ $0.52",
       "beta": "ผันผวนต่ำกว่าตลาดเล็กน้อย"
     },
-    "hint": "Q2 2026 · FY2025"
+    "hint": "Q3 2026 · FY2025"
   },
   "scenarios": {
     "years": 3,
@@ -221,170 +219,56 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 2,
-        "exitMultiple": 10,
+        "growth": 0,
+        "exitMultiple": 9.5,
         "divCum": 6.24,
-        "desc": "NIM กดดัน, สินเชื่อชะลอ"
+        "desc": "กำไรทรงตัว เครดิตแย่ลง"
       },
       {
-        "growth": 9,
-        "exitMultiple": 12,
+        "growth": 7,
+        "exitMultiple": 11.2,
         "divCum": 6.24,
-        "desc": "NIM ฟื้น, efficiency <56%, Sun Belt"
+        "desc": "ROTCE ใกล้ 15% + ซื้อหุ้นคืน"
       },
       {
-        "growth": 15,
-        "exitMultiple": 13.5,
+        "growth": 11,
+        "exitMultiple": 12.3,
         "divCum": 6.24,
-        "desc": "re-rating, ROTCE >16%, buyback ต่อเนื่อง"
+        "desc": "ทำได้ตามเป้าระยะยาว ตลาดให้พรีเมียม"
       }
     ],
     "exitDp": 1,
-    "note": "กรณี Base (+43%) อิงการเติบโต EPS 9%/ปี จากฐาน EPS TTM ใหม่ {{eps}} หลัง Q2 2026 beat สอดคล้องกับ NIM ฟื้นตัว + efficiency ratio ดีขึ้น + buyback $5B ลด share count · กรณี Bear (+1%) สะท้อน NIM ที่กดดันต่อเนื่อง (2.98% Q2 26) และ rate environment ที่ไม่เอื้อ แต่ยังมีปันผล $6.24 ช่วยพยุง total return · กรณี Bull อิงการ re-rating เมื่อ ROTCE ยืนเหนือ 15%+ ต่อเนื่องและตลาดให้ multiple สูงขึ้นเทียบเท่า PNC/USB <b>คำเตือน:</b> ตัวเลขนี้เป็นการคาดการณ์ ไม่ใช่การรับประกันผลตอบแทน"
+    "note": "P/E ออกใช้กรอบ peer ที่วัดได้ (ต่ำสุด 9.5x · มัธยฐาน 11.2x · สูงสุด 12.3x) · ฐาน EPS {{eps}} (adjusted TTM) · อัตราโต 0% / 7% / 11% เป็นสมมติฐานของผู้วิเคราะห์ โดยเทียบกับ consensus FY2027e $4.89 ต่อ FY2026e $4.67 (ราว +5%) กรณี Base จึงสูงกว่า consensus เพราะรวมผลการซื้อหุ้นคืน <b>คำเตือน:</b> เป็นการคาดการณ์ ไม่ใช่การรับประกันผลตอบแทน"
   },
   "analyst": {
-    "target": 54.9,
-    "n": null,
+    "target": 52.23,
+    "n": 19,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "TFC ปรับตัวขึ้น <b>+10.6%</b> ในรอบปีที่ผ่านมา (ส.ค. 2568 – ก.ค. 2569) จาก $46.82 สู่ $51.76 จุดสูงสุดอยู่ที่ <b>$51.42 ม.ค. 2569</b> หลัง Q4 2025 earnings ดีกว่าคาด และ <b>$51.50 เม.ย. 2569</b> หลัง Q1 2026 EPS +25% YoY ช่วง มี.ค. 2569 ราคาถอยลงสู่ $45.97 จากความกังวลเรื่อง NIM compression และ macro uncertainty ก่อนฟื้นตัวสู่ {{px}} ก.ค. 2569 หลัง Q2 2026 EPS beat แรง ($1.23 vs คาด $1.08) แต่ถูกกดดันบางส่วนจากความไม่แน่นอนช่วง CEO transition แนวต้านสำคัญอยู่ที่ระดับ $54–$58 (Fair Value ใหม่ / 52wk high $56.20) · ราคาปัจจุบัน {{px}} ยังต่ำกว่า FV ที่มา: StockAnalysis.com, Google Finance (ปิดรายเดือน ส.ค. 68 – ก.ค. 69)",
-    "valuation": "P/E และ Justified P/TBV ให้ค่าใกล้เคียงกันที่ $57–$58 สะท้อน ROTCE เฉลี่ย ~14.2% ที่แข็งแกร่งขึ้นหลัง Q2 2026 beat DDM ให้ค่าต่ำกว่าที่ $48.1 เนื่องจาก payout ratio ~50% ต่ำกว่าธนาคารขนาดใหญ่บางแห่ง และบริษัทเน้น buyback มากกว่าปันผลในระยะนี้ FV เฉลี่ย {{fv}} ใกล้เคียงกับ consensus analyst target $54.86 · ราคาปัจจุบัน {{px}} ต่ำกว่า FV MOS {{mos}} ที่มาข้อมูล: StockAnalysis.com (EPS TTM {{eps}}, PE 11.90, price $51.76, EPS fwd blended ~$4.85), Yahoo Finance (price $51.76, epsFwd $5.00, fwdPE 10.3, target $54.86 n=18), Truist Q2 2026 earnings release 17 ก.ค. 2569 (ROTCE 15.4%, TBVPS $33.40, NIM 2.98%)",
-    "gauge": "ราคา {{px}} ต่ำกว่า Fair Value {{fv}} เล็กน้อย (~4.9% upside) และใกล้เคียง analyst target $54.86 (Hold, 18 นักวิเคราะห์) โซน MOS 20% ({{mos20}}) จะเป็นจุดเข้าซื้อที่น่าสนใจมากขึ้น — ช่วงนี้เคยทดสอบครั้งสุดท้ายที่ $40.78 (52wk low) การที่ราคาต่ำกว่า FV ({{fv}}) เล็กน้อยแสดงว่าตลาดยัง derate จากความไม่แน่นอนช่วง CEO transition แม้งบ Q2 จะ beat แรง",
-    "mos": "MOS ยังต่ำ — ราคาปัจจุบันต่ำกว่า Fair Value เล็กน้อย · ยังไม่ถึงส่วนเผื่อความปลอดภัยที่แนะนำ (10%+) · เหมาะสำหรับนักลงทุนที่ยอมรับ MOS ต่ำแลกกับปันผลระดับ 4 กว่าเปอร์เซ็นต์ และมองข้ามความผันผวนช่วง CEO transition",
-    "verdictHeadline": "Truist: งบ Q2 2026 beat แรง ROTCE ฟื้น • ปันผล ~4% • ระวัง CEO transition",
-    "verdictBody": "TFC เป็นธนาคารภูมิภาคอันดับ 7 ของสหรัฐ รายงานกำไร Q2 2026 แข็งแกร่งเกินคาด EPS $1.23 (+37% YoY) หนุนจาก non-interest income ที่โต 17% (IB/trading +72%) ROTCE พุ่งสู่ 15.4% จาก Q1 13.8% แม้ผู้บริหารยังใช้ guidance ระมัดระวังที่ >14% สำหรับทั้งปี · จุดแข็งคือ geography ใน Sun Belt ที่เติบโตสูง + ปันผล ~4.3% ที่สม่ำเสมอ จุดอ่อนยังเป็น ROE TTM ต่ำกว่า peer (4.3%) และความไม่แน่นอนช่วง CEO transition (Bill Rogers → Michael Lyons 1 ก.ย. 2569) ที่ทำให้ BofA/UBS ปรับลดเรตติ้ง Buy→Neutral ราคา {{px}} ต่ำกว่า FV {{fv}} เล็กน้อย (MOS {{mos}}) ใกล้เคียง analyst target $54.86 · เหมาะสำหรับนักลงทุนที่ต้องการ income (~4.3%) + upside จากงบที่ฟื้นตัวต่อเนื่อง",
-    "strategy": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) — <b>ทยอยสะสมได้ที่ระดับปัจจุบัน หรือรอจังหวะอ่อนตัวเพิ่มสู่ $43.5 (MOS 20%) เพื่อส่วนเผื่อความปลอดภัยที่มากขึ้น</b> โดยเฉพาะช่วงก่อน CEO transition มีผล 1 ก.ย. 2569 ที่อาจสร้างความผันผวนระยะสั้น สำหรับ income investor ที่ต้องการปันผล 4.02% กรณีราคาต่ำกว่า {{mos20}} (MOS 20%) ถือเป็นโอกาสเข้าที่ดี · stop loss พิจารณาที่ <$40 (52wk low) เหมาะสำหรับนักลงทุนที่มีขอบเขตเวลา 2–3 ปีขึ้นไป",
-    "disclaimerSources": "ที่มา: StockAnalysis.com (ราคา $51.76 · 24 ก.ค. 2569, EPS TTM $4.35, P/E 11.90), Yahoo Finance (ราคา $51.76, epsFwd $5.00, fwdPE 10.3, target $54.86 n=18), StockAnalysis.com (EPS fwd blended ~$4.85, BVPS $50.04, ROE TTM 4.3%), Truist Q2 2026 earnings release 17 ก.ค. 2569 (EPS $1.23, net income $1.52B, revenue $5.27B, ROTCE 15.4%, TBVPS $33.40, NIM 2.98%), BofA Securities/UBS (downgrade Buy→Neutral 7-8 ก.ค. 2569 หลังประกาศ CEO transition)"
+    "chart": "ราคาเปลี่ยนแปลง {{chg}} โดยกรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} อยู่ค่อนไปทางล่างของกรอบ ช่วงเวลานี้บริษัทเปลี่ยนซีอีโอ (1 ก.ย. 2569) และรายงานงบ 3Q26 (16 ต.ค. 2569) ซึ่งมีขาดทุนจากการขายหลักทรัพย์ก้อนใหญ่",
+    "valuation": "FV {{fv}} เฉลี่ยจาก 3 ขา: P/E เทียบ peer {{leg1}} · DDM {{leg2}} · Justified P/TBV {{leg3}} · <b>ความไม่สม่ำเสมอที่ต้องรู้:</b> DDM ใช้ r 8.5% แต่ P/TBV ใช้ r 10% (คงสมมติฐานเดิมของใบ) ถ้า DDM ใช้ r 10% ค่าขาจะเหลือราว $36 และ FV ราว $48 · ถ้า P/E ใช้ EPS GAAP TTM $3.88 ค่าขาจะราว $43 และ FV ราว $49 · <b>ดีล LightStream:</b> บริษัทตกลงขายสินเชื่อ $7.7B ให้ Carlyle (14 ต.ค. 2569) ยังไม่รวมผลในตัวเลขข้างต้น สมมติฐานของผู้วิเคราะห์ว่ากำไรต่อหุ้นลดลง $0–0.15 หลังหักผลซื้อหุ้นคืน จะทำให้ FV ลดลงไม่เกินราว $0.6 (MOS ลดราว 1 จุด) ข้อสรุปไม่เปลี่ยน · ไม่ใช้ DCF กับธนาคาร",
+    "gauge": "ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (19 ราย) · โซน MOS 20% อยู่ที่ {{mos20}} และ 30% ที่ {{mos30}}",
+    "mos": "MOS {{mos}} จาก FV {{fv}} · ส่วนเผื่อนี้ขึ้นกับสมมติฐานอัตราคิดลดและฐานกำไร adjusted พอสมควร (ดูความไวในหมวดประเมินมูลค่า) ผู้ที่ต้องการกันชนมากขึ้นอาจรอโซน {{mos20}} หรือต่ำกว่า",
+    "verdictHeadline": "Truist: กำไร adjusted ยังเดิน แต่ GAAP โดนปรับพอร์ต",
+    "verdictBody": "3Q26 EPS GAAP $0.56 แต่ adjusted $1.16 (+12% YoY) ส่วนต่างมาจากขาดทุนขายหลักทรัพย์ AFS (−$0.90) และผลจากการขายพอร์ต Regional Acceptance (−$0.06) หักด้วยการกลับสำรองหนี้สูญ (+$0.36) ROTCE adjusted 14.6% ลดจาก 15.4% ใน 2Q26 และ TBVPS ลดเหลือ $31.90 NIM 3.00% · ผู้บริหารระบุว่ายังมั่นใจกับเป้า ROTCE ทั้งระยะใกล้และระยะยาว ราคา {{px}} ต่ำกว่า FV {{fv}} (MOS {{mos}}) เหมาะกับผู้ที่เน้นปันผลและรับความเสี่ยงช่วงปรับโครงสร้างได้",
+    "strategy": "ที่ {{px}} (MOS {{mos}}) ทยอยสะสมได้บางส่วน และเพิ่มน้ำหนักถ้าราคาลงมาโซน {{mos20}} หรือต่ำกว่า · จุดที่ต้องติดตามคืองบ 4Q26 (StockAnalysis ระบุ 20 ม.ค. 2570) การปิดดีล LightStream และแผนปี 2570 · ถ้า ROTCE adjusted ถอยต่อเนื่องหรือเครดิตแย่ลงชัดเจน ควรทบทวนสมมติฐาน",
+    "disclaimerSources": "ที่มา: Truist Q3 2026 earnings release (16 ต.ค. 2569; EPS, TBVPS, ROTCE, NIM, CET1, คุณภาพสินทรัพย์, ดีล LightStream), Q4 2025 earnings call (รายการพิเศษ 4Q25), Quartr (สรุปแนวโน้ม Q3 2026), Yahoo Finance และ StockAnalysis.com (ราคา, ปันผล, เป้านักวิเคราะห์ 24 ธ.ค. 2569), ค่า P/E peer จากเครื่องมือของรีโป"
   },
   "catalysts": [
-    "<b>Sun Belt / SE US growth:</b> ประชากรอพยพเข้า Southeast US ต่อเนื่อง (Florida, Georgia, Carolina, Virginia, Tennessee) หนุนสินเชื่อบ้าน-SME และ deposit growth ในพื้นที่ที่ TFC มีสาขาหนาแน่น",
-    "<b>NIM recovery:</b> NIM ยืนที่ 3.02% Q1 2026 และคาดฟื้นตัวเมื่อ Fed เริ่มปรับดอกเบี้ยในวงจรใหม่ ต้นทุน deposit เริ่มลดลง QoQ ส่งผลดีต่อ spread",
-    "<b>Efficiency improvement:</b> efficiency ratio ดีขึ้นสู่ 57.9% Q1 2026 (จาก ~60%+ ยุค post-merger) ยังมีพื้นที่ลดลงอีกสู่เป้า <56% ปลายปี 2026 จาก cost synergy ที่สมบูรณ์แล้ว",
-    "<b>Capital return program:</b> buyback $5B (2026) + payout ratio 129% Q1 2026 → share count ลดลงหนุน EPS per share ต่อเนื่อง CET1 10.8% แข็งแกร่งรองรับการคืนทุน",
-    "<b>McGriff divestiture windfall:</b> เงิน $7.75B จากขาย McGriff Insurance (พ.ย. 2566) ใช้ buyback + เสริมทุน → ROE/ROTCE ฟื้นโดยไม่ต้องพึ่ง revenue growth เพียงอย่างเดียว",
-    "<b>Q2 2026 earnings beat แรง:</b> EPS $1.23 vs consensus $1.08 (+13.8%) · +37% YoY (Q1 26 +25% YoY) · net income $1.52B · revenue $5.27B (+5.6% YoY) จาก non-interest income +17% (IB/trading +72%, wealth mgmt +8%) · ROTCE พุ่งสู่ 15.4% ยืนยัน trajectory ฟื้นตัวต่อเนื่อง"
+    "<b>ปรับโครงสร้างงบดุล:</b> ขายพอร์ต Regional Acceptance และจัดพอร์ตหลักทรัพย์ AFS ใหม่ใน 3Q26 และตกลงขาย LightStream $7.7B ให้ Carlyle เพื่อเน้นธุรกิจหลัก",
+    "<b>คืนทุน:</b> ซื้อหุ้นคืน $1.2B ใน 3Q26 และ Quartr สรุปว่าบริษัทตั้งสมมติฐานซื้อคืนราว $1B ใน 4Q26",
+    "<b>เป้า ROTCE:</b> Quartr สรุปเป้า 15% ในปี 2570 และ 16–18% ระยะยาว · รายละเอียดแผนปี 2570 คาดว่าเปิดเผย ม.ค. 2570",
+    "<b>คุณภาพสินทรัพย์ 3Q26:</b> NPL/สินเชื่อลดเหลือ 0.40% จาก 0.51%"
   ],
   "risks": [
-    "<b>NIM compression:</b> NIM ลดต่อเนื่องเหลือ 2.98% Q2 2026 (-4bp QoQ) จาก loan repricing → ความเสี่ยงหลักที่กด multiple ของ TFC ให้ต่ำกว่า peer แม้กำไรรวมจะดีจาก non-interest income",
-    "<b>CEO transition:</b> Bill Rogers พ้นตำแหน่งซีอีโอ 1 ก.ย. 2569 (เป็น executive chair ถึงประชุมผู้ถือหุ้น 2570) · Michael P. Lyons (อดีต Fiserv/PNC/BofA) รับตำแหน่งใหม่ — ประกาศ 15 มิ.ย. 2569 · BofA Securities และ UBS ปรับลดเรตติ้ง Buy→Neutral (7-8 ก.ค. 2569) จากความไม่แน่นอนเชิงกลยุทธ์ ทำให้ราคาไม่ค่อยขยับขึ้นแม้งบ Q2 จะ beat แรง",
-    "<b>Integration risk (legacy):</b> แม้ระบบหลักรวมกันแล้ว แต่ยังมีความเสี่ยงด้าน technology + talent retention จาก BB&T+SunTrust culture ที่แตกต่างกัน",
-    "<b>Credit quality:</b> NPL ratio ยังต้องติดตามในสภาพ rate สูง โดยเฉพาะ CRE (Commercial Real Estate) exposure ในพอร์ตธนาคาร SE US",
-    "<b>Regulatory environment:</b> stress test ผ่านแล้ว แต่ DFAST / Basel III endgame อาจบังคับ capital ratio สูงขึ้น จำกัดความสามารถคืนทุน",
-    "<b>PE multiple discount:</b> TFC ซื้อขายที่ discount ต่อ PNC/USB เนื่องจาก ROE TTM ต่ำกว่า (4.3% vs 10%+ PNC) → re-rating ต้องการความชัดเจนด้านกลยุทธ์ CEO ใหม่ก่อน"
+    "<b>การดำเนินแผนของซีอีโอใหม่:</b> Mike Lyons เริ่ม 1 ก.ย. 2569 และกำลังทบทวนกลยุทธ์ อาจมีค่าใช้จ่ายหรือการขายธุรกิจเพิ่ม",
+    "<b>รายได้หลังขายพอร์ต:</b> สินเชื่อที่ขายออกเคยให้ดอกเบี้ยรับ ต้องชดเชยด้วยการเติบโตอื่นและการซื้อหุ้นคืน",
+    "<b>เครดิต:</b> NCO 3Q26 ขึ้นเป็น 0.77% จาก 0.50% และสำรอง ALLL ลดเหลือ 1.25% ของสินเชื่อ",
+    "<b>ดอกเบี้ย:</b> NIM 3.00% ไวต่อทิศทางอัตราดอกเบี้ยและต้นทุนเงินฝาก",
+    "<b>เกณฑ์กำกับ:</b> ข้อกำหนดเงินกองทุนที่เปลี่ยนไปอาจจำกัดการคืนทุน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS fwd blended $4.85 × P/E 12x = $58.2 — ใช้ epsFwd เฉลี่ย Yahoo $5.00 และ StockAnalysis ~$4.69 (ปรับขึ้นจาก $4.54 เดิมหลัง Q2 2026 beat) × P/E 12x (คงเดิม เทียบ PNC/USB 12–13x)",
-      "D₁ = $2.08 × (1+4%) = $2.163; g 4%, r 8.5% → $2.163 / (8.5%−4%) = $48.1 — ใช้ g 4% (Sun Belt loan growth + NIM recovery) และ r 8.5% (cost of equity regional bank)",
-      "P/TBV เหมาะสม = (ROTCE ~14.2% − g 4%)/(r 10% − g 4%) ≈ 1.7 × TBVPS $33.40 — ใช้ ROTCE กลางระหว่าง Q1 26 13.8% และ Q2 26 15.4% (guidance FY26 >14%, ไม่ใช้ spike Q2 ตรง ๆ เพราะมี trading revenue ชั่วคราวหนุน); TBVPS $33.40 (Q2 2026); r 10% สะท้อนความเสี่ยงช่วง CEO transition"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$54.86 (Hold · 18 นักวิเคราะห์)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.62"
-          ],
-          [
-            "P/E ออก",
-            "10x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.24"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.63"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.24"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.62"
-          ],
-          [
-            "P/E ออก",
-            "13.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.24"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      46.2,
-      67.6,
-      89.4
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (TTM GAAP) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา TFC",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 54.4,
-    "fvRange": [
-      48,
-      58
-    ],
-    "cards": {
-      "pbv": {
-        "v": "1.0x / 1.4x",
-        "d": "BVPS $50.04 · TBVPS $33.40 (Q2 26)",
-        "op": "pxOverBase",
-        "base": [
-          50.04,
-          33.4
-        ]
-      }
-    }
-  },
-  "_sig": "sha256:42044634c9fecf2f298e1c62f0db1d11d0719d6aa81f634d12bb3cd3b7b9bd4f"
+  "_sig": "sha256:77323583638862b8e5a01e1136d8ddac11d65220b7c24ae07e84679f8a9dbaba"
 }
