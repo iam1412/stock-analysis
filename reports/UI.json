@@ -7,17 +7,17 @@
   "meta": {
     "company": "Ubiquiti Inc.",
     "exchange": "NYSE",
-    "sub": "Networking hardware • UniFi (enterprise Wi-Fi/switches/cameras) • airMAX (WISP broadband) • Founder-led 90% • High-margin direct model",
+    "sub": "Networking hardware • UniFi (enterprise Wi-Fi/switches/cameras) • airMAX (broadband ไร้สาย) • Founder-led • ขายตรงผ่านตัวแทนจำหน่าย",
     "headerTags": [
       "Technology / Networking",
       "Founder-Led · Direct Model"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
-      "Finviz.com",
-      "Yahoo Finance"
+      "Yahoo Finance",
+      "Ubiquiti Q1 FY2027 earnings release (Finviz)"
     ],
     "themeLegacy": {
       "accent": "#0559C9",
@@ -33,6 +33,10 @@
       "updated": "2026-09-22T01:46:25+07:00",
       "v2Hash": "8ac9c000d78f",
       "prevHash": "f4f72a7206e1"
+    },
+    "litReasons": {
+      "$15.85": "EPS GAAP diluted ของปีงบ FY2026 (ประวัติ)",
+      "$5.29": "EPS GAAP diluted ของไตรมาส Q1 FY2027"
     }
   },
   "market": {
@@ -95,44 +99,53 @@
     }
   },
   "fundamentals": {
-    "eps": 15.56,
-    "dps": 3.2,
-    "shares": 60520000,
-    "epsForward": 17.23,
-    "netIncome": 942000000,
-    "fcf": 611000000,
-    "revenue": 3100000000,
+    "eps": 17.71,
+    "dps": 4,
+    "shares": 60479485,
+    "epsForward": 20.4,
+    "netIncome": 1073000000,
+    "fcf": 1028000000,
+    "revenue": 3567000000,
     "beta": 1.31,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E มัธยฐานของตัวเอง",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 30,
-        "multipleSource": "author"
+        "multiple": 39.9,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2026"
       },
-      "family": "market"
-    },
-    {
-      "method": "pe",
-      "label": "Forward P/E",
-      "inputs": {
-        "multiple": 32,
-        "multipleSource": "author",
-        "base": "epsForward"
-      },
-      "family": "market"
+      "note": "EPS GAAP diluted TTM × มัธยฐาน P/E 5 ปีงบ (ราคาเฉลี่ยของงวด ÷ EPS ของงวด) ช่วงที่วัดได้ 23.4–47.3x กว้างราว 2 เท่า · ค่ามัธยฐานบังเอิญใกล้ตัวคูณ forward ปัจจุบัน แต่วัดจากราคาเฉลี่ยของปีงบในอดีต ไม่ได้มาจากราคาวันนี้"
     },
     {
       "method": "declared",
-      "label": "FCF Yield Valuation",
+      "label": "EV/EBIT เทียบกลุ่ม",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "value": 505,
+        "value": 702.8,
         "basis": "other"
       },
-      "family": "rg"
+      "note": "มัธยฐาน EV/EBIT ปัจจุบันของ CSCO 29.7x · ANET 54.1x · FFIV 29.4x · MSI 33.8x = 31.7x (StockAnalysis 24 ธ.ค. 2569) × EBIT TTM ของ UI 1,315M บวกเงินสด 845M หักหนี้ 76M (ตาราง TTM) หารหุ้นคงเหลือ 60.48M · เป็นวิธีอิงตลาดเช่นเดียวกับ P/E และสะท้อนระดับราคาของกลุ่มในวันนี้"
+    },
+    {
+      "method": "dcf",
+      "label": "DCF (บริบท)",
+      "role": "context",
+      "family": "rg",
+      "inputs": {
+        "g1": 15,
+        "years1": 5,
+        "tg": 3,
+        "r": 10,
+        "rfCurrency": "USD"
+      },
+      "note": "สมมติฐานของผู้วิเคราะห์ · FCF TTM เป็นบวก แต่มูลค่าปลายทางอยู่ราว 76% เกินเกณฑ์ 75% ของมูลค่ารวม จึงไม่นับเข้า FV · เมื่อเลื่อน g1 ในช่วง 10–20% ค่าเปลี่ยนน้อยกว่า 2 เท่า"
     }
   ],
   "fvWeights": null,
@@ -156,34 +169,34 @@
     ],
     "custom": [
       {
-        "label": "P/E เฉลี่ย ~5 ปี",
-        "value": "~30–40x",
-        "note": "ช่วง 20x (low) ถึง 60x+ (high) ผันผวนสูง"
+        "label": "P/E มัธยฐาน 5 ปีงบ (ราคาเฉลี่ย ÷ EPS)",
+        "value": "39.9x",
+        "note": "ช่วง 23.4–47.3x (FY2022–FY2026)"
       },
       {
-        "label": "FCF Yield",
-        "value": "1.9%",
-        "note": "Asset-light manufacturing"
+        "label": "FCF Margin (TTM)",
+        "value": "28.8%",
+        "note": "FCF 1,028M จากรายได้ 3,567M"
       },
       {
         "label": "Op. Margin (TTM)",
-        "value": "35.75%",
-        "note": "Gross margin 46.0% • ระดับ world-class",
+        "value": "36.9%",
+        "note": "Gross margin 46.5%",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "60.52M หุ้น (float 4.23M)",
-      "pe": "ซื้อขายระดับ premium",
-      "peForward": "Forward EPS FY2027 ~$17.23",
-      "netIncome": "+71.6% YoY • Net margin 30.4%",
-      "eps": "FY2025: $11.76 • Forward: $17.23",
-      "fcf": "FCF/share ~$10.09 • Capex เพียง $20M",
-      "revenue": "+33.3% YoY • FY2025: $2.57B",
-      "yield": "{{dps}}/หุ้น/ปี • Ex-div พ.ค. 2569",
-      "beta": "ผันผวนสูงกว่าตลาด • Float เล็กมาก"
+      "mcap": "หุ้นคงเหลือ 60.48M",
+      "pe": "บนกำไร GAAP TTM",
+      "peForward": "ฉันทามติ FY2027 จาก StockAnalysis",
+      "netIncome": "TTM ถึง ก.ย. 2569 • Net margin 30.1%",
+      "eps": "FY2026: {{lit:$15.85}} • Q1 FY2027 โต 54% YoY",
+      "fcf": "กระแสเงินสดอิสระ TTM",
+      "revenue": "TTM • Q1 FY2027 +39.9% YoY",
+      "yield": "{{dps}}/หุ้น/ปี (อัตรารายไตรมาสล่าสุด × 4)",
+      "beta": "ผันผวนสูงกว่าตลาด"
     },
-    "hint": "ข้อมูล TTM ณ มิ.ย. 2569 • FY2025 สิ้นสุด มิ.ย. 2568"
+    "hint": "ข้อมูล TTM ณ 30 ก.ย. 2569 (งบ Q1 FY2027) • ปีงบสิ้นสุด มิ.ย."
   },
   "scenarios": {
     "years": 3,
@@ -193,163 +206,60 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 5,
-        "exitMultiple": 22,
-        "divCum": 9.6,
-        "desc": "การแข่งขันรุนแรง ตลาด SMB อิ่มตัว"
+        "growth": 0,
+        "exitMultiple": 23,
+        "divCum": 12,
+        "desc": "ต้นทุนชิ้นส่วนกดมาร์จิน กำไรไม่โต และตลาดลดตัวคูณลงใกล้จุดต่ำของประวัติ"
       },
       {
-        "growth": 13,
-        "exitMultiple": 28,
-        "divCum": 9.6,
-        "desc": "UniFi ขยายตลาด enterprise ต่อเนื่อง"
+        "growth": 10,
+        "exitMultiple": 35,
+        "divCum": 12,
+        "desc": "UniFi โตต่อแต่ชะลอจากระดับปัจจุบัน ตัวคูณต่ำกว่ามัธยฐานเล็กน้อย"
       },
       {
         "growth": 20,
-        "exitMultiple": 33,
-        "divCum": 9.6,
-        "desc": "UniFi ดัน enterprise + ผลิตภัณฑ์ใหม่ Wi-Fi 7"
+        "exitMultiple": 42,
+        "divCum": 12,
+        "desc": "ยอดขาย enterprise โตแรงต่อเนื่องและรักษามาร์จินได้ ตัวคูณสูงกว่ามัธยฐาน"
       }
     ],
     "exitDp": 0,
-    "note": "กรณี Base สะท้อน consensus analyst EPS growth +13% ต่อปี (FY2026–27) ซึ่งสอดคล้องกับแนวโน้ม revenue ที่ยังแข็งแกร่ง (+33% TTM) หาก P/E compression ลงมาที่ 22x ในกรณี Bear จะทำให้ราคาหล่นแรงแม้ EPS ยังโต ความเสี่ยงหลักจาก float เล็กมาก (~4.2M หุ้น) ซึ่งทำให้ผันผวนสูงมากในทั้งสองทิศทาง ปันผล {{dps}}/ปี (yield 0.6%) เป็นส่วนเสริมเล็กน้อย"
+    "note": "กรณี Base ให้ EPS โตปีละ 10% จากฐาน TTM ซึ่งสูงกว่าประมาณการ FY2028 ของนักวิเคราะห์ (StockAnalysis) ที่โตจาก FY2027 เพียงราว 5% จึงไม่ใช่สมมติฐานอนุรักษ์นิยม ปันผล {{dps}}/ปีเป็นส่วนเสริมเล็กน้อย"
   },
   "analyst": {
-    "target": 826,
-    "n": null,
+    "target": 758.5,
+    "n": 2,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-25"
   },
   "prose": {
-    "chart": "ราคา UI เคลื่อนไหวอย่างผันผวนตลอดรอบปีที่ผ่านมา เริ่มต้นที่ราว $435 (พ.ย. 2567) ก่อนพุ่งทะยานต่อเนื่องผ่าน $660–$790 ในช่วงต้นปี 2568 จาก momentum ของผลประกอบการที่แข็งแกร่ง แล้วดิ่งลงมาที่ $551 ก่อนฟื้นตัวขึ้นไปแตะจุดสูงสุด <b>$1,012</b> ในเดือน ส.ค. 2568 ท่ามกลางกระแสความต้องการผลิตภัณฑ์ UniFi ที่พุ่งสูง จากนั้นร่วงลงกว่า 48% มาสู่ระดับปัจจุบัน ~$525 เนื่องจากแรงขายหลัง valuation สูง และ float ที่เล็กมาก (~4.2M หุ้น) ทำให้ราคาผันผวนรุนแรงผิดปกติ ณ ปัจจุบัน ราคาอยู่ใกล้ระดับมูลค่าเหมาะสม {{fv}}",
-    "valuation": "ทั้ง 3 วิธีให้ค่าใกล้เคียงกันในกรอบ $467–$551 สะท้อนว่าราคาปัจจุบัน {{px}} อยู่ใกล้มูลค่าเหมาะสม วิธี P/E ให้ค่าต่ำสุดเพราะใช้ multiple conservative 30x วิธี Forward P/E ให้ค่าสูงสุดเพราะรวม EPS growth ปีหน้า ทั้งนี้ Ubiquiti มีเอกลักษณ์คือ float เล็กมาก (~4M หุ้น) ทำให้ราคาเบี่ยงเบนจาก intrinsic value ได้มากในระยะสั้น ตัวเลข analyst target $826 เป็นเพียง 2 รายซึ่งมีความน่าเชื่อถือจำกัด",
-    "gauge": "ราคาปัจจุบัน {{px}} เทียบกับมูลค่าเหมาะสม {{fv}} ถือว่า <b>ใกล้ถึงสูงกว่ามูลค่าเหมาะสม</b> (ดูป้าย MOS ด้านบน) โซน MOS 20% และ MOS 30% (ดูการ์ดจุดซื้อ) เป็นระดับที่ผู้ลงทุน value จะสนใจทยอยสะสม เป้าเฉลี่ย analyst $826 นั้นสูงมากแต่มีเพียง 2 รายจึงควรใช้ประกอบการตัดสินใจเท่านั้น",
-    "mos": "ราคาปัจจุบันเหนือมูลค่าเหมาะสมเล็กน้อย — ยังไม่มี Margin of Safety",
-    "verdictHeadline": "Ubiquiti — คุณภาพสูงมาก แต่ราคาตึงตัว รอโอกาสซื้อในโซนถูกกว่า",
-    "verdictBody": "Ubiquiti เป็นธุรกิจ networking hardware ที่มีคุณภาพโดดเด่นระดับ world-class: Op margin ~36%, FCF margin ~20%, ไม่มี salesforce แต่ชุมชนผู้ใช้ทั่วโลกเป็น growth engine ที่ทรงพลัง โมเดล direct-to-distributor ทำให้ค่าใช้จ่ายต่ำผิดปกติสำหรับอุตสาหกรรม อย่างไรก็ตาม ราคาปัจจุบัน {{px}} เทียบ fair value {{fv}} และ float เล็กมาก (~4.2M หุ้น) ทำให้ราคาเคลื่อนไหวรุนแรงจนยากต่อการ time entry ผู้ลงทุนระยะยาวที่เชื่อใน thesis นี้ควรรอให้ราคาร่วงลงสู่โซน MOS 20% ($405) ก่อนทยอยสะสม",
-    "strategy": "ราคาปัจจุบันอยู่ใกล้ fair value — <b>รอโซน MOS 20% (ดูการ์ดจุดซื้อ)</b> ก่อนทยอยสะสม หากเชื่อใน long-term thesis ของ UniFi enterprise expansion และ Wi-Fi 7 cycle ผู้ที่ถือหุ้นอยู่แล้วอาจ <b>Hold</b> ต่อในกรณี Base scenario (+20.9% ใน 3 ปี) แต่ควรเตรียมรับความผันผวนสูงจาก float เล็กมากและ valuation premium ที่ยังคงอยู่",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (stockanalysis.com/stocks/ui/), Finviz.com (finviz.com/quote.ashx?t=UI), Yahoo Finance API (query2.finance.yahoo.com) • ราคาหุ้น ณ {{priceDate}} ตรวจสอบจาก 2 แหล่งอิสระ (StockAnalysis + Finviz): $525.38 ± <$1 (ผ่าน cross-verify)"
+    "chart": "ราคา UI ผันผวนสูงมาก กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} ปรับขึ้นแรงในช่วงท้ายของกราฟ และอยู่เหนือมูลค่าเหมาะสม {{fv}}",
+    "valuation": "FV เฉลี่ยจากสองวิธีที่น้ำหนักเท่ากัน คือ P/E มัธยฐานของตัวเอง {{leg1}} และ EV/EBIT เทียบกลุ่ม {{leg2}} ได้ {{fv}} ทั้งสองเป็นวิธีอิงราคาตลาด ไม่ได้พิสูจน์ว่าระดับตัวคูณของตลาดสมเหตุผล ความไว: P/E ในช่วงประวัติ 23.4–47.3x ทำให้ขา P/E เปลี่ยนได้ราว −41% ถึง +19% และตัวคูณกลุ่มกระจายตั้งแต่ 29.4x ถึง 54.1x โดย ANET สูงกว่าตัวอื่นมาก DCF (บริบท) ให้เพียง {{leg3}} จึงมีความเสี่ยงว่า FV อาจสูงเกินไปหากตลาดลดตัวคูณ หากตัด ANET ออก มัธยฐานกลุ่มเหลือ 29.7x และ FV ลดลงราว 3% ส่วนถ้าใช้ P/E ต่ำสุดหรือสูงสุดของประวัติคู่กับขา EV/EBIT เดิม FV จะเปลี่ยนราว −21% ถึง +9% ซึ่งราคาปัจจุบันยังสูงกว่าทั้งช่วง",
+    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}}) โซน MOS 20% อยู่ที่ {{mos20}} ส่วนเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} มีเพียง 2 ราย จึงใช้ประกอบเท่านั้น",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม ยังไม่มี Margin of Safety",
+    "verdictHeadline": "Ubiquiti — ผลประกอบการแข็งแกร่ง แต่ราคาวิ่งเกินมูลค่าที่ประเมิน",
+    "verdictBody": "งบ Q1 FY2027 (สิ้นสุด 30 ก.ย. 2569) รายได้ 1,026.2M เพิ่ม 39.9% จากปีก่อน โดย Enterprise Technology ทำได้ 941.3M (+43.2%) Gross margin 47.3% จาก 46.0% และ EPS GAAP diluted {{lit:$5.29}} เพิ่ม 54% บริษัทเตือนว่าต้นทุนชิ้นส่วนเพิ่มขึ้นตั้งแต่ Q4 FY2026 อาจเพิ่มต่อและจัดหาได้จำกัด ซึ่งอาจกดมาร์จิน ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} ให้ MOS {{mos}} จึงไม่มีส่วนเผื่อความปลอดภัย",
+    "strategy": "ยังไม่แนะให้ไล่ราคา — <b>รอโซน MOS 20% ที่ {{mos20}}</b> หรือรอดูว่ามาร์จินทนต้นทุนชิ้นส่วนได้หรือไม่ ผู้ถืออยู่แล้วอาจถือต่อได้ โดยกรณี Base ให้ผลตอบแทน {{scn.base.ret}} ใน 3 ปี ขณะที่กรณี Bear ให้ {{scn.bear.ret}}",
+    "disclaimerSources": "แหล่งข้อมูล: ข่าวผลประกอบการ Q1 FY2027 ของ Ubiquiti (สำเนาบน Finviz), StockAnalysis.com, Yahoo Finance • ราคาหุ้น ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธี",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) ราคาหุ้นมีความผันผวนสูงมากเนื่องจาก float เล็กมาก ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
+    "valHint": "เฉลี่ย 2 วิธีอิงตลาด",
+    "disclaimerAssump": " ตัวคูณ P/E และ EV/EBIT เป้าหมาย อัตราเติบโต และอัตราคิดลด ราคาหุ้นผันผวนสูง ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
   },
   "catalysts": [
-    "<b>UniFi Enterprise Expansion:</b> การขยายฐานลูกค้าจาก SMB ไปสู่ enterprise ขนาดกลาง-ใหญ่ ช่วยเพิ่ม ASP และ recurring revenue",
-    "<b>Wi-Fi 7 Product Cycle:</b> รุ่น UniFi ที่รองรับ Wi-Fi 7 และ 10GbE ยังอยู่ในช่วงเริ่มต้น ดันรอบ upgrade cycle ของลูกค้าเดิม",
-    "<b>Asset-Light Model Scalability:</b> ต้นทุนคงที่ต่ำ outsource manufacturing ทำให้ Op Margin ขยายตัวได้ต่อเนื่องเมื่อ revenue โต",
-    "<b>Community & Direct Distribution:</b> ไม่มี salesforce ค่าใช้จ่าย SGA ต่ำมาก ชุมชนผู้ใช้ทั่วโลกกว่า 10 ล้านคนเป็น organic marketing",
-    "<b>airMAX WISP Market:</b> ตลาด Fixed Wireless Access กำลังเติบโตในตลาดเกิดใหม่และชนบท เสริม airMAX ให้มีความต้องการสูง",
-    "<b>Founder-Led Focus:</b> Robert Pera ถือหุ้น ~90% ผลประโยชน์สอดคล้องกับผู้ถือหุ้น ไม่มีแรงกดดันจาก quarterly guidance"
+    "<b>Enterprise Technology:</b> รายได้ Q1 FY2027 โต 43.2% YoY เป็นตัวขับหลักของทั้งบริษัท",
+    "<b>Operating leverage:</b> อัตรากำไรจากการดำเนินงาน TTM 36.9% เพิ่มจาก 32.5% ในปีงบ FY2025",
+    "<b>ฐานะการเงินดีขึ้น:</b> เงินสด 845M เทียบหนี้ 76M จากหนี้ 1,138M เมื่อสิ้นปีงบ FY2023",
+    "<b>ปันผลเพิ่ม:</b> ประกาศปันผลรายไตรมาสที่อัตราปีละ {{dps}} ต่อหุ้น"
   ],
   "risks": [
-    "<b>Float เล็กมาก:</b> Float เพียง 4.23M หุ้น (7% ของ shares ทั้งหมด) ทำให้ราคาผันผวนรุนแรงมาก ถูก squeeze หรือ dump ได้ง่าย",
-    "<b>Valuation Premium:</b> P/E ~34x บนธุรกิจ hardware ถือว่าสูง หาก growth ชะลอหรือ margin กดดัน multiple อาจ compress รุนแรง",
-    "<b>การแข่งขันจาก TP-Link, Cisco Meraki, Aruba:</b> ตลาด SMB networking แข่งขันสูง คู่แข่งลงทุนด้าน cloud management และ AI ขยายแผง",
-    "<b>Supply Chain & China Risk:</b> อาจได้รับผลกระทบจากการระงับ TP-Link ของรัฐบาลสหรัฐ (บวก) แต่ยังเสี่ยงต่อ tariff และ component supply",
-    "<b>Negative Book Value:</b> equity ติดลบจากการซื้อหุ้นคืนและปันผลพิเศษ ทำให้ไม่สามารถกู้ยืม mainstream ได้ง่าย และ D/E ratio ไม่สื่อความหมาย",
-    "<b>Limited Analyst Coverage:</b> มีนักวิเคราะห์เพียง 2 รายทำให้ราคาเป้าขาดความหลากหลาย และ discovery ของ institutional investor อาจเชื่องช้า"
+    "<b>ต้นทุนชิ้นส่วน:</b> บริษัทระบุว่าต้นทุนเพิ่มขึ้นและอาจจัดหาได้จำกัด ซึ่งอาจกดมาร์จิน",
+    "<b>Valuation:</b> P/E {{pe}} สูงกว่ามัธยฐาน 5 ปีของตัวเอง หากการเติบโตชะลอ ตัวคูณอาจลดแรง",
+    "<b>หุ้นหมุนเวียนน้อย:</b> ผู้ก่อตั้งถือหุ้นส่วนใหญ่ ทำให้ราคาเหวี่ยงรุนแรงได้ (กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}})",
+    "<b>การแข่งขันและภาษีนำเข้า:</b> ตลาดเครือข่ายแข่งขันสูง และการผลิตภายนอกเสี่ยงต่อภาษีและห่วงโซ่อุปทาน",
+    "<b>ไม่มี guidance และนักวิเคราะห์น้อย:</b> ข่าวงบไม่ได้ให้ประมาณการ และมีผู้ให้เป้าราคาเพียง 2 ราย"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "adj. EPS $15.56 × P/E 30x = $466.80 — ใช้ multiple 30x เพื่อสะท้อน quality premium แต่ conservative กว่าปัจจุบัน 34x เนื่องจากการเติบโตเริ่ม normalize",
-      "Forward EPS FY2027 ~$17.23 × P/E 32x = $551.36 — ใช้ 32x สะท้อน growth profile ปีหน้า +13% EPS growth บวก margin expansion จาก product mix ที่ดีขึ้น",
-      "FCF/share TTM ~$10.09 × 50x FCF multiple = $504.50 — multiple 50x สะท้อนธุรกิจ asset-light, capital-light ที่แปลง revenue เป็น FCF ได้ดี (FCF margin ~20%) และต้นทุนทางธุรกิจต่ำมาก"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$826 (Hold)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$18.01"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.60"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +13%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$22.34"
-          ],
-          [
-            "P/E ออก",
-            "28x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.60"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +20%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$26.88"
-          ],
-          [
-            "P/E ออก",
-            "33x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.60"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      405.6,
-      635.12,
-      896.64
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา UI",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 507,
-    "fvRange": [
-      400,
-      650
-    ]
-  },
-  "_sig": "sha256:5693a774efd84f9550213b2473890eabccc3f6c8f191be4b4b4694afc04e93d3"
+  "_sig": "sha256:a8b0c142d5bea96288373df2c8e65fec4f32acb60d74ff6a06a909df56f43a3a"
 }
