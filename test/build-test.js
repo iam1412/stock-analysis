@@ -520,6 +520,9 @@ if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด
   ok(!/\{\{rd:mos/.test(out) && !/แพงมาก|จุดซื้อ<|MOS 30%/.test(out), 'applyDeal: ไม่เหลือค่า MOS/จุดซื้อ/ข้อความตัดสินเดิม');
   ok(/class="deal-notice"/.test(out) && /Acme &lt;Co&gt;/.test(out) && !/<Co>/.test(out), 'applyDeal: มีป้ายดีล + escape ข้อความ');
   ok(/id="pxIn"/.test(out) && /id="mosOut"/.test(out), 'applyDeal: คง element ที่ engine ต้องใช้ (ซ่อนไว้)');
+  const alt = DN.applyDeal(src, { ...D, headline: 'มีคำเสนอซื้อ', follow: 'ผลคำเสนอซื้อ' }, 'X');
+  ok(/มีคำเสนอซื้อ/.test(alt) && /ติดตามผลคำเสนอซื้อแทน/.test(alt) && !/กำลังถูกซื้อกิจการ|กำลังซื้อกิจการ|มติผู้ถือหุ้น/.test(alt), 'applyDeal: headline/follow แทนข้อความมาตรฐานครบทุกจุด');
+  ok(DN.validateDeals({ X: { ...D, chip: ' ' } }).length === 1, 'validateDeals: ช่องเสริมที่ว่าง = error');
   let threw = false; try { DN.applyDeal(src.replace('mos-verdict', 'renamed'), D, 'X'); } catch { threw = true; }
   ok(threw, 'applyDeal: template เปลี่ยนจนหาจุดไม่เจอ = throw ไม่ปล่อย MOS หลุด');
   const cm = b.extractMetrics(DN.clearMeta(doc('Claude Opus 4.8', WF, SM), 'X'));
