@@ -6,18 +6,19 @@
   "dateEra": "BE",
   "meta": {
     "company": "Hilton Worldwide Holdings Inc.",
-    "exchange": "NYSE",
-    "sub": "แฟรนไชส์และบริหารโรงแรมแบบ asset-light — Hilton, Waldorf Astoria, Conrad, Canopy, DoubleTree, Hampton, Tru, Home2 Suites • 30+ แบรนด์ • ~9,200 โรงแรม / 1.3 ล้านห้องทั่วโลก • รายได้หลักจากค่าธรรมเนียม franchise/management ไม่ใช่ค่าห้องพักตรง",
+    "exchange": "NASDAQ",
+    "sub": "แฟรนไชส์และบริหารโรงแรมแบบ asset-light — Hilton, Waldorf Astoria, Conrad, Canopy, DoubleTree, Hampton, Tru, Home2 Suites • 30+ แบรนด์ • รายได้หลักจากค่าธรรมเนียม franchise/management ไม่ใช่ค่าห้องพักตรง",
     "headerTags": [
       "Hotels & Hospitality",
       "Asset-Light Franchisor/Manager"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Hilton Q3 2026 earnings release (8-K, 27 ต.ค. 2569)",
+      "Hilton full-year 2021–2025 earnings releases",
       "StockAnalysis.com",
-      "MarketBeat",
-      "Hilton Investor Relations (8-K)"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#003580",
@@ -93,26 +94,28 @@
     }
   },
   "fundamentals": {
-    "eps": 6.8,
+    "eps": 8.83,
     "dps": 0.6,
-    "shares": 225064910,
-    "epsForward": 8.89,
-    "revenue": 5100000000,
-    "epsBasis": "gaap-ttm"
+    "shares": 222504355,
+    "epsForward": 9.1,
+    "revenue": 12690000000,
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP TTM × มัธยฐานย้อนหลัง)",
+      "label": "P/E (Adjusted EPS TTM × มัธยฐานย้อนหลังฐาน adjusted)",
+      "family": "market",
       "inputs": {
-        "multiple": 35.6,
+        "multiple": 30.7,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "Adjusted diluted EPS TTM $8.83 (9 เดือนแรกปี 2569 $6.75 + Q4/2568 $2.08) × 30.7x = มัธยฐานของราคาเฉลี่ยรายปี ÷ adjusted EPS ปี 2564–2568 (61.9x / 27.8x / 24.3x / 30.7x / 32.1x) • ตัวตั้งและตัวคูณฐาน adjusted เดียวกัน • ตัดปี 2564 ออกจะได้มัธยฐานราว 29.3x"
     },
     {
       "method": "dcf",
       "label": "DCF (FCF to equity, สมมติฐานของเราเอง)",
+      "family": "rg",
       "inputs": {
         "g1": 8,
         "years1": 10,
@@ -121,11 +124,11 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 2029000000,
+        "fcf": 1931000000,
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "FCF TTM $1,931M จากตาราง StockAnalysis เป็นกระแสเงินสดหลังดอกเบี้ยแล้ว จึงไม่หักหนี้ซ้ำ"
       },
-      "family": "rg"
+      "note": "FCF TTM $1,931M โต 8%/ปี 10 ปี • r 9% • g ปลาย 3% • หารหุ้นคงเหลือ 222.5M • terminal value ราว 62% ของมูลค่ารวม • ถ้า g ช่วง 10 ปีเป็น 5%–11% มูลค่าจะอยู่ราว $174–$275 • r, g เป็นสมมติฐานของเรา"
     }
   ],
   "fvWeights": null,
@@ -146,48 +149,49 @@
     ],
     "custom": [
       {
-        "label": "P/FCF (TTM)",
-        "value": "~33.9x",
-        "note": "FCF/share ~$9.02 (FCF TTM $2.03B ÷ 225.06M หุ้นคงเหลือ)"
+        "label": "FCF ต่อหุ้น (TTM)",
+        "value": "~$8.68",
+        "note": "FCF TTM $1,931M (StockAnalysis) ÷ 222.5M หุ้นคงเหลือ"
       },
       {
-        "label": "RevPAR Growth FY2025",
-        "value": "+0.4%",
-        "note": "System-wide comparable, currency-neutral — ปีที่ชะลอตัว (ตัวเลขจากรอบก่อน)",
-        "tone": "neu"
+        "label": "RevPAR Q3/2569",
+        "value": "+5.8%",
+        "note": "System-wide comparable, currency-neutral • 9 เดือน +4.7%",
+        "tone": "pos"
       },
       {
-        "label": "RevPAR Growth FY2026E",
-        "value": "+3.0% ถึง +3.5%",
-        "note": "Guidance ปรับขึ้นหลัง Q2 2569 actual +3.9% YoY (currency neutral)",
+        "label": "RevPAR Guidance FY2026",
+        "value": "+4.0% ถึง +4.5%",
+        "note": "Q4/2569 guide +3.0% ถึง +3.5%",
         "tone": "pos"
       },
       {
         "label": "Net Unit Growth",
-        "value": "6.1% (Q2 YoY) / 6–7% (FY26E)",
-        "note": "ตัวขับเคลื่อนหลักของ fee revenue",
+        "value": "6.0% (YoY)",
+        "note": "ณ 30 ก.ย. 2569 • ทั้งปี guide 6–7% ใกล้กึ่งกลาง",
         "tone": "pos"
       },
       {
         "label": "Development Pipeline",
-        "value": "541,300 ห้อง",
-        "note": "pipeline ณ 30 มิ.ย. 2569 (อนุมัติใหม่ 42,900 ห้องใน Q2)"
+        "value": "543,100 ห้อง",
+        "note": "ณ 30 ก.ย. 2569 (+5% YoY) • อนุมัติใหม่ 30,500 ห้องใน Q3"
       },
       {
-        "label": "Capital Return",
-        "value": "~$3.5B (FY26E)",
-        "note": "ปันผล+ซื้อหุ้นคืนรวม — บริษัทระบุยังอยู่ในเส้นทางคืนผู้ถือหุ้น $3.5B",
-        "tone": "pos"
+        "label": "หนี้สุทธิ / Adj. EBITDA",
+        "value": "3.2x",
+        "note": "หนี้สุทธิ $12.6B ÷ Adj. EBITDA TTM $3.96B • ส่วนผู้ถือหุ้นติดลบ จึงไม่ใช้วิธีอิงมูลค่าทางบัญชี",
+        "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "~225.06M หุ้นคงเหลือ (StockAnalysis) · ถัวเฉลี่ยปรับลด 238M FY2025 → 233M TTM จาก buyback",
-      "pe": "EPS GAAP diluted {{eps}} (TTM) — สูงกว่ามัธยฐานย้อนหลัง 5 ปี 35.6x",
-      "revenue": "+5.7% YoY (FY25 $4.95B vs FY24 $4.75B — ตามตารางงบ StockAnalysis)",
-      "eps": "FY2025 GAAP diluted $6.12 · adj. FY2025 $8.11 — adj. ตัดรายการพิเศษ/amortization",
-      "yield": "payout ต่ำมาก (~9% ของ GAAP EPS) — เน้น buyback แทน"
+      "mcap": "222.5M หุ้นคงเหลือ ณ 22 ต.ค. 2569 • ซื้อหุ้นคืน 2.6M หุ้นใน Q3",
+      "pe": "บน Adjusted EPS {{eps}} (TTM) — สูงกว่ามัธยฐานฐาน adjusted ปี 2564–2568 ที่ 30.7x",
+      "peForward": "บนกลางกรอบ guidance adjusted EPS FY2026 $9.07–$9.13",
+      "revenue": "TTM รวม cost reimbursement revenue (ส่วนนี้ราว $7.5B)",
+      "eps": "GAAP diluted TTM $7.41 • Q3/2569 adjusted $2.45 เทียบ $2.11 ปีก่อน",
+      "yield": "payout ต่ำ (~7% ของ adjusted EPS) — คืนเงินผู้ถือหุ้นผ่าน buyback เป็นหลัก"
     },
-    "hint": "Asset-light franchisor — ดู RevPAR/NUG/Adjusted EPS แทน room revenue ตรง"
+    "hint": "Asset-light franchisor — ดู RevPAR / NUG / Adjusted EPS และภาระหนี้"
   },
   "scenarios": {
     "years": 3,
@@ -197,133 +201,61 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 2,
+        "growth": 4,
         "exitMultiple": 22,
-        "divCum": 1.9,
-        "desc": "RevPAR ชะลอ/ถดถอย, NUG แผ่วลง, multiple de-rate สู่ระดับปกติของกลุ่ม"
+        "divCum": 1.8,
+        "desc": "RevPAR ชะลอ/ถดถอย, NUG แผ่วลง, multiple หดต่ำกว่าช่วงที่เคยเทรด"
       },
       {
-        "growth": 9,
-        "exitMultiple": 30,
-        "divCum": 2,
-        "desc": "NUG ทรงตัว 6-7%, RevPAR โต 3%/ปี, multiple ย่อลงสู่ต่ำกว่ามัธยฐาน 35.6x เล็กน้อย"
+        "growth": 11,
+        "exitMultiple": 29,
+        "divCum": 1.8,
+        "desc": "NUG ราว 6%, RevPAR โตปานกลาง, buyback ต่อเนื่อง, multiple กลับใกล้มัธยฐาน"
       },
       {
         "growth": 15,
-        "exitMultiple": 35.6,
-        "divCum": 2.1,
-        "desc": "Pipeline 541,300 ห้องเปิดเร็วกว่าคาด, RevPAR เร่งตัว, ตลาดยังให้ premium multiple ต่อเนื่อง"
+        "exitMultiple": 32,
+        "divCum": 1.8,
+        "desc": "Pipeline เปิดเร็ว, RevPAR แข็งแรง, ตลาดจ่ายตัวคูณระดับค่าเฉลี่ยปี 2568"
       }
     ],
     "exitDp": 1,
-    "note": "Bull case ให้ผลตอบแทนบวกได้ก็ต่อเมื่อ EPS โต 15%/ปี และตลาดคงมัธยฐาน 35.6x ไว้ — Base case (EPS +9%/ปี, P/E 30x) ยังติดลบจากจุดเข้าปัจจุบันแม้ธุรกิจเติบโตตามแผน เพราะ P/E ที่ตลาดจ่ายอยู่สูงกว่ามัธยฐานย้อนหลัง · เป้าราคาเป็นสมมติฐานของเรา"
+    "note": "ฐาน Adjusted diluted EPS TTM • Base: EPS โต 11%/ปี และตัวคูณ 29x • ตัวคูณและอัตราโตเป็นสมมติฐานของเรา"
   },
   "analyst": {
-    "target": 353,
-    "n": null,
+    "target": 379.7,
+    "n": 27,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-25"
   },
   "prose": {
-    "chart": "HLT เริ่มรอบปีที่ $256.96 (ต.ค. 68, ใกล้ 52-สัปดาห์ต่ำสุด $253.54) แล้วฟื้นตัวต่อเนื่องจนแตะ 52-สัปดาห์สูงสุด $358.00 ในช่วงกลางปี 69 (ปิดรายเดือนสูงสุด $330.46 เดือน มิ.ย.) ก่อนย่อลงในเดือน ก.ค.–ก.ย. แม้ผลประกอบการ Q2 2569 (RevPAR +3.9% YoY, adjusted EPS $2.29) จะออกมาแข็งแรงและ guidance ถูกปรับขึ้น ราคายังสูงกว่า Fair Value ของเราอย่างมีนัยสำคัญ สะท้อนความเชื่อมั่นตลาดต่อโมเดล asset-light + net unit growth แต่ valuation ยังตึงตัวมาก",
-    "valuation": "<b>หมายเหตุ:</b> ข้าม DDM เพราะเงินปันผลต่ำมาก (yield 0.20%, payout ~9%) — เดิมมี P/E forward และ P/FCF ที่ใช้ตัวคูณสมมติ และเป้านักวิเคราะห์ถูกใช้เป็นบริบทเท่านั้น (ไม่ใช่ขาของ FV) รอบนี้แทนด้วยมัธยฐานที่วัดจริงและ DCF ที่แสดงตารางครบ <b>ข้อจำกัด:</b> มีตระกูลอิสระที่วัดตลาดจริงเพียงตระกูลเดียว (P/E มัธยฐาน) ส่วน DCF ขึ้นกับ r/g ของเราเอง จึงถือเป็นการประเมินตระกูลเดียวแบบหยาบ · sensitivity: หาก P/E เป้าหมาย 30x แทน 35.6x ขา P/E เป็น $204 และ FV เฉลี่ยราว $215 (MOS ต่ำกว่านี้อีก) · ค่าเฉลี่ยต่ำกว่าราคาตลาดปัจจุบัน ({{px}}) และเป้าเฉลี่ยนักวิเคราะห์ (~$353) สูงกว่า FV ของเรา เพราะ street ให้เครดิต NUG 6-7%/ปีที่ multiple สูงกว่า",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่า Fair Value ของเราไปมาก แต่ต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ ({{analyst.target}}) ซึ่งสะท้อนว่า Wall Street มองบวกกว่าโมเดลของเรา ส่วนหนึ่งเพราะให้เครดิต Net Unit Growth 6-7%/ปีที่ multiple สูงกว่าที่เราใช้ นักลงทุนที่เน้น margin of safety ควรรอราคาย่อลงมาใกล้โซน MOS 20-30% ({{mos30}}–{{mos20}}) ซึ่งต่ำกว่า 52-สัปดาห์ต่ำสุด ($253.54) มาก",
-    "mos": "<b>ไม่มี Margin of Safety (ติดลบมาก)</b><br>ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}}) → ตามเกณฑ์ value investor ถือว่า <b>แพงมาก</b> แม้ธุรกิจพื้นฐาน (NUG, RevPAR, asset-light FCF) จะยังแข็งแรง แต่ราคาได้สะท้อนความคาดหวังการเติบโตระยะยาวไปมากแล้ว",
-    "verdictHeadline": "HLT — ธุรกิจแข็งแกร่งจริง แต่ราคาแพงเกินมูลค่าพื้นฐาน",
-    "verdictBody": "Hilton เป็นหนึ่งในผู้นำโมเดล asset-light hospitality ที่มี Net Unit Growth แข็งแกร่งต่อเนื่อง (6-7%/ปี) และ FCF conversion สูงจากธุรกิจ franchise/management fee พื้นฐานธุรกิจยังคงแข็งแรงต่อเนื่อง โดยเฉพาะ RevPAR ที่เร่งตัวขึ้นในปี 2569 และ pipeline การพัฒนาที่สูงสุดเป็นประวัติการณ์ อย่างไรก็ตาม ราคาหุ้นปัจจุบัน {{px}} ทำให้ P/E บน GAAP EPS (TTM) อยู่ที่ ~45x สูงกว่ามัธยฐานย้อนหลังของตัวเอง (35.6x) Fair Value ของเราที่ {{fv}} (อิง P/E มัธยฐานที่วัดจริง + DCF) ต่ำกว่าราคาตลาด (MOS {{mos}}) แม้เป้าหมายนักวิเคราะห์ (consensus ~$353) จะยังคงเป็น Buy เพราะให้เครดิต NUG ระยะยาวที่ multiple สูงกว่า นักลงทุนที่เข้าซื้อ ณ ราคานี้จึงพึ่งพาการที่ตลาดยอมจ่าย premium multiple ต่อเนื่องไปอีกหลายปี ซึ่งมีความเสี่ยงหาก sentiment เปลี่ยนหรือ RevPAR ชะลอกว่าคาด",
-    "strategy": "ราคาปัจจุบันอยู่เหนือ Fair Value อย่างมีนัยสำคัญ — ไม่เหมาะสำหรับการเข้าซื้อใหม่ในมุมมอง value investing แม้ธุรกิจจะยังแข็งแรง ผู้ที่ถือครองอยู่แล้วอาจพิจารณาถือต่อตามการเติบโตของธุรกิจ แต่ผู้ที่ยังไม่มีสถานะควรรอราคาย่อลงมาใกล้โซน MOS 20-30% ({{mos30}}–{{mos20}}) หรือรอจนกว่า valuation multiple จะกลับสู่ระดับปกติของอุตสาหกรรมมากขึ้น ควรติดตาม RevPAR รายไตรมาสและอัตรา NUG อย่างใกล้ชิดเพื่อประเมินว่าราคาสูงในปัจจุบันมีเหตุผลรองรับต่อเนื่องหรือไม่",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com, MarketBeat, Hilton Investor Relations (Q4 2025 & Q1 2026 earnings releases, stories.hilton.com), Yahoo Finance (ราคาย้อนหลัง)"
+    "chart": "กราฟราคารอบปี {{chg}} โดยกรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ผลประกอบการ Q3/2569 แข็งแรง (RevPAR +5.8%, adjusted EPS $2.45) และราคาปัจจุบันยังสูงกว่ามูลค่าเหมาะสมที่เราประเมินมาก",
+    "valuation": "<b>วิธีคิด:</b> ถ่วงสองตระกูลเท่ากัน คือ P/E ย้อนหลังของตัวเองบนฐาน adjusted และ DCF • ส่วนผู้ถือหุ้นติดลบจึงไม่ใช้วิธีอิงมูลค่าทางบัญชี และไม่ใช้ DDM เพราะปันผลต่ำมาก • <b>ข้อจำกัด:</b> มีขาที่อิงตลาดเพียงขาเดียว ส่วน DCF ขึ้นกับ r/g ของเราเอง • ขา P/E ให้ {{leg1}} ซึ่งต่ำกว่าราคาปัจจุบันเช่นเดียวกับ DCF ({{leg2}}) • sensitivity: P/E 28x–32x ให้ขา P/E ราว $247–$283 และ FV เฉลี่ยราว $233–$251 • เทียบรอบก่อน เปลี่ยนฐาน EPS จาก GAAP เป็น adjusted (ตัวคูณวัดใหม่บนฐานเดียวกัน)",
+    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ซึ่งมองบวกกว่าโมเดลของเรา โซน MOS 20–30% อยู่ที่ {{mos30}}–{{mos20}}",
+    "mos": "<b>ไม่มี Margin of Safety</b><br>ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}}) → ตามเกณฑ์ value investor ถือว่า <b>แพงมาก</b> แม้ธุรกิจยังแข็งแรง",
+    "verdictHeadline": "HLT — ธุรกิจแข็งแรง กำไรโตดี แต่ราคาแพงกว่ามูลค่าพื้นฐานมาก",
+    "verdictBody": "Hilton รายงาน Q3/2569 ด้วย RevPAR +5.8% และ adjusted EPS $2.45 (ปีก่อน $2.11) พร้อม guidance ทั้งปี $9.07–$9.13 สูงกว่ากรอบ $8.89–$9.01 ที่ใช้ในรายงานรอบก่อน NUG 6.0% และ pipeline 543,100 ห้องยังหนุนรายได้ค่าธรรมเนียม อย่างไรก็ตาม ราคา {{px}} คิดเป็น P/E {{pe}} เท่าของ adjusted EPS สูงกว่ามัธยฐานย้อนหลัง 30.7x มูลค่าเหมาะสม {{fv}} (MOS {{mos}}) จึงต่ำกว่าราคาตลาด ขณะที่เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} สะท้อนความคาดหวังการเติบโตที่สูงกว่าของเรา",
+    "strategy": "ไม่เหมาะกับการเข้าซื้อใหม่ในมุม value investing • ผู้ถืออยู่แล้วอาจถือตามการเติบโตของธุรกิจ แต่ควรรู้ว่าผลตอบแทนพึ่งการที่ตลาดยังจ่ายตัวคูณสูง • ผู้ยังไม่มีสถานะรอโซน MOS 20–30% ({{mos30}}–{{mos20}}) • ติดตาม RevPAR, NUG, ภาระหนี้ และผลประกอบการ Q4 (กำหนดราว 10 ก.พ. 2570)",
+    "disclaimerSources": "แหล่งข้อมูล: Hilton Q3 2026 earnings release (8-K ลงวันที่ 27 ต.ค. 2569), ข่าวผลประกอบการทั้งปี 2021–2025 ของ Hilton, StockAnalysis.com, Yahoo Finance"
   },
   "text": {
-    "valHint": "2 วิธี · P/E ตามมัธยฐานย้อนหลังที่วัดจริง + DCF ที่แสดงตารางครบ",
+    "valHint": "2 วิธี · P/E มัธยฐานย้อนหลังฐาน adjusted + DCF",
     "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโตของ RevPAR/NUG, และทิศทางดอกเบี้ย/เศรษฐกิจมหภาคในอนาคต"
   },
   "catalysts": [
-    "<b>Net Unit Growth แข็งแกร่งต่อเนื่อง:</b> NUG 6.1% YoY ณ 30 มิ.ย. 2569 และ guide 6-7% ทั้งปี พร้อม development pipeline 541,300 ห้อง — ขยายฐานค่าธรรมเนียม franchise/management โดยไม่ต้องลงทุนสร้างโรงแรมเอง",
-    "<b>โมเดล asset-light ให้ FCF conversion สูง:</b> รายได้หลักเป็นค่าธรรมเนียม (fee-based) ไม่ใช่ room revenue ตรง ทำให้ margin สูงและ capex ต่ำเทียบกับผู้ประกอบการโรงแรมที่ถือทรัพย์สินเอง",
-    "<b>RevPAR ฟื้นตัวเร่งตัวขึ้น:</b> จาก +0.4% ในปี 2568 เป็น guidance +3.0–3.5% ในปี 2569 (Q2 2569 actual +3.9% YoY) หลัง guidance ถูกปรับขึ้นหลัง Q2",
-    "<b>Buyback ต่อเนื่องหนุน EPS growth:</b> หุ้นถัวเฉลี่ยปรับลดลดจาก 238M (FY2025) เป็น 233M (TTM) จากการซื้อคืนหุ้นต่อเนื่อง (บริษัทระบุคืนผู้ถือหุ้น ~$3.5B ในปี 2569) ช่วยหนุน EPS ให้โตเร็วกว่ากำไรสุทธิ",
-    "<b>แบรนด์ใหม่ขยายฐานลูกค้า:</b> เปิดตัว Select by Hilton พร้อม YOTEL เป็นพันธมิตรอิสระแบรนด์แรก เพิ่มความหลากหลายของพอร์ตโฟลิโอ 30+ แบรนด์ที่ครอบคลุมทุก segment"
+    "<b>Net Unit Growth:</b> 6.0% YoY ณ 30 ก.ย. 2569 (เพิ่มสุทธิ 23,000 ห้องใน Q3) และ pipeline 543,100 ห้อง — ขยายฐานค่าธรรมเนียมโดยลงทุนเองน้อย",
+    "<b>RevPAR เร่งตัว:</b> Q3/2569 +5.8% และ guidance ทั้งปี +4.0–4.5%",
+    "<b>กำไรต่อหุ้นโต:</b> guidance adjusted EPS FY2026 $9.07–$9.13 เทียบ $8.11 ในปี 2568",
+    "<b>คืนเงินผู้ถือหุ้น:</b> $879M ใน Q3 และ $2.9B นับถึงตุลาคม จากเป้าราว $3.5B ทั้งปี",
+    "<b>ย้ายตลาดจดทะเบียนไป Nasdaq:</b> บริษัทประกาศให้มีผล 5 พ.ย. 2569 โดยใช้ ticker HLT เดิม"
   ],
   "risks": [
-    "<b>Valuation ตึงตัวมาก:</b> P/E ~45x บน GAAP EPS (TTM) สูงกว่ามัธยฐานย้อนหลัง 5 ปีของ HLT เอง (35.6x) — หากตลาดกลับมาให้มูลค่าตามปกติ downside จะมีนัยสำคัญ",
-    "<b>RevPAR อ่อนไหวต่อเศรษฐกิจมหภาค:</b> การเดินทางเพื่อธุรกิจ/พักผ่อนไวต่อภาวะเศรษฐกิจถดถอย ความเชื่อมั่นผู้บริโภค และค่าเงิน — RevPAR ปี 2568 โตเพียง 0.4% แสดงถึงความเปราะบางเมื่อดีมานด์ชะลอ",
-    "<b>NUG พึ่งพา developer partners:</b> การขยายห้องพักต้องอาศัยนักพัฒนาอสังหาริมทรัพย์ภายนอกลงทุนสร้าง/รีโนเวทและติดแบรนด์ Hilton — หากต้นทุนก่อสร้าง/ดอกเบี้ยสูงต่อเนื่อง อาจชะลอ pipeline conversion",
-    "<b>เงินปันผลต่ำ ไม่เหมาะกับนักลงทุนเน้น income:</b> yield เพียง 0.20% ทำให้ผลตอบแทนพึ่งพา capital gain เกือบทั้งหมด ความเสี่ยงจึงกระจุกตัวที่ทิศทางราคาหุ้นเพียงอย่างเดียว",
-    "<b>การแข่งขันสูงในอุตสาหกรรม:</b> Marriott, IHG, Hyatt และ OTA/short-term rental (Airbnb) แข่งขันแย่งชิงทั้งลูกค้าและ developer partners ต่อเนื่อง กดดัน margin ระยะยาว"
+    "<b>Valuation ตึงตัว:</b> P/E บน adjusted EPS สูงกว่ามัธยฐานย้อนหลังของตัวเอง — หากตัวคูณกลับสู่ระดับเดิม downside มีนัยสำคัญ",
+    "<b>หนี้สูงและส่วนผู้ถือหุ้นติดลบ:</b> หนี้รวม $13.5B หนี้สุทธิ $12.6B (3.2x Adj. EBITDA TTM) ดอกเบี้ยจ่าย 9 เดือน $529M เทียบ $455M ปีก่อน ส่วนหนึ่งของการซื้อหุ้นคืนพึ่งความสามารถในการกู้",
+    "<b>RevPAR อ่อนไหวต่อเศรษฐกิจ:</b> การเดินทางไวต่อภาวะถดถอย ปี 2568 RevPAR โตเพียง 0.4% และบริษัท guide Q4 ชะลอจาก Q3",
+    "<b>พึ่งพา developer partners:</b> การเปิดห้องใหม่อาศัยเงินลงทุนของเจ้าของโรงแรม ต้นทุนก่อสร้างและดอกเบี้ยสูงอาจชะลอ pipeline",
+    "<b>การแข่งขัน:</b> Marriott, IHG, Hyatt และแพลตฟอร์มที่พักระยะสั้นแข่งทั้งลูกค้าและ developer"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $6.80 (TTM GAAP diluted) × P/E 35.6x = มัธยฐาน P/E 5 ปีงบของ HLT (ราคาเฉลี่ยงวด ÷ EPS diluted: 42.5x/35.6x/34.9x/30.1x/88.1x) — มาจากประวัติที่วัดจริง ไม่ได้อิง P/E ปัจจุบัน ช่วงกว้าง 2.9 เท่า (ปี 2564 EPS ต่ำจากโควิด)",
-      "FCF TTM $2,029M (ตารางงบ) โต 8%/ปี 10 ปี: ปี1–10 = 2,191 / 2,367 / 2,556 / 2,760 / 2,981 / 3,220 / 3,477 / 3,756 / 4,056 / 4,380 ล้าน · r 9% · g ปลาย 3% → PV FCF 19,294 + TV 75,198 (PV 31,764, ~62% ของมูลค่ารวม) = 51,058 ล้าน ÷ 225.06M หุ้นคงเหลือ ≈ $226.86 · FCF เป็นหลังดอกเบี้ยแล้ว (หนี้ ~$14B) จึงเป็นมูลค่า equity ตรง · r/g เป็นสมมติฐานของเรา ไม่ใช่ตัวเลขที่วัดจากตลาด"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$353.00 (Buy)"
-      }
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS GAAP ฐาน $6.80 • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา HLT",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้าเฉลี่ย Analyst"
-      }
-    ],
-    "cards": {
-      "peForward": {
-        "v": "~34.8x",
-        "d": "อิง FY2026 guided EPS adj. $8.89–$9.01 (กลาง $8.95) — ปรับขึ้นหลัง Q2",
-        "op": "pxOverBase",
-        "base": 9.01
-      }
-    },
-    "rets": {
-      "texts": [
-        "−48.1% (capital) / −47.5% total",
-        "−13.6% (capital) / −12.9% total",
-        "+20.4% (capital) / +21.1% total"
-      ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": true
-    }
-  },
-  "_sig": "sha256:9e878b1549a1aff98953c92f7d77c0374a23d711523c0da3711628b9fe9e9572"
+  "_sig": "sha256:6f17ddf46cb91c2b64d84ecfc118c96f56615285bf561dfda74f574a429b90b2"
 }
