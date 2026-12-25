@@ -7,17 +7,17 @@
   "meta": {
     "company": "Teleflex Incorporated",
     "exchange": "NYSE",
-    "sub": "Specialty medtech · Vascular access (ARROW catheters, #1) · Anesthesia (LMA airways, #1) · Interventional urology (UroLift BPH) · Surgical/cardiac · High-barrier niches · Adj margin ~26% · Wayne PA",
+    "sub": "Specialty medtech • Vascular Access (ARROW) • Interventional (รวม vascular intervention ที่ซื้อจาก BIOTRONIK) • Surgical • Wayne PA",
     "headerTags": [
       "Medical Devices",
-      "Vascular Access · Anesthesia · Interventional"
+      "Vascular Access · Interventional · Surgical"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Teleflex Q3 2026 earnings release (8-K, 5 พ.ย. 2569)",
       "StockAnalysis.com",
-      "Teleflex Q2 2569 Earnings (ผ่าน StockAnalysis)"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#B31B2A",
@@ -95,42 +95,56 @@
     }
   },
   "fundamentals": {
-    "eps": 7.05,
+    "eps": 7.34,
     "dps": 1.36,
-    "bvps": 69.87,
-    "shares": 42372397,
-    "epsForward": 7.05,
-    "ebitda": 296000000,
-    "netDebt": 2600000000,
-    "opMargin": 26,
-    "beta": 0.82,
+    "bvps": 88.09,
+    "shares": 39661261,
+    "epsForward": 7.32,
+    "ebitda": 512000000,
+    "netDebt": 1188500000,
+    "opMargin": 20,
+    "beta": 0.75,
     "fy": {
       "period": "FY2025",
-      "revenue": 1990000000
+      "revenue": 1992700000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
-      "method": "dcf",
-      "label": "DCF — Levered FCF 5 ปี (สมมติฐานเอง: ฐาน)",
+      "method": "pe",
+      "label": "P/E เทียบ peer — EPS adj FY2026 ไม่รวมภาษีนำเข้าที่ได้คืน",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "g1": 8,
-        "years1": 5,
-        "tg": 3,
-        "r": 10,
-        "rfCurrency": "USD"
+        "multiple": 17.9,
+        "multipleSource": "peer",
+        "base": "epsForward"
+      },
+      "note": "EPS = กลางกรอบ guidance adj FY2026 (7.50–7.75 ดอลลาร์) หักประโยชน์จากภาษีนำเข้าที่ได้คืน 0.31 ดอลลาร์ · ตัวคูณ = มัธยฐานของราคา ÷ EPS adj คาดการณ์ FY2026 ของ MMSI, ICUI, CNMD, BDX (ช่วง 9.7x–20.0x) · เป็นวิธียึดตลาด"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/EBITDA เทียบ peer — adj EBITDA ย้อนหลัง 12 เดือนของธุรกิจต่อเนื่อง",
+      "role": "fv",
+      "family": "market",
+      "inputs": {
+        "multiple": 14.23,
+        "multipleSource": "peer"
       },
       "override": {
-        "fcf": 300000000,
-        "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "ebitda": 512000000,
+        "netDebt": 1383000000,
+        "shares": 39810000,
+        "why": "หนี้สุทธิบวกภาษีเงินได้ค้างจ่าย 194.6 ล้านดอลลาร์ ณ 30 ก.ย. 2026 · หุ้นรวมผลปรับลดราว 0.15 ล้านหุ้น"
       },
-      "family": "rg"
+      "note": "EBITDA = adj operating income TTM (ประมาณจาก adj margin ที่บริษัทรายงาน) หักภาษีคืน 16.5 ล้านดอลลาร์ บวกค่าเสื่อม FY2025 56.1 ล้านดอลลาร์ · ตัวคูณ = มัธยฐาน EV/EBITDA ของ peer ชุดเดียวกัน (ช่วง 9.7x–15.8x) · หนี้สุทธิรวมภาษีค้างจ่าย · เป็นวิธียึดตลาดเช่นเดียวกับขา P/E"
     },
     {
       "method": "dcf",
-      "label": "DCF — Levered FCF 5 ปี (สมมติฐานเอง: ระมัดระวัง · ตระกูลเดียวกับวิธี 1)",
+      "label": "DCF — FCF to equity 5 ปี (บริบท ไม่เข้าเฉลี่ย)",
+      "role": "context",
+      "family": "rg",
       "inputs": {
         "g1": 5,
         "years1": 5,
@@ -139,11 +153,12 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 327000000,
+        "fcf": 243000000,
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "shares": 39810000,
+        "why": "FCF ธุรกิจต่อเนื่อง TTM: OCF 321.2 − capex 78.2 ล้านดอลลาร์"
       },
-      "family": "rg"
+      "note": "ไม่ใช้เป็นขา FV: FCF ธุรกิจต่อเนื่องที่รายงานแกว่งจากราว 1.5 ล้านดอลลาร์ (FY2025) ถึง 243 ล้านดอลลาร์ (TTM) จึงทำให้ค่าขานี้ต่างกันเกิน 2 เท่า · FCF TTM เป็นบวกและ terminal value ราว 71% ของมูลค่า แต่ไม่ผ่านเกณฑ์ความไว · r 10% และ g เป็นสมมติฐานของผู้วิเคราะห์ ไม่ได้ถอดจาก CAPM"
     }
   ],
   "fvWeights": null,
@@ -151,10 +166,7 @@
     "cards": [
       "mcap",
       "peForward",
-      {
-        "key": "pe",
-        "tone": "neg"
-      },
+      "pe",
       "pbv",
       {
         "key": "revenueFy",
@@ -177,33 +189,34 @@
     "custom": [
       {
         "label": "Adj EPS FY2026 (guidance)",
-        "value": "$6.90–7.20",
-        "note": "ปรับขึ้นจาก $6.25–6.55 · Q2 2569 actual $1.76 (est. $1.28)",
+        "value": "7.50–7.75 ดอลลาร์",
+        "note": "ปรับขึ้นจาก 6.90–7.20 · รวมภาษีคืน 0.31 · GAAP 2.84–3.09 ดอลลาร์",
         "tone": "pos"
       },
       {
-        "label": "EBITDA FY2025",
-        "value": "~$296M",
-        "note": "Continuing GAAP · Adj EBITDA ~$370–400M"
+        "label": "Adj EBITDA TTM",
+        "value": "~$512M",
+        "note": "ธุรกิจต่อเนื่อง · ประมาณโดยผู้วิเคราะห์ · ไม่รวมภาษีคืน"
       },
       {
-        "label": "Gross Margin adj",
-        "value": "~59–60%",
-        "note": "GAAP 56% FY2025 · ปรับ amort. ~59%+",
+        "label": "ซื้อหุ้นคืน",
+        "value": "~$350M",
+        "note": "ตั้งแต่ 1 ก.ค. ถึง 5 พ.ย. 2569 · วงเงินเหลือ $400M",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "42.4M หุ้นคงเหลือ (StockAnalysis)",
-      "peForward": "Adj EPS {{eps}} (กลาง guide $6.90–7.20)",
-      "pbv": "Goodwill+Intang. ~$3.8B สูง",
-      "revenueFy": "Continuing ops · FY2026E ~$2.27B (consensus) · guide โต 13.4–14.4%",
-      "netDebt": "Debt $2.94B − Cash $0.32B (StockAnalysis TTM) · Leveraged",
-      "opMargin": "สูงสำหรับ specialty medtech · niche moat",
-      "yield": "Ex-div พ.ค. 2569 · เน้น deleveraging ก่อน",
-      "beta": "ความผันผวนต่ำกว่าตลาด · Defensive medtech"
+      "mcap": "หุ้นคงเหลือราว 39.66M (StockAnalysis)",
+      "peForward": "EPS adj FY2026 ไม่รวมภาษีคืน 7.32 ดอลลาร์",
+      "pe": "EPS adj TTM ไม่รวมภาษีคืน {{eps}} · GAAP ต่างมากจากค่าตัดจำหน่าย",
+      "pbv": "Goodwill + intangibles ราว $3.7B",
+      "revenueFy": "ธุรกิจต่อเนื่อง · guide FY2026 2,256–2,276 ล้านดอลลาร์",
+      "netDebt": "เงินกู้ $1.62B − เงินสด $0.43B (30 ก.ย. 2569) · ยังไม่รวมภาษีค้างจ่าย $0.19B",
+      "opMargin": "Adj operating margin คาด FY2026 (รวมภาษีคืน)",
+      "yield": "ปันผล 0.34 ดอลลาร์ต่อไตรมาส",
+      "beta": "ความผันผวนต่ำกว่าตลาด"
     },
-    "hint": "ข้อมูล ณ หลังงบ Q2 2569 (6 ส.ค. 2569) · อิงตัวเลขจากการดำเนินงานต่อเนื่อง (Continuing Ops)"
+    "hint": "ข้อมูลงบ ณ Q3 2026 (ประกาศ 5 พ.ย. 2569) · ธุรกิจต่อเนื่องเท่านั้น"
   },
   "scenarios": {
     "years": 3,
@@ -213,169 +226,104 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
-        "exitMultiple": 15,
+        "growth": 4,
+        "exitMultiple": 14,
         "divCum": 4.08,
-        "desc": "UroLift ฟื้นช้า leverage กดกำไร"
-      },
-      {
-        "growth": 8,
-        "exitMultiple": 19,
-        "divCum": 4.08,
-        "desc": "Vascular+Anesthesia โต deleveraging เร็ว"
+        "desc": "ต้นทุนค้างหลังขายกิจการลดช้า ดีลส่วนที่เหลือล่าช้า Interventional โตต่ำ ตัวคูณถูกกด"
       },
       {
         "growth": 13,
-        "exitMultiple": 22,
+        "exitMultiple": 17,
         "divCum": 4.08,
-        "desc": "UroLift ฟื้น margin expansion M&A value"
+        "desc": "ปิดดีลและลดหนี้ ซื้อหุ้นคืนตามแผน margin ดีขึ้น ตัวคูณใกล้มัธยฐาน peer"
+      },
+      {
+        "growth": 19,
+        "exitMultiple": 19,
+        "divCum": 4.08,
+        "desc": "EPS ก้าวกระโดดใกล้ฉันทามติ FY2027 และโตต่อ ตลาดให้ตัวคูณเท่า peer ระดับบน"
       }
     ],
     "exitDp": 0,
-    "note": "Scenario ทั้ง 3 อิง adj EPS FY2026E ที่ {{eps}} (กลาง guide) เป็นฐาน ไม่ใช่ GAAP EPS ที่บิดเบือนจาก divestiture/impairment · P/E ออกเป็นสมมติฐานของผู้วิเคราะห์ (ไม่ได้ถอดจากตัวคูณวันนี้) Risk หลักคือ leverage (net debt ~$2.6B) ที่กดดันความยืดหยุ่นทางการเงิน และ UroLift ที่ยังไม่กลับมาเติบโตแข็งแกร่ง Bull scenario ต้องการ multiple re-rating ที่ 22x บน adj EPS ซึ่งต้องใช้เวลาสร้างความเชื่อมั่น ปันผล {{dps}}/ปี ให้ผลตอบแทนราว 1.1% ต่ำ แต่สัญญาณว่าบริษัทเน้น balance sheet ก่อน"
+    "note": "ฐาน EPS = adj TTM ของธุรกิจต่อเนื่อง (FY2025 6.98 − 9 เดือนแรก 2025 5.06 + 9 เดือนแรก 2026 5.73 = 7.65) หักภาษีคืน 0.31 เหลือ {{eps}} · อัตราโตและ P/E ออกเป็นสมมติฐานของผู้วิเคราะห์ · ฉันทามติ FY2027 ที่ StockAnalysis รวบรวมคือ EPS 10.94 ดอลลาร์ ซึ่งสูงกว่าฐานมาก ฉาก Base ให้ไปถึงระดับใกล้เคียงในปีที่ 3 แทนปีแรก เพราะเวลาปิดดีลและการซื้อหุ้นคืนยังไม่แน่นอน"
   },
   "analyst": {
-    "target": 154,
-    "n": null,
-    "rating": "Hold",
-    "asOf": null
+    "target": 170.82,
+    "n": 11,
+    "rating": "Buy",
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "TFX เคลื่อนไหวในกรอบกว้าง $104–145 ตลอดปีที่ผ่านมา แตะระดับต่ำสุด ~$104 ในช่วง ม.ค. 2569 ท่ามกลางความกังวลเรื่องการ divestiture และแรงกดดันจาก UroLift ที่เติบโตช้ากว่าคาด ก่อนฟื้นขึ้นทำสูงสุด 52 สัปดาห์ $145 ช่วง ส.ค. 2569 หลังงบ Q2 2569 ที่ adj EPS $1.76 ดีกว่าคาดและปรับ guidance ขึ้น จากนั้นราคาย่อลงมาอยู่ราว $125 ใกล้จุดเริ่มต้นของช่วง 12 เดือน (ทรงตัวรอบปี) กรอบ 52 สัปดาห์ $100.18–$145.00 สะท้อน turnaround story ที่ยังมีความไม่แน่นอน ราคาปัจจุบันใกล้เคียงกับ FV {{fv}}",
-    "valuation": "ตั้งแต่รอบนี้ FV ไม่ใช้ P/E, EV/EBITDA, P/FCF ที่อิงตัวคูณ peer ที่ประกาศเอง เพราะไม่มีตัวคูณมัธยฐานที่วัดได้ของ TFX บนฐาน adj EPS (มัธยฐาน P/E ย้อนหลัง 34.6x วัดบน GAAP EPS ปี 2564–2566 ซึ่ง EPS $7.5–10.2 ต่ำกว่า adj EPS ในยุคนั้นมาก จึงเอามาคูณ adj EPS ไม่ได้) และไม่ใช้เป้านักวิเคราะห์เป็นขาของ FV <b>FV จึงมาจากตระกูล DCF เพียงตระกูลเดียว (single-family)</b> · ความอ่อนไหว: ถ้า FV จริงต่ำกว่า/สูงกว่าค่านี้ 10% (ราว $111 / $135) ส่วนเผื่อจะอยู่ที่ติดลบราว 12 จุด / บวกราว 8 จุด ตามลำดับ · เป็นบริบท: forward P/E บน adj EPS กลาง guide {{eps}} อยู่ราว 17.7x, adj EPS พิมพ์ก่อน amortization/รายการพิเศษ (GAAP ต่างมาก) · Analyst consensus target $153.55 (Hold, 13 ราย) อิง recovery scenario ที่ UroLift และ deleveraging เร็วกว่าคาด",
-    "gauge": "ราคา {{px}} ใกล้เคียงมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) จึงยังไม่มีส่วนเผื่อความปลอดภัย จุดซื้อที่ MOS 20% = {{mos20}} และ MOS 30% = {{mos30}} ซึ่งใกล้ต่ำสุด 52 สัปดาห์ ($100.18) ที่เคยทดสอบต้นปี 2569 Analyst consensus target $153.55 (Hold) เป็นเพียงบริบท ไม่ได้เป็นส่วนหนึ่งของ FV หากการฟื้นตัวหลัง divestiture เป็นไปตามแผน",
-    "mos": "ราคาใกล้เคียงมูลค่าเหมาะสม — ยังไม่มี margin of safety ที่หนาพอ (FV มาจาก DCF ตระกูลเดียว) รอจังหวะ dip ก่อนเข้า",
-    "verdictHeadline": "Medtech นิชที่มีกำแพงสูง — ใกล้มูลค่าเหมาะสม รอ dip หรือสัญญาณฟื้นตัวชัดก่อน",
-    "verdictBody": "Teleflex เป็นบริษัท specialty medical devices ที่มีตำแหน่งผู้นำตลาดในสองกลุ่มหลัก: ARROW vascular access catheters (global #1) และ LMA anesthesia airways (global #1) ซึ่งมีกำแพงการเปลี่ยนแบรนด์สูงจาก clinical training และ hospital protocol ที่ฝังอยู่ลึก หลัง divestiture OEM (~$1.5B) TFX กลายเป็น leaner, higher-margin business โดย adj operating margin อยู่ที่ ~26% adj EPS FY2026 guidance ปรับขึ้นเป็น $6.90–7.20 ความท้าทายหลักคือ UroLift/Interventional ที่ยังฟื้นตัวช้า leverage สูง (net debt ~$2.6B) และ GAAP EPS ที่บิดเบือนจากรายการพิเศษ ราคา {{px}} ใกล้เคียง Fair Value {{fv}} (MOS {{mos}}) ซึ่ง FV มาจาก DCF ตระกูลเดียวจึงมีความไม่แน่นอน ยังไม่มี margin of safety ที่หนาพอสำหรับการลงทุนแบบ value; นักลงทุนที่รอ dip ควรมองหาจุดเข้าที่ MOS 20% = {{mos20}}",
-    "strategy": "Watch & Wait — ราคาปัจจุบัน {{px}} ใกล้เคียง FV MOS ยังบางเกินไป ควรรอโอกาสที่ราคาปรับลงมาสู่โซน MOS 20% ({{mos20}}) ก่อน หากเป็น long-term investor ที่เชื่อมั่นใน ARROW+LMA moat และ deleveraging story ซื้อทยอยได้เมื่อราคาต่ำกว่า FV พร้อมรับ volatility จาก UroLift newsflow ต้องติดตามงบ Q3 2569 (คาด 5 พ.ย. 2569) เพื่อดูความคืบหน้า",
-    "disclaimerSources": "ที่มา: Yahoo Finance (ราคา {{px}} ณ {{priceDate}} · 52W $100.18–$145.00 · Beta 0.82), StockAnalysis.com (งบการเงิน · BVPS $69.87 · หุ้นคงเหลือ 42.37M · เป้า/นักวิเคราะห์ 13 ราย), Teleflex Q2 2569 Earnings (adj EPS $1.76 · guidance $6.90–7.20)"
+    "chart": "ราคารอบปี {{chg}} และอยู่ใกล้กรอบบนของช่วง 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ช่วงเดียวกันมีข่าวหลักคือการขาย OEM ปิดดีลเดือน ส.ค. 2569 ข่าวข้อเสนอซื้อกิจการจากกองทุนในเดือน เม.ย. 2569 และงบ Q3 2026 ที่บริษัทปรับ guidance EPS ขึ้น ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}}",
+    "valuation": "FV {{fv}} คือค่าเฉลี่ยของ P/E เทียบ peer ({{leg1}}) กับ EV/EBITDA เทียบ peer ({{leg2}}) ทั้งสองขายึดตลาดจึงเป็นตระกูลเดียวกันในเชิงแหล่งสมมติฐาน · DCF ({{leg3}}) เป็นบริบทเท่านั้น เพราะ FCF ของธุรกิจต่อเนื่องแกว่งแรงช่วงแยกกิจการ · <b>คิดบนฐานบริษัทปัจจุบันที่รายงานจริง</b> ไม่รวมธุรกิจ Acute Care และ Interventional Urology ที่จัดเป็น discontinued operations และยังไม่บวกเงินขายเข้าไป · <b>ความอ่อนไหว:</b> หากบวกราคาขาย 530 ล้านดอลลาร์ (ราว 13 ดอลลาร์ต่อหุ้น เป็นการคำนวณของผู้วิเคราะห์ ก่อนภาษีและค่าใช้จ่ายดีล) เข้าทั้งสองขา FV จะเป็นราว 153 ดอลลาร์ และส่วนเผื่อ (คิด ณ ราคาล่าสุดในใบตอนวิเคราะห์) ยังติดลบราว 7–8 จุด · ถ้าไม่นับภาษีค้างจ่ายเป็นหนี้ ขา EV/EBITDA จะเพิ่มราว 5 ดอลลาร์ · ช่วงตัวคูณ peer ทำให้ขา P/E อยู่ราว 71–146 ดอลลาร์ และ EV/EBITDA ราว 90–169 ดอลลาร์ · เป็นบริบท: ถ้าใช้ EPS ฉันทามติ FY2027 ที่ 10.94 ดอลลาร์กับตัวคูณ 17.9x จะได้ราว 196 ดอลลาร์ แต่ตัวเลขนี้อาศัยการปรับตัวหลังขายกิจการที่ยังไม่เกิด จึงไม่ใช้เป็นขา FV",
+    "gauge": "ราคา {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}}) จุดซื้อที่ MOS 20% = {{mos20}} และ MOS 30% = {{mos30}} · เป้านักวิเคราะห์ {{analyst.target}} เป็นบริบท ไม่ได้อยู่ใน FV ซึ่งน่าจะสะท้อนว่าตลาดมองไปที่กำไรปี 2027 แล้ว",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสมบนกำไรปัจจุบัน จึงไม่มีส่วนเผื่อความปลอดภัย การถือที่ราคานี้ต้องเชื่อว่ากำไรปี 2027 จะก้าวกระโดดจริง",
+    "verdictHeadline": "ฟื้นตัวดีแต่ราคาล้ำกำไรปัจจุบัน — รอราคาหรือหลักฐานกำไรปี 2027",
+    "verdictBody": "หลังขาย OEM และเตรียมขาย Acute Care กับ Interventional Urology ให้ Intersurgical บริษัทเหลือ Vascular Access, Interventional และ Surgical งบ Q3 2026 ออกมาดี รายได้ 567.8 ล้านดอลลาร์ EPS adj 2.63 ดอลลาร์ และปรับ guidance EPS adj FY2026 ขึ้นเป็น 7.50–7.75 ดอลลาร์ แต่ส่วนหนึ่งมาจากภาษีนำเข้าที่ได้คืน หนี้ลดลงมากหลังนำเงินขาย OEM ไปชำระ ฝั่ง GAAP ยังต่ำกว่า adj มากเพราะค่าตัดจำหน่าย ราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) ซึ่งประเมินจากตัวคูณ peer บนกำไรปัจจุบัน ตลาดจึงกำลังจ่ายล่วงหน้าให้การปรับโครงสร้างต้นทุนและการซื้อหุ้นคืน",
+    "strategy": "Watch & Wait — ที่ {{px}} ยังไม่มีส่วนเผื่อ รอโซนใกล้ FV {{fv}} หรือ MOS 20% ที่ {{mos20}} · ติดตาม: การปิดดีลกับ Intersurgical (FTC ขอข้อมูลเพิ่มและผู้ซื้อกำลังเสนอแนวทางแก้ บริษัทระบุว่าอาจเลื่อนไปปี 2027) guidance ปี 2027 ที่บริษัทจะให้ในรอบงบถัดไป และความคืบหน้าของข้อเสนอซื้อกิจการ",
+    "disclaimerSources": "ที่มา: Teleflex earnings release Q3 2026 (8-K 5 พ.ย. 2569) และ FY2025, earnings call Q3 2026 (StockAnalysis transcript), StockAnalysis.com (ราคา/หุ้น/peer/ฉันทามติ), Yahoo Finance (ราคา {{px}} ณ {{priceDate}} · 52W {{range52w.lo}}–{{range52w.hi}}), Bloomberg Government (22 เม.ย. 2569)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 สถานการณ์ DCF (ตระกูลเดียวกัน = 1 เสียง)",
+    "valHint": "เฉลี่ย P/E และ EV/EBITDA เทียบ peer (ยึดตลาดทั้งคู่) · DCF เป็นบริบท",
     "chartHint": "· ราคารายเดือน",
-    "disclaimerAssump": " FCF ที่คาดการณ์ อัตราคิดลด (r) อัตราเติบโต (g) และ P/E ออกของ scenario"
+    "disclaimerAssump": " ตัวคูณ peer, ฐาน EPS/EBITDA ที่ประมาณ, อัตราคิดลดของขา DCF บริบท และสมมติฐาน scenario"
   },
   "catalysts": [
-    "<b>ผู้นำตลาดในนิชที่มีกำแพงสูง:</b> ARROW catheters (vascular access #1 globally) และ LMA airways (anesthesia #1) มีส่วนแบ่งตลาดสูงและเปลี่ยนแบรนด์ยาก เนื่องจากการฝึกอบรมทางคลินิกและ hospital protocol ที่ฝังอยู่ลึก",
-    "<b>Simplified business หลัง divestiture:</b> TFX มุ่งเน้น higher-margin, faster-growing segments — vascular, anesthesia, interventional — ลดความซับซ้อนและเพิ่ม margin profile; adj operating margin ~26% สูงกว่า medtech ทั่วไป",
-    "<b>UroLift turnaround potential:</b> UroLift (BPH minimally invasive treatment) มีศักยภาพสูงในตลาดผู้สูงอายุชาย; ถ้า reimbursement ดีขึ้นและ physician awareness เพิ่ม จะเป็น catalyst สำคัญในระยะถัดไป",
-    "<b>De-leveraging pathway:</b> Net debt ~$2.6B; FCF ที่ normalize ควรช่วย pay down debt ~$200–250M/ปี ลด interest burden และเปิดโอกาส capital allocation ที่ดีขึ้น",
-    "<b>Valuation re-rating:</b> หุ้น de-rated จาก $400+ สู่ราว $125 ปัจจุบัน forward P/E บน adj EPS ~17.7x; หาก execution ดี multiple re-rating เป็นไปได้ในระยะ 2–3 ปี แต่เป็นสมมติฐาน ไม่ใช่ข้อเท็จจริง",
-    "<b>Q2 2569 beat & guidance raised:</b> adj EPS $1.76 (est. $1.28) บ่งชี้ momentum บวก; FY2026 adj EPS guidance ปรับขึ้นเป็น $6.90–7.20 จาก $6.25–6.55 (revenue growth guide ลดเป็น 13.4–14.4%)"
+    "<b>งบ Q3 2026 และ guidance ขึ้น:</b> EPS adj ธุรกิจต่อเนื่อง 2.63 ดอลลาร์ (ปีก่อน 1.89) และ FY2026 ปรับเป็น 7.50–7.75 ดอลลาร์ รวมประโยชน์ภาษีคืน 0.31 ดอลลาร์",
+    "<b>ดีลขายกิจการ:</b> OEM ปิดแล้ว 3 ส.ค. 2569 (เงินสด $1.5B หลังภาษีราว $1.25B) ส่วน Acute Care กับ Interventional Urology ราคา $530M รอหน่วยงานกำกับ",
+    "<b>คืนเงินผู้ถือหุ้นและลดหนี้:</b> ซื้อหุ้นคืนราว $350M ตั้งแต่ ก.ค. ถึงต้น พ.ย. 2569 วงเงินเหลือ $400M บริษัทระบุเป้าลดหนี้รวมราว $800M",
+    "<b>ปรับโครงสร้างต้นทุน:</b> บริษัทตั้งเป้าประหยัดก่อนภาษีราว $50M ต่อปีภายในกลางปี 2028 และคาด adj operating margin ราว 23% ในปีแรกหลังปิดดีลที่เหลือ",
+    "<b>ข้อเสนอซื้อกิจการ (ยังไม่มีข้อตกลง):</b> Bloomberg รายงานเมื่อ เม.ย. 2569 โดยอ้างแหล่งข่าวไม่เปิดเผยชื่อว่า CVC และ GTCR ยื่นข้อเสนอร่วม และไม่มีหลักประกันว่าจะเกิดดีล เรายังไม่พบประกาศข้อตกลง"
   ],
   "risks": [
-    "<b>UroLift growth disappoints persistently:</b> UroLift ยังเป็นความเสี่ยงหลัก; การเติบโตที่ช้ากว่าคาดมาต่อเนื่องเป็นสาเหตุหลักของ de-rating; competition จาก Rezum (Boston Scientific) และ GreenLight Laser ทำให้ตลาดแข่งขันสูง",
-    "<b>High financial leverage:</b> Net debt ~$2.6B เทียบ Market cap ~$5.3B สูง; อัตราดอกเบี้ยที่สูงกดดัน interest expense ลด bottom line; ถ้า FCF ต่ำกว่าคาด deleveraging ช้าลงกดดันหุ้น",
-    "<b>GAAP EPS ไม่สื่อความสามารถในการทำกำไรจริง:</b> การพึ่งพา adj EPS เต็มที่เสี่ยงถ้า amortization ยืดนาน; goodwill $2.3B + intangibles $1.5B รวม ~$3.8B ยังต้องตัดจำหน่ายอีกหลายปี อาจมี impairment ได้",
-    "<b>Reimbursement / regulatory risk:</b> UroLift และ vascular devices ขึ้นกับ CMS reimbursement; การลดอัตราจ่ายหรือเปลี่ยน coverage policy กระทบรายได้ได้ทันที เป็นความเสี่ยงนโยบายที่ควบคุมไม่ได้",
-    "<b>Transition costs & stranded costs:</b> การ divestiture มีต้นทุน TSA (transition service agreements) และ stranded costs ที่กดดัน margin ในระยะสั้น; FCF FY2025 $245M เทียบ $545M ในปี 2024; การรวม Interventional ล่าช้าตามที่สรุปงบ Q2",
-    "<b>Macro / hospital capex cycle:</b> สินค้าบางส่วนขึ้นกับ hospital capital expenditure ที่อาจถูก defer ในภาวะเศรษฐกิจกดดัน; แม้ vascular/anesthesia มีลักษณะ recurring แต่ interventional/cardiac มีความผันผวนมากกว่า"
+    "<b>กำไรปี 2027 ไม่มาตามคาด:</b> ฉันทามติคาด EPS ก้าวกระโดด หากต้นทุนค้างหลังแยกกิจการลดช้า ราคาอาจกลับไปสะท้อนกำไรปัจจุบัน",
+    "<b>ดีล Acute Care/Urology ล่าช้าหรือเปลี่ยนเงื่อนไข:</b> หน่วยงานแข่งขันยังพิจารณา บริษัทระบุว่าอาจปิดในปี 2027",
+    "<b>คุณภาพกำไร:</b> GAAP EPS guidance 2.84–3.09 ดอลลาร์ ต่ำกว่า adj มาก และ Q3 มีภาษีคืน $16.5M ซึ่งไม่เกิดซ้ำ",
+    "<b>สินทรัพย์ไม่มีตัวตนสูง:</b> goodwill ราว $2.3B และ intangibles ราว $1.4B มีความเสี่ยง impairment",
+    "<b>ภาษีนำเข้า:</b> ฝ่ายบริหารระบุว่าภาระภาษีนำเข้าปีนี้กว่า $30M และคาดใกล้เคียงกันในปี 2027",
+    "<b>การรวม vascular intervention:</b> ธุรกิจที่ซื้อจาก BIOTRONIK ยังมีค่าใช้จ่ายรวมกิจการ และรายได้ต้องโตตามแผนจึงคุ้มเงินลงทุน"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "FCF ตั้งต้น $300M (ต่ำกว่า TTM $327M จาก StockAnalysis เพื่อกันรายการพิเศษ) โต 8%/ปี → ปี 1–5 = $324M / $350M / $378M / $408M / $441M · r 10% · g ปลายทาง 3% (ทั้งหมดเป็นสมมติฐานของผู้วิเคราะห์) · TV = 441 × 1.03 ÷ 0.07 = $6,486M (73.9% ของมูลค่ารวม) · PV FCF $1,420M + PV TV $4,027M = Equity $5,447M ÷ 42.37M หุ้นคงเหลือ ≈ $128.6",
-      "FCF ตั้งต้น $327M (TTM ตามที่ StockAnalysis รายงาน) โต 5%/ปี → ปี 1–5 = $343M / $361M / $379M / $397M / $417M · r 10% · g ปลายทาง 2.5% · TV = 417 × 1.025 ÷ 0.075 = $5,704M (71.3% ของมูลค่ารวม) · PV FCF $1,425M + PV TV $3,542M = Equity $4,967M ÷ 42.37M หุ้นคงเหลือ ≈ $117.2 — ชุด (r,g) ใกล้เคียงวิธี 1 จึงนับเป็นเสียงเดียว"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$154 (Hold)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.70"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.08"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "Peer ที่ใช้กำหนดตัวคูณ (ข้อมูล StockAnalysis ณ 24 ธ.ค. 2569)",
+      "headers": [
+        "Peer",
+        "ราคา ÷ EPS adj FY2026",
+        "EV/EBITDA (TTM)"
+      ],
+      "rows": [
+        [
+          "Merit Medical (MMSI)",
+          "20.0x",
+          "15.83x"
+        ],
+        [
+          "ICU Medical (ICUI)",
+          "19.1x",
+          "14.91x"
+        ],
+        [
+          "CONMED (CNMD)",
+          "9.7x",
+          "9.69x"
+        ],
+        [
+          "Becton Dickinson (BDX)",
+          "16.7x",
+          "13.55x"
+        ],
+        {
+          "kind": "total",
+          "cells": [
+            "มัธยฐาน",
+            "17.9x",
+            "14.23x"
           ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.88"
-          ],
-          [
-            "P/E ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.08"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +13%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.17"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.08"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      115.6,
-      168.7,
-      223.8
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (FY2026E adj กลาง guide) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา TFX",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 123,
-    "fvRange": [
-      117,
-      129
-    ],
-    "cards": {
-      "pe": {
-        "v": "n/m",
-        "d": "GAAP EPS −$23.41 (ขาดทุนจาก divestiture/impairment)"
-      }
+        }
+      ],
+      "note": "กำหนดรายชื่อและสถิติ (มัธยฐาน) ก่อนคำนวณ · BDX ปีงบสิ้น ก.ย. · EBITDA ของ peer เป็นนิยามของ StockAnalysis ส่วนของ TFX เป็น adj จึงเทียบได้ไม่สนิท"
     }
-  },
-  "_sig": "sha256:9a3e6019823cc896c7df464b3740cf0f86b951630583ca968ff06ac666622e75"
+  ],
+  "_sig": "sha256:3db29acc40674b13e13000f070538164742efae265c18664429ce5e7940cb120"
 }
