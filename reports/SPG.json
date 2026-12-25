@@ -12,12 +12,13 @@
       "Real Estate · REIT",
       "Retail REIT · Mall"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "SEC EDGAR 8-K"
+      "Simon Q3 2026 results (SEC 8-K ex99.1, 5 พ.ย. 2569)",
+      "Simon FY2025 results (สำเนาบน finviz)"
     ],
     "themeLegacy": {
       "accent": "#8B1A1A",
@@ -93,26 +94,26 @@
     }
   },
   "fundamentals": {
-    "dps": 9,
+    "dps": 9.2,
     "bvps": 14.86,
-    "shares": 379385855,
-    "revenue": 6650000000,
-    "occupancy": 96,
-    "ebitda": 1295000000
+    "shares": 378225914,
+    "revenue": 7154000000,
+    "occupancy": 96.5
   },
   "legs": [
     {
       "method": "pffo",
       "label": "P/FFO Valuation (วิธีหลัก REIT)",
       "inputs": {
-        "multiple": 13.4,
+        "multiple": 12.95,
         "multipleSource": "author"
       },
       "override": {
-        "ffoPerShare": 13.25,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "ffoPerShare": 13.35,
+        "why": "กลางกรอบ guidance Real Estate FFO ปี 2026 $13.30–13.40 (ประกาศ Q3 2569)"
       },
-      "family": "market"
+      "family": "market",
+      "note": "Real Estate FFO 2026E $13.35 × P/FFO 12.95x = มัธยฐาน 3 ปีของราคาเฉลี่ยรายปี ÷ Real Estate FFO ปีนั้น: 2023 10.0x ($118.33/$11.78) · 2024 12.9x ($158.47/$12.24) · 2025 13.7x ($173.88/$12.73) ไม่ได้ใช้ตัวคูณปัจจุบัน · ช่วงกว้างและมีเพียง 3 ปี"
     },
     {
       "method": "ddm",
@@ -121,7 +122,8 @@
         "g": 3.5,
         "r": 8
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D₁ = ปันผลรายปีจากอัตราล่าสุด $9.20 ($2.30×4) × (1+3.5%) หารด้วย (8.0% − 3.5%) · r และ g เป็นสมมติฐานผู้วิเคราะห์"
     }
   ],
   "fvWeights": null,
@@ -130,7 +132,7 @@
       "mcap",
       "custom:0",
       "custom:1",
-      "pbv",
+      "custom:6",
       "custom:2",
       "custom:3",
       "revenue",
@@ -139,53 +141,58 @@
         "key": "occupancy",
         "tone": "pos"
       },
-      "ebitdaMargin",
       "yield",
       "custom:5"
     ],
     "custom": [
       {
-        "label": "P/FFO (TTM)",
-        "value": "~16.4x",
-        "note": "ตาม StockAnalysis · ~15.5x เทียบ FFO 2026E กลาง $13.25",
+        "label": "P/FFO (2026E)",
+        "value": "~16.7x",
+        "note": "ราคา ~$224 ณ 24 ธ.ค. 2569 ÷ guidance กลาง $13.35 · บริบทเท่านั้น",
         "tone": "neu"
       },
       {
-        "label": "P/FFO ย้อนหลัง (วัด 2 ปี)",
-        "value": "13.0–13.7x",
-        "note": "ราคาเฉลี่ยปี ÷ Real Estate FFO ปี 2024–25 (2024 ≈ $12.2 คำนวณจาก +4.2% YoY)"
+        "label": "P/FFO ย้อนหลัง 3 ปี",
+        "value": "10.0–13.7x",
+        "note": "ราคาเฉลี่ยปี ÷ Real Estate FFO ปี 2023–25 · มัธยฐาน 12.95x"
       },
       {
-        "label": "Real Estate FFO 2025",
-        "value": "$12.73/sh",
-        "note": "+4.2% YoY · ฐาน REIT valuation"
+        "label": "Real Estate FFO TTM",
+        "value": "$13.31/sh",
+        "note": "FY2025 $12.73 − 9 เดือน 2568 $9.24 + 9 เดือน 2569 $9.82",
+        "tone": "pos"
       },
       {
         "label": "FFO 2026E (guidance)",
-        "value": "$13.20–13.30",
-        "note": "+4% midpoint YoY · ครึ่งแรก 2569 $6.46/sh (+7.5%) · ปรับขึ้น 10 ส.ค.",
+        "value": "$13.30–13.40",
+        "note": "ปรับขึ้น $0.10 เมื่อ 5 พ.ย. 2569 · Q3 $3.37 (+4.7% YoY)",
         "tone": "pos"
       },
       {
-        "label": "NOI Portfolio (2025)",
-        "value": "$6.1B",
-        "note": "+4.7% YoY · Portfolio NOI ครึ่งแรก 2569 $3.17B (+7.5%)"
+        "label": "Portfolio NOI (9 เดือน 2569)",
+        "value": "+7.2%",
+        "note": "Domestic property NOI +7.3% · Q3 +6.7% / +6.6%",
+        "tone": "pos"
       },
       {
-        "label": "ROE / Leverage",
-        "value": "120.5% / D/E 5.0x",
-        "note": "ROE สูงจาก buyback; D/E ปกติสำหรับ REIT",
-        "tone": "pos"
+        "label": "สภาพคล่อง / หนี้",
+        "value": "$9.0B / $28.4B",
+        "note": "สภาพคล่องรวมส่วน JV · หนี้จำนองและไม่มีหลักประกันแบบรวมงบ ณ 30 ก.ย. 2569"
+      },
+      {
+        "label": "GAAP EPS TTM",
+        "value": "$13.89",
+        "note": "รวมกำไรครั้งเดียวจากตีมูลค่า TRG ~$2.89B (Q4 2568) จึงไม่ใช้ P/E",
+        "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "~379M shares (ทุกคลาส) · NYSE: SPG",
-      "pbv": "Book value {{bvps}}/sh (buyback-distorted)",
-      "revenue": "Q1 2026: $1.76B (+19% YoY)",
-      "occupancy": "US malls+outlets ณ 30 มิ.ย. 2569 (เท่าปีก่อน)",
-      "yield": "{{dps}}/yr ($2.25/qtr) · Q3 2569 +4.7% YoY"
+      "mcap": "~378M หุ้นและหน่วย OP รวม · NYSE: SPG",
+      "revenue": "TTM ถึง ก.ย. 2569 (FY2025 $6.37B) · Q3 2569 $1.81B",
+      "occupancy": "US malls + premium outlets ณ 30 ก.ย. 2569 (ปีก่อน 96.4%)",
+      "yield": "{{dps}}/ปี ($2.30/ไตรมาส สำหรับ Q4 2569, +4.5% YoY)"
     },
-    "hint": "ตัวเลข ณ 21 ก.ย. 2569 · งบล่าสุด Q2 2026 · FFO-based (REIT)"
+    "hint": "งบล่าสุด Q3 2026 · ใช้ FFO (REIT)"
   },
   "scenarios": {
     "years": 3,
@@ -196,204 +203,65 @@
     "cases": [
       {
         "growth": 2,
-        "exitMultiple": 12,
-        "divCum": 27,
-        "desc": "ดอกเบี้ยสูงนาน + retail อ่อนตัว"
+        "exitMultiple": 11,
+        "divCum": 28,
+        "desc": "ดอกเบี้ยสูงนาน + ค้าปลีกอ่อนตัว ตลาดให้ตัวคูณต่ำ"
       },
       {
         "growth": 4,
-        "exitMultiple": 13.4,
-        "divCum": 29,
-        "desc": "NOI โต steadily + ดอกเบี้ยลง"
+        "exitMultiple": 12.95,
+        "divCum": 30,
+        "desc": "NOI โตต่อเนื่อง ตัวคูณกลับสู่มัธยฐาน 3 ปี"
       },
       {
         "growth": 6,
-        "exitMultiple": 16.4,
+        "exitMultiple": 15,
         "divCum": 31,
-        "desc": "Mixed-use expansion + premium tenant demand"
+        "desc": "mixed-use และดีมานด์ผู้เช่าพรีเมียมหนุน ตลาดคง premium บางส่วน"
       }
     ],
     "exitDp": 1,
     "baseOverride": {
-      "value": 13.25,
-      "why": "ฐานฉากที่ผู้เขียนใช้ (ตัวตั้งที่ขาประเมินพิมพ์)"
+      "value": 13.35,
+      "why": "กลางกรอบ guidance Real Estate FFO ปี 2026"
     },
-    "note": "การประมาณอิงจาก Real Estate FFO guidance กลาง 2026E $13.25/sh ($13.20–13.30) โดยใช้ P/FFO แทน P/E เพราะ REIT ใช้ FFO เป็น metric หลัก (FFO = net income + depreciation − gains on property sales) Bear ใช้ P/FFO 12x (ต่ำกว่าช่วงที่วัดได้ 13.0–13.7x) Base ใช้ 13.4x ตามค่าที่วัดได้ Bull ใช้ 16.4x ซึ่งเป็น P/FFO ปัจจุบันตาม StockAnalysis เป็นฉาก re-rating เท่านั้น ไม่ใช่ขาของ FV · ผลตอบแทนเป็นส่วนต่างราคาล้วน ไม่รวมปันผลสะสม ~$27–31 ต่อ 3 ปี (ปันผล {{dps}}/ปี คาดเติบโต ~3.5–5%/ปี) ซึ่งจะชดเชย Base ที่ติดลบเล็กน้อยได้"
+    "note": "ฐาน Real Estate FFO 2026E $13.35/sh · อัตราเติบโตและตัวคูณออกเป็นสมมติฐานผู้วิเคราะห์: Bear 11x, Base 12.95x (มัธยฐาน 3 ปี), Bull 15x (สูงกว่าช่วง 10.0–13.7x ที่วัดได้) · ผลตอบแทนเป็นส่วนต่างราคาล้วน ไม่รวมปันผลสะสมประมาณ $28–31 ต่อ 3 ปี"
   },
   "analyst": {
-    "target": 235,
-    "n": 18,
+    "target": 243.55,
+    "n": 19,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "SPG ปรับตัวขึ้น ~16.8% ในรอบปี (ต.ค. 2568–ก.ย. 2569) จากเดือนต.ค. 2568 ที่ปิด $175.76 ขึ้นแตะสูงสุดรอบ 52 สัปดาห์ $238.50 โดยเดือนก.ค. 2569 ปิดสูงสุดของปีที่ $229.37 ก่อนย่อลงมาแถว {{px}} ในก.ย. 2569 ปัจจัยหนุน: Real Estate FFO ครึ่งแรกปี 2569 เติบโต +7.5% YoY, อัตราการเช่า 96.0% และบริษัทปรับ guidance ขึ้นอีกครั้งเมื่อ 10 ส.ค. 2569 ช่วงมี.ค. 2569 ราคาปรับฐานลงมาที่ ~$187 ก่อนฟื้นตัว",
-    "valuation": "หมายเหตุ: FV มี 2 ตระกูลอิสระ — P/FFO 13.4x (ตัวคูณที่วัดจากประวัติ 2 ปี ซึ่งเป็นข้อจำกัดเพราะข้อมูล FFO ที่ตรวจได้มีสั้น) ให้ $178 และ DDM (r 8.0%, g 3.5% เป็นสมมติฐานของผู้วิเคราะห์) ให้ $207 ห่างกัน 1.2 เท่า จึงเฉลี่ยได้ · วิธี NAV เดิมถูกตัดออก เพราะ NOI ระดับสัดส่วนถือหุ้นกับหนี้ที่รวมงบไม่ใช่ฐานเดียวกัน และตรวจซ้ำไม่ได้ · ความไว: ถ้า P/FFO เป็น 15x FV ≈ $203 ถ้า 13x FV ≈ $190 · ตลาดซื้อขายที่ P/FFO ~16x เหนือประวัติที่วัดได้ สะท้อน premium แบบ \"best-in-class\" REIT · นักวิเคราะห์ส่วนใหญ่ให้ Buy เป้าเฉลี่ย ~$235 (n=18) ใช้เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่ได้เป็นขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} ({{mos}}) แต่ต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ (~$235) บ่งชี้ว่า SPG ซื้อขายในระดับ \"ราคาแพงเล็กน้อย\" เมื่อเทียบ FV ที่ยึดประวัติ P/FFO ผู้ที่ถือหุ้นอยู่ยังได้รับ dividend yield ~4.4% + FFO growth ~4–5% จุดเข้าซื้อที่น่าสนใจ: ต่ำกว่า {{fv}} (fair value) หรือที่ {{mos20}} สำหรับ MOS 20%",
-    "mos": "ราคาแพงกว่า Fair Value เล็กน้อย — ยังได้ Dividend Yield ~4.4% + FFO Growth ~4–5% แต่ไม่มี margin of safety",
-    "verdictHeadline": "Best-in-Class REIT — แต่ราคาสะท้อน Perfection แล้ว",
-    "verdictBody": "Simon Property Group (SPG) คือ REIT ระดับ \"best-in-class\" ของโลก ครองตำแหน่ง largest US mall REIT ด้วย portfolio ระดับ premium ที่คัดสรรมาอย่างดี Occupancy 96.0% FFO เติบโตสม่ำเสมอ ปันผลสูง 4%+ และ dividend ถูกขึ้นทุกปี Q2 2026 (10 ส.ค. 2569) แข็งแกร่ง: Real Estate FFO ไตรมาส +7.9% YoY (ครึ่งแรก +7.5%), Portfolio NOI ครึ่งแรก +7.5%, guidance 2026 ปรับขึ้นเป็น $13.20–13.30 อย่างไรก็ดี ราคาปัจจุบัน {{px}} ซื้อขายเหนือ FV {{fv}} ({{mos}}) โดย FV ยึดประวัติ P/FFO 13–14x ที่อนุรักษ์ ตลาดให้ premium แล้ว ขณะที่เป้านักวิเคราะห์เฉลี่ย ~$235 อยู่เหนือราคา สำหรับนักลงทุน REIT ที่ต้องการ income + inflation hedge SPG ยังน่าสนใจในระยะยาว แต่ควรรอจังหวะราคาอ่อนตัว",
-    "strategy": "Hold สำหรับผู้ถือหุ้นเดิม (Dividend Yield ~4.4% + FFO growth ~4–5% = Total Return ~8–9%/ปีในกรณีปกติ) สำหรับผู้ที่ยังไม่ถือ รอจังหวะราคา <{{fv}} (fair value) สำหรับเข้าซื้อ หรือ <{{mos20}} สำหรับ MOS 20% REIT ที่ดีที่สุดในกลุ่ม retail — แต่ต้องซื้อในราคาที่เหมาะสม",
-    "disclaimerSources": "แหล่งอ้างอิง: Yahoo Finance (ราคา $205.30, 52wk 172.19–238.50, 21 ก.ย. 2569) · StockAnalysis.com (ราคา $205.29, P/FFO 16.38x, financials/statistics) · SEC EDGAR 8-K 10 ส.ค. 2569 (Q2 2026: Real Estate FFO ครึ่งแรก $6.46/sh, guidance $13.20–13.30, occupancy 96.0%, ปันผล Q3 $2.25) · SEC EDGAR 8-K Q1 2026 (Real Estate FFO 2025 $12.73/sh, NOI 2025)"
+    "chart": "รอบปีราคา SPG เปลี่ยน {{chg}} ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ล่าสุด {{px}} พื้นฐานที่หนุน ได้แก่ Real Estate FFO 9 เดือนปี 2569 $9.82/sh (+6.3% YoY) และบริษัทปรับ guidance ทั้งปีขึ้นเมื่อ 5 พ.ย. 2569",
+    "valuation": "FV ใช้ 2 วิธีต่างตระกูลน้ำหนักเท่ากัน: P/FFO ตามประวัติ ({{leg1}} ตลาด) และ DDM ({{leg2}} สมมติฐาน r,g) ห่างกันราว 1.2 เท่า จึงเฉลี่ย ได้ {{fv}} · ไม่ใช้ P/E เพราะ GAAP มีกำไร/ขาดทุนพิเศษ (กำไรตีมูลค่า TRG Q4 2568 และผลขาดทุนที่ไม่ใช่เงินสดจากหุ้นกู้แลกหุ้น Klépierre และหลักทรัพย์ใน Q3 2569 รวม $0.27/sh) และไม่ใช้วิธีอิงมูลค่าทางบัญชี · ความไว: ถ้าใช้ P/FFO 13.7x (ปี 2025) FV ≈ $197 ถ้าใช้ 10.0x (ปี 2023) ≈ $173 · ถ้า r ของ DDM เป็น 7.5% ขา DDM ≈ $238 ถ้า 8.5% ≈ $190 · ตลาดซื้อขายที่ราว 16.7x ของ guidance เหนือช่วง 3 ปี · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (n=19) เป็นบริบท ไม่ใช่ขาของ FV",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} ({{mos}}) และเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} โซนที่เผื่อความปลอดภัย 20% คือ {{mos20}} ตัวคูณที่ใช้อิงประวัติ 3 ปีซึ่งรวมปี 2023 ที่ตัวคูณต่ำ จึงค่อนข้างอนุรักษ์",
+    "mos": "ราคาสูงกว่า Fair Value ไม่มี margin of safety แม้พื้นฐาน FFO ยังเติบโตและปันผลเพิ่มขึ้น",
+    "verdictHeadline": "พื้นฐานแข็ง guidance ปรับขึ้น แต่ราคาแพงกว่ามูลค่าประเมิน",
+    "verdictBody": "Simon Property Group เป็น REIT ห้างและ premium outlet รายใหญ่ Q3 2569 Real Estate FFO $3.37/sh (+4.7% YoY) occupancy 96.5% ค่าเช่าขั้นต่ำเฉลี่ย $62.75/ตร.ฟุต (+6.1%) Portfolio NOI +6.7% และ guidance ปี 2026 ขยับเป็น $13.30–13.40 ด้านลบคือ FFO ตามนิยามปกติ Q3 ลดเหลือ $3.09 จาก $3.25 จากรายการไม่ใช่เงินสด และ guidance กำไรสุทธิต่อหุ้นลดเป็น $6.32–6.42 ราคา {{px}} เทียบ FV {{fv}} ({{mos}}) สะท้อนว่าตลาดให้ premium เหนือตัวคูณย้อนหลังแล้ว",
+    "strategy": "ผู้ถืออยู่แล้วถือรับปันผลได้ ส่วนผู้ยังไม่ถือควรรอราคาใกล้ {{fv}} หรือ {{mos20}} สำหรับส่วนเผื่อ 20% และติดตามงบ Q4 2569 (ต้นเดือน ก.พ. 2570)",
+    "disclaimerSources": "แหล่งอ้างอิง: Yahoo Finance และ StockAnalysis.com (ราคา/สถิติ/เป้านักวิเคราะห์) · Simon Q3 2026 results 8-K ex99.1 (5 พ.ย. 2569) · Simon FY2025 results (สำเนาบน finviz: รายได้และกำไรตีมูลค่า TRG) · Simon FY2024 results (ผลค้นหา: Real Estate FFO 2023–24)"
   },
   "text": {
     "valHint": "2 วิธี · 2 ตระกูล · เฉลี่ย",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/FFO เป้าหมาย, cap rate, อัตราเติบโต (g) และ required return (r)"
+    "chartHint": "รอบ 1 ปีล่าสุด",
+    "disclaimerAssump": " P/FFO เป้าหมาย, อัตราเติบโต (g) และ required return (r)"
   },
   "catalysts": [
-    "<b>Occupancy สูงต่อเนื่อง:</b> อัตราการเช่า 96.0% บ่งชี้ว่า premium mall ยังแข็งแกร่ง แม้ e-commerce ขยายตัว tenant ระดับ luxury ยังขยายสาขา",
-    "<b>FFO Growth + Dividend Hikes:</b> guidance 2026E $13.20–13.30/sh (ปรับขึ้น 10 ส.ค. 2569) ปันผลไตรมาส 3 เพิ่ม 4.7% YoY บ่งชี้ความมั่นใจของผู้บริหาร",
-    "<b>Bankruptcy Recapture Premium:</b> การล้มละลายของ Express, Bed Bath & Beyond ช่วยให้ SPG นำพื้นที่มาให้เช่าใหม่ในอัตราที่สูงกว่าเดิม 15–30%",
-    "<b>Mixed-Use Transformation:</b> SPG กำลังแปลง mall เป็น mixed-use (ที่พักอาศัย, โรงแรม, office) เพิ่มรายได้นอกเหนือ retail เพียวๆ",
-    "<b>Simon Premium Outlets ขยายตัว:</b> outlet รองรับ demand luxury ราคาดีกว่าเต็ม margin ต่อ tourist + omnichannel shopper แรงกว่า standard mall",
-    "<b>ดอกเบี้ยลงช่วย cap rate:</b> Fed rate cuts → cap rate compression → property valuation สูงขึ้น → NAV ต่อหุ้นขึ้น + ต้นทุนหนี้ลด"
+    "<b>Occupancy และค่าเช่า:</b> occupancy 96.5% และค่าเช่าขั้นต่ำเฉลี่ย +6.1% YoY ณ 30 ก.ย. 2569",
+    "<b>Guidance และปันผล:</b> Real Estate FFO ปี 2026 ปรับขึ้นเป็น $13.30–13.40 และปันผลไตรมาสเพิ่มเป็น $2.30",
+    "<b>NOI เติบโต:</b> Domestic property NOI 9 เดือน +7.3%",
+    "<b>TRG:</b> รวมกิจการ Taubman หลังดีล 31 ต.ค. 2568 ขยายพอร์ตห้างพรีเมียม",
+    "<b>สภาพคล่อง ~$9.0B:</b> รองรับการพัฒนาใหม่และ mixed-use และการซื้อหุ้นคืน"
   ],
   "risks": [
-    "<b>ดอกเบี้ยสูงนาน:</b> หนี้ D/E 5.0x; ดอกเบี้ยสูงกดดัน cap rate + refi cost เพิ่ม + กด FFO ถ้า variable rate debt สูง",
-    "<b>Retail Weakness:</b> ภาวะเศรษฐกิจชะลอหรือ consumer spending ลด → tenant ยอดขายลด → overage rent (percentage rent) หดตัว",
-    "<b>E-commerce Structural Risk:</b> แม้ premium mall มีความต้านทานสูง แต่ mid-tier tenant ยังเผชิญแรงกดจาก Amazon/online retail ระยะยาว",
-    "<b>Valuation แพง:</b> P/FFO ปัจจุบัน ~16x สูงกว่าค่าเฉลี่ยรายปี 2024–25 ที่วัดได้ 13–14x downside risk ถ้า sentiment เปลี่ยน หรือ FFO growth พลาด",
-    "<b>Anchor Store Closures:</b> กลุ่ม department store (Macy's, Nordstrom) ยังปิดสาขา กระทบ traffic ของ mall แม้ SPG จะ recapture พื้นที่ได้",
-    "<b>Climate/Regulatory:</b> ต้นทุน ESG (พลังงาน, sustainability capex) เพิ่มขึ้น รวมถึงความเสี่ยงจากสภาพอากาศต่อ outdoor premium outlets"
+    "<b>ดอกเบี้ย:</b> หนี้แบบรวมงบ $28.4B ต้นทุนรีไฟแนนซ์สูงกดดัน FFO (หุ้นกู้ใหม่ $800M คูปองเฉลี่ย 5.45%)",
+    "<b>ค้าปลีกอ่อนตัว:</b> การบริโภคชะลอกระทบยอดขายผู้เช่าและค่าเช่าส่วนแปรผัน",
+    "<b>รายการนอกการดำเนินงาน:</b> หุ้นกู้แลกหุ้น Klépierre และการลงทุนแพลตฟอร์มทำให้ FFO/กำไรผันผวน",
+    "<b>ตัวคูณหด:</b> ตลาดซื้อขายเหนือช่วง P/FFO 3 ปีที่วัดได้",
+    "<b>โครงสร้าง e-commerce:</b> ผู้เช่าระดับกลางและ department store ยังถูกกดดัน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "FFO/sh 2026E $13.25 × P/FFO 13.4x — ตัวคูณที่วัดจากประวัติ (ราคาเฉลี่ยปี ÷ Real Estate FFO ปี 2025 $12.73 = 13.7x, ปี 2024 ≈ $12.2 = 13.0x; เฉลี่ย 13.4x) ไม่ได้มาจาก P/FFO ปัจจุบัน; ประวัติสั้น 2 ปี",
-      "D₁ = ปันผล $9.00 × (1+g 3.5%); r 8.0%, g 3.5% (สมมติฐานผู้วิเคราะห์) → FV = $9.315 / (8.0%−3.5%) — ปันผลไตรมาส 3 ปี 2569 เพิ่ม +4.7% YoY จึงตั้ง g ต่ำกว่าอนุรักษ์"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$235 (Buy · 18 analysts)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "FFO +2%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$14.06/sh"
-          ],
-          [
-            "P/FFO ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$27"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +4%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$14.90/sh"
-          ],
-          [
-            "P/FFO ออก",
-            "13.4x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$29"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +6%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$15.78/sh"
-          ],
-          [
-            "P/FFO ออก",
-            "16.4x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$31"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      169,
-      200,
-      259
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • FFO ฐาน guidance 2026E $13.25/sh • ส่วนต่างราคาล้วน (ปันผลแยกแสดง)",
-    "legend": [
-      {
-        "text": "ราคา SPG",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 193,
-    "fvRange": [
-      178,
-      207
-    ],
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้าเฉลี่ย Analyst"
-      },
-      {
-        "ref": "hi52w",
-        "label": "สูงสุด 52 สัปดาห์"
-      }
-    ],
-    "cards": {
-      "ebitdaMargin": {
-        "v": "73.9%",
-        "d": "Q1 2026 EBITDA $1.295B"
-      }
-    },
-    "rets": {
-      "texts": [
-        "-17.5% (3 ปี)",
-        "-2.4% (3 ปี)",
-        "+26.5% (3 ปี)"
-      ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": false
-    }
-  },
-  "_sig": "sha256:05373f29d516a6d1818f28adbbacf4be31eaec8f12615087e2135c908fe649b5"
+  "_sig": "sha256:090d8f96d051a862760dce1d47840cbf46bb01ab3ee5bd354cff754c60d91b2c"
 }
