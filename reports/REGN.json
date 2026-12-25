@@ -7,17 +7,18 @@
   "meta": {
     "company": "Regeneron Pharmaceuticals",
     "exchange": "NASDAQ",
-    "sub": "Biotech • Dupixent • Eylea HD (wet AMD) • Libtayo (oncology) • Sanofi collaboration • Pipeline",
+    "sub": "Biotech • Dupixent • EYLEA HD • Libtayo • Sanofi collaboration • Pipeline",
     "headerTags": [
       "Biotech / Healthcare",
       "Large-Cap"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Regeneron Q3 2026 release",
+      "Regeneron FY2025 release",
       "Yahoo Finance",
-      "StockAnalysis",
-      "Finviz"
+      "StockAnalysis"
     ],
     "themeLegacy": {
       "accent": "#1B3A7A",
@@ -95,33 +96,34 @@
     }
   },
   "fundamentals": {
-    "eps": 40.43,
-    "bvps": 292,
-    "shares": 99854988,
-    "epsForward": 53.8,
-    "roe": 14,
-    "revenue": 15540000000,
-    "grossMargin": 44.5,
+    "eps": 55.14,
+    "bvps": 333.82,
+    "shares": 100347859,
+    "epsForward": 68.81,
+    "roe": 14.9,
+    "revenue": 16896200000,
+    "grossMargin": 46.7,
     "dps": 3.76,
     "fy": {
       "period": "FY2025",
       "netIncome": 4505000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (non-GAAP)",
       "inputs": {
-        "multiple": 17.3,
+        "multiple": 14.7,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS non-GAAP TTM {{eps}} (FY2025 $44.31 + 9 เดือนแรก 2026 $43.70 − 9 เดือนแรก 2025 $32.87) × 14.7x = {{leg1}} · 14.7x คือมัธยฐาน 5 ปีของราคาเฉลี่ยรายปี ÷ EPS non-GAAP ของปีนั้น (2021–2025: 7.5x, 14.7x, 18.0x, 20.8x, 14.1x · EPS $74.35, $44.98, $43.79, $45.62, $44.31 ตามตัวเลขเปรียบเทียบในประกาศของบริษัท)"
     },
     {
       "method": "dcf",
-      "label": "DCF Valuation",
+      "label": "DCF (FCF ไม่รวมดอกเบี้ยรับ)",
       "inputs": {
         "g1": 8,
         "years1": 5,
@@ -130,11 +132,12 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 3760000000,
-        "netDebt": -5288000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 3234000000,
+        "netDebt": -16151500000,
+        "why": "FCF TTM $3,826M หักรายได้อื่น non-GAAP TTM $697M หลังภาษี 15% (~$592M ส่วนใหญ่น่าจะเป็นดอกเบี้ยรับ) เพราะนับเงินสดและหลักทรัพย์ไว้ใน net cash แล้ว · net cash ณ 30 ก.ย. 2026 = $18,858.5M − หนี้ $1,987M − finance lease $720M"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "สมมติฐานของเรา: FCF โต 8%/ปี 5 ปี · r 9% · g ระยะยาว 2% · terminal value ราว 74% ของ EV · หารด้วยหุ้นคงเหลือ 100.35M (ถ้าใช้หุ้นปรับลดราว 107M มูลค่าจะต่ำลงราว 6%)"
     }
   ],
   "fvWeights": null,
@@ -162,22 +165,24 @@
     "custom": [
       {
         "label": "BVPS",
-        "value": "~$291.63",
-        "note": "Cash $8.0B · Debt $2.7B (TTM)"
+        "value": "~$334",
+        "note": "ส่วนผู้ถือหุ้น $33.5B ณ 30 ก.ย. 2026"
       }
     ],
     "notes": {
-      "mcap": "99.85M shares outstanding (ทุกคลาส)",
-      "pe": "สูงกว่ามัธยฐาน 5 ปี ~17.3x",
-      "peForward": "EPS 2026E $53.80 · EPS 2027E $60.62 (ฉันทามติ SA · นิยามอาจต่างจาก GAAP)",
-      "pbv": "BVPS ~$292 · D/E เพียง 0.09x",
-      "eps": "FY2025: $41.48 · FY2024: $38.34",
-      "roe": "ROE TTM · ลดจาก 20.9% ปี 2022",
-      "grossMargin": "Operating Margin 26.9% · FCF $3.76B (นิยาม StockAnalysis)",
-      "yield": "DPS {{dps}}/ปี (StockAnalysis, Yahoo ตรงกัน)",
-      "range52w": "Yahoo/StockAnalysis ตรงกัน"
+      "mcap": "100.35M หุ้น (ทุกคลาส)",
+      "pe": "ฐาน non-GAAP TTM · มัธยฐาน 5 ปีฐานเดียวกัน 14.7x",
+      "peForward": "EPS 2026E $68.81 · 2027E $72.88 (ฉันทามติ SA · นิยามอาจต่างจากบริษัท)",
+      "pbv": "BVPS ~$334 · เงินสดและหลักทรัพย์ $18.9B",
+      "netIncomeFy": "FY2025 GAAP · TTM GAAP ~$4.82B",
+      "eps": "non-GAAP TTM · GAAP TTM $45.24",
+      "roe": "ROE TTM (StockAnalysis)",
+      "revenue": "TTM · Q3 2026 $5.12B +36% YoY",
+      "grossMargin": "TTM นิยาม StockAnalysis",
+      "yield": "DPS {{dps}}/ปี · ไตรมาสละ $0.94",
+      "range52w": "Yahoo/StockAnalysis"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · TTM = trailing 12 months"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 · TTM สิ้นสุด 30 ก.ย. 2026"
   },
   "scenarios": {
     "years": 3,
@@ -187,194 +192,63 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 5,
+        "growth": 0,
         "exitMultiple": 12,
         "divCum": 0,
-        "desc": "Dupixent ชะลอ + Eylea ดิ่ง + P/E compression"
+        "desc": "biosimilar กัด EYLEA ต่อ HD ทดแทนไม่พอ กำไรทรงตัว"
       },
       {
-        "growth": 12,
-        "exitMultiple": 17.3,
+        "growth": 8,
+        "exitMultiple": 14.7,
         "divCum": 0,
-        "desc": "Dupixent โต 18%/ปี + pipeline เริ่มรับรู้"
+        "desc": "Dupixent โตต่อ ชดเชย EYLEA เดิมที่หดตัว"
       },
       {
-        "growth": 18,
-        "exitMultiple": 20,
+        "growth": 15,
+        "exitMultiple": 18,
         "divCum": 0,
-        "desc": "Dupixent แตะ $25B+ + fianlimab อนุมัติ melanoma/NSCLC"
+        "desc": "Dupixent โตแรง + Libtayo และยาใหม่เริ่มมีน้ำหนัก"
       }
     ],
     "exitDp": 1,
-    "note": "ฐาน EPS = TTM diluted {{eps}} (GAAP) ไม่ใช้ EPS ฉันทามติ FY2026E เพราะนิยามอาจต่างกัน Base: {{eps}} × 1.12³ ≈ $56.8 × 17.3x (มัธยฐานย้อนหลัง 5 ปี) = $983 · Bear: EPS โต 5%/ปี → $46.8 × 12x (ระดับต่ำของช่วงประวัติ 7.8–15.1x) = $562 · Bull: EPS โต 18%/ปี → $66.4 × 20x (ระหว่างมัธยฐานกับระดับสูง 22.7–24.8x) = $1,329 ตัวคูณขาออกทั้งสามเป็นสมมติฐานของเราอิงช่วงประวัติ ไม่ใช่ P/E ปัจจุบัน หมายเหตุ: REGN จ่ายปันผลราว {{dps}}/ปี (~0.5%) ตัวเลขข้างต้นไม่รวมปันผล"
+    "note": "ฐาน EPS = non-GAAP TTM {{eps}} · EPS ปี 3: Bear {{scn.bear.end}} · Base {{scn.base.end}} · Bull {{scn.bull.end}} ตัวคูณขาออกเป็นสมมติฐานของเราอิงช่วง P/E non-GAAP ย้อนหลัง 7.5–20.8x ไม่ใช่ P/E ปัจจุบัน · ไม่รวมปันผล"
   },
   "analyst": {
-    "target": 849,
-    "n": null,
+    "target": 1043.98,
+    "n": 27,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-25"
   },
   "prose": {
-    "chart": "ตามกราฟรายเดือน REGN เริ่มที่ ~$652 (ต.ค. 2568) ขึ้นไป ~$780 ในเดือน พ.ย. 2568 แล้วแกว่งในกรอบ ~$707–$782 จนถึง เม.ย. 2569 ก่อนย่อลงสู่จุดต่ำสุดของปีที่ ~$615 ใน พ.ค. 2569 จากนั้นฟื้นตัวเป็น ~$799 ใน ส.ค. 2569 (จุดสูงสุดของกราฟ) หลังรายงานผล Q2 2569 ที่รายได้ $4.3B โต 17% YoY (StockAnalysis) ผลตอบแทนรอบปีดูที่ป้ายหัวรายงาน",
-    "valuation": "วิธี P/E ที่สมอตรงมัธยฐานย้อนหลัง 17.3x ให้ $699 (ต่ำสุด) วิธี DCF ที่คำนวณเองให้ $760 (สูงสุด) สองวิธีห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยได้ = $730 ปรับ: ตัดวิธี EV/FCF และ EV/Revenue เดิมออกเพราะใช้ตัวคูณที่ไม่มีมัธยฐานที่วัดได้รองรับ และตัดเป้านักวิเคราะห์ออกจาก FV (เป็นเพียงบริบทเทียบ) ⚠ ความไวต่อสมมติฐาน: DCF ขยับ r ±1 จุดเปลี่ยนค่ามากกว่า ±$100 ต่อหุ้น และ P/E ±1x เปลี่ยน ~$40 — FV จึงเป็นกรอบประมาณ ไม่ใช่ค่าเดียว",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) — อยู่ในโซน \"พรีเมียมเล็กน้อย\" แต่ยังต่ำกว่าเป้านักวิเคราะห์เฉลี่ย $849 จาก 27 คน (Buy) ซึ่งเป็นแค่ข้อมูลเทียบ ไม่ได้อยู่ใน FV",
-    "mos": "พรีเมียม — ราคาสูงกว่า Fair Value เล็กน้อย ไม่มี Margin of Safety ในจุดซื้อปัจจุบัน",
-    "verdictHeadline": "Dupixent ยังเป็นแรงขับ — ราคาปัจจุบันซื้อขายที่พรีเมียมเล็กน้อยต่อ FV",
-    "verdictBody": "REGN เป็น biotech คุณภาพสูงที่มี Dupixent เป็นสินค้าหลัก รายได้ Q2 2026 โต 17% YoY และรายได้ TTM $15.5B งบดุลแข็งแกร่ง (D/E 0.09x, FCF TTM $3.76B) FV ใหม่ประมาณ {{fv}} จากสองวิธีที่ไม่พึ่งเป้านักวิเคราะห์ (P/E ที่มัธยฐานประวัติ 17.3x และ DCF) ราคาปัจจุบันจึงพรีเมียมเล็กน้อย เหมาะกับนักลงทุนระยะกลาง-ยาวที่เน้นคุณภาพ มากกว่าการเข้าซื้อเพื่อ MOS ระยะสั้น",
-    "strategy": "ราคาปัจจุบัน {{px}} อยู่สูงกว่า FV {{fv}} (MOS ติดลบ) ไม่เหมาะเข้าซื้อใหม่ที่ราคานี้ — รอ <b>ทยอยสะสม</b> เมื่อ REGN ย่อลงมาใกล้ Fair Value หรือ MOS 20% ที่ {{mos20}} ปัจจัยที่ต้องติดตาม: ยอดขาย Dupixent รายไตรมาส, ผลประกอบการ Q3 (คาด 27 ต.ค. 2569), คดีความ/ผล Phase III และ IRA pricing negotiation รอบถัดไป",
-    "disclaimerSources": "ที่มา: Yahoo Finance (ราคา ณ {{priceDate}} · กราฟรายเดือน 1 ปี), StockAnalysis.com (งบการเงิน TTM/FY2025 · เป้านักวิเคราะห์ · Forward EPS), Finviz (P/E · ROE cross-verify), ข่าวผลประกอบการ Q2 2026 (StockAnalysis)"
+    "chart": "ราคาหุ้นในรอบปีปรับขึ้นมาก (ดูป้ายหัวรายงาน) และอยู่ใกล้กรอบบนของช่วง 52 สัปดาห์ ขณะที่ผล Q3 2026 (ประกาศ 30 ต.ค. 2026) รายได้ $5.12B โต 36% YoY และ EPS non-GAAP $20.07 โต 70% (GAAP $18.45)",
+    "valuation": "P/E บนกำไร non-GAAP ได้ {{leg1}} (ยึดตลาด: ประวัติ P/E ของตัวเอง) ส่วน DCF ที่ตัด FCF จากดอกเบี้ยรับออกได้ {{leg2}} (สมมติฐานของเรา) สองวิธีห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยได้ {{fv}} ⚠ ความไว: P/E ±1x เปลี่ยนขานี้ ~$55 · ถ้า DCF ใช้ FCF TTM เต็ม $3,826M (นับดอกเบี้ยรับซ้ำกับเงินสด) ขา DCF จะสูงขึ้นราว $110 และ FV สูงขึ้นราว $55 ซึ่งยังต่ำกว่าราคาปัจจุบันมาก · FCF TTM อาจต่ำกว่าอัตรากำไรปัจจุบัน (non-GAAP net income TTM ราว $6.0B) ถ้า FCF ไล่ทัน มูลค่าจะสูงกว่านี้",
+    "gauge": "ราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} จาก 27 คน (Buy) เป็นข้อมูลเทียบ ไม่ได้อยู่ใน FV",
+    "mos": "พรีเมียม — ราคาสูงกว่า Fair Value ไม่มี Margin of Safety ที่ราคานี้",
+    "verdictHeadline": "กำไรเร่งตัวแรง แต่ราคาสะท้อนไปมากแล้ว",
+    "verdictBody": "Q3 2026 แสดงการเติบโตจาก Dupixent และ EYLEA HD ชัดเจน ขณะที่ EYLEA เดิมหดตัวจากคู่แข่งและการย้ายคนไข้ไป HD FV {{fv}} มาจาก P/E non-GAAP ที่มัธยฐานประวัติและ DCF ของเราเอง ตลาดให้ค่ากับอนาคต (Dupixent, pipeline, ความร่วมมือกับ Sanofi ที่ขยาย) สูงกว่าที่สองวิธีนี้รองรับ",
+    "strategy": "ที่ราคา {{px}} ไม่มีส่วนเผื่อความปลอดภัยเทียบ FV {{fv}} · รอ <b>ทยอยสะสม</b> เมื่อราคาเข้าใกล้ FV หรือโซน MOS 20% ที่ {{mos20}} ติดตาม: ยอดขาย Dupixent, การทดแทน EYLEA ด้วย HD ท่ามกลาง biosimilar, ผล Q4 (คาด 29 ม.ค. 2027), คำขออนุมัติ Ordspono (กำหนด ก.พ. 2027)",
+    "disclaimerSources": "ที่มา: ประกาศผล Q3 2026 และ FY2025 ของ Regeneron, Yahoo Finance (ราคา ณ {{priceDate}}), StockAnalysis (ฉันทามติ · เป้านักวิเคราะห์ · ตัวเลข TTM), AJMC (Livsayis), Goodwin (Enzeevu)"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี",
     "chartHint": "· รายเดือน"
   },
   "catalysts": [
-    "<b>ผลประกอบการ Q2 2026:</b> รายได้ $4.3B โต 17% YoY โดยบริษัทรายงานยอดขายสูงสุดเป็นประวัติการณ์ของ Dupixent, EYLEA HD และ Libtayo (StockAnalysis)",
-    "<b>Pipeline / อนุมัติใหม่:</b> FDA อนุมัติยาโรคกระดูกหายาก (Pasatru) สำหรับ fibrodysplasia ossificans progressiva และ cemdisiran ถูกรับคำขออนุมัติจาก FDA และ EMA สำหรับ myasthenia gravis (StockAnalysis)",
-    "<b>Libtayo / Eylea HD:</b> ทั้งสองผลิตภัณฑ์อยู่ในกลุ่มที่บริษัทรายงานยอดขายสูงสุดใน Q2 2026 ช่วยชดเชยแรงกดดันต่อ Eylea เดิม",
-    "<b>งบดุลแข็งแกร่ง:</b> D/E เพียง 0.09x · FCF TTM $3.76B · เงินสด $8.0B เทียบหนี้ $2.7B — ลงทุน R&D ได้ต่อเนื่อง",
-    "<b>Sanofi Collaboration:</b> Dupixent ex-US ผ่าน Sanofi ทำให้ REGN รับ royalty โดยไม่แบกต้นทุน infrastructure ทั่วโลก — model นี้ทำให้ margin ดีผิดปกติ",
-    "<b>Forward P/E ต่ำ:</b> ~14.6x บน EPS FY2026E ฉันทามติ $53.80 (ราคาปิดล่าสุด) — ถ้าฉันทามติเป็นจริง ตัวคูณเมื่อเทียบกำไรปีหน้าไม่แพง"
+    "<b>Q3 2026:</b> รายได้ $5.12B โต 36% YoY · Dupixent ทั่วโลก (บันทึกโดย Sanofi) $6.54B โต 35% · Libtayo $550M โต 51%",
+    "<b>EYLEA HD:</b> ยอดสหรัฐ $699M โต 62% ช่วยพยุงแฟรนไชส์ EYLEA",
+    "<b>ขยายความร่วมมือ Sanofi (ต.ค. 2026):</b> เพิ่มแอนติบอดีออกฤทธิ์ยาวรุ่นถัดไป รับเงินล่วงหน้า $1.0B (บันทึกใน Q4) และ milestone สูงสุด $7.0B · ต้นทุนและกำไรแบ่งเท่ากัน",
+    "<b>อนุมัติใหม่:</b> Pasatru สำหรับ FOP (ส.ค. 2026) และ Livsayis (cemdisiran) สำหรับ generalized myasthenia gravis (ประกาศ 18 พ.ย. 2026)",
+    "<b>Pipeline:</b> คำขออนุมัติ Ordspono ใน DLBCL กำหนดตัดสิน ก.พ. 2027 · แผนเริ่ม Phase 3 ของ CIDEB ใน MASLD",
+    "<b>งบดุลและคืนเงินผู้ถือหุ้น:</b> เงินสดและหลักทรัพย์ $18.9B เทียบหนี้ระยะยาว $2.0B · ซื้อหุ้นคืน $2.3B ใน 9 เดือนแรก"
   ],
   "risks": [
-    "<b>Eylea biosimilar:</b> Biocon เปิดตัว Yesafili biosimilar แข่งกับ EYLEA (StockAnalysis) — ถ้า HD adoption ช้ากว่าคาด กระทบรายได้โดยรวม",
-    "<b>Dupixent Concentration Risk:</b> Dupixent เป็นสินค้าหลักของกลุ่ม — การแข่งขันจากคู่แข่ง หรือปัญหาด้านความปลอดภัยที่ยังไม่พบ สามารถกระทบมูลค่าอย่างมาก",
-    "<b>IRA Drug Pricing Risk:</b> Inflation Reduction Act อาจเจรจาราคา Dupixent ในรอบถัดไป — ลดราคาสุทธิและ royalty ที่ REGN ได้รับ กดดัน revenue trajectory ระยะยาว",
-    "<b>Pipeline / คดีความ:</b> มีการฟ้องร้องจากผู้ถือหุ้นหลายคดีเกี่ยวกับการเปิดเผยข้อมูลการทดลองทางคลินิกและ Phase III ที่ไม่สำเร็จ (StockAnalysis) — ความเสี่ยง clinical trial failure และ timing กระทบ re-rating",
-    "<b>R&D Spend สูง:</b> ค่าใช้จ่ายวิจัยสูง — ถ้า pipeline ล้มเหลวหลายตัวพร้อมกัน ผลตอบแทน FCF จะถูกกัดกิน",
-    "<b>Valuation / Macro:</b> P/E TTM ~19.4x สูงกว่ามัธยฐาน 5 ปี 17.3x และ biotech อ่อนไหวต่อดอกเบี้ย/การหมุนเวียนกลุ่ม"
+    "<b>แข่งขันใน EYLEA:</b> ยอด EYLEA 2 mg ในสหรัฐ Q3 ลด 41% เหลือ $400M บริษัทระบุว่าจากแรงแข่งขันและการย้ายคนไข้ไป HD · EYLEA รวม HD สหรัฐ $1,099M ลด 1% · biosimilar ที่วางขายแล้ว เช่น Pavblu, Yesafili และ Enzeevu (เปิดตัว 16 พ.ย. 2026) กดดันต่อ",
+    "<b>พึ่งพา Dupixent:</b> เป็นแรงขับกำไรหลักผ่านส่วนแบ่งกับ Sanofi การแข่งขันหรือประเด็นความปลอดภัยจะกระทบมูลค่ามาก",
+    "<b>ราคายาในสหรัฐ:</b> ประกาศบริษัทอ้างถึงข้อตกลงกับรัฐบาลสหรัฐเมื่อ เม.ย. 2026 และความเสี่ยงด้านนโยบายราคา",
+    "<b>คดีความ:</b> ประกาศ Q3 ระบุว่ามีคดีแพ่งที่กระทรวงยุติธรรมสหรัฐและสำนักงานอัยการสหรัฐประจำเขต Massachusetts เป็นผู้ยื่นหรือเข้าร่วม (ไม่ได้ให้รายละเอียดในส่วนที่อ่าน)",
+    "<b>ฐานกำไรและ FCF:</b> กำไรช่วงล่าสุดโตเร็วกว่า FCF · เงินล่วงหน้าจาก Sanofi เป็นรายการครั้งเดียว",
+    "<b>Valuation:</b> ราคาสูงกว่ามูลค่าจากทั้งสองวิธี และ P/E ปัจจุบัน {{pe}} สูงกว่ามัธยฐาน 14.7x ฐานเดียวกัน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $40.43 (TTM, diluted) × P/E 17.3x = $699 — 17.3x คือมัธยฐานย้อนหลัง 5 ปีของ REGN เอง (ราคาเฉลี่ยรายปี ÷ EPS: 15.1x, 24.8x, 22.7x, 17.3x, 7.8x; ช่วง 7.8–24.8x กว้าง 3.2 เท่า — ปี 2021 EPS $71.97 เป็นปีพิเศษ จึงใช้มัธยฐานแทนค่าเฉลี่ย) ไม่ได้ลอกจาก P/E ปัจจุบัน",
-      "สมมติฐานของเราเอง: FCF TTM $3,760M เติบโต 8%/ปี 5 ปี → $4,061M, $4,386M, $4,737M, $5,115M, $5,525M · r = 9% · g ระยะยาว 2% · PV ของ FCF 5 ปี = $18,289M · TV = $5,525M × 1.02 ÷ (9%−2%) = $80,502M → PV $52,321M (74% ของ EV) · EV $70,610M + net cash $5,288M (cash $7,995M − debt $2,707M) = equity $75,898M ÷ 99.85M shares ≈ $760/หุ้น — เป็นความเชื่อของเราเอง ไม่ใช่ตัวเลขตลาด"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$849 (Buy · 27 คน)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$46.80"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$56.80"
-          ],
-          [
-            "P/E ออก",
-            "17.3x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +18%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$66.43"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      562,
-      983,
-      1329
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (TTM) • ไม่รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา REGN",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 730,
-    "fvRange": [
-      699,
-      760
-    ],
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้าเฉลี่ย Analyst"
-      },
-      {
-        "text": "$1,000",
-        "label": "กรอบบน FV"
-      }
-    ],
-    "cards": {
-      "netIncomeFy": {
-        "v": "$4,505M",
-        "d": "+2.1% YoY · Net Margin 31.4% (TTM NI $4,329M)"
-      },
-      "revenue": {
-        "v": "$15.54B",
-        "d": "+9.3% YoY · Q2 2026 $4.3B +17% YoY"
-      }
-    }
-  },
-  "_sig": "sha256:7184a14001be3a7a55e47f91f021b37694f9c4dbeb1b40f048b169f09c0d4eb6"
+  "_sig": "sha256:827cc105ea2b7210f9f9a1b58efdf247f1ad5a11d8e31f29547cd3681afdfafe"
 }
