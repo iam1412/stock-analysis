@@ -7,17 +7,18 @@
   "meta": {
     "company": "Zoom Communications",
     "exchange": "NASDAQ",
-    "sub": "Video conferencing & UCaaS platform • Zoom Phone & Contact Center • AI Companion • ~$7.2B net cash • Enterprise pivot",
+    "sub": "Video conferencing & UCaaS platform • Zoom Phone & Contact Center • AI Companion • ~$7.3B cash & securities • Enterprise pivot",
     "headerTags": [
       "Technology / UCaaS",
       "Video & Communications"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Zoom Q3 FY2027 earnings release (SEC ex-99.1)",
+      "Zoom Q4 FY2026 earnings release",
       "Yahoo Finance",
-      "StockAnalysis",
-      "Zoom IR"
+      "StockAnalysis"
     ],
     "themeLegacy": {
       "accent": "#2D8CFF",
@@ -95,40 +96,43 @@
     }
   },
   "fundamentals": {
-    "eps": 6.18,
-    "bvps": 31.91,
-    "shares": 291783711,
-    "netIncome": 3255000000,
-    "roe": 20.3,
-    "revenue": 4990000000,
-    "grossMargin": 77.7,
-    "fcf": 1930000000,
-    "netDebt": -7190000000,
+    "eps": 3.84,
+    "epsBasis": "adj-ttm",
+    "dps": 1,
+    "bvps": 39.16,
+    "shares": 289587390,
+    "netIncome": 2954559000,
+    "roe": 10.9,
+    "revenue": 5054147000,
+    "grossMargin": 78,
+    "fcf": 1869440000,
+    "netDebt": -7293099000,
     "fy": {
       "period": "FY2026",
       "eps": 6.18
-    },
-    "epsBasis": "gaap-ttm"
+    }
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E Valuation (GAAP FY2026)",
+      "method": "declared",
+      "label": "P/E กำไรหลัก (peer) + เงินลงทุน",
+      "family": "asset",
       "inputs": {
-        "multiple": 13.1,
-        "multipleSource": "author",
-        "base": "epsFy"
+        "value": 94.18,
+        "basis": "sotp",
+        "extrasRef": 0
       },
-      "family": "market"
+      "note": "กำไรหลัก TTM $3.84 ตัดกำไรเงินลงทุนออก × P/E มัธยฐานย้อนหลังของ peer (DBX 18.2x · BOX 40.9x · OTEX 21.9x → 21.9x) + เงินลงทุนเชิงกลยุทธ์หลังภาษี"
     },
     {
       "method": "declared",
-      "label": "DCF (FCF 5 ปี + Terminal)",
+      "label": "DCF กระแสเงินสดหลังหัก SBC + เงินสด",
+      "family": "rg",
       "inputs": {
-        "value": 94,
+        "value": 82.29,
         "basis": "other"
       },
-      "family": "rg"
+      "note": "สมมติฐานของเรา r 10% · g ปลาย 3% · โต 5%/ปี ช่วงปี 2–5 · ฐาน FCF TTM $1,869M ลบรายได้อื่น (ดอกเบี้ย) หลังภาษี $222M ลบ SBC $717M = $931M · PV ปี 1–5 $3,864M + PV TV $10,338M (TV 73%) + เงินสดและหลักทรัพย์ $7,293M + เงินลงทุนหลังภาษี $3,001M ÷ 297.7M หุ้นปรับลด = {{leg2}}"
     }
   ],
   "fvWeights": null,
@@ -154,210 +158,147 @@
         "key": "fcf",
         "tone": "pos"
       },
-      "custom:1"
+      "yield",
+      "custom:1",
+      "custom:2"
     ],
     "custom": [
       {
-        "label": "Non-GAAP P/E (FY27E)",
-        "value": "~14.9x",
-        "note": "non-GAAP EPS guidance FY27 $6.08–$6.12",
+        "label": "Non-GAAP EPS (TTM)",
+        "value": "$6.12",
+        "note": "ไม่หัก SBC · guide FY27 $6.24–$6.25",
         "tone": "neu"
       },
       {
-        "label": "Net Cash",
-        "value": "$7.19B",
-        "note": "Cash+Inv $7.25B หนี้ $60M",
+        "label": "เงินสด + หลักทรัพย์",
+        "value": "$7.29B",
+        "note": "ณ 31 ต.ค. 2026 · ไม่มีหนี้เงินกู้",
         "tone": "pos"
+      },
+      {
+        "label": "เงินลงทุนเชิงกลยุทธ์",
+        "value": "$3.84B",
+        "note": "ณ 31 ต.ค. 2026 (ม.ค. 2026: $1.58B)",
+        "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "291.8M หุ้น (รวมทุกคลาส)",
-      "pe": "EPS GAAP FY2026 {{eps}} (TTM $10.78 รวมกำไรลงทุนครั้งเดียว จึงไม่ใช้)",
-      "pbv": "(FY26)",
-      "epsFy": "TTM $10.78 (บิดเบือนจากกำไรลงทุน) · non-GAAP FY27 guide $6.10",
-      "bvps": "Total equity $9.8B",
-      "roe": "GAAP FY2026 (TTM 32.1% บิดเบือนจากกำไรลงทุน)",
-      "revenue": "+5.0% YoY",
-      "grossMargin": "Op. Margin 24.1% (TTM)",
-      "fcf": "FCF margin ~39% (ยังไม่หัก SBC) · guide FY27 $1.78–1.82B"
+      "mcap": "289.6M หุ้น (รวมทุกคลาส)",
+      "pe": "กำไรหลัก TTM {{eps}} (ตัดกำไรเงินลงทุน · ยังหัก SBC)",
+      "pbv": "(31 ต.ค. 2026)",
+      "netIncome": "GAAP TTM รวมกำไรเงินลงทุน $2.31B ก่อนภาษี",
+      "epsFy": "FY2026 GAAP รวมกำไรลงทุน $970M ก่อนภาษี",
+      "bvps": "Total equity $11.34B",
+      "roe": "บนกำไรหลัก TTM ÷ ส่วนทุนเฉลี่ย ม.ค.–ต.ค. 2026",
+      "revenue": "TTM · Q3 FY27 +4.9% YoY",
+      "grossMargin": "TTM",
+      "fcf": "TTM (ยังไม่หัก SBC $717M) · guide FY27 $1.78–1.82B"
     },
-    "hint": "ข้อมูล FY2026 (สิ้นสุด ม.ค. 2569) + TTM"
+    "hint": "TTM สิ้นสุด 31 ต.ค. 2026 (Q3 FY2027)"
   },
   "scenarios": {
     "years": 3,
-    "divIncluded": false,
+    "divIncluded": true,
     "perYear": null,
     "driver": "eps",
     "exitMetric": "pe",
+    "exitDp": 0,
     "cases": [
       {
         "growth": -2,
-        "exitMultiple": 10,
-        "divCum": 0,
-        "desc": "Teams กินส่วนแบ่ง + multiple ถูกกด"
+        "exitMultiple": 14,
+        "divCum": 3,
+        "desc": "Teams กินส่วนแบ่ง + ตัวคูณถูกกด"
       },
       {
         "growth": 5,
-        "exitMultiple": 14,
-        "divCum": 0,
-        "desc": "AI Companion + Zoom Phone เติบโต + re-rate"
+        "exitMultiple": 21,
+        "divCum": 3,
+        "desc": "รายได้โตกลาง ๆ คุม SBC ได้"
       },
       {
         "growth": 12,
-        "exitMultiple": 17,
-        "divCum": 0,
-        "desc": "AI Companion ระเบิด + Contact Center ยึดตลาด CCaaS"
+        "exitMultiple": 26,
+        "divCum": 3,
+        "desc": "AI และ Contact Center เร่งรายได้ + SBC ลด"
       }
     ],
-    "exitDp": 0,
-    "baseOverride": {
-      "value": 6.1,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "Projection อิง non-GAAP EPS $6.10 (guidance กลาง FY2027) เป็นฐาน — ZM ไม่จ่ายปันผล ผลตอบแทนมาจาก capital gain ล้วน Bear case: Microsoft Teams + Google Meet กัดส่วนแบ่ง SMB อย่างต่อเนื่อง multiple กดเหลือ 10x (ต่ำกว่า P/E ต่ำสุดที่วัดได้ 13.1x) Base case: กำไรโต 5%/ปี ตัวคูณ 14x ใกล้ระดับประวัติ FY2026 (13.1x) ไม่ได้ re-rate เพิ่ม Bull case: AI/Contact Center เร่งการเติบโต re-rate สู่ 17x หมายเหตุ: non-GAAP ไม่รวม SBC จึงสูงกว่ากำไรจริง · EPS GAAP TTM $10.78 รวมกำไรลงทุน $1.61B ครั้งเดียว ไม่ใช้เป็นฐาน"
+    "note": "ฐาน = กำไรหลัก TTM $3.84 (ตัดกำไรเงินลงทุน) · ราคาเป้าไม่รวมมูลค่าเงินลงทุนราว $10/หุ้น จึงอนุรักษ์ · ตัวคูณออก 14x ใกล้ค่าต่ำของ DBX (14.6x), 21x ใกล้มัธยฐาน peer, 26x เป็นสมมติฐานกรณีดี · ปันผลรวมสมมติ $0.25 ต่อไตรมาสคงที่ 3 ปี"
   },
   "analyst": {
-    "target": 118,
-    "n": null,
+    "target": 113.04,
+    "n": 24,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ZM เคลื่อนไหวในกรอบ $70.70–$114.74 ตลอด 52 สัปดาห์ (ปิดรายเดือนต่ำสุด $73.94 ใน ก.พ. 2569 สูงสุด $101.59 ใน พ.ค. 2569) ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) — ไม่ได้ถูกเหมือนที่ประเมินไว้รอบก่อน",
-    "valuation": "รอบนี้จัดองค์ประกอบ FV ใหม่: ตัด EV/FCF และ EV/Revenue (ตัวคูณที่ตั้งเองและไม่มีมัธยฐานที่วัดได้) และไม่ใช้เป้านักวิเคราะห์ (~$118) เป็นขา เหลือ 2 ตระกูลอิสระ คือ P/E ที่ยึดประวัติ ($81) กับ DCF ที่เปิดตารางครบ ($94) ห่างกัน 1.2 เท่า เฉลี่ยได้ = {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) · sensitivity: หากใช้ P/E 21.9x แทน 13.1x FV จะเป็น ~$114 (สูงกว่าราคาปัจจุบันราว 1 ใน 4) — MOS จึงไวต่อการเลือกตัวคูณมาก · เงินสดสุทธิ ~$24.6/หุ้น ไม่ได้บวกเพิ่ม (อยู่ใน FCF แล้ว) เป็นแค่บริบทรองรับ downside · EPS GAAP TTM ($10.78) รวมกำไรลงทุน $1.61B ครั้งเดียวจึงไม่ใช้ · แหล่งที่มา: StockAnalysis.com, Yahoo Finance, Zoom IR Q2 FY2027 (25 ส.ค. 2569)",
-    "gauge": "ราคา {{px}} อยู่เหนือ Fair Value {{fv}} เล็กน้อย และห่างโซน MOS 20% ({{mos20}}) พอสมควร จึงยังไม่มีส่วนเผื่อความปลอดภัย เป้าหมายนักวิเคราะห์เฉลี่ย ~$118 (25 คน, Buy) สูงกว่า FV ของเรา — เป็นเพียงบริบทเปรียบเทียบ ไม่ใช่ส่วนหนึ่งของการคำนวณ FV",
-    "mos": "MOS < 10% — ราคาเต็มมูลค่าแล้ว ยังไม่มีส่วนเผื่อ ควรรอราคาย่อตัว",
-    "verdictHeadline": "ZM — ธุรกิจเงินสดหนา แต่ราคาเต็มมูลค่าแล้ว ยังไม่มีส่วนเผื่อ",
-    "verdictBody": "Zoom Communications เป็น SaaS ที่โตช้า (~5%) แต่ gross margin ~78% สร้าง FCF ~$1.9B/ปี และมี net cash ~$7.2B (~$24.6/หุ้น) ตลาดกังวล Microsoft Teams และการเติบโตที่ชะลอ รอบนี้เราจัด FV ใหม่เหลือ 2 ตระกูลที่วัด/เปิดตารางได้ (P/E ยึดประวัติ + DCF) ได้ FV {{fv}} ซึ่งต่ำกว่าราคาปัจจุบัน {{px}} เล็กน้อย (MOS {{mos}}) — ไม่ใช่ราคาที่ให้ส่วนเผื่อ และผลไวต่อตัวคูณ P/E ที่เลือกมาก",
-    "strategy": "ยังไม่มีส่วนเผื่อ — รอราคาย่อสู่โซน MOS 20% ({{mos20}}) จึงทยอยสะสม และหากลงถึง MOS 30% ({{mos30}}) เป็นโอกาสเพิ่มน้ำหนัก ไม่มีปันผล ผลตอบแทนมาจาก price appreciation ล้วน ตั้ง review trigger หากรายได้โตต่ำกว่า guidance หรือลูกค้า Enterprise เริ่มลดลง",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา ณ {{priceDate}} ยืนยัน 2 แหล่ง), StockAnalysis.com (งบการเงิน FY2026 + analyst forecasts), Zoom IR Q2 FY2027 earnings release (25 ส.ค. 2569)"
+    "chart": "กรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาปัจจุบัน {{px}} เทียบกับ Fair Value {{fv}} (MOS {{mos}})",
+    "valuation": "งบ Q3 FY2027 (สิ้น 31 ต.ค. 2026) ทำให้ต้องตั้งฐานใหม่ GAAP EPS TTM $9.84 รวมกำไรเงินลงทุน $2.31B ก่อนภาษีซึ่งไม่เกิดซ้ำ เราจึงใช้กำไรหลัก $3.84 ที่ยังหัก SBC ขาแรกคือ P/E มัธยฐานของ peer บวกเงินลงทุน ได้ {{leg1}} ขาที่สองคือ DCF หลังหัก SBC บวกเงินสดและเงินลงทุน ได้ {{leg2}} เฉลี่ยได้ {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) · สองขาใช้มูลค่าเงินลงทุนชุดเดียวกัน จึงไม่เป็นอิสระจากกันทั้งหมด · ความไว: peer P/E กว้างมาก (ใช้ 18.2x ของ DBX ขาแรกเหลือราว $80 ใช้ 40.9x ของ BOX ได้ราว $167) · DCF ที่ r 9% ได้ราว $90 ที่ r 11% ราว $76 · โตช่วงปี 2–5 ที่ 2–8% ได้ราว $78–87 · ไม่ใช้ P/E ประวัติของ ZM เอง (มัธยฐาน 27.6x) เพราะกำไรในช่วงนั้นผันผวนและปนกำไรพิเศษ",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) โซน MOS 20% อยู่ที่ {{mos20}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} เป็นบริบทเท่านั้น ไม่เข้าการคำนวณ",
+    "mos": "MOS < 10% — ราคาใกล้มูลค่าเหมาะสม ยังไม่มีส่วนเผื่อ",
+    "verdictHeadline": "ZM — เงินสดหนา แต่ราคาใกล้มูลค่าแล้วเมื่อตัดกำไรเงินลงทุน",
+    "verdictBody": "Zoom โตช้า (Q3 FY27 รายได้ +4.9%) แต่สร้าง FCF สูง มีเงินสดและหลักทรัพย์ $7.3B และเงินลงทุนเชิงกลยุทธ์ $3.84B · P/E ตาม GAAP ดูต่ำเพราะกำไรเงินลงทุน เมื่อตัดออกและหัก SBC ได้ Fair Value {{fv}} เทียบราคา {{px}} (MOS {{mos}})",
+    "strategy": "รอราคาย่อสู่โซน MOS 20% ({{mos20}}) จึงทยอยสะสม และลงถึง MOS 30% ({{mos30}}) เป็นโอกาสเพิ่มน้ำหนัก · ทบทวนหากรายได้ต่ำกว่า guidance หรือ net dollar expansion ของ Enterprise ลดลง",
+    "disclaimerSources": "แหล่งข้อมูล: Zoom Q3 FY2027 earnings release (23 พ.ย. 2026) และ Q4 FY2026 release · Yahoo Finance และ StockAnalysis.com (ราคา ณ {{priceDate}}, เป้านักวิเคราะห์)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ตระกูล (P/E + DCF)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " ตัวคูณ P/E ที่เลือกและสมมติฐาน r/g ของ DCF"
+    "valHint": "เฉลี่ย 2 ขา (P/E + เงินลงทุน · DCF)",
+    "chartHint": "ย้อนหลังราว 1 ปี",
+    "disclaimerAssump": " P/E ของ peer, ภาษีบนเงินลงทุน และสมมติฐาน r/g ของ DCF"
   },
   "catalysts": [
-    "<b>AI Companion monetization:</b> Zoom AI Companion พร้อมใช้ใน plan หลักแล้ว กำลัง upsell premium AI add-on ที่ margin สูง — เปิดรายได้ใหม่โดยไม่ต้องหาลูกค้าใหม่",
-    "<b>Zoom Phone / Contact Center:</b> ผลิตภัณฑ์ขยายที่ช่วยลดการพึ่ง Meetings ที่ mature แล้ว (ตัวเลขรายผลิตภัณฑ์ไม่ได้ตรวจซ้ำรอบนี้)",
-    "<b>Net cash ~$7.2B + buyback:</b> ซื้อหุ้นคืนสะสม 44.2M หุ้น เหลือวงเงินอนุมัติ ~$1.3B (Q2 FY27 ซื้อ 3.7M หุ้น) ลด dilution จาก SBC · net cash ~$24.6/หุ้น เป็น downside protection",
-    "<b>ตัวคูณต่ำสำหรับ SaaS กำไรสูง:</b> EV/FCF ~10x ขณะ gross margin ~78% — มี upside ถ้าการเติบโตเร่งขึ้น แต่ FV ของเราไม่ได้สมมติการ re-rate",
-    "<b>Enterprise stickiness:</b> ลูกค้า >$100K ARR เพิ่ม 8.2% YoY เป็น 4,625 ราย (Q2 FY27) switching cost สูง"
+    "<b>ปันผลใหม่:</b> บริษัทเริ่มจ่ายปันผลรายไตรมาส $0.25 ต่อหุ้น (จ่าย 17 ธ.ค. 2026)",
+    "<b>ซื้อหุ้นคืน:</b> Q3 FY27 ซื้อคืนราว 3.9M หุ้น สะสม 48.1M หุ้น เหลือวงเงินราว $0.9B",
+    "<b>Enterprise โตเร็วกว่ารวม:</b> รายได้ Enterprise Q3 +8.6% YoY ลูกค้าที่จ่ายเกิน $100K เพิ่ม 8.5% เป็น 4,732 ราย และ net dollar expansion ขึ้นเป็น 100% จาก 98%",
+    "<b>กระแสเงินสดและงบดุล:</b> FCF Q3 $558M และเงินสดกับหลักทรัพย์ $7.3B ไม่มีหนี้เงินกู้",
+    "<b>เงินลงทุนเชิงกลยุทธ์:</b> มูลค่าตามบัญชี $3.84B เป็นทรัพย์สินที่อาจปรับขึ้นหรือลงได้"
   ],
   "risks": [
-    "<b>Microsoft Teams ฟรีใน M365:</b> Bundle กับ Office — กดดัน Zoom Meetings อย่างต่อเนื่อง โดยเฉพาะ SMB segment ที่ซื้อ M365 อยู่แล้ว",
-    "<b>Revenue growth ชะลอ:</b> ลดจาก 300%+ (COVID) → 5% ปัจจุบัน นักลงทุนต้องการเห็น >10% เพื่อ re-rate multiple — ยังไม่มีสัญญาณชัดว่าจะกลับมาได้",
-    "<b>SBC สูง และกำไรบิดเบือนง่าย:</b> FCF ที่รายงานและ non-GAAP EPS ไม่หัก SBC จึงสูงกว่ากำไรจริง · GAAP มีกำไรลงทุนผันผวน (Q2 FY27 มี $1.61B ครั้งเดียว) ทำให้ P/E TTM ดูต่ำเกินจริง",
-    "<b>AI ไม่ monetize ตามคาด:</b> หาก AI Companion ไม่สามารถเพิ่ม ARPU ได้มากพอ — growth story หลักหายและ multiple กดต่อ",
-    "<b>Contact Center execution risk:</b> CCaaS แข่งกับ Genesys, NICE, Amazon Connect — ความสำเร็จยังไม่แน่นอน",
-    "<b>Macro / IT budget cuts:</b> หากเศรษฐกิจชะลอ บริษัทลด IT spend — UCaaS เป็นรายจ่ายที่ถูกตัดก่อนในองค์กร SMB"
+    "<b>Microsoft Teams ใน M365:</b> การรวมแพ็กเกจกดดัน Zoom Meetings โดยเฉพาะลูกค้ารายเล็ก",
+    "<b>รายได้โตช้า:</b> Q3 +4.9% และ Online −0.6% YoY ส่วน churn รายเดือนของ Online ขึ้นเป็น 2.8% จาก 2.7%",
+    "<b>SBC สูง:</b> ราว $717M ใน TTM ทำให้ non-GAAP และ FCF ดูดีกว่ากำไรจริง — ถ้าไม่หัก SBC ใน DCF ได้ราว $119 ต่างจากที่ใช้มาก",
+    "<b>มูลค่าเงินลงทุนผันผวน:</b> กำไรเงินลงทุน 9 เดือน $1.78B ก่อนภาษี ไม่ใช่กำไรที่เกิดซ้ำ และกลับทิศเป็นขาดทุนได้",
+    "<b>Contact Center:</b> แข่งกับ Genesys, NICE และ Amazon Connect ความสำเร็จยังไม่แน่นอน",
+    "<b>งบ IT ถูกตัด:</b> เศรษฐกิจชะลออาจกดการต่ออายุและการขยายที่นั่ง"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $6.18 (FY2026 GAAP) × 13.1x = $81 — 13.1x คือ P/E ที่วัดจากประวัติ FY2026 (ราคาเฉลี่ยปี $81.07 ÷ EPS) ไม่ได้มาจาก P/E ปัจจุบัน · ไม่ใช้มัธยฐาน 27.6x (ช่วง 13.1–64.6x) เพราะปีเก่าปนช่วงโตแรง (FY22 รายได้ +54.6%) และช่วงกำไรต่ำ ขณะที่ธุรกิจวันนี้โต ~5% · sensitivity: ใช้ 21.9x (FY2025) ได้ ~$135",
-      "สมมติฐานของเราเอง: r 10%, g ปลาย 3% · FCF ปี1 $1,800M (guidance FY27 กลาง $1.78–1.82B) แล้วโต 5%/ปี → ปี2–5 = $1,890M / $1,985M / $2,084M / $2,188M · PV ปี1–5 = $7,472M · TV = 2,188×1.03÷(10%−3%) = $32,194M → PV $19,989M (TV = 73% ของมูลค่า) · รวม $27,461M ÷ 291.8M หุ้น = $94 · ไม่บวกเงินสด เพราะ FCF รวมดอกเบี้ยรับจากเงินสดอยู่แล้ว (กันนับซ้ำ)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (non-GAAP guidance FY27) • ไม่มีปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$118 (Buy — 25 คน)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา ZM",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.74"
-          ],
-          [
-            "P/E ออก",
-            "10x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ที่มาของขา P/E + เงินลงทุน (ต่อหุ้น)",
+      "headers": [
+        "รายการ",
+        "มูลค่า/หุ้น"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 2,
+          "unit": "ccy"
+        }
+      ],
+      "sumCol": 1,
+      "rows": [
+        [
+          "กำไรหลัก TTM $3.84 × P/E 21.9x",
+          84.1
+        ],
+        [
+          "เงินลงทุนเชิงกลยุทธ์ $3,844M หลังภาษี 21.9% ÷ 297.7M หุ้น",
+          10.08
+        ],
+        {
+          "kind": "total",
+          "cells": [
+            "รวม",
+            94.18
           ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.06"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.57"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      57.41,
-      98.86,
-      145.69
-    ],
-    "custom": {
-      "0": {
-        "op": "pxOverBase",
-        "base": 6.08
-      }
-    },
-    "cards": {
-      "netIncome": {
-        "v": "$3,255M",
-        "d": "รวมกำไรลงทุน $1.61B ครั้งเดียว (Q2 FY27) · FY2026 $1,900M"
-      }
+        }
+      ],
+      "note": "กำไรหลัก = (กำไรจากการดำเนินงาน $1,192M + รายได้อื่น $284M) × (1 − ภาษี 21.9%) ÷ 300M หุ้น · การหักภาษีเต็มมูลค่าเงินลงทุนเป็นสมมติฐานของเรา (อนุรักษ์)"
     }
-  },
-  "_sig": "sha256:b9e9128a5c642f2249fd7da0d2528efeada4929d029d5030d78d7a8fffdc2c0e"
+  ],
+  "_sig": "sha256:98da13e219a244ab7d78e0f1b4d7c94ab8eb10c1c26fbaaa88ef51186076902b"
 }
