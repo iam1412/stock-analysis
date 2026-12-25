@@ -12,12 +12,12 @@
       "Financial Services",
       "Wealth Management"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Ameriprise Investor Relations"
+      "Ameriprise earnings releases (Q3 2026, Q4 2025, Q4 2023)"
     ],
     "themeLegacy": {
       "accent": "#0B4DA2",
@@ -93,11 +93,11 @@
     }
   },
   "fundamentals": {
-    "eps": 41.4,
+    "eps": 44.43,
     "dps": 6.8,
-    "shares": 88333219,
-    "peAvg5y": 13.8,
-    "bvps": 58.4,
+    "shares": 86812469,
+    "peAvg5y": 11.89,
+    "bvps": 58.86,
     "opMargin": 35.7,
     "beta": 1.25,
     "fy": {
@@ -105,21 +105,25 @@
       "netIncome": 3560000000,
       "revenue": 18910000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "epsForward": 46.09
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง)",
+      "label": "P/E กำไร adjusted operating (มัธยฐาน 5 ปี)",
+      "family": "market",
       "inputs": {
-        "multiple": 13.8,
-        "multipleSource": "median5y"
+        "multiple": 11.89,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "note": "ราคาเฉลี่ยของปีงบ ÷ adjusted operating EPS ปีนั้น FY2021–2025 (ช่วง 11.25–13.28x) · EPS ฐาน TTM ถึง Q3 2026 = 33.60 (9 เดือน) + 10.83 (Q4 2025) ฐานรวมผล unlocking ทั้งประวัติและปัจจุบัน"
     },
     {
       "method": "dcf",
-      "label": "DCF กำไรสุทธิ (5 ปี + terminal)",
+      "label": "DCF กำไร adjusted ส่วนที่คืนได้ (5 ปี + terminal)",
+      "family": "rg",
       "inputs": {
         "g1": 6,
         "years1": 5,
@@ -128,11 +132,11 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 3950000000,
+        "fcf": 3664000000,
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "ใช้ adjusted operating earnings TTM 4,164 ล้านดอลลาร์ × 88% (สัดส่วนที่บริษัทคืนผู้ถือหุ้นใน FY2025) แทน FCF งบกระแสเงินสดซึ่งปนเงินฝั่งลูกค้าและธนาคาร"
       },
-      "family": "rg"
+      "note": "กระแสเงินสดระดับผู้ถือหุ้น จึงไม่หักหนี้ซ้ำ · terminal ราว 70% ของมูลค่า"
     }
   ],
   "fvWeights": null,
@@ -153,22 +157,22 @@
     ],
     "custom": [
       {
-        "label": "ROE / ROIC",
-        "value": "~63.4%",
-        "note": "TTM · buyback-amplified (book equity ต่ำ)",
+        "label": "Adj. operating ROE (ex AOCI)",
+        "value": "55.3%",
+        "note": "TTM ถึง Q3 2026 · book equity ต่ำจาก buyback",
         "tone": "pos"
       }
     ],
     "notes": {
       "mcap": "คงเหลือ (Market Cap ฐาน SA)",
-      "pe": "GAAP diluted EPS {{eps}} (TTM)",
-      "peAvg5y": "มัธยฐาน 5 ปี (ช่วง 9.1–14.1x)",
+      "pe": "adjusted operating EPS {{eps}} (TTM)",
+      "peAvg5y": "adjusted operating มัธยฐาน 5 ปี (ช่วง 11.25–13.28x)",
       "pbv": "book equity ต่ำจาก buyback ดุดัน",
-      "netIncomeFy": "GAAP EPS $36.28 (+9.8% YoY)",
-      "eps": "diluted TTM; FY2025 $36.28",
-      "bvps": "book value ต่ำจาก buyback",
+      "netIncomeFy": "GAAP EPS FY2025 36.28 (+9.8% YoY)",
+      "eps": "adjusted operating TTM; GAAP TTM 44.42",
+      "bvps": "ส่วนของผู้ถือหุ้น ณ 30 ก.ย. 2026 ÷ หุ้นคงเหลือ",
       "revenueFy": "+5.5% YoY; AWM เป็นกำลังหลัก",
-      "opMargin": "FY2025 (TTM 35.1%)",
+      "opMargin": "FY2025 GAAP (TTM 34.9%)",
       "yield": "{{dps}}/หุ้น/ปี; yield ต่ำ เน้น buyback",
       "beta": "ไวต่อตลาด/ดอกเบี้ยกว่าค่าเฉลี่ย"
     },
@@ -182,165 +186,60 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 6,
-        "exitMultiple": 11,
+        "growth": 4,
+        "exitMultiple": 10,
         "divCum": 20.4,
-        "desc": "ดอกเบี้ยลดกด NII + AUM outflow"
+        "desc": "outflow ของ Asset Management ยืดเยื้อ ดอกเบี้ยลงกด NII และตลาดหุ้นปรับฐาน"
       },
       {
         "growth": 9,
-        "exitMultiple": 13.8,
+        "exitMultiple": 11.9,
         "divCum": 22.1,
-        "desc": "AWM fee-based เติบโต + buyback ต่อเนื่อง"
+        "desc": "AWM โตจาก wrap flows และสินทรัพย์ Huntington พร้อม buyback ต่อเนื่อง"
       },
       {
         "growth": 12,
-        "exitMultiple": 14.1,
+        "exitMultiple": 13.3,
         "divCum": 23.8,
-        "desc": "rate stable + AUM surge + multiple re-rating"
+        "desc": "ตลาดหนุน AUM ดอกเบี้ยทรงตัว และตัวคูณกลับไปใกล้ขอบบนของช่วงประวัติ"
       }
     ],
     "exitDp": 1,
-    "note": "การคาดการณ์อิง GAAP diluted EPS ฐาน {{eps}} (TTM) · P/E ออก Bear 11x / Base 13.8x (มัธยฐาน 5 ปี) / Bull 14.1x (ขอบบนของช่วงประวัติ) · Base +9%/ปี สูงกว่า CAGR GAAP EPS 5 ปี ~6% เพราะ buyback ลดจำนวนหุ้นต่อเนื่อง (หุ้นถัวเฉลี่ย 120M → 95M) แต่ต่ำกว่าประมาณการ consensus FY2026e · Bear +6% ถ้าดอกเบี้ยลงแรงกด cash sweep NII · ปันผล {{dps}}/ปี ปัจจุบัน · ราคาเป้าเป็นสมมติฐาน ผลตอบแทนคำนวณจากจุดเข้าปัจจุบัน"
+    "note": "EPS ฐาน adjusted operating {{eps}} (TTM) · P/E ออก Bear 10x (ต่ำกว่าช่วงประวัติ) / Base 11.9x (มัธยฐาน adjusted 5 ปี) / Bull 13.3x (ขอบบนของช่วง) · อัตราโตเป็นสมมติฐานของผู้วิเคราะห์ โดย Base 9% ต่ำกว่า CAGR adjusted EPS FY2021–2025 ราว 16% ซึ่งได้แรงส่งจากตลาดและดอกเบี้ย · ปันผล {{dps}}/ปี · ราคาเป้าเป็นสมมติฐาน ผลตอบแทนคำนวณจากจุดเข้าปัจจุบัน"
   },
   "analyst": {
-    "target": 579,
-    "n": null,
-    "rating": null,
-    "asOf": null
+    "target": 536.18,
+    "n": 11,
+    "rating": "Hold",
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือน AMP แกว่งในกรอบราว 444–553 ดอลลาร์ตลอดปี: อ่อนตัวช่วง มี.ค.–พ.ค. 69 ก่อนฟื้นแรงช่วง มิ.ย.–ก.ค. 69 และปิดล่าสุดที่ {{px}} (รอบปี {{chg}}) — ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) · กรอบ 52 สัปดาห์ของ vendor ขยายไปถึง $572.56 (ระหว่างเดือน)",
-    "valuation": "วิธี P/E มัธยฐาน ให้ $571.32 · DCF กำไรสุทธิ ให้ $662.77 (ไวต่อ r/g — ตัวเลข r,g เป็นสมมติฐาน) · เฉลี่ย 2 วิธี ≈ $617.05 → ปัดเป็น <b>{{fv}}</b> · เป้านักวิเคราะห์ (~$579, 11 ราย, Hold) และ forward P/E ~11.1x บน EPS FY2026e $46.53 เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่ใช่ขาของ FV · DDM ไม่ใช้ (yield 1.25% ต่ำ — AMP คืนทุนผ่าน buyback เป็นหลัก)",
-    "gauge": "AMP ซื้อขายที่ {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) — margin of safety บาง ไม่ถึงโซน 20% · นักวิเคราะห์เป้าเฉลี่ย ~$579 (11 ราย มุมมอง Hold) สูงกว่าราคาปัจจุบันเล็กน้อย · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
-    "mos": "ราคาต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) — มี margin of safety บางส่วนแต่ยังไม่ถึง 20% ประมาณการอิง r/g จึงควรเผื่อความคลาดเคลื่อน",
-    "verdictHeadline": "Wealth Franchise คุณภาพสูง — ราคาต่ำกว่ามูลค่าเหมาะสมเล็กน้อย",
-    "verdictBody": "Ameriprise Financial เป็น wealth management คุณภาพสูง (AWM fee-based recurring) พร้อม GAAP EPS TTM {{eps}}, ROE ~63%, buyback ต่อเนื่อง (หุ้นถัวเฉลี่ย 120M → 95M ใน 5 ปี) — P/E TTM ~13.2x ใกล้มัธยฐาน 5 ปี 13.8x ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) ซึ่งมาจาก P/E มัธยฐาน + DCF กำไรสุทธิ (ขา DCF ไวต่อ r/g) margin of safety ยังบาง ไม่ถึงโซน 20%",
-    "strategy": "ทยอยสะสมเมื่อราคาต่ำกว่า {{fv}} และรอ MOS 20% ({{mos20}}) สำหรับเข้าเต็มน้ำหนัก — ผู้ถือเดิมถือต่อได้ · ระวัง rate cut cycle กด NII ระยะสั้น",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com / Yahoo Finance / Ameriprise Investor Relations / Macrotrends"
+    "chart": "ราคาล่าสุด {{px}} (รอบปี {{chg}}) เทียบกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · เส้นมูลค่าเหมาะสม {{fv}} ให้ MOS {{mos}} บนฐานกำไร adjusted operating",
+    "valuation": "ขา P/E: {{eps}} × มัธยฐาน 11.89x ให้ {{leg1}} (ช่วงตัวคูณ 11.25–13.28x ให้ราว 500–590 ดอลลาร์) · ขา DCF ให้ {{leg2}} (r 9.5–11.5% ให้ราว 555–717 · สัดส่วนกำไรที่คืนได้ 70–100% ให้ราว 498–711) · ถ่วงสองตระกูลเท่ากันได้ <b>{{fv}}</b> · สองขาต่างกันเพราะ DCF ขึ้นกับสมมติฐาน r และการเติบโต ส่วน P/E ยึดตัวคูณที่ตลาดเคยให้ · ถ้าใช้ EPS TTM ที่ตัด unlocking (45.22) ขา P/E จะสูงขึ้นราว 2% · ค่า EPS จากแหล่งข้อมูล (GAAP TTM 44.42) ใกล้กับฐาน adjusted โดยบังเอิญ แต่คนละนิยาม",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (11 ราย, Hold) เป็นบริบท ไม่ใช่ขาของ FV",
+    "mos": "MOS {{mos}} จาก Fair Value {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) · หากสัดส่วนกำไรที่คืนได้เหลือ 70% ส่วนเผื่อจะบางลงมาก จึงไม่ควรถือว่าส่วนต่างนี้แน่นอน",
+    "verdictHeadline": "Q3 2026 กำไรยังโตดี แต่ต้องจับตาเงินไหลออก",
+    "verdictBody": "Q3 2026 adjusted operating EPS 11.26 ดอลลาร์ (+14% YoY) รวมผลทบ unlocking −0.81 ดอลลาร์ หากตัดออกเป็น 12.07 (+22%) ส่วน GAAP EPS 12.32 · กำไรก่อนภาษีฝั่ง Advice & Wealth Management 989 ล้านดอลลาร์ (+12%) และ Asset Management 308 ล้านดอลลาร์ (+18%) · สินทรัพย์รวม AUM/AUA/advisement 1.78 ล้านล้านดอลลาร์ (+8%) · จุดอ่อนคือ total client net flows ของ AWM ติดลบ 8.5 พันล้านดอลลาร์ (บริษัทระบุว่าถ้าไม่รวม Comerica เป็นไหลเข้า 5.3 พันล้าน) และ Asset Management ไหลออกสุทธิ 9.3 พันล้านดอลลาร์ · ที่ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} ได้ MOS {{mos}}",
+    "strategy": "ผู้ถือเดิมถือต่อได้ · ผู้ซื้อใหม่ทยอยสะสมและรอโซน MOS 20% ({{mos20}}) ก่อนเพิ่มน้ำหนัก · ติดตาม net flows ของ AWM และ Asset Management กับผลของดอกเบี้ยขาลงต่อ cash sweep",
+    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com / Yahoo Finance / ผลประกอบการ Ameriprise ไตรมาส 3/2026 และปี 2025, 2023, 2022 ที่เผยแพร่ต่อ SEC และ IR"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (P/E · DCF)"
+    "valHint": "ถ่วงสองตระกูล (P/E adjusted · DCF)"
   },
   "catalysts": [
-    "<b>Wealth Management ขยายตัว:</b> AWM fee-based recurring income ~65% กำไร ลด market sensitivity; ที่ปรึกษา IFA network แข็งแกร่ง",
-    "<b>Buyback ดุดัน:</b> คืน ~88% กำไรให้ผู้ถือหุ้น ผ่าน buyback + ปันผล ลดจำนวนหุ้น → EPS/share โต accelerate",
-    "<b>Columbia Threadneedle (Asset Mgmt):</b> ฐาน AUM global กว้าง; inflow recovery หลัง rate normalization",
-    "<b>EPS CAGR ~6% ย้อนหลัง 5 ปี:</b> GAAP diluted EPS $28.48 (FY2021) → $36.28 (FY2025) และ TTM {{eps}} — เร่งขึ้นล่าสุด",
-    "<b>Forward P/E ต่ำ:</b> ~11.1x บน EPS FY2026e $46.53 (consensus) เทียบ P/E TTM ~13.2x — ถ้าเป็นจริงตัวคูณย้อนหลังจะหดตัว",
-    "<b>นักวิเคราะห์ consensus:</b> 11 ราย เป้าเฉลี่ย ~$579 (มุมมอง Hold)"
+    "<b>Wealth Management:</b> wrap net inflows 4.8 พันล้านดอลลาร์ใน Q3 2026 และกำไรก่อนภาษีของ AWM โต 12% YoY",
+    "<b>สินทรัพย์ Huntington:</b> บริษัทคาดว่าสินทรัพย์ราว 32 พันล้านดอลลาร์จะย้ายเข้าแพลตฟอร์มภายในกลางปี 2027",
+    "<b>Buyback:</b> คืนทุนกว่า 1.0 พันล้านดอลลาร์ใน Q3 (93% ของกำไร operating) และอนุมัติวงซื้อหุ้นคืนใหม่ 5.5 พันล้านดอลลาร์ ถึง 30 ก.ย. 2028",
+    "<b>กำไรต่อหุ้นโต:</b> adjusted operating EPS จาก 21.78 ดอลลาร์ (FY2021) เป็น 39.29 (FY2025) และ TTM {{eps}}"
   ],
   "risks": [
-    "<b>Rate-sensitive (cash sweep NII):</b> ดอกเบี้ยลดแรง → NII จาก cash sweep บัญชีลูกค้าลด กระทบกำไรตรง",
-    "<b>Asset Management outflow:</b> Columbia Threadneedle เผชิญ outflow pressure ช่วง uncertainty; fee revenue ผันผวน",
-    "<b>Market downturn กระทบ AUM:</b> AUM fee = % ของมูลค่าสินทรัพย์ — ตลาดหุ้นตก → fee ลดตาม",
-    "<b>ฐาน EPS ต่างกันตามแหล่ง:</b> รายงานนี้ใช้ GAAP diluted (TTM {{eps}}; FY2025 $36.28) — ตัวเลข adjusted operating ของบริษัทอาจต่างออกไป เทียบ P/E ข้ามแหล่งต้องดูฐานก่อน",
-    "<b>Annuity/Insurance legacy:</b> Retirement & Protection segment มี legacy exposure ที่มี duration/longevity risk",
-    "<b>Regulatory risk:</b> DOL fiduciary rule / SEC fee transparency อาจกระทบ fee structure wealth management"
+    "<b>Client flows:</b> total client net flows ของ AWM ติดลบ 8.5 พันล้านดอลลาร์ใน Q3 2026 ซึ่งบริษัทโยงกับการย้ายออกของ Comerica",
+    "<b>Asset Management outflow:</b> ไหลออกสุทธิ 9.3 พันล้านดอลลาร์ใน Q3 2026 รวม institutional 5.5 พันล้าน และแรงกดดันต่อผู้จัดการแบบ active",
+    "<b>ดอกเบี้ยขาลง:</b> กด NII จาก cash sweep และรายได้ธนาคาร",
+    "<b>ตลาดปรับฐาน:</b> ค่าธรรมเนียมผูกกับมูลค่าสินทรัพย์",
+    "<b>Long-term care และ annuity:</b> การทบทวนสมมติฐาน (unlocking) ใน Q3 2026 กระทบกำไรหลังภาษี 74 ล้านดอลลาร์",
+    "<b>ฐานกำไร:</b> มูลค่าในรายงานใช้ adjusted operating ซึ่งตัดรายการตามตลาดออก ตัวเลข GAAP อาจผันผวนต่างจากนี้"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $41.40 (TTM, GAAP diluted) × P/E 13.8x — มัธยฐานของ P/E จริง 5 ปี (ราคาเฉลี่ยงวด ÷ EPS งวดนั้น; ช่วง 9.1–14.1x)",
-      "กำไรสุทธิ TTM $3.95B โต 6%/ปี 5 ปี แล้ว terminal g=2.5%; r=10.5% ÷ 88.3M หุ้นคงเหลือ — ใช้กำไรสุทธิแทน FCF เพราะ FCF รายงาน $8.1B (สูงกว่ากำไรสุทธิสองเท่า) ปนกระแสเงินสดฝั่งลูกค้า/ธนาคาร"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$551 (Hold)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$49.31"
-          ],
-          [
-            "P/E ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$20.40"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$53.61"
-          ],
-          [
-            "P/E ออก",
-            "13.8x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$22.10"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$58.16"
-          ],
-          [
-            "P/E ออก",
-            "14.1x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$23.80"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      542.39,
-      739.88,
-      820.11
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา AMP",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 617,
-    "fvRange": [
-      605,
-      629
-    ],
-    "legValues": [
-      null,
-      662.77
-    ]
-  },
-  "_sig": "sha256:80f7776142f30fe74dee8fd7a940cad9fb5cc7ce9c4cd5dcf47352ce325dcaeb"
+  "_sig": "sha256:1c10d3bad8e9a65c0f787475a5384b9bfd36ec81a96d48f5157cbd3a7c265171"
 }
