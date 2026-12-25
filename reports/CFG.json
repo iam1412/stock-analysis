@@ -7,17 +7,17 @@
   "meta": {
     "company": "Citizens Financial Group, Inc.",
     "exchange": "NYSE",
-    "sub": "ธนาคารภูมิภาคขนาดใหญ่ สำนักงานใหญ่ Providence, Rhode Island • ~1,100 สาขาใน 14 รัฐทั่ว New England/Mid-Atlantic/Midwest • Consumer Banking (เงินฝาก, สินเชื่อบ้าน/รถ, บัตรเครดิต, Citizens Private Bank) • Commercial Banking (สินเชื่อธุรกิจ, Capital Markets, Treasury) • Citizens Access (digital direct bank) • อยู่ระหว่าง Multi-year transformation สู่ ROTCE เป้า 16–18% ภายในปี 2570",
+    "sub": "ธนาคารภูมิภาคขนาดใหญ่ สำนักงานใหญ่ Providence, Rhode Island • ~1,100 สาขาใน 14 รัฐทั่ว New England/Mid-Atlantic/Midwest • Consumer Banking (เงินฝาก, สินเชื่อบ้าน/รถ, บัตรเครดิต, Citizens Private Bank) • Commercial Banking (สินเชื่อธุรกิจ, Capital Markets, Treasury) • Citizens Access (digital direct bank) • อยู่ระหว่าง Multi-year transformation สู่ ROTCE เป้า 16–18% ภายในสิ้นปี 2570",
     "headerTags": [
       "Financials — Regional Banking",
       "New England / Mid-Atlantic / Midwest"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Citizens 3Q26 Earnings Release (SEC 8-K)",
       "Yahoo Finance",
-      "StockAnalysis.com",
-      "MarketBeat"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#009acc",
@@ -93,12 +93,12 @@
     }
   },
   "fundamentals": {
-    "eps": 4.59,
-    "dps": 1.84,
-    "shares": 421176788,
-    "bvps": 56.48,
-    "netIncome": 1984000000,
-    "revenue": 8161000000,
+    "eps": 4.95,
+    "dps": 2.08,
+    "shares": 419195029,
+    "bvps": 54.49,
+    "netIncome": 2126000000,
+    "revenue": 8394000000,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
@@ -109,16 +109,19 @@
         "multiple": 10.1,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS TTM diluted (GAAP) ถึง Q3 2569 × มัธยฐาน P/E ย้อนหลังของ CFG เอง FY2021–25 (ช่วง 8.7–12.8x, ราคาเฉลี่ยรายปี ÷ EPS diluted)"
     },
     {
       "method": "declared",
       "label": "Justified P/BV",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
-        "value": 54.63,
+        "value": 59.75,
         "basis": "other"
       },
-      "family": "rg"
+      "note": "(ROTCE เฉลี่ย 4 ไตรมาส ~13.35% − g 5%) ÷ (r 10% − g 5%) = 1.67x × TBVPS $35.78 (30 ก.ย. 2569) · ใช้ฐาน 12 เดือนให้ตรงกับขา P/E"
     }
   ],
   "fvWeights": null,
@@ -145,36 +148,36 @@
       },
       {
         "label": "BVPS / TBVPS",
-        "value": "{{bvps}} / $37.94",
-        "note": "TBVPS +13.9% CAGR 2 ปี"
+        "value": "{{bvps}} / $35.78",
+        "note": "ณ 30 ก.ย. 2569 · TBVPS ลด 6.6% QoQ จากดอกเบี้ยระยะยาวที่สูงขึ้น"
       },
       {
         "label": "ROE / ROTCE",
-        "value": "~8.3% / 12.2%",
-        "note": "ROTCE Q1'26 ขึ้นจาก 9.6% (Q1'25) — เป้า 16–18% ปี 2570",
+        "value": "10.05% / 15.1%",
+        "note": "Q3 2569 รายไตรมาสแบบ annualized · ROTCE จาก 11.75% (Q3 2568) · เป้า 16–18% สิ้นปี 2570",
         "tone": "pos"
       },
       {
         "label": "NIM / CET1 Ratio",
-        "value": "3.14% / 10.5%",
-        "note": "NIM ขยายตัว +7bps QoQ (Q1'26)"
+        "value": "3.18% / 10.5%",
+        "note": "Q3 2569 · NIM จาก 2.99% (Q3 2568) · CET1 เป็นค่าเบื้องต้น"
       },
       {
-        "label": "Efficiency / NPL ratio",
-        "value": "63.6% / ~1.05%",
-        "note": "NCO 0.39% (ลดจาก 0.58% YoY) · เครดิตดีขึ้นต่อเนื่อง"
+        "label": "Efficiency / NCO",
+        "value": "60.0% / 0.37%",
+        "note": "Q3 2569 · efficiency จาก 63.0% และ NCO จาก 0.46% (Q3 2568)"
       }
     ],
     "notes": {
-      "mcap": "421.2M หุ้นคงเหลือ • NYSE: CFG",
-      "pe": "EPS (TTM, diluted) {{eps}} • Q1'26 EPS +47% YoY",
-      "pbv": "TBVPS $37.94 (Q1 2569)",
-      "netIncome": "Q1 2569: $517M (YoY +39%)",
-      "eps": "Q1 2569 EPS $1.13 (YoY +47%)",
-      "revenue": "Q1 2569 รายได้รวม $2.17B (YoY +12%)",
-      "yield": "{{dps}}/หุ้น/ปี · Payout ~40% · Buyback $300M/ไตรมาส"
+      "mcap": "419.2M หุ้นคงเหลือ • NYSE: CFG",
+      "pe": "EPS (TTM, diluted) {{eps}} • Q3 2569 EPS +34% YoY",
+      "pbv": "TBVPS $35.78 (30 ก.ย. 2569)",
+      "netIncome": "TTM ส่วนของผู้ถือหุ้นสามัญ · Q3 2569 กำไรสุทธิ $636M (YoY +29%)",
+      "eps": "Q3 2569 EPS $1.41 (YoY +34%)",
+      "revenue": "TTM สุทธิหลังสำรองหนี้ (ฐาน StockAnalysis) · Q3 2569 รายได้รวม $2.32B (YoY +10%)",
+      "yield": "{{dps}}/หุ้น/ปี ($0.52/ไตรมาส ขึ้น 13%) · Payout ~42% · ซื้อคืน $125M ใน Q3"
     },
-    "hint": "ข้อมูล ณ Q1 2569 / TTM"
+    "hint": "ข้อมูล ณ Q3 2569 / TTM"
   },
   "scenarios": {
     "years": 3,
@@ -186,156 +189,62 @@
       {
         "growth": -2,
         "exitMultiple": 8.7,
-        "divCum": 4.97,
+        "divCum": 5.62,
         "desc": "เศรษฐกิจถดถอย NIM บีบ NCO พุ่ง transformation สะดุด"
       },
       {
         "growth": 8,
         "exitMultiple": 10.1,
-        "divCum": 5.96,
-        "desc": "ROTCE ไต่ระดับสู่ ~14% NIM ขยายต่อเนื่อง buyback หนุน EPS"
+        "divCum": 6.75,
+        "desc": "ROTCE ทรงตัวถึงดีขึ้นจาก ~15% NIM ขยายต่อ buyback หนุน EPS"
       },
       {
         "growth": 15,
         "exitMultiple": 12.8,
-        "divCum": 6.35,
+        "divCum": 7.18,
         "desc": "ROTCE แตะเป้า 16–18% เร็วกว่าคาด re-rating เต็มรูปแบบ"
       }
     ],
     "exitDp": 1,
-    "note": "ผลตอบแทนรวม 3 ปีรวมปันผลสะสม ~$5–6 (ประมาณ {{dps}}+/ปี เติบโตตาม payout policy) • P/E ออกใช้ตัวคูณที่วัดจริง (Bear = ต่ำสุดย้อนหลัง 8.7x · Base = มัธยฐาน 10.1x · Bull = สูงสุด 12.8x) Base case ให้ total return {{scn.base.ret}} ต่ำเพราะราคาเข้าสูงกว่า fair value มาก — สะท้อนว่าราคาปัจจุบันเหมาะกับ momentum/quality investor มากกว่า value investor • ความเสี่ยงสำคัญ: หาก ROTCE ไม่ไปถึงเป้า 16–18% ตามแผน หรือ NIM พลิกกลับจาก rate cuts เร็วกว่าคาด ราคาจะปรับฐานแรงจากระดับ valuation ที่ตึงตัวอยู่แล้ว"
+    "note": "ผลตอบแทนรวม 3 ปีรวมปันผลสะสม • ฐาน EPS {{eps}} • P/E ออกใช้ตัวคูณที่วัดจริง (Bear = ต่ำสุดย้อนหลัง 8.7x · Base = มัธยฐาน 10.1x · Bull = สูงสุด 12.8x) • การเติบโต -2/+8/+15% เป็นสมมติฐานของรายงาน: Base ให้ EPS ปีที่ 3 {{scn.base.end}} ต่ำกว่าประมาณการตลาดปี FY2027 ที่ $6.49 (StockAnalysis) จึงค่อนข้างระมัดระวัง • ความเสี่ยงสำคัญคือ ROTCE ไม่ถึงเป้า หรือ NIM พลิกกลับจากการลดดอกเบี้ย"
   },
   "analyst": {
-    "target": 81.47,
-    "n": 17,
-    "rating": "Buy",
+    "target": 74.66,
+    "n": 19,
+    "rating": "Strong Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคา CFG ในรอบปีปรับขึ้นราว <b>+32%</b> จาก $50.87 (ปิดเดือน ต.ค. 2568) สู่ระดับปัจจุบัน โดยแตะจุดสูงสุดรายเดือนที่ $71.65 (ก.ค. 2569) และกรอบ 52 สัปดาห์ $47.95–$75.33 แรงหนุนหลักมาจาก ROTCE ที่ฟื้นตัวต่อเนื่องจาก 9.6% (Q1'25) สู่ 12.2% (Q1'26) ตามแผน transformation ของผู้บริหาร พร้อม NIM ขยายตัวและคุณภาพสินเชื่อดีขึ้น (NCO ลดจาก 0.58% เหลือ 0.39%) ราคาปรับฐานช่วงสั้นในเดือน ก.พ.–มี.ค. 2569 (ปิดเดือนราว $60) ก่อนดีดกลับหลัง Q1 2569 ที่กำไรเติบโต 39% และปรับลงเล็กน้อยจากจุดสูงสุดในเดือน ส.ค.–ก.ย. 2569 ราคาปัจจุบัน {{px}} สูงกว่า Fair Value ที่ประเมิน {{fv}} ค่อนข้างมาก สะท้อนว่าตลาดให้ premium กับ re-rating story ไปมากแล้ว",
-    "valuation": "เลือกใช้ P/E (ยึดมัธยฐานย้อนหลัง) และ Justified P/BV (r,g) เป็น 2 ตระกูลอิสระ เหมาะกับธนาคาร (ตัด DDM ออกเพราะ payout ratio ~40% และเน้น buyback $300M/ไตรมาส — DDM จะใช้ (r,g) ชุดเดียวกับ P/BV จึงนับเป็นเสียงเดียวอยู่แล้ว) · เป้านักวิเคราะห์ไม่เป็นขาของ FV เป็นเพียงบริบทเปรียบเทียบ สองวิธีให้ช่วง {{fvLow}}–{{fvHigh}} (ต่างกัน ~1.2 เท่า จึงเฉลี่ยได้) · ขา P/E ต่ำกว่าเพราะประวัติ P/E ของ CFG ต่ำกว่าระดับปัจจุบันมาก (ระดับ ROTCE ต่ำในอดีต) ส่วนต่างจากราคาปัจจุบัน {{mos}} (ราคา {{px}} <b>สูงกว่า intrinsic value</b> {{fv}}) — ตลาดได้ price-in การฟื้นตัวของ ROTCE และความคาดหวัง 16–18% ปี 2570 ไปล่วงหน้ามากแล้ว",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ <b>เหนือ Fair Value {{fv}}</b> — stock ซื้อขายที่ premium สูงต่อ intrinsic value ตามแนวทาง valuation แบบอนุรักษนิยม โซนน่าสนใจสำหรับ value investor คือ <b>ต่ำกว่า {{fv}}</b> (Fair Value) โดยเฉพาะ {{mos30}}–{{mos20}} (MOS 30–20%) Analyst consensus \"Buy\" ที่เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}, 17 นักวิเคราะห์ ตาม Yahoo/StockAnalysis) สะท้อนว่าตลาดมองบวกกว่ามุม intrinsic value ของรายงานนี้ โดยให้น้ำหนักกับ momentum และแผน transformation ที่ดำเนินไปได้ดี",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสมมาก — รอ Pullback",
-    "verdictHeadline": "Transformation Story ที่กำลังพิสูจน์ตัวเอง — แต่ราคาวิ่งนำหน้ามูลค่าไปมากแล้ว",
-    "verdictBody": "Citizens Financial Group เป็นธนาคารภูมิภาคขนาดใหญ่ที่กำลังอยู่ระหว่าง multi-year transformation program เพื่อยกระดับ ROTCE จากระดับ ~9–10% สู่เป้า 16–18% ภายในปี 2570 ผลงาน Q1 2569 ยืนยันว่าแผนนี้เดินหน้าได้ผลจริง — ROTCE แตะ 12.2%, NIM ขยายตัว, คุณภาพสินเชื่อดีขึ้นต่อเนื่อง และกำไรสุทธิโต 39% YoY อย่างไรก็ดี ราคาหุ้นที่ปรับขึ้นราว +32% ในรอบปีทำให้ปัจจุบันเทรดสูงกว่ามูลค่าเหมาะสมที่ประเมิน {{fv}} ({{mos}}) สะท้อนว่าตลาดได้ price-in ความสำเร็จของแผน transformation ไปล่วงหน้าค่อนข้างมากแล้ว แม้ analyst consensus จะเป็น \"Buy\" ที่เป้า {{analyst.target}} ({{analyst.pct}}) — เป้านักวิเคราะห์ไม่ใช่ขาของ FV ในรายงานนี้",
-    "strategy": "CFG เหมาะกับนักลงทุนที่เชื่อมั่นใน transformation story และยอมรับการถือครองที่ valuation ตึงตัว เพื่อ exposure ต่อ ROTCE re-rating ระยะยาว แต่สำหรับ value investor ที่เน้น margin of safety ควรรอจังหวะ pullback สู่ราคาต่ำกว่า {{mos20}} (MOS 20%+) ก่อนเริ่มสะสม หรือทยอยซื้อเฉพาะเมื่อราคาใกล้เคียงหรือต่ำกว่า Fair Value {{fv}}",
-    "disclaimerSources": "ที่มา: Yahoo Finance (ราคา ณ {{priceDate}} + ราคาปิดรายเดือนย้อนหลัง 1 ปี), StockAnalysis.com (Financial data, P/E, EPS TTM, Analyst consensus), Citizens Financial Group Q1 2569 Earnings Release/10-Q (SEC, เม.ย. 2569 ผ่าน Stocktitan.net), MarketBeat (Analyst price targets)"
+    "chart": "ราคาปัจจุบัน {{px}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} และถอยลงจากจุดสูงของกรอบพอควร ขณะที่ผลประกอบการยังดีขึ้น: Q3 2569 EPS $1.41 (+34% YoY), ROTCE 15.1% และ NIM 3.18% ส่วนมูลค่าทางบัญชีที่จับต้องได้ต่อหุ้นลดลงเหลือ $35.78 จากผลของดอกเบี้ยระยะยาวต่อพอร์ตหลักทรัพย์และ swap",
+    "valuation": "ใช้ 2 ตระกูลอิสระ: P/E มัธยฐานย้อนหลัง (อิงตลาด) และ Justified P/BV (r,g) · ไม่ทำ DCF บนกระแสเงินสดของธนาคาร และไม่ใส่ DDM เป็นอีกเสียง เพราะใช้ (r,g) ชุดเดียวกับ P/BV · สองวิธีให้ {{fvLow}}–{{fvHigh}} (ต่างกันราว 1.2 เท่า จึงเฉลี่ยได้) ได้ FV {{fv}} · ความไวของขา P/BV: r 9.5% ให้ ~$66.40, r 10.5% ให้ ~$54.32 · ถ้าใช้ ROTCE เฉพาะ Q3 (15.1% ซึ่งมีภาษีลดจากรายการครั้งเดียวช่วยบางส่วน) ขา P/BV จะเป็น ~$72 และ FV ~$61 · TTM ROTCE ~13.35% เป็นค่าเฉลี่ยของ 12.2%, 12.2%, 13.9% และ 15.1% ใน 4 ไตรมาสล่าสุด",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) อยู่ในระดับใกล้เคียงมูลค่าประเมิน ยังไม่มีส่วนเผื่อความปลอดภัย โซนน่าสนใจสำหรับ value investor คือ {{mos30}}–{{mos20}} (MOS 30–20%) เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}, 19 ราย) เป็นบริบท ไม่ใช่ขาของ FV",
+    "mos": "ราคาใกล้มูลค่าเหมาะสม — ยังไม่มีส่วนเผื่อ",
+    "verdictHeadline": "Transformation เดินหน้าต่อเนื่อง ราคาใกล้เคียงมูลค่าเหมาะสม",
+    "verdictBody": "Citizens Financial Group รายงาน Q3 2569 กำไรสุทธิ $636M (+29% YoY) EPS $1.41 ROTCE 15.1% จาก 11.75% ปีก่อน NIM 3.18% efficiency ratio 60.0% และ NCO 0.37% บริษัทขึ้นปันผลเป็น $0.52/ไตรมาส มูลค่าเหมาะสมที่ประเมินคือ {{fv}} (MOS {{mos}}) สูงขึ้นจากรอบก่อนตามกำไร TTM และ ROTCE ที่ดีขึ้น แม้ TBVPS จะลดลง เป้านักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) มองบวกกว่ามุมของรายงานนี้",
+    "strategy": "CFG เหมาะกับผู้ที่เชื่อว่า ROTCE จะไปถึง 16–18% ตามแผน สำหรับ value investor ควรรอราคาต่ำกว่า {{mos20}} (MOS 20%+) ก่อนสะสม และติดตามผล Q4 2569 (กำหนดราว 15 ม.ค. 2570) เรื่อง NIM, คุณภาพสินเชื่อ และ TBVPS",
+    "disclaimerSources": "ที่มา: Citizens Financial Group 3Q26 Earnings Release (8-K, SEC), Yahoo Finance (ราคา ณ {{priceDate}}), StockAnalysis.com (EPS TTM, P/E, เป้านักวิเคราะห์)"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี — เหมาะสำหรับธนาคาร",
-    "chartHint": "ราคาปิดรายเดือน · ต.ค. 2568 – ก.ย. 2569",
+    "chartHint": "ราคาปิดรายเดือนย้อนหลัง 1 ปี",
     "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ ROTCE ในอนาคต"
   },
   "catalysts": [
-    "<b>Transformation program เดินหน้าได้ผล:</b> ROTCE ไต่จาก 9.6% (Q1'25) สู่ 12.2% (Q1'26) ตามแผนยกระดับสู่เป้า 16–18% ภายในปี 2570 — เป็น re-rating story ที่ตลาดให้ความสนใจ",
-    "<b>NIM ขยายตัวต่อเนื่อง:</b> NIM Q1'26 ขยาย +7bps QoQ สู่ 3.14% จากการยกเลิก swap และ noncore runoff ที่ลดลง หนุน NII growth",
-    "<b>คุณภาพสินเชื่อดีขึ้นชัดเจน:</b> NCO ลดจาก 0.58% (Q1'25) เหลือ 0.39% (Q1'26), nonaccrual loans ลด 5% YoY, allowance for credit losses แข็งแกร่งที่ 1.52% ของสินเชื่อ",
-    "<b>คืนทุนผู้ถือหุ้นแข็งแกร่ง:</b> คืนเงิน $500M ใน Q1'26 (ปันผล $198M + buyback $300M) ขณะที่ CET1 10.5% ยังแข็งแกร่งเหนือเกณฑ์",
-    "<b>Operating leverage บวก:</b> +7% YoY ใน Q1'26 พร้อม efficiency ratio ดีขึ้นสู่ 63.6% สะท้อนวินัยด้านต้นทุนควบคู่การเติบโตรายได้",
-    "<b>Private Bank / Wealth segment เติบโต:</b> ขยาย Citizens Private Bank (อดีตทีม Silicon Valley Bank) และ capital markets/wealth management หนุนรายได้ค่าธรรมเนียมที่ไม่ผูกกับดอกเบี้ย"
+    "<b>ผลตอบแทนต่อทุนดีขึ้น:</b> ROTCE Q3 2569 อยู่ที่ 15.1% จาก 13.9% ใน Q2 และ 11.75% ใน Q3 2568 เป้า 16–18% ภายในสิ้นปี 2570",
+    "<b>NIM ขยาย:</b> 3.18% ใน Q3 2569 จาก 3.16% ใน Q2 และ 2.99% ปีก่อน · รายได้ดอกเบี้ยสุทธิ $1,675M",
+    "<b>วินัยต้นทุน:</b> efficiency ratio 60.0% จาก 61.1% ใน Q2 และ 63.0% ปีก่อน",
+    "<b>คุณภาพสินเชื่อ:</b> NCO 0.37% จาก 0.46% ปีก่อน · ACL 1.47% ของสินเชื่อ",
+    "<b>คืนทุน:</b> ปันผลขึ้น 13% เป็น $0.52/ไตรมาส · ซื้อคืน $125M ใน Q3 · วงเงินซื้อคืนเพิ่มเป็น $1.95B",
+    "<b>Private Bank:</b> มีส่วนต่อ EPS $0.16 ใน Q3 2569"
   ],
   "risks": [
-    "<b>Valuation ตึงตัวมาก:</b> ราคา {{px}} สูงกว่า intrinsic value ที่ประเมิน {{fv}} ({{mos}}) — ไม่มี margin of safety หากผลประกอบการพลาดเป้าหรือ ROTCE ฟื้นตัวช้ากว่าคาด",
-    "<b>Execution risk ของแผน transformation:</b> เป้า ROTCE 16–18% ภายในปี 2570 ต้องอาศัยการดำเนินงานต่อเนื่องหลายไตรมาส หากสะดุดจะกระทบ valuation premium ที่ตลาดให้ไปแล้ว",
-    "<b>NIM sensitivity ต่อ Fed policy:</b> หาก Fed ลดดอกเบี้ยเร็ว/แรงกว่าคาด อาจกดดัน asset yields เร็วกว่า funding cost ปรับลง กระทบ NIM expansion story",
-    "<b>Credit cycle กลับมา:</b> แม้ NCO ปัจจุบันต่ำ (0.39%) แต่หากเศรษฐกิจสหรัฐชะลอแรง อาจเห็น NPL/NCO เพิ่มขึ้นจากฐานต่ำในปัจจุบัน",
-    "<b>Geographic concentration:</b> พึ่งพา New England/Mid-Atlantic/Midwest ที่ growth ช้ากว่า Sun Belt — เสี่ยงต่อภาวะเศรษฐกิจภูมิภาคที่โตช้ากว่าค่าเฉลี่ยประเทศ",
-    "<b>Regulatory / Basel III endgame:</b> กฎเกณฑ์เงินกองทุนที่เข้มขึ้นอาจกดดัน CET1 requirement และจำกัด capacity สำหรับ buyback ในอนาคต"
+    "<b>ไม่มีส่วนเผื่อความปลอดภัย:</b> ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}}) หากกำไรหรือ ROTCE พลาดเป้า ราคามีโอกาสปรับลง",
+    "<b>ความไวต่อดอกเบี้ยระยะยาว:</b> TBVPS ลดจาก $38.29 เหลือ $35.78 ในไตรมาสเดียว จากผลต่อพอร์ตหลักทรัพย์และ swap",
+    "<b>NIM และนโยบาย Fed:</b> การลดดอกเบี้ยเร็วกว่าคาดอาจกด asset yield",
+    "<b>Credit cycle:</b> nonaccrual $1,461M (0.99% ของสินเชื่อ) เพิ่มจาก $1,435M ใน Q2 หากเศรษฐกิจชะลอ NCO อาจสูงขึ้น",
+    "<b>Execution:</b> เป้า ROTCE 16–18% สิ้นปี 2570 ต้องอาศัยการดำเนินงานต่อเนื่อง",
+    "<b>Regulation และการกระจุกตัวภูมิภาค:</b> กฎเงินกองทุนและเศรษฐกิจ New England/Mid-Atlantic/Midwest"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $4.59 (TTM, diluted) × P/E 10.1x — มัธยฐาน P/E ย้อนหลังของ CFG เอง FY2021–25 (ช่วง 8.7–12.8x, วัดจากราคาเฉลี่ยรายปี ÷ EPS diluted ของปีนั้น) แทน 14x เดิมที่กำหนดเอง · P/E ปัจจุบัน ~14.6x เป็นบริบทเปรียบเทียบเท่านั้น ไม่ใช่ที่มาของเป้า",
-      "ratio=(ROTCE 12.2% − g 5.0%)/(r 10.0% − g 5.0%) = 1.44x; TBVPS $37.94 × 1.44x = $54.63 — ใช้ ROTCE Q1 2569 (ยังไม่รวม upside จากเป้า 16–18% ปี 2570) กับ tangible book value ณ Q1 2569 (ยังไม่ได้ปรับเป็นงบล่าสุด)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~{{analyst.target}} ({{analyst.pct}} · Buy · 17 analysts)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา CFG",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS -2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.32"
-          ],
-          [
-            "P/E ออก",
-            "8.7x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.97"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.78"
-          ],
-          [
-            "P/E ออก",
-            "10.1x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.96"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.98"
-          ],
-          [
-            "P/E ออก",
-            "12.8x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.35"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      37.58,
-      58.4,
-      89.35
-    ]
-  },
-  "_sig": "sha256:0f6e98191b3df0503ad1f0173f87f53f630e12b3ec9bf81be40ba0c74905928a"
+  "_sig": "sha256:4e013b545ac2e5533138808a7fd50c3902f7e2c526a5b884f69959698bcc732d"
 }
