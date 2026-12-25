@@ -12,12 +12,13 @@
       "Diversified REIT",
       "Data Center Growth"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Iron Mountain Q3 2026 earnings release และ supplemental (SEC 8-K, 5 พ.ย. 2569)",
+      "Iron Mountain Q4 2025 และ Q4 2023 earnings releases (SEC 8-K)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "SEC EDGAR (8-K)"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#c57f08",
@@ -93,33 +94,72 @@
     }
   },
   "fundamentals": {
-    "dps": 3.46,
-    "shares": 298000000,
+    "dps": 3.972,
+    "shares": 297833786,
     "beta": 0.9,
-    "ffoBasis": "affo"
+    "ffoBasis": "affo",
+    "ffoPerShare": 5.84,
+    "ebitda": 2888200000,
+    "netDebt": 17784000000
   },
   "legs": [
     {
+      "method": "pffo",
+      "label": "P/AFFO ย้อนหลังของ IRM",
+      "role": "fv",
+      "family": "market",
+      "inputs": {
+        "multiple": 16.26,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2025",
+        "multipleRange": [
+          12.85,
+          21.32
+        ]
+      },
+      "note": "มัธยฐาน 4 ปี (ราคาเฉลี่ยของปี ÷ AFFO/share นิยามปัจจุบัน): 2022 12.85x · 2023 14.23x · 2024 21.32x · 2025 18.30x คูณ AFFO/share TTM $5.84 (Q4/25 $1.44 + 9 เดือนแรก 2569 $4.40)"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/EBITDA ย้อนหลังของ IRM",
+      "role": "fv",
+      "family": "market",
+      "inputs": {
+        "multiple": 16.01,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2025",
+        "multipleRange": [
+          13.79,
+          18.89
+        ]
+      },
+      "note": "มัธยฐาน 4 ปี (ราคาเฉลี่ย × หุ้นปรับลด + หนี้สิ้นปี − เงินสด ไม่รวมหนี้สัญญาเช่าดำเนินงาน ÷ Adjusted EBITDA): 2022 13.79x · 2023 14.75x · 2024 18.89x · 2025 17.27x คูณ Adjusted EBITDA TTM $2.89B หักหนี้สุทธิ $17.78B ณ 30 ก.ย. 2569 · เป็นขายึดตลาดเช่นเดียวกับ P/AFFO นับเป็นตระกูลเดียว"
+    },
+    {
       "method": "ddm",
       "label": "DDM แบบ Gordon",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
         "g": 5,
         "r": 8.5
       },
-      "family": "rg"
+      "note": "ปันผลต่อปี $3.972 (ไตรมาสละ $0.993) · r 8.5% และ g 5% เป็นสมมติฐานของผู้วิเคราะห์ คงเดิมจากรอบก่อน"
     },
     {
       "method": "ddm2",
-      "label": "DDM สองระยะ (ตระกูลเดียวกับวิธี 1)",
+      "label": "DDM สองระยะ",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
-        "d1": 3.737,
+        "d1": 4.29,
         "g1": 8,
         "years1": 3,
         "g2": 4,
         "r": 8.5,
         "horizon": null
       },
-      "family": "rg"
+      "note": "ปันผลโต 8%/ปี 3 ปี แล้ว 4% · ใช้ r ชุดเดียวกับ DDM แบบ Gordon จึงเป็นตระกูลเดียวกัน"
     }
   ],
   "fvWeights": null,
@@ -132,72 +172,65 @@
       "custom:3",
       "custom:4",
       "custom:5",
-      "custom:6",
       "yield",
+      "custom:6",
       "custom:7",
-      "custom:8",
       "beta"
     ],
     "custom": [
       {
-        "label": "P/AFFO (FY25A)",
-        "value": "~22.1x",
-        "note": "AFFO/share $5.17 (FY2025, ตัวเลขจากรายงานเดิม); GAAP P/E ~81x (EPS TTM $1.40) ไม่สื่อความหมาย REIT (D&A สูง)",
-        "tone": "neu"
+        "label": "AFFO/Share Q3 2026",
+        "value": "$1.53",
+        "note": "+16% จาก $1.32 ใน Q3 2025",
+        "tone": "pos"
       },
       {
-        "label": "P/AFFO (FY26E Forward)",
-        "value": "~19.4x",
-        "note": "อิง guidance ที่ปรับขึ้นใน Q2: AFFO/share $5.87–$5.93 (กลาง $5.90)",
+        "label": "AFFO/Share FY2026E",
+        "value": "$5.94–$6.00",
+        "note": "ไกด์ที่ยกขึ้น 5 พ.ย. 2569 (เดิม $5.87–$5.93)",
+        "tone": "pos"
+      },
+      {
+        "label": "AFFO/Share TTM",
+        "value": "$5.84",
+        "note": "ฐานของขา P/AFFO (FY2025 = $5.17)"
+      },
+      {
+        "label": "Revenue Guidance FY26",
+        "value": "$7.95–$8.02B",
+        "note": "Adjusted EBITDA $2.948–$2.978B",
         "tone": "neu"
       },
       {
         "label": "Net Lease-Adjusted Leverage",
         "value": "4.8x",
-        "note": "Q2 2026 — ต่ำสุดนับจากก่อนแปลงเป็น REIT ปี 2014 (ยังเป็นภาระเมื่อ capex data center สูง)",
-        "tone": "pos"
-      },
-      {
-        "label": "AFFO/Share FY2025",
-        "value": "$5.17",
-        "note": "+13.9% YoY จาก $4.54 (FY2024)"
-      },
-      {
-        "label": "AFFO/Share Q2 2026",
-        "value": "$1.44",
-        "note": "+16% YoY (Q2 2026, ประกาศ 5 ส.ค. 2569)",
-        "tone": "pos"
-      },
-      {
-        "label": "AFFO/Share FY2026E",
-        "value": "$5.87–$5.93",
-        "note": "Guidance ที่ยกขึ้น กลาง +14% YoY — Project Matterhorn เร่งตัว",
-        "tone": "pos"
-      },
-      {
-        "label": "Revenue Guidance FY26",
-        "value": "$7.94–$8.01B",
-        "note": "+16% ที่จุดกลาง; Adj. EBITDA $2.945–$2.975B (+15%)",
+        "note": "Q3 2026 (Q3 2025 = 5.0x)",
         "tone": "neu"
       },
       {
-        "label": "Payout Ratio (Div/AFFO)",
-        "value": "~59%",
-        "note": "DPS {{dps}} ÷ AFFO/share FY26E กลาง $5.90 — เหลือพื้นที่ reinvest data center"
+        "label": "หนี้รวม",
+        "value": "$17.97B",
+        "note": "คงที่ 79% · ดอกเบี้ยเฉลี่ย 5.7% · อายุเฉลี่ย 4.4 ปี (ไม่รวมหนี้สัญญาเช่า)",
+        "tone": "neu"
       },
       {
-        "label": "Data Center Growth",
-        "value": "+39% YoY",
-        "note": "Q2 2026: leasing 13 MW, YTD 110 MW, ~325 MW รอ energize ใน 24 เดือน",
+        "label": "Payout (ปันผล/AFFO)",
+        "value": "~67%",
+        "note": "DPS {{dps}} ÷ กลางไกด์ AFFO/share FY26 $5.97"
+      },
+      {
+        "label": "Data Center Leasing",
+        "value": "102.5 MW",
+        "note": "Q3 2026 · YTD 137.5 MW · กำลังก่อสร้าง 317 MW (pre-leased 62%)",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "~298M shares outstanding",
-      "yield": "{{dps}}/share ต่อปี (รายไตรมาส $0.865)",
-      "beta": "ประมาณ — REIT hybrid ผันผวนกว่า storage-only peer"
+      "mcap": "~298M หุ้น",
+      "yield": "{{dps}}/หุ้นต่อปี (ไตรมาสละ $0.993 เพิ่ม 15%)",
+      "beta": "ประมาณ"
     },
-    "hint": "REIT — ใช้ AFFO/share แทน GAAP EPS"
+    "hint": "REIT ส่วนผู้ถือหุ้นติดลบ — ใช้ AFFO ไม่ใช้มูลค่าทางบัญชี"
   },
   "scenarios": {
     "years": 3,
@@ -205,172 +238,65 @@
     "perYear": null,
     "driver": "ffo",
     "exitMetric": "pffo",
+    "exitDp": 0,
     "cases": [
       {
         "growth": 6,
-        "exitMultiple": 16,
-        "divCum": 10.4,
-        "desc": "Data center capex กด FCF, leverage กังวล, multiple หด"
+        "exitMultiple": 13,
+        "divCum": 11.9,
+        "desc": "การลงทุน data center ให้ผลตอบแทนช้า ตัวคูณกลับไปใกล้ระดับปี 2022"
       },
       {
         "growth": 11,
-        "exitMultiple": 19,
-        "divCum": 10.9,
-        "desc": "Project Matterhorn ตามแผน, mix data center เพิ่มต่อเนื่อง"
+        "exitMultiple": 16,
+        "divCum": 12.5,
+        "desc": "data center ส่งมอบตามแผน ตัวคูณกลับสู่ใกล้มัธยฐาน 4 ปี"
       },
       {
         "growth": 15,
-        "exitMultiple": 21,
-        "divCum": 11.5,
-        "desc": "AI/hyperscale demand เร่งตัว, re-rating multiple สู่ระดับ data-center REIT เต็มตัว"
+        "exitMultiple": 20,
+        "divCum": 12.9,
+        "desc": "ความต้องการ data center เร่งตัว ตลาดยังให้ตัวคูณสูงใกล้ปี 2024"
       }
     ],
-    "exitDp": 0,
-    "baseOverride": {
-      "value": 5.16952,
-      "why": "ฐานฉากถอดกลับจากค่าปลายฉากที่พิมพ์"
-    },
-    "note": "การฉายภาพใช้ AFFO/share เป็นตัวชี้วัดหลัก (มาตรฐาน REIT) แทน GAAP EPS ซึ่งถูกกด D&A สูงมาก (GAAP EPS TTM เพียง $1.40) ปันผลรวม 3 ปี สมมติเติบโตช้า ~5%/ปี จากฐาน {{dps}} (IRM ขึ้นปันผลต่อเนื่อง และ payout ~59% ของ AFFO FY26E จำกัดอัตราเร่ง) Leverage (net lease-adjusted 4.8x) ลดลงแล้ว แต่ capex data center หนัก (FCF หลังลงทุนยังติดลบ) เป็นความเสี่ยงหลักที่อาจกด multiple ในกรณี Bear · P/AFFO ขาออก 16x/19x/21x เป็นสมมติฐานของฉาก ไม่ใช่ขาของ FV Base case ประมาณ +27% ใน 3 ปี (ทบต้น ~8%/ปี รวมปันผล จากจุดเข้า) สมเหตุสมผลหาก Project Matterhorn ส่งมอบตามแผนและไม่มี dilution/downgrade เครดิตเพิ่มเติม"
+    "note": "ฐานคือ AFFO/share TTM $5.84 · ปันผลรวม 3 ปีสมมติคงที่ (Bear) หรือโต ~5% (Base) และ ~8% (Bull) ต่อปีจาก {{dps}} · ตัวคูณขาออกอิงช่วง P/AFFO ที่วัดได้ (12.85x–21.32x) เป็นสมมติฐานของฉาก"
   },
   "analyst": {
-    "target": 146.2,
-    "n": null,
+    "target": 137.83,
+    "n": 12,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ตามราคาปิดสิ้นเดือน IRM เริ่มกราฟที่ <b>$102.95 (ต.ค. 68)</b> ก่อนปรับฐานลงจุดต่ำสุดของกราฟที่ <b>$82.95 (ธ.ค. 68)</b> ต้นปี 69 ฟื้นตัวชัดเจน และ <b>เม.ย. 69 ปิดสิ้นเดือนที่ $125.99</b> หลังผลประกอบการ Q1/2026 ออกมาดี แตะจุดสูงสุดของกราฟที่ <b>$128.25 (พ.ค. 69)</b> ก่อนย่อตัวลงมาซื้อขายที่ {{px}} ณ {{priceDate}} หลังผลประกอบการ Q2/2026 (AFFO/share $1.44, +16% YoY) และการยก guidance ทั้งปี ตลาดไม่ได้ขยับขึ้นตามอีก",
-    "valuation": "<b>ข้อจำกัดสำคัญ: ตระกูลสมมติฐานเดียว (single-family valuation)</b> — ทั้งสองวิธีใช้ r 8.5% จึงนับเป็นเสียงเดียว และค่า FV ไวต่อ r/g มาก: ถ้า r = 8.0% วิธี 1 ขึ้นเป็น $121.10 (MOS พลิกเป็นบวก) ถ้า r = 9.0% ลงเหลือ $90.83 ครั้งนี้ตัดวิธี P/AFFO เดิม (17x / 18.5x / 19.5x) ออกจาก FV เพราะตัวคูณเป็นค่าที่ตั้งเองไม่มีมัธยฐานย้อนหลังที่วัดได้ (P/E มัธยฐานของ IRM ใช้ไม่ได้ กำไรใกล้ศูนย์) และวิธี FCF/DCF ทำไม่ได้เพราะ FCF หลังลงทุนเป็นลบ (TTM −$436M ตาม StockAnalysis) — เป้านักวิเคราะห์อยู่นอก FV เป็นเพียงบริบท ค่าเฉลี่ย 2 วิธี = $96.47 ปัดเป็น <b>$96.5</b> — ต่ำกว่าราคาตลาดปัจจุบัน {{px}} ซึ่งเทรดที่ P/AFFO ~19.4x บนกลางไกด์ FY26 บ่งชี้ว่าตลาดจ่ายพรีเมียมให้ growth data center เกินกว่าที่ปันผลปัจจุบันรองรับ ใช้ปันผลแทน GAAP P/E เพราะ IRM มี D&A สูงจากทั้งพอร์ต real estate และ digital infrastructure ทำให้ GAAP EPS ต่ำกว่ากระแสเงินสดจริงมาก",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} ({{mos}}) — ซื้อขายในโซน \"ตึงเกินมูลค่าเหมาะสม\" ตาม DDM ที่สมมติ r 8.5% / g 5% โซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} (ใกล้จุดต่ำสุด 52 สัปดาห์ $77.77) เป็นจุดสะสมที่ปลอดภัยกว่าสำหรับ value investor เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) สูงกว่า Fair Value มาก เพราะตลาดให้น้ำหนัก growth momentum ของ AFFO (+14% ปี 2026) มากกว่าสูตรปันผลที่ FV ใช้ — ไม่ได้นำเป้านี้มาเป็นขาของ FV",
-    "mos": "<b>ไม่มี Margin of Safety</b><br>ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} → ตามเกณฑ์ value investor ถือว่า <b>ตึง</b> ยังไม่ใช่จุดซื้อที่ปลอดภัย รอย่อตัวก่อน",
-    "verdictHeadline": "คุณภาพดี แต่ราคาตึง — รอย่อสะสม",
-    "verdictBody": "Iron Mountain เป็น hybrid REIT ที่ผสาน records/document storage ซึ่งมี moat แข็งแกร่งจาก 225,000+ enterprise customers เข้ากับ data center REIT ที่กำลังเติบโตเร็วผ่าน Project Matterhorn (>30% YoY) ผลประกอบการ Q1 2026 ยืนยันโมเมนตัมด้วย AFFO/share $1.43 (+22% YoY) เกิน guidance และบริษัทยกเป้า FY2026 ขึ้นเป็น AFFO/share $5.79–$5.86 อย่างไรก็ตาม ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} ที่ประเมินจาก DDM (ตระกูลสมมติฐานเดียว ไวต่อ r/g) MOS จึงติดลบ ({{mos}}) ยังไม่ใช่จุดซื้อที่ปลอดภัยตามเกณฑ์ value investor แม้เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) จะบ่งชี้ upside หาก growth story ดำเนินต่อ ผลไตรมาส 2 ยกไกด์ทั้งปีและ leverage ลดลงเหลือ 4.8x ช่วยคุณภาพ แต่ยังไม่พอให้ราคาต่ำกว่า FV กลยุทธ์: ผู้ถืออยู่แล้วถือต่อรับปันผล ~{{yield}} + growth, นักลงทุนใหม่รอย่อสู่โซน MOS 20% ({{mos20}}) หรืออย่างน้อยใกล้ Fair Value ({{fv}}) ก่อนเริ่มสะสม",
-    "strategy": "ถือต่อสำหรับผู้มีอยู่แล้ว (data center growth + ปันผล ~{{yield}}) — นักลงทุนใหม่รอย่อสู่ใกล้ Fair Value {{fv}} หรือโซน MOS 20% ({{mos20}}) เพื่อ margin of safety ที่ดีกว่า; ติดตาม leverage (Net Debt/EBITDA) และความคืบหน้า Project Matterhorn เป็นตัวชี้วัดหลักในไตรมาสถัดไป",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com / Yahoo Finance / Iron Mountain Q1 2026 & FY2025 Earnings Releases (SEC 8-K)"
+    "chart": "ราคา {{chg}} ซื้อขายที่ {{px}} ณ {{priceDate}} ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ขณะที่ผลประกอบการ Q3 2026 (ประกาศ 5 พ.ย. 2569) ให้ AFFO/share $1.53 (+16% YoY) พร้อมยกไกด์ทั้งปีและเพิ่มปันผล 15%",
+    "valuation": "<b>วิธีประเมิน:</b> สองตระกูลถ่วงเท่ากัน — ตระกูลยึดตลาด (P/AFFO และ EV/EBITDA ย้อนหลังของ IRM เอง สองขานี้อิงราคาตลาดในอดีตทั้งคู่) และตระกูล (r,g) (DDM สองแบบ นับเป็นหนึ่งเสียง) ได้ FV <b>{{fv}}</b> (กรอบ {{fvLow}}–{{fvHigh}}) · <b>ความไว:</b> P/AFFO ช่วง 12.85x–21.32x ให้ขานั้น ~$75–$125 · EV/EBITDA 13.79x–18.89x ให้ ~$74–$124 · DDM แบบ Gordon ที่ r 9.0% ลดเหลือ ~$104 และที่ r 8.0% ขึ้นเป็น ~$139 · ประวัติตัวคูณมีเพียง 4 ปีและกว้าง (ตลาดปรับมุมมองต่อ data center ในปี 2024) · ไม่ใช้ DCF เพราะ capex เติบโตสูงกว่า AFFO (9 เดือนแรก capex รวม $1.71B เทียบ AFFO $1.32B) และไม่ใช้ P/BV เพราะส่วนผู้ถือหุ้นติดลบ (−$1.06B)",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) สูงกว่า FV เพราะให้น้ำหนักการเติบโตของ data center มากกว่าตัวคูณในอดีต — ไม่ใช้เป็นขาของ FV",
+    "mos": "<b>ไม่มี Margin of Safety</b><br>ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} จึงยังไม่ใช่จุดซื้อที่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "ผลประกอบการแข็งแรง แต่ราคาสูงกว่ามูลค่าประเมิน",
+    "verdictBody": "Iron Mountain ผสานธุรกิจจัดเก็บเอกสารที่มีรายได้ประจำเข้ากับ data center ที่โตเร็ว Q3 2026 รายได้ $1.99B, Adjusted EBITDA $748M, AFFO/share $1.53 (+16% YoY) และยกไกด์ FY2026 เป็น AFFO/share $5.94–$6.00 พร้อมเพิ่มปันผล 15% อย่างไรก็ตามราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) FV ขยับขึ้นจากรอบก่อนเพราะปันผลที่สูงขึ้น ขณะที่ขายึดตลาดที่เพิ่มเข้ามาให้ค่าต่ำกว่า DDM กลยุทธ์: ผู้ถืออยู่แล้วถือรับปันผล ~{{yield}} ผู้ลงทุนใหม่รอให้ราคาเข้าใกล้ {{fv}} หรือโซน MOS 20% ({{mos20}})",
+    "strategy": "ถือต่อสำหรับผู้มีอยู่แล้ว (ปันผล ~{{yield}} และการเติบโตของ AFFO) — ผู้ลงทุนใหม่รอใกล้ {{fv}} หรือโซน MOS 20% ({{mos20}}) · ติดตาม leverage, capex และอัตรา pre-lease ของ data center",
+    "disclaimerSources": "แหล่งข้อมูล: Iron Mountain Q3 2026 earnings release และ supplemental, Q4 2025 และ Q4 2023 earnings releases (SEC 8-K) · StockAnalysis.com · Yahoo Finance"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี — DDM ตระกูลเดียว (REIT)",
-    "disclaimerAssump": " P/AFFO เป้าหมาย, อัตราเติบโต AFFO (g), และความคืบหน้า Project Matterhorn ในอนาคต"
+    "valHint": "P/AFFO และ EV/EBITDA ย้อนหลัง + DDM (สองตระกูลถ่วงเท่ากัน)",
+    "disclaimerAssump": " ตัวคูณย้อนหลัง, อัตราเติบโต AFFO และปันผล, r และ g"
   },
   "catalysts": [
-    "<b>Project Matterhorn (Data Center):</b> segment โต >30% YoY ดึง multiple ทั้งบริษัทขึ้น; สัดส่วนรายได้เพิ่มจาก ~35% สู่ ~45%+ ในไม่กี่ปีข้างหน้า",
-    "<b>Records Management Moat:</b> 225,000+ enterprise customers, contractual recurring revenue, switching cost สูง (ทำลาย/ย้ายเอกสารต้องผ่าน IRM)",
-    "<b>Q2 2026:</b> AFFO/share $1.44 (+16% YoY); ยก FY2026 guidance เป็น AFFO/share $5.87–$5.93 (+14% midpoint), ตามที่ประกาศ 5 ส.ค. 2569",
-    "<b>AI Infrastructure Demand:</b> hyperscale/colocation demand ต่อเนื่องหนุน data center pipeline ทั่วโลก",
-    "<b>Revenue Guidance แข็งแกร่ง:</b> FY2026 revenue $7.94–$8.01B (+16% midpoint), Adjusted EBITDA $2.945–$2.975B (+15%)",
-    "<b>Analyst Consensus Positive:</b> 10 นักวิเคราะห์ เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) เรทติ้ง Buy — เป็นบริบท ไม่ใช่ส่วนหนึ่งของ FV"
+    "<b>Q3 2026:</b> AFFO/share $1.53 (+16% YoY) และไกด์ FY2026 ยกเป็น $5.94–$6.00 (ประกาศ 5 พ.ย. 2569)",
+    "<b>Data Center Leasing:</b> ลงนาม 102.5 MW ใน Q3 รวม 137.5 MW ใน 9 เดือนแรก",
+    "<b>Pipeline:</b> กำลังก่อสร้าง 317 MW (pre-leased 62%) และที่ดิน/โครงการรอพัฒนา 512 MW",
+    "<b>ธุรกิจเติบโต:</b> data center, digital และ ALM รวมกันโตมากกว่า 30% YoY ใน Q3",
+    "<b>ปันผล:</b> ไตรมาสละ $0.993 เพิ่ม 15% จ่าย 6 ม.ค. 2570",
+    "<b>Q4 Outlook:</b> บริษัทคาดรายได้ ~$2.03B และ AFFO/share ~$1.57"
   ],
   "risks": [
-    "<b>Leverage และหนี้:</b> หนี้รวม ~$19.9B (TTM) แม้ net lease-adjusted leverage 4.8x ลดลง จำกัดความยืดหยุ่นทางการเงินหากดอกเบี้ยขึ้นต่อ",
-    "<b>ปันผลสูงกว่า FCF:</b> ปันผลจ่ายจริง ~$1.0B (TTM) มากกว่ากระแสเงินสดอิสระหลังลงทุน (ติดลบ) — ต้องพึ่ง debt/equity เพิ่ม",
-    "<b>Data Center Capex หนัก:</b> Project Matterhorn ต้องการเงินทุนต่อเนื่องสูง; หาก funding cost เพิ่ม yield spread แคบลง",
-    "<b>Valuation ตึงแล้ว:</b> ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} ({{mos}}) สะท้อนว่าตลาด price-in growth ไปมากแล้ว ความเสี่ยงขาลงหาก guidance พลาด",
-    "<b>ธุรกิจ Records โตช้า:</b> ~55–65% ของรายได้ยังเป็น physical storage/records ที่โต low-single-digit เป็น drag ต่อ growth รวม",
-    "<b>การแข่งขัน Data Center:</b> Digital Realty, Equinix, และ hyperscaler self-build อาจกดดัน pricing/market share ระยะยาว"
+    "<b>หนี้สูง:</b> หนี้รวม ~$17.97B (ไม่รวมหนี้สัญญาเช่า) leverage 4.8x และดอกเบี้ยลอยตัว 21%",
+    "<b>Capex หนัก:</b> 9 เดือนแรกลงทุน $1.71B สูงกว่า AFFO — ยังต้องพึ่งแหล่งทุนภายนอก",
+    "<b>ส่วนผู้ถือหุ้นติดลบ:</b> −$1.06B ณ 30 ก.ย. 2569",
+    "<b>ราคาเกินมูลค่าประเมิน:</b> {{px}} เทียบ {{fv}} (MOS {{mos}}) หากการเติบโตพลาดเป้า ตัวคูณอาจหด",
+    "<b>ธุรกิจเอกสารโตช้า:</b> การเปลี่ยนสู่ดิจิทัลเป็นแรงกดระยะยาว",
+    "<b>การแข่งขัน Data Center:</b> ผู้ให้บริการรายใหญ่และ hyperscaler ที่สร้างเองอาจกดดันราคาเช่า"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "DPS $3.46 × (1+5%) = D1 $3.633 ÷ (r 8.5% − g 5.0%) = $103.80 — r และ g เป็นสมมติฐานของผู้วิเคราะห์ (g 5% ต่ำกว่าการขึ้นปันผลปีล่าสุด +12.6% และ AFFO guide +14%)",
-      "ปันผลโต 8%/ปี 3 ปี: D1 $3.737 · D2 $4.036 · D3 $4.359 จากนั้น g 4% → D4 $4.533; TV ณ ปีที่ 3 = $4.533 ÷ (8.5% − 4%) = $100.73; PV = $3.44 + $3.43 + ($4.359 + $100.73) ÷ 1.085³ $82.27 = $89.14 ต่อหุ้น — r 8.5% ชุดเดียวกับวิธี 1 จึงนับเป็นเสียงเดียวกัน"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$146 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "AFFO +6%/ปี",
-        "rows": [
-          [
-            "AFFO ปี 3",
-            "~$6.16"
-          ],
-          [
-            "P/AFFO ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.40"
-          ]
-        ]
-      },
-      {
-        "head": "AFFO +11%/ปี",
-        "rows": [
-          [
-            "AFFO ปี 3",
-            "~$7.07"
-          ],
-          [
-            "P/AFFO ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.90"
-          ]
-        ]
-      },
-      {
-        "head": "AFFO +15%/ปี",
-        "rows": [
-          [
-            "AFFO ปี 3",
-            "~$7.86"
-          ],
-          [
-            "P/AFFO ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.50"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      98.5,
-      134.3,
-      165.05
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • AFFO ฐาน ~$5.17/share • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา IRM",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 96.5,
-    "fvRange": [
-      89.14,
-      103.8
-    ],
-    "legValues": [
-      null,
-      89.14
-    ]
-  },
-  "_sig": "sha256:3db1fd965123f91aa997aa56ca01fb3a77cb16d616576fa14d1ee1b4ba908fcb"
+  "_sig": "sha256:cf4a1a21279c7b697c1f963fc0288530e9f27e0dcca7cff7fa262068ca698b03"
 }
