@@ -7,17 +7,17 @@
   "meta": {
     "company": "Raymond James Financial",
     "exchange": "NYSE",
-    "sub": "Wealth management & investment banking • 8,700+ financial advisors • Raymond James Bank • Capital markets • St. Petersburg, FL",
+    "sub": "Wealth management & investment banking • Private Client Group • Raymond James Bank • Capital Markets • Asset Management • St. Petersburg, FL",
     "headerTags": [
       "Financial Services",
       "Wealth Management"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Raymond James FY2026 earnings release (8-K, 28 ต.ค. 2569)",
       "StockAnalysis.com",
-      "Finviz.com"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#004B87",
@@ -93,36 +93,44 @@
     }
   },
   "fundamentals": {
-    "eps": 11.48,
-    "dps": 2.16,
-    "bvps": 64.56,
-    "shares": 192361711,
-    "epsForward": 12.13,
-    "netIncome": 2299000000,
-    "roe": 18.42,
-    "revenue": 15240000000,
-    "netMargin": 15.1,
-    "debtToEquity": 0.48,
-    "epsBasis": "gaap-ttm"
+    "eps": 12.41,
+    "dps": 2.4,
+    "bvps": 68.38,
+    "tbvps": 55.96,
+    "shares": 191128182,
+    "epsForward": 14.19,
+    "netIncome": 2370000000,
+    "roe": 18.7,
+    "revenue": 15790000000,
+    "netMargin": 15,
+    "debtToEquity": 0.46,
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (TTM)",
+      "label": "P/E (Adjusted EPS × มัธยฐาน 5 ปีงบ)",
+      "family": "market",
       "inputs": {
-        "multiple": 13.1,
+        "multiple": 12.8,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "มัธยฐาน P/E แบบ adjusted ของ RJF เอง FY2022–FY2026 (ราคาเฉลี่ยของปีงบ ÷ adjusted diluted EPS ของปีนั้น): 13.5x · 12.6x · 11.6x · 14.7x · 12.8x — ฐานเดียวกับตัวตั้ง"
     },
     {
       "method": "pbv",
-      "label": "Justified P/BV",
+      "label": "Justified P/TBV (Adjusted ROTCE)",
+      "family": "rg",
       "inputs": {
         "g": 6,
         "r": 10
       },
-      "family": "rg"
+      "override": {
+        "bvps": 55.96,
+        "roe": 23,
+        "why": "หุ้นโบรกเกอร์-ธนาคาร ใช้ tangible book ($55.96) คู่กับ adjusted ROTCE FY2026 23.0% ตามงบบริษัท"
+      },
+      "note": "P/TBV เหมาะสม = (ROTCE 23.0% − g 6%) ÷ (r 10% − g 6%) = 4.25x × TBVPS $55.96 · r = rf 4.98% (UST 10 ปี ปิด 18 ธ.ค. 2569) + β 0.92 × ERP 5% (สมมติฐานของเรา) ≈ 9.6% ปัดขึ้นเป็น 10% · g เป็นสมมติฐาน"
     }
   ],
   "fvWeights": null,
@@ -135,6 +143,7 @@
         "tone": "none"
       },
       "pbv",
+      "ptbv",
       "netIncome",
       "eps",
       "bvps",
@@ -145,18 +154,19 @@
       "debtToEquity"
     ],
     "notes": {
-      "mcap": "~192.4 ล้านหุ้น (คงเหลือ)",
-      "peForward": "FY2026E EPS $12.13",
-      "netIncome": "+8.1% vs FY2025 ($2,127M)",
-      "eps": "FY2025: $10.30 · FY2024: $9.70",
-      "bvps": "Total Equity $12.6B",
-      "roe": "ROE TTM คุณภาพสูงสำหรับ IB/WM",
-      "revenue": "FY2025: $14.02B · TTM โต +10.7% YoY",
-      "netMargin": "FY2025: 15.2% · FY2024: 16.1%",
-      "yield": "$0.54/ไตรมาส = {{dps}}/ปี",
-      "debtToEquity": "งบดุลอนุรักษ์นิยม"
+      "mcap": "~191.1 ล้านหุ้น (คงเหลือ)",
+      "pe": "บน adjusted EPS $12.41 (GAAP $11.91)",
+      "peForward": "consensus FY2027E EPS $14.19",
+      "netIncome": "GAAP ถึงผู้ถือหุ้นสามัญ FY2026 (~+11% จาก FY2025)",
+      "eps": "Adjusted FY2026 · FY2025 $10.66 · FY2024 $10.05 · GAAP $11.91",
+      "bvps": "TBVPS $55.96",
+      "roe": "ROCE FY2026 · adjusted ROTCE 23.0%",
+      "revenue": "Net revenues FY2026 +12% YoY",
+      "netMargin": "กำไรสามัญ ÷ net revenues",
+      "yield": "$0.60/ไตรมาส (ประกาศ 2 ธ.ค. 2569) = {{dps}}/ปี",
+      "debtToEquity": "ตาม StockAnalysis"
     },
-    "hint": "ข้อมูล TTM ณ มิ.ย. 2569"
+    "hint": "งบปีงบ FY2026 สิ้นสุด 30 ก.ย. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -168,155 +178,111 @@
       {
         "growth": 3,
         "exitMultiple": 11,
-        "divCum": 6.48,
-        "desc": "ตลาดซบ, M&A ชะลอ, rate cut กด NII"
+        "divCum": 7.2,
+        "desc": "ตลาดซบ ดีล M&A ชะลอ ดอกเบี้ยลงกด NII"
       },
       {
         "growth": 10,
         "exitMultiple": 13,
-        "divCum": 6.48,
-        "desc": "advisor โต, wealth management ขยาย, NII ทรงตัว"
+        "divCum": 7.2,
+        "desc": "สินทรัพย์ลูกค้าโตต่อ NII ทรงตัว ซื้อหุ้นคืนตามแผน"
       },
       {
         "growth": 15,
         "exitMultiple": 15,
-        "divCum": 6.48,
-        "desc": "M&A บูม, ดอกเบี้ยสูงหนุน NII, market share เพิ่ม"
+        "divCum": 7.2,
+        "desc": "ดีล M&A บูม ตลาดหนุน fee ซื้อหุ้นคืนเต็มวงเงิน"
       }
     ],
     "exitDp": 0,
-    "note": "ผลตอบแทนขึ้นอยู่กับ (1) ความสามารถรักษา EPS growth 10%+ ซึ่ง RJF ทำได้ต่อเนื่อง (FY2021–FY2025 CAGR ~12%) (2) multiple ปลาย — P/E ปลายทาง 11–15x (มัธยฐานประวัติ {{peForward}}) สมเหตุสมผลถ้า ROE ยืนเหนือ 17% (3) ดอกเบี้ยในระบบที่กระทบ Raymond James Bank (NII คิดเป็น ~25% รายได้รวม) ปันผลรวม 3 ปี ~$6.48 ({{dps}}/ปี) ใกล้เคียงทุกสถานการณ์"
+    "note": "จุดตั้งต้นคือ adjusted EPS FY2026 $12.41 · consensus FY2027E $14.19 และ FY2028E $16.42 สูงกว่าฉาก Base ของเรา (+10%/ปี) · P/E ปลายทาง 11–15x ครอบช่วง adjusted P/E 5 ปีงบที่ 11.6–14.7x · ปันผลคิดคงที่ {{dps}}/ปี"
   },
   "analyst": {
-    "target": 186,
-    "n": null,
+    "target": 180.07,
+    "n": 14,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "หุ้น RJF ย้อนหลัง 1 ปี (ต.ค. 2568 – ก.ย. 2569) แกว่งในกรอบ $143–$178 ช่วง ก.พ.–พ.ค. 2569 ตลาดกังวลภาวะดอกเบี้ยสูงนาน กดราคาลงสู่ $143–$153 ก่อนฟื้นแรงในช่วง ก.ค.–ส.ค. 2569 ขึ้นแตะ $176–$178 แล้วย่อลงมาเล็กน้อยในเดือน ก.ย. ราคาปัจจุบัน {{px}} ต่ำกว่าจุดสูงสุด 52 สัปดาห์ที่ $182.73 ผลตอบแทนรอบปีดูป้ายที่หัวรายงาน",
-    "valuation": "FV = เฉลี่ยสองตระกูลที่ต่างกัน 1.33 เท่า (ไม่เกิน {{ps}} เท่า) — P/E ที่ยึดมัธยฐานประวัติให้ค่าต่ำ ส่วน Justified P/BV ให้ค่าสูงเพราะ ROE ปัจจุบันสูงและ g 6% เป็นสมมติฐาน ผู้อ่านควรถือ Justified P/BV เป็นขอบบนที่ไวต่อ r/g (ถ้า g 5% ได้ราว $173 ⇒ FV ราว $162) เป้าเฉลี่ยนักวิเคราะห์ $186 (13 คน) ไม่ได้ใช้เป็นขาของ FV เป็นเพียงข้อมูลเทียบ ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} ได้ MOS {{mos}} · Forward P/E FY2026E ($12.13) เป็นตระกูล P/E เดียวกันจึงไม่นับเป็นเสียงแยก",
-    "gauge": "ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} ส่วนต่างสะท้อนที่ MOS {{mos}} โซนน่าสนใจ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} ซึ่งใกล้/ต่ำกว่า 52W low ที่ $138.82 เป้าเฉลี่ยนักวิเคราะห์ $186 (13 คน, consensus Buy) สูงกว่า FV ของเรา จึงเป็นเพียงข้อมูลเทียบ ไม่ได้ใช้ในการคำนวณ",
-    "mos": "MOS ต่ำ — ราคาใกล้ Fair Value ยังไม่มีส่วนลดเพียงพอ",
-    "verdictHeadline": "RJF — คุณภาพดี ราคาใกล้มูลค่าเหมาะสม",
-    "verdictBody": "Raymond James Financial เป็นหนึ่งในบริษัทบริหารความมั่งคั่งชั้นนำของสหรัฐฯ ที่มีวัฒนธรรมอนุรักษ์นิยม ROE ยืนเหนือ 17% และ EPS โต ~12% CAGR FY2021–FY2025 — คุณภาพธุรกิจเหนือ peer ส่วนใหญ่ อย่างไรก็ตาม ราคาปัจจุบัน {{px}} ใกล้ Fair Value {{fv}} (MOS {{mos}}) ซึ่งยังไม่มีส่วนเผื่อเพียงพอ นักลงทุนสายคุณค่าควรรอจังหวะราคาอ่อนตัวสู่โซน MOS 20% ที่ {{mos20}} ก่อนสะสม",
-    "strategy": "RJF เป็นหุ้นคุณภาพที่ควรติดตาม ทยอยสะสมเมื่อราคาต่ำกว่า {{fv}} และรอโซน MOS 20% ที่ {{mos20}} (MOS 30% ที่ {{mos30}}) ที่ให้ส่วนเผื่อความปลอดภัยเพียงพอ ผู้ถือหุ้นระยะยาวที่ซื้อราคาต่ำกว่านี้สามารถถือต่อได้ เนื่องจากธุรกิจยังเติบโตดี",
-    "disclaimerSources": "ข้อมูล ณ 21 ก.ย. 2569 · แหล่งที่มา: Yahoo Finance (ราคา/กราฟ/52W range), StockAnalysis.com (งบการเงิน/EPS/BVPS/analyst targets), Finviz.com (ROE/P/BV/D/E/forward P/E)"
+    "chart": "ราคาปัจจุบัน {{px}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ผลตอบแทนรอบปี {{chg}} ขณะที่ FY2026 (สิ้นสุด 30 ก.ย. 2569) บริษัทรายงาน net revenues และกำไรต่อหุ้นทำสถิติสูงสุด",
+    "valuation": "FV {{fv}} คือค่าเฉลี่ยของสองตระกูล: P/E {{leg1}} (ยึดตลาด — adjusted EPS × มัธยฐานของตัวเอง) และ Justified P/TBV {{leg2}} (ขึ้นกับ r/g) ห่างกันราว 1.5 เท่า ส่วนลดเกือบทั้งหมดมาจากขา r/g ถ้าดูขา P/E อย่างเดียว ราคาอยู่ใกล้มูลค่าเหมาะสมแล้ว · ความไวของขา Justified P/TBV: r 10.5% ได้ราว $211 · r 9.5% ได้ราว $272 · g 5% ได้ราว $201 · g 4% ได้ราว $177 (FV รวมราว $168) · ROTCE 21.1% (ระดับ FY2022) ได้ราว $211 · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (14 คน) ใช้เทียบเท่านั้น",
+    "gauge": "ราคา {{px}} เทียบ FV {{fv}} (กรอบสองวิธี {{fvLow}}–{{fvHigh}}) MOS {{mos}} · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ส่วนลดขึ้นกับสมมติฐาน g ของขา Justified P/TBV — ขา P/E เพียงอย่างเดียวให้ส่วนลดบางมาก",
+    "verdictHeadline": "RJF — ธุรกิจคุณภาพ ส่วนลดขึ้นกับสมมติฐานการเติบโต",
+    "verdictBody": "FY2026 RJF ทำ net revenues $15.79B (+12%) adjusted EPS $12.41 (+16%) และ adjusted ROTCE 23.0% สินทรัพย์ลูกค้า $1.94 ล้านล้าน เมื่อเทียบ FV {{fv}} ราคา {{px}} ให้ MOS {{mos}} แต่ FV นี้พึ่งขา Justified P/TBV ({{leg2}}) มาก ขา P/E ที่ยึดประวัติของหุ้นเองให้เพียง {{leg1}} ผู้ที่ไม่เชื่อว่าการเติบโตระยะยาว 6% ทำได้ควรมองว่าหุ้นราคาใกล้เหมาะสม",
+    "strategy": "ทยอยสะสมได้เมื่อราคาใกล้หรือต่ำกว่าขา P/E ({{leg1}}) ซึ่งไม่ต้องพึ่งสมมติฐาน g · โซน MOS 20% จาก FV รวมคือ {{mos20}} · ติดตามงบ Q1 FY2027 (คาด 27 ม.ค. 2570) เรื่อง NII, NIM และต้นทุนที่ไม่ใช่ค่าตอบแทน",
+    "disclaimerSources": "ข้อมูล ณ 25 ธ.ค. 2569 · แหล่งที่มา: Raymond James FY2026 earnings release และ FY2023–FY2024 releases (adjusted EPS/ROTCE/BVPS/TBVPS), ประกาศปันผล 2 ธ.ค. 2569, StockAnalysis.com (งบ/forecast/beta/เป้านักวิเคราะห์), Yahoo Finance (ราคา/กราฟ/52 สัปดาห์)"
   },
   "text": {
-    "valHint": "2 ตระกูลอิสระ (P/E + Justified P/BV)",
+    "valHint": "P/E (ตลาด) + Justified P/TBV (r/g) น้ำหนักเท่ากัน",
     "chartHint": "ราคาจริงรายเดือน (Yahoo Finance)"
   },
   "catalysts": [
-    "<b>Wealth Management Tailwind:</b> สินทรัพย์ภายใต้การจัดการ (AUM) เพิ่มขึ้นต่อเนื่องจาก Baby Boomer retirement wave; 8,700+ advisors เป็นฐานรายได้ recurring ที่มั่นคง",
-    "<b>Raymond James Bank NII:</b> รายได้ดอกเบี้ยสุทธิจากธนาคารในเครือ (~25% รายได้รวม) ยังสูงในสภาพแวดล้อมดอกเบี้ยยืน; credit quality แข็งแกร่ง",
-    "<b>Capital Markets Revival:</b> M&A และ IPO ที่เริ่มฟื้นตัวปี 2569 หนุนรายได้ investment banking ซึ่งเป็น high-margin segment",
-    "<b>Share Buyback คุ้มค่า:</b> หุ้นถัวเฉลี่ยลดจาก 217M (FY2023) เหลือ 200M (TTM) (−8%) buyback ที่ราคาต่ำกว่า FV เพิ่ม EPS per share อย่างมีประสิทธิภาพ",
-    "<b>Conservative Culture = Lower Tail Risk:</b> วัฒนธรรมบริษัทระมัดระวัง ไม่มีการเทรดเพื่อบัญชีตัวเอง (prop trading) ทำให้ downside จำกัดกว่า bulge bracket ในวิกฤต",
-    "<b>EPS Visibility สูง:</b> Fee-based revenue จาก PCG (Private Client Group) ~70% รายได้รวม คาดการณ์ง่ายกว่า market-sensitive peers"
+    "<b>ฐานสินทรัพย์ลูกค้าทำสถิติ:</b> client assets $1.94 ล้านล้าน และ PCG fee-based $1.16 ล้านล้าน (+15% YoY) หนุนรายได้ค่าธรรมเนียม บริษัทระบุว่า Q1 FY2027 ค่าธรรมเนียม asset management เพิ่มราว 1% จาก Q4",
+    "<b>เงินใหม่จากที่ปรึกษา:</b> PCG ในสหรัฐฯ มีสินทรัพย์ใหม่สุทธิ $98.3B ใน FY2026 (6.4% ของฐานต้นปี)",
+    "<b>สินเชื่อ Raymond James Bank โต:</b> net loans $57.5B (+11%) โดย securities-based loans $26.2B (+32%)",
+    "<b>ซื้อหุ้นคืน:</b> FY2026 ซื้อคืน $1.25B ที่เฉลี่ย $156 · บอร์ดอนุมัติวงเงินใหม่ $2B เมื่อ 2 ธ.ค. 2569 และขึ้นปันผล 11% เป็น $0.60/ไตรมาส",
+    "<b>Capital Markets:</b> investment banking Q4 $361M (+17%) ผู้บริหารระบุ pipeline แข็งแรงเข้าสู่ FY2027",
+    "<b>เงินกองทุนหนา:</b> total capital ratio 24.2% และ tier 1 leverage 12.1% รองรับการเติบโตและการคืนทุน"
   ],
   "risks": [
-    "<b>ดอกเบี้ยขาลง กด NII:</b> หาก Fed ลดดอกเบี้ยมากกว่าคาด Raymond James Bank จะเผชิญ margin compression กดรายได้ส่วนที่เป็น interest income",
-    "<b>Market Downturn ลดค่า AUM:</b> รายได้ asset management ผูกกับ AUM — ตลาดหุ้นร่วงแรง (เช่น −20%+) จะกด fee โดยตรง แม้ RJF มีส่วน fixed-fee ช่วยกันชน",
-    "<b>Advisor Recruitment Competition:</b> สงครามชิงตัว advisor กับ LPL Financial, Merrill Lynch อาจกดดันต้นทุน; ถ้า top advisor ย้ายออก ก็นำ AUM ไปด้วย",
-    "<b>Regulatory & Compliance:</b> กฎระเบียบใหม่ (Regulation Best Interest, fiduciary rules) เพิ่มต้นทุน compliance และอาจจำกัดโมเดลรายได้บางส่วน",
-    "<b>Valuation Premium จำกัด Upside:</b> ราคาปัจจุบันใกล้ FV (MOS {{mos}}) ทำให้ margin of error น้อย — ข่าวลบเล็กน้อยอาจทำให้ราคาร่วงต่ำกว่า FV ได้ง่าย",
-    "<b>Concentration ใน US Market:</b> รายได้หลักมาจากตลาดสหรัฐฯ เกือบ 100% การชะลอตัวเศรษฐกิจสหรัฐฯ กระทบรายได้ทุก segment พร้อมกัน"
+    "<b>NIM หด:</b> net interest margin Q4 อยู่ที่ 2.60% ลดลง 11bp ทั้ง YoY และ QoQ หากดอกเบี้ยลง รายได้ดอกเบี้ยและ cash sweep จะถูกกด",
+    "<b>ต้นทุนเพิ่ม:</b> บริษัทประเมินค่าใช้จ่ายที่ไม่ใช่ค่าตอบแทน FY2027 เพิ่มราว 8% เป็นประมาณ $2.5B (รวมผลจากดีลที่ซื้อใน FY2026)",
+    "<b>ตลาดหุ้นปรับลง:</b> ค่าธรรมเนียมผูกกับมูลค่าสินทรัพย์ลูกค้า และรายได้ investment banking ผันตามวัฏจักรตลาดทุน",
+    "<b>คุณภาพสินเชื่อ:</b> สินเชื่อธนาคารโตเร็ว โดยเฉพาะ securities-based loans หากหลักประกันร่วงแรงอาจต้องตั้งสำรองเพิ่ม (Q4 ยังกลับสำรองสุทธิ $8M)",
+    "<b>แข่งดึงตัวที่ปรึกษา:</b> ค่าคอมและค่าสรรหากดกำไร PCG — Q4 รายได้ PCG โต 15% แต่กำไรก่อนภาษีโต 10%",
+    "<b>สมมติฐาน valuation:</b> ขา Justified P/TBV ไวต่อ r/g มาก ราคาตลาดปัจจุบันสะท้อน r ที่สูงกว่าเรา (ราว 12% ที่ g 6%) หรือ g ที่ต่ำกว่า"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $11.48 (TTM) × P/E เป้าหมาย 13.1x — มัธยฐาน P/E ย้อนหลัง 5 ปีงบ (FY2021–FY2025: 11.8x–15.2x) ของ RJF เอง วัดจากราคาเฉลี่ยงวด ÷ EPS diluted ที่มาจากประวัติ ไม่ได้ลอกจาก P/E ปัจจุบัน",
-      "P/BV เหมาะสม = (ROE 18.4% − g 6%)/(r 10% − g 6%) ≈ 3.10x × BVPS $64.56 — r และ g เป็นสมมติฐานของเราเอง คนละตระกูลกับ P/E (ROE TTM สูงใกล้จุดสูงของช่วง 5 ปีที่ 17–19%)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$186 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา RJF",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.54"
-          ],
-          [
-            "P/E ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.48"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "Adjusted P/E ย้อนหลัง 5 ปีงบ (ฐานของขา P/E)",
+      "headers": [
+        "ปีงบ (สิ้นสุด ก.ย.)",
+        "ราคาเฉลี่ย",
+        "Adjusted EPS",
+        "P/E",
+        "Adj. ROTCE"
+      ],
+      "rows": [
+        [
+          "FY2022",
+          "$100.81",
+          "$7.49",
+          "13.5x",
+          "21.1%"
+        ],
+        [
+          "FY2023",
+          "$104.68",
+          "$8.30",
+          "12.6x",
+          "22.5%"
+        ],
+        [
+          "FY2024",
+          "$116.45",
+          "$10.05",
+          "11.6x",
+          "23.3%"
+        ],
+        [
+          "FY2025",
+          "$156.79",
+          "$10.66",
+          "14.7x",
+          "—"
+        ],
+        [
+          "FY2026",
+          "$158.79",
+          "$12.41",
+          "12.8x",
+          "23.0%"
         ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$15.28"
-          ],
-          [
-            "P/E ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.48"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$17.46"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.48"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      137.99,
-      198.64,
-      261.89
-    ]
-  },
-  "_sig": "sha256:013fb0347caf5f3a9bbcbd979447303e603994dedb1a91a5cb78d1361d3a56ef"
+      ],
+      "note": "มัธยฐาน 12.8x · ราคาเฉลี่ย 12 เดือนของแต่ละปีงบ"
+    }
+  ],
+  "_sig": "sha256:b48d037e09b71341b40b5f12023a8ec75ff09677eb3d0053fd2298ec2ed3133d"
 }
