@@ -7,17 +7,17 @@
   "meta": {
     "company": "The Kroger Co.",
     "exchange": "NYSE",
-    "sub": "Largest US supermarket chain (~$148B revenue, ~2,800 stores) • Albertsons merger blocked FTC Dec 2024 — back to standalone strategy • Simple Truth & Kroger private label • Pharmacy + fuel centers • eCommerce $16B+ • $7.5B share buyback completed",
+    "sub": "US supermarket operator (~$150B TTM sales) • Food, pharmacy and fuel • Albertsons merger blocked (Dec 2024) • Agreed to acquire Giant Eagle for $1.65B (Jul 2026, pending)",
     "headerTags": [
       "Consumer Staples",
       "Grocery Retail"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Kroger Q3 2026 earnings release (8-K, Dec 3, 2026) และ release รายปี FY2021–FY2025",
       "Yahoo Finance",
-      "StockAnalysis.com",
-      "S&P Global Market Intelligence (ผ่าน StockAnalysis)"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#003DA5",
@@ -93,17 +93,17 @@
     }
   },
   "fundamentals": {
-    "eps": 4.85,
+    "eps": 5.17,
     "dps": 1.56,
-    "shares": 590588700,
-    "epsForward": 5.19,
-    "netDebt": 22500000000,
-    "revenue": 149300000000,
+    "shares": 582895608,
+    "epsForward": 5.26,
+    "netDebt": 16433000000,
+    "revenue": 150341000000,
     "opMargin": 3.2,
-    "fcf": 2380000000,
-    "netIncome": 1080000000,
-    "debtToEquity": 4.13,
-    "roe": 14.4,
+    "fcf": 2302000000,
+    "netIncome": 3049000000,
+    "debtToEquity": 4.5,
+    "roe": 48.9,
     "fy": {
       "period": "FY2026",
       "eps": 4.85
@@ -113,21 +113,23 @@
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Adjusted EPS)",
+      "label": "P/E (Adjusted EPS TTM)",
       "inputs": {
-        "multiple": 15.9,
+        "multiple": 11.5,
         "multipleSource": "median5y",
-        "base": "epsForward"
+        "medianWindow": "FY2022–FY2026",
+        "multipleRange": [
+          9.8,
+          13.9
+        ],
+        "base": "eps"
       },
-      "override": {
-        "epsForward": 4.85,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "family": "market",
+      "note": "Adj. EPS TTM {{eps}} (= FY adj. $4.85 − 3 ไตรมาสแรกปีก่อน $3.58 + 3 ไตรมาสแรกปีนี้ $3.90) × P/E มัธยฐาน {{leg1.multiple}} • ตัวคูณคิดบนฐาน adjusted เดียวกัน: ราคาเฉลี่ยงวด ÷ adj. EPS ตาม release บริษัท = 10.8x, 11.5x, 9.8x, 12.6x, 13.9x (ป้ายปีงบ FY2022–FY2026 ของ StockAnalysis) • ค่าประเมินเดิมใช้มัธยฐาน 15.9x ซึ่งคิดบน EPS GAAP แต่คูณ adj. EPS จึงสูงเกินจริง"
     },
     {
       "method": "dcf",
-      "label": "DCF (FCF to equity — คนละตระกูลกับ P/E)",
+      "label": "DCF (FCF ต่อผู้ถือหุ้น)",
       "inputs": {
         "g1": 5,
         "years1": 5,
@@ -139,7 +141,8 @@
         "netDebt": 0,
         "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "FCF TTM $2.30B (OCF − capex ตามงบ 3 ไตรมาส) โต 5%/ปี 5 ปี, r 8.5%, g ปลาย 2.0% (สมมติฐานผู้วิเคราะห์ คงเดิม) • FCF หลังดอกเบี้ยแล้วจึงไม่หักหนี้ • terminal value ~74.6% ของ PV รวม (ใกล้เพดาน 75%)"
     }
   ],
   "fvWeights": null,
@@ -168,19 +171,19 @@
       "roe"
     ],
     "notes": {
-      "mcap": "590.59 ล้านหุ้น (คงเหลือ)",
-      "pe": "Adj. EPS {{eps}} FY2026 • GAAP EPS TTM $1.72 (P/E GAAP ~34.9x) สูงเพราะรายการพิเศษ",
-      "peForward": "Adj. EPS consensus FY2027 $5.19 (19 นักวิเคราะห์)",
-      "netDebt": "หนี้ $24.16B − เงินสด $1.68B • D/E 4.13x",
-      "epsFy": "GAAP dil. $1.54 • consensus FY2027 $5.19",
-      "opMargin": "Gross margin 23.9% • Net margin 0.7% (GAAP) — grocery margin ต่ำ",
-      "fcf": "FY2026 $3.46B • FCF yield ~6.7% บน Market Cap $35.44B",
-      "netIncome": "FY2026 $1.01B vs FY2025 $2.65B (−62%) • GAAP รวมรายการพิเศษ",
-      "debtToEquity": "หุ้นลดจาก 720M เหลือ 629M (ถัวเฉลี่ย) จาก buyback",
-      "yield": "{{dps}}/หุ้น/ปี • payout ~32% ของ Adj. EPS",
-      "roe": "defensive grocery stock • ROE FY2025 26.9% ก่อนรายการพิเศษ FY2026"
+      "mcap": "582.90 ล้านหุ้น (คงเหลือ)",
+      "pe": "บน Adj. EPS TTM {{eps}} • GAAP EPS TTM $4.93",
+      "peForward": "consensus EPS ปีงบสิ้นสุด ม.ค. 2570 $5.26 • guidance adj. ของบริษัท $5.20–$5.35",
+      "netDebt": "หนี้รวมสัญญาเช่าการเงิน $17.74B − เงินสดและเงินลงทุนชั่วคราว $1.31B (7 พ.ย. 2569) • ไม่รวมสัญญาเช่าดำเนินงาน $7.11B",
+      "epsFy": "Adj. FY2026 $4.85 • GAAP $1.54 (มีด้อยค่าเครือข่าย fulfillment)",
+      "opMargin": "Gross margin 23.8% • Net margin 2.0% (GAAP TTM)",
+      "fcf": "TTM • guidance ของบริษัททั้งปี $2.7–2.9B",
+      "netIncome": "GAAP TTM • FY2026 $1.01B ต่ำเพราะค่าด้อยค่า",
+      "debtToEquity": "ตามฐาน StockAnalysis ที่รวมสัญญาเช่า • บริษัทรายงาน net debt/adj. EBITDA 2.06x (เป้า 2.3–2.5x)",
+      "yield": "{{dps}}/หุ้น/ปี (ไตรมาสละ $0.39)",
+      "roe": "ฐานส่วนผู้ถือหุ้นต่ำจาก buyback จึงสูง"
     },
-    "hint": "ข้อมูล FY2026 (สิ้นสุด 31 ม.ค. 2569 · ป้ายปีงบตาม StockAnalysis)"
+    "hint": "ข้อมูล TTM ถึงไตรมาส 3 (สิ้นสุด 7 พ.ย. 2569) • ป้ายปีงบตาม StockAnalysis: FY2026 = สิ้นสุด 31 ม.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -193,169 +196,59 @@
         "growth": 0,
         "exitMultiple": 10,
         "divCum": 4.68,
-        "desc": "Food deflation รุนแรง + Walmart/Aldi กดดัน margin; multiple หด"
+        "desc": "ยอดขายสาขาเดิมชะงัก คู่แข่งกดดัน margin ตัวคูณหดสู่ขอบล่างของช่วงประวัติ"
       },
       {
-        "growth": 8,
-        "exitMultiple": 12,
+        "growth": 6,
+        "exitMultiple": 11.5,
         "divCum": 4.92,
-        "desc": "Private label ขยาย; eCommerce profitable; buyback ต่อเนื่อง"
+        "desc": "Adj. EPS โตจาก eCommerce, retail media และ buyback ตัวคูณกลับสู่มัธยฐาน"
       },
       {
-        "growth": 12,
-        "exitMultiple": 14,
+        "growth": 10,
+        "exitMultiple": 13.5,
         "divCum": 5.06,
-        "desc": "eCommerce บรรลุกำไร $400M; private label ดึง margin; multiple re-rating"
+        "desc": "margin ดีขึ้นและ Giant Eagle เสริมกำไรได้ ตัวคูณอยู่ใกล้ขอบบนของช่วงประวัติ"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์อิง Adj. EPS FY2026 {{eps}} เป็นฐาน (ราคาเป้าคำนวณจาก EPS ปี 3 × P/E ออก ซึ่งเป็นสมมติฐาน) • Kroger เป็น defensive grocery stock ให้ผลตอบแทนปานกลางสม่ำเสมอมากกว่าหุ้นเติบโตสูง • ปันผลสะสม 3 ปี ~$4.7–$5.1 (DPS {{dps}} คงที่/โตช้า) ช่วย cushion downside • buyback ต่อเนื่องหนุน EPS ต่อหุ้น • ความเสี่ยงหลัก: food deflation กดดัน identical sales, ค่าจ้าง, รายการพิเศษที่กดกำไร GAAP"
+    "note": "ฐานคือ Adj. EPS TTM {{eps}} • อัตราโตและตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์ (ตัวคูณอิงช่วง 9.8–13.9x บนฐาน adjusted) • ปันผลสะสม 3 ปีอิง DPS {{dps}} และการเติบโตเล็กน้อย"
   },
   "analyst": {
-    "target": 67.91,
-    "n": null,
+    "target": 73.17,
+    "n": 23,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคารายเดือน KR เคลื่อนในกรอบ $62–68 ช่วง ต.ค. 2568–ม.ค. 2569 ก่อนขึ้นแตะ <b>จุดสูงสุดรายเดือน $72.36</b> ในมี.ค. 2569 แล้วปรับลงต่อเนื่องเหลือ <b>จุดต่ำสุดรายเดือน $55.53</b> ในมิ.ย. 2569 (กรอบ 52 สัปดาห์ต่ำสุด $54.15) จากแรงกดดันของ food deflation, การแข่งขันจาก Walmart/Aldi/Lidl และต้นทุนแรงงาน ก่อนฟื้นกลับมาแถว {{px}} ตอน ก.ย. 2569 ผลตอบแทนรอบปีดูป้ายที่หัวรายงาน — ราคายังอยู่ใต้ Fair Value",
-    "valuation": "วิธี P/E ให้ $77.12 และ DCF ให้ $72.08 (สองขาห่างกัน ~1.07 เท่า) — เฉลี่ยเป็น <b>{{fv}}</b> • ความไวต่อสมมติฐาน: ถ้าใช้ P/E 14x แทนมัธยฐาน ขา P/E จะเหลือ $67.90 และ FV เฉลี่ยราว $70 (ช่องว่างจากราคาตลาดหดเหลือเพียงราว 14% ของ FV นั้น) — ผลจึงอ่อนไหวต่อ P/E เป้าหมาย • เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (22 คน, Buy) <b>ไม่ใช่ขาของ FV</b> ใช้เป็นบริบทเปรียบเทียบเท่านั้น • แหล่งอ้างอิง: Yahoo Finance, StockAnalysis.com (งบ, forecast จาก S&P Global Market Intelligence ณ 17 ก.ย. 2569)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ใกล้โซน MOS 20% ({{mos20}}) มาก — ซื้อขายใกล้ราคาที่ value investor ถือว่า \"น่าสนใจ\" แล้ว • MOS ปัจจุบัน <b>{{mos}}</b> จาก Fair Value {{fv}} • เป้านักวิเคราะห์ 22 คนเฉลี่ย {{analyst.target}} ต่ำกว่า FV ของเรา (ซึ่งไม่ได้ใช้เป้านั้นเป็นขา) • ปันผล {{yield}}",
-    "mos": "MOS ระดับ \"พอใช้\" — ราคาใกล้โซน MOS 20% ({{mos20}}) กำลังเข้าสู่ value zone",
-    "verdictHeadline": "Kroger: Defensive Value ราคาใกล้โซนสะสม",
-    "verdictBody": "KR ซื้อขายที่ Forward P/E ~11.6x บน Adj. EPS consensus FY2027 $5.19 ซึ่ง <b>ต่ำกว่ามัธยฐานย้อนหลัง 5 ปี 15.9x</b> (วัดบน EPS GAAP จึงเทียบเป็นแนวทาง) ราคา {{px}} อยู่ใกล้โซน MOS 20% ({{mos20}}) ทำให้ downside ค่อนข้างจำกัดในฐานะ defensive grocery stock จุดแข็งคือ <b>FCF TTM $2.38B</b> (FCF yield ~6.7%), buyback เชิงรุก, private label ขยายตัว • ข้อควรระวัง: กำไร GAAP FY2026 ตกแรง (NI −62% YoY) และ leverage สูง (D/E 4.13x) • นักวิเคราะห์ 22 คน consensus \"Buy\" เป้าเฉลี่ย {{analyst.target}} (ไม่ใช่ขาของ FV) • FV ของเราคิดจาก P/E มัธยฐาน + DCF จึงต่างจากเป้านักวิเคราะห์",
-    "strategy": "ราคาปัจจุบัน {{px}} เฉียดโซน MOS 20% ({{mos20}}) — เหมาะสำหรับ <b>ทยอยสะสม</b> สำหรับ defensive income investor ที่ต้องการปันผล {{yield}} + buyback upside • deep value ที่โซน MOS 30% ({{mos30}}) • Bull case ~$95 ภายใน 3 ปีหาก private label รักษา margin ได้และ multiple re-rate • ไม่เหมาะกับ growth investor ที่ต้องการ upside >20%/ปี",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา ณ {{priceDate}}, 52-week range $54.15–$76.58), StockAnalysis.com (งบการเงิน, forecast, analyst consensus 22 คน avg {{analyst.target}}), S&P Global Market Intelligence (ผ่าน StockAnalysis)"
+    "chart": "ราคา KR ในรอบ 52 สัปดาห์แกว่งในกรอบ {{range52w.lo}}–{{range52w.hi}} ล่าสุดอยู่ที่ {{px}} ({{priceDate}}) • ผลตอบแทนรอบปีดูป้ายที่หัวรายงาน",
+    "valuation": "P/E ให้ {{leg1}} และ DCF ให้ {{leg2}} เฉลี่ยเท่ากันเป็น <b>{{fv}}</b> (กรอบ {{fvLow}}–{{fvHigh}}) • ค่าประเมินลดลงจากรอบก่อนเพราะเปลี่ยนตัวคูณเป็นฐาน adjusted ให้ตรงกับตัวตั้ง (เดิม 15.9x บน EPS GAAP) • ความไว DCF: r 8.0–9.0% ให้ราว $65–76 (ที่ r 8% terminal value เกิน 75% ของ PV); growth 0% ให้ราว $57; FCF ตาม guidance $2.7–2.9B ให้ราว $83–89 • FCF รายปีที่ผ่านมาแกว่ง $1.4–3.6B จาก working capital และ capex จึงเป็นความไม่แน่นอนใหญ่สุดของ DCF • <b>Giant Eagle</b> (ยังไม่ปิดดีล ไม่รวมในตัวเลขฐาน): ดีล $1.65B เป็นเงินสด $1.25B บวกหนี้ที่รับมาราว $400M บริษัทคาดปิดปี 2027 และเพิ่ม adj. EPS ในปีเต็มที่สองหลังปิด; กรณีสมมติของผู้วิเคราะห์ หากจ่ายเงินสดแต่ไม่ได้กำไรเพิ่ม FV ราว $64 หากเพิ่ม EPS +$0.20 และ FCF +$200M ต่อปี FV ราว $68 ข้อสรุปว่าราคาใกล้มูลค่าไม่เปลี่ยนมาก • เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} เป็นบริบท ไม่ใช่ขาของ FV",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} มี MOS <b>{{mos}}</b> • โซน MOS 20% อยู่ที่ {{mos20}} และ 30% ที่ {{mos30}} • เป้านักวิเคราะห์ 23 คนเฉลี่ย {{analyst.target}} สูงกว่า FV ของเรา • ปันผล {{yield}}",
+    "mos": "ยังไม่มีส่วนเผื่อความปลอดภัยที่เพียงพอ — ราคาอยู่ใกล้หรือเหนือมูลค่าเหมาะสม จุดสะสมที่ MOS 20% คือ {{mos20}}",
+    "verdictHeadline": "Kroger: ธุรกิจมั่นคง แต่ราคาเต็มมูลค่า",
+    "verdictBody": "ไตรมาส 3 adj. EPS $1.23 (ปีก่อน $1.05) และบริษัทปรับ guidance adj. EPS ทั้งปีเป็น $5.20–$5.35 โดยระบุว่าหลักมาจากคาด LIFO ต่ำลง • ยอดขายสาขาเดิมไม่รวมน้ำมันโตเพียง 0.1% และบริษัทคาดว่าทั้งปีจะอยู่ใกล้ขอบล่างของกรอบ • ที่ราคา {{px}} หุ้นซื้อขาย P/E {{pe}} บน adj. EPS TTM สูงกว่ามัธยฐาน 5 ปีบนฐานเดียวกัน ({{leg1.multiple}}) เมื่อรวม DCF ได้ FV {{fv}} และ MOS {{mos}} • บอร์ดอนุมัติซื้อหุ้นคืนใหม่ $2B • นักวิเคราะห์ให้ \"Buy\" เป้าเฉลี่ย {{analyst.target}}",
+    "strategy": "ผู้ถือเดิมที่เน้นปันผล {{yield}} และ buyback ถือต่อได้ • ผู้ซื้อใหม่ควรรอราคาใกล้ {{mos20}} (MOS 20%) หรือ {{mos30}} สำหรับส่วนเผื่อที่หนาขึ้น • ติดตามยอดขายสาขาเดิม การอนุมัติและผลของดีล Giant Eagle และ guidance ปีหน้า",
+    "disclaimerSources": "แหล่งข้อมูล: Kroger earnings releases (SEC 8-K) สำหรับ adj. EPS, งบดุลและกระแสเงินสด; thekrogerco.com สำหรับดีล Giant Eagle; Yahoo Finance และ StockAnalysis.com สำหรับราคา ({{priceDate}}), 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}}, consensus และเป้านักวิเคราะห์"
   },
   "text": {
-    "valHint": "2 วิธี • P/E (มัธยฐานย้อนหลัง) และ DCF (FCF ต่อผู้ถือหุ้น)",
+    "valHint": "2 วิธี • P/E (มัธยฐานบน adj. EPS) และ DCF (FCF ต่อผู้ถือหุ้น)",
     "chartHint": "ราคารายเดือน • Yahoo Finance"
   },
   "catalysts": [
-    "<b>EPS Growth หลัง Albertsons:</b> Focus กลับมาที่ standalone operations; ทรัพยากรและ capital allocation ชัดเจน; consensus FY2027 adj. EPS $5.19 (+7% YoY จาก {{eps}})",
-    "<b>Private Label Expansion:</b> Simple Truth (natural/organic) + Kroger brand (~30% ของยอดขาย); margin สูงกว่า national brand; ลูกค้าซื้อซ้ำสูง; เติบโตเร็วในภาวะ food inflation",
-    "<b>eCommerce Turnaround:</b> eCommerce FY2025 เกิน $16B; last-mile delivery + click & collect ขยายตัว",
-    "<b>Massive Buyback Program:</b> $7.5B buyback เสร็จสิ้น; หุ้นถัวเฉลี่ยลดจาก 720M (FY2025) เป็น 629M (TTM) boost EPS per share",
-    "<b>Pharmacy & Fuel:</b> Kroger Health (pharmacy benefit management) + specialty pharmacy เป็น high-margin segment; ~1,600 fuel centers เป็น traffic driver + margin contributor",
-    "<b>Defensive ใน Downturn:</b> Beta 0.42 ต่ำมาก; ผู้บริโภคยังต้องซื้ออาหารในทุกสภาวะเศรษฐกิจ; private label รับอานิสงส์ consumer trade-down"
+    "<b>Guidance ปรับขึ้น:</b> adj. EPS ทั้งปี $5.20–$5.35 (เดิม $5.10–$5.30)",
+    "<b>Digital และ retail media:</b> ไตรมาส 3 ยอดขาย eCommerce (ปรับแล้ว) โต 16% และรายได้ retail media โต 27%",
+    "<b>Buyback ใหม่ $2B:</b> บริษัทคาดซื้อครบภายในสิ้นปีงบ 2027 (ตามการนับปีของ Kroger)",
+    "<b>Giant Eagle:</b> เพิ่มราว 197 ซูเปอร์มาร์เก็ตและ 11 ร้านยา ยอดขายราว $9B ต่อปี คาดปิดปี 2027 หลังได้อนุมัติ",
+    "<b>Private label และ pharmacy:</b> หนุน margin และความถี่การเข้าร้าน"
   ],
   "risks": [
-    "<b>Food Deflation:</b> ราคาอาหารที่ชะลอตัวกดดัน identical sales growth; รายได้ TTM โตเพียง +1.6% YoY; deflation ยืดเยื้ออาจทำให้ revenue stagnate",
-    "<b>การแข่งขันรุนแรง:</b> Walmart (price leader + growing grocery), Costco (loyalty), Amazon Fresh, Aldi/Lidl (discount hard discounters) กดดัน market share และ margin",
-    "<b>Margin บาง + รายการพิเศษ:</b> Operating margin TTM ~3.2%, Net margin GAAP 0.7%; NI FY2026 ลด 62% YoY เหลือ $1.01B จากรายการพิเศษ — GAAP ค้างต่ำกว่า adj. มาก",
-    "<b>Labor Costs:</b> ต้นทุนค่าจ้างพนักงานและ union contract สูงขึ้น; Kroger มีพนักงาน ~430,000 คน ส่วนใหญ่ union; wage inflation เป็น structural headwind",
-    "<b>High Leverage:</b> Net Debt ~$22.5B; Debt/Equity 4.13x; หากกำไรลดลง ความสามารถ buyback/ปันผลถูกจำกัด",
-    "<b>eCommerce Profitability:</b> การส่งอาหารสด last-mile มีต้นทุนสูง; ยังขาดทุนในส่วน digital delivery; ต้องการลงทุน capex ต่อเนื่อง"
+    "<b>ยอดขายสาขาเดิมอ่อน:</b> ไตรมาส 3 โต 0.1% เทียบ 2.6% ปีก่อน; บริษัทระบุว่า Inflation Reduction Act กดยอดขายราว 130 bps ในปีนี้",
+    "<b>การแข่งขันรุนแรง:</b> Walmart, Costco, Amazon และ discounter กดดันส่วนแบ่งและ margin",
+    "<b>Margin บาง:</b> operating margin TTM ราว 3.2% ความผันผวนเล็กน้อยกระทบกำไรมาก",
+    "<b>ความเสี่ยงดีล:</b> Giant Eagle ต้องผ่านการอนุมัติ อาจต้องขายสาขาบางส่วน และมีความเสี่ยงการรวมกิจการ",
+    "<b>หนี้และค่าเช่า:</b> หนี้รวม $17.74B บวกสัญญาเช่าดำเนินงาน $7.11B; net debt/adj. EBITDA 2.06x อาจเพิ่มหลังดีลและ buyback",
+    "<b>ต้นทุนแรงงานและ capex:</b> capex ปีนี้ตาม guidance $3.8–4.0B จำกัด FCF"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $4.85 (FY2026, adjusted — ตรงกับตาราง consensus ของ StockAnalysis) × 15.9x = $77.12 — 15.9x คือมัธยฐาน 5 ปีของ KR เอง (ราคาเฉลี่ยงวด ÷ EPS dil.; ช่วง 15.3–43.6x โดยปีล่าสุด 43.6x บิดเบือนจาก EPS GAAP ที่ถูกกดด้วยรายการพิเศษ) จึงมาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน • ข้อควรระวัง: มัธยฐานคำนวณบน EPS GAAP แต่ใช้กับ adj. EPS จึงอาจเกินจริงเล็กน้อย",
-      "FCF TTM $2.384B โต 5%/ปี 5 ปี (สมมติฐานผู้วิเคราะห์) = $2.503B, $2.628B, $2.760B, $2.898B, $3.043B; r 8.5%, g ปลาย 2.0% (สมมติฐานผู้วิเคราะห์); PV 5 ปี = $10.81B; TV = 3.043 × 1.02 ÷ 0.065 = $47.75B, PV = $31.75B (74.6% ของรวม); รวม $42.57B (FCF หลังดอกเบี้ยแล้ว จึงไม่หัก net debt) ÷ 590.59M หุ้น"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$67.91 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.85"
-          ],
-          [
-            "P/E ออก",
-            "10x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.68"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.11"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.92"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.81"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.06"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      48.5,
-      73.31,
-      95.39
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา KR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 74.6,
-    "fvRange": [
-      72,
-      77
-    ],
-    "legValues": [
-      null,
-      72.08
-    ],
-    "cards": {
-      "revenue": {
-        "v": "~$149.3B",
-        "d": "FY2026 $147.6B • TTM โต +1.6% YoY"
-      }
-    }
-  },
-  "_sig": "sha256:6ee12089871e5ce2be65b9c458e483f5c943dabb8d8a89444ca57bce726fd3fe"
+  "_sig": "sha256:f83e46398f78654095ace63ed4b1590669cda751a890d373a208988782fc7a09"
 }
