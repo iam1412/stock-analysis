@@ -12,12 +12,12 @@
       "Materials / Packaging",
       "Containerboard & Corrugated"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "ผลประกอบการ Q3/2026 ของ PCA (21 ต.ค. 2569 · สำเนาเผยแพร่ Finviz)",
       "Yahoo Finance",
-      "StockAnalysis.com",
-      "digrin.com"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#8B5E3C",
@@ -93,39 +93,67 @@
     }
   },
   "fundamentals": {
-    "eps": 7.7,
+    "eps": 10.1,
     "dps": 6,
-    "bvps": 51.25,
-    "shares": 88500000,
-    "epsForward": 10.45,
-    "roe": 14.9,
-    "revenue": 9540000000,
+    "shares": 88560780,
+    "epsForward": 10.6,
+    "roe": 15.2,
+    "revenue": 9823000000,
     "beta": 0.83,
     "fy": {
       "period": "FY2025",
       "netIncome": 769000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "ebitda": 2034600000,
+    "netDebt": 3722000000,
+    "debtToEquity": 0.92,
+    "fcf": 687000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E Valuation (EPS adjusted)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 17.2,
-        "multipleSource": "median5y"
+        "multiple": 16.8,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          12.6,
+          22.2
+        ]
       },
-      "family": "market"
+      "note": "EPS ไม่รวมรายการพิเศษ TTM {{eps}} = 9 เดือนแรกปี 2026 $7.78 + Q4/2025 $2.32 · ตัวคูณ 16.8x = มัธยฐาน P/E บน EPS adjusted ของ PKG เอง (ราคาเฉลี่ยของปี ÷ EPS ของปี): 14.8 / 12.6 / 16.8 / 22.2 / 20.6x (FY2021–FY2025)"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/EBITDA (adjusted)",
+      "role": "fv",
+      "family": "market",
+      "inputs": {
+        "multiple": 9.4,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          8.2,
+          12.2
+        ]
+      },
+      "note": "EBITDA ไม่รวมรายการพิเศษ TTM ~$2,035M และหนี้สุทธิ ~$3,722M (หนี้ $4,407M − เงินสด $685M) · ตัวคูณ 9.4x = มัธยฐาน 5 ปีของ PKG ที่ EV คิดจากราคาเฉลี่ยของปี: 9.1 / 8.2 / 9.4 / 12.2 / 11.8x (FY2021–FY2025) · วิธีนี้และ P/E อิงตลาดในอดีตทั้งคู่"
     },
     {
       "method": "ddm",
       "label": "DDM (Gordon Growth)",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
         "g": 5,
         "r": 9,
         "d1": 6
       },
-      "family": "rg"
+      "note": "ปันผลปีหน้า $6.00 (อัตราปัจจุบัน) · g 5% และ r 9% เป็นสมมติฐานของผู้วิเคราะห์"
     }
   ],
   "fvWeights": null,
@@ -134,10 +162,10 @@
       "mcap",
       "pe",
       "peForward",
-      "pbv",
+      "evEbitda",
       "netIncomeFy",
       "eps",
-      "bvps",
+      "netDebt",
       "roe",
       "revenue",
       "custom:0",
@@ -147,24 +175,24 @@
     "custom": [
       {
         "label": "Gross / Operating Margin",
-        "value": "21.4% / 13.9%",
-        "note": "Net margin 7.2% (FY2025 8.6%)"
+        "value": "21.6% / 14.1%",
+        "note": "TTM · Net margin 7.4% (FY2025 8.6%)"
       }
     ],
     "notes": {
       "mcap": "88.56 ล้านหุ้น (คงเหลือ)",
-      "pe": "EPS diluted TTM {{eps}} (Yahoo และ StockAnalysis ตรงกัน)",
-      "peForward": "EPS consensus FY2026E ~$10.45 (StockAnalysis /forecast)",
-      "pbv": "BVPS ~{{bvps}} (TTM)",
-      "netIncomeFy": "EPS diluted $8.58 · TTM NI $687M",
-      "eps": "consensus FY2026E ~$10.45 · FY2027E ~$13.12",
-      "bvps": "หนี้ $4,404M − เงินสด $594M = หนี้สุทธิ ~$3.81B",
-      "roe": "TTM · ลดลงจาก 17.2% (FY2025) และ 28.3% (FY2022) · D/E 0.94x",
-      "revenue": "+10.3% YoY · FCF TTM $742M",
-      "yield": "(StockAnalysis) · payout ~78% ของ EPS TTM",
-      "beta": "ความผันผวนต่ำกว่าตลาด · defensive packaging"
+      "pe": "EPS adjusted TTM {{eps}} · EPS ตาม GAAP TTM $8.10",
+      "peForward": "EPS consensus FY2026E ~$10.6 (StockAnalysis)",
+      "evEbitda": "EBITDA adjusted TTM ~$2,035M",
+      "netIncomeFy": "EPS diluted ตาม GAAP FY2025 $8.58 (StockAnalysis)",
+      "eps": "consensus FY2026E ~$10.6 · FY2027E ~$14.22",
+      "netDebt": "หนี้ $4,407M − เงินสด $685M · D/E 0.92x",
+      "roe": "TTM · FY2025 17.2% · FY2022 28.3%",
+      "revenue": "+12.0% (TTM) · FCF TTM $687M",
+      "yield": "ปันผล {{dps}}/ปี",
+      "beta": "ความผันผวนต่ำกว่าตลาด"
     },
-    "hint": "ข้อมูล ณ ก.ย. 2569 · งบ TTM และ FY2025"
+    "hint": "ข้อมูลงบถึง Q3/2026 (30 ก.ย. 2569) · TTM และ FY2025"
   },
   "scenarios": {
     "years": 3,
@@ -175,166 +203,60 @@
     "cases": [
       {
         "growth": 0,
-        "exitMultiple": 14,
+        "exitMultiple": 13,
         "divCum": 18,
-        "desc": "containerboard ราคาดิ่ง + EPS ไม่ฟื้น de-rate เหลือ 14x"
+        "desc": "ราคา containerboard อ่อนตัว กำไรทรงตัว ตัวคูณลดลงใกล้ขอบล่างของประวัติ"
       },
       {
         "growth": 12,
-        "exitMultiple": 17.2,
+        "exitMultiple": 16.8,
         "divCum": 18,
-        "desc": "EPS ฟื้นตาม consensus FY2026E + P/E กลับสู่มัธยฐานประวัติ 17.2x"
+        "desc": "กำไรโตใกล้ consensus FY2027E แต่ใช้เวลาถึง 3 ปี P/E กลับสู่มัธยฐาน 16.8x"
       },
       {
-        "growth": 20,
-        "exitMultiple": 21,
+        "growth": 17,
+        "exitMultiple": 20,
         "divCum": 18,
-        "desc": "containerboard cycle พุ่ง + EPS แตะระดับ consensus FY2027E ~$13.12 · P/E ออก 21x = ช่วงบนของประวัติ 12.7–23.6x"
+        "desc": "วัฏจักรราคาขาขึ้นและ Greif ให้ผลเต็มที่ ตลาดยังให้ตัวคูณช่วงบนของประวัติ"
       }
     ],
     "exitDp": 1,
-    "note": "Base case ให้ผลตอบแทนรวมปันผลติดลบเล็กน้อยแม้ EPS โต 12%/ปี — ราคาปัจจุบันรวมการฟื้นของ EPS ไว้ล่วงหน้าแล้ว Bull case เกิดได้ถ้า containerboard pricing cycle กลับมาและ EPS ไปถึง consensus FY2027E Bear case เกิดถ้า recession กด demand packaging และ EPS ค้างที่ระดับ TTM EPS ฐาน {{eps}} = EPS TTM diluted (ไม่ใช่ EPS forward) · P/E ขาออกอิงมัธยฐานประวัติ 5 ปี · ที่มา: Yahoo Finance, StockAnalysis.com"
+    "note": "EPS ฐาน {{eps}} = adjusted TTM (ไม่รวมรายการพิเศษ) ทุกฉาก · P/E ขาออกอิงช่วงประวัติบน EPS adjusted 12.6–22.2x · อัตราเติบโตเป็นสมมติฐานของผู้วิเคราะห์"
   },
   "analyst": {
-    "target": 258.5,
+    "target": 277.7,
     "n": 10,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "PKG เริ่มกราฟที่ $195.76 (ต.ค. 2568) ฟื้นขึ้นต่อเนื่องเป็น $232.14 ในสิ้น ก.พ. 2569 ก่อนย่อลงเหลือ $212.22 ใน มี.ค. 2569 แล้วไต่ขึ้นทำจุดสูงสุดรายเดือน $245.84 ใน ก.ค. 2569 และปิดเดือน ก.ย. 2569 ที่ {{px}} ({{chg}}) — กรอบ 52 สัปดาห์ $191.50–$259.98 ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} ชัดเจน (กราฟรายเดือน ราคาปิดเดือน)",
-    "valuation": "FV เฉลี่ยจาก 2 ตระกูลอิสระ (P/E มัธยฐานประวัติ $132 และ DDM $150 ต่างกันไม่ถึง 2 เท่า) ตัด EV/EBITDA เดิมออกเพราะตัวคูณ 11.5x เป็นค่าที่อ้างเองไม่มีมัธยฐานที่วัดได้รองรับ และไม่ใช้เป้านักวิเคราะห์เป็นขา — เป้าเฉลี่ยใช้เป็นบริบทเท่านั้น · ขา P/E ใช้ EPS TTM ที่ยังถูกกดอยู่ ถ้าใช้ EPS consensus FY2026E $10.45 × 17.2x ได้ ~$180 (ราคาสูงกว่าราว 29% ของค่านั้น) จึงถือว่า MOS ที่ลึกนี้ยังตรวจสอบไม่ได้ว่าเกินจริงเท่าไร (ความไวสูงต่อ EPS ฐาน) · ราคาปัจจุบัน {{px}} เกิน FV ในทุกกรณีที่คำนวณ ที่มา: Yahoo Finance, StockAnalysis.com, digrin.com · ยืนยันราคา ≥2 แหล่ง (ต่างกัน 0.2%)",
-    "gauge": "PKG ซื้อขายที่ {{px}} ซึ่ง <b>สูงกว่า Fair Value {{fv}} มาก ({{mos}})</b> ขณะที่เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (10 คน, consensus Buy) สูงกว่าราคาประมาณ 11% ช่องว่างนี้สะท้อนว่านักวิเคราะห์อิง EPS ข้างหน้า (FY2026E–FY2027E) ส่วน FV นี้ยึด EPS TTM กับมัธยฐาน P/E ประวัติ โซนน่าสนใจสำหรับ value investor อยู่ต่ำกว่า {{fv}} (Fair Value) จนถึง {{mos20}} (MOS 20%) และ {{mos30}} (MOS 30%)",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม — ยังไม่มี Margin of Safety · รอให้ราคาลดลงก่อนเข้าซื้อ",
-    "verdictHeadline": "PKG ธุรกิจคุณภาพ แต่ราคาปัจจุบันสูงกว่ามูลค่าเหมาะสมมาก — รอโซนเข้าซื้อที่ต่ำกว่า Fair Value",
-    "verdictBody": "Packaging Corporation of America เป็นผู้ผลิตบรรจุภัณฑ์รายใหญ่ที่มี vertical integration และกระแสเงินสดสม่ำเสมอ แต่ราคาปัจจุบัน {{px}} ซื้อขายที่ forward P/E FY2026E ~22.3x และ P/E TTM ~30x เทียบมัธยฐานประวัติ 17.2x Fair Value {{fv}} ประเมินจาก 2 ตระกูล (P/E มัธยฐานประวัติ + DDM) MOS ที่ลึกมากนี้ไวต่อ EPS ฐาน — ถ้าใช้ EPS consensus FY2026E จะได้ราว $180 ยังต่ำกว่าราคา ตลาดได้ price in การฟื้นของกำไรไปล่วงหน้าแล้ว นักลงทุนเน้น value ควรรอ correction ก่อนสะสม",
-    "strategy": "PKG เป็นธุรกิจ quality ใน materials sector — เหมาะถือยาวถ้าเข้าราคาที่สมเหตุสมผล โซนน่าสนใจคือ {{mos20}}–{{fv}} (MOS 0–20%) ซึ่งอาจเกิดถ้า containerboard cycle อ่อนตัว ราคาปัจจุบัน {{px}} ไม่มี margin of safety — แนะนำ Watch & Wait ก่อน",
-    "disclaimerSources": "ที่มา: Yahoo Finance (ราคา/ปันผล/Beta/52W) · StockAnalysis.com (งบการเงิน EPS/Equity/EBITDA FY2025–Q1/2026) · digrin.com (ปันผล history) · งวดงบล่าสุด Q1/2026 (มี.ค. 2569) · ราคายืนยัน ≥2 แหล่งอิสระ (ต่างกัน 0.2%)"
+    "chart": "กราฟแสดงราคาปิดรายเดือนรอบปีล่าสุด ราคาล่าสุด {{px}} ({{chg}}) อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} และสูงกว่า Fair Value {{fv}}",
+    "valuation": "FV ถ่วงสองตระกูล: ตระกูลตลาด (เฉลี่ย P/E กับ EV/EBITDA ตามมัธยฐานของ PKG เอง ซึ่งทั้งคู่อิงตลาดในอดีต) และ DDM · ขาสูงสุดกับต่ำสุดต่างกันไม่ถึง 2 เท่า · สองขาตลาดให้ {{leg1}} และ {{leg2}} จึงยืนยันว่าราคาอยู่สูงกว่ามูลค่าแม้ไม่พึ่งสมมติฐาน r, g · ความไวต่อกำไรฐาน (คำนวณโดยผู้วิเคราะห์ เฉพาะขา P/E 16.8x): EPS adjusted เฉลี่ย 5 ปี ~$9.6 ได้ ~$162 · EPS FY2026 (9 เดือนจริง + guidance Q4) ~$10.6 ได้ ~$178 · EPS consensus FY2027E $14.22 ได้ ~$239 ซึ่งสูงกว่าราคา ข้อสรุปว่าแพงจึงขึ้นกับว่ากำไรปี 2027 จะมาตามคาดหรือไม่ · DCF ไม่ได้ใช้เป็นขา · การซื้อธุรกิจ containerboard ของ Greif อยู่ในกำไร TTM แล้ว แต่มัธยฐานประวัติส่วนใหญ่เป็นช่วงก่อนดีล · ความไวของ DDM ต่อ r ที่ ±0.5 จุด ให้ค่าประมาณ $133–$171",
+    "gauge": "ที่ {{px}} ราคาสูงกว่า Fair Value {{fv}} (MOS {{mos}}) ขณะเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (10 ราย, Buy) อยู่ {{analyst.pct}} จากราคา ความต่างมาจากการอิงกำไรปีข้างหน้า · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม ยังไม่มี Margin of Safety",
+    "verdictHeadline": "PKG ธุรกิจคุณภาพ แต่ราคาสะท้อนการฟื้นของกำไรปี 2027 ไปแล้ว",
+    "verdictBody": "Q3/2026 EPS ไม่รวมรายการพิเศษ $3.04 (GAAP $2.93) ยอดขาย $2,601.7M โดยผลดีหลักมาจากธุรกิจ Greif ที่ซื้อมา บริษัทให้ guidance Q4/2026 ที่ $2.81 ต่อหุ้นจากการหยุดซ่อมบำรุงและต้นทุนที่สูงขึ้น ราคา {{px}} เท่ากับ P/E {{pe}} บน EPS adjusted TTM เทียบมัธยฐานตัวเอง 16.8x Fair Value {{fv}} นักลงทุนเน้น value ควรรอราคาอ่อนลง โดยความเสี่ยงของมุมมองนี้คือกำไรปี 2027 โตตาม consensus",
+    "strategy": "ถือยาวได้ถ้าเข้าในราคาสมเหตุสมผล โซนสะสมคือ {{mos20}}–{{fv}} (MOS 0–20%) ติดตามผลงาน Q4/2026 ราคา containerboard และการปรับปรุงโรงงานที่ซื้อจาก Greif",
+    "disclaimerSources": "ที่มา: ผลประกอบการ Q3/2026 และ FY2021–FY2025 ของ Packaging Corporation of America (เอกสาร 8-K บน SEC และสำเนาเผยแพร่) · Yahoo Finance · StockAnalysis.com · งวดงบล่าสุด Q3/2026 (30 ก.ย. 2569)"
   },
   "text": {
-    "valHint": "2 ตระกูล: P/E มัธยฐาน + DDM",
-    "chartHint": "รายเดือน ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ EPS TTM ที่ยังต่ำกว่า consensus"
+    "valHint": "ตลาด (P/E · EV/EBITDA) + DDM",
+    "chartHint": "รายเดือน รอบปีล่าสุด",
+    "disclaimerAssump": " ตัวคูณมัธยฐานย้อนหลัง, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ EPS adjusted"
   },
   "catalysts": [
-    "<b>EPS Recovery:</b> consensus คาด EPS FY2026E ~$10.45 และ FY2027E ~$13.12 เทียบ TTM {{eps}} ถ้าเป็นจริงกำไรฟื้นแรง",
-    "<b>Containerboard Pricing Cycle:</b> ราคา containerboard มีวัฏจักรขาขึ้นตามอุปสงค์ e-commerce ที่เติบโตต่อเนื่อง (US online retail 15–20% YoY) กล่องกระดาษยังขาดไม่ได้",
-    "<b>Vertical Integration แข็งแกร่ง:</b> ผลิตกระดาษใน mills ของตัวเอง → แปรรูปเป็นกล่อง (corrugated plants) ควบคุมต้นทุนวัตถุดิบได้ดีกว่าคู่แข่ง margin ป้องกันได้ดีในวัฏจักรขาลง",
-    "<b>เงินปันผล:</b> {{dps}}/ปี (StockAnalysis) yield ราว 2.5% และ FCF TTM $742M ครอบคลุมปันผลราว $530M (ประมาณจาก DPS × หุ้น)",
-    "<b>Cash generation:</b> FCF TTM $742M (FY2025 $729M) สูงกว่ากำไรสุทธิ TTM $687M สะท้อนคุณภาพกำไรและ capex ที่คุมได้",
-    "<b>Vertical Integration:</b> มีทั้ง containerboard mills และโรงแปรรูปกล่อง ทำให้ควบคุมต้นทุนและการขายปลายทางได้ดีกว่าผู้ผลิตที่ไม่ครบห่วงโซ่"
+    "<b>ราคาที่ปรับขึ้น:</b> ฝ่ายบริหารคาดราคา containerboard และกล่องดีขึ้นต่อเมื่อการขึ้นราคารอบก่อนมีผล",
+    "<b>ธุรกิจ Greif:</b> Q3/2026 ส่วนที่ซื้อมากำไร $0.13 ต่อหุ้น จากขาดทุน $0.11 ปีก่อน มีโอกาสปรับปรุงต่อ",
+    "<b>ปริมาณส่งกล่อง:</b> Q3/2026 ยอดส่งกล่องรวมต่อวันโต 10.6% จากการรวม Greif (ธุรกิจเดิม −0.5%)",
+    "<b>เงินปันผล:</b> {{dps}}/ปี และ FCF TTM $687M ครอบคลุมได้"
   ],
   "risks": [
-    "<b>Earnings Miss Risk:</b> EPS TTM {{eps}} ต่ำกว่า FY2025 ($8.58) และ FY2024 ($8.93) ขณะที่ margin สุทธิลดเหลือ 7.2% ถ้าการฟื้นตาม consensus ไม่เกิด ราคาอาจ de-rate",
-    "<b>Cyclical Industry:</b> ราคา containerboard ผันผวนตามวัฏจักรเศรษฐกิจ ถ้า recession กดอุปสงค์ packaging EPS อาจหด 20–30% ได้ — อุตสาหกรรมนี้ over-earn ในช่วง demand สูง",
-    "<b>Valuation Premium สูง:</b> P/E TTM ~30x สูงกว่ามัธยฐานประวัติของ PKG เอง (17.2x) ถ้า EPS ไม่ฟื้นตามคาด FY2026E ตลาดอาจ de-rate แรง",
-    "<b>หนี้เพิ่มขึ้น:</b> หนี้รวมเพิ่มจาก $2,772M (FY2024) เป็น $4,404M (TTM) Net debt ~$3.81B D/E 0.94x (จาก 0.63x) ถ้าดอกเบี้ยสูงต่อเนื่องจะกดการลงทุน/ปันผล",
-    "<b>Competition ที่เข้มข้น:</b> ผู้เล่นรายใหญ่หลายรายในสหรัฐฯ ถ้ามี overcapacity ราคา containerboard ดิ่งทั้งอุตสาหกรรม",
-    "<b>Tariff/Trade Policy:</b> นโยบายการค้าและต้นทุนวัตถุดิบ/พลังงาน/ขนส่งอาจกระทบ margin (Gross 21.4% TTM เทียบ 24.7% ใน FY2022)"
+    "<b>วัฏจักร containerboard:</b> ราคาและอุปสงค์ผันผวนตามเศรษฐกิจ กำไรอาจอยู่ใกล้ช่วงสูงของรอบ",
+    "<b>ต้นทุน Q4:</b> บริษัทคาดค่าขนส่ง เยื่อรีไซเคิล ไม้ สารเคมี พลังงาน และค่าหยุดซ่อมบำรุงสูงขึ้น",
+    "<b>ตัวคูณสูง:</b> P/E adjusted {{pe}} สูงกว่ามัธยฐาน 16.8x ของตัวเอง ถ้ากำไรปี 2027 ไม่มาตาม consensus ราคาอาจ de-rate",
+    "<b>หนี้สูงขึ้น:</b> หนี้รวมเพิ่มจาก $2,772M (FY2024) เป็น $4,407M ดอกเบี้ยจ่ายสุทธิ Q3 $32.3M จาก $19.3M ปีก่อน",
+    "<b>การรวมกิจการ:</b> ธุรกิจเดิมปริมาณส่งกล่องต่อวันลดลง 0.5% และยังมีค่าใช้จ่ายจากการรวมและปรับโครงสร้างโรงงาน"
   ],
   "extras": [],
-  "v2Display": {
-    "fv": 141,
-    "fvRange": [
-      132,
-      150
-    ],
-    "targets": [
-      107.8,
-      186.08,
-      279.42
-    ],
-    "legValues": [
-      132,
-      null
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.70"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$18.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.82"
-          ],
-          [
-            "P/E ออก",
-            "17.2x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$18.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +20%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$13.31"
-          ],
-          [
-            "P/E ออก",
-            "21x (ช่วงบนของประวัติ 12.7–23.6x)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$18.00"
-          ]
-        ]
-      }
-    ],
-    "legDescs": [
-      "EPS $7.70 (TTM diluted) × P/E 17.2x — 17.2x คือมัธยฐาน P/E ย้อนหลัง 5 ปีของ PKG เอง (FY2021–FY2025: 15.7 / 12.7 / 17.2 / 22.4 / 23.6x ราคาเฉลี่ยของปี ÷ EPS ของปี) มาจากประวัติ ไม่ได้ลอกจาก P/E ปัจจุบัน",
-      "ปันผล forward D₁ = $6.00; g = 5.0% (3yr CAGR 5.9% อนุรักษ์นิยม); r = 9.0% (CAPM: rf 4.3% + β 0.83 × ERP 5.5%) → $6.00 / (0.09 − 0.05) = $150 · r,g เป็นสมมติฐานของผู้วิเคราะห์ (payout ~78% ของ EPS TTM จึงถือว่า g 5% ค่อนข้างเต็ม)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$258.50 (Buy — 10 analysts)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา PKG",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ]
-  },
-  "_sig": "sha256:52ecdf3ede96b6c8518a0d896944f62ea5ac383f75cf508dcd9685c43624133f"
+  "_sig": "sha256:c939e0ab81c6c27199e28868c1b7074a2427c624e6ecec5745e116a719db409b"
 }
