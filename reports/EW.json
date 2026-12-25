@@ -7,18 +7,18 @@
   "meta": {
     "company": "Edwards Lifesciences Corporation",
     "exchange": "NYSE",
-    "sub": "ผู้นำโครงสร้างหัวใจ (structural heart) • TAVR (ลิ้นหัวใจเอออร์ติก SAPIEN ~74%) • TMTT (Mitral/Tricuspid EVOQUE/PASCAL) • Surgical • ขาย Critical Care ให้ BD แล้ว",
+    "sub": "ผู้นำโครงสร้างหัวใจ (structural heart) • TAVR (ลิ้นหัวใจเอออร์ติก SAPIEN) • TMTT (Mitral/Tricuspid) • Surgical • ขาย Critical Care ให้ BD แล้ว",
     "headerTags": [
       "Medical Devices",
       "Structural Heart"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Edwards Lifesciences Q3 2026 earnings release (SEC 8-K Ex.99.1)",
+      "Edwards Investor Conference 4 ธ.ค. 2026 (สำเนาข่าวบน Finviz)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Edwards Lifesciences Investor Relations",
-      "Macrotrends"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#B11E3A",
@@ -94,32 +94,56 @@
     }
   },
   "fundamentals": {
-    "bvps": 23.9,
-    "shares": 576400000,
-    "peAvg5y": 40.9,
-    "eps": 1.72,
-    "revenue": 6500000000,
+    "bvps": 18.87,
+    "shares": 575000000,
+    "peAvg5y": 32,
+    "eps": 2.93,
+    "revenue": 6675000000,
     "grossMargin": 78,
-    "beta": 0.65,
+    "beta": 0.77,
     "fy": {
       "period": "FY2025",
-      "netIncome": 1070000000
+      "netIncome": 1074000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "ebitda": 2090000000,
+    "netDebt": -3940000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP diluted, มัธยฐานย้อนหลัง)",
+      "label": "P/E บนกำไรปรับปรุง (มัธยฐานตัวเอง 5 ปี)",
+      "family": "market",
       "inputs": {
-        "multiple": 40.9,
-        "multipleSource": "median5y"
+        "multiple": 32,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          31.3,
+          38.3
+        ]
       },
-      "family": "market"
+      "note": "ตัวตั้ง: adj EPS 4 ไตรมาสล่าสุด $2.93 (= FY2025 $2.56 − 9 เดือนปี 2025 $1.98 + 9 เดือนปี 2026 $2.35) · ตัวคูณ: ราคาเฉลี่ยของปี ÷ adj EPS ของปีนั้น FY2021–25 = 46.7x, 38.3x, 31.3x, 32.0x, 30.6x (FY2021–23 รวม Critical Care ตามที่รายงานตอนนั้น)"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/EBITDA เทียบกลุ่มเครื่องมือแพทย์",
+      "family": "market",
+      "inputs": {
+        "multiple": 16.8,
+        "multipleSource": "peer",
+        "multipleRange": [
+          14.28,
+          18.7
+        ]
+      },
+      "note": "มัธยฐาน EV/EBITDA ปัจจุบันของ 5 บริษัท (StockAnalysis, ธ.ค. 2026): MDT 13.14x, BSX 14.28x, SYK 16.78x, ABT 18.70x, ISRG 33.08x · EBITDA ของ EW $2.09B บนฐาน vendor เดียวกัน · บวกเงินสดสุทธิ $3.94B (เงินสด+เงินลงทุน $4.64B − หนี้ $0.70B ตามที่ StockAnalysis แสดง) · หุ้นคงเหลือ 575M"
     },
     {
       "method": "dcf",
-      "label": "DCF (FCF/share, 5 ปี)",
+      "label": "DCF FCF/หุ้น (บริบท ไม่รวมใน FV)",
+      "family": "rg",
+      "role": "context",
       "inputs": {
         "g1": 10,
         "years1": 5,
@@ -128,11 +152,11 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 1434000000,
+        "fcf": 1424000000,
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "FCF 4 ไตรมาสล่าสุดจาก StockAnalysis · ไม่บวกเงินสดซ้ำ"
       },
-      "family": "rg"
+      "note": "เป็นบริบทเท่านั้น: มูลค่าปลายงวด (terminal value) คิดเป็นราว 81% ของมูลค่ารวม เกินเพดาน 75% ที่ใช้รับ DCF เป็นขา"
     }
   ],
   "fvWeights": null,
@@ -154,29 +178,29 @@
     "custom": [
       {
         "label": "ROE / ROIC",
-        "value": "~9.2% / 17.5%",
-        "note": "ROIC สูงสะท้อน moat แกร่ง",
+        "value": "~9.3% / 18.8%",
+        "note": "ฐาน StockAnalysis TTM",
         "tone": "pos"
       },
       {
         "label": "FCF / Share",
-        "value": "~$2.47",
-        "note": "ไม่จ่ายปันผล · buyback หลัก"
+        "value": "~$2.48",
+        "note": "FCF TTM $1.42B · ไม่จ่ายปันผล"
       }
     ],
     "notes": {
-      "mcap": "~576M shares outstanding",
-      "pe": "GAAP diluted EPS {{eps}} (adj FY25 ~$2.56 ยังไม่ยืนยันซ้ำ)",
-      "peAvg5y": "ช่วง 34.1–43.5x (ตัด FY2024 กำไรพิเศษ)",
-      "pbv": "BVPS ~{{bvps}} (post CC divestiture)",
-      "netIncomeFy": "GAAP (EPS diluted $1.83) · TTM ~$1.0B",
-      "eps": "diluted · FY26 guidance adj $2.95–3.05",
-      "bvps": "หลังขาย Critical Care $4.2B cash",
-      "revenue": "FY25 $6.07B (organic +11% ex-CC)",
-      "grossMargin": "ระดับ best-in-class MedTech",
-      "beta": "defensive healthcare · ความผันผวนต่ำ"
+      "mcap": "~575M หุ้นคงเหลือ",
+      "pe": "adj EPS TTM {{eps}} (GAAP diluted TTM $1.76)",
+      "peAvg5y": "P/E บน adj EPS ช่วง 30.6–46.7x (FY2021–25)",
+      "pbv": "BVPS ~{{bvps}}",
+      "netIncomeFy": "GAAP FY2025 (EPS diluted $1.83)",
+      "eps": "adj diluted TTM · guidance FY2026 $2.97–3.05",
+      "bvps": "ค่าจาก StockAnalysis",
+      "revenue": "TTM $6.68B · FY2025 $6.07B",
+      "grossMargin": "Q3 2026 GAAP 78.5% · adj 78.7%",
+      "beta": "5 ปี · ความผันผวนต่ำกว่าตลาด"
     },
-    "hint": "ข้อมูล FY2025 / TTM ล่าสุด"
+    "hint": "ข้อมูล TTM ถึง 30 ก.ย. 2026"
   },
   "scenarios": {
     "years": 3,
@@ -184,171 +208,63 @@
     "perYear": null,
     "driver": "eps",
     "exitMetric": "pe",
+    "exitDp": 0,
     "cases": [
       {
         "growth": 8,
-        "exitMultiple": 26,
+        "exitMultiple": 25,
         "divCum": 0,
-        "desc": "TMTT ชะลอ, TAVR โดนแข่งขัน"
+        "desc": "TMTT พลาดเป้า TAVR โตต่ำ ตลาดลดตัวคูณต่ำกว่าช่วง 5 ปี"
       },
       {
         "growth": 12,
-        "exitMultiple": 30,
-        "divCum": 0,
-        "desc": "TMTT ramp ตามแผน, TAVR steady"
-      },
-      {
-        "growth": 15,
         "exitMultiple": 32,
         "divCum": 0,
-        "desc": "TMTT breakout $2B เร็วกว่าเป้า 2030"
+        "desc": "โตใกล้กรอบบริษัท ตัวคูณกลับสู่มัธยฐาน 5 ปี"
+      },
+      {
+        "growth": 14,
+        "exitMultiple": 36,
+        "divCum": 0,
+        "desc": "TMTT ถึงเป้าเร็ว ตลาดรักษาตัวคูณพรีเมียม"
       }
     ],
-    "exitDp": 0,
-    "baseOverride": {
-      "value": 2.56,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "การคาดการณ์ยังอิง adj EPS ฐาน $2.56 (FY2025 จากรอบก่อน ยังไม่ได้ยืนยันซ้ำจากแหล่งที่เปิดรอบนี้ — GAAP diluted EPS TTM คือ {{eps}}) และไม่รวมปันผล (บริษัทไม่จ่ายปันผล) Base case EPS +12%/ปี เทียบกับ guidance FY26 adj EPS $2.95–3.05 (SEC 8-K Q2 2026) · ฉากเหล่านี้เป็นสมมติฐานฐาน adj ไม่ได้ผูกกับ Fair Value (ซึ่งอิง GAAP + DCF) จึงสูงกว่า FV มาก Bull case ขึ้นกับ TMTT (EVOQUE/PASCAL) ทะลุ $2B ก่อนปี 2030 ตามที่บริษัทวางเป้า Bear case กดดัน P/E multiple ลงสู่ 26x หาก TMTT adoption ช้ากว่าคาดหรือ Medtronic ได้ TAVR share คืน"
+    "note": "ฐาน adj EPS TTM {{baseEps}} ไม่มีปันผล · บริษัทให้กรอบ 2027 adj EPS $3.35–3.45 และยอดขายโต 8.5–10.5% (Investor Conference 4 ธ.ค. 2026) และมองยอดขายโตเฉลี่ยราว 10% ตั้งแต่ 2028 โดยกำไรต่อหุ้นโตเร็วกว่า · อัตราโตและตัวคูณออกเป็นสมมติฐานของรายงานนี้"
   },
   "analyst": {
-    "target": 100.96,
-    "n": null,
-    "rating": "Buy",
-    "asOf": null
+    "target": 118.8,
+    "n": 28,
+    "rating": "Strong Buy",
+    "asOf": "2026-12-25"
   },
   "prose": {
-    "chart": "ราคา EW ในกราฟรายเดือนเคลื่อนจาก $82.45 (ต.ค. 68) สู่ {{px}} (ก.ย. 69) โดยต่ำสุดรายเดือน $80.08 (มี.ค. 69) และสูงสุด $90.75 (ส.ค. 69) อยู่ในกรอบ 52 สัปดาห์ ($72.30–$96.29) ค่อนไปทางบน สะท้อนความคาดหวัง TAVR + TMTT",
-    "valuation": "FV = เฉลี่ย 2 ตระกูลสมมติฐานอิสระ: (1) P/E ย้อนหลัง — GAAP diluted EPS TTM {{eps}} × มัธยฐาน 40.9x (4 ปีที่เชื่อได้ ตัด FY2024 ที่กำไรพิเศษออก; มาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน) = $70.35 · (2) DCF FCF/share = $68.77 กรอบ FV = ±5% รอบค่ากลาง · ไม่ใช้เป้านักวิเคราะห์ ({{analyst.target}}) และไม่ใช้ forward P/E (ตระกูล P/E เดียวกัน) เป็นขา — เป็นเพียงบริบท: guidance FY26 adj EPS $2.95–3.05 (SEC 8-K Q2 2026) และ FY2026e consensus $3.00 ที่ตลาดกำลังจ่าย ทำให้ราคาสูงกว่า FV ที่ยึดกำไร GAAP ปัจจุบัน sensitivity: ถ้าใช้ P/E เพียงตระกูลเดียว FV = $70.35, ถ้า DCF เพียงตระกูลเดียว FV = $68.77 · ทั้งสองอยู่ต่ำกว่าราคาปัจจุบัน {{px}}",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) — อยู่เหนือกรอบบนของ FV จุดซื้อที่น่าสนใจ: MOS 20% ที่ {{mos20}} · MOS 30% ที่ {{mos30}} (deep value) นักวิเคราะห์เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน, Buy) เป็นบริบทเท่านั้น ไม่ได้เป็นขาของ FV หุ้นคุณภาพสูง moat แกร่ง แต่ราคาอิงการเติบโตสูง ควรรอย่อสู่โซน MOS ก่อนเข้าซื้อ",
-    "mos": "ราคาแพงกว่า Fair Value — ยังไม่มี Margin of Safety · รอย่อก่อนเข้าซื้อ",
-    "verdictHeadline": "ของดีคุณภาพสูง · moat แกร่ง · แต่ราคา premium — รอย่อก่อนสะสม",
-    "verdictBody": "Edwards Lifesciences เป็น structural-heart pure-play ที่ไม่มีคู่แข่งเทียบเคียงได้ในตลาด TAVR ระดับโลก SAPIEN platform ครองส่วนแบ่ง 70%+ พร้อม reimbursement ขยายต่อเนื่อง ขณะที่ TMTT (EVOQUE/PASCAL) เติบโต +56% YoY เป็น growth engine ที่มีเป้า $2B ปี 2030 gross margin ~78% สะท้อน moat ที่แข็งแกร่ง การขาย Critical Care ให้ BD ทำให้มีเงินสด ~$4.2B อย่างไรก็ตาม การประเมินรอบนี้ยึดตัวคูณมัธยฐานย้อนหลังที่วัดจริง (P/E 40.9x บน GAAP EPS) และ DCF ที่แสดงตารางคำนวณ ไม่ใช้เป้านักวิเคราะห์เป็นขาของ FV — ให้ Fair Value {{fv}} ต่ำกว่าราคา {{px}} (MOS {{mos}}) เพราะ GAAP EPS TTM ({{eps}}) ยังต่ำกว่า adj EPS มาก ตลาดจึงจ่ายเผื่อการโตของ EPS ในอนาคตไว้แล้ว กลยุทธ์คือรอย่อสู่โซน MOS 20% ที่ {{mos20}}",
-    "strategy": "Edwards เป็นหุ้น structural-heart pure-play คุณภาพสูงที่ควรติดตามในพอร์ต healthcare ระยะยาว แต่ราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) · รอย่อสู่โซน MOS 20% ที่ {{mos20}} ก่อนเริ่มสะสม · ผู้ที่ถืออยู่แล้วถือต่อได้หากเชื่อ TMTT/TAVR ยังโตตามแผน แต่ควรรู้ว่าประเมินจากตัวเลขที่วัดได้ ราคาอิงความคาดหวังการเติบโตสูง · ทบทวนเมื่อ TMTT พลาดเป้าหรือ TAVR เสียส่วนแบ่ง",
-    "disclaimerSources": "ที่มา: StockAnalysis.com · Yahoo Finance · Edwards Lifesciences Investor Relations · Macrotrends (ราคา ณ {{priceDate}})"
+    "chart": "ราคา {{px}} อยู่ค่อนไปทางบนของกรอบ 52 สัปดาห์ ({{range52w.lo}}–{{range52w.hi}}) หลังปรับขึ้นในรอบปี สะท้อนการยกกรอบคาดการณ์ปี 2026 และแผนเติบโตของ TMTT",
+    "valuation": "FV = เฉลี่ย 2 วิธีที่ต่างกันบนฐานกำไรปรับปรุง: (1) P/E มัธยฐานของหุ้นเอง = {{leg1}} (2) EV/EBITDA เทียบกลุ่ม = {{leg2}} → {{fv}} (กรอบ {{fvLow}}–{{fvHigh}} จากช่วงตัวคูณ) · ทั้งสองขาอิงราคาตลาด (market-based) ไม่มีขาที่เป็นอิสระจากตลาด เพราะ DCF ({{leg3}}) มีมูลค่าปลายงวดราว 81% ของมูลค่ารวม จึงเป็นบริบทเท่านั้น · สองขาห่างกันราว 1.4 เท่า: P/E สะท้อนพรีเมียมที่ตลาดเคยให้ EW ส่วน EV/EBITDA เทียบกับกลุ่มที่โตและมีตัวคูณต่างกันมาก · ความไว: ถ้าใช้ EPS ปี 2023 เฉพาะธุรกิจต่อเนื่อง ($2.22) มัธยฐาน P/E เป็น 35.4x และ FV ราว $86 (ยังต่ำกว่าราคา) · ค่าตัวคูณกลุ่ม EV/EBITDA อยู่ในช่วง 13.1–33.1x · เป้านักวิเคราะห์ {{analyst.target}} เป็นบริบท ไม่รวมใน FV",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) อยู่เหนือกรอบบนของ FV · โซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน) เป็นบริบทเท่านั้น",
+    "mos": "ราคาแพงกว่า Fair Value ยังไม่มี Margin of Safety · รอย่อก่อนเข้าซื้อ",
+    "verdictHeadline": "ธุรกิจคุณภาพสูง โตตามแผน แต่ราคาเผื่อการเติบโตไว้แล้ว",
+    "verdictBody": "งบ Q3 2026: ยอดขาย $1.72B โต 10.5% (11.2% แบบค่าเงินคงที่) · adj EPS $0.80 โต 19% ขณะที่ GAAP EPS $0.53 มีค่าเผื่อด้อยค่าสินทรัพย์ $220.2M · บริษัทยกกรอบยอดขายปี 2026 เป็นราว 11.5% และ adj EPS $2.97–3.05 · TMTT ยอดขาย $207M โต 44% ส่วน TAVR โต 8% · เมื่อประเมินบนกำไรปรับปรุง Fair Value อยู่ที่ {{fv}} (MOS {{mos}}) ราคาจึงต้องอาศัยการเติบโตต่อเนื่องตามเป้าปี 2027 เป็นต้นไป",
+    "strategy": "ถือติดตามได้สำหรับพอร์ต healthcare ระยะยาว แต่ที่ {{px}} ราคาสูงกว่า Fair Value {{fv}} (MOS {{mos}}) · รอโซน MOS 20% ที่ {{mos20}} ก่อนสะสม · ทบทวนเมื่อ TMTT หรือ TAVR โตต่ำกว่ากรอบบริษัท หรือเมื่อประกาศงบ Q4 2026",
+    "disclaimerSources": "ที่มา: Edwards Lifesciences (งบ Q3 2026 และ Investor Conference 2026) · StockAnalysis.com · Yahoo Finance (ราคา ณ {{priceDate}})"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ตระกูลอิสระ"
+    "valHint": "เฉลี่ย 2 วิธีบนกำไรปรับปรุง"
   },
   "catalysts": [
-    "<b>TMTT Growth Engine:</b> EVOQUE/PASCAL +56% YoY · เป้า $2B ปี 2030 · addressable market ขนาดใหญ่ (mitral/tricuspid ยังไม่มีมาตรฐานรักษา)",
-    "<b>TAVR SAPIEN dominant position:</b> market share 70%+ · reimbursement ขยายสู่กลุ่ม low-risk อายุน้อยลง · international penetration ยังต่ำ",
-    "<b>Balance sheet แกร่งหลัง CC divestiture:</b> cash $4.2B · buyback aggressive · ไร้หนี้สุทธิ = flexibility ซื้อกิจการ/R&D ได้เต็มที่",
-    "<b>Gross Margin 78%:</b> ระดับ best-in-class · pricing power สูง · เป็น structural advantage ที่แข่งขันตามได้ยาก",
-    "<b>ROIC 17.5%:</b> สะท้อน economic moat ชัดเจน · capital allocation discipline · FCF ที่แกร่งรองรับ growth reinvestment",
-    "<b>นักวิเคราะห์เป้า {{analyst.target}}:</b> เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}, Buy, 26 ราย) สะท้อนความเชื่อมั่นระยะยาวใน structural heart pure-play (ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV)"
+    "<b>TMTT:</b> ยอดขาย Q3 2026 โต 44% · บริษัทคาดปี 2027 ที่ $990M–1.05B และตั้งเป้า $2B ภายในปี 2030",
+    "<b>กรอบปี 2027:</b> ยอดขายโต 8.5–10.5% และ adj EPS $3.35–3.45",
+    "<b>งบดุล:</b> เงินสดและเทียบเท่าราว $3.1B หนี้ราว $600M (30 ก.ย. 2026)",
+    "<b>ซื้อหุ้นคืน:</b> ราว $700M ในช่วง 9 เดือนแรกปี 2026 วงเงินคงเหลือราว $1.3B",
+    "<b>Gross Margin ราว 78%:</b> อัตรากำไรขั้นต้นสูง และบริษัทคาด adj operating margin ปี 2027 ที่ 29.0–30.5%"
   ],
   "risks": [
-    "<b>Valuation Premium:</b> P/E TTM บน GAAP EPS ~51x สูงกว่ามัธยฐานย้อนหลัง 40.9x · ราคาสูงกว่า Fair Value {{fv}} (MOS {{mos}}) · ต้อง execute ได้ตามความคาดหวัง",
-    "<b>แข่งขัน TAVR:</b> Medtronic (Evolut) ยังมี share ~25% · Boston Scientific เข้ามา · pricing pressure ระยะยาว",
-    "<b>TMTT ยัง early stage:</b> 9% ของรายได้ · reimbursement ในบางตลาดยังไม่ชัดเจน · adoption curve ช้ากว่าคาดได้",
-    "<b>ไม่จ่ายปันผล:</b> ผลตอบแทนทั้งหมดมาจาก capital gain · buyback ไม่การันตี return คงที่",
-    "<b>Reimbursement/Regulatory risk:</b> CMS coverage decisions · FDA approval delays · ผลกระทบ Medicare/Medicaid policy",
-    "<b>Concentration risk:</b> TAVR SAPIEN คิด ~74% ของรายได้ · disruption หรือ clinical safety issue จะกระทบหนัก"
+    "<b>Valuation:</b> ราคาสูงกว่า Fair Value {{fv}} (MOS {{mos}}) · หากตัวคูณหดสู่ระดับกลุ่มจะกดดันราคา",
+    "<b>พึ่งพา TAVR:</b> ราว 72% ของยอดขาย 9 เดือนแรกปี 2026 และ Q3 โต 8% ช้ากว่าช่วง 9 เดือน (11%)",
+    "<b>การด้อยค่า:</b> Q3 2026 บันทึกด้อยค่าสินทรัพย์ไม่มีตัวตนและสินทรัพย์ระยะยาว $220.2M",
+    "<b>ภาษี:</b> 9 เดือนแรกปี 2026 มีค่าเผื่อสินทรัพย์ภาษี R&D $174.4M จากการเปลี่ยนกฎหมายรัฐแคลิฟอร์เนีย อัตราภาษี GAAP จึงสูง (31.2%)",
+    "<b>การนำ TMTT ไปใช้:</b> เป็นตลาดใหม่ การเติบโตอาจช้ากว่าเป้า",
+    "<b>ไม่จ่ายปันผล:</b> ผลตอบแทนมาจากส่วนต่างราคาเท่านั้น"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $1.72 (TTM GAAP diluted) × P/E 40.9x — มัธยฐาน FY2021–2025 ที่วัดจริง (ช่วง 34.1–43.5x ตัด FY2024 ออก) ไม่ได้มาจาก P/E ปัจจุบัน",
-      "FCF TTM $1,434M ÷ 581M หุ้น = $2.47/หุ้น · โต 10%/ปี 5 ปี (FCF ปีที่ 5 $3.98) · terminal g 3% · r 8% → PV FCF $13.04 + PV terminal $55.73 = $68.77 (ไม่บวกเงินสดซ้ำ เพราะ FCF รวมดอกเบี้ยรับแล้ว) — ไม่มี DDM (ไม่จ่ายปันผล)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$100.96 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.22"
-          ],
-          [
-            "P/E ออก",
-            "26x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.60"
-          ],
-          [
-            "P/E ออก",
-            "30x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.89"
-          ],
-          [
-            "P/E ออก",
-            "32x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      83.72,
-      108,
-      124.48
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • ไม่มีปันผล",
-    "legend": [
-      {
-        "text": "ราคา EW",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 69.6,
-    "fvRange": [
-      66,
-      73
-    ],
-    "legValues": [
-      null,
-      68.77
-    ]
-  },
-  "_sig": "sha256:2cde64323a228bfd5b33a6c89105916f4fc6d907484d211bd8c96206d2dfe291"
+  "_sig": "sha256:7ffcd169d71a4d708609c8e56ab8ff91a6b6c705619f051b3fc99d74ddda4ba7"
 }
