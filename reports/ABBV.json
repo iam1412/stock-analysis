@@ -12,12 +12,13 @@
       "Pharmaceuticals",
       "Dividend Aristocrat"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "stockanalysis.com",
       "finance.yahoo.com",
-      "news.abbvie.com"
+      "news.abbvie.com (งบ Q3 2026)",
+      "sec.gov (10-Q Q3 2026)"
     ],
     "themeLegacy": {
       "accent": "#7B2281",
@@ -93,49 +94,54 @@
     }
   },
   "fundamentals": {
-    "eps": 10.87,
-    "dps": 6.92,
-    "shares": 1770000000,
-    "epsForward": 13.87,
-    "ebitda": 23200000000,
-    "revenue": 64400000000,
+    "eps": 12.83,
+    "dps": 7.28,
+    "shares": 1767616306,
+    "epsForward": 13.97,
+    "ebitda": 29956000000,
+    "revenue": 66014000000,
     "beta": 0.31,
-    "epsBasis": "adj-ttm"
+    "epsBasis": "adj-ttm",
+    "netDebt": 70543000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (adj. EPS)",
+      "label": "P/E (adj. EPS FY2026)",
+      "family": "market",
       "inputs": {
-        "multiple": 19,
-        "multipleSource": "author"
+        "multiple": 17.8,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2023–FY2025",
+        "base": "epsForward"
       },
-      "override": {
-        "eps": 13.97,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      }
-    },
-    {
-      "method": "ddm",
-      "label": "DDM / Gordon Growth Model",
-      "inputs": {
-        "g": 6,
-        "r": 9
-      }
+      "note": "ตัวตั้ง = กึ่งกลาง guidance adj. EPS ปี 2026 (13.95–13.99) · ตัวคูณ = มัธยฐานของ ABBV เอง 3 ปีงบหลังยาเลียนแบบ Humira เข้าตลาดสหรัฐ (ราคาเฉลี่ยปี ÷ adj. EPS ปีนั้น) ดูตารางด้านล่าง"
     },
     {
       "method": "evebitda",
-      "label": "EV/EBITDA",
+      "label": "EV/EBITDA (adj. FY2026E)",
+      "family": "market",
       "inputs": {
-        "multiple": 16,
-        "multipleSource": "sector"
+        "multiple": 15.85,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2023–FY2025"
       },
       "override": {
-        "ebitda": 25000000000,
-        "netDebt": 64300000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2",
-        "shares": 1767000000
-      }
+        "ebitda": 32200000000,
+        "why": "EBITDA ปรับปรุงปี 2026 ประมาณการของผู้วิเคราะห์: 9 เดือนจริง + Q4 ที่ถอดจาก guidance"
+      },
+      "note": "EBITDA ปี 2026 (ประมาณการของเรา) ~32.2B = กำไรดำเนินงานปรับปรุง 9 เดือน 22.8B + Q4 ~8.6B (ถอดจาก guidance สมมติภาษี 14% ดอกเบี้ยสุทธิ ~0.69B) + ค่าเสื่อม ~0.77B · หักหนี้สุทธิ 70.5B (30 ก.ย. 2026) · ตัวคูณจากข้อมูลย้อนหลังของ ABBV เอง (ฝั่งตลาดเช่นเดียวกับ P/E)"
+    },
+    {
+      "method": "ddm",
+      "label": "DDM / Gordon Growth",
+      "family": "rg",
+      "inputs": {
+        "d1": 7.28,
+        "g": 5.2,
+        "r": 9
+      },
+      "note": "D₁ = ปันผลรายปีที่ประกาศแล้ว (ไตรมาสละ 1.82 เริ่ม ก.พ. 2027) · g 5.2% = อัตราขึ้นปันผลรอบล่าสุด (รอบก่อนใช้ 6%) · r 9% คงสมมติฐานเดิม · ส่วนต่าง r−g แคบ ค่าจึงไวมาก"
     }
   ],
   "fvWeights": null,
@@ -162,45 +168,43 @@
     ],
     "custom": [
       {
-        "label": "EV/EBITDA",
-        "value": "22.9x",
-        "note": "EBITDA FY2025: $23.2B · EV ~$531B",
-        "tone": "neu"
+        "label": "EV/EBITDA มัธยฐาน (วัดได้)",
+        "value": "15.85x",
+        "note": "adj. EBITDA FY2023–FY2025 · ราคาเฉลี่ยรายปี"
       },
       {
-        "label": "ROA",
-        "value": "10.0%",
-        "note": "ROE n/a (equity ติดลบ — Allergan)"
-      },
-      {
-        "label": "Skyrizi (FY2025)",
-        "value": "$17.6B",
-        "note": "+49.7% — ขับเคลื่อนการเติบโต",
+        "label": "Adj. operating margin (Q3 2026)",
+        "value": "48.7%",
+        "note": "GAAP 36.0%",
         "tone": "pos"
       },
       {
-        "label": "Rinvoq (FY2025)",
-        "value": "$8.3B",
-        "note": "+38.8% — ขยายข้อบ่งชี้ใหม่",
+        "label": "Skyrizi (Q3 2026)",
+        "value": "$5.78B",
+        "note": "+22.7% YoY",
         "tone": "pos"
       },
       {
-        "label": "Humira (FY2025)",
-        "value": "$4.5B",
-        "note": "-49.4% — biosimilars กดดัน",
+        "label": "Rinvoq (Q3 2026)",
+        "value": "$2.71B",
+        "note": "+23.9% YoY",
+        "tone": "pos"
+      },
+      {
+        "label": "Humira (Q3 2026)",
+        "value": "$683M",
+        "note": "-31.2% YoY — ยาเลียนแบบกดดัน",
         "tone": "neg"
       }
     ],
     "notes": {
-      "mcap": "1.77 พันล้านหุ้น",
-      "pe": "EPS adj. TTM ~{{eps}} · GAAP P/E 74.6x",
-      "peForward": "EPS adj. guidance $13.87–14.07",
-      "revenue": "+10.4% YoY · FY2025 $61.2B",
-      "eps": "GAAP EPS TTM $3.54 (amortization/IPR&D ลด)",
-      "beta": "ความผันผวนต่ำมาก vs ตลาด",
-      "yield": "เพิ่มขึ้น 54 ปีติดต่อกัน"
+      "pe": "ฐาน adj. (ฐาน GAAP ต่ำกว่ามาก)",
+      "peForward": "guidance adj. EPS 2026 13.95–13.99",
+      "revenue": "TTM · Q3 2026 +10.3% YoY",
+      "eps": "GAAP TTM 5.81 (ต่างจากค่าตัดจำหน่ายและมูลค่ายุติธรรมเป็นหลัก)",
+      "yield": "ปันผลไตรมาสขึ้น 5.2% เริ่ม ก.พ. 2027"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -208,165 +212,173 @@
     "perYear": null,
     "driver": "eps",
     "exitMetric": "pe",
+    "exitDp": 1,
+    "baseOverride": {
+      "value": 13.97,
+      "why": "กึ่งกลาง guidance adj. EPS ปี 2026 (13.95–13.99)"
+    },
     "cases": [
       {
         "growth": 3,
-        "exitMultiple": 16,
-        "divCum": 21,
-        "desc": "Skyrizi ชะลอ, คู่แข่งกด"
+        "exitMultiple": 13.3,
+        "divCum": 22.3,
+        "desc": "Skyrizi/Rinvoq ชะลอ แรงกดดันราคายา ตัวคูณถอยไประดับ FY2023"
       },
       {
         "growth": 10,
-        "exitMultiple": 20,
-        "divCum": 22,
-        "desc": "Skyrizi+Rinvoq เติบโตต่อ"
+        "exitMultiple": 17.8,
+        "divCum": 23,
+        "desc": "ภูมิคุ้มกันและประสาทวิทยาโตต่อ ตัวคูณที่มัธยฐาน"
       },
       {
         "growth": 15,
-        "exitMultiple": 22,
-        "divCum": 23,
-        "desc": "Pipeline ใหม่ + Skyrizi label ใหม่"
+        "exitMultiple": 20.6,
+        "divCum": 23.4,
+        "desc": "ไปป์ไลน์ใหม่ติดตลาด ตัวคูณที่ระดับ FY2025"
       }
     ],
-    "exitDp": 0,
-    "baseOverride": {
-      "value": 13.9697,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้ ($13.97 FY2026 guidance กลาง) — ทศนิยมเต็มที่ถอดจากเป้า Bear/Base/Bull และ EPS ปี 3 ที่หน้า v2 พิมพ์ ($244.24/$371.87/$467.4 · ~$15.27/~$18.59/~$21.25)"
-    },
-    "note": "ผลตอบแทนคำนวณจากจุดเข้า {{px}} · EPS ฐาน = {{baseEps}} (FY2026 guidance กลาง) · อัตราเติบโต EPS 3 ปีขึ้นอยู่กับ Skyrizi ซึ่ง AbbVie คาดว่าจะแตะ $20B+ ในปีถัดไป + Rinvoq ที่กำลังขยาย label ใหม่ (atopic dermatitis, Crohn's) · Beta ต่ำ 0.31 ช่วยลด downside · Scenario Bear ได้ผลใกล้ศูนย์ เพราะปันผล ~$21 รวม 3 ปีชดเชย de-rating เกือบทั้งหมด"
+    "note": "จุดเข้า {{px}} · EPS ฐาน {{baseEps}} (guidance ปี 2026) · ตัวคูณออกทั้งสามฉากเป็นค่าที่ ABBV เคยซื้อขายจริง (เฉลี่ยรายปี FY2023–FY2025) · ฉาก Base สมมติ EPS โตช้ากว่าที่ consensus ปี 2027 (16.23 ดอลลาร์) บ่งชี้ในปีแรก"
   },
   "analyst": {
-    "target": 278.61,
-    "n": null,
+    "target": 318.64,
+    "n": 28,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ABBV เริ่มกราฟที่ราว $218 ในต.ค. 2568 ขึ้นมาทรงตัวโซน $223-232 ช่วงปลายปี 2568 ถึงต้นปี 2569 ก่อนย่อลงต่ำสุด ~$211 ในเม.ย. 2569 จากนั้นพุ่งแรงในมิ.ย. 2569 สู่ ~$252 หลังผล Q1 2026 (Adjusted EPS $2.65 เกินคาด) และไต่ต่อเป็นจุดสูงสุดของช่วงที่ ~$264 ในก.ย. 2569 หลังผล Q2 2026 (Adjusted EPS $3.65, +22.9% YoY) ผลตอบแทน 1 ปีตามป้ายด้านบน",
-    "valuation": "วิธี P/E ให้ค่าสูงสุด ($265) สะท้อนการเติบโต EPS จาก Skyrizi+Rinvoq · วิธี DDM ให้ค่ากลาง ($245) เหมาะกับ Dividend Aristocrat ที่จ่ายเงินปันผลเพิ่มมา 54 ปี · วิธี EV/EBITDA ให้ค่าต่ำสุด ($190) เพราะถูก penalize จากหนี้สูง ($71B) จากการซื้อ Allergan ปี 2563 · ค่าเฉลี่ยของสามตระกูลสมมติฐาน = {{fv}} ต่ำกว่าราคาปัจจุบัน {{px}} ({{mos}}) → หุ้นซื้อขายเหนือ fair value · นักวิเคราะห์ 28 คน เฉลี่ย {{analyst.target}} (+5.6%) สูงกว่า FV ของเรา เพราะฐาน EPS/ตัวคูณของฝั่งขายต่างจากสมมติฐานนี้ (P/E เป้า 19x บนกำไรที่ยังมีภาระ IPR&D)<br><br><b>แหล่งข้อมูล ≥2 แหล่ง:</b> (1) stockanalysis.com/stocks/abbv/ — ราคาปิดวันที่ 18 ก.ย. 2569, EPS GAAP TTM $3.54, yield 2.62%, Market Cap $466.45B · (2) Yahoo Finance quoteSummary — ราคา/EPS ตรงกับ (1) ต่าง 0% ✓ · (3) news.abbvie.com — ผล Q2 2569 (31 ก.ค. 2569: adj. EPS $3.65 +22.9% YoY, guidance FY2026 $13.87-$14.07 รวม Apogee dilution $0.14) · adj. EPS TTM {{eps}} = Q3 2568 $1.86 + Q4 2568 $2.71 + Q1 2569 $2.65 + Q2 2569 $3.65 · (4) stockanalysis.com/stocks/abbv/forecast/ — FY2026e EPS $14.01 / FY2027e $16.27, consensus target {{analyst.target}} จาก 28 นักวิเคราะห์",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} (MOS {{mos}}) → หุ้นซื้อขายในโซน \"แพงกว่ามูลค่า\" ขณะที่เป้าหมายนักวิเคราะห์เฉลี่ย {{analyst.target}} สูงกว่าราคา แต่ตัวเลข FV ของเรายึด P/E เป้า 19x บน EPS ปี 2569 ที่ยังมีภาระ IPR&D · โซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} เป็นจุดที่น่าสะสมหากราคาย่อลงอย่างมีนัยสำคัญ",
-    "mos": "ราคาเหนือ Fair Value — ไม่มี Margin of Safety ณ ราคานี้",
-    "verdictHeadline": "ABBV: Fair Value Zone — Hold / รอโอกาสสะสม",
-    "verdictBody": "AbbVie เปลี่ยนผ่านสำเร็จจาก Humira-dependent ไปสู่ Skyrizi+Rinvoq Portfolio ที่เติบโตแข็งแกร่ง · FY2025 Skyrizi +49.7% และ Rinvoq +38.8% ชดเชย Humira ที่ลดลง 49.4% ได้อย่างสมบูรณ์ · บริษัทจ่ายเงินปันผลเพิ่มขึ้นมา 54 ปีติดต่อกัน (Dividend Aristocrat) และมี Beta ต่ำเพียง 0.31 เหมาะสำหรับนักลงทุนที่ต้องการ Defensive + Income · อย่างไรก็ตาม ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} (MOS {{mos}}) ทำให้ไม่มี Margin of Safety · กลยุทธ์ที่เหมาะสมคือ Hold หากถือแล้ว และรอโอกาสสะสมเมื่อราคาย่อมาต่ำกว่า {{fv}} หรือใกล้โซน MOS 20% ({{mos20}})",
-    "strategy": "Hold หากถือแล้ว ปันผล 2.62%+DPS growth ยังน่าสนใจ · ผู้ที่ยังไม่ถือ: รอราคาย่อมาต่ำกว่า {{fv}} (โซน Fair Value) หรือที่ {{mos20}} (MOS 20%) เพื่อมี Safety Margin · ระยะยาว Skyrizi+Rinvoq ยังมีพื้นที่เติบโตถึงปี 2570+",
-    "disclaimerSources": "แหล่งข้อมูล: stockanalysis.com/stocks/abbv/ · news.abbvie.com · news.abbvie.com (AbbVie Q2 2569) · stockanalysis.com/stocks/abbv/forecast/ · finance.yahoo.com/quote/ABBV"
+    "chart": "กราฟรอบประมาณหนึ่งปี: ราคาแกว่งอยู่โซนล่างในช่วงต้น ก่อนไต่ขึ้นแรงในช่วงหลังและเคลื่อนไหวใกล้กรอบบนของ 52 สัปดาห์ ({{range52w.lo}} – {{range52w.hi}}) · งบล่าสุดคือ Q3 2026 (ประกาศ 30 ต.ค. 2569): รายได้ +10.3% YoY และ adj. EPS 3.82 ดอลลาร์ พร้อมยก guidance ทั้งปี",
+    "valuation": "สองวิธีฝั่งตลาดให้ค่าใกล้กัน: P/E {{leg1}} และ EV/EBITDA {{leg2}} (ทั้งคู่ใช้ตัวคูณย้อนหลังของ ABBV เอง จึงเป็นหลักฐานฝั่งเดียวกัน) · DDM ให้ {{leg3}} ต่ำกว่า เพราะสมมติการเติบโตปันผลระยะยาวตามอัตราขึ้นรอบล่าสุด · ถ่วงตามตระกูลสมมติฐาน (ตลาดหนึ่งเสียง, r/g หนึ่งเสียง) ได้ {{fv}} เทียบราคา {{px}} (MOS {{mos}})<br><br><b>ความไว:</b> กรณีที่เราทดสอบ มูลค่าเหมาะสมอยู่ราว 205–246 ดอลลาร์ (ตารางด้านล่าง) ยังต่ำกว่าราคา ณ วันวิเคราะห์ · มุมกลับที่สำคัญ: หากใช้ EPS consensus ปี 2027 (16.23 ดอลลาร์) กับ P/E เดียวกัน ขา P/E จะได้ราว 289 ดอลลาร์ ใกล้ราคาตลาด กล่าวคือตลาดกำลังจ่ายล่วงหน้าสำหรับการเติบโตปีหน้า<br><br><b>ข้อจำกัด:</b> adj. EPS ของบริษัทรวมค่า IPR&D ที่ซื้อมา (กระทบ 2.76 ดอลลาร์ในปี 2025 และ 0.69 ดอลลาร์ใน 9 เดือนแรกปี 2026) แต่ไม่รวมการเปลี่ยนมูลค่า contingent consideration ขณะที่ 9 เดือนแรกมีการจ่ายเงินส่วนนี้จริง 2.7B และหนี้สุทธิในขา EV/EBITDA ยังไม่หักภาระดังกล่าว (ฐานเดียวกับตัวคูณย้อนหลัง) · ไม่ได้ใช้ DCF และวิธีมูลค่าทางบัญชี (ส่วนของผู้ถือหุ้นติดลบ)",
+    "gauge": "ราคา {{px}} อยู่เหนือมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) สูงกว่า เพราะฝั่งขายมองกำไรปีถัด ๆ ไปมากกว่า · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาอยู่เหนือมูลค่าเหมาะสม — ไม่มีส่วนเผื่อความปลอดภัย ณ วันวิเคราะห์",
+    "verdictHeadline": "ABBV: ธุรกิจโตดี แต่ราคานำหน้ามูลค่า — ถือ/รอ",
+    "verdictBody": "Skyrizi และ Rinvoq รวมกันเกือบครึ่งของรายได้ Q3 2026 และยังโตกว่า 20% ชดเชย Humira ที่หดตัว บริษัทยก guidance adj. EPS ปี 2026 เป็น 13.95–13.99 ดอลลาร์ และประกาศขึ้นปันผล 5.2% · อย่างไรก็ตามราคา {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}}) บนตัวคูณที่ ABBV เคยซื้อขายจริง การซื้อที่ระดับนี้ต้องเชื่อว่ากำไรปี 2027 เป็นต้นไปจะโตแรงตาม consensus",
+    "strategy": "ผู้ที่ถืออยู่: ถือรับปันผล (yield {{yield}}) และติดตามการเติบโตของ Skyrizi/Rinvoq · ผู้ที่ยังไม่ถือ: รอราคาเข้าใกล้ {{fv}} หรือโซน MOS 20% ที่ {{mos20}}",
+    "disclaimerSources": "แหล่งข้อมูล: AbbVie Q3 2026 earnings release (news.abbvie.com, 30 ต.ค. 2569) · AbbVie 10-Q Q3 2026 (sec.gov) · AbbVie earnings release FY2023–FY2025 (news.abbvie.com) · stockanalysis.com · finance.yahoo.com"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธี (3 ตระกูลสมมติฐาน)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) ในอนาคต"
+    "valHint": "3 วิธี ถ่วงตาม 2 ตระกูลสมมติฐาน",
+    "chartHint": "ราว 1 ปีล่าสุด",
+    "disclaimerAssump": " ตัวคูณเป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r), ประมาณการ EBITDA"
   },
   "catalysts": [
-    "<b>Skyrizi — เครื่องยนต์หลัก:</b> รายได้ FY2025 $17.6B (+49.7%) AbbVie คาดรายได้รวม Skyrizi+Rinvoq แตะ $27B+ ภายในปี 2570 ทดแทน Humira ได้สำเร็จ",
-    "<b>Rinvoq ขยาย Label ใหม่:</b> ได้รับอนุมัติ FDA ใน atopic dermatitis, Crohn's disease, ulcerative colitis ทำให้ addressable market กว้างขึ้นมาก",
-    "<b>Neuroscience เติบโตแรง:</b> Botox Therapeutic +14.9% · Vraylar (bipolar, schizophrenia) ยังเติบโต · Qulipta สำหรับ migraine เพิ่งเริ่มต้น",
-    "<b>Dividend Aristocrat 54 ปี:</b> จ่ายเงินปันผลเพิ่มขึ้นทุกปีมา 54 ปีติดต่อกัน yield 2.62% + DPS growth ~5-6%/ปี",
-    "<b>Pipeline ระยะ Phase 3:</b> ABBV-951 (Parkinson's), lutikizumab (pain), navitoclax (myelofibrosis) diversify ออกจาก immunology",
-    "<b>Acquisition Apogee Therapeutics (คาดปิด Q3 2569):</b> เสริม IL-13/IL-4 program ใน atopic dermatitis แข่งกับ Dupixent ของ Sanofi/Regeneron · guidance ปี 2569 รวมผลลบ ~$0.14/หุ้นแล้ว"
+    "<b>Skyrizi + Rinvoq:</b> Q3 2026 รายได้ $5.78B (+22.7%) และ $2.71B (+23.9%) · FDA อนุมัติ Skyrizi แบบฉีดใต้ผิวหนังสำหรับช่วง induction ในโรค Crohn",
+    "<b>Lutikizumab:</b> การทดลอง Phase 3 ในโรค hidradenitis suppurativa ผ่าน primary endpoint · บริษัทวางแผนยื่นขออนุมัติครึ่งหลังปี 2027",
+    "<b>ประสาทวิทยา:</b> รายได้กลุ่ม Q3 2026 $3.39B (+19.4%) · FDA อนุมัติ Juvmo (tavapadon) สำหรับโรคพาร์กินสัน",
+    "<b>Apogee Therapeutics:</b> ปิดดีลแล้ว 3 ก.ย. 2026 (มูลค่ารวม $10.6B) ได้ zumilokibart สำหรับ atopic dermatitis · ยังไม่มีรายได้ ผลด้านเงินสดและหนี้สะท้อนในงบดุล 30 ก.ย. แล้ว",
+    "<b>มะเร็ง:</b> ยื่น BLA ของ etentamig (multiple myeloma) · ผลการทดลอง Epkinly ร่วม R-CHOP เป็นบวก",
+    "<b>ปันผล:</b> ไตรมาสละ 1.82 ดอลลาร์ (+5.2%) เริ่มจ่าย 16 ก.พ. 2027"
   ],
   "risks": [
-    "<b>Humira LOE ยาวนาน:</b> รายได้ Humira FY2025 เหลือ $4.5B (-49.4%) และจะลดต่อเนื่อง biosimilars ยังมีราคาถูกกว่ามาก",
-    "<b>หนี้สูงจาก Allergan:</b> Total Debt $70.9B · EV ~$531B vs Market Cap $466B · ดอกเบี้ยกดดัน Free Cash Flow และทำให้ EPS GAAP ต่ำมากเทียบ adj.",
-    "<b>IRA Drug Price Negotiation:</b> รัฐบาลสหรัฐฯ มีอำนาจเจรจาราคายา Medicare Skyrizi อาจถูกเจรจาในอนาคต",
-    "<b>Rinvoq Safety Concern:</b> FDA กำหนด Black Box Warning สำหรับ JAK inhibitor กระทบการสั่งจ่ายในบางกลุ่มผู้ป่วย",
-    "<b>Concentration Risk:</b> Skyrizi+Rinvoq คิดเป็น ~42% ของรายได้รวม ถ้าคู่แข่ง (Sanofi Dupixent/AstraZeneca) บุกหนัก อาจกด market share",
-    "<b>Goodwill/Amortization จาก Allergan:</b> Amortization ~$4-5B/ปี ทำให้ GAAP EPS ต่ำผิดปกติ และ book value ติดลบ ความโปร่งใสทางบัญชีลดลง"
+    "<b>Humira ยังหดตัว:</b> Q3 2026 $683M (-31.2%) จากยาเลียนแบบ",
+    "<b>กระจุกตัว:</b> Skyrizi + Rinvoq ราว 49% ของรายได้ Q3 2026 หากคู่แข่งหรือแรงกดดันราคาเข้ามา ผลกระทบจะสูง",
+    "<b>หนี้และภาระผูกพัน:</b> หนี้สุทธิราว $70.5B หลังดีล Apogee · การจ่าย contingent consideration 9 เดือนแรกปี 2026 $2.7B ไม่สะท้อนใน adj. EPS",
+    "<b>นโยบายราคายา:</b> การเจรจาราคา Medicare ภายใต้กฎหมาย IRA อาจครอบคลุมยาหลักเพิ่มขึ้น",
+    "<b>ยาบางกลุ่มอ่อนตัว:</b> Imbruvica -26.1% และ Juvederm -11.9% ใน Q3 2026",
+    "<b>ความปลอดภัยของ Rinvoq:</b> ยากลุ่ม JAK inhibitor มีคำเตือนกรอบดำ (boxed warning) จาก FDA"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS adj. $13.97 (FY2026 guidance กลางของช่วง $13.87–14.07 · รวมผลลบจาก IPR&D ~$0.58 และ Apogee ~$0.14) × P/E เป้า 19x — สมอ = P/E ของ ABBV เองที่ราคาเฉลี่ยรายปี ÷ adj EPS ~17.8x (FY2024) และ ~20.6x (FY2025) ใช้กลางช่วง 19x · GAAP P/E ย้อนหลังใช้ไม่ได้ (มัธยฐาน 64.8x บิดเบือนจาก amortization Allergan)",
-      "D₁ = ปันผลปัจจุบัน $6.92 × (1+6%) = $7.335; g 6% (อิง Skyrizi/Rinvoq + Botox growth); r 9% (WACC โดยประมาณ) → $7.335 ÷ (0.09−0.06) = $7.335 ÷ 0.03",
-      "EBITDA FY2026E ~$25B (FY2025 $23.2B +8%); Sector multiple 16x → Target EV $400B − Net Debt $64.3B (หนี้ $70.9B − เงินสด $6.6B) = $335.7B ÷ 1.767B หุ้น — penalize จาก Allergan debt; Sector ยา 14-18x ใช้ค่ากลาง 16x (สมมติฐานเซกเตอร์ ไม่ได้วัดตัวคูณ EV/EBITDA ย้อนหลังของ ABBV)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$278.61 (Buy — 28 คน)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา ABBV",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$15.27"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$21.00"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "สมอตัวคูณที่วัดจริงของ ABBV",
+      "headers": [
+        "ปีงบ",
+        "ราคาเฉลี่ย (ดอลลาร์)",
+        "adj. EPS (ดอลลาร์)",
+        "P/E (เท่า)",
+        "adj. EBITDA (พันล้าน)",
+        "EV/EBITDA (เท่า)"
+      ],
+      "rows": [
+        [
+          "FY2023",
+          "147.41",
+          "11.11",
+          "13.3",
+          "25.5",
+          "12.1"
+        ],
+        [
+          "FY2024",
+          "180.13",
+          "10.12",
+          "17.8",
+          "24.1",
+          "15.85"
+        ],
+        [
+          "FY2025",
+          "206.21",
+          "10.00",
+          "20.6",
+          "24.5",
+          "17.5"
         ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$18.59"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$22.00"
-          ]
+      ],
+      "note": "adj. EBITDA = กำไรดำเนินงานปรับปรุง (รวมค่า IPR&D) จาก earnings release + ค่าเสื่อม (D&A หักค่าตัดจำหน่าย) · EV = ราคาเฉลี่ยปี × 1,773 ล้านหุ้น + หนี้สุทธิปลายปี"
+    },
+    {
+      "after": "valuation",
+      "title": "ความไวของมูลค่าเหมาะสม (ดอลลาร์/หุ้น)",
+      "headers": [
+        "กรณี",
+        "P/E",
+        "EV/EBITDA",
+        "DDM",
+        "มูลค่าเหมาะสม"
+      ],
+      "rows": [
+        [
+          "ฐานที่ใช้",
+          "249",
+          "249",
+          "192",
+          "220"
+        ],
+        [
+          "ตัด IPR&D ออกทั้งตัวตั้งและตัวคูณ",
+          "227",
+          "229",
+          "192",
+          "210"
+        ],
+        [
+          "ตัวคูณเฉลี่ย FY2024–FY2025",
+          "268",
+          "264",
+          "192",
+          "229"
+        ],
+        [
+          "DDM g 6%",
+          "249",
+          "249",
+          "243",
+          "246"
+        ],
+        [
+          "DDM g 4.5%",
+          "249",
+          "249",
+          "162",
+          "205"
+        ],
+        [
+          "DDM r 8.5%",
+          "249",
+          "249",
+          "221",
+          "235"
+        ],
+        [
+          "DDM r 9.5%",
+          "249",
+          "249",
+          "169",
+          "209"
         ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$21.25"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$23.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      244.24,
-      371.87,
-      467.42
-    ]
-  },
-  "_sig": "sha256:c5c1ddcd04a6f24ab99af83a0568c6f7186b6ab42ed924d8d704dba736fc2c38"
+      ],
+      "note": "ปรับทีละเรื่อง ค่าอื่นคงตามฐาน · หาก P/E ใช้หน้าต่าง FY2022–FY2025 (มัธยฐาน 15.5 เท่า) ขา P/E จะได้ราว 217"
+    }
+  ],
+  "_sig": "sha256:f2923b8cf0e724b3feefaf27e7e367670bf8ce261649bae2d0e9831c360c753e"
 }
