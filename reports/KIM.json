@@ -7,17 +7,18 @@
   "meta": {
     "company": "Kimco Realty Corporation",
     "exchange": "NYSE",
-    "sub": "Largest grocery-anchored shopping center REIT (US) • ~570 open-air centers, ~100M sq ft, Sun Belt + coastal focus • Merged with Weingarten Realty (2021, ~$3.8B) → dominant Sun Belt grocery REIT • Anchors: Kroger, Publix, Whole Foods, Trader Joe's, Aldi + TJX/Home Depot/PetSmart • Mixed-use redevelopment (residential entitlements above/adjacent to retail) • ~5% dividend yield • REIT — FFO เป็นตัวชี้วัดหลัก",
+    "sub": "Grocery-anchored shopping center REIT รายใหญ่ของสหรัฐฯ • open-air centers เน้น Sun Belt และเมืองชายฝั่ง • รวมกิจการ Weingarten Realty (2021) • Mixed-use redevelopment • REIT — FFO เป็นตัวชี้วัดหลัก",
     "headerTags": [
       "Real Estate • REIT",
       "Grocery-Anchored Retail"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Kimco Realty IR"
+      "Kimco Realty Q3 2026 earnings release (29 ต.ค. 2026)",
+      "Kimco Realty FY2021–FY2025 results releases"
     ],
     "themeLegacy": {
       "accent": "#006FA6",
@@ -94,23 +95,36 @@
   },
   "fundamentals": {
     "dps": 1.12,
-    "bvps": 15.53,
-    "shares": 672547982,
-    "occupancy": 96.4,
-    "revenue": 2160000000,
-    "beta": 0.98,
-    "eps": 0.85,
-    "epsBasis": "gaap-ttm"
+    "bvps": 15.29,
+    "shares": 666245560,
+    "occupancy": 96.6,
+    "revenue": 2200000000,
+    "beta": 0.91,
+    "eps": 1.07,
+    "epsBasis": "gaap-ttm",
+    "ffoPerShare": 1.82,
+    "ffoBasis": "ffo",
+    "ffoForward": {
+      "value": 1.85,
+      "period": "2026E",
+      "low": 1.84,
+      "high": 1.86
+    }
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง 22.7x)",
+      "method": "pffo",
+      "label": "P/FFO (มัธยฐานย้อนหลัง 5 ปี 13.0x)",
+      "family": "market",
       "inputs": {
-        "multiple": 22.7,
-        "multipleSource": "median5y"
+        "multiple": 13,
+        "multipleSource": "median5y",
+        "multipleRange": [
+          12.1,
+          15.1
+        ]
       },
-      "family": "market"
+      "note": "FFO TTM $1.82 × 13.0x — มัธยฐานของ P/FFO รายปี FY2021–FY2025 (ราคาเฉลี่ยของปี ÷ Nareit FFO/หุ้นของปีนั้น): 15.1x · 14.2x · 12.5x · 13.0x · 12.1x"
     },
     {
       "method": "ddm",
@@ -119,78 +133,61 @@
         "g": 3.5,
         "r": 7.5
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D₁ = DPS {{dps}} (ไตรมาสล่าสุด $0.28 × 4) × 1.035; g = 3.5% (อิง same-property NOI guidance 3.5–3.8%); r = 7.5% (สมมติฐานของเรา)"
     }
   ],
   "fvWeights": null,
   "metrics": {
     "cards": [
       "mcap",
-      "custom:0",
-      "custom:1",
-      "custom:2",
+      "pffo",
+      "pffoForward",
+      "ffoPerShare",
       {
         "key": "occupancy",
         "tone": "pos"
       },
-      "custom:3",
-      "custom:4",
+      "custom:0",
+      "custom:1",
       {
         "key": "yield",
         "tone": "pos"
       },
       "revenue",
-      "custom:5",
+      "custom:2",
       "pbv",
       "beta"
     ],
     "custom": [
       {
-        "label": "FFO/sh (2025A)",
-        "value": "$1.76",
-        "note": "+6.7% YoY — primary REIT metric",
+        "label": "Same-Property NOI (Q3 2026)",
+        "value": "+4.9%",
+        "note": "9 เดือน +3.3% · guidance ทั้งปี 3.5–3.8%",
         "tone": "pos"
       },
       {
-        "label": "FFO/sh (2026E)",
-        "value": "$1.81–$1.84",
-        "note": "Guidance midpoint ~$1.82/sh",
-        "tone": "neu"
-      },
-      {
-        "label": "P/FFO (2026E)",
-        "value": "~12.4x",
-        "note": "ตาม FFO guidance ~$1.82 (ยกมา ไม่ได้ตรวจซ้ำ)",
-        "tone": "neu"
-      },
-      {
-        "label": "Same-Store NOI Growth",
-        "value": "+3.0%",
-        "note": "FY2025 YoY — above sector avg",
-        "tone": "pos"
-      },
-      {
-        "label": "Leasing Spreads",
-        "value": "+11.3%",
-        "note": "Blended cash rent spread Q1 2026",
+        "label": "Leasing Spreads (Q3 2026)",
+        "value": "+12%",
+        "note": "Blended cash · new lease +31.5%",
         "tone": "pos"
       },
       {
         "label": "Net Debt / EBITDA",
-        "value": "~6.5x",
-        "note": "Net debt ~$7.1B; A3 Moody's rated",
+        "value": "5.0x",
+        "note": "ณ 30 ก.ย. 2026 (consolidated) ตามที่ Earnings Whispers รายงาน",
         "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "676M หุ้น (diluted)",
-      "occupancy": "All-time high; shop 92.7% (record)",
-      "yield": "DPS TTM {{dps}}/sh (StockAnalysis/Yahoo ตรงกัน)",
-      "revenue": "+4.4% YoY; FY2025 ~$2.14B",
-      "pbv": "BVPS ~{{bvps}}; equity $10.5B",
-      "beta": "ใกล้ตลาด; defensive-income profile"
+      "mcap": "666M หุ้นคงเหลือ",
+      "occupancy": "สูงสุดเป็นประวัติการณ์; small shop 92.9%",
+      "yield": "ปันผลรายปีจากอัตราไตรมาสล่าสุด {{dps}}/sh",
+      "revenue": "รอบ 12 เดือน (StockAnalysis)",
+      "pbv": "BVPS ~{{bvps}} (StockAnalysis)",
+      "beta": "5 ปี (StockAnalysis)"
     },
-    "hint": "งบ TTM ณ 21 ก.ย. 2569 — REIT ใช้ FFO/AFFO แทน EPS/P/E"
+    "hint": "งบ Q3 2026 (สิ้นสุด 30 ก.ย. 2026) — REIT ใช้ FFO แทน EPS/P/E"
   },
   "scenarios": {
     "years": 3,
@@ -203,163 +200,61 @@
         "growth": 0,
         "exitMultiple": 11,
         "divCum": 3.36,
-        "desc": "Rate สูงต่อ, NOI ชะลอ, discount"
+        "desc": "ดอกเบี้ยสูงต่อ FFO ไม่โต ตัวคูณต่ำกว่าช่วงย้อนหลัง"
       },
       {
         "growth": 5,
         "exitMultiple": 13,
         "divCum": 3.36,
-        "desc": "Same-store NOI +3%, rate ลด, re-rate"
+        "desc": "FFO โตตาม NOI และสัญญาเช่าที่รอเริ่มจ่าย ตัวคูณเท่ามัธยฐาน"
       },
       {
         "growth": 7,
         "exitMultiple": 15,
         "divCum": 3.36,
-        "desc": "Mixed-use upcycle, M&A synergy, rate ลดแรง"
+        "desc": "ดอกเบี้ยลด FFO เร่งตัว ตัวคูณกลับไปขอบบนของช่วงย้อนหลัง"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 1.8227,
-      "why": "ฐานฉากถอดกลับจากค่าปลายฉากที่พิมพ์"
-    },
-    "note": "<b>หมายเหตุสำหรับ REIT:</b> ใช้ FFO แทน EPS และ P/FFO แทน P/E ในฉากอนาคต เพราะ GAAP earnings รวม depreciation อสังหาฯ จำนวนมาก · ตัวคูณออก 11x/13x/15x เป็นสมมติฐานของฉาก (อิงแนวเดียวกับ P/FFO ปัจจุบันราว 12x เป็นบริบท ไม่ได้วัดมัธยฐาน) ไม่ได้เป็นขาของ Fair Value Bear case ให้ผลตอบแทนเฉพาะราคา {{scn.bear.ret}} ในรอบ 3 ปี (ยังไม่รวมปันผลราว {{scn.bear.div}}) — dividend yield {{yield}} เป็นกันชนสำคัญ Base case {{scn.base.ret}} เฉพาะราคา สอดคล้องกับ FFO +5%/ปี และ P/FFO ออก 13x การประมาณการไม่รับประกันผลตอบแทนจริง — ขึ้นอยู่กับ rate environment, occupancy, และ M&A strategy"
+    "note": "<b>หมายเหตุสำหรับ REIT:</b> ใช้ FFO และ P/FFO แทน EPS และ P/E เพราะ GAAP earnings มีค่าเสื่อมอสังหาฯ และกำไรจากการขายทรัพย์สินปนอยู่ · ฐานฉาก = FFO TTM $1.82 · ตัวคูณออก 11x/13x/15x เป็นสมมติฐานของเรา โดยเทียบกับ P/FFO รายปี FY2021–FY2025 ที่อยู่ในช่วง 12.1–15.1x (มัธยฐาน 13.0x) Bear ให้ผลตอบแทนเฉพาะราคา {{scn.bear.ret}} ใน 3 ปี (ยังไม่รวมปันผลราว {{scn.bear.div}}) · Base {{scn.base.ret}} · การประมาณการไม่รับประกันผลตอบแทนจริง"
   },
   "analyst": {
-    "target": 26.92,
-    "n": null,
+    "target": 27.49,
+    "n": 22,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "KIM ปรับตัวขึ้นราว <b>+9.1%</b> ในรอบปี (ต.ค. 2568 ถึง ก.ย. 2569) จาก $20.66 สู่ {{px}} บวกปันผลราว {{yield}} จุดต่ำสุดรายเดือนที่ <b>$20.27</b> (ธ.ค. 2568) ในช่วง rate-pressure ก่อนฟื้นตัวตั้งแต่ ม.ค. 2569 ถึงจุดสูงสุดรายเดือน $25.48 (ก.ค. 2569) แล้วย่อลงในเดือน ส.ค.–ก.ย. แรงหนุนหลักมาจาก occupancy สู่ all-time high 96.4%, leasing spread +11.3%, และ FFO growth 6.7% ในปี 2568 จุดสูงสุด 52 สัปดาห์ $26.65 สูงกว่าราคาปัจจุบันราว 18% — เส้น fair value {{fv}} อยู่เหนือราคาปัจจุบันเล็กน้อย",
-    "valuation": "<b>หมายเหตุวิธี valuation (2 ตระกูลอิสระ):</b> ขา P/E ใช้ตัวคูณมัธยฐานที่วัดจากประวัติ KIM เอง (ไม่ได้มาจาก P/E ปัจจุบัน 26.4x) กับ GAAP EPS ฐานเดียวกัน; ขา DDM ใช้ (r,g) เป็นสมมติฐานของเราเอง — ทั้งสองต่างกัน 1.5 เท่า จึงเฉลี่ยได้ตามกฎ 0.4c ขา P/FFO เดิม (17x/18x) ถูกถอดออกเพราะเป็นตัวคูณ peer ที่ไม่มีมัธยฐานวัดจริงรองรับ — P/FFO ปัจจุบัน ~12.4x (FFO guidance 2026E ~$1.82 ยกมาจากรอบก่อน ไม่ได้ตรวจซ้ำ) ใช้เป็นบริบทเท่านั้น ความไวของ DDM: r 7.0% → ~$33.1 · r 8.0% → ~$25.8 · ช่วง P/E ประวัติกว้าง 13.0–39.1x จึงเป็นความไม่แน่นอนหลักของ FV นี้",
-    "gauge": "ราคา {{px}} ต่ำกว่า fair value {{fv}} เล็กน้อย (MOS {{mos}}) ห่างจากโซน MOS 20% ({{mos20}}) และ MOS 30% ({{mos30}}) พอสมควร โซนทยอยสะสมที่น่าสนใจ: ต่ำกว่า {{mos20}} · ราคาล่าสุดยังสูงกว่า 52W low $19.76 ประมาณ 14% เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (21 คน, consensus Buy) สูงกว่าราคาปัจจุบันราว 19.5% — ใช้เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่ได้เป็นขาของ Fair Value",
-    "mos": "MOS บาง — ราคาใกล้มูลค่าเหมาะสม ยังไม่ถึงโซนสะสมที่มีส่วนเผื่อพอ; รอโซน MOS 20% ก่อนเพิ่มน้ำหนัก",
-    "verdictHeadline": "KIM — REIT คุณภาพสูง ราคาใกล้มูลค่าเหมาะสม | Dividend Yield ~5%",
-    "verdictBody": "Kimco Realty เป็น grocery-anchored REIT คุณภาพสูงในสหรัฐฯ ด้วย occupancy record high 96.4%, same-store NOI growth 3%, leasing spread +11%, และ FFO growth 6.7% ในปี 2568 — fundamentals แข็งแกร่ง แต่ราคาที่ {{px}} อยู่ใกล้มูลค่าเหมาะสม {{fv}} (MOS {{mos}}) หลังปรับโครงสร้าง valuation ให้ยึดขาที่วัดได้จริง (P/E มัธยฐานย้อนหลัง + DDM) แทนตัวคูณ P/FFO ที่ไม่มีมัธยฐานรองรับ จุดแข็งหลักคือ grocery-anchored business model ที่สร้าง foot traffic necessity-based ทนต่อ e-commerce และ recession ได้ดี ประกอบกับ mixed-use pipeline และ A3 credit ที่เปิดทางเข้าถึงทุน ความเสี่ยงหลักคือ leverage ~6.5x ที่ rate-sensitive และส่วนเผื่อความปลอดภัยที่บาง — ต้องรอราคาย่อลงสู่โซน MOS 20% จึงจะมีส่วนเผื่อเพียงพอ · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} เป็นบริบทเท่านั้น ไม่ได้เป็นขาของ Fair Value",
-    "strategy": "ราคาใกล้มูลค่าเหมาะสม — รอทยอยสะสมที่โซน MOS 20% ({{mos20}}) เพื่อให้มีส่วนเผื่อพอ ระหว่างรอรับปันผลราว {{yield}} เน้น hold ระยะยาว 3-5 ปี รับ dividend สะสม + FFO growth ลดสัดส่วนบางส่วนถ้าราคาขึ้นเหนือกรอบบน {{fvHigh}} หรือ same-store NOI growth ต่ำกว่า 2% ต่อเนื่อง 2 ไตรมาส",
-    "disclaimerSources": "ที่มา: StockAnalysis.com (ราคา {{px}} ณ {{priceDate}}), Yahoo Finance (ราคา ราคาเดียวกัน confirmed), Kimco Realty IR — Q4 2025 & Q1 2026 Earnings Releases (FFO/sh $1.76 FY2025, guidance $1.81–$1.84 FY2026 — ยกมาจากรอบก่อน ไม่ได้ตรวจซ้ำกับงวดล่าสุด, occ. 96.4%, same-store NOI +3.0%)"
+    "chart": "กราฟแสดงราคารายเดือนรอบหนึ่งปี ล่าสุด {{px}} ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} เทียบกับเส้น fair value {{fv}} · พื้นฐานในช่วงเดียวกันดีขึ้น: Q3 2026 occupancy ทำสถิติ 96.6% และ FFO/หุ้นไตรมาส $0.47 (+6.8% YoY)",
+    "valuation": "<b>วิธี valuation (2 ตระกูลอิสระ):</b> ขา P/FFO ใช้ Nareit FFO TTM $1.82 (FY2025 $1.76 − 9 เดือน 2025 $1.33 + 9 เดือน 2026 $1.39) กับมัธยฐาน P/FFO ของ KIM เอง {{leg1.multiple}} ได้ {{leg1}} · ขา DDM ใช้ (r,g) เป็นสมมติฐานของเรา ได้ {{leg2}} · สองขาต่างกันราว 1.2 เท่า จึงเฉลี่ยได้ตามกฎ 0.4c · ความไวของ DDM: r 7.0% → ~$33.1 (FV ราว $28.4) · r 8.0% → ~$25.8 (FV ราว $24.7) · ไม่ใช้ P/E เป็นขา เพราะ GAAP EPS TTM {{eps}} รวมกำไรจากการขายทรัพย์สิน (Q3 2026 ไตรมาสเดียว: ขายอสังหาฯ $89.4M และขายทรัพย์สินในกิจการร่วมค้า $50.6M) · ไม่ใช้ DCF",
+    "gauge": "ราคา {{px}} เทียบ fair value {{fv}} (MOS {{mos}}) · โซนสะสมที่ MOS 20% คือ {{mos20}} และ MOS 30% คือ {{mos30}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (22 ราย, Buy) เป็นบริบทเท่านั้น ไม่ได้เป็นขาของ Fair Value",
+    "mos": "MOS บาง — ราคาต่ำกว่ามูลค่าเหมาะสมเพียงเล็กน้อย ยังไม่ถึงโซน MOS 20%",
+    "verdictHeadline": "KIM — พื้นฐานแข็งแรงขึ้น ราคาใกล้มูลค่าเหมาะสม",
+    "verdictBody": "งบ Q3 2026 (ประกาศ 29 ต.ค. 2026) ดีขึ้นชัด: FFO/หุ้น $0.47 จาก $0.44, same-property NOI +4.9%, occupancy 96.6% และบริษัทปรับเป้า FFO ปี 2026 ขึ้นเป็น $1.84–$1.86 จาก $1.83–$1.84 ปันผลไตรมาสอยู่ที่ $0.28 (+7.7% YoY) · ระหว่างไตรมาสบริษัทขายทรัพย์สินบางส่วน (รวมถึง The Witmer $211.5M) ซื้อหุ้นคืน $150M และซื้อคืนหุ้นบุริมสิทธิราว $74M · ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) จึงยังมีส่วนเผื่อไม่มาก ความเสี่ยงหลักคือดอกเบี้ย และสมมติฐาน r ของขา DDM ที่ทำให้ FV แกว่งได้มาก",
+    "strategy": "ถือเพื่อรับปันผลราว {{yield}} และการเติบโตของ FFO · ทยอยสะสมเพิ่มที่โซน MOS 20% ({{mos20}}) · ทบทวนหาก same-property NOI ต่ำกว่า 2% ต่อเนื่อง 2 ไตรมาส หรือราคาขึ้นเหนือกรอบบน {{fvHigh}}",
+    "disclaimerSources": "ที่มา: StockAnalysis.com และ Yahoo Finance (ราคา {{px}} ณ {{priceDate}}), Kimco Realty Q3 2026 earnings release (29 ต.ค. 2026) และ results releases FY2021–FY2025 (Nareit FFO/หุ้น $1.38 · $1.58 · $1.57 · $1.65 · $1.76), Earnings Whispers (leverage)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี — P/E ย้อนหลัง + DDM",
+    "valHint": "เฉลี่ย 2 วิธี — P/FFO ย้อนหลัง + DDM",
     "chartHint": "ต.ค. 2568 – ก.ย. 2569 (รายเดือน)",
     "disclaimerAssump": " P/FFO เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ FFO ในอนาคต"
   },
   "catalysts": [
-    "<b>Grocery anchor = recession-proof traffic:</b> 80%+ ของ center มี grocery anchor (Kroger, Publix, Whole Foods, Trader Joe's, Aldi) ดึงผู้เข้าชมรายสัปดาห์ กันผลกระทบ e-commerce ได้ดีกว่า mall ทั่วไป",
-    "<b>Record occupancy + leasing spread:</b> occ. 96.4% all-time high, shop 92.7% record; blended cash rent spread +11.3% Q1-26 → ABR ยังเติบโตได้ต่อแม้ไม่มี occ. เพิ่ม",
-    "<b>Fed rate cuts = REIT re-rating:</b> ถ้า 10Y yield ลดจาก 4.5% → 3.5-4.0% ต้นทุนเงินทุนของ REIT ลดลง เป็นแรงหนุน multiple และ FFO growth",
-    "<b>Mixed-use entitlements:</b> KIM มี residential entitlements หลายพันหน่วยเหนือ/ข้างศูนย์การค้า → pipeline สร้าง value ที่ยังไม่ถูก price in; เพิ่ม land value และ density",
-    "<b>Sun Belt exposure post-WRI merger:</b> การควบรวม Weingarten (2021) เพิ่ม Houston, Las Vegas, LA, Miami → demographic tailwind ของ Sun Belt ยังต่อเนื่อง population in-migration",
-    "<b>A3 Moody's + $2.2B liquidity:</b> credit rating ระดับ A เปิดทางออก bond ต้นทุนต่ำ, roll debt ได้ราคาดี; balance sheet ยืดหยุ่นสำหรับ opportunistic acquisitions"
+    "<b>Grocery anchor:</b> ศูนย์การค้าที่มีซูเปอร์มาร์เก็ตเป็นผู้เช่าหลักสร้าง traffic จากสินค้าจำเป็น ทนต่อ e-commerce ได้ดีกว่า mall ทั่วไป",
+    "<b>สัญญาเช่าที่เซ็นแล้วแต่ยังไม่เริ่มจ่าย:</b> ค่าเช่าราว $76M และส่วนต่าง leased-to-economic occupancy 390 bps เป็นรายได้ที่จะทยอยรับรู้",
+    "<b>ดอกเบี้ยลง:</b> ถ้าอัตราดอกเบี้ยระยะยาวลดลง ต้นทุนเงินทุนของ REIT จะลดและหนุนตัวคูณ",
+    "<b>Mixed-use entitlements:</b> สิทธิพัฒนาที่พักอาศัยบนและข้างศูนย์การค้าเปิดทางเพิ่มมูลค่าที่ดิน (ขาย The Witmer 440 ยูนิต $211.5M ที่ cap rate ราว 5.1%)",
+    "<b>Sun Belt exposure:</b> การรวมกิจการ Weingarten (2021) เพิ่มพอร์ตในเมืองที่ประชากรย้ายเข้า",
+    "<b>สภาพคล่องและหนี้:</b> สภาพคล่องเกิน $2.5B รวมวงเงิน revolver $2.0B · หลังไตรมาสชำระหุ้นกู้ $500M (คูปอง 2.80%)"
   ],
   "risks": [
-    "<b>Interest rate sensitivity:</b> net debt ~$7.1B (~6.5x EBITDA) — ถ้า rate สูงต่อนานหรือ re-finance ต้นทุนสูงขึ้น จะกดดัน FFO growth และ dividend payout capacity",
-    "<b>Grocery sector consolidation:</b> การควบรวม Albertsons-Kroger ถูกบล็อก; ถ้า grocery chain ใหญ่ล้มหรือ downsize store อาจกระทบ anchor occupancy และ traffic",
-    "<b>Consumer spending shift:</b> ถ้า recession รุนแรง ร้านค้า inline (TJX, PetSmart, HomeGoods) อาจปิดหรือลด footprint → shop occupancy กด; แม้ grocery ทนได้ดีกว่า",
-    "<b>Leverage level:</b> net debt/EBITDA ~6.5x สูงกว่า peer บางราย (REG ~5x) จำกัด flexibility; dividend coverage ต้องระวังถ้า NOI growth ชะลอลงหรือ vacancy spike",
-    "<b>Development risk (mixed-use):</b> residential entitlement projects มี execution risk — cost overrun, permit delay, หรือ residential market อ่อนตัวกดดัน yield-on-cost",
-    "<b>Cap rate expansion:</b> ถ้า real estate cap rate ขยายตัว (เช่น จาก 5.5% → 6.5%) NAV ต่อหุ้นลดลงมาก → กดดันราคาหุ้นแม้ FFO จะ stable; เคยเห็นในปี 2022-2023"
+    "<b>ความไวต่อดอกเบี้ย:</b> การรีไฟแนนซ์หนี้คูปองต่ำในอัตราที่สูงกว่าจะกดดันการเติบโตของ FFO และ REIT มักถูกลดตัวคูณเมื่อดอกเบี้ยสูง",
+    "<b>Anchor tenant:</b> ถ้าเชนร้านค้ารายใหญ่ปิดหรือลดขนาดสาขา จะกระทบ occupancy และ traffic",
+    "<b>Consumer spending:</b> ถ้าเศรษฐกิจถดถอยแรง ร้านค้า inline อาจปิดหรือลดพื้นที่ กด small-shop occupancy",
+    "<b>คุณภาพของการเติบโต:</b> Earnings Whispers ระบุว่าการปรับเป้าขึ้นบางส่วนมาจากรายได้ straight-line ที่ไม่ใช่เงินสด (ราว $8M) และจังหวะค่าธรรมเนียมยกเลิกสัญญา และ new-lease spread ชะลอจาก 40.4% เป็น 31.5%",
+    "<b>Development risk:</b> โครงการ mixed-use มีความเสี่ยงต้นทุนบาน ใบอนุญาตล่าช้า หรือตลาดที่พักอาศัยอ่อนตัว",
+    "<b>Cap rate expansion:</b> ถ้า cap rate อสังหาฯ ขยายตัว มูลค่าสินทรัพย์ต่อหุ้นลดลงและกดราคาหุ้นแม้ FFO ยังทรงตัว"
   ],
   "extras": [],
-  "v2Display": {
-    "fvRange": [
-      19.3,
-      28.98
-    ],
-    "targets": [
-      20.02,
-      27.43,
-      33.45
-    ],
-    "legDescs": [
-      "EPS $0.85 (TTM, GAAP diluted) × P/E 22.7x — มัธยฐานของ P/E รายปี FY2021–FY2025 (ราคาเฉลี่ยของปี ÷ EPS ปีนั้น; ตัด FY2022 ที่ 140x ออก เหลือ 4 จุด ช่วง 13.0–39.1x) ที่มาคือประวัติ ไม่ใช่ P/E ปัจจุบัน 26.4x · ข้อควรระวัง: GAAP EPS ของ REIT ถูกกด depreciation",
-      "D₁ = $1.16 (DPS TTM $1.12 × 1.035); g = 3.5% (อิง same-store NOI growth 3.0%); r = 7.5% (สมมติฐานของเรา สำหรับ A3 REIT) → FV = $1.16 / (7.5%−3.5%) = $28.98"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • FFO ฐาน ~$1.82",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$26.92 (Buy — 21 คน)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา KIM",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "FFO 0%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$1.82"
-          ],
-          [
-            "P/FFO ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.36"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +5%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$2.11"
-          ],
-          [
-            "P/FFO ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.36"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +7%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$2.23"
-          ],
-          [
-            "P/FFO ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.36"
-          ]
-        ]
-      }
-    ]
-  },
-  "_sig": "sha256:0bd3fee3ad52a2b4e1131128a6e848fec755ce9ffcf61318c7d8f0c807d8d82b"
+  "_sig": "sha256:ec8bf31a9033d475a5bfd193ff7ae8353c58882c3209e79a72d7e8d56876355c"
 }
