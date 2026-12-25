@@ -12,13 +12,13 @@
       "REIT โลจิสติกส์",
       "คลังสินค้า / โลจิสติกส์"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Prologis Q3 2026 earnings release (15 ต.ค. 2569)",
+      "Prologis ประกาศดีล SEGRO (4 ส.ค. 2569)",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "Prologis Investor Relations",
-      "Macrotrends"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#0E8C9E",
@@ -95,25 +95,28 @@
   },
   "fundamentals": {
     "dps": 4.28,
-    "shares": 969534300,
-    "occupancy": 95.5,
-    "eps": 4.49,
+    "shares": 969938105,
+    "occupancy": 95.6,
+    "eps": 4.53,
     "roe": 7.7,
     "fy": {
       "period": "FY2025",
       "revenue": 8790000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "gaap-ttm",
+    "ffoPerShare": 6.17,
+    "ffoBasis": "coreFfo"
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E (มัธยฐานย้อนหลัง)",
+      "method": "pffo",
+      "label": "P/Core FFO (มัธยฐาน 5 ปี)",
       "inputs": {
-        "multiple": 32,
+        "multiple": 21.7,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "Core FFO/หุ้น TTM $6.17 (FY2025 $5.81 − 9 เดือนแรก 2568 $4.37 + 9 เดือนแรก 2569 $4.73) × 21.7x = มัธยฐานของราคาเฉลี่ยรายปี ÷ Core FFO ปีเดียวกัน FY2021–2025 (30.4 / 25.3 / 21.7 / 21.4 / 19.9x) · ช่วงกว้างเพราะปี 2021–2022 อยู่ในยุคดอกเบี้ยต่ำ"
     },
     {
       "method": "declared",
@@ -122,26 +125,27 @@
         "value": 128.47,
         "basis": "other"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ปันผลรายปี $4.28 โต 6%/ปี ปี 1–5 แล้ว 4.5%/ปี ปี 6–10 · r 7.5% · g ระยะยาว 3.5% (สมมติฐานของผู้วิเคราะห์) · PV ปันผล $38.86 + PV ของ terminal $89.61 (69.8% ของมูลค่า)"
     }
   ],
   "fvWeights": null,
   "metrics": {
     "cards": [
       "mcap",
-      "custom:0",
-      "custom:1",
-      "custom:2",
+      "ffoPerShare",
+      "pffo",
       {
         "key": "yield",
         "tone": "pos"
       },
-      "custom:3",
+      "custom:0",
+      "custom:1",
       {
         "key": "occupancy",
         "tone": "pos"
       },
-      "custom:4",
+      "custom:2",
       "revenueFy",
       "eps",
       {
@@ -155,44 +159,33 @@
     ],
     "custom": [
       {
-        "label": "Core FFO/Share (FY2026E)",
-        "value": "$6.26",
-        "note": "กลาง guidance $6.22–$6.30 · H1 2026 = $3.13",
+        "label": "Core FFO guidance FY2026E",
+        "value": "$6.25–$6.29",
+        "note": "กลาง $6.27 · เดิม $6.22–$6.30",
         "tone": "pos"
       },
       {
-        "label": "P/Core-FFO (FY2026E)",
-        "value": "21.5x",
-        "note": "สะท้อน premium REIT คุณภาพ",
-        "tone": "neu"
+        "label": "Core FFO (9 เดือน 2569)",
+        "value": "$4.73",
+        "note": "+8.2% จาก $4.37 · Q3 $1.60 เทียบ $1.49",
+        "tone": "pos"
       },
       {
         "label": "Net EPS guidance FY2026E",
-        "value": "$4.40–$4.55",
-        "note": "กลาง guidance ≈ EPS(TTM) {{eps}}"
-      },
-      {
-        "label": "FFO Payout Ratio",
-        "value": "~68.4%",
-        "note": "{{dps}} / $6.26 Core FFO FY2026E"
-      },
-      {
-        "label": "Core FFO Growth (H1)",
-        "value": "+8.7%",
-        "note": "H1 2026 $3.13 vs H1 2025 $2.88",
-        "tone": "pos"
+        "value": "$4.05–$4.15",
+        "note": "ลดจาก $4.40–$4.55 · กำไรจากธุรกรรมอสังหาฯ ไม่อยู่ใน Core FFO"
       }
     ],
     "notes": {
-      "mcap": "หุ้นรวมทุกคลาส ~969.5M หุ้น",
+      "mcap": "หุ้นรวมทุกคลาส ~969.9M หุ้น",
       "yield": "{{dps}}/หุ้น/ปี · $1.07/ไตรมาส",
-      "occupancy": "stable — ลูกค้าระยะยาว",
-      "revenueFy": "+7.2% YoY · DUKE acquisition หนุน",
-      "eps": "รวมกำไรจากการขายทรัพย์สิน (ไม่สื่อ REIT — ดู P/FFO)",
-      "roe": "REIT ต่ำตามโครงสร้าง (แจกกำไรสูง)",
-      "analystTarget": "13 ราย · Buy · Yahoo/StockAnalysis"
+      "occupancy": "ณ สิ้น Q3 2026 (owned & managed)",
+      "revenueFy": "FY2025 (GAAP)",
+      "eps": "GAAP รวมกำไรขายทรัพย์สิน — REIT ดู Core FFO",
+      "roe": "REIT ต่ำตามโครงสร้าง",
+      "analystTarget": "14 ราย · StockAnalysis/Yahoo"
     },
-    "hint": "REIT — อิง Core FFO/share, ไม่ใช้ GAAP EPS"
+    "hint": "REIT — อิง Core FFO/share ไม่ใช้ GAAP EPS"
   },
   "scenarios": {
     "years": 3,
@@ -225,146 +218,47 @@
     ],
     "exitDp": 1,
     "baseOverride": {
-      "value": 6.26356,
-      "why": "ฐานฉากถอดกลับจากค่าปลายฉากที่พิมพ์"
+      "value": 6.27,
+      "why": "กลาง Core FFO guidance FY2026E $6.25–$6.29 (ประกาศ 15 ต.ค. 2569)"
     },
-    "note": "การฉายภาพอิง Core FFO/Share ฐาน $6.26 (กลาง guidance FY2026E) เติบโต 3–8%/ปี จาก mark-to-market rent (same-store NOI cash +8.5% ใน Q2/2569) และการขยาย Data Center pipeline (power pipeline 5.8 GW) · P/FFO ออกเป็นสมมติฐานของผู้วิเคราะห์ (Bear 19x = de-rating จริงจัง) ปันผลรวม 3 ปีประมาณ $13.6–$15 (ยังไม่รวมในราคาเป้า) เสริม total return · ผลตอบแทนแต่ละฉากคำนวณอัตโนมัติจากราคาปัจจุบัน"
+    "note": "การฉายภาพใช้ฐาน Core FFO/หุ้น $6.27 (กลาง guidance FY2026E) เติบโต 3–8%/ปี · P/Core FFO ออก 19x / 21.5x / 23.5x เป็นสมมติฐานของผู้วิเคราะห์ (ฉากฐานใกล้มัธยฐาน 5 ปี 21.7x) · ปันผลรวม 3 ปีประมาณ $13.6–$15 ไม่รวมในราคาเป้า · ยังไม่รวมผลของดีล SEGRO"
   },
   "analyst": {
-    "target": 158,
-    "n": null,
+    "target": 151.36,
+    "n": 14,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา PLD แกว่งในกรอบ ~$124–$145 ตลอด 12 เดือน (ราคาปิดรายเดือน) จุดสูงสุดรายเดือนอยู่ที่ $144.61 (ก.ค. 69) แล้วปรับฐานลงมาที่ {{px}} ปัจจัยหนุนคือ Core FFO ที่ Prologis ปรับ guidance ขึ้นในไตรมาส 2/2569 และ pipeline Data Center บนที่ดิน last-mile ที่หายาก ราคาปัจจุบันใกล้ Fair Value {{fv}} บ่งชี้ตลาดให้ราคาเต็มกับ REIT คุณภาพสูงระดับ Global",
-    "valuation": "FV = เฉลี่ยของสองตระกูลอิสระ ($143.68 และ $128.47 ห่างกัน 1.12 เท่า) = $136.08 ปัดเป็น {{fv}} — ราคาปัจจุบัน {{px}} ใกล้ FV แสดงว่าหุ้นตีราคาได้เป็นธรรม ความไว: P/E ±1x เปลี่ยนขา P/E ±{{eps}} · DDM ขยับ r ±0.5 จุดเปลี่ยนมูลค่าราว ±8% · เป้านักวิเคราะห์ (~$158) และ P/Core-FFO (~21.5x บน guidance กลาง $6.26) ใช้เป็นบริบทเทียบเท่านั้น ไม่เป็นขาของ FV",
-    "gauge": "ราคา {{px}} ใกล้ Fair Value {{fv}} (MOS {{mos}}) — หุ้นตีราคาได้เป็นธรรม ไม่ถูกมากพอสำหรับ deep value แต่ยังไม่แพงเกินไปสำหรับคุณภาพระดับ Global REIT No.1 จุดซื้อที่น่าสนใจสำหรับ value คือ MOS 20% ที่ {{mos20}} และ deep value ที่ {{mos30}} (MOS 30%)",
-    "mos": "ราคาใกล้ Fair Value {{fv}} · คุณภาพสูงแต่ margin of safety บาง รอจังหวะย่อ",
-    "verdictHeadline": "คุณภาพสูงสุดในกลุ่ม REIT โลก — แต่ราคาตึงเล็กน้อย รอจังหวะย่อดีกว่า",
-    "verdictBody": "Prologis คือ REIT โลจิสติกส์อันดับ 1 โลก มี location moat ที่สร้างไม่ได้อีก — last-mile real estate ใกล้เมืองใน 19 ประเทศ + rent mark-to-market tailwind หลายปี + Data Center conversion optionality ใหม่ที่ตลาดยังไม่ได้ตีราคาเต็ม ปัจจุบันราคา {{px}} ≈ Fair Value {{fv}} (MOS {{mos}}) หมายความว่าตลาดให้ราคาสมเหตุสมผลแล้ว ผลตอบแทนปันผล ~3.2% + นักวิเคราะห์เป้าเฉลี่ย ~$158 ยังน่าถือระยะกลาง แต่สำหรับผู้ที่ต้องการ margin of safety ควรรอจังหวะย่อมาใกล้โซน MOS 20% ที่ {{mos20}} จึงน่าเพิ่มน้ำหนัก",
-    "strategy": "ถ้ามีอยู่แล้ว — ถือต่อ รับปันผล ~3.2% + รอ Base/Bull scenario เผย · ถ้ายังไม่มี — รอราคาย่อมาใกล้โซน MOS 20% ที่ {{mos20}} เพื่อ margin of safety ที่ดีกว่า · โซน MOS 30% ที่ {{mos30}} คือโอกาสสะสมดีมาก",
-    "disclaimerSources": "ที่มาข้อมูล: StockAnalysis.com · Yahoo Finance · Prologis Investor Relations · Macrotrends"
+    "chart": "ราคา PLD ล่าสุด {{px}} · ปัจจัยพื้นฐานหลังงบ Q3 2026: Core FFO/หุ้น $1.60 (ปีก่อน $1.49) บริษัทบีบ guidance ปี 2026 เป็น $6.25–$6.29 และเสนอซื้อ SEGRO plc ด้วยหุ้นเป็นหลัก เทียบกับ Fair Value {{fv}} ตลาดให้ราคาใกล้มูลค่าเหมาะสม",
+    "valuation": "FV {{fv}} = เฉลี่ยสองตระกูลอิสระ: P/Core FFO มัธยฐาน 5 ปี 21.7x × Core FFO TTM $6.17 = {{fvHigh}} และ DDM สองช่วง {{fvLow}} (ห่างกันเพียง 1.04 เท่า) · ความไว: ตัวคูณ ±1x เปลี่ยนขา P/FFO ±$6.17 · DDM ขยับ r ±0.5 จุดเปลี่ยนมูลค่าอย่างมีนัย · ไม่ใช้ P/E บน GAAP EPS เพราะกำไรของ REIT ผันผวนตามการขายทรัพย์สิน และไม่ใช้ DCF<br><b>ดีล SEGRO:</b> ออกหุ้นใหม่ราว 93.9–125.2 ล้านหุ้น บวกเงินสดสูงสุดราว £3.5 พันล้าน คาดปิดครึ่งแรกปี 2027 · ตัวเลขทั้งสองขาเป็นฐานที่รายงานจริง ยังไม่รวม SEGRO · บริษัทระบุว่าปีเต็มแรกหลังปิดดีล (รวม synergy) กระทบ Core FFO ต่อหุ้นระดับเป็นกลางถึงเจือจางเล็กน้อย · หากสมมติ (ของผู้วิเคราะห์) เจือจาง 3% ขา P/FFO จะเหลือ ~$129.9 และ FV ~$129 โดยถือว่าปันผลไม่เปลี่ยน — ข้อสรุปว่าราคาใกล้มูลค่าเหมาะสมไม่เปลี่ยน",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) — ไม่มี margin of safety ที่มีนัย · จุดซื้อสำหรับ value คือ MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาใกล้ Fair Value {{fv}} · คุณภาพสูงแต่ margin of safety ไม่พอ และมีตัวแปรดีล SEGRO รออยู่",
+    "verdictHeadline": "REIT โลจิสติกส์คุณภาพสูง — ราคาใกล้มูลค่าเหมาะสม รอจังหวะย่อ",
+    "verdictBody": "งบ Q3 2026 ยังแข็งแรง: Core FFO 9 เดือน $4.73 (+8.2%) occupancy สิ้นงวด 95.6% cash rent change 23.4% และ cash same-store NOI +5.9% · Debt/Adjusted EBITDA 4.5x สภาพคล่องราว $8.8 พันล้าน · ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) ตลาดให้ราคาสมเหตุสมผลแล้ว ดีล SEGRO เพิ่มขนาดในยุโรปแต่บริษัทเองไม่ได้คาดว่าจะเพิ่ม Core FFO ต่อหุ้นในปีเต็มแรก",
+    "strategy": "ถ้ามีอยู่แล้ว — ถือต่อ รับปันผล และติดตามการอนุมัติดีล SEGRO · ถ้ายังไม่มี — รอราคาใกล้โซน MOS 20% ที่ {{mos20}} · โซน MOS 30% ที่ {{mos30}} คือจังหวะสะสม",
+    "disclaimerSources": "ที่มาข้อมูล: Prologis Q3 2026 earnings release · ประกาศดีล SEGRO · StockAnalysis.com · Yahoo Finance"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ตระกูล — P/E (มัธยฐานจริง) + DDM",
+    "valHint": "เฉลี่ย 2 ตระกูล — P/Core FFO (มัธยฐาน 5 ปี) + DDM",
     "disclaimerAssump": " P/FFO เป้าหมาย อัตราเติบโต (g) และ FFO ในอนาคต"
   },
   "catalysts": [
-    "<b>Rent mark-to-market tailwind:</b> สัญญาเก่า in-place rent ต่ำกว่าตลาดปัจจุบันอีกมาก (cash rent change +27%) — เมื่อสัญญาต่ออายุจะ FFO เพิ่มโดยอัตโนมัติหลายปี",
-    "<b>Data Center conversion:</b> ที่ดิน last-mile ใกล้เมืองที่หายาก + กริดไฟฟ้าเดิม = optionality ใหม่มูลค่าสูง เริ่มมีโครงการ pilot หลายแห่ง",
-    "<b>E-commerce & 3PL growth:</b> การค้าออนไลน์และ logistics ระดับโลกยังต้องการพื้นที่คลังเพิ่มต่อเนื่อง อุปสงค์โครงสร้างระยะยาว",
-    "<b>Scale & location moat:</b> ครอบคลุม 19 ประเทศ ทำเลใกล้เมืองหลวงทั่วโลก — supply ใหม่เข้ามาได้ยากมาก ผู้แข่งขันสร้างสเกลเดียวกันได้ยาก",
-    "<b>Solar & ความยั่งยืน:</b> ติดตั้ง solar บนหลังคาคลังสินค้า — ลด opex + ดึงดูด tenant ESG-conscious ระยะยาว",
-    "<b>เป้านักวิเคราะห์ ~$158:</b> 13 ราย consensus Buy สะท้อนมุมมองบวกระยะกลาง (Prologis ปรับ guidance Core FFO ขึ้นเป็น $6.22–$6.30 ใน Q2/2569)"
+    "<b>Rent mark-to-market:</b> Q3 2026 net effective rent change +38.0% และ cash +23.4% (ส่วนของ Prologis)",
+    "<b>NOI เดิมโตต่อ:</b> ปรับ guidance cash same-store NOI ปี 2026 ขึ้นเป็น 7.00–7.50%",
+    "<b>งานพัฒนา:</b> เพิ่ม guidance การเริ่มพัฒนาเป็น $5.0–5.75 พันล้าน",
+    "<b>Data Center:</b> CEO ระบุว่าอุปสงค์มีแรงหนุนจากการสร้าง supply chain ของ data center",
+    "<b>ดีล SEGRO:</b> ผู้ถือหุ้น SEGRO อนุมัติแล้ว ยังรอเงื่อนไขที่เหลือ คาดปิดครึ่งแรกปี 2027",
+    "<b>ฐานะการเงิน:</b> สภาพคล่องราว $8.8 พันล้าน ดอกเบี้ยเฉลี่ยของหนี้ 3.3% อายุเฉลี่ย 7.6 ปี"
   ],
   "risks": [
-    "<b>ดอกเบี้ยสูง:</b> REIT อ่อนไหวต่อ cost of capital — ถ้า Fed ยืดนโยบายดอกเบี้ยสูงนาน valuation P/FFO จะถูก re-rate ลง",
-    "<b>Valuation premium แล้ว:</b> P/E ~30x และ P/Core-FFO ~21.5x — margin of safety เหลือน้อย ความผิดหวังเล็กน้อยอาจกดราคา",
-    "<b>E-commerce/demand ชะลอ:</b> ถ้าเศรษฐกิจอ่อนแอ ผู้ค้าออนไลน์อาจลดพื้นที่คลัง occupancy อาจลดลง",
-    "<b>Supply ใหม่บางตลาด:</b> บางตลาด Sunbelt/US มี supply ใหม่เข้ามาเยอะ กดดัน rent growth ระยะสั้น",
-    "<b>Data Center — ยัง optionality:</b> conversion ยังต้องผ่านหลาย approval เงินลงทุนสูง revenue ยังไม่ปรากฏใน FFO หลัก",
-    "<b>FX risk:</b> รายได้ใน 19 ประเทศ หากดอลลาร์แข็ง รายได้ต่างประเทศแปลงกลับลดลง"
+    "<b>ดอกเบี้ยสูง:</b> REIT อ่อนไหวต่อต้นทุนเงินทุน ตัวคูณ P/FFO อาจถูกปรับลง",
+    "<b>ดีล SEGRO:</b> ออกหุ้นใหม่และจ่ายเงินสดบางส่วน มีความเสี่ยงด้านการอนุมัติ การรวมกิจการ และค่าเงินปอนด์",
+    "<b>Valuation:</b> ราคาใกล้ Fair Value ความผิดหวังเล็กน้อยอาจกดราคา",
+    "<b>อุปสงค์ชะลอ:</b> เศรษฐกิจอ่อนแออาจกด occupancy และค่าเช่า",
+    "<b>Data Center ยังเป็นทางเลือกระยะยาว:</b> ต้องผ่านการอนุมัติและใช้เงินลงทุนสูง",
+    "<b>FX:</b> รายได้ต่างประเทศผันผวนตามค่าเงิน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $4.49 (TTM, diluted) × P/E 32.0x = $143.68 — 32.0x คือมัธยฐาน P/E จริง 5 ปี (FY2021–FY2025: 32.0 / 30.8 / 37.0 / 29.8 / 32.5x ช่วง 29.8–37.0x) มาจากประวัติ ไม่ได้ลอกจาก P/E ปัจจุบัน · ข้อควรระวัง: GAAP EPS ของ REIT ผันผวนตามกำไรขายทรัพย์สิน (guidance net EPS FY2026E $4.40–$4.55 สอดคล้องกับ $4.49)",
-      "ปันผลรายปี $4.28 (= $1.07 × 4) โต 6%/ปี ปี 1–5 (D5 $5.73) แล้ว 4.5%/ปี ปี 6–10 (D10 $7.14) · r 7.5% · g ระยะยาว 3.5% (สมมติฐานของผู้วิเคราะห์เอง) · PV ปันผล 10 ปี $38.86 + terminal $184.68 คิดที่ปี 10 → PV $89.61 (69.8% ของมูลค่า) = $128.47 · คนละตระกูลกับ P/E"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$158 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "FFO +3%/ปี",
-        "rows": [
-          [
-            "Core FFO ปี 3",
-            "~$6.84"
-          ],
-          [
-            "P/FFO ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.60"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +6%/ปี",
-        "rows": [
-          [
-            "Core FFO ปี 3",
-            "~$7.46"
-          ],
-          [
-            "P/FFO ออก",
-            "21.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.50"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +8%/ปี",
-        "rows": [
-          [
-            "Core FFO ปี 3",
-            "~$7.89"
-          ],
-          [
-            "P/FFO ออก",
-            "23.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$15.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      130,
-      160.3,
-      185.3
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • Core FFO FY2026E ฐาน ~$6.26 (กลาง guidance)",
-    "legend": [
-      {
-        "text": "ราคา PLD",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 136,
-    "fvRange": [
-      128,
-      144
-    ]
-  },
-  "_sig": "sha256:d6aa9ac7d4f6b21286acb275bfeda3146f9805ff7f102543726447dfa5563314"
+  "_sig": "sha256:d81aa11169c9182032a79b59a2fc9e839fb4546d4aebe03a17a96fe6ac6d977f"
 }
