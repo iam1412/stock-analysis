@@ -7,18 +7,19 @@
   "meta": {
     "company": "TransDigm Group",
     "exchange": "NYSE",
-    "sub": "ชิ้นส่วนอากาศยานเฉพาะทาง (proprietary, >75% ผูกขาดซัพพลาย) • อะไหล่ตลาดทดแทน (aftermarket) มาร์จิ้นสูง • การบินพาณิชย์ + ป้องกันประเทศ • กลยุทธ์ซื้อกิจการ + ขึ้นราคา",
+    "sub": "ชิ้นส่วนอากาศยานเฉพาะทางแบบ proprietary • อะไหล่ตลาดทดแทน (aftermarket) มาร์จิ้นสูง • การบินพาณิชย์ + ป้องกันประเทศ • กลยุทธ์ซื้อกิจการ + ใช้หนี้สูง",
     "headerTags": [
       "Industrials · Aerospace/Defense",
       "Aftermarket Razor-Blade Moat"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "TransDigm IR FY2025",
-      "digrin.com"
+      "TransDigm FY2026 results (8-K Ex.99.1, 10 พ.ย. 2569)",
+      "TransDigm FY2025 / FY2023 results (SEC Ex.99.1)",
+      "U.S. Department of Justice (13 ก.ค. 2569)"
     ],
     "themeLegacy": {
       "accent": "#4a6b8a",
@@ -34,6 +35,9 @@
       "updated": "2026-09-22T07:23:59+07:00",
       "v2Hash": "d33abefc990d",
       "prevHash": "b24c7019967e"
+    },
+    "litReasons": {
+      "$820": "ผล DCF บริบทที่คำนวณเองจากสมมติฐานที่ระบุ ไม่ใช่ค่าผูกราคา"
     }
   },
   "market": {
@@ -94,35 +98,56 @@
     }
   },
   "fundamentals": {
-    "eps": 32.96,
-    "shares": 55276525,
-    "peAvg5y": 45.1,
-    "roic": 16.74,
-    "netIncome": 1910000000,
-    "opMargin": 46.7,
-    "revenue": 10010000000,
+    "eps": 41.35,
+    "shares": 54589836,
+    "peAvg5y": 34.98,
+    "netIncome": 2108000000,
+    "opMargin": 46.5,
+    "revenue": 10557000000,
     "dps": 0,
     "beta": 0.89,
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "epsForward": 47.52,
+    "ebitda": 5563000000,
+    "netDebt": 32484000000,
+    "fcf": 1913000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง)",
+      "label": "P/E บน Adjusted EPS (มัธยฐาน 5 ปีของ TDG)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 45.1,
-        "multipleSource": "median5y"
+        "multiple": 34.98,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2026",
+        "multipleRange": [
+          29.39,
+          37.18
+        ]
       },
-      "family": "market"
+      "note": "Adjusted EPS FY2026 ของบริษัท × มัธยฐานของ (ราคาปิดรายเดือนเฉลี่ยในปีงบ ÷ Adjusted EPS ปีนั้น) FY2022–FY2026: 35.3x · 29.4x · 35.0x · 37.2x · 30.5x — Adjusted เป็นนิยามของบริษัทเอง (บวกกลับรายการที่ไม่ใช่เงินสดและค่าใช้จ่ายซื้อกิจการ) จึงสูงกว่า GAAP"
     },
     {
-      "method": "pe",
-      "label": "P/E Valuation (ขอบล่างของช่วงประวัติ)",
+      "method": "evebitda",
+      "label": "EV/EBITDA As Defined (มัธยฐาน 5 ปีของ TDG)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 34.5,
-        "multipleSource": "author"
+        "multiple": 19.65,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2026",
+        "multipleRange": [
+          17.59,
+          22.68
+        ]
       },
-      "family": "market"
+      "override": {
+        "shares": 57600000,
+        "why": "ใช้หุ้นปรับลดถัวเฉลี่ย FY2026 (57.6 ล้านหุ้น) ให้ตรงนิยามเดียวกับที่ใช้วัดตัวคูณย้อนหลังทั้ง 5 ปี ไม่ใช่หุ้นคงเหลือ"
+      },
+      "note": "EBITDA As Defined FY2026 $5,563M หักหนี้สุทธิ $32.48B (หนี้ระยะยาว + ส่วนครบกำหนด + securitization − เงินสด ณ 30 ก.ย. 2569) · มัธยฐานวัดจาก (ราคาเฉลี่ยในปีงบ × หุ้นปรับลด + หนี้สุทธิสิ้นปีงบ) ÷ EBITDA As Defined: 19.6x · 17.6x · 20.9x · 22.7x · 18.9x (FY2022–FY2026)"
     }
   ],
   "fvWeights": null,
@@ -131,7 +156,7 @@
       "mcap",
       "pe",
       "peAvg5y",
-      "roic",
+      "custom:2",
       "netIncome",
       "eps",
       "custom:0",
@@ -149,30 +174,36 @@
     ],
     "custom": [
       {
-        "label": "ROA",
-        "value": "~7.87%",
-        "note": "Equity ติดลบ ($−161.69/sh) เพราะ leverage สูง + special div",
+        "label": "Guidance Adj. EPS FY2027",
+        "value": "$47.09–$47.94",
+        "note": "กลางกรอบโตราว 15% จาก FY2026 · ยอดขาย guidance $11.95–12.15B",
         "tone": "pos"
       },
       {
-        "label": "EPS CAGR (FY2021→FY2025)",
-        "value": "~33%/ปี",
-        "note": "FY2021: $10.39 → FY2025: $32.06",
+        "label": "Adj. EPS CAGR (FY2022→FY2026)",
+        "value": "~25%/ปี",
+        "note": "FY2022: $17.14 → FY2026: $41.35",
         "tone": "pos"
+      },
+      {
+        "label": "หนี้สุทธิ / EBITDA As Defined",
+        "value": "~5.8x",
+        "note": "หนี้สุทธิ $32.48B ÷ $5,563M · ส่วนของผู้ถือหุ้นติดลบ $10.0B (ROE/P/BV ไม่มีความหมาย)",
+        "tone": "neg"
       }
     ],
     "notes": {
-      "mcap": "55.28 ล้านหุ้น",
-      "peAvg5y": "ช่วง 34.5–57.5x (FY2021–FY2025) · ปัจจุบันต่ำกว่ามัธยฐาน",
-      "roic": "ผลตอบแทนจากทุนที่ลงทุน (equity ติดลบ — ROE/P/BV ไม่มีความหมาย)",
-      "netIncome": "Revenue TTM $10.01B (+16.6% YoY)",
-      "eps": "FY26E EPS ~$41.2 (consensus, StockAnalysis)",
-      "opMargin": "Elite margin — aftermarket ชิ้นส่วนผูกขาด proprietary",
-      "revenue": "Rev CAGR ~16.5%/ปี (FY2021→FY2025)",
-      "yield": "ไม่มีปันผลประจำ · จ่าย special เป็นครั้งคราว (กู้มาจ่าย): Sep25 $90, Oct24 $75, Nov23 $35 — ไม่ใช่ yield ปกติ",
-      "beta": "ความผันผวนต่ำกว่าตลาด (defensive aerospace)"
+      "mcap": "ฐานหุ้นคงเหลือ (StockAnalysis)",
+      "pe": "บน Adjusted EPS · บน GAAP EPS FY2026 ($35.51) ตัวคูณจะสูงกว่านี้",
+      "peAvg5y": "บน Adjusted EPS · FY2022–FY2026 · ช่วง 29.4–37.2x (ค่าเฉลี่ย 33.5x)",
+      "netIncome": "GAAP FY2026 (สิ้น ก.ย. 2026) · รายได้ $10.56B",
+      "eps": "FY2026 ตามนิยามของบริษัท · GAAP diluted $35.51",
+      "opMargin": "FY2026 · EBITDA As Defined margin 52.7%",
+      "revenue": "+19.5% YoY จาก $8.83B ใน FY2025 (รวมผลจากการซื้อกิจการ)",
+      "yield": "ไม่ประกาศปันผลเงินสดใน FY2026 · FY2025 จ่ายพิเศษ $90 ต่อหุ้น — ไม่ใช่ yield ประจำ",
+      "beta": "ค่าจากการวิเคราะห์รอบก่อน (ไม่ได้ตรวจซ้ำรอบนี้)"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 | ที่มา: StockAnalysis.com, Yahoo Finance, TransDigm IR/10-K"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 | ที่มา: TransDigm FY2026 results, StockAnalysis.com, Yahoo Finance"
   },
   "scenarios": {
     "years": 3,
@@ -182,154 +213,59 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 6,
-        "exitMultiple": 28,
-        "desc": "การบินชะลอ + ดอกเบี้ยสูง กดดัน re-leveraging"
+        "growth": 4,
+        "exitMultiple": 24,
+        "desc": "การบินชะลอ + ต้นทุนดอกเบี้ยกดกำไร ตลาดให้ P/E ต่ำกว่ากรอบที่วัดได้ใน 5 ปี"
       },
       {
         "growth": 13,
-        "exitMultiple": 36,
-        "desc": "การบินฟื้น + aftermarket strong + M&A ต่อเนื่อง"
+        "exitMultiple": 32,
+        "desc": "ตลาดปลายทางโตตามที่บริษัทคาด + ซื้อกิจการต่อเนื่อง P/E ต่ำกว่ามัธยฐานเล็กน้อย"
       },
       {
-        "growth": 20,
-        "exitMultiple": 44,
-        "desc": "defense spending surge + supercycle aftermarket + P/E re-rate กลับใกล้มัธยฐาน ~44x"
+        "growth": 18,
+        "exitMultiple": 37,
+        "desc": "aftermarket และ defense แข็งกว่าคาด ดีลใหม่เพิ่มกำไร P/E กลับไปใกล้ขอบบนของกรอบ 5 ปี"
       }
     ],
     "exitDp": 0,
-    "note": "สมมติฐาน: EPS ฐาน = TTM {{eps}} · Base EPS โต 13%/ปี (ต่ำกว่า consensus FY26E ~$41.2 ที่ +28% และ EPS CAGR ย้อนหลัง ~33%) แล้วชะลอเมื่อ base สูงขึ้น · P/E ออก 36x ต่ำกว่ามัธยฐาน 5 ปี 45.1x เพื่อความอนุรักษ์นิยม · Bear = de-rating เหลือ 28x (ต่ำกว่าขอบล่างประวัติ 34.5x) ⚠️ TDG ไม่จ่ายปันผลประจำ — ผลตอบแทนมาจาก capital gain เป็นหลัก ความเสี่ยงหลัก: หนี้สุทธิ ~$30.7B ทำให้อ่อนไหวต่อดอกเบี้ยสูง + recession ด้านการบิน"
+    "note": "สมมติฐานของผู้วิเคราะห์: ฐาน = Adjusted EPS FY2026 {{eps}} · Base โต 13%/ปี (ต่ำกว่าประมาณ 15% ที่กลางกรอบ guidance FY2027) · P/E ออกเทียบบนฐาน Adjusted ซึ่งมัธยฐาน FY2022–FY2026 = 35.0x (ช่วง 29.4–37.2x) · ไม่รวมปันผลพิเศษเพราะคาดเดาจังหวะไม่ได้ · ความเสี่ยงหลักคือหนี้สุทธิราว 5.8 เท่าของ EBITDA As Defined"
   },
   "analyst": {
-    "target": 1515,
-    "n": 19,
+    "target": 1460.76,
+    "n": 21,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาแตะ ~$1,428 ในม.ค. 2026 (สูงสุดของกราฟรอบปี) ก่อนดิ่งลงเหลือ ~$1,159 ในมี.ค.–เม.ย. 2026 จากนั้นฟื้นไปแตะ ~$1,332 ในมิ.ย. 2026 แล้วอ่อนตัวต่อเนื่องในก.ค.–ก.ย. 2026 จนใกล้ระดับต่ำสุด 52 สัปดาห์ (~$1,071) ผลตอบแทนรอบปีเป็นลบตามป้ายด้านบน — สาเหตุของการปรับตัวลงไม่ได้ตรวจสอบกับแหล่งปฐมภูมิรอบนี้ จึงไม่ระบุ แต่ปัจจัยพื้นฐานล่าสุด (รายได้ TTM +16.6% YoY, EPS TTM {{eps}} สูงกว่า FY2025 $32.06) ยังเติบโต",
-    "valuation": "ขา P/E สองขา (มัธยฐาน 45.1x ให้ค่าสูง {{fvHigh}}; ขอบล่างประวัติ 34.5x ให้ค่าต่ำ {{fvLow}}) เฉลี่ยเป็น FV {{fv}} — เป็นการประเมินตระกูลเดียว (P/E ย้อนหลัง) จึงไม่มีการยืนยันข้ามตระกูล: ถ้าใช้เฉพาะขา 45.1x ตลาดจะถูกกว่า FV มาก แต่ถ้าใช้เฉพาะขา 34.5x ราคาปัจจุบันอยู่ใกล้ FV ผู้อ่านควรถือ MOS เป็นค่าประมาณที่ไวต่อตัวคูณ · P/E ย้อนหลังของ TDG ถูกกดดัน/ดันโดยหนี้สูงและ special dividend จึงเป็นตัวคูณที่แกว่ง · เป้านักวิเคราะห์ ($1,515) ไม่ใช่ขาของ FV เป็นแค่บริบท · ขา DCF/EV-EBITDA เดิมถูกตัด: DCF 2 ขั้น (FCF TTM $1.93B, g 10% 5 ปีแล้ว 3%, WACC 9%) ให้เพียง ~$250/หุ้น เพราะหนี้สุทธิ ~$30.7B กินเกือบทั้ง EV และ TV ~78% ของ EV ส่วน EV/EBITDA ไม่มีมัธยฐานที่วัดได้ · ไม่ใช้ DDM (ปันผลไม่สม่ำเสมอ) และไม่ใช้ P/BV (equity ติดลบ)",
-    "gauge": "ราคาปัจจุบัน {{px}} เทียบกับมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) — ต่ำกว่า FV แต่ยังไม่ถึงโซน MOS 20% ที่ {{mos20}} เป้าเฉลี่ยนักวิเคราะห์ (Buy · Yahoo n=19 ~$1,513; StockAnalysis ~$1,515) อยู่เหนือกรอบบน FV เล็กน้อย เป็นบริบทเท่านั้น กรอบ 52 สัปดาห์ $1,071–$1,463 ผู้สนใจสะสมระยะยาวอาจรอโซน MOS 20% หรือต่ำกว่าเพื่อให้มี safety margin เพียงพอ",
-    "mos": "MOS ปานกลาง — ราคาต่ำกว่ามูลค่าเหมาะสมพอสมควร แต่ยังไม่ถึงโซน MOS 20% ทยอยสะสมหรือรอโซน MOS 20%+",
-    "verdictHeadline": "TDG — Compounding Moat ราคาสมเหตุสมผล · รอโซน MOS ดีกว่า",
-    "verdictBody": "TransDigm เป็นหนึ่งใน compounder ที่ดีที่สุดในอุตสาหกรรม Aerospace — aftermarket razor-blade moat ทำให้ pricing power สูงผิดปกติ (operating margin ~46.7%) และ EPS โตเฉลี่ย ~33%/ปีในช่วง FY2021–FY2025 ราคาปัจจุบัน {{px}} ต่ำกว่า FV {{fv}} (MOS {{mos}}) แต่ FV มาจากตระกูล P/E ย้อนหลังตระกูลเดียวจึงไวต่อตัวคูณ นักวิเคราะห์ Buy ด้วยเป้า ~$1,515 (เป็นบริบท) แต่หนี้สูง + ไม่มีปันผลประจำทำให้เหมาะนักลงทุนที่รับความเสี่ยงได้สูง",
-    "strategy": "ราคาต่ำกว่า FV แต่ MOS ยังไม่ถึง 20% — <b>รอสะสมที่ <{{mos20}} (MOS 20%)</b> หรือทยอยสะสมเล็กน้อยใต้ FV {{fv}} สำหรับ long-term compounder ที่เชื่อใน aerospace supercycle + M&A engine · รายได้จากปันผลไม่ควรรวมในแผน (special เป็นครั้งคราว ไม่สม่ำเสมอ)",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา/EPS), Yahoo Finance (ราคา/52w), TransDigm IR/10-K (งบการเงิน), digrin.com (ราคารายเดือนย้อนหลัง)"
+    "chart": "ราคารอบปีแกว่งกว้าง โดยกรอบ 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ผลตอบแทนรอบปีตามป้ายด้านบนคือ {{chg}} ขณะที่ผลประกอบการ FY2026 ยังโต (รายได้ +19.5% และ Adjusted EPS จาก $37.33 เป็น {{eps}}) สาเหตุของการเคลื่อนไหวของราคาไม่ได้ตรวจสอบกับแหล่งปฐมภูมิรอบนี้ จึงไม่ระบุ",
+    "valuation": "สองขาเป็นตัวคูณย้อนหลังของ TDG เองคนละวิธี: P/E บน Adjusted EPS ให้ {{leg1}} และ EV/EBITDA As Defined ให้ {{leg2}} เฉลี่ยเป็น FV {{fv}} (กรอบตามช่วงตัวคูณ 5 ปี {{fvLow}}–{{fvHigh}}) <b>ทั้งสองขาอิงตลาด (market-based)</b> คือถือว่าตัวคูณที่ตลาดเคยให้ยังใช้ได้ ไม่ใช่การประเมินจากกระแสเงินสด · DCF เป็นเพียงบริบท: สมมติฐานของเราคือ FCFF ราว $3.5B (FCF บวกดอกเบี้ยหลังภาษี สมมติภาษี 23%) โต 10% 5 ปีแล้ว 3% คิดลด 9% จะได้ราว {{lit:$820}} ต่อหุ้น ต่ำกว่าสองขาหลักมาก แต่ terminal value คิดเป็นราว 78% ของมูลค่ารวม (เกินเกณฑ์ 75%) จึงไม่นับเป็นขา · FY2026 มี EBITDA ของกิจการที่เพิ่งซื้อไม่ครบปี (Prince & Izant ปิดดีล 28 ก.ย. 2569) ขณะที่เงินที่จ่ายอยู่ในหนี้สุทธิแล้ว: ถ้าสมมติ (ตัวเลขของเรา) ว่า EBITDA เพิ่มอีก $70M ขา EV/EBITDA จะสูงขึ้นราว 2% และ FV ราว 1% · ไม่ใช้ DDM (ไม่มีปันผลประจำ) และไม่ใช้ P/BV (ส่วนของผู้ถือหุ้นติดลบ)",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบกับมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (Buy · n=21 · {{analyst.pct}} จากราคา) เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}}",
+    "mos": "ส่วนเผื่อความปลอดภัยบาง — ราคาใกล้มูลค่าเหมาะสมที่ได้จากตัวคูณย้อนหลังของตัวเอง และหนี้สูงทำให้ความผิดพลาดของตัวคูณส่งผลแรง รอโซน MOS 20% จะมีกันชนมากกว่า",
+    "verdictHeadline": "TDG — ธุรกิจมาร์จิ้นสูง โตต่อเนื่อง แต่ส่วนเผื่อยังบาง",
+    "verdictBody": "FY2026 รายได้ $10.56B (+19.5%) Adjusted EPS {{eps}} และบริษัทให้ guidance FY2027 ที่ $47.09–$47.94 จุดแข็งคือ EBITDA As Defined margin 52.7% ราคา {{px}} เทียบ FV {{fv}} ให้ MOS {{mos}} โดย FV มาจากตัวคูณที่ตลาดเคยให้ทั้งสองขา ข้อจำกัดคือหนี้สุทธิราว 5.8 เท่าของ EBITDA ส่วนของผู้ถือหุ้นติดลบ และไม่มีปันผลประจำ",
+    "strategy": "ยังไม่ถึงโซนที่มีส่วนเผื่อพอ — <b>รอสะสมแถว {{mos20}} หรือต่ำกว่า (MOS 20%)</b> ผู้ที่ถืออยู่แล้วติดตามการเติบโตของ aftermarket ต้นทุนดอกเบี้ย และการใช้เงินซื้อกิจการ/ซื้อหุ้นคืน · ไม่ควรนับปันผลพิเศษเป็นรายได้ในแผน",
+    "disclaimerSources": "แหล่งข้อมูล: TransDigm FY2026 results (10 พ.ย. 2569) และผลประกอบการ FY2025/FY2023 (SEC Ex.99.1), StockAnalysis.com (ราคา/งบ/เป้า), Yahoo Finance (ราคา/52w/ราคารายเดือนย้อนหลัง), U.S. Department of Justice (13 ก.ค. 2569)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ขา (ตระกูล P/E เดียว = 1 เสียง)",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r/WACC) และ Free Cash Flow ในอนาคต"
+    "valHint": "เฉลี่ย 2 ขาอิงตลาด (P/E บน Adjusted EPS และ EV/EBITDA ของ TDG เอง)",
+    "disclaimerAssump": " ตัวคูณเป้าหมาย อัตราเติบโต และสมมติฐานกระแสเงินสด"
   },
   "catalysts": [
-    "<b>Aftermarket Moat ยั่งยืน:</b> >75% ชิ้นส่วนผูกขาด (proprietary, ผู้ผลิตเดียว) — ลูกค้าแทบไม่มีทางเลือก ทำให้ pricing power สูงมากและ margin ระดับ 46–50% รักษาได้ยาวนาน",
-    "<b>Supercycle การบินพาณิชย์:</b> ฝูงบินโลกอยู่ในช่วง aging — demand อะไหล่ซ่อมบำรุงเพิ่มสูงอย่างต่อเนื่องหลัง COVID recovery; backlog ของโบอิ้ง/แอร์บัสหนาหลายปี",
-    "<b>Defense Spending ขาขึ้น:</b> NATO + geopolitical tension ดัน defense budget ทั่วโลก TDG มีส่วน military ~35% ของรายได้ — กระจายความเสี่ยงจากฝั่ง commercial",
-    "<b>M&A Compounding Engine:</b> TDG ซื้อกิจการธุรกิจ niche aerospace proprietary มาตลอด 30 ปี ขยาย moat และ EPS โดยไม่ต้องพึ่งโตออร์แกนิคสูง",
-    "<b>EPS Growth ต่อเนื่อง:</b> FY26E EPS ~$41.2 (consensus, StockAnalysis) vs FY25 $32.06 (+28%); FCF TTM $1.93B",
-    "<b>Analyst Consensus แข็ง:</b> Buy rating, เป้าเฉลี่ย ~$1,515 (StockAnalysis) / ~$1,513 (Yahoo, n=19) — ใช้เป็นบริบท ไม่ใช่ขาของ FV"
+    "<b>Guidance FY2027:</b> ยอดขาย $11.95–12.15B, EBITDA As Defined $6.195–6.345B และ Adjusted EPS $47.09–$47.94 (margin คาดราว 52.0% เทียบ 52.7% ใน FY2026)",
+    "<b>ตลาดปลายทางโตทั้งสามด้านตามที่บริษัทคาด:</b> commercial OEM โตเลขหลักเดียวตอนปลายถึงสองหลักต้น ๆ, commercial aftermarket และ defense โตเลขหลักเดียวตอนปลาย",
+    "<b>เครื่องยนต์ซื้อกิจการ:</b> FY2026 ลงทุนซื้อกิจการราว $4.4B (เช่น Simmonds Precision, Jet Parts Engineering, Victor Sierra, Prince & Izant และดีลเสริม 12 รายการ)",
+    "<b>ซื้อหุ้นคืน:</b> FY2026 ซื้อคืนราว $2.8B จำนวน 2.3 ล้านหุ้น",
+    "<b>กำไรต่อหุ้นโตต่อเนื่อง:</b> Adjusted EPS จาก $17.14 (FY2022) เป็น $41.35 (FY2026)"
   ],
   "risks": [
-    "<b>Leverage สูงมาก:</b> หนี้รวม $33.5B − เงินสด $2.8B = หนี้สุทธิ ~$30.7B (TTM, StockAnalysis) อ่อนไหวต่อการขึ้นดอกเบี้ย — cost of debt เพิ่มกดดัน EPS",
-    "<b>Special Dividend Strategy เป็นหนี้:</b> TDG กู้เงินมาจ่าย special dividend — ไม่ได้สะท้อน profitability จริง ทำ equity ติดลบ และเพิ่มความเสี่ยงด้าน balance sheet ระยะยาว",
-    "<b>Valuation Premium:</b> P/E TTM ~33x ยังสูงกว่า market (S&P500 ~21–22x); หาก growth fail หรือ rate ไม่ลด P/E de-rate จะกดราคาแรง",
-    "<b>Regulatory / Antitrust Risk:</b> DOD (กระทรวงกลาโหมสหรัฐ) เคยตรวจสอบ pricing power ของ TDG — ความเสี่ยงถูกบังคับลดราคาหรือเปิด competition",
-    "<b>Supply Chain & Tariff:</b> ชิ้นส่วน aerospace ขึ้นอยู่กับ supply chain โลก — ภาษีศุลกากร/trade war อาจเพิ่ม cost",
-    "<b>Recession Aviation:</b> Downcycle การบินพาณิชย์ (เช่น จากโรคระบาดหรือ recession ลึก) กระทบทั้งฝั่ง OEM & aftermarket — TDG สูญรายได้เร็วกว่า diversified conglomerate"
+    "<b>หนี้สูงมาก:</b> หนี้สุทธิราว $32.48B หรือประมาณ 5.8 เท่าของ EBITDA As Defined และ guidance ดอกเบี้ยจ่าย FY2027 ราว $2.26B (FY2026 $2.01B)",
+    "<b>ส่วนของผู้ถือหุ้นติดลบ $10.0B:</b> บริษัทใช้หนี้สูงควบคู่กับปันผลพิเศษ ($90 ต่อหุ้นใน FY2025) และการซื้อหุ้นคืน ทำให้กันชนในงบดุลต่ำ",
+    "<b>การกำกับการแข่งขันจำกัดดีล:</b> กระทรวงยุติธรรมสหรัฐระบุเมื่อ 13 ก.ค. 2569 ว่า TransDigm ยกเลิกการซื้อ Stellant Systems หลังกระทรวงแจ้งว่าจะฟ้องเพื่อขวางดีล",
+    "<b>Valuation อิงตัวคูณในอดีต:</b> ถ้าตลาดลด P/E หรือ EV/EBITDA ลงต่ำกว่ากรอบ 5 ปี มูลค่าเหมาะสมจะต่ำกว่าที่ประเมิน โดยหนี้สูงจะขยายผลต่อมูลค่าส่วนผู้ถือหุ้น",
+    "<b>วัฏจักรการบินพาณิชย์:</b> การชะลอของการเดินทางหรือการผลิตเครื่องบินกระทบทั้ง OEM และ aftermarket",
+    "<b>ห่วงโซ่อุปทานและภาษีการค้า:</b> ต้นทุนชิ้นส่วนและวัตถุดิบอาจสูงขึ้น"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $32.96 (TTM) × P/E 45.1x (มัธยฐาน 5 ปีของ TDG เอง: FY2021–FY2025 ช่วง 34.5–57.5x — มาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน)",
-      "EPS $32.96 (TTM) × P/E 34.5x (ค่าต่ำสุดที่วัดได้ FY2023) — ตระกูล P/E เดียวกับขา 1 นับเป็นเสียงเดียว ทั้งสองขาห่างกันไม่ถึง 2 เท่า"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • หมายเหตุ: ไม่มีปันผลประจำ (special เป็นครั้งคราว)",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$1,515 (Buy, Yahoo n=19)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา TDG",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$39.26"
-          ],
-          [
-            "P/E ออก",
-            "28x"
-          ],
-          [
-            "Special Div 3 ปี",
-            "~$0 (ไม่แน่นอน)"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +13%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$47.56"
-          ],
-          [
-            "P/E ออก",
-            "36x"
-          ],
-          [
-            "Special Div 3 ปี",
-            "~$0 (ไม่แน่นอน)"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +20%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$56.96"
-          ],
-          [
-            "P/E ออก",
-            "44x"
-          ],
-          [
-            "Special Div 3 ปี",
-            "~$0 (ไม่แน่นอน)"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      1099.16,
-      1712.08,
-      2506.01
-    ]
-  },
-  "_sig": "sha256:8889eb4ba03864a91f36ae5806f324aa7fd20167eb47a5e48be981d9483f49e9"
+  "_sig": "sha256:64595e5a0446674789a057bc80272926b74451d3586a929923aa9bdedde8dcb0"
 }
