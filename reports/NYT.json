@@ -7,17 +7,18 @@
   "meta": {
     "company": "The New York Times Company",
     "exchange": "NYSE",
-    "sub": "Digital news subscription • NYT Cooking • Games (Wordle, Connections, Spelling Bee) • The Athletic • Wirecutter • 13M+ subscribers",
+    "sub": "Digital news subscription • NYT Cooking • Games (Wordle, Connections, Spelling Bee) • The Athletic • Wirecutter • 13.76M subscribers",
     "headerTags": [
       "Media & Publishing",
       "Subscription Tech"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "NYT Q3 2026 earnings release (SEC 8-K)",
+      "NYT earnings releases FY2021–FY2025",
       "Yahoo Finance",
-      "StockAnalysis",
-      "Finviz"
+      "StockAnalysis"
     ],
     "themeLegacy": {
       "accent": "#CC0000",
@@ -93,34 +94,42 @@
     }
   },
   "fundamentals": {
-    "eps": 2.4,
+    "eps": 2.87,
     "dps": 0.92,
     "bvps": 12.48,
-    "shares": 161283586,
-    "peAvg5y": 29,
-    "roe": 19.7,
-    "revenue": 2950000000,
-    "grossMargin": 51,
+    "shares": 159905346,
+    "peAvg5y": 25.2,
+    "roe": 20.3,
+    "revenue": 3018000000,
+    "grossMargin": 51.3,
     "beta": 0.95,
     "fy": {
       "period": "FY2025",
       "netIncome": 344000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (EPS ปรับปรุง)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 29.1,
-        "multipleSource": "median5y"
+        "multiple": 25.2,
+        "multipleSource": "median5y",
+        "multipleRange": [
+          22.9,
+          37.6
+        ]
       },
-      "family": "market"
+      "note": "ฐานปรับปรุงทั้งตัวตั้งและตัวคูณ · EPS adj. TTM = FY2025 2.46 − 9 เดือนแรกปี 2025 1.58 + 9 เดือนแรกปี 2026 1.99 · P/E = ราคาเฉลี่ยรายปี ÷ adj. EPS ของปีนั้นจากประกาศงบบริษัท: FY2021 37.6x (EPS 1.28 ฉบับปรับย้อนหลัง) · FY2022 26.5x (1.32) · FY2023 25.0x (1.63) · FY2024 25.2x (2.01) · FY2025 22.9x (2.46) → มัธยฐาน 25.2x"
     },
     {
       "method": "dcf",
-      "label": "DCF (FCF)",
+      "label": "DCF (FCF ปรับปกติ)",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
         "g1": 9,
         "years1": 5,
@@ -129,11 +138,11 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 623000000,
-        "netDebt": -661000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 500000000,
+        "netDebt": -1264800000,
+        "why": "FCF TTM ที่รายงาน 593.4M หักประโยชน์ภาษีเงินสดจาก OBBBA ราว 60M (บริษัทระบุว่าส่วนใหญ่ไม่เกิดซ้ำหลังปี 2026) และรายได้ดอกเบี้ยหลังภาษีราว 33M (นับในเงินสดแล้ว) ตัวเลขหักเป็นประมาณการของรายงาน · เงินสดและหลักทรัพย์ 1,264.8M ณ 30 ก.ย. 2026 ไม่มีหนี้"
       },
-      "family": "rg"
+      "note": "สมมติฐานของรายงาน: FCF โต 9% ต่อปี 5 ปี · r 9% · g ระยะยาว 2% · Terminal value ราว 74% ของ EV (ใกล้เพดาน 75%) · ค่าหุ้นตอบแทนพนักงานยังไม่หักจาก FCF"
     }
   ],
   "fvWeights": null,
@@ -153,20 +162,20 @@
       "beta"
     ],
     "notes": {
-      "mcap": "สามัญคงเหลือ",
-      "pe": "Forward P/E FY2026E ~24.5x",
-      "peAvg5y": "มัธยฐาน FY2021–FY2025 (ช่วง 27.0–36.7x)",
-      "pbv": "สูงตามลักษณะ asset-light",
-      "netIncomeFy": "+17.0% YoY · Net margin 12.3%",
-      "eps": "FY2025 $2.09 · Forward FY2026E $2.86 (FY2027E $3.14)",
-      "bvps": "Net Cash $661M · D/E ≈ 0",
-      "roe": "FCF TTM $623M · แข็งแกร่ง",
-      "revenue": "+10.9% YoY · Subscription 79% / Ads 20%",
+      "mcap": "หุ้นสามัญคงเหลือ",
+      "pe": "บนฐาน EPS ปรับปรุง TTM",
+      "peAvg5y": "มัธยฐาน FY2021–FY2025 บน adj. EPS (ช่วง 22.9–37.6x)",
+      "pbv": "BVPS จากรอบก่อน ยังไม่อัปเดตจากงบ Q3",
+      "netIncomeFy": "FY2025 (GAAP) · +17.0% YoY",
+      "eps": "ปรับปรุง TTM ถึง Q3 2026 · GAAP TTM ต่ำกว่า",
+      "bvps": "ค่าจากรอบก่อน · เงินสดและหลักทรัพย์ 1.26B ไม่มีหนี้",
+      "roe": "TTM (GAAP)",
+      "revenue": "TTM +10.9% YoY",
       "grossMargin": "TTM (FY2025 50.3%)",
-      "yield": "Ex-div 8 ก.ค. 2569",
+      "yield": "ปันผลรายไตรมาสล่าสุด 23 เซนต์",
       "beta": "ความผันผวนใกล้เคียงตลาด"
     },
-    "hint": "ข้อมูล ณ TTM ถึง Q2/2569 · FY2025 · ที่มา Yahoo Finance + StockAnalysis"
+    "hint": "ข้อมูล TTM ถึง Q3 2026 (30 ก.ย. 2569) · ประกาศ 4 พ.ย. 2569 · ที่มา: ประกาศงบบริษัท + StockAnalysis"
   },
   "scenarios": {
     "years": 3,
@@ -177,155 +186,60 @@
     "cases": [
       {
         "growth": 5,
-        "exitMultiple": 20,
+        "exitMultiple": 17,
         "divCum": 2.97,
-        "desc": "subscriber growth ชะลอ, Digital ads อ่อน"
+        "desc": "subscriber growth ชะลอ โฆษณาดิจิทัลอ่อน และตัวคูณหดลง"
       },
       {
         "growth": 10,
-        "exitMultiple": 25,
+        "exitMultiple": 22,
         "divCum": 3.1,
-        "desc": "ถึง 15M subscriber ตามเป้า 2027"
+        "desc": "subscriber เข้าใกล้เป้า 15M และกำไรโตต่อเนื่อง"
       },
       {
         "growth": 15,
-        "exitMultiple": 29,
+        "exitMultiple": 25,
         "divCum": 3.3,
-        "desc": "AI-powered content, 18M+ subscriber, international expansion"
+        "desc": "ARPU และโฆษณาดิจิทัลโตแรง ได้รายได้สิทธิ์เนื้อหาเพิ่ม"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์เริ่มจาก EPS TTM {{eps}} (GAAP) · base ที่ +10%/ปี (ใกล้การเติบโตของ consensus FY2026E $2.86 → FY2027E $3.14 ราว +10%) · bear +5%/ปีพร้อม P/E compression เหลือ 20x · bull +15%/ปี · P/E ขาออก base 25x และ bull 29x (มัธยฐานประวัติ 5 ปี) เป็นสมมติฐาน ไม่ได้อิงตัวคูณปัจจุบัน · กรณี bull อิงสมมติฐาน subscriber 18M+ ภายในปี 2028 ซึ่ง NYT ได้ประกาศเป้า 15M ภายใน 2027 ไว้แล้ว · ปันผลคำนวณจาก {{dps}}/หุ้น/ปี (เพิ่มขึ้นเล็กน้อยตามกำไร) · ผลตอบแทนไม่รับประกัน"
+    "note": "เริ่มจาก EPS ปรับปรุง TTM {{eps}} · base โต 10%/ปี · bear 5% · bull 15% · P/E ขาออกอยู่บนฐานปรับปรุงเดียวกัน (bull ใกล้มัธยฐานประวัติ 25.2x ส่วน base และ bear ตั้งต่ำกว่าเป็นส่วนลด) เป็นสมมติฐานของรายงาน · ปันผลคิดจาก {{dps}}/หุ้น/ปีโดยสมมติว่าเพิ่มเล็กน้อย · ผลตอบแทนไม่รับประกัน"
   },
   "analyst": {
-    "target": 79,
-    "n": null,
+    "target": 79.33,
+    "n": 9,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "หุ้น NYT ทำจุดต่ำสุดในรอบ 1 ปีที่ ~$57 ช่วง ก.ย.–ต.ค. 2568 ก่อนพุ่งขึ้นแรงในช่วง ม.ค.–มี.ค. 2569 ตามผลประกอบการ Q4/2568 และ Q1/2569 ที่แข็งแกร่ง — subscriber เพิ่ม 450K ใน Q4 และอีก 310K ใน Q1/2569 พาจำนวนรวมทะลุ 13M · ราคาทำจุดสูงสุดที่ ~$83.73 ในเดือน มี.ค. 2569 ก่อนปรับตัวลงแรงหลังงบ Q2/2569 (ประกาศ 5 ส.ค. 2569) แม้ผลประกอบการยังแข็งแกร่ง แล้วฟื้นกลับมาที่ระดับปัจจุบัน {{px}} · ผลตอบแทนรอบปี {{chg}}",
-    "valuation": "สองวิธีมาจากคนละตระกูลสมมติฐาน (P/E จากตัวคูณประวัติของหุ้นเอง · DCF จากกระแสเงินสดอิสระ) และห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยกันได้ · Fair Value กลาง {{fv}} เทียบกับราคาตลาด {{px}} ให้ MOS {{mos}} · ความไวต่อสมมติฐาน: ถ้าใช้เฉพาะ P/E ที่ {{fvLow}} ราคาตลาดเกือบเท่ามูลค่า (ส่วนเผื่อแทบเป็นศูนย์) ถ้าใช้เฉพาะ DCF ที่ {{fvHigh}} ราคาตลาดต่ำกว่ามูลค่าราว 12% · P/E ยืนอยู่บน EPS GAAP TTM ที่ตัวคูณประวัติใกล้เคียงตัวคูณปัจจุบัน จึงบอกได้แค่ว่าราคาไม่ได้แพงกว่าประวัติ · ตัวเลขเป้านักวิเคราะห์และ forward EPS ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ Fair Value",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} เล็กน้อย · เป้าหมาย 9 นักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) เป็นเพียงเครื่องเช็คความสอดคล้อง ไม่ใช่ขาของ Fair Value · โซน MOS 20% อยู่ที่ {{mos20}} ซึ่งต่ำกว่าราคาตลาดพอสมควรหากต้องการ MOS ที่มากขึ้น · ผู้ลงทุนระยะยาวที่เชื่อในกลยุทธ์ subscription อาจทยอยสะสมได้ แต่ MOS ปัจจุบันยังจำกัด",
-    "mos": "ราคาต่ำกว่ามูลค่าเหมาะสมเล็กน้อย — MOS ยังจำกัด",
-    "verdictHeadline": "Quality Brand, Near Fair Value — MOS จำกัด",
-    "verdictBody": "NYT เป็นหนึ่งในธุรกิจสื่อ subscription ที่น่าประทับใจที่สุดในโลก ด้วย brand trust สูง, portfolio product หลากหลาย (Games, Cooking, Athletic), และ FCF แข็งแกร่ง $623M TTM · การเติบโตของ subscriber สู่ 13M+ ยืนยัน thesis ว่าคนยินดีจ่ายเพื่อ quality journalism · ราคาปัจจุบัน {{px}} ซื้อขายใกล้ Fair Value {{fv}} (MOS {{mos}}) และ P/E TTM ~{{pe}}x ใกล้มัธยฐานประวัติ 5 ปีที่ 29.1x · valuation อยู่บนสองตระกูล (P/E ประวัติ + DCF) จึงยังเป็นประมาณการที่ไวต่อสมมติฐาน · MOS ยังจำกัด",
-    "strategy": "NYT เป็นธุรกิจ subscription media คุณภาพสูงที่มี moat แข็งแกร่ง ราคาปัจจุบัน {{px}} มี Margin of Safety {{mos}} เทียบกับ Fair Value {{fv}} แต่ยังไม่ถึงโซน MOS 20% ({{mos20}}) · แนะนำ <b>ถือ/ทยอยสะสมได้บางส่วน</b> และเพิ่มน้ำหนักหากราคาลงมาใกล้ {{mos20}} (MOS 20%) · นักลงทุนระยะยาวที่เชื่อใน subscriber growth ถึง 15M+ ภายใน 2027 ควรติดตามงบรายไตรมาส · เป้า Analyst เฉลี่ย {{analyst.target}} ({{analyst.pct}}) ใช้เป็นข้อมูลอ้างอิงเท่านั้น",
-    "disclaimerSources": "ที่มาข้อมูล: Yahoo Finance (ราคา ณ {{priceDate}}), StockAnalysis.com (งบการเงิน), SEC 8-K Q1/2569, Finviz (ratios), StockAnalysis Forecast (analyst targets)"
+    "chart": "ในรอบ 52 สัปดาห์ราคาเคลื่อนในกรอบ {{range52w.lo}}–{{range52w.hi}} · ราคาล่าสุด {{px}} · ผลตอบแทนรอบปี {{chg}} · งบ Q3 2026 (ประกาศ 4 พ.ย. 2569) รายได้ 768.5M เพิ่ม 9.7% กำไรจากการดำเนินงานปรับปรุง 149.6M เพิ่ม 13.9% และเพิ่มผู้สมัครดิจิทัลสุทธิราว 420,000 ราย",
+    "valuation": "สองวิธีต่างตระกูล: P/E มัธยฐานประวัติของหุ้นเองบน EPS ปรับปรุง ได้ {{leg1}} และ DCF บน FCF ที่ปรับปกติ ได้ {{leg2}} · ห่างกันไม่มากจึงเฉลี่ยเป็น Fair Value {{fv}} เทียบราคา {{px}} ให้ MOS {{mos}} · ความไว: ถ้าใช้ FCF TTM ตามรายงาน 593M โดยไม่หักภาษีที่ไม่เกิดซ้ำและดอกเบี้ย DCF จะขึ้นราว 16% ทำให้ Fair Value ขยับเข้าใกล้ราคาตลาดแต่ยังไม่เกินราคา · รอบก่อนใช้ EPS GAAP กับตัวคูณ GAAP รอบนี้เปลี่ยนเป็นฐานปรับปรุงทั้งคู่ และใช้เงินสดรวมหลักทรัพย์ตามงบล่าสุด",
+    "gauge": "ราคา {{px}} สูงกว่า Fair Value {{fv}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) ใช้เช็คความสอดคล้องเท่านั้น ไม่ใช่ขาของ Fair Value · โซน MOS 20% อยู่ที่ {{mos20}}",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม ไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "ธุรกิจแข็งแรง แต่ราคาเกินมูลค่าเหมาะสม",
+    "verdictBody": "NYT โตได้ดีใน Q3 2026: รายได้สมาชิกดิจิทัลเพิ่ม 14.6% โฆษณาดิจิทัลเพิ่ม 12.0% และมีผู้สมัครรวม 13.76M ราย · งบดุลมีเงินสดและหลักทรัพย์ 1.26B โดยไม่มีหนี้ · แต่ราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) และ P/E ปรับปรุง {{pe}}x สูงกว่ามัธยฐานประวัติ 25.2x · กระแสเงินสดปี 2025–2026 ยังได้แรงหนุนภาษีที่ส่วนใหญ่จะไม่เกิดซ้ำ",
+    "strategy": "คุณภาพธุรกิจดีแต่ราคาตลาดไม่มีส่วนเผื่อ · แนะนำ <b>ถือ / รอจังหวะ</b> สำหรับผู้ที่ยังไม่มีหุ้น และพิจารณาสะสมเมื่อราคาเข้าใกล้ {{fv}} หรือโซน MOS 20% ที่ {{mos20}} · ติดตามผลประกอบการ Q4 2026 เทียบกับคำแนะแนวรายได้สมาชิกดิจิทัล +12–15% · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) ใช้อ้างอิงเท่านั้น",
+    "disclaimerSources": "ที่มาข้อมูล: ประกาศงบ Q3 2026 และประกาศงบ FY2021–FY2025 ของ The New York Times Company · Yahoo Finance (ราคา ณ {{priceDate}}) · StockAnalysis (งบย้อนหลังและเป้านักวิเคราะห์)"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (คนละตระกูล)"
   },
   "catalysts": [
-    "<b>Subscriber growth momentum:</b> Q1/2569 เพิ่ม 310K รวม 13.08M (เป้า 15M ภายใน 2027) · ARPU กำลังเพิ่มขึ้นต่อเนื่อง",
-    "<b>Bundle strategy:</b> All Access bundle (News + Cooking + Games + Athletic) ช่วยลด churn และเพิ่ม revenue per user อย่างมีนัย",
-    "<b>Digital advertising recovery:</b> Digital ads Q1/2569 +26% YoY · สัดส่วน digital ads เพิ่มขึ้น offset การลดของ print",
-    "<b>Games & lifestyle products:</b> Wordle, Connections, Spelling Bee ดึงผู้ใช้ใหม่หลายสิบล้านคน → funnel เข้าสู่ subscription",
-    "<b>FCF แข็งแกร่ง:</b> FCF TTM $623M (FCF yield ~5.5%) · Net Cash $661M รองรับ M&A / buyback / dividend growth",
-    "<b>AI content strategy:</b> ลงทุนในวิดีโอและ AI-assisted journalism · การขายสิทธิ์ข้อมูลให้ AI platforms อาจเป็นรายได้ใหม่"
+    "<b>สมาชิกโตต่อเนื่อง:</b> Q3 2026 เพิ่มผู้สมัครดิจิทัลสุทธิราว 420,000 ราย รวม 13.76M (ดิจิทัลอย่างเดียว 13.22M)",
+    "<b>ARPU และรายได้สมาชิก:</b> ARPU ดิจิทัลเพิ่ม 1.4% และรายได้สมาชิกดิจิทัลเพิ่ม 14.6% · คำแนะแนว Q4 2026 ที่ +12–15%",
+    "<b>โฆษณาดิจิทัล:</b> Q3 2026 เพิ่ม 12.0% และแนะแนว Q4 เติบโตระดับเลขหลักเดียวตอนปลายถึงสองหลักตอนต้น",
+    "<b>อัตรากำไร:</b> กำไรจากการดำเนินงานปรับปรุง Q3 2026 เพิ่ม 13.9%",
+    "<b>คืนเงินผู้ถือหุ้น:</b> ซื้อหุ้นคืนราว 79.1M ใน Q3 2026 เหลือวงเงินราว 146M (ณ 30 ต.ค.) และปันผลรายไตรมาสเพิ่มจาก 18 เป็น 23 เซนต์"
   ],
   "risks": [
-    "<b>Valuation premium:</b> P/E TTM ~{{pe}}x ยังสูงกว่า media peers ส่วนใหญ่ · ผลประกอบการที่ผิดหวังอาจกดดัน multiple เพิ่ม",
-    "<b>AI disruption ต่อข่าวสาร:</b> ChatGPT/Perplexity ให้ข้อมูลข่าวฟรี → อาจกดดัน subscriber growth ระยะยาว · คดีฟ้อง OpenAI ยังไม่ยุติ",
-    "<b>Print decline เร่งตัว:</b> Print subscription −2.0% และ print ads −5.8% ใน Q4/2568 · ยังคงเป็น drag ต่อ margin",
-    "<b>Subscriber churn risk:</b> เมื่อ subscriber base ขยายใหญ่ขึ้น การรักษา churn ต่ำจะยากขึ้น โดยเฉพาะในกลุ่ม standalone Games/Cooking",
-    "<b>Platform dependency:</b> Apple App Store / Google Play fee ที่ 15-30% กระทบ margin digital subscription · นโยบาย platform อาจเปลี่ยน",
-    "<b>Macro & ad spending:</b> ภาวะเศรษฐกิจถดถอยกระทบ digital advertising อย่างรวดเร็ว · B2B advertising ยังอ่อนแอ"
+    "<b>Valuation premium:</b> P/E ปรับปรุง {{pe}}x สูงกว่ามัธยฐานประวัติของหุ้นเอง หากผลประกอบการผิดหวังตัวคูณอาจหด",
+    "<b>กระแสเงินสดได้แรงหนุนชั่วคราว:</b> บริษัทระบุว่าภาษีเงินสดลดจาก OBBBA ราว 60M ในปี 2026 และส่วนใหญ่ไม่เกิดซ้ำหลังจากนั้น",
+    "<b>AI กับการบริโภคข่าว:</b> เครื่องมือ generative AI อาจลดการเข้าเว็บ · บริษัทมีคดีเรื่องการคัดลอกเนื้อหาไปพัฒนาผลิตภัณฑ์ AI และมีค่าใช้จ่ายคดี 12.6M ใน 9 เดือนแรกปี 2026",
+    "<b>สื่อสิ่งพิมพ์ถดถอย:</b> ผู้สมัครฉบับพิมพ์เหลือราว 540,000 ราย",
+    "<b>ต้นทุนเพิ่ม:</b> บริษัทแนะแนวต้นทุนปรับปรุง Q4 2026 เพิ่ม 6–8%",
+    "<b>เศรษฐกิจและแพลตฟอร์ม:</b> โฆษณาอ่อนไหวต่อภาวะเศรษฐกิจ และนโยบายร้านแอปหรือแพลตฟอร์มค้นหาอาจกระทบการหาสมาชิก"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.40 (TTM) × P/E 29.1x = $69.84 · P/E เป้าหมายคือมัธยฐาน P/E ย้อนหลังของ NYT เอง (ราคาเฉลี่ยรายปี ÷ EPS diluted, FY2021–FY2025 ช่วง 27.0–36.7x) มาจากประวัติ ไม่ได้ลอกจาก P/E ปัจจุบัน · Forward EPS FY2026E $2.86",
-      "ตระกูลกระแสเงินสด (สมมติฐานของรายงานเอง ไม่ใช่ตัวคูณตลาด) · FCF TTM $623M โตปีละ 9% 5 ปี → FCF ปี 1–5 = $679M / $740M / $807M / $880M / $959M · r 9.0% · g ระยะยาว 2.0% · Terminal value = $959M × 1.02 ÷ (9.0% − 2.0%) = $13.97B (คิดเป็น 74% ของ EV) · PV ของ FCF 5 ปี $3.12B + PV ของ TV $9.08B = EV $12.19B · บวกเงินสด $661M = Equity $12.85B ÷ 161.28M หุ้นคงเหลือ = $79.70"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "{{analyst.target}} (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา NYT",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.78"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.97"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.19"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.10"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.65"
-          ],
-          [
-            "P/E ออก",
-            "29x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.30"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      55.57,
-      79.86,
-      105.85
-    ]
-  },
-  "_sig": "sha256:2a66aaa35be08605437e5ae7727bd3db06d6cd827412a0782c014c9f8aa01066"
+  "_sig": "sha256:7e1022a1d29712a9f6d8add8b6a08b116693aefc97673dc3b85c7e77f76266bf"
 }
