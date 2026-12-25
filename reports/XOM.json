@@ -5,19 +5,19 @@
   "region": "US",
   "dateEra": "BE",
   "meta": {
-    "company": "ExxonMobil Corporation",
+    "company": "ExxonMobil Holdings Corporation",
     "exchange": "NYSE",
     "sub": "Integrated energy major • Upstream (oil & gas E&P, Pioneer acquisition) • Downstream (refining & fuels) • Chemical (plastics & petrochemicals) • Low Carbon Solutions (carbon capture, hydrogen, lithium)",
     "headerTags": [
       "Energy",
       "Integrated Oil & Gas"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "investor.exxonmobil.com",
       "stockanalysis.com",
-      "finance.yahoo.com",
-      "marketbeat.com"
+      "finance.yahoo.com"
     ],
     "themeLegacy": {
       "accent": "#CC0000",
@@ -93,15 +93,15 @@
     }
   },
   "fundamentals": {
-    "eps": 7.76,
-    "dps": 4.12,
-    "bvps": 59.66,
-    "shares": 4111911960,
-    "epsForward": 11.75,
-    "roe": 12.6,
-    "revenue": 361100000000,
-    "netDebt": 31800000000,
-    "opMargin": 11.2,
+    "eps": 9.7,
+    "dps": 4.28,
+    "bvps": 65.16,
+    "shares": 4079222444,
+    "epsForward": 13.49,
+    "roe": 15.5,
+    "revenue": 388232000000,
+    "netDebt": 22100000000,
+    "opMargin": 12.9,
     "fy": {
       "period": "FY2025",
       "netIncome": 28800000000
@@ -118,18 +118,21 @@
       },
       "override": {
         "eps": 8.42,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "EPS diluted เฉลี่ย FY2021–25 (mid-cycle)"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS เฉลี่ย 5 ปี FY2021–25 (รวมปีสูงสุด 2565 และปีต่ำ 2564) × มัธยฐาน P/E 5 ปีของ XOM เอง (ราคาเฉลี่ยของปี ÷ EPS ปีนั้น) · ตัวคูณมาจากประวัติ ไม่ได้มาจากราคาวันนี้ แม้บังเอิญใกล้ forward P/E"
     },
     {
       "method": "ddm",
       "label": "Dividend Discount Model (Gordon Growth)",
       "inputs": {
         "g": 5,
-        "r": 8.5
+        "r": 8.5,
+        "d1": 4.368
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D₁ = ปันผลที่จ่าย 4 ไตรมาสล่าสุด $4.16 × 1.05 · r 8.5% และ g 5% เป็นสมมติฐานของผู้วิเคราะห์ (คงจากรอบก่อน)"
     }
   ],
   "fvWeights": null,
@@ -161,32 +164,32 @@
     "custom": [
       {
         "label": "FCF / Share",
-        "value": "$7.23",
-        "note": "FCF TTM $30.6B ÷ 4,224M หุ้นเฉลี่ยปรับลด"
+        "value": "$10.26",
+        "note": "FCF TTM $43.0B ÷ 4,188M หุ้นเฉลี่ยปรับลด"
       },
       {
         "label": "FCF Margin",
-        "value": "8.5%",
-        "note": "FCF TTM $30.6B ÷ รายได้ $361.1B"
+        "value": "11.1%",
+        "note": "FCF TTM $43.0B ÷ รายได้ $388.2B (รวมผลเงินทุนหมุนเวียน)"
       }
     ],
     "notes": {
-      "mcap": "4.11B shares outstanding",
-      "pe": "(diluted)",
-      "peForward": "FY2026e EPS $11.75 · FY2027e $10.79 (SA consensus)",
-      "pbv": "BVPS ~{{bvps}} (ค่าจากรอบก่อน ยังไม่ตรวจซ้ำ)",
+      "mcap": "4.08B shares outstanding",
+      "pe": "GAAP diluted TTM สิ้น 30 ก.ย. 2569",
+      "peForward": "FY2026e EPS $13.49 · FY2027e $12.18 (consensus, StockAnalysis)",
+      "pbv": "BVPS {{bvps}} ณ 30 ก.ย. 2569",
       "netIncomeFy": "−14.4% YoY จาก FY2024 $33.7B",
-      "eps": "FY2025: $6.70 · FY2024: $7.84",
-      "bvps": "ส่วนของผู้ถือหุ้นต่อหุ้น (ฐานเดิมรอบก่อน)",
-      "roe": "ROE TTM 12.6% · FY2025 11.1% · FY2024 14.5%",
+      "eps": "9M2026 $8.18 (adjusted $9.82) · FY2025 $6.70",
+      "bvps": "ส่วนผู้ถือหุ้น XOM $265.8B ÷ 4,079M หุ้น",
+      "roe": "ROE TTM 15.5% · FY2025 11.1% · FY2024 14.5%",
       "revenue": "FY2025: $323.9B · FY2024: $339.2B",
-      "yield": "{{dps}}/share · Dividend Aristocrat",
-      "netDebt": "หนี้ $42.4B − เงินสด $10.6B · D/E 0.16 — leverage ต่ำ",
-      "opMargin": "FY2025: 10.9% · FY2024: 11.8% · Net margin TTM 9.1%",
-      "range52w": "ราคาอยู่ราว 80% ของกรอบ 52 สัปดาห์ (นับจากจุดต่ำสุด)",
-      "analystTarget": "Buy consensus · 22 analysts (Yahoo)"
+      "yield": "{{dps}}/share ต่อปี ($1.07/ไตรมาส) · ขึ้นปันผลรายปีต่อเนื่อง 44 ปี",
+      "netDebt": "หนี้ $34.3B − เงินสด $12.2B · D/E 0.13 (30 ก.ย. 2569)",
+      "opMargin": "FY2025: 10.9% · FY2024: 11.8% · Net margin TTM 10.5%",
+      "range52w": "กรอบราคาต่ำสุด–สูงสุดรอบ 52 สัปดาห์",
+      "analystTarget": "Buy consensus · 23 analysts"
     },
-    "hint": "ข้อมูล ณ 22 ก.ย. 2569 · แหล่ง: StockAnalysis, Yahoo Finance"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 · งบล่าสุด Q3/2026 (สิ้น 30 ก.ย.) · แหล่ง: ExxonMobil, StockAnalysis, Yahoo Finance"
   },
   "scenarios": {
     "years": 3,
@@ -198,22 +201,22 @@
       {
         "growth": -5,
         "exitMultiple": 10.7,
-        "divCum": 12,
-        "desc": "น้ำมันอ่อน demand ลด",
+        "divCum": 12.8,
+        "desc": "ราคาน้ำมันและค่าการกลั่นอ่อนลง",
         "retNote": "(รวมปันผล)"
       },
       {
         "growth": 5,
         "exitMultiple": 12.3,
-        "divCum": 13,
-        "desc": "น้ำมันฟื้นตัวค่อยเป็นค่อยไป",
+        "divCum": 13.4,
+        "desc": "กำไรยืนระดับกลางวัฏจักรแล้วโตช้า ๆ",
         "retNote": "(รวมปันผล)"
       },
       {
         "growth": 15,
         "exitMultiple": 16.7,
-        "divCum": 13,
-        "desc": "น้ำมันแข็ง EPS โตต่อเนื่อง",
+        "divCum": 13.4,
+        "desc": "Guyana/Permian/LNG ดันกำไรสูงต่อเนื่อง",
         "retNote": "(รวมปันผล)"
       }
     ],
@@ -222,140 +225,46 @@
       "value": 8.42,
       "why": "EPS ฐานฉากที่ผู้เขียนใช้"
     },
-    "note": "การคาดการณ์นี้อิงสมมติฐานเกี่ยวกับราคาน้ำมัน ซึ่งมีความผันผวนสูงและคาดเดาได้ยาก Base case ใช้ EPS mid-cycle $8.42 (เฉลี่ย FY2021–25) เติบโต 5%/ปี × P/E ออก 12.3x (มัธยฐานย้อนหลัง) — ราคาเป้าใกล้เคียง Fair Value ในหมวด 3 Bull case EPS +15%/ปี × 16.7x (P/E ปี 2568 ระดับสูงสุดของ 5 จุดที่วัดได้) · Bear case EPS −5%/ปี × 10.7x (P/E ปี 2564) — ตัวคูณทั้งสามเลือกจากจุดที่วัดจริง ไม่ได้ตั้งเอง Bear case มีโอกาสเกิดขึ้นหาก energy transition เร่งตัว หรือเศรษฐกิจโลกชะลอตัว <b>ปันผล {{dps}}/share ต่อปี (yield ~2.5%)</b> เป็น buffer ในทุก scenario"
+    "note": "ฉากทั้งสามอิงราคาน้ำมันและค่าการกลั่นซึ่งคาดเดายาก Base ใช้ EPS mid-cycle {{baseEps}} โต 5%/ปี × P/E ออก {{scn.base.exit}} (มัธยฐานย้อนหลัง) ได้เป้า {{scn.base.tgt}} · Bull EPS +15%/ปี × {{scn.bull.exit}} (P/E ปี 2568 สูงสุดของ 5 จุดที่วัดได้) · Bear EPS −5%/ปี × {{scn.bear.exit}} (P/E ปี 2564) · ฐาน EPS ของฉากต่ำกว่า EPS TTM {{eps}} จึงเป็นมุมมองที่อนุรักษ์กว่า consensus · <b>ปันผล {{dps}}/share ต่อปี</b> ช่วยรองรับผลตอบแทน"
   },
   "analyst": {
-    "target": 171,
-    "n": null,
+    "target": 183.57,
+    "n": 23,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "XOM ขึ้น <b>+43.0% ในรอบปี</b> (ต.ค. 2568–ก.ย. 2569) จาก $114.36 → {{px}} ราคาวิ่งขึ้นแรงในช่วง <b>ธ.ค. 2568–มี.ค. 2569</b> (จาก $120.34 ถึงจุดสูงสุดรายเดือน $169.66 ในเดือน มี.ค. 2569) ก่อนย่อตัวลงมาที่ $136.72 ในเดือน มิ.ย. 2569 แล้วฟื้นกลับขึ้นมา — รอบนี้ไม่ได้ตรวจสาเหตุของการเคลื่อนไหวเป็นรายเหตุการณ์ จึงไม่ระบุปัจจัยขับเคลื่อน ราคาปัจจุบันอยู่สูงกว่ามูลค่าเหมาะสม mid-cycle ตามการประเมินรอบนี้ ข้อมูลกราฟ: Yahoo Finance API (query1.finance.yahoo.com) · ราคาปิดรายเดือน split-adjusted",
-    "valuation": "<b>สรุปการ Valuation:</b> ใช้ 2 วิธีจากคนละตระกูล น้ำหนักเท่ากัน — Normalized P/E ให้ $104 (EPS เฉลี่ย 5 ปี $8.42 × 12.3x มัธยฐานย้อนหลัง) และ DDM ให้ $124 (สมมติฐาน r 8.5% / g 5% ของผู้วิเคราะห์) สองวิธีต่างกันราว 1.2 เท่า จึงเฉลี่ยได้ · <b>FV เฉลี่ย {{fv}}</b> เป็น mid-cycle valuation รอบนี้ตัด EV/EBITDA ออกจาก FV เพราะตัวคูณ 8x เดิมเป็นค่ากำหนดเองที่ไม่มีมัธยฐานที่วัดจริงรองรับ · เป้านักวิเคราะห์ $170.91 (consensus, Buy) เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่ใช่ขาของ FV <b>ข้อจำกัด/Sensitivity:</b> MOS ติดลบเกิน 40% — ประมาณการนี้ไวต่อสมมติฐานมาก: P/E ±1x = ±$8.4 · DDM ที่ g 4% ให้ ~$95 และที่ g 6% ให้ ~$175 · ขา P/E (ไม่ใช้ r/g) ให้ $104 ทิศเดียวกัน แต่ระดับตัวเลขยังไม่มีวิธีที่สามยืนยัน · ถ้าใช้ EPS FY2026e ของ consensus $11.75 (ปีงบยังไม่ปิด) × 12.3x = ~$145 ก็ยังต่ำกว่าราคาปัจจุบัน <b>หมายเหตุ:</b> ไม่ใช้ Justified P/BV เพราะ ROE ผันผวนตามราคาน้ำมัน ไม่สะท้อน sustainable ROE จริง แหล่งข้อมูล: stockanalysis.com/stocks/xom/financials/, finance.yahoo.com/quote/XOM/",
-    "gauge": "ราคาปัจจุบัน <b>{{px}} อยู่สูงกว่า Fair Value {{fv}}</b> (MOS {{mos}}) นักวิเคราะห์ 22 คนให้เป้าเฉลี่ย $170.91 (Buy consensus) — เป้านี้ไม่ใช่ส่วนหนึ่งของ FV โซนน่าสนใจตามพื้นฐาน mid-cycle: ต่ำกว่า {{fv}} (fair value), ต่ำกว่า {{mos20}} (MOS 20%), ต่ำกว่า {{mos30}} (deep value MOS 30%) นักลงทุนที่เชื่อว่ากำไรจะฟื้นตามที่ consensus คาดต้องรับความเสี่ยงราคาน้ำมัน cyclical",
+    "chart": "ผลตอบแทนราคาตามกราฟ <b>{{chg}}</b> ราคาล่าสุด {{px}} ภายในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ราคาปัจจุบันอยู่สูงกว่ามูลค่าเหมาะสมแบบ mid-cycle ที่ {{fv}} รอบนี้ไม่ได้ตรวจสาเหตุของการเคลื่อนไหวราคารายช่วง จึงไม่ระบุปัจจัยขับเคลื่อน ข้อมูลกราฟ: Yahoo Finance · ราคาปิดรายเดือน split-adjusted",
+    "valuation": "<b>สรุปการ Valuation:</b> ใช้ 2 วิธีจากคนละตระกูล น้ำหนักเท่ากัน — Normalized P/E ให้ {{leg1}} (EPS mid-cycle {{baseEps}} × {{leg1.multiple}}) และ DDM ให้ {{leg2}} (r 8.5% / g 5%) สองวิธีต่างกันราว 1.2 เท่าจึงเฉลี่ยได้ · <b>FV {{fv}}</b> (กรอบ {{fvLow}}–{{fvHigh}}) · เป้านักวิเคราะห์ {{analyst.target}} เป็นบริบท ไม่ใช่ขาของ FV<br><b>ที่มาของ r:</b> พันธบัตรสหรัฐ 10 ปี 5.02% (FRED, 22 ธ.ค. 2569) บวกส่วนชดเชยความเสี่ยงที่ผู้วิเคราะห์กำหนดราว 3.5pp · β 5 ปี 0.19 (StockAnalysis) ต่ำมาก หากใช้ CAPM ตรง ๆ r จะใกล้ g จนสูตรใช้ไม่ได้ · g 5% สูงกว่าการขึ้นปันผลล่าสุด (ราว 4%) จึงเอียงไปทางให้ค่า DDM สูง · ณ ราคา 24 ธ.ค. 2569 ตลาดฝัง r ของสูตรนี้ราว 7.7%<br><b>Sensitivity:</b> r 8.0% / 9.0% ให้ FV ราว $125 / $106 · g 4% / 6% ให้ DDM ราว $96 / $176 · P/E ±1x เปลี่ยนขา P/E ±$8.4 · ขา P/E ซึ่งไม่ใช้ r/g ให้ค่าต่ำกว่าขา DDM และชี้ทางเดียวกันว่าราคาสูงกว่ามูลค่า แม้ใช้ P/E สูงสุดของ 5 ปี 16.7x ก็ได้ราว $141 · มัธยฐาน P/E 5 ปีของ peer ที่วัดแบบเดียวกันคือ CVX 14.0x และ TTE 7.8x (บริบท)<br><b>จุดที่ค่านี้อาจต่ำไป:</b> ใช้ EPS consensus FY2027e $12.18 × 12.3x ได้ราว $150 และ FY2026e $13.49 × 12.3x ได้ราว $166 (สูงกว่าราคา 24 ธ.ค. 2569) · บริษัทตั้งเป้าเพิ่มกำไร $25B เทียบปี 2567 ภายในปี 2573 ที่ Brent $65 (ประกาศ 1 ธ.ค. 2569 เป็นเป้าของบริษัท ยังไม่เกิดจริง) ซึ่งค่าเฉลี่ย FY2021–25 ไม่ได้สะท้อน · ข้อสรุปจึงขึ้นกับว่าเชื่อกำไรระดับใหม่แค่ไหน<br>ไม่ใช้ DCF และ Justified P/BV เพราะกระแสเงินสดและ ROE ผันผวนตามวัฏจักร",
+    "gauge": "ราคาปัจจุบัน <b>{{px}}</b> เทียบ Fair Value <b>{{fv}}</b> (MOS {{mos}}) · นักวิเคราะห์ 23 คนให้เป้าเฉลี่ย {{analyst.target}} (Buy) ซึ่งไม่ใช่ส่วนหนึ่งของ FV · โซนน่าสนใจตามพื้นฐาน mid-cycle: ต่ำกว่า {{fv}}, ต่ำกว่า {{mos20}} (MOS 20%) และต่ำกว่า {{mos30}} (MOS 30%)",
     "mos": "ราคาเกิน Fair Value mid-cycle — ยังไม่มี Margin of Safety",
-    "verdictHeadline": "XOM: คุณภาพดี แต่ราคาปัจจุบันสูงกว่า Fair Value mid-cycle",
-    "verdictBody": "ExxonMobil คือ Integrated Energy Major ชั้นนำของโลก มีธุรกิจครบวงจรตั้งแต่ upstream (E&P), downstream (refining), chemical จนถึง Low Carbon Solutions การซื้อกิจการ Pioneer Natural Resources เสริมฐานการผลิตใน Permian Basin XOM เป็น Dividend Aristocrat ปันผล {{dps}}/share (yield ~2.5%) อย่างไรก็ตาม ราคาปัจจุบัน {{px}} อยู่สูงกว่า Fair Value mid-cycle {{fv}} (MOS {{mos}}) นักวิเคราะห์ให้เป้า $170.91 (Buy) โดย consensus คาด EPS FY2026e $11.75 ซึ่งสูงกว่า EPS TTM {{eps}} มาก สำหรับ value investor ควรรอโซนต่ำกว่า {{fv}} หรือดีที่สุดคือ ต่ำกว่า {{mos20}} (MOS 20%) สำหรับ long-term dividend investor ราคาปัจจุบันให้ yield ~2.5%",
-    "strategy": "XOM คุณภาพดี เหมาะกับพอร์ต dividend ระยะยาว แต่ราคา {{px}} ยังเกิน mid-cycle fair value ควรรอ <b>{{mos20}}–{{fv}}</b> (MOS 20% ขึ้นไป) ก่อนสะสมเต็มที่ หรือ DCA เล็กน้อยที่ราคาปัจจุบันหากเชื่อว่ากำไรจะฟื้นตาม consensus",
-    "disclaimerSources": "แหล่งข้อมูล: stockanalysis.com/stocks/xom/, finance.yahoo.com/quote/XOM/, query1.finance.yahoo.com · ข้อมูล ณ 22 ก.ย. 2569"
+    "verdictHeadline": "XOM: กำไรแข็งตามวัฏจักร แต่ราคาสูงกว่ามูลค่า mid-cycle",
+    "verdictBody": "ผลประกอบการ Q3/2026 (ประกาศ 30 ต.ค. 2569) มีกำไร $15.4B หรือ $3.72/หุ้น (adjusted $17.5B, $4.23) FCF $19.1B และหนี้สุทธิลดเหลือ $22.1B กำไรกลุ่มโรงกลั่น (Energy Products, adjusted) ขึ้นเป็น $9.1B จาก $4.1B ใน Q2 ขณะที่ Upstream ลดเหลือ $7.3B จาก $9.2B ทำให้ EPS TTM {{eps}} สูงกว่าฐาน mid-cycle {{baseEps}} ราคา {{px}} อยู่สูงกว่า Fair Value {{fv}} (MOS {{mos}}) ปันผล {{dps}}/share ให้ yield {{yield}} เหมาะกับผู้ลงทุนปันผลระยะยาวมากกว่าผู้ที่ต้องการส่วนเผื่อความปลอดภัย",
+    "strategy": "XOM เป็นธุรกิจคุณภาพดี งบดุลแข็งแรง แต่ราคา {{px}} ยังเกินมูลค่า mid-cycle · รอราคาต่ำกว่า <b>{{fv}}</b> แล้วเริ่มสะสม และเพิ่มน้ำหนักเมื่อต่ำกว่า <b>{{mos20}}</b> (MOS 20%) · ผู้ถืออยู่แล้วที่เชื่อว่ากำไรระดับใหม่ยั่งยืนอาจถือรับปันผลต่อ โดยยอมรับความเสี่ยงวัฏจักร",
+    "disclaimerSources": "แหล่งข้อมูล: ExxonMobil Q3 2026 earnings release และข่าวบริษัท (investor.exxonmobil.com), stockanalysis.com/stocks/xom/, finance.yahoo.com/quote/XOM/, FRED (DGS10) · ข้อมูล ณ 25 ธ.ค. 2569"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (P/E · DDM) · mid-cycle normalization",
-    "metricsNote": "<b>หมายเหตุ EPS Cyclical:</b> XOM เป็นหุ้น Cyclical ที่ EPS ผันผวนตามราคาน้ำมัน — FY2022 (peak): $13.26, FY2021 (trough): $5.39, FY2025: $6.70, TTM {{eps}} ค่าเฉลี่ย EPS 5 ปี (FY2021–FY2025) = $8.42 ใช้เป็นฐาน mid-cycle ในหมวด 3 และ 6 ยืนยันราคา: ราคาปิดล่าสุดในระบบ {{px}} (ณ {{priceDate}}) เทียบ Yahoo Finance $159.04 และ StockAnalysis $158.95 (ราคากลางวัน 21 ก.ย. 2569 ขณะตลาดยังเปิด) — ต่างราว 2.8% เพราะคนละวัน ไม่ใช่ข้อมูลขัดกัน · EPS TTM ตรงกัน 3 ทาง (Yahoo 7.77 · StockAnalysis 7.76 · ตารางงบ 7.76)",
-    "chartHint": "ราคาปิดรายเดือน ต.ค. 2568 – ก.ย. 2569",
+    "metricsNote": "<b>หมายเหตุ EPS Cyclical:</b> XOM เป็นหุ้นวัฏจักร — FY2022 (สูง) $13.26, FY2021 (ต่ำ) $5.39, FY2025 $6.70, TTM {{eps}} · ค่าเฉลี่ย FY2021–25 = {{baseEps}} ใช้เป็นฐาน mid-cycle ในหมวด 3 และ 6 · EPS TTM ตรวจ 3 ทาง: Yahoo $9.72 · StockAnalysis $9.70 · จากตัวเลขบริษัท FY2025 $6.70 − 9M2025 $5.16 + 9M2026 $8.18 = $9.72",
+    "chartHint": "ราคาปิดรายเดือน",
     "disclaimerAssump": " EPS mid-cycle ที่ normalize จากข้อมูลอดีต, P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r)"
   },
   "catalysts": [
-    "<b>Pioneer Integration:</b> การซื้อกิจการ Pioneer Natural Resources เพิ่มฐานการผลิตใน Permian Basin (รายละเอียดดีลและตัวเลข synergy ตามรายงานรอบก่อน ไม่ได้ตรวจซ้ำรอบนี้ จึงไม่ระบุตัวเลข)",
-    "<b>Dividend Aristocrat:</b> XOM ขึ้นปันผลต่อเนื่องยาวนาน ดึงดูดนักลงทุนระยะยาวและ income fund (จำนวนปีไม่ได้ตรวจซ้ำรอบนี้)",
-    "<b>LNG & Global Gas Growth:</b> ก๊าซ/LNG เป็นแกนหนึ่งของการเติบโตด้าน upstream ตามแผนของบริษัท (ยังไม่ได้ตรวจโครงการรายตัวรอบนี้)",
-    "<b>Low Carbon Solutions:</b> Carbon capture, hydrogen, lithium เป็น optionality ระยะยาวสำหรับ energy transition (ไม่ได้รวมในการประเมินมูลค่า)",
-    "<b>Balance Sheet แข็งแกร่ง:</b> หนี้รวม $42.4B เทียบเงินสด $10.6B (D/E 0.16) มีพื้นที่ทางการเงินขยายการลงทุนหรือ opportunistic acquisition",
-    "<b>Oil Price Recovery Optionality:</b> EPS ผูกกับราคาน้ำมัน — FY2022 EPS $13.26 เทียบ FY2021 $5.39 · consensus คาด EPS FY2026e $11.75 (StockAnalysis) หากน้ำมันฟื้น"
+    "<b>Guyana:</b> เริ่มผลิตแหล่ง Uaru (ประกาศ 16 พ.ย. 2569) ทำให้กำลังการผลิตติดตั้งในกายอานาเป็น 1.1 ล้านบาร์เรล/วัน",
+    "<b>แผนปี 2027:</b> บริษัทคาดผลิตราว 5 ล้าน boe/วัน (Permian 2 ล้าน) ลงทุน $28–30B โดยสมมติว่าช่องแคบ Hormuz เปิดเต็มทั้งปี",
+    "<b>Papua LNG:</b> ตัดสินใจลงทุนขั้นสุดท้าย (17 ธ.ค. 2569) กำลังผลิตราว 6 ล้านตัน/ปี XOM ถือ 34.1% และเป็นผู้ดำเนินการ คาดเริ่มปี 2031",
+    "<b>คืนเงินผู้ถือหุ้น:</b> แผนซื้อหุ้นคืน $20B ในปี 2027 (ขึ้นกับภาวะตลาด) และปันผลไตรมาสเพิ่มเป็น $1.07/หุ้น",
+    "<b>ลดต้นทุนโครงสร้าง:</b> สะสม $16.9B เทียบปี 2019",
+    "<b>เป้าปี 2030:</b> กำไรเพิ่ม $25B และกระแสเงินสดเพิ่ม $35B เทียบปี 2024 บนสมมติฐาน Brent $65 (เป้าของบริษัท)"
   ],
   "risks": [
-    "<b>ราคาน้ำมัน Cyclical:</b> EPS ผันผวนตามราคาน้ำมัน ราคาที่อ่อนลงมากอาจกด EPS ต่ำกว่าระดับ FY2021 ($5.39) ทำให้ P/E พุ่งสูงขณะราคาหุ้นดูแพง",
-    "<b>Energy Transition Risk:</b> EV penetration + renewable energy เร่งตัวลดความต้องการน้ำมันระยะยาว structural demand uncertainty ทศวรรษ 2030–40",
-    "<b>Pioneer Integration Risk:</b> การรวมกิจการขนาดใหญ่มักมี execution risk synergy อาจน้อยกว่าเป้า หรือ culture integration ล่าช้า",
-    "<b>Regulatory & Carbon Tax:</b> นโยบายภาษีคาร์บอน, methane regulation, litigation เรื่อง climate damage ต้นทุนเพิ่มและความไม่แน่นอนด้านกฎหมาย",
-    "<b>Valuation Premium:</b> ราคาปัจจุบันสูงกว่า mid-cycle fair value (MOS {{mos}}) หากตลาด re-rate ด้วย fundamental มีความเสี่ยง de-rating",
-    "<b>Geopolitical Risk:</b> ดำเนินกิจการใน 60+ ประเทศ ความเสี่ยงทางภูมิรัฐศาสตร์, nationalization, และความขัดแย้งในภูมิภาค"
+    "<b>วัฏจักรน้ำมันและค่าการกลั่น:</b> EPS เคยอยู่ที่ $5.39 (FY2021) และ $13.26 (FY2022) · กำไรโรงกลั่นที่สูงใน Q3/2026 อาจไม่คงอยู่",
+    "<b>ตะวันออกกลาง:</b> บริษัทบันทึกผลกระทบจากตะวันออกกลาง $921M ในรายการพิเศษ 9 เดือนแรกของปี 2026 และแผนผลิตปี 2027 ตั้งบนสมมติฐานว่า Hormuz เปิดเต็ม",
+    "<b>รายการพิเศษ:</b> 9 เดือนแรกของปี 2026 มีด้อยค่า $1.08B และตั้งสำรองทางการเงิน (financial reserve) $1.57B",
+    "<b>Energy Transition:</b> EV และพลังงานหมุนเวียนอาจลดความต้องการน้ำมันระยะยาว",
+    "<b>กฎระเบียบและภูมิรัฐศาสตร์:</b> ภาษีคาร์บอน กฎควบคุม methane และความเสี่ยงการเมืองในประเทศที่ดำเนินกิจการ",
+    "<b>Valuation:</b> ราคาสูงกว่า mid-cycle fair value (MOS {{mos}}) หากตลาดปรับมุมมองกำไรลง มีความเสี่ยง de-rating"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $8.42 (เฉลี่ย 5 ปี FY2021–FY2025 = mid-cycle รวมทั้ง peak ปี 2565 และ trough ปี 2564) × P/E 12.3x (มัธยฐานย้อนหลัง 5 ปีของ XOM เอง = ราคาเฉลี่ยของปี ÷ EPS ปีนั้น ช่วง 7.0–16.7x — มาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน) = $104",
-      "D₁ = $4.12 × (1+5%) = $4.326; g = 5%, r = 8.5% (ทั้งสองค่าเป็นสมมติฐานของผู้วิเคราะห์ ไม่ได้วัดจากข้อมูล) → $4.326 ÷ (0.085−0.05) = $124 — คนละตระกูลกับ P/E · ไวต่อ g มาก"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (mid-cycle) • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$171 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา XOM",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสูงสุด (มี.ค. 2569)",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.22"
-          ],
-          [
-            "P/E ออก",
-            "10.7x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.75"
-          ],
-          [
-            "P/E ออก",
-            "12.3x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.81"
-          ],
-          [
-            "P/E ออก",
-            "16.7x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      77.24,
-      119.89,
-      213.86
-    ]
-  },
-  "_sig": "sha256:972742ef016a3c9f2c6c9c38bd2bd756b989cc18332ca340654ecb74b358e3e3"
+  "_sig": "sha256:7f1fcde66f5c6aeda167f7e2ccb80f67936756ef310dd25b7736b9d2f394e57e"
 }
