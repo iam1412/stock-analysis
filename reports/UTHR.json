@@ -12,12 +12,13 @@
       "Specialty Pharma / Biopharma",
       "Pulmonary Arterial Hypertension"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "United Therapeutics 10-Q Q3 2026",
+      "UTHR earnings release (4 พ.ย. 2569)",
       "Yahoo Finance",
-      "StockAnalysis",
-      "Finviz"
+      "StockAnalysis"
     ],
     "themeLegacy": {
       "accent": "#7C3AED",
@@ -95,12 +96,12 @@
     }
   },
   "fundamentals": {
-    "eps": 27.95,
-    "bvps": 140,
-    "shares": 42890692,
-    "fcf": 1093000000,
-    "revenue": 3160000000,
-    "grossMargin": 86.1,
+    "eps": 26.53,
+    "bvps": 147.4,
+    "shares": 42588726,
+    "fcf": 867000000,
+    "revenue": 3188000000,
+    "grossMargin": 86.3,
     "beta": 0.58,
     "fy": {
       "period": "FY2025",
@@ -116,16 +117,18 @@
         "multiple": 12.9,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS GAAP 12 เดือนล่าสุด (ถึง 30 ก.ย. 2569) $26.53 × P/E 12.9x ซึ่งเป็นมัธยฐานของหุ้นเอง FY2021–25 (ช่วง 11.7–18.6x · ราคาเฉลี่ยรายปี ÷ EPS diluted)"
     },
     {
       "method": "declared",
       "label": "DCF (ตั้งสมมติฐานเอง)",
       "inputs": {
-        "value": 529,
+        "value": 376,
         "basis": "other"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "FCF 12 เดือนล่าสุด $867M หักดอกเบี้ยรับหลังภาษี เหลือ ~$756M โต 6%/ปี 5 ปี · r 9% · g ระยะยาว 2.5% · บวกเงินสดสุทธิ หารด้วยหุ้นปรับลด 45.3M (สมมติฐานของเรา)"
     }
   ],
   "fvWeights": null,
@@ -148,33 +151,33 @@
       {
         "label": "P/E เฉลี่ย ~5 ปี",
         "value": "~12–19x",
-        "note": "มัธยฐาน 12.9x (FY2021–25) · ปัจจุบันสูงกว่ามัธยฐาน"
+        "note": "มัธยฐาน 12.9x (FY2021–25) · ปัจจุบันสูงกว่ามัธยฐานมาก"
       },
       {
         "label": "ROE / Net Margin",
-        "value": "~19.3% / 41.6%",
-        "note": "แทบไม่มีหนี้ · Net cash ~$2.66B",
+        "value": "~19.1% / 38.6%",
+        "note": "12 เดือนล่าสุด · ไม่มีหนี้คงค้าง",
         "tone": "pos"
       },
       {
-        "label": "เงินสด / หนี้สิน",
-        "value": "Net cash ~$2.66B",
-        "note": "Debt/Equity ~0.01 · แทบไม่มีหนี้",
+        "label": "เงินสด + หลักทรัพย์",
+        "value": "$3.54B",
+        "note": "ณ 30 ก.ย. 2569 · ก่อนจ่าย $525M ให้ Arena (3 พ.ย.) · วงเงินกู้หมุนเวียนยังไม่เบิก",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "42.89M หุ้นคงเหลือ (StockAnalysis)",
-      "pe": "FY2026e $27.57",
-      "pbv": "BVPS ~$140 · ROE 19.3%",
-      "netIncomeFy": "+11.7% YoY vs $1,195M (FY2024)",
-      "eps": "FY2025 $27.86 · FY2024 $24.64",
-      "fcf": "FCF/share ~$25 · Conversion ~83%",
-      "revenue": "+2.5% YoY (TTM) · FY2025 $3.18B",
-      "grossMargin": "Op. Margin 44.5% · สูงมากสำหรับ Pharma",
-      "beta": "ความผันผวนต่ำกว่าตลาด · Defensive"
+      "mcap": "42.59M หุ้นคงเหลือ ณ 28 ต.ค. 2569 (10-Q)",
+      "pe": "ประมาณการ EPS: FY2026 $24.45 · FY2027 $30.78 (StockAnalysis)",
+      "pbv": "BVPS ~$147 · ส่วนผู้ถือหุ้น $6,276M ณ 30 ก.ย.",
+      "netIncomeFy": "+11.7% YoY vs $1,195M (FY2024) · 9 เดือนแรก 2569 $866.5M (ลด ~11%)",
+      "eps": "TTM GAAP · FY2025 $27.86 · Q3 2569 $5.71 (ปีก่อน $7.16)",
+      "fcf": "12 เดือนล่าสุด · 9 เดือนแรก 2569: OCF $1,083M − capex $390M",
+      "revenue": "12 เดือนล่าสุด · 9 เดือนแรก 2569 $2,397M ทรงตัว · Q3 $832.5M (+4%)",
+      "grossMargin": "12 เดือนล่าสุด · Op. Margin 39.4% (R&D สูงขึ้น รวม IPR&D จากการซื้อกิจการ)",
+      "beta": "ความผันผวนต่ำกว่าตลาด"
     },
-    "hint": "ข้อมูล ณ ก.ย. 2569 · ยืนยัน ≥2 แหล่ง"
+    "hint": "งบถึง Q3 2569 (10-Q) · ราคาและ EPS ยืนยัน 2 แหล่ง"
   },
   "scenarios": {
     "years": 3,
@@ -187,155 +190,166 @@
         "growth": -3,
         "exitMultiple": 11,
         "divCum": 0,
-        "desc": "de-rating ต่ำกว่ามัธยฐานย้อนหลัง · Tyvaso ถูกแย่งส่วนแบ่ง · Pipeline ล่าช้า"
+        "desc": "de-rating ต่ำกว่ามัธยฐานย้อนหลัง · คู่แข่งกิน Nebulized Tyvaso/Remodulin ต่อ · generic Orenitram เข้าปี 2570 · ralinepag ได้ CRL หรือเลื่อน"
       },
       {
         "growth": 10,
         "exitMultiple": 15,
         "divCum": 0,
-        "desc": "EPS โตจาก buyback + ผลิตภัณฑ์ใหม่ · P/E ออก 15x (ระหว่างมัธยฐาน 12.9x กับปัจจุบัน) · ralinepag เข้าตลาด"
+        "desc": "EPS โตจาก IPF + PH-ILD ที่กลับมาจาก Yutrepia + buyback หักกับ generic Orenitram · P/E ออก 15x (ระหว่างมัธยฐาน 12.9x กับปัจจุบัน)"
       },
       {
         "growth": 17,
         "exitMultiple": 19,
         "divCum": 0,
-        "desc": "ralinepag FDA อนุมัติ · Tyvaso IPF/ILD expansion · P/E ออก 19x"
+        "desc": "Tyvaso IPF และ ralinepag ได้อนุมัติทันกำหนดปี 2570 และยอดขายขึ้นเร็ว · P/E ออก 19x"
       }
     ],
     "exitDp": 0,
-    "note": "UTHR ไม่จ่ายปันผล — ผลตอบแทนมาจาก capital gain ล้วน · Base case (EPS +10%/ปี, P/E ออก 15x) สะท้อนการ de-rate จากตัวคูณปัจจุบันสู่ระดับใกล้ประวัติ จึงให้ผลตอบแทนต่ำในแง่ absolute · Bear case คือ downside หาก EPS ลดและตัวคูณ de-rate ถึง 11x Bull case มีโอกาสจาก ralinepag (Phase 3 สำเร็จ) + Tyvaso expansion ใน IPF"
+    "note": "UTHR ไม่จ่ายปันผล — ผลตอบแทนมาจากราคาล้วน · Base (EPS +10%/ปี จากฐาน TTM, P/E ออก 15x) ให้ผลตอบแทนรวม {{scn.base.ret}} เพราะตัวคูณหดจากระดับปัจจุบัน · Bear คือกรณี EPS ลดและตัวคูณลงถึง 11x · Bull ต้องอาศัยการอนุมัติสองรายการในปี 2570"
   },
   "analyst": {
-    "target": 664,
-    "n": null,
+    "target": 702.13,
+    "n": 16,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-25"
   },
   "prose": {
-    "chart": "กราฟ 12 เดือนล่าสุดสูงสุดที่ราว $593 (มี.ค. 2569) แล้วไหลลงต่อเนื่องจนสิ้นเดือน ก.ย. ใกล้ {{px}} ท่ามกลางแรงกดดันด้านการแข่งขันที่ยังไม่คลี่คลาย (Q2/2569 รายได้ $783M ตามข่าว StockAnalysis) กรอบ 52 สัปดาห์ $409–$609 ราคาปัจจุบันสูงกว่ามูลค่าเหมาะสม {{fv}} ซึ่งประเมินใหม่จากตัวคูณ P/E ย้อนหลังและ DCF ที่ตั้งสมมติฐานเอง",
-    "valuation": "วิธี P/E ($361) ยึดมัธยฐานย้อนหลัง 12.9x จึงต่ำกว่าราคาตลาดซึ่งให้ premium เหนือประวัติ · DCF ($529) สมมติ FCF โตต่อเนื่อง (TV ~75% ของ EV จึงไวต่อ r/g) สองขาต่างกัน ~1.5 เท่า (ไม่เกิน 2.0 เท่า) จึงเฉลี่ยได้ = $445 · ไม่ใช้เป้านักวิเคราะห์เป็นขาของ FV นักวิเคราะห์ 12 คน เป้า consensus ~$664 เป็นบริบทเปรียบเทียบเท่านั้น",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) หุ้นซื้อขายเหนือมูลค่าเหมาะสมของเรา ยังไม่มี margin of safety โซน MOS 20% ที่ {{mos20}} จะเป็นจุดเข้าซื้อน่าสนใจสำหรับ value investor นักวิเคราะห์ Consensus มีเป้า ~$664 ตลาดมองบวกต่อ pipeline มากกว่า FV เชิงอนุรักษ์ของเรา",
-    "mos": "ราคาสูงกว่า Fair Value — ไม่มี Margin of Safety · รอราคาลงสู่โซนน่าสนใจ (MOS 20%)",
-    "verdictHeadline": "ราคาเหนือมูลค่าเหมาะสม — รอจังหวะเข้าที่ดีกว่า",
-    "verdictBody": "UTHR เป็นบริษัทยา specialty pharma คุณภาพสูง — รายได้ TTM $3.2B, gross margin 86%, net cash ~$2.66B, แทบไม่มีหนี้ และ buyback ต่อเนื่อง ปัจจัยสำคัญที่ต้องจับตาคือการแข่งขันกับ Yutrepia ของ Liquidia และรายได้ที่โตช้าลง (TTM +2.5%) อย่างไรก็ตาม ralinepag (NDA) และ nebulized Tyvaso สำหรับ IPF (sNDA) ได้รับการยอมรับจาก FDA แล้ว (ข่าว StockAnalysis) ราคาปัจจุบัน {{px}} สูงกว่า Fair Value เชิงอนุรักษ์ {{fv}} ขณะที่เป้านักวิเคราะห์ ~$664 ยังสูงกว่ามาก",
-    "strategy": "UTHR เป็นหุ้นคุณภาพสูงใน PAH niche · ราคาปัจจุบัน {{px}} สูงกว่า Fair Value เชิงอนุรักษ์ ({{fv}}) และ MOS ต่ำกว่าเกณฑ์น่าสนใจ (20%) นักลงทุนระยะยาวสามารถ \"hold\" หากถืออยู่แล้ว · สำหรับผู้สนใจเข้าใหม่ ควรรอราคาลงสู่โซน MOS 20% ({{mos20}}) ก่อนสะสม ติดตาม: (1) ตัวเลข Yutrepia ราย quarter (2) TreSMI timeline (3) ralinepag Phase 3 readout",
-    "disclaimerSources": "ที่มาข้อมูล: Yahoo Finance (v8/finance/chart · ราคา 24 ก.ย. 2569), StockAnalysis.com (FY2025 · Forecast), Finviz (Multiples/ROE), SEC 8-K FY2025, Investing.com/Bleecker Street Research (competitive analysis)"
+    "chart": "ราคาเปลี่ยนแปลง {{chg}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ขณะที่งบ Q3 2569 รายได้ $832.5M (+4%) แต่กำไรสุทธิ $258.6M (−24%) จาก R&D ที่รวมค่า IPR&D ของ Thymmune $133.6M ราคา {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} ที่ประเมินจากกำไรและกระแสเงินสดที่รายงานแล้ว",
+    "valuation": "P/E ({{leg1}}) ใช้มัธยฐานย้อนหลังของหุ้นเอง · DCF ({{leg2}}) ใช้ FCF ที่ตัดดอกเบี้ยรับออก (เพราะบวกเงินสดแยกแล้ว) และหารด้วยหุ้นปรับลด TV คิดเป็น ~74.9% ของ EV ใกล้เพดาน 75% จึงไวต่อ r/g มาก สองขาห่างกัน ~1.1 เท่า จึงเฉลี่ยได้ {{fv}} · ถ้าคงวิธีนับแบบรายงานรอบก่อน (รวมดอกเบี้ยรับ หารด้วยหุ้นคงเหลือ) DCF จะเป็น ~$448 และ FV ~$395 · ตัวตรวจทาน: มัธยฐานของมัธยฐาน P/E ของ REGN, GILD, BIIB, EXEL, INCY = 18.3x (ช่วง 17.1–28.4x) ให้ขา P/E ~$485 และ FV ~$431 จึงเป็นบริบท ไม่ได้รวมในค่าเฉลี่ย · เป้านักวิเคราะห์ {{analyst.target}} ไม่ใช้เป็นขา",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) ส่วนต่างกว้างเกิน 40% โดยขา P/E ที่ไม่พึ่ง r/g ({{leg1}}) ชี้ทางเดียวกัน จุด MOS 20% อยู่ที่ {{mos20}} · เป้า consensus {{analyst.target}} (16 ราย) สะท้อนความคาดหวังต่อการอนุมัติปี 2570 ซึ่งตัวเลขย้อนหลังของเรายังไม่นับ",
+    "mos": "ราคาสูงกว่า Fair Value มาก — ไม่มี Margin of Safety · ตลาดจ่ายล่วงหน้าให้การอนุมัติ IPF และ ralinepag",
+    "verdictHeadline": "ธุรกิจแข็งแรง แต่ราคารับข่าวอนาคตไว้มากแล้ว",
+    "verdictBody": "UTHR กำไรสูง (gross margin 86%) เงินสดและหลักทรัพย์ $3.54B ไม่มีหนี้คงค้าง แต่รายได้ 9 เดือนแรก 2569 ทรงตัว และบริษัทระบุว่าคู่แข่งกระทบยอด Nebulized Tyvaso, Tyvaso DPI และ Remodulin ปัจจัยบวกใหม่คือข้อตกลงกับ Liquidia และกำหนดพิจารณาของ FDA สองรายการในปี 2570 ส่วนความเสี่ยงคือ generic ของ Orenitram และปัญหา cGMP ของผู้ผลิต API ของ ralinepag ราคา {{px}} สูงกว่า Fair Value {{fv}}",
+    "strategy": "ราคา {{px}} สูงกว่า Fair Value {{fv}} จึงยังไม่มีส่วนเผื่อความปลอดภัยสำหรับการเข้าใหม่ โซน MOS 20% อยู่ที่ {{mos20}} · สิ่งที่ต้องติดตาม: (1) ยอด Tyvaso หลัง Liquidia ถอดข้อบ่งใช้ PH-ILD (2) ผล FDA ของ IPF (26 เม.ย. 2570) และ ralinepag (24 มิ.ย. 2570) (3) การเข้าตลาดของ generic Orenitram (4) Q4 2569 ที่จะบันทึกค่าใช้จ่าย $525M",
+    "disclaimerSources": "ที่มาข้อมูล: Form 10-Q และประกาศงบ Q3 2569 ของ United Therapeutics (ir.unither.com), Yahoo Finance, StockAnalysis.com; มัธยฐาน P/E จาก tools/median-multiples"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (คนละตระกูล)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และผลกระทบจาก Yutrepia"
+    "chartHint": "ราคาย้อนหลังราว 1 ปี",
+    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต FCF, ผลตอบแทนที่ต้องการ (r), การอนุมัติของ FDA และผลของคู่แข่ง/generic"
   },
   "catalysts": [
-    "<b>TreSMI \"Category Killer\":</b> Treprostinil SMI ออกแบบมาแทน Tyvaso DPI และทำให้ Yutrepia ล้าสมัยก่อนขยายส่วนแบ่ง · นักวิเคราะห์มองว่าเป็น \"moat defender\" สำคัญ",
-    "<b>Ralinepag NDA:</b> FDA รับคำขออนุมัติสำหรับ PAH (ข่าว ~4 สัปดาห์ก่อน) · once-daily oral PAH drug รุ่นใหม่ · potential blockbuster",
-    "<b>Tyvaso Expansion ใน IPF/ILD:</b> FDA รับ sNDA ของ nebulized Tyvaso สำหรับ IPF (ข่าว ~19 วันก่อน) · ตลาด IPF ใหญ่กว่า PAH",
-    "<b>Net Cash Fortress ~$2.66B:</b> แทบไม่มีหนี้ + buyback ต่อเนื่อง · หุ้นถัวเฉลี่ยลดจาก 49.7M (FY2023) → 46.9M (TTM) · EPS per-share growth เพิ่มแม้ revenue นิ่ง",
-    "<b>Xenotransplantation Optionality:</b> ปลูกถ่ายอวัยวะหมูดัดแปลงพันธุกรรม · ถ้าสำเร็จ = market ขนาดใหญ่มาก · ยังไม่ reflect ในราคา",
-    "<b>Revenue โต FY2025 +10.6%:</b> FY2025 $3.18B (+10.6%) แต่ TTM ชะลอ +2.5% · Remodulin $527M + Orenitram $497M + Unituxin $227M กระจายความเสี่ยง"
+    "<b>ข้อตกลง Liquidia (13 ต.ค. 2569):</b> Liquidia ต้องหยุดทำการตลาด Yutrepia สำหรับ PH-ILD และยื่นถอดข้อบ่งใช้นี้ (ยังขายตามฉลากเดิมได้จนกว่า FDA อนุมัติฉลากใหม่) และจ่าย $330.4M โดยรับแล้ว $185M อีก $145.4M ครบในครึ่งแรกปี 2570",
+    "<b>Nebulized Tyvaso สำหรับ IPF:</b> FDA รับ sNDA แล้ว กำหนดพิจารณา 26 เม.ย. 2570 หลังการศึกษา TETON-2 บรรลุเป้าหมายหลัก",
+    "<b>Ralinepag:</b> NDA สำหรับ PAH กำหนดพิจารณา 24 มิ.ย. 2570 · ADVANCE OUTCOMES ลดความเสี่ยงอาการแย่ลง 55% เทียบยาหลอก",
+    "<b>ซื้อขาดค่า royalty ralinepag:</b> จ่าย $525M ให้ Arena (Pfizer) เมื่อ 3 พ.ย. 2569 ยอดขายในอนาคตจึงไม่มี royalty ส่วนนี้",
+    "<b>ซื้อหุ้นคืน:</b> อนุมัติวงเงินใหม่ $2.0B (ถึง 21 ต.ค. 2570) ต่อจากวงเงินเดิมที่ใช้หมดแล้ว · หุ้นปรับลดเฉลี่ยลดเหลือ 45.3M ใน Q3 จาก 47.3M",
+    "<b>Orenitram ยังโต:</b> Q3 $145.0M (+11%) และ Tyvaso DPI $378.5M (+13%)"
   ],
   "risks": [
-    "<b>Yutrepia (Liquidia) Market Share Threat:</b> ส่วนแบ่งที่ถูกแย่งกระทบ Tyvaso โดยตรง · Q2/2569 รายได้ $783M \"despite competitive pressures\" (ข่าว StockAnalysis)",
-    "<b>Concentration Risk — Tyvaso:</b> Tyvaso DPI + Nebulized รวม $1,878M = 59% ของรายได้ FY2025 · ถูกแย่งส่วนแบ่งมาก = กระทบหนัก",
-    "<b>Growth ชะลอ:</b> รายได้ TTM $3,155M โต +2.5% YoY เทียบ +10.6% ใน FY2025 · EPS TTM {{eps}} ใกล้เคียง FY2025 $27.86",
-    "<b>Patent Cliff Risk:</b> การหมดอายุสิทธิบัตรอาจเปิดทางให้ generic เข้ามาแข่ง · timeline ต้องติดตาม",
-    "<b>Pipeline Execution Risk:</b> TreSMI, ralinepag ยังอยู่ระหว่างพัฒนา · Clinical failure = downside ทันที",
-    "<b>Valuation Premium ต้อง Justify:</b> P/E ~{{pe}}x (สูงกว่ามัธยฐาน 12.9x) สำหรับ PAH franchise ที่มีคู่แข่งใหม่ · ถ้า EPS growth ชะลอ multiple จะ compress"
+    "<b>คู่แข่ง:</b> Q3 Nebulized Tyvaso $125.3M (−12%) และ Remodulin $122.0M (−3%) · มี Yutrepia, Winrevair, Jascayd และยาที่อาจออกใหม่ เช่น TPIP ของ Insmed",
+    "<b>Generic / สิทธิบัตร:</b> ตามข้อตกลง Actavis และ ANI ขาย generic Orenitram ได้ตั้งแต่ มิ.ย. และ ธ.ค. 2570 (อาจเร็วกว่าในบางเงื่อนไข) · Watson ได้สิทธิขาย generic Nebulized Tyvaso ตั้งแต่ ม.ค. 2569 แต่ ณ วันยื่น 10-Q ยังไม่ได้อนุมัติจาก FDA · Remodulin มี generic แล้ว",
+    "<b>ผู้ผลิต API ของ ralinepag:</b> FDA จัดผลตรวจ cGMP ของ ScinoPharm เป็น Official Action Indicated ต้องแก้ให้ผ่านก่อนอนุมัติ มิฉะนั้นอาจได้ CRL",
+    "<b>กระจุกที่ Tyvaso:</b> Tyvaso รวม $503.8M จากรายได้ $832.5M (~61%) ใน Q3 และ 9 เดือนแรกไม่โตเลย",
+    "<b>กำไรระยะสั้นผันผวน:</b> Q4 2569 จะบันทึกค่า royalty buydown $525M เป็นค่าใช้จ่าย R&D ทำให้ EPS GAAP ลดลงมากแบบครั้งเดียว",
+    "<b>คดีความ:</b> Boehringer ฟ้อง (17 ก.ค. 2569) โดยกล่าวหาว่าบริษัทดึงทีมขายและใช้ความลับทางการค้า · บริษัทปฏิเสธและยื่นขอให้ยกฟ้อง"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $27.95 (TTM) × P/E 12.9x — มัธยฐานย้อนหลัง FY2021–25 (5 ปี ช่วง 11.7–18.6x; ราคาเฉลี่ยรายปี ÷ EPS diluted) ตัวคูณมาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน",
-      "FCF TTM $1,093M โต 6%/ปี 5 ปี = $1,159M / $1,228M / $1,302M / $1,380M / $1,463M · r 9% · g 2.5% → PV FCF $5,030M + TV $23,065M (PV $14,991M = ~74.9% ของ EV) = EV $20,021M + เงินสดสุทธิ ~$2,662M = $22,683M ÷ 42.89M หุ้น (6% / r / g เป็นสมมติฐานของเรา)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • ไม่มีปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$664 (Buy consensus)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา UTHR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS -3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$25.51"
-          ],
-          [
-            "P/E ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "สะพาน DCF (สมมติฐานของเรา · ล้านดอลลาร์ ยกเว้นบรรทัดสุดท้าย)",
+      "headers": [
+        "รายการ",
+        "ค่า"
+      ],
+      "rows": [
+        [
+          "FCF 12 เดือนล่าสุด (รายงานจริง)",
+          "867"
+        ],
+        [
+          "หัก ดอกเบี้ยรับ ~$143M/ปี (9 เดือนแรก $107M ปรับเป็นทั้งปี) หลังภาษีสมมติ 22%",
+          "−111"
+        ],
+        [
+          "FCF ฐาน",
+          "756"
+        ],
+        [
+          "PV ของ FCF 5 ปี (โต 6%/ปี, r 9%)",
+          "3,479"
+        ],
+        [
+          "PV ของ Terminal Value (g 2.5%) = 74.9% ของ EV",
+          "10,369"
+        ],
+        [
+          "EV",
+          "13,848"
+        ],
+        [
+          "เงินสด+หลักทรัพย์ 30 ก.ย. 3,535.7 − จ่าย Arena 525 − จ่าย Liquidia 10 + รับ Liquidia 185",
+          "3,186"
+        ],
+        {
+          "kind": "total",
+          "cells": [
+            "มูลค่าส่วนผู้ถือหุ้น",
+            "17,034"
           ]
+        },
+        [
+          "ต่อหุ้นปรับลด 45.3M (ดอลลาร์)",
+          "376"
         ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$37.20"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
+      ],
+      "note": "ไม่นับ $145.4M ที่ Liquidia จะจ่ายในปี 2570 (ราว $3 ต่อหุ้น) · หากหารด้วยหุ้นคงเหลือ 42.59M จะได้ ~$400"
+    },
+    {
+      "after": "valuation",
+      "title": "ความไวของ FV (เปลี่ยนทีละตัว ค่าอื่นคงเดิม · ดอลลาร์ต่อหุ้น)",
+      "headers": [
+        "กรณี",
+        "ขา P/E",
+        "ขา DCF",
+        "FV"
+      ],
+      "rows": [
+        [
+          "ฐาน",
+          "342",
+          "376",
+          "359"
+        ],
+        [
+          "FCF โต 0%/ปี",
+          "342",
+          "306",
+          "324"
+        ],
+        [
+          "FCF โต 10%/ปี",
+          "342",
+          "432",
+          "387"
+        ],
+        [
+          "r 8% / r 10%",
+          "342",
+          "433 / 335",
+          "387 / 338"
+        ],
+        [
+          "EPS ตัดรายการครั้งเดียว ~$28.3 (บวกกลับ IPR&D หักการกลับสำรอง)",
+          "365",
+          "376",
+          "371"
+        ],
+        [
+          "EPS ประมาณการ FY2027 $30.78",
+          "397",
+          "376",
+          "386"
+        ],
+        [
+          "P/E กลุ่มเทียบ 18.3x",
+          "485",
+          "376",
+          "431"
         ]
-      },
-      {
-        "head": "EPS +17%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$44.77"
-          ],
-          [
-            "P/E ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      280.6,
-      558.02,
-      850.54
-    ]
-  },
-  "_sig": "sha256:1cb002d46f64ce3796e00d6d5e1f7ff12c4c0fb95e990f995d08e628333209dc"
+      ]
+    }
+  ],
+  "_sig": "sha256:ed2f6fb07705c9f04c40da4f2e72b04c55c5be332f1f9355186bcf9e81cf9e3b"
 }
