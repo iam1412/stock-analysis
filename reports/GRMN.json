@@ -6,18 +6,19 @@
   "dateEra": "BE",
   "meta": {
     "company": "Garmin Ltd.",
-    "exchange": "NASDAQ",
-    "sub": "GPS navigation · Fenix/Forerunner wearables · aviation instruments · marine electronics · fitness tracking · net cash $2.4B · Olathe KS / Switzerland",
+    "exchange": "NYSE",
+    "sub": "GPS · นาฬิกาสมาร์ตวอทช์ Fenix/Forerunner · ระบบ avionics · อุปกรณ์เดินเรือ · Auto OEM · เงินสดและหลักทรัพย์ $4.1B ไม่มีหนี้กู้ยืม",
     "headerTags": [
       "Consumer Electronics",
       "GPS & Wearables"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Garmin Q3 2026 earnings release (สำเนาบน finviz)",
+      "Garmin Q4/FY2025, FY2023, FY2022 earnings releases",
       "StockAnalysis.com",
-      "Digrin"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#00856B",
@@ -94,41 +95,47 @@
   },
   "fundamentals": {
     "dps": 4.2,
-    "bvps": 47.89,
-    "shares": 192860000,
-    "peAvg5y": 23.1,
-    "eps": 9.69,
-    "roe": 21.9,
-    "revenue": 7670000000,
-    "grossMargin": 60.1,
+    "bvps": 49.54,
+    "shares": 192757000,
+    "peAvg5y": 22.8,
+    "eps": 10.44,
+    "roe": 22.4,
+    "revenue": 7887000000,
+    "grossMargin": 60.4,
     "beta": 0.92,
     "fy": {
       "period": "FY2025",
       "netIncome": 1664000000
     },
-    "epsForward": 10.13,
-    "epsBasis": "gaap-ttm"
+    "epsForward": 10.8,
+    "epsBasis": "adj-ttm",
+    "ebitda": 2468000000,
+    "netDebt": -4067000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (กำไร pro forma)",
       "inputs": {
-        "multiple": 23.1,
+        "multiple": 22.8,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS pro forma TTM $10.44 (Q4/2025 $2.79 + 9 เดือนแรก 2026 $7.65) × มัธยฐาน P/E 5 ปีงบ FY2021–FY2025 บนฐานเดียวกัน (ราคาเฉลี่ยของงวด ÷ EPS pro forma · ช่วง 19.0–25.1x)"
     },
     {
-      "method": "pe",
-      "label": "Forward P/E",
+      "method": "evebitda",
+      "label": "EV/EBITDA",
       "inputs": {
-        "multiple": 23.1,
-        "multipleSource": "median5y",
-        "base": "epsForward"
+        "multiple": 16.3,
+        "multipleSource": "median5y"
       },
-      "baseLabel": "FY2026e consensus",
-      "family": "market"
+      "override": {
+        "shares": 193617000,
+        "why": "หุ้นปรับลดถัวเฉลี่ย Q3 2026 — ฐานเดียวกับตัวคูณย้อนหลังที่ใช้หุ้นปรับลด"
+      },
+      "family": "market",
+      "note": "EBITDA TTM $2.47B (operating income + D&A) × มัธยฐาน EV/EBITDA 5 ปีงบ FY2021–FY2025 (ราคาเฉลี่ยของงวด · หักเงินสดและหลักทรัพย์ ณ สิ้นงวด · ช่วง 13.6–18.2x) บวกเงินสดและหลักทรัพย์ $4.07B ณ 26 ก.ย. 2026"
     }
   ],
   "fvWeights": null,
@@ -137,6 +144,7 @@
       "mcap",
       "pe",
       "peAvg5y",
+      "evEbitda",
       "pbv",
       "netIncomeFy",
       "eps",
@@ -148,18 +156,18 @@
       "beta"
     ],
     "notes": {
-      "mcap": "192.86M หุ้น",
-      "peAvg5y": "มัธยฐาน 5 FY (ช่วง 15.8–25.2x)",
-      "pbv": "| Equity $9.27B",
-      "eps": "FY2025 GAAP $8.59 | FY2026e consensus $10.13",
-      "bvps": "Net cash $2.44B | Debt ต่ำมาก $227M",
-      "roe": "ROE TTM (StockAnalysis) ขยายตัวต่อเนื่อง",
-      "revenue": "FY2025 $7.25B +15% YoY | FY2026e consensus $8.10B (+11.8%)",
-      "grossMargin": "Op.margin ~27.6% | Net margin ~24.5%",
-      "yield": "(รายไตรมาส $1.05) | payout ~43%",
+      "mcap": "192.76M หุ้น",
+      "peAvg5y": "มัธยฐาน 5 FY บนกำไร pro forma (ช่วง 19.0–25.1x)",
+      "pbv": "| Equity $9.55B",
+      "eps": "pro forma TTM | guidance FY2026 $10.80 · GAAP TTM $10.42",
+      "bvps": "เงินสด+หลักทรัพย์ $4.07B | ไม่มีหนี้กู้ยืม",
+      "roe": "ROE TTM (StockAnalysis)",
+      "revenue": "TTM · guidance FY2026 ~$8.15B",
+      "grossMargin": "Q3 2026 63.3% (รวมเงินคืนภาษีนำเข้า)",
+      "yield": "(รายไตรมาส $1.05) | payout ~40%",
       "beta": "ความผันผวนต่ำกว่าตลาด"
     },
-    "hint": "ข้อมูล ณ Q2 FY2026 (มิ.ย.–ก.ค. 2569)"
+    "hint": "ข้อมูลงบถึง Q3 FY2026 (สิ้นสุด 26 ก.ย. 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -169,173 +177,61 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
-        "exitMultiple": 20,
+        "growth": 2,
+        "exitMultiple": 19,
         "divCum": 12.75,
-        "desc": "Multiple compression จาก ~28x กลับสู่ 20x + การแข่งขัน wearable รุนแรง"
+        "desc": "มาร์จินกลับลงจากต้นทุนหน่วยความจำ การเติบโตเกือบหยุด ตลาดให้ P/E ที่ปลายล่างของช่วงประวัติ 19x"
       },
       {
-        "growth": 10,
-        "exitMultiple": 24,
+        "growth": 8,
+        "exitMultiple": 23,
         "divCum": 13.5,
-        "desc": "เติบโตตาม guidance ใหม่ Fitness/Aviation ผลตอบแทนถูกกดจากราคาที่รันไปแล้ว"
+        "desc": "เติบโตช้าลงหลังฐานสูง มาร์จินกลับสู่ระดับปกติ P/E ใกล้มัธยฐานประวัติ"
       },
       {
-        "growth": 15,
-        "exitMultiple": 26,
+        "growth": 13,
+        "exitMultiple": 25,
         "divCum": 13.5,
-        "desc": "Health data platform + Aviation expansion + บีทคาดต่อเนื่อง"
+        "desc": "Fitness/Outdoor/Marine โตต่อเนื่องและรักษามาร์จินได้ P/E ใกล้ปลายบนของช่วงประวัติ"
       }
     ],
     "exitDp": 0,
-    "note": "Base case อิง consensus FY2026 revenue $8.10B (+11.8% YoY) และ EPS $10.13 (StockAnalysis/S&P Global) แล้วโต ~10%/ปี Fitness และ Aviation เป็นตัวขับเคลื่อนหลัก Aviation มี switching cost สูง moat แข็งแกร่งจาก FAA/EASA certification barriers Bear case เกิดจาก Apple Watch/Samsung รุกตลาด premium wearable, FX headwind จาก USD แข็ง และความเสี่ยง multiple compression จาก P/E TTM ~28x ปันผล {{dps}}/ปี ปลอดภัย payout ratio เพียง ~43% FCF มีเหลือเพียงพอสำหรับ buyback เพิ่มเติม"
+    "note": "ฐานคือ EPS pro forma TTM $10.44 · guidance FY2026 อยู่ที่ $10.80 · Base case สมมติ EPS โต 8%/ปี ซึ่งต่ำกว่าช่วงล่าสุด (9 เดือนแรก 2026 pro forma EPS โต 33%) เพราะผู้บริหารส่งสัญญาณว่าต้นทุนหน่วยความจำจะกดอัตรากำไรขั้นต้นปี 2027 กลับสู่ระดับในอดีต (ตามสรุปข่าว finviz) · ตัวคูณออกเป็นสมมติฐานของรายงานนี้ อิงช่วง P/E ประวัติ 19.0–25.1x · ปันผล {{dps}}/ปี"
   },
   "analyst": {
-    "target": 290,
-    "n": null,
-    "rating": "Hold",
-    "asOf": null
+    "target": 300.75,
+    "n": 8,
+    "rating": "Buy",
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา GRMN (ราคาปิดรายเดือน) เริ่มที่ $213.94 ใน ต.ค. 2568 ก่อนลงสู่จุดต่ำสุด $195.32 ใน พ.ย. ฟื้นแรงสู่ $252.83 ใน ก.พ. 2569 ทรงตัวช่วง $232–$251 จนถึง มิ.ย. 2569 แล้วพุ่งสู่ $293.78 ใน ก.ค. 2569 และย่อลงมาอยู่ราว {{px}} ณ {{priceDate}} (กรอบ 52 สัปดาห์ $186.67–$314.28) ขณะที่ TTM รายได้โต +13.5% และกำไรสุทธิ $1,877M",
-    "valuation": "FV นี้เป็นการประเมินตระกูลเดียว (P/E) — สองวิธีใช้มัธยฐาน 23.1x ตัวเดียวกัน จึงนับเป็นเสียงเดียว ตัดวิธี EV/EBITDA เดิมออกเพราะตัวคูณ 19x เป็นค่าสมมติของกลุ่ม ไม่มีมัธยฐานที่วัดได้ และไม่ใช้เป้านักวิเคราะห์เป็นขา FV ความไว: หาก P/E เป้าหมายเป็น 25x (บนสุดของช่วงประวัติ) FV จะอยู่ราว $242–253 ซึ่งราคาปัจจุบัน {{px}} ยังสูงกว่า FV {{fv}} (MOS {{mos}})",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) — อยู่ในโซน \"แพงกว่ามูลค่าเหมาะสม\" ไม่มี MOS นักวิเคราะห์เฉลี่ยตั้งเป้า $290.29 (Hold, 8 คน) สูงกว่าราคาปัจจุบันราว 5.9% เป็นเพียงข้อมูลเทียบ ไม่ได้เป็นขาของ FV จุดซื้อ MOS 20% ({{mos20}}) และ MOS 30% ({{mos30}}) อยู่ใกล้ระดับต่ำสุด 52 สัปดาห์ที่ $186.67 สำหรับนักลงทุนระยะยาวที่เชื่อในคุณภาพธุรกิจ ควรรอย่อกลับมาใกล้ FV {{fv}} หรือต่ำกว่าก่อนเพิ่มน้ำหนัก",
-    "mos": "ราคาสูงกว่า Fair Value — ไม่มี MOS สำหรับนักลงทุนแบบ Value",
-    "verdictHeadline": "หุ้นคุณภาพสูง แต่ราคาสูงกว่ามูลค่าเหมาะสม — MOS ติดลบชัดเจน รอจังหวะย่อ",
-    "verdictBody": "Garmin คือหนึ่งในบริษัท Consumer Tech ที่มีคุณภาพสูงสุดในตลาด gross margin ~60% สูงระดับซอฟต์แวร์ net cash ~$2.4B ไม่มีหนี้สุทธิ ROE ~21.9% ขยายตัวต่อเนื่อง รายได้ TTM $7.67B (+13.5% YoY) กำไรสุทธิ $1,877M และ consensus EPS FY2026 $10.13 อย่างไรก็ตาม ราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) P/E TTM ~28.3x สูงกว่ามัธยฐาน 5 ปีงบ (23.1x) และ FV นี้เป็นตระกูล P/E ตระกูลเดียว ยังไม่เหมาะสำหรับนักลงทุน value — แนะนำรอจังหวะย่อก่อนทยอยสะสม",
-    "strategy": "GRMN เหมาะสำหรับพอร์ตระยะยาว 3–5+ ปี ในฐานะหุ้น quality compounder แต่ราคาปัจจุบันสูงกว่า FV ผู้ถือเดิมถือต่อรับปันผล + การเติบโตได้ แต่ไม่ควรไล่ราคาเพิ่มน้ำหนัก ณ จุดนี้ นักลงทุน value ควรรอราคาย่อกลับมาใกล้ FV {{fv}} หรือ {{mos20}} (MOS 20%) ก่อนเพิ่มน้ำหนัก ปันผล {{dps}}/ปี (~1.53%) ปลอดภัย payout ~43% มีแนวโน้มโตต่อเนื่อง — ถือระยะยาวรับปันผล + capital gain",
-    "disclaimerSources": "ที่มาข้อมูล: Yahoo Finance (finance.yahoo.com/quote/GRMN) · StockAnalysis.com (stockanalysis.com/stocks/grmn) · Digrin (digrin.com/stocks/detail/GRMN) · Garmin Investor Relations (garmin.com/aboutGarmin/invRelations) — ข้อมูลราคา ณ {{priceDate}}"
+    "chart": "กราฟเป็นราคาปิดรายเดือนย้อนหลังราว 1 ปี ล่าสุด {{px}} ณ {{priceDate}} ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · ด้านผลประกอบการ Q3 2026 ยอดขาย $1.99B โต 12% กำไรจากการดำเนินงาน $612M โต 34%",
+    "valuation": "FV {{fv}} เฉลี่ยจาก P/E {{leg1}} และ EV/EBITDA {{leg2}} บนมัธยฐาน 5 ปีของหุ้นเอง ทั้งสองวิธีเป็นวิธีอิงตลาด (ตระกูลเดียวกัน) จึงไม่ใช่การยืนยันที่เป็นอิสระต่อกันเต็มที่ · DCF ใช้เป็นขาไม่ได้: FCF TTM $1.47B เป็นบวก แต่ที่ r 9% เติบโต 10% 5 ปีแล้วโตระยะยาว 3% มูลค่าช่วงปลายคิดเป็นราว 78% ของมูลค่าปัจจุบันรวม (เกินเกณฑ์ 75%) · ความไว: ตัวคูณที่ปลายบนของช่วงประวัติ (25.1x และ 18.2x) ให้มูลค่าราว $250–262 ปลายล่าง (19.0x และ 13.6x) ราว $194–198 · กำไร TTM รวมเงินคืนภาษีนำเข้าราว $54M ($21M ใน Q2 และ $33M ใน Q3) ถ้าตัดออก FV ลดราว $5 (สมมติภาษี 16.5%) · ใช้ guidance FY2026 $10.80 แทน TTM ขา P/E จะอยู่ราว $246",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · จุดซื้อ MOS 20% คือ {{mos20}} และ MOS 30% คือ {{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}} จากราคา) เป็นเพียงข้อมูลเทียบ ไม่ได้เป็นขาของ FV",
+    "mos": "ราคาสูงกว่า Fair Value — ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "ธุรกิจคุณภาพสูงและผลประกอบการแข็งแรง แต่ราคาเกินมูลค่าเหมาะสม",
+    "verdictBody": "Q3 2026 Garmin ทำยอดขาย $1.99B (+12%) อัตรากำไรขั้นต้น 63.3% และ pro forma EPS $2.76 (+39%) พร้อมปรับเป้าปีนี้เป็นยอดขายราว $8.15B และ pro forma EPS $10.80 · ถึงอย่างนั้น ราคา {{px}} ยังสูงกว่า FV {{fv}} (MOS {{mos}}) โดย P/E บนกำไร pro forma TTM ราว {{pe}} เท่า เทียบมัธยฐาน 5 ปี 22.8 เท่า · ส่วนหนึ่งของมาร์จินรอบนี้มาจากเงินคืนภาษีนำเข้า และผู้บริหารเตือนว่าปี 2027 มาร์จินจะกลับสู่ระดับเดิมจากต้นทุนหน่วยความจำ",
+    "strategy": "ผู้ถือเดิมถือต่อรับปันผลและติดตามอัตรากำไรขั้นต้นปี 2027 ได้ ส่วนผู้ลงทุนแนว value ควรรอราคาใกล้ {{fv}} หรือ {{mos20}} ก่อนเพิ่มน้ำหนัก · ปันผล {{dps}}/ปี (~{{yield}}) payout ราว 40% ของกำไร GAAP TTM",
+    "disclaimerSources": "ที่มาข้อมูล: Garmin earnings releases (Q3 2026 สำเนาบน finviz.com · FY2025 · FY2023 · FY2022 จาก garmin.com/sec.gov) · สรุปข่าว finviz.com เรื่องแนวโน้ม 2027 · StockAnalysis.com · Yahoo Finance — ข้อมูลราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูล P/E เดียวกัน)"
+    "valHint": "เฉลี่ย 2 วิธี (P/E · EV/EBITDA — อิงตลาดทั้งคู่)"
   },
   "catalysts": [
-    "<b>Aviation moat แข็งแกร่ง:</b> เซกเมนต์ Aviation ให้กำไรสูงสุด มี regulatory switching cost จาก FAA/EASA certification — คู่แข่งเข้ามาได้ยาก เป็น recurring revenue base ที่เชื่อถือได้",
-    "<b>Health & Fitness Platform:</b> Garmin Connect มีผู้ใช้งานหลายสิบล้าน — ข้อมูลสุขภาพ Body Battery, HRV, Sleep score กลายเป็น recurring value ที่แยกตัวจาก Apple ได้ในกลุ่ม serious athletes",
-    "<b>Marine & Outdoor Premium:</b> Fenix series $700–$1,500 และ marine chart plotters มีมาร์จินสูง ลูกค้ากลุ่มนี้ไม่ price-sensitive — ขยายตลาดได้ต่อเนื่อง",
-    "<b>Automotive OEM ระยะยาว:</b> ปรับจาก standalone device สู่ embedded OEM integration ในรถ EV — สัญญาระยะยาวหลายปี ลดความผันผวน consumer demand",
-    "<b>Net Cash $2.5B + FCF แข็งแกร่ง:</b> ไม่มีหนี้สุทธิ FCF TTM ~$1.6B — shareholder-friendly allocation ที่ยั่งยืน",
-    "<b>กำไรและมาร์จินขยายตัว:</b> รายได้ TTM $7.67B (+13.5% YoY), กำไรสุทธิ $1,877M, Op.margin 27.6% (FY2025 25.9%) — consensus EPS FY2026 $10.13 (+18.3%) และ FY2027 $11.01"
+    "<b>Fitness และ Outdoor โตแรง:</b> Q3 2026 ยอดขาย Fitness +16% และ Outdoor +20% จากปีก่อน",
+    "<b>Marine:</b> ยอดขาย +16% และกำไรจากการดำเนินงานของเซกเมนต์เกือบสองเท่าใน Q3 2026 ($94M จาก $49M)",
+    "<b>Aviation:</b> ธุรกิจที่ต้องผ่านการรับรองด้านการบิน ลูกค้าเปลี่ยนผู้จำหน่ายยาก ยอดขาย Q3 +5%",
+    "<b>ยก guidance:</b> ยอดขาย FY2026 ราว $8.15B และ pro forma EPS $10.80 (เดิม $10.00)",
+    "<b>ฐานะการเงิน:</b> เงินสดและหลักทรัพย์ราว $4.1B ไม่มีหนี้กู้ยืม และเหลือวงเงินซื้อหุ้นคืนราว $407M"
   ],
   "risks": [
-    "<b>การแข่งขัน Consumer Wearable:</b> Apple Watch, Samsung Galaxy Watch, Whoop, Polar รุกตลาดอย่างต่อเนื่อง — Apple มีระบบนิเวศที่แข็งแกร่งกว่า Garmin ในกลุ่ม mainstream",
-    "<b>FX Exposure:</b> รายได้นอก US มากกว่า 50% — USD แข็งค่าเป็นอุปสรรคต่อ reported revenue/EPS จากการแปลงสกุลเงิน",
-    "<b>Valuation Compression:</b> P/E TTM ~28.3x สูงกว่ามัธยฐาน 5 ปีงบ 23.1x ไม่ถูกสำหรับหุ้นที่เติบโต ~10%/ปี — หากตลาดปรับ multiple กลับสู่ 20x ราคาอาจกลับมาราว $212 แม้พื้นฐานไม่เปลี่ยน",
-    "<b>Consumer Spending ชะลอ:</b> ผลิตภัณฑ์ premium $500–$1,500 เป็น discretionary spending — ถ้าเศรษฐกิจถดถอยจะกระทบ Fitness/Outdoor segment โดยตรง",
-    "<b>ต้นทุนชิ้นส่วน & ภาษี:</b> ต้นทุนหน่วยความจำและความเสี่ยงภาษีศุลกากร US-China จากฐานผลิตไต้หวันอาจกดดันมาร์จิน",
-    "<b>Segment Concentration:</b> Fitness และ Outdoor เป็นสัดส่วนรายได้ส่วนใหญ่ — หาก secular trend wearable ชะงักจะกระทบรายได้รวมอย่างรุนแรง"
+    "<b>มาร์จินปี 2027:</b> ผู้บริหารเตือนว่าต้นทุนหน่วยความจำจะดึงอัตรากำไรขั้นต้นกลับสู่ระดับในอดีต (ตามสรุปข่าว finviz)",
+    "<b>กระแสเงินสด:</b> สินค้าคงคลังเพิ่มเป็น $2.25B จาก $1.77B ณ สิ้นปีก่อน และเป้า FCF ทั้งปีถูกลดเหลือราว $1.1B จาก $1.4B (ตามสรุปข่าว finviz)",
+    "<b>กำไรที่ไม่ยั่งยืน:</b> เงินคืนภาษีนำเข้า $33M ช่วยมาร์จิน Q3 2026",
+    "<b>Auto OEM:</b> ยอดขาย Q3 ลดลง 20% และเซกเมนต์ยังขาดทุนจากการดำเนินงาน",
+    "<b>การแข่งขันและกำลังซื้อ:</b> ตลาดนาฬิกาอัจฉริยะแข่งขันสูง (เช่น Apple และ Samsung) และสินค้าราคาสูงเป็นรายจ่ายฟุ่มเฟือย",
+    "<b>Valuation:</b> หาก P/E หดกลับสู่ 19 เท่า ราคาอาจลงมากแม้กำไรไม่ลด"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $9.69 (TTM) × P/E เป้าหมาย 23.1x — มัธยฐาน P/E ย้อนหลัง 5 ปีงบ (ช่วง 15.8–25.2x) ที่วัดจากราคาเฉลี่ยรายปี ÷ EPS ไม่ได้มาจาก P/E ปัจจุบัน",
-      "EPS $10.13 (FY2026e consensus) × P/E 23.1x (มัธยฐานเดียวกับข้อ 1 — ตระกูล P/E เดียวกัน นับเป็นเสียงเดียว)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$290.29 (Hold)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.59"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.75"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.90"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.50"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$14.74"
-          ],
-          [
-            "P/E ออก",
-            "26x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.50"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      212,
-      310,
-      383
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา GRMN",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 229,
-    "fvRange": [
-      224,
-      234
-    ],
-    "cards": {
-      "pe": {
-        "v": "~29.1x",
-        "d": "EPS GAAP TTM $9.69 | FY2026e consensus $10.13",
-        "op": "pxOverBase",
-        "base": 10.13
-      },
-      "netIncomeFy": {
-        "v": "$1,664M",
-        "d": "+17.9% YoY | TTM ~$1,877M"
-      }
-    }
-  },
-  "_sig": "sha256:418eef7cd838571c12d5a6f25cc3b6a9da5612698a9bbc6ac550f2b995d241f9"
+  "_sig": "sha256:67ec78dac398ce0eca06f3408e48ec31865d6bfe6c1958236b6b44aca6877885"
 }
