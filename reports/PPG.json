@@ -7,17 +7,17 @@
   "meta": {
     "company": "PPG Industries, Inc.",
     "exchange": "NYSE",
-    "sub": "Global coatings leader • Architectural (Glidden/Olympic) • Automotive OEM & refinish • Aerospace & industrial coatings • Sikkens brand • ~$16B revenue • Recovery play on auto/construction",
+    "sub": "Global coatings leader • Aerospace & automotive refinish • Protective & marine • Automotive OEM & industrial • Comex & Tikkurila architectural brands • ~$17B revenue",
     "headerTags": [
       "Materials · Specialty Chemicals",
       "Global Coatings"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "PPG Investor Relations"
+      "PPG Q3 2026 earnings release (27 ต.ค. 2569)"
     ],
     "themeLegacy": {
       "accent": "#f56200",
@@ -33,6 +33,10 @@
       "updated": "2026-09-21T23:32:21+07:00",
       "v2Hash": "872063b98123",
       "prevHash": "7a7d8da399aa"
+    },
+    "litReasons": {
+      "$106": "ค่าความไว FV ที่ตัวคูณ P/E 14.2x",
+      "$123": "ค่าความไว FV ที่ตัวคูณ P/E 18.5x"
     }
   },
   "market": {
@@ -93,17 +97,16 @@
     }
   },
   "fundamentals": {
-    "eps": 7.9,
+    "eps": 7.82,
     "dps": 2.96,
     "bvps": 35.87,
-    "shares": 222300000,
-    "epsForward": 7.9,
-    "revenue": 16400000000,
-    "ebitda": 2630000000,
-    "roe": 19.3,
+    "shares": 220900073,
+    "epsForward": 8,
+    "revenue": 16692000000,
+    "roe": 19.5,
     "roa": 7.2,
-    "fcf": 1410000000,
-    "netDebt": 5860000000,
+    "fcf": 1280000000,
+    "netDebt": 5199000000,
     "beta": 1,
     "epsBasis": "adj-ttm"
   },
@@ -112,11 +115,12 @@
       "method": "pe",
       "label": "P/E Valuation (Adjusted EPS)",
       "inputs": {
-        "multiple": 15,
+        "multiple": 16.6,
         "multipleSource": "median5y",
-        "medianWindow": "FY2024–FY2025"
+        "medianWindow": "FY2023–FY2025"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS adjusted TTM {{eps}} (Q4 2025 $1.51 + Q1–Q3 2026 $1.83 + $2.23 + $2.25) · ตัวคูณ = มัธยฐาน 3 ปีของ P/E adjusted ของ PPG เอง (ราคาเฉลี่ยรายปี ÷ adj. EPS continuing ops): FY2023 18.5x · FY2024 16.6x · FY2025 14.2x · ไม่ใช้มัธยฐาน GAAP 26.3x เพราะคนละฐานกับ EPS · ข้อจำกัด: ราคาปี FY2023–24 ยังรวมธุรกิจ architectural US/Canada ที่ขายไปแล้ว ขณะที่ EPS ตัดออก ตัวคูณปีเหล่านั้นจึงอาจสูงกว่าจริง"
     },
     {
       "method": "dcf",
@@ -130,9 +134,10 @@
       },
       "override": {
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "FCF (เงินสดดำเนินงานหลังดอกเบี้ย หักลงทุน) เป็นกระแสเงินของผู้ถือหุ้น จึงไม่หัก net debt ซ้ำ"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "FCF TTM จาก StockAnalysis โต 5%/ปี 5 ปี · r 9% · g ปลายทาง 2.5% เป็นสมมติฐานของผู้วิเคราะห์ (คงเดิมจากรอบก่อน) · FCF ย้อนหลังแกว่ง FY2022 $477M ถึง FY2023 $1.9B · terminal value ราว 75% ของมูลค่ารวม อยู่ชิดเพดานที่ยอมรับ"
     }
   ],
   "fvWeights": null,
@@ -147,7 +152,6 @@
         "tone": "none"
       },
       "custom:1",
-      "ebitdaMargin",
       "roe",
       {
         "key": "fcf",
@@ -159,28 +163,28 @@
     ],
     "custom": [
       {
-        "label": "P/E adj. เฉลี่ย (2 ปีเทียบกันได้)",
-        "value": "14.2–16.6x",
-        "note": "FY2025 14.2x · FY2024 16.6x — ก่อนหน้านั้นฐานไม่เทียบกัน (ขายธุรกิจ architectural US/Canada + silicas)"
+        "label": "P/E adj. รายปี (FY2023–25)",
+        "value": "14.2–18.5x",
+        "note": "มัธยฐาน 16.6x · ราคาเฉลี่ยรายปี ÷ adj. EPS ที่ปรับย้อนหลังแล้ว"
       },
       {
-        "label": "EPS adj. FY2025 / FY2026E",
+        "label": "EPS adj. FY2025 / TTM",
         "value": "$7.58 / {{eps}}",
-        "note": "FY2024 adj: $7.87 · H1'26 adj: $4.06 (Q1 $1.83 + Q2 $2.23)"
+        "note": "Q3 2026 adj. $2.25 (+6% YoY) · guidance FY2026 $7.90–$8.10 · adj. EBITDA margin Q3 18.2%"
       }
     ],
     "notes": {
-      "mcap": "222.3M หุ้น (shares outstanding)",
-      "peForward": "GAAP TTM P/E ~15.0x · adj EPS 2026E {{eps}} (reaffirmed 28 ก.ค. 2569)",
-      "pbv": "(Q1 2026)",
-      "revenue": "FY2025: $15.9B · FY2024: $15.8B",
-      "roe": "TTM · Equity ~$8.0B · Assets $22.1B",
-      "fcf": "FY2025 $1.16B → TTM ฟื้นตัวต่อเนื่อง · FCF/sh ~$6.33",
-      "netDebt": "Debt $7.47B · Cash $1.61B · Net D/EBITDA ~2.2x",
+      "mcap": "220.9M หุ้น (shares outstanding)",
+      "peForward": "EPS = กลาง guidance adj. FY2026 $8.00",
+      "pbv": "BVPS ณ Q1 2026",
+      "revenue": "TTM ถึง Q3 2026 · FY2025 $15.9B",
+      "roe": "TTM (ฐาน GAAP)",
+      "fcf": "TTM · FY2025 $1.16B",
+      "netDebt": "30 ก.ย. 2569: หนี้ $6.84B หักเงินสด+เงินลงทุนระยะสั้น $1.64B",
       "yield": "{{dps}}/sh ต่อปี (~$0.74/ไตรมาส) · ปันผลต่อเนื่อง 55 ปี",
       "beta": "Cyclical exposure: auto OEM + construction"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 / FY2025 + Q2 2026"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 / งบ Q3 2026"
   },
   "scenarios": {
     "years": 3,
@@ -193,169 +197,58 @@
         "growth": 0,
         "exitMultiple": 12,
         "divCum": 8.88,
-        "desc": "Auto OEM ไม่ฟื้น · macro อ่อน · P/E หด"
+        "desc": "Auto OEM และอุตสาหกรรมไม่ฟื้น · margin Industrial ถูกกดต่อ · P/E หด"
       },
       {
         "growth": 5,
         "exitMultiple": 15,
         "divCum": 8.88,
-        "desc": "Auto & construction ฟื้น · margin ปรับตัวขึ้น"
+        "desc": "Organic โตต่อเนื่อง นำโดย aerospace และ refinish · margin ทรงตัวถึงดีขึ้น"
       },
       {
         "growth": 8,
         "exitMultiple": 17,
         "divCum": 8.88,
-        "desc": "Re-rate กลับ mid-cycle · aerospace & pricing power เต็มที่"
+        "desc": "Volume ฟื้นทุกส่วนงาน · ตลาด re-rate กลับเหนือมัธยฐาน"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์นี้ใช้ EPS adjusted FY2026E {{eps}} (midpoint guidance $7.70–$8.10 — reaffirmed ในงบ Q2 2026 28 ก.ค. 2569) เป็นฐาน · ปันผลรวม 3 ปี {{scn.base.div}} ({{dps}}/ปี — PPG ปันผลต่อเนื่อง 55 ปี ถือว่า reliable) · P/E ออกอิงมัธยฐาน adjusted ย้อนหลังของ PPG เอง (14.2–16.6x) ไม่ใช่ตัวคูณปัจจุบัน Bear case: หาก auto OEM ยังซบเซา, housing starts ยังอ่อน และ industrial volume ไม่ฟื้น — earnings growth อาจหยุดนิ่งและ market de-rate · Base/Bull case: Q2 2026 organic +4% ต่อเนื่องเป็นไตรมาสที่ 6 สนับสนุนมุมมองฟื้นตัวใน 2H 2026 – 2027 หลังสต็อกลดลง + aerospace demand เพิ่มขึ้น"
+    "note": "ฐาน = EPS adjusted TTM {{eps}} · ปันผลรวม 3 ปี {{scn.base.div}} ({{dps}}/ปี) · ตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์ เทียบช่วง P/E adjusted ที่วัดได้ 14.2–18.5x: Bear ต่ำกว่าช่วง, Base 15x ต่ำกว่ามัธยฐาน 16.6x, Bull 17x · การเติบโตของ EPS 0% / 5% / 8% ต่อปีเป็นสมมติฐาน"
   },
   "analyst": {
-    "target": 126.29,
-    "n": 21,
+    "target": 131.32,
+    "n": 22,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "หุ้น PPG เคลื่อนไหวระหว่าง <b>$93.39–$133.43</b> ในรอบ 52 สัปดาห์ โดยช่วง ต.ค. 2568 เป็นจุดต่ำสุดของกราฟรายเดือนที่ $97.75 จากแรงกดดัน auto OEM ที่อ่อนแอและตลาดสีอาคารพาณิชย์ชะลอตัว จากนั้นฟื้นตัวแรงช่วง ม.ค.–ก.พ. 2569 แตะสูงสุดของกราฟที่ $123.27 หลัง Q1 2026 adjusted EPS $1.83 เกินคาด (+6% YoY) และ Q2 2026 adj EPS $2.23 ต่อเนื่อง (organic +4%) ราคาย่อตัวลงมาอยู่ที่ {{px}} ในเดือน ก.ย. 2569 ยังต่ำกว่ามูลค่าเหมาะสม {{fv}} ({{mos}}) สะท้อนว่าตลาดยังรอความชัดเจนของ organic volume growth ผลตอบแทนรอบปี {{chg}}",
-    "valuation": "P/E method ($119) ยึดตัวคูณ adjusted ที่วัดจริงของ PPG เอง (14.2–16.6x) · DCF ($111) เป็นสมมติฐานของผู้วิเคราะห์ (FCF โต 5% · r 9% · g 2.5%) ที่แสดงตารางครบ — ทั้งสองอยู่ห่างกันไม่ถึง 2 เท่า · ปรับโครง FV ตามรอบนี้: ตัด EV/EBITDA (ตัวคูณ peer ยกมาเอง ไม่มีมัธยฐานวัด) และ FCF yield (4.8% ไม่มีที่มาวัดได้) ออกจากขา FV · ค่าเฉลี่ย 2 วิธี $115.1 ปัดเป็น <b>{{fv}}</b> เป็น Fair Value หลัก · single-family sensitivity: ถ้า P/E 14.2x → $112 ค่าเฉลี่ยราว $111.6 (MOS ต่ำลง) · ถ้า P/E 16.6x → $131 ค่าเฉลี่ยราว $121 · เป้า analyst 21 คน {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน) ใช้เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่ใช่ขาของ FV แหล่งอ้างอิงที่ 1: Yahoo Finance ({{px}}, 52W range $93.39–$133.43, P/E TTM adj ~13.2x) · แหล่งอ้างอิงที่ 2: StockAnalysis.com/PPG (EPS, EBITDA, FCF, balance sheet) · แหล่งอ้างอิงที่ 3: PPG Investor Relations Q2 2026 press release (28 ก.ค. 2569 — adj EPS $2.23, guidance reaffirmed $7.70–$8.10)",
-    "gauge": "ราคา {{px}} ยัง<b>อยู่เหนือโซน MOS 20% ({{mos20}})</b> และ<b>ต่ำกว่า Fair Value ({{fv}}) ราว {{mos}}</b> · เป้าเฉลี่ย Analyst {{analyst.target}} สูงกว่า FV ที่คำนวณเอง สะท้อนว่านักวิเคราะห์มองฟื้นตัวเร็วกว่าสมมติฐานฐานของเรา โซนสะสมที่น่าสนใจสำหรับ value investor คือรอบ {{mos20}} ลงไป · ถ้าตลาดขาย panic จาก auto OEM slowdown อีกรอบ → โซน Deep Value {{mos30}} (MOS 30%) จะเป็น entry ที่ดีมาก",
-    "mos": "MOS บางหลังปรับโครง FV ให้เหลือเฉพาะขาที่วัด/แสดงที่มาได้ (P/E ที่วัดจริง + DCF ตารางเต็ม) · ราคาใกล้มูลค่าเหมาะสม ยังไม่ถึงโซน MOS 20% — รอจังหวะย่อ",
-    "verdictHeadline": "PPG — Recovery Play ราคาใกล้มูลค่าเหมาะสม · ปันผล 55 ปีต่อเนื่อง",
-    "verdictBody": "PPG Industries เป็น global coatings leader ที่มี moat แข็งแกร่ง (แบรนด์ Glidden/Olympic/Sikkens · aerospace coatings · distribution network ลึก) แต่ปี 2024–2025 กดดันจาก auto OEM slowdown, housing weakness และ industrial destocking ทำให้ adj EPS ลดจาก $7.87 (FY2024) → $7.58 (FY2025) · Q1–Q2 2026 เริ่มฟื้นชัดเจนขึ้น (adj EPS $1.83 + $2.23 = H1 $4.06 · organic +4% ใน Q2 เป็นไตรมาสที่ 6 ติดต่อกันที่โต) และ guidance FY2026 $7.70–$8.10 ถูก reaffirm ในงบ Q2 2026 (28 ก.ค. 2569) · ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}}) สะท้อนว่าตลาดยังรอความชัดเจนของ volume recovery · ถ้า base case เป็นจริง (EPS +5%/ปี + P/E ออก 15x — อิงมัธยฐาน adjusted ย้อนหลังของ PPG เอง) ผลตอบแทน 3 ปี {{scn.base.ret}} (ไม่รวมปันผลเพิ่มอีก {{scn.base.div}}) · ปันผล {{dps}}/ปี ต่อเนื่อง 55 ปีเป็น safety net ระหว่างรอ",
-    "strategy": "ทยอยสะสมที่ระดับ {{mos20}} ลงไป · เพิ่มน้ำหนักถ้าราคาลงถึง {{mos30}} (MOS 30%) · ตั้ง Stop ถ้า EPS guidance ลดลงต่อเนื่อง 2 ไตรมาส · Hold ระยะ 2–3 ปีรอ volume recovery ต่อเนื่องจาก Q2 2026 + margin expansion",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา, chart, 52W range) · StockAnalysis.com (EPS, EBITDA, FCF, balance sheet) · PPG Investor Relations / BusinessWire (Q2 2026 earnings release 28 ก.ค. 2569, FY2025 earnings — guidance $7.70–$8.10 reaffirmed) · StockAnalysis forecast (analyst consensus $126.29, 21 analysts)"
+    "chart": "ในรอบ 52 สัปดาห์ราคา PPG อยู่ในช่วง <b>{{range52w.lo}}–{{range52w.hi}}</b> ล่าสุด {{px}} · ผลตอบแทนรอบปี {{chg}} · ด้านธุรกิจ Q3 2026 ยอดขาย $4.35B (+7%, organic +5%) และ adjusted EPS $2.25 (+6%)",
+    "valuation": "FV ใช้สองวิธีคนละตระกูลบนฐาน adjusted/กระแสเงินสด: P/E ({{leg1}} จากมัธยฐานตัวคูณ adjusted FY2023–25 ของ PPG เอง) และ DCF ({{leg2}} จากสมมติฐานของผู้วิเคราะห์) ห่างกันไม่ถึง 2 เท่า เฉลี่ยเท่ากันได้ <b>{{fv}}</b> · P/E ให้ค่าสูงกว่า DCF เพราะสมมติฐาน FCF โต 5% และ r 9% ระมัดระวังกว่าราคาที่ตลาดเคยให้ในอดีต · ความไว: ถ้าตัวคูณเป็น 14.2x หรือ 18.5x มูลค่า FV จะอยู่ราว {{lit:$106}} หรือ {{lit:$123}} ตามลำดับ · เทียบรอบก่อน ฐาน EPS เปลี่ยนจากกลาง guidance เป็น adjusted TTM และตัวคูณเปลี่ยนจาก 15x เป็น 16.6x เพราะเพิ่มปี FY2023 ที่บริษัทปรับย้อนหลังแล้วเข้ามาในชุดข้อมูล · เป้า analyst 22 คน {{analyst.target}} ({{analyst.pct}}) เป็นบริบทเท่านั้น",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} คิดเป็น MOS {{mos}} จึงยังไม่มีส่วนเผื่อความปลอดภัย · โซนสะสมสำหรับ value investor คือ {{mos20}} ลงไป และ {{mos30}} สำหรับ MOS 30%",
+    "mos": "ราคาใกล้หรือสูงกว่ามูลค่าที่คำนวณได้ ส่วนเผื่อความปลอดภัยไม่เพียงพอ ควรรอราคาย่อ · ผลขึ้นกับตัวคูณ P/E มาก",
+    "verdictHeadline": "PPG — ธุรกิจฟื้นตามแผน แต่ราคายังไม่มีส่วนเผื่อ",
+    "verdictBody": "งบ Q3 2026 (ประกาศ 27 ต.ค. 2569) ยอดขาย $4.35B เพิ่ม 7% (organic +5%) adjusted EPS $2.25 เพิ่ม 6% และ guidance ทั้งปีปรับกลางช่วงขึ้นเป็น $7.90–$8.10 · Performance Coatings และ Architectural โตพร้อม margin ดีขึ้น แต่ Industrial Coatings segment income ลดลง 14% · ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · กรณีฐาน (EPS +5%/ปี · P/E ออก 15x) ให้ผลตอบแทนราคา 3 ปี {{scn.base.ret}} ยังไม่รวมปันผล {{scn.base.div}}",
+    "strategy": "ถือ/รอ · ทยอยสะสมที่ {{mos20}} ลงไป เพิ่มน้ำหนักถ้าลงถึง {{mos30}} · ทบทวนหาก guidance ถูกปรับลงหรือ margin ของ Industrial Coatings ยังหดต่อหลังรอบปรับราคาตามดัชนี",
+    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา, กราฟ, 52W range) · StockAnalysis.com (EPS, FCF, เป้านักวิเคราะห์) · PPG earnings releases Q3 2026 (27 ต.ค. 2569), FY2025 และ FY2024 (adjusted EPS)"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (P/E · DCF)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "chartHint": "ราคารายเดือนรอบล่าสุด"
   },
   "catalysts": [
-    "<b>Aerospace recovery:</b> Performance Coatings segment margin 24.4% ใน Q1 2026 ยังแข็งแกร่ง — Boeing/Airbus production ramp-up ช่วย PPG ตรง",
-    "<b>Auto refinish resilience:</b> ธุรกิจสี auto refinish (ซ่อม) เป็น non-discretionary — ผู้คนยังต้องซ่อมรถเสมอ เป็น cushion ระหว่าง OEM slowdown",
-    "<b>Pricing power & raw material tailwind:</b> ราคาวัตถุดิบ (TiO2, solvents) ลดลงจาก peak — ช่วยขยาย margin โดยไม่ต้องขึ้นราคาขาย",
-    "<b>Volume recovery ต่อเนื่อง:</b> PPG reaffirmed EPS guidance $7.70–$8.10 ในงบ Q2 2026 (28 ก.ค. 2569) · Q2 sales +7% YoY, organic +4% (ไตรมาสที่ 6 ติดต่อกันที่โต) · outlook Q3 2026 organic growth low-to-mid single digit",
-    "<b>Share buyback + dividend:</b> ซื้อคืนหุ้น ~$100M ใน Q1 2026 + ปันผล ~$0.74/ไตรมาส ({{dps}}/ปี) · capital allocation มีวินัย เพิ่ม EPS per share",
-    "<b>Architectural coatings stabilization:</b> ตลาดสีอาคารในยุโรปเริ่ม bottom out · Glidden/Olympic แบรนด์แข็งแกร่งในสหรัฐ"
+    "<b>Performance Coatings:</b> ยอดขาย Q3 2026 +10% (organic +8%) segment income +22%",
+    "<b>Architectural Coatings:</b> segment income Q3 +22% margin ขยับจาก 18.2% เป็น 21.3% บริษัทคาด EBITDA margin ดีขึ้นต่อใน Q4",
+    "<b>Guidance:</b> กลางช่วง adjusted EPS FY2026 ปรับขึ้น เป็นช่วง $7.90–$8.10",
+    "<b>คืนเงินผู้ถือหุ้น:</b> ซื้อหุ้นคืนราว $320M ใน 9 เดือนแรก 2026 และปันผล {{dps}}/ปี",
+    "<b>Bolt-on M&A:</b> ซื้อ Ozark Materials (pavement markings) มูลค่า $65M ในเดือน เม.ย. 2569"
   ],
   "risks": [
-    "<b>Auto OEM volume weakness:</b> สัดส่วน Industrial Coatings ~40% ของ revenue — ถ้า auto production ยังต่ำ (EV transition ชะลอยอดโดยรวม) กดดัน margins ต่อเนื่อง",
-    "<b>Net debt สูง:</b> Net debt ~$5.86B · Net D/EBITDA ~2.2x — ถ้า rates สูงนาน ดอกเบี้ยจ่ายเพิ่มกดดัน EPS · refunding risk ปี 2026–2027",
-    "<b>Housing market slowdown:</b> Architectural coatings อ่อนแอถ้า housing starts ยังต่ำ (ดอกเบี้ยสูง) — โดยเฉพาะ Do-It-Yourself segment",
-    "<b>Iran conflict cost inflation:</b> PPG เตือน mid-single-digit inflation จาก Iran conflict ใน Q1 2026 earnings call — กดดัน raw material cost ถ้าความขัดแย้งยืดเยื้อ",
-    "<b>Volume growth momentum ยังต้องพิสูจน์:</b> แม้ Q2 2026 organic +4% (ไตรมาสที่ 6 ติดต่อกันที่โต) แต่ยังต้องดูว่า momentum นี้ sustain ต่อได้ไหมใน 2H 2026 ก่อนตลาดจะ re-rate เต็มที่",
-    "<b>Currency headwinds:</b> PPG มี revenue ต่างประเทศสูง (~55%) — USD แข็งค่ากด reported revenue/EPS"
+    "<b>Industrial Coatings margin:</b> Q3 2026 segment income −14% และบริษัทคาดว่า Q4 margin ยังหดจากจังหวะราคาตามดัชนี (ส่วนงานนี้ราว 40% ของยอดขาย)",
+    "<b>หนี้:</b> net debt ราว $5.2B ณ 30 ก.ย. 2569",
+    "<b>วัฏจักรก่อสร้างและยานยนต์:</b> ความต้องการสีผูกกับการผลิตรถและการก่อสร้าง · Architectural organic โตเพียง 2% ใน Q3",
+    "<b>คุณภาพกำไร:</b> adjusted EPS ตัดค่าตัดจำหน่ายจากการซื้อกิจการและค่าปรับโครงสร้างออก (GAAP TTM diluted ราว $7.01)",
+    "<b>อัตราแลกเปลี่ยน:</b> รายได้ต่างประเทศสูง ค่าเงินดอลลาร์แข็งกดรายได้และกำไร"
   ],
   "extras": [],
-  "v2Display": {
-    "fv": 115,
-    "fvRange": [
-      111,
-      119
-    ],
-    "cards": {
-      "ebitdaMargin": {
-        "v": "~16.6%",
-        "d": "EBITDA $2.63B · Segment EBITDA margin 19%+"
-      }
-    },
-    "legValues": [
-      119,
-      111
-    ],
-    "legDescs": [
-      "EPS adj. $7.90 × P/E 15x = $118.50 — อ้างอิง FY2026E guidance midpoint $7.70–$8.10 (reaffirmed ในงบ Q2 2026 28 ก.ค. 2569) · P/E เป้า 15x = มัธยฐานตัวคูณ adjusted ย้อนหลังของ PPG เอง (FY2025 14.2x · FY2024 16.6x — ก่อนหน้านั้นฐานไม่เทียบกันได้จากการขายธุรกิจ architectural US/Canada + silicas) · ราคาปัจจุบันเทรดที่ P/E adj. (fwd) ~13.2x ต่ำกว่าเป้าเล็กน้อย · หมายเหตุ: ตัวคูณ GAAP ย้อนหลัง 5 ปีมัธยฐาน 26.3x ไม่ใช้ เพราะ GAAP EPS ถูกบิดจากรายการพิเศษ/ขายธุรกิจ",
-      "FCF TTM $1,407M (ที่มา StockAnalysis) โต 5%/ปี 5 ปี → ปี1 $1,477M · ปี2 $1,551M · ปี3 $1,629M · ปี4 $1,710M · ปี5 $1,796M · r = 9% (สมมติฐานเอง) → PV ปี1–5 = $1,355 + $1,306 + $1,258 + $1,212 + $1,167 = $6,297M · TV = $1,796M × 1.025 ÷ (9% − 2.5%) = $28,317M (g ปลายทาง 2.5% สมมติฐานเอง) → PV TV = $18,404M (74.5% ของมูลค่ารวม) · Equity = $24,701M ÷ 222.3M หุ้น = $111.1 — ตระกูล DCF/FCF อิสระจาก P/E · ไม่ใช้ EV/EBITDA และ FCF-yield แบบเดิมเพราะตัวคูณ peer/yield เป็นค่าที่ยกมาโดยไม่มีมัธยฐานวัดจริงรองรับ"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "{{analyst.target}} · Buy (n=21)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา PPG",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.90"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.88 (บวกเพิ่ม)"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.15"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.88"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.95"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.88"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      94.8,
-      137.18,
-      169.18
-    ]
-  },
-  "_sig": "sha256:b82cc3119addd39aabdb34293ffd876a7716f2bcc370062518b79ea4051d75b3"
+  "_sig": "sha256:c844493c856276e40330da2633ab06a3db7a4a50c5664b7564baf0a26f0a014a"
 }
