@@ -12,12 +12,13 @@
       "Financial Services",
       "Regional Bank"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "StockAnalysis.com",
-      "M&T Bank Q2 2026 8-K",
-      "Motley Fool Earnings Call Transcript"
+      "M&T Bank Q3 2026 earnings release",
+      "M&T Bank dividend release (16 พ.ย. 2569)",
+      "Investing.com Q3 2026 call transcript",
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#027856",
@@ -93,14 +94,14 @@
     }
   },
   "fundamentals": {
-    "eps": 18.94,
-    "dps": 6,
-    "shares": 144416262,
-    "bvps": 117.41,
-    "roe": 12.3,
-    "roa": 1.51,
+    "eps": 19.16,
+    "dps": 7.2,
+    "shares": 143434433,
+    "bvps": 174.95,
+    "roe": 11.4,
+    "roa": 1.4,
     "bank": {
-      "nim": 3.7
+      "nim": 3.65
     },
     "epsBasis": "gaap-ttm"
   },
@@ -112,16 +113,19 @@
         "multiple": 11.2,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS TTM (GAAP diluted, Q4 2025–Q3 2026) × P/E {{leg1.multiple}} = มัธยฐาน 5 ปีงบ FY2021–FY2025 ของ MTB เอง (ช่วง 8.3–14.8x · ราคาเฉลี่ยรายปี ÷ EPS ปีนั้น) — ขาที่ยึดตลาด"
     },
     {
       "method": "declared",
-      "label": "Justified P/BV (Residual Income)",
+      "label": "Justified P/TBV (Residual Income)",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
-        "value": 300.04,
+        "value": 300.06,
         "basis": "other"
       },
-      "family": "rg"
+      "note": "(ROTCE 16.65% − g 5%) / (r 9.5% − g 5%) ≈ 2.59 เท่า × TBVPS $115.88 (30 ก.ย. 2569) · ROTCE = ค่าเฉลี่ยฐาน net operating 4 ไตรมาส (Q4 2025–Q3 2026) · r และ g เป็นสมมติฐานของเรา"
     }
   ],
   "fvWeights": null,
@@ -151,44 +155,46 @@
     ],
     "custom": [
       {
-        "label": "ROTCE (Q2 2026)",
-        "value": "18.57%",
-        "note": "ทะลุเป้าระยะยาว 17% (ปี 2027) ไปแล้ว — สถิติสูงสุด",
+        "label": "ROTCE (Q3 2026)",
+        "value": "17.29%",
+        "note": "ฐาน net operating annualized; Q2 อยู่ที่ 18.57%",
         "tone": "pos"
       },
       {
         "label": "CET1 Ratio",
-        "value": "10.19%",
-        "note": "เป้า 10.0%–10.5%; Q2 2026 estimate",
-        "tone": "pos"
+        "value": "10.16%",
+        "note": "ประมาณการ ณ 30 ก.ย. 2569; เป้า 10.0%–10.25% ถึงสิ้นปี",
+        "tone": "neu"
       },
       {
-        "label": "NII (Q2 2026, TE)",
-        "value": "$1.80B",
-        "note": "+4.6% YoY; ไม่มี guidance ปี 2026 ใหม่ในรอบนี้",
+        "label": "NII (Q3 2026, TE)",
+        "value": "$1.805B",
+        "note": "guidance Q4 2026 $1.83–1.85B",
         "tone": "neu"
       },
       {
         "label": "Efficiency Ratio",
-        "value": "52.8%",
-        "note": "Q2'26 ดีขึ้นชัดเจนจาก 58.3% ใน Q1'26"
+        "value": "54.4%",
+        "note": "สูงขึ้นจาก 52.8% ใน Q2 2026",
+        "tone": "neu"
       },
       {
         "label": "NPL / Nonaccrual",
-        "value": "0.84%",
-        "note": "Nonaccrual $1.21B; Net charge-off 0.23% Q2'26"
+        "value": "0.90%",
+        "note": "Nonaccrual $1.298B; net charge-off 0.35% (Q3 2026)",
+        "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "~144.4M shares outstanding",
-      "pe": "diluted",
-      "pbv": "P/TBVPS 1.94x (TBVPS {{bvps}})",
-      "nim": "+8 bps YoY (3.62% ปีก่อน); ทรงตัวระดับสูงต่อเนื่อง",
-      "eps": "Q3'25 $4.82 + Q4'25 $4.67 + Q1'26 $4.13 + Q2'26 $5.32",
-      "roe": "Q2 2026 annualized; TTM ROE (GAAP) ~10.6%",
-      "yield": "$1.50/หุ้น/ไตรมาส = {{dps}}/ปี"
+      "mcap": "~143.4M หุ้นคงเหลือ",
+      "pe": "GAAP diluted TTM",
+      "pbv": "เทียบ BVPS {{bvps}} · TBVPS $115.88 (ใช้ในวิธี Justified P/TBV)",
+      "nim": "Q3 2026: ลดลง 5 bps จาก Q2",
+      "eps": "Q4'25 $4.67 + Q1'26 $4.13 + Q2'26 $5.32 + Q3'26 $5.04",
+      "roe": "Q3 2026 annualized (ส่วนของผู้ถือหุ้นสามัญ)",
+      "yield": "$1.80/หุ้น/ไตรมาส = {{dps}}/ปี (ปรับขึ้น 20% พ.ย. 2569)"
     },
-    "hint": "ข้อมูล ณ Q2 2026 / TTM"
+    "hint": "ข้อมูล ณ Q3 2026 / TTM"
   },
   "scenarios": {
     "years": 3,
@@ -200,156 +206,61 @@
       {
         "growth": 3,
         "exitMultiple": 9,
-        "divCum": 18,
-        "desc": "CRE losses สูง, NIM ลดลง"
+        "divCum": 21.6,
+        "desc": "คุณภาพสินเชื่อแย่ลง, NIM ถูกกดจากต้นทุนเงินฝาก"
       },
       {
         "growth": 8,
         "exitMultiple": 11,
-        "divCum": 18,
-        "desc": "ROTCE ทรงตัวเหนือ 17%, NIM ทรง 3.70%"
+        "divCum": 21.6,
+        "desc": "ROTCE ใกล้ 17%, NIM กลางระดับ 3.6%"
       },
       {
         "growth": 12,
         "exitMultiple": 13,
-        "divCum": 18,
-        "desc": "Rate cut ดัน NIM + People's United synergies เต็มที่"
+        "divCum": 21.6,
+        "desc": "สินทรัพย์ reprice ขึ้นหนุน NIM, buyback เร่งหลังเกณฑ์ทุนใหม่"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์อิงอัตราเติบโต EPS สม่ำเสมอ 3–12% ต่อปี ซึ่งสะท้อนช่วง NIM guidance (\"high 3.60s\") และ แผน capital return ของฝ่ายจัดการ MTB มีประวัติ EPS CAGR ประมาณ 8% ในรอบ 10 ปี P/E ออกอิงมัธยฐานย้อนหลัง 11.2x (ช่วง 8.3–14.8x): Bear 9x, Base 11x, Bull 13x — Bear ยังติดลบ แต่ปันผล $6/ปี ช่วย cushion ราคาได้ ผลตอบแทนจริงขึ้นกับทิศทางดอกเบี้ย Fed, คุณภาพสินเชื่อ CRE และ credit cycle โดยรวม"
+    "note": "คาด EPS โตสม่ำเสมอ 3–12% ต่อปีจากฐาน TTM เป็นสมมติฐานของเรา · P/E ออก 9x/11x/13x อิงช่วงประวัติของ MTB (มัธยฐาน 11.2x ช่วง 8.3–14.8x) · ปันผลคิดคงที่ {{dps}}/ปี ไม่สมมติการปรับขึ้น · ผลจริงขึ้นกับดอกเบี้ย คุณภาพสินเชื่อ และ credit cycle"
   },
   "analyst": {
-    "target": 260.08,
-    "n": null,
+    "target": 240.88,
+    "n": 21,
     "rating": "Hold",
     "asOf": null
   },
   "prose": {
-    "chart": "MTB เริ่มต้นกราฟที่ $183.87 (ปิดสิ้นเดือน ต.ค. 2568 ซึ่งเป็นจุดต่ำสุดของช่วง จากความกังวลเรื่อง CRE (ธุรกิจอสังหาฯ เชิงพาณิชย์) และ NPL) และล่าสุดอยู่ที่ {{px}} — ผลตอบแทนรอบปีดูที่ป้ายหัวรายงาน หลังจากนั้น ธนาคารฟื้นตัวด้วยกำไรที่ปรับตัวดีขึ้นต่อเนื่อง ล่าสุด Q2 2026 EPS ทำสถิติสูงสุด $5.32 ต่อหุ้น ช่วง ม.ค.–ก.ค. 2569 ราคาปิดสิ้นเดือนขึ้นจาก $221.57 ไปสูงสุดที่ $246.29 (ก.ค. 2569; กรอบ 52 สัปดาห์สูงสุด $255.95) ก่อนย่อลงในเดือน ส.ค.–ก.ย. 2569 แม้ผลประกอบการและ ROTCE จะทะลุเป้าระยะยาว",
-    "valuation": "วิธี P/E ให้ค่า {{fvLow}} (11.2x) ยึดตัวคูณที่ตลาดจ่ายจริงให้ MTB เฉลี่ยย้อนหลัง (ไม่ใช้ค่าเฉลี่ยกลุ่มที่ประเมินเอง) วิธี Justified P/BV ให้ค่า {{fvHigh}} โดยใช้ ROTCE เฉลี่ย 16.5% (Q1–Q2 2026) เทียบกับ cost of equity 9.5% และ g=5% — เป็นสมมติฐานของเราเอง อ่อนไหวต่อ ROTCE/r/g มาก ทั้งสองขาห่างกัน 1.4 เท่า (ไม่เกิน 2 เท่า จึงเฉลี่ยได้) · ถ้าใช้ P/E ขาเดียว FV ≈ $212 (ราคาปัจจุบัน {{px}} จะสูงกว่า) ถ้าใช้ P/BV ขาเดียว ≈ $300 ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} ({{mos}}) MOS บ่งชี้ว่า MTB มีส่วนเผื่อความปลอดภัยระดับปานกลางแต่ขึ้นกับขา P/BV ที่ ROTCE สูงเป็นสถิติ แม้ Q2 2026 จะทำ EPS และ ROTCE สถิติสูงสุด แต่ยังต้องติดตามว่าเป็นแนวโน้มยั่งยืนหรือปัจจัยชั่วคราว และ CRE concentration ยังเป็นปัจจัยกดดัน",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} ({{mos}}) — อยู่ในโซน \"มี MOS ปานกลาง\" นักวิเคราะห์มีเป้าเฉลี่ย {{analyst.target}} (18 ราย, Consensus Hold) เป็นเพียงข้อมูลอ้างอิงเทียบเคียง ไม่ได้ใช้เป็นขาของ Fair Value สะท้อนมุมมองที่ยังระมัดระวังแม้ผลประกอบการ Q2 2026 จะแข็งแกร่งเกินคาด โซน MOS 20% ที่ {{mos20}} จะเป็นจุดที่ให้ผลตอบแทนคาดหวังดีขึ้น สำหรับนักลงทุนเน้น value",
-    "mos": "MOS ปานกลาง — มีส่วนเผื่อความปลอดภัยพอสมควร เข้าสะสมได้ในราคาต่ำกว่า {{fv}}",
-    "verdictHeadline": "MTB — ธนาคารภูมิภาคคุณภาพสูง หลัง Q2 2026 ทำสถิติ EPS/ROTCE สูงสุด",
-    "verdictBody": "M&T Bank เป็นธนาคารภูมิภาคชั้นนำที่มีประวัติ conservative underwriting ยาวนานกว่า 165 ปี ตั้งอยู่ใน Buffalo NY และขยายสู่ Northeast US ผ่านการควบรวม People's United ในปี 2022 จุดแข็งคือ NIM ที่ทรงตัวระดับสูง (3.70%) ROTCE พุ่งแตะ 18.57% ใน Q2 2026 ทะลุเป้าระยะยาว 17% (ปี 2027) ไปแล้ว และคุณภาพสินเชื่อที่ดีกว่าค่าเฉลี่ยกลุ่ม ราคาปัจจุบัน {{px}} ให้ MOS ประมาณ {{mos}} จาก Fair Value {{fv}} เหมาะสำหรับนักลงทุนระยะยาวที่ต้องการธนาคารคุณภาพ โดยมีส่วนเผื่อความปลอดภัยระดับปานกลางแล้ว",
-    "strategy": "MTB เป็น \"quality compounder\" ที่ควรถือระยะยาว หลัง Q2 2026 ทำสถิติ EPS/ROTCE สูงสุด ราคาปัจจุบัน {{px}} ให้ MOS {{mos}} ถือเป็นระดับที่พอรับได้สำหรับการเริ่มสะสม เข้าเพิ่มได้มากขึ้นหาก pullback ลงมาโซน MOS 20% ที่ {{mos20}} ควรติดตามว่า efficiency ratio ที่ดีขึ้นและ ROTCE ที่พุ่งใน Q2 เป็นแนวโน้มยั่งยืนหรือปัจจัยชั่วคราว รวมถึง CRE credit quality ในไตรมาสถัดไป",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (stockanalysis.com/stocks/mtb) · M&T Bank Q2 2026 Earnings Release (newsroom.mtb.com, 15 ก.ค. 2569) · Motley Fool Q2 2026 Earnings Call Transcript (fool.com/earnings/call-transcripts/2026/07/15/mt-bank-mtb-q2-2026-earnings-call-transcript) · Investing.com Q2 2026 Earnings Summary · ราคา ณ {{priceDate}} ยืนยันจาก StockAnalysis.com และสอดคล้องกับข้อมูลราคาใน M&T Bank newsroom Q2 2026 release"
+    "chart": "กราฟแสดงราคารายเดือนรอบปี ผลตอบแทนรอบปีอยู่ที่ {{chg}} ราคาล่าสุด {{px}} เทียบกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ด้านผลประกอบการ Q3 2026 (ประกาศ 16 ต.ค. 2569) กำไรสุทธิ $775M EPS diluted $5.04 ลดลงจาก $5.32 ใน Q2 แต่สูงกว่า $4.82 ใน Q3 2025 โดย NIM ลดเหลือ 3.65% และค่าใช้จ่ายทำให้ efficiency ratio ขยับขึ้นเป็น 54.4%",
+    "valuation": "วิธี P/E ให้ค่า {{fvLow}} (ตัวคูณมัธยฐานย้อนหลังของ MTB เอง) วิธี Justified P/TBV ให้ค่า {{fvHigh}} โดยใช้ ROTCE เฉลี่ย 4 ไตรมาส 16.65% cost of equity 9.5% และ g 5% ซึ่งเป็นสมมติฐานของเรา ทั้งสองขาห่างกัน 1.4 เท่า (ไม่เกิน 2 เท่า จึงเฉลี่ยได้) ได้ Fair Value {{fv}} ({{mos}}) · ความอ่อนไหวของ FV (คำนวณโดยเรา): r 10.5% ≈ $230 · ROTCE 15% ≈ $236 · g 4% ≈ $241 · ถ้าใช้ P/E ขาเดียว FV ≈ {{fvLow}} ส่วนเผื่อจะบางลงมาก MOS จึงพึ่งขา P/TBV อย่างมีนัยสำคัญ",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} ({{mos}}) เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (21 ราย, Consensus Hold จาก StockAnalysis) เป็นข้อมูลอ้างอิง ไม่ได้ใช้เป็นขาของ Fair Value · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ส่วนเผื่อความปลอดภัยเทียบ Fair Value {{fv}} อยู่ที่ {{mos}} แต่ครึ่งหนึ่งของ FV พึ่งสมมติฐาน ROTCE ระดับสูงต่อเนื่อง จึงควรมองเป็นส่วนเผื่อปานกลาง",
+    "verdictHeadline": "MTB — ธนาคารภูมิภาคคุณภาพดี หลังงบ Q3 2026 และขึ้นปันผล 20%",
+    "verdictBody": "M&T Bank (Buffalo, NY) เป็นธนาคารพาณิชย์ภูมิภาคที่ขยายฐานใน Northeast ผ่านการควบรวม People's United ปี 2022 งบ Q3 2026 ให้ ROTCE ฐาน operating 17.29% และ NIM 3.65% ฝ่ายจัดการระบุในการประชุมผลประกอบการว่า ROTCE 17% ในปี 2027 ทำได้แต่ท้าทาย เมื่อ 16 พ.ย. 2569 ประกาศขึ้นปันผลรายไตรมาสจาก $1.50 เป็น $1.80 ที่ราคา {{px}} ส่วนเผื่อเทียบ Fair Value {{fv}} คือ {{mos}} โดยขึ้นกับความยั่งยืนของ ROTCE",
+    "strategy": "เหมาะกับนักลงทุนระยะยาวที่เน้นปันผลและธนาคารคุณภาพ ราคา {{px}} ให้ MOS {{mos}} ทยอยสะสมได้ และเพิ่มน้ำหนักเมื่อราคาอยู่ในโซน MOS 30% ที่ {{mos30}} · สิ่งที่ต้องติดตาม: NIM เทียบกรอบกลาง 3.6%, net charge-off เทียบกรอบ 35–40 bps, nonaccrual, ค่าใช้จ่าย และนโยบายซื้อคืนหุ้นหลังเกณฑ์ทุนใหม่ (งบ Q4 2026 คาดประกาศ 19 ม.ค. 2570 ตาม StockAnalysis)",
+    "disclaimerSources": "แหล่งข้อมูล: M&T Bank Q3 2026 Earnings Release (newsroom.mtb.com, 16 ต.ค. 2569) · M&T Bank Dividend Release (newsroom.mtb.com, 16 พ.ย. 2569) · Investing.com Q3 2026 Earnings Call Transcript · StockAnalysis.com (stockanalysis.com/stocks/mtb) · ราคา ณ {{priceDate}}"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
+    "chartHint": "ราคารายเดือนรอบ 12 เดือน",
     "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ ROTCE ในอนาคต"
   },
   "catalysts": [
-    "<b>NIM ทรงตัวระดับสูง:</b> NIM Q2 2026 อยู่ที่ 3.70% เพิ่มขึ้น 8 bps YoY (จาก 3.62%) ยังอยู่ในกรอบ \"high 3.60s\" ตามเป้า",
-    "<b>ROTCE ทะลุเป้า 17% ไปแล้ว:</b> พุ่งแตะ 18.57% ใน Q2 2026 (สถิติสูงสุด) จาก 14.51% ใน Q1 2026 เร็วกว่าเป้าปี 2027 ที่วางไว้",
-    "<b>Capital Return เชิงรุก:</b> ซื้อคืนหุ้นต่อเนื่องหลาย $1B/ไตรมาส และปันผล $6/ปี — CET1 ~10.19% (Q2 2026 est.) ยังอยู่ในกรอบเป้าหมาย",
-    "<b>People's United Synergies:</b> การควบรวม (2022) ช่วยขยายฐาน deposit & loan ใน New England โดย integration cost ส่วนใหญ่ผ่านพ้นแล้ว",
-    "<b>Conservative Underwriting:</b> NPL ratio 0.84%, net charge-off 0.23% (Q2 2026) — ดีขึ้นจากไตรมาสก่อน สะท้อน credit discipline ที่ยาวนาน",
-    "<b>Fee Income Diversification:</b> fee income guidance ปรับสู่กรอบบน $2.675–$2.775B ใน 2026 ลด reliance ต่อ NII เพียงอย่างเดียว"
+    "<b>ขึ้นปันผล 20%:</b> ปันผลรายไตรมาสเป็น $1.80 (จ่าย 31 ธ.ค. 2569) คิดเป็น {{dps}}/ปี",
+    "<b>สินทรัพย์ reprice:</b> ฝ่ายจัดการชี้ว่าพอร์ตลงทุนราว $6B จะ reprice ขึ้นกว่า 100 bps ใน 12 เดือนข้างหน้า และพอร์ต swap จะช่วยในช่วงกลางถึงปลายปี 2027",
+    "<b>เป้า Q4 2026:</b> NII (TE) $1.83–1.85B, NIM กลางระดับ 3.6% (สมมติ Fed ขึ้นดอกเบี้ยอีกครั้ง), สินเชื่อเฉลี่ย $145–146B",
+    "<b>ซื้อคืนหุ้น:</b> Q3 2026 ซื้อคืน 1.3 ล้านหุ้น ($323M) หุ้นคงเหลือสิ้นงวดลดจาก 154.5M (Q3 2025) เหลือ 143.7M",
+    "<b>รายได้ค่าธรรมเนียม:</b> ฝ่ายจัดการตั้งเป้าเพิ่มสัดส่วนจากราว 28% ของรายได้ขึ้นสู่ระดับ 30%+ ในระยะยาว"
   ],
   "risks": [
-    "<b>CRE Concentration:</b> M&T Bank มีสัดส่วน Commercial Real Estate สูงกว่าค่าเฉลี่ยกลุ่ม — หากตลาด CRE โดยเฉพาะ office & retail อ่อนตัวลงอาจกด provision",
-    "<b>Rate Sensitivity:</b> ธุรกิจธนาคารพึ่ง NIM ซึ่งอ่อนไหวต่อทิศทาง Fed — หาก rate ลดเร็วกว่าคาด NII guidance อาจต้องปรับลง",
-    "<b>Nonaccrual Loans:</b> Nonaccrual $1.21B (0.84%) แม้ยังควบคุมได้แต่ต้องติดตาม — โดยเฉพาะ CRE portfolio ที่ mature ในปี 2026–2027",
-    "<b>Efficiency Ratio ผันผวนรายไตรมาส:</b> ปรับดีขึ้นมากเหลือ 52.8% ใน Q2 2026 (จาก 58.3% ใน Q1 2026) — ต้องติดตามว่าเป็น operating leverage ที่ยั่งยืนหรือปัจจัยชั่วคราว",
-    "<b>Capital Deployment ก้าวร้าว:</b> buyback ต่อเนื่องดัน CET1 ลงมาที่ ~10.19% (Q2 2026 est.) ใกล้กรอบล่าง target 10.0%–10.5% มากขึ้น — buffer ลดลงหาก credit deteriorates",
-    "<b>Regional Bank Regulation:</b> ธนาคารขนาด $200B+ อาจถูก enhanced regulatory scrutiny (Basel III endgame) ซึ่งอาจเพิ่ม capital requirement ในอนาคต"
+    "<b>NIM และต้นทุนเงินฝาก:</b> NIM ลดจาก 3.70% เป็น 3.65% ใน Q3 2026 การแข่งขันเงินฝากอาจกดต่อ",
+    "<b>คุณภาพสินเชื่อ:</b> Nonaccrual เพิ่มเป็น $1.298B (0.90%) และ net charge-off 0.35% จาก 0.23% ใน Q2",
+    "<b>CRE:</b> ฝ่ายจัดการคาด CRE โตระดับ mid-single-digit ในปี 2027 และเตือนว่าดอกเบี้ยสูงอาจกดความสามารถชำระหนี้และดันยอด criticized",
+    "<b>ค่าใช้จ่าย:</b> guidance ค่าใช้จ่าย Q4 2026 $1.39–1.41B; efficiency ratio ผันผวนรายไตรมาส",
+    "<b>เกณฑ์กำกับ:</b> ณ การประชุม Q3 ฝ่ายจัดการรอเกณฑ์ Basel III, tailoring และสภาพคล่องฉบับสุดท้ายก่อนตัดสินความเร็วการซื้อคืนหุ้น",
+    "<b>ขึ้นกับ ROTCE:</b> ขา Justified P/TBV อ่อนไหวต่อ ROTCE, r และ g หาก ROTCE ถอยจากระดับปัจจุบัน Fair Value จะลดลง"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $18.94 × P/E เป้าหมาย 11.2x — มัธยฐานย้อนหลัง 5 ปีงบ (FY2021–FY2025, ช่วง 8.3–14.8x) ของ MTB เอง คิดจากราคาเฉลี่ยรายปี ÷ EPS ของปีนั้น ไม่ได้มาจาก P/E ปัจจุบัน",
-      "P/BV เหมาะสม = (ROTCE เฉลี่ย Q1–Q2 2026 16.5% − g 5%) / (r 9.5% − g 5%) ≈ 2.56 × TBVPS $117.41 — ใช้ค่าเฉลี่ยลด noise ของไตรมาสเดียว"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$260.08 (Hold)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา MTB",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$20.70"
-          ],
-          [
-            "P/E ออก",
-            "9x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$18.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$23.86"
-          ],
-          [
-            "P/E ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$18.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$26.61"
-          ],
-          [
-            "P/E ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$18.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      186.27,
-      262.45,
-      345.92
-    ]
-  },
-  "_sig": "sha256:69221e4480f0b064bf980ed2872a9ff4f9a11f105c98f98be30e163a5f485d70"
+  "_sig": "sha256:37cd693503d569fe377afded41a4ed88cab6ab4656ff817fdd775a0a12bd42ec"
 }
