@@ -7,17 +7,18 @@
   "meta": {
     "company": "BXP, Inc.",
     "exchange": "NYSE",
-    "sub": "Class A Trophy Office REIT • เดิมชื่อ Boston Properties • Boston · NYC · SF · DC · Seattle · LA • ~53M ตร.ฟุต",
+    "sub": "Class A Trophy Office REIT • เดิมชื่อ Boston Properties • Boston · NYC · SF · DC · Seattle · LA • ~50.6M ตร.ฟุต",
     "headerTags": [
       "อสังหาริมทรัพย์",
       "Class A Office REIT"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "BXP Investor Relations (Q2 2569)"
+      "BXP Q3 2026 earnings release และ supplemental (SEC 8-K)",
+      "BXP Q3 2026 earnings call transcript (The Motley Fool)"
     ],
     "themeLegacy": {
       "accent": "#1e3a5f",
@@ -94,22 +95,25 @@
   },
   "fundamentals": {
     "dps": 2.8,
-    "bvps": 32.41,
-    "shares": 177632275,
-    "occupancy": 88.4,
-    "roe": 5.3,
-    "eps": 1.86,
-    "epsBasis": "gaap-ttm"
+    "bvps": 32.51,
+    "shares": 177538455,
+    "occupancy": 89.4,
+    "roe": 9,
+    "eps": 3.34,
+    "epsBasis": "gaap-ttm",
+    "ffoPerShare": 7.01
   },
   "legs": [
     {
-      "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง)",
+      "method": "pffo",
+      "label": "P/FFO (มัธยฐานย้อนหลังของ BXP)",
       "inputs": {
-        "multiple": 37.1,
-        "multipleSource": "median5y"
+        "multiple": 10.1,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "family": "market",
+      "note": "FFO/หุ้น TTM $7.01 (9M'26 $5.25 + Q4'25 $1.76) × 10.1x · มัธยฐาน 5 ปีของ (ราคาเฉลี่ยรายปี ÷ FFO/หุ้นปีนั้น) ช่วง 8.3–16.6x ตารางด้านล่าง"
     },
     {
       "method": "ddm",
@@ -118,87 +122,72 @@
         "g": 2,
         "r": 7.6
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "D1 = ปันผลปีละ $2.80 × (1+g) · g 2.0% และ r 7.6% เป็นสมมติฐานของผู้วิเคราะห์"
     }
   ],
   "fvWeights": null,
   "metrics": {
     "cards": [
       "mcap",
+      "ffoPerShare",
+      "pffo",
       "custom:0",
       "custom:1",
-      "custom:2",
-      "custom:3",
-      "custom:4",
       {
         "key": "occupancy",
         "tone": "pos"
       },
-      "custom:5",
+      "custom:2",
+      "custom:3",
       "yield",
-      "custom:6",
-      "custom:7",
-      "custom:8"
+      "ffoPayout",
+      "custom:4",
+      "custom:5"
     ],
     "custom": [
       {
-        "label": "P/FFO (FY2025)",
-        "value": "~9.2x",
-        "note": "FFO/sh $6.85 (FY2025 จริง, diluted)",
-        "tone": "neu"
-      },
-      {
-        "label": "P/FFO (FY2026F กลางไกด์แดนซ์)",
-        "value": "~9.0x",
-        "note": "FFO/sh $7.02 (ไกด์แดนซ์ $6.99–7.05)",
-        "tone": "neu"
-      },
-      {
-        "label": "FFO/หุ้น (FY2025 จริง)",
-        "value": "$6.85",
-        "note": "−3.5% YoY (FY2024 $7.10) · H1'26 $3.36"
-      },
-      {
-        "label": "FFO/หุ้น (Q2'26)",
-        "value": "$1.78",
-        "note": "+4.1% YoY (Q2'25 $1.71) · เหนือกลางไกด์แดนซ์ $0.08"
-      },
-      {
-        "label": "FY2026F FFO Guidance",
-        "value": "$6.99–7.05",
-        "note": "กลาง $7.02 · +2.5% YoY (ปรับกลางขึ้น $0.05 หลัง Q2'26)",
-        "tone": "neu"
-      },
-      {
-        "label": "Same-Store NOI (FY26F guide)",
-        "value": "+1.4%–2.4%",
-        "note": "ไกด์แดนซ์รอบ Q1'26 (รอบ Q2 ไม่ได้ตรวจซ้ำ)",
-        "tone": "neu"
-      },
-      {
-        "label": "Payout (FFO basis)",
-        "value": "~40%",
-        "note": "ต่ำในกลุ่ม office REIT เหลือพื้นที่ขึ้นปันผลมาก",
+        "label": "FFO/หุ้น (Q3'26)",
+        "value": "$1.89",
+        "note": "Q3'25 $1.74 · สูงกว่ากลางไกด์แดนซ์ $0.08",
         "tone": "pos"
       },
       {
-        "label": "Net Debt/EBITDAre (Q1'26)",
-        "value": "8.50x",
-        "note": "ขึ้นจาก 7.86x (Q4'25) — สูงกว่าเกณฑ์ IG ทั่วไป (3-5x)",
+        "label": "FY2026F FFO Guidance",
+        "value": "$7.06–7.08",
+        "note": "กลาง $7.07 · ปรับกลางขึ้น $0.05 หลัง Q3",
+        "tone": "pos"
+      },
+      {
+        "label": "Same-Property NOI (FY26F)",
+        "value": "+2.35%–2.75%",
+        "note": "ปรับขึ้น 0.35 จุดหลัง Q3",
+        "tone": "pos"
+      },
+      {
+        "label": "FAD Payout (Q3'26)",
+        "value": "76%",
+        "note": "Q2'26 ~88%",
+        "tone": "neu"
+      },
+      {
+        "label": "Net Debt/EBITDAre (Q3'26)",
+        "value": "7.52x",
+        "note": "ตามสัดส่วนของ BXP · Q2'26 7.94x",
         "tone": "neu"
       },
       {
         "label": "ROE (GAAP) / P/BV",
-        "value": "~5.3% / {{pbv}}x",
+        "value": "~9.0% / {{pbv}}x",
         "note": "EPS TTM {{eps}} · BVPS {{bvps}} (ไม่ใช้ประเมินมูลค่าหลัก)"
       }
     ],
     "notes": {
       "mcap": "(รวมทุกคลาส/หน่วย OP) · NYSE: BXP",
-      "occupancy": "+100bps QoQ · leased 91.3% · FY25 in-service 86.7%",
+      "occupancy": "+100bps QoQ · leased 91.9%",
       "yield": "($0.70/ไตรมาส)"
     },
-    "hint": "REIT — ใช้ FFO/AFFO แทน P/E"
+    "hint": "REIT — ใช้ FFO แทน EPS"
   },
   "scenarios": {
     "years": 3,
@@ -211,159 +200,107 @@
         "growth": -2,
         "exitMultiple": 7.5,
         "divCum": 8.4,
-        "desc": "Office headwinds ยืดเยื้อ, leverage สูงกดดันให้ต้องขายสินทรัพย์ในราคาไม่ดี"
+        "desc": "ดอกเบี้ย refinance สูงและการขายสินทรัพย์กดดัน FFO ตลาดให้ตัวคูณต่ำกว่าช่วงที่เคยเห็น"
       },
       {
         "growth": 2,
         "exitMultiple": 9,
         "divCum": 8.55,
-        "desc": "Occupancy ไต่ขึ้นตามไกด์แดนซ์ same-store NOI โตปกติ"
+        "desc": "Occupancy ไต่ขึ้นต่อ same-property NOI โต ชดเชยต้นทุนดอกเบี้ยได้บางส่วน"
       },
       {
         "growth": 4,
         "exitMultiple": 11,
         "divCum": 8.75,
-        "desc": "Return-to-office เร่งตัว occupancy กลับสู่ระดับก่อนโควิด ตลาด re-rate office REIT คุณภาพสูง"
+        "desc": "Occupancy เข้าใกล้ระดับ stabilized ตลาด re-rate office REIT คุณภาพสูง"
       }
     ],
     "exitDp": 1,
-    "baseOverride": {
-      "value": 7.0203,
-      "why": "ฐานฉากถอดกลับจากค่าปลายฉากที่พิมพ์"
-    },
-    "note": "การคาดการณ์อิง FFO/share เป็นตัวชี้วัดหลัก (ไม่ใช่ EPS) เนื่องจาก REIT มีค่าเสื่อมสูง FFO สะท้อนกระแสเงินสดจริงจากการดำเนินงาน base case ให้ผลตอบแทนรวม (price + dividend) ราว {{scn.base.ret}} ใน 3 ปี (Exit P/FFO ของแต่ละฉากเป็นสมมติฐาน: 7.5x / 9.0x ≈ ตัวคูณปัจจุบันบนไกด์แดนซ์ / 11.0x — ไม่ใช่ขาของ FV) ขึ้นกับความสำเร็จของ occupancy recovery และการคุมสัดส่วนหนี้ให้ไม่เพิ่มขึ้นอีก ความเสี่ยงหลักคือ office sector อาจฟื้นตัวช้ากว่าคาดหรือ leverage สูงกดดันความยืดหยุ่นทางการเงิน"
+    "note": "การคาดการณ์อิง FFO/หุ้น (ฐาน TTM $7.01) เพราะ REIT มีค่าเสื่อมสูง Base ให้ผลตอบแทนรวมราว {{scn.base.ret}} ใน 3 ปี Exit P/FFO เป็นสมมติฐานของฉาก ({{scn.bear.exit}} / {{scn.base.exit}} / {{scn.bull.exit}}) เทียบประวัติ FY2021–FY2025 ที่ 8.3–16.6x มัธยฐาน 10.1x Base จึงตั้งต่ำกว่ามัธยฐาน ผู้บริหารคาดว่า FFO ปี 2027 จะโตต่อ (ยังไม่ให้ไกด์แดนซ์) โดยมีแรงกดจากดอกเบี้ยและการขายสินทรัพย์"
   },
   "analyst": {
-    "target": 76.7,
+    "target": 71.8,
     "n": 20,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "กราฟเริ่มที่ $71.19 (ต.ค. 2568) ทำจุดสูงสุดของช่วงที่ $72.36 (พ.ย. 2568) ก่อนร่วงต่อเนื่องจากความกังวลเรื่อง office sector headwinds, อัตราดอกเบี้ยสูง และ leverage ที่ขยับขึ้น จนแตะจุดต่ำสุดของช่วงที่ $51.90 (มี.ค. 2569) ใกล้ 52-week low ที่ $49.72 จากนั้นฟื้นตัวหลัง Q1 และ Q2 2569 FFO ออกมาดีกว่าไกด์แดนซ์ (Q2 $1.78 เหนือกลางไกด์แดนซ์ $0.08) occupancy ไต่ขึ้นเป็น 88.4% และบริษัทปรับกลางไกด์แดนซ์ FY2026 ขึ้น กราฟขึ้นไปที่ $70.12 (ก.ค. 2569) ก่อนพักตัวลงมาที่ระดับ {{px}} ณ {{priceDate}} ผลตอบแทนตลอดช่วง 12 เดือนของกราฟราว −11%",
-    "valuation": "<b>หมายเหตุ:</b> FV รอบนี้จัดใหม่เหลือ 2 ตระกูลที่ตรวจซ้ำได้: (1) P/E ด้วยมัธยฐานย้อนหลังของ BXP เอง 37.1x และ (2) DDM (r 7.6%, g 2.0%) ผลต่างกัน ~1.35 เท่า (ต่ำกว่า 2.0 เท่า จึงเฉลี่ยตรง ๆ ได้) ขา P/FFO 10.5x และ P/AFFO 14x ของรอบก่อนถูกถอดออกจาก FV เพราะเป็นตัวคูณที่ตั้งเองโดยไม่มีมัธยฐานที่วัดได้ และ AFFO ~76% ของ FFO เป็นค่าประมาณที่ตรวจซ้ำไม่ได้ (สองขานั้นคือตระกูล FFO เดียวกัน) เก็บไว้เป็นบริบท: บนกลางไกด์แดนซ์ FY2026 ($7.02) ตลาดซื้อขายที่ P/FFO ราว 9.0x เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}, เรตติ้ง Buy) ใช้เป็นแค่การตรวจความสอดคล้อง ไม่ใช่ขาของ FV FV เฉลี่ย {{fv}} ใกล้เคียงราคาตลาด แสดงว่าตลาดตีราคา BXP ไว้ใกล้มูลค่าที่เหมาะสมท่ามกลาง office sector headwinds ที่ยังไม่คลี่คลายเต็มที่",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่า Fair Value ({{fv}}) เล็กน้อย และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ ({{analyst.target}} — เรตติ้ง Buy) ไม่มี margin of safety เหลือ ต้องรอราคาย่อลงมาที่โซน MOS 20% ({{mos20}}) จึงจะเริ่มมี MOS ที่น่าสนใจสำหรับนักลงทุนเน้นคุณค่า",
-    "mos": "<b>แทบไม่มี Margin of Safety</b><br>ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} เล็กน้อย ({{mos}}) — ใกล้เคียงมูลค่าที่แท้จริง เหมาะกับการรอทยอยสะสมมากกว่าซื้อ ณ ราคาปัจจุบัน",
-    "verdictHeadline": "Fairly Valued — Trophy Office REIT คุณภาพสูงสุด แต่ยังไม่มีส่วนเผื่อความปลอดภัย",
-    "verdictBody": "BXP, Inc. (เดิมชื่อ Boston Properties) คือเจ้าของอาคารสำนักงานเกรด A คุณภาพสูงที่สุดในสหรัฐฯ ครอบคลุมทำเลใจกลางเมืองสำคัญ 6 แห่ง (Boston, NYC, SF, DC, Seattle, LA) ด้วย occupancy 88.4% ที่ฟื้นตัวต่อเนื่องดีกว่าค่าเฉลี่ยตลาด office ทั่วสหรัฐฯ แม้เผชิญแรงกดดันเชิงโครงสร้างจาก hybrid work และ leverage ที่ขยับสูงขึ้น (Net Debt/EBITDAre 8.50x) ราคาหุ้นฟื้นตัวจากจุดต่ำสุดของช่วง $51.90 (มี.ค. 2569) มาอยู่ที่ {{px}} สูงกว่า Fair Value เฉลี่ย 2 วิธีที่ {{fv}} (P/E มัธยฐานย้อนหลัง + DDM) เล็กน้อย ให้ MOS {{mos}} — ไม่มีส่วนเผื่อความปลอดภัย เหมาะสำหรับนักลงทุนระยะยาวที่เชื่อมั่นใน flight-to-quality trend มากกว่านักลงทุนที่มองหาส่วนต่างราคาระยะสั้น",
-    "strategy": "ราคาปัจจุบันใกล้เคียง fair value แล้ว ไม่ใช่จุดเข้าที่มี margin of safety — รอทยอยสะสมที่ <{{mos20}} (MOS 20%) หรือ deep value ที่ <{{mos30}} (MOS 30%, ต่ำกว่า 52wk low) เหมาะกับนักลงทุนเน้นคุณภาพ trophy asset ถือยาว 3-5 ปี รับปันผล yield ~4.43% ระหว่างรอ office sector ฟื้นตัวเต็มที่ ไม่เหมาะกับนักลงทุนที่ต้องการ margin of safety สูงหรือหลีกเลี่ยงความเสี่ยง leverage",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา/เป้า analyst/EPS), BXP Inc. Q4/FY2025 และ Q2 2026 ผลประกอบการ + SEC 8-K (FFO/occupancy/same-store NOI/leverage), Yahoo Finance (ราคารายเดือน), วันที่ข้อมูล: {{priceDate}}"
+    "chart": "ในรอบ 52 สัปดาห์ราคาเคลื่อนในกรอบ {{range52w.lo}}–{{range52w.hi}} ท่ามกลางความกังวลเรื่องอุปสงค์ออฟฟิศ ดอกเบี้ย และหนี้สูง ขณะที่พื้นฐานดีขึ้น: Q3 2569 FFO $1.89 สูงกว่ากลางไกด์แดนซ์ occupancy 89.4% และปรับไกด์แดนซ์ FFO ปี 2026 ขึ้น ราคาล่าสุด {{px}} ณ {{priceDate}}",
+    "valuation": "<b>หมายเหตุ:</b> FV ใช้ 2 ขาคนละตระกูล: (1) P/FFO มัธยฐานย้อนหลังของ BXP 10.1x บน FFO TTM $7.01 = {{leg1}} และ (2) DDM (r 7.6%, g 2.0%) = {{leg2}} ต่างกันราว 1.4 เท่า (ต่ำกว่าเกณฑ์ 2 เท่า จึงเฉลี่ย) เพราะตลาดในอดีตให้ตัวคูณ FFO สูงกว่าที่ปันผลหลังลดเหลือปีละ $2.80 รองรับได้ รอบนี้เปลี่ยนขาตลาดจาก P/E บน GAAP EPS มาเป็น P/FFO เพราะกำไร GAAP ของ REIT ถูกบิดด้วยค่าเสื่อม การด้อยค่า และกำไรจากการขายสินทรัพย์ (EPS TTM {{eps}}) ความไว: DDM ที่ r 7.1%–8.1% ให้ราว $56.0–46.8 ทำให้ FV ราว $63.4–58.8 · ขา P/FFO ที่ตัวคูณ 8.3x–12.6x (ปี 2023 และ 2022) ให้ราว $58–88 ทำให้ FV ราว $55–70 ไม่ใช้ DCF เป็นขา เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}, Buy) เป็นแค่การตรวจความสอดคล้อง",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) และเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} โซนที่มี MOS 20% อยู่ที่ {{mos20}}",
+    "mos": "<b>ยังไม่มี Margin of Safety ที่เพียงพอ</b><br>ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) เหมาะกับการรอราคาย่อมากกว่าซื้อทันที",
+    "verdictHeadline": "Fairly Valued — พื้นฐานดีขึ้นต่อเนื่อง แต่ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictBody": "BXP, Inc. (เดิมชื่อ Boston Properties) เป็นเจ้าของอาคารสำนักงาน Class A ในเมืองหลัก 6 แห่งของสหรัฐฯ งบ Q3 2569 ดีขึ้นชัด: FFO $1.89 (ปีก่อน $1.74) occupancy 89.4% ไกด์แดนซ์ FFO ปี 2026 ปรับเป็น $7.06–7.08 และ Net Debt/EBITDAre ลดเหลือ 7.52x แต่หนี้ยังสูงและมีก้อนใหญ่ครบกำหนดปี 2027 ที่ดอกเบี้ยใหม่น่าจะแพงกว่าเดิม ราคา {{px}} เทียบ FV {{fv}} (P/FFO มัธยฐานย้อนหลัง + DDM) ให้ MOS {{mos}} ตลาดตีราคาไว้ใกล้มูลค่าที่ประเมินได้",
+    "strategy": "รอทยอยสะสมที่ <{{mos20}} (MOS 20%) หรือที่ <{{mos30}} (MOS 30%) เหมาะกับผู้ลงทุนระยะยาวที่เชื่อใน flight-to-quality และรับ yield ราว {{yield}} จับตาการ refinance หนี้ปี 2027 และความคืบหน้าการขายสินทรัพย์ ไม่เหมาะกับผู้ที่หลีกเลี่ยงความเสี่ยง leverage",
+    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา/เป้า analyst/EPS), Yahoo Finance (ราคารายเดือน), BXP Q3 2026 และ Q4 2025 earnings release/supplemental (SEC 8-K), Q3 2026 earnings call transcript (The Motley Fool), ประกาศปันผล 17 ธ.ค. 2569, วันที่ข้อมูลราคา: {{priceDate}}"
   },
   "text": {
-    "valHint": "2 วิธี — P/E (มัธยฐานย้อนหลัง) + DDM · P/FFO/P/AFFO เป็นบริบท",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/E มัธยฐานย้อนหลัง (ช่วงกว้าง 17.6–50.1x และ GAAP EPS ของ REIT บิดเบือนจากค่าเสื่อม), Exit P/FFO ของสถานการณ์, อัตราเติบโต (g) และผลตอบแทนที่ต้องการ (r)"
+    "valHint": "2 วิธี — P/FFO (มัธยฐานย้อนหลัง) + DDM",
+    "chartHint": "ราคารายเดือนรอบปี",
+    "disclaimerAssump": " P/FFO มัธยฐานย้อนหลัง (ช่วงกว้าง 8.3–16.6x), Exit P/FFO ของสถานการณ์, อัตราเติบโต (g) และผลตอบแทนที่ต้องการ (r)"
   },
   "catalysts": [
-    "<b>พอร์ต Trophy Class A คุณภาพสูงสุด:</b> ~53M ตร.ฟุต ในทำเลใจกลางเมืองสำคัญ 6 แห่ง (Boston, NYC, SF, DC, Seattle, LA) occupancy 88.4% สูงกว่าค่าเฉลี่ยตลาด office ทั่วสหรัฐฯ ที่ราว 80%",
-    "<b>Flight-to-quality:</b> บริษัทใหญ่ทยอยย้ายไปอาคารเกรด A คุณภาพสูงเพื่อดึงพนักงานกลับออฟฟิศ (RTO) BXP ได้ประโยชน์โดยตรงจาก leasing spread ที่เป็นบวกต่อเนื่อง",
-    "<b>Life science diversification:</b> มีพอร์ต life science lab เสริม (Cambridge, South SF) ที่ demand แข็งแกร่งกว่า office ทั่วไป ช่วยกระจายความเสี่ยง",
-    "<b>Same-store NOI guidance ปรับขึ้น:</b> FY2026 เป็น +1.4% ถึง +2.4% (ไกด์แดนซ์รอบ Q1) สะท้อน leasing momentum และ occupancy ที่กำลังไต่ขึ้นต่อเนื่อง",
-    "<b>Payout ต่ำ (~40% ของ FFO):</b> เหลือพื้นที่มากสำหรับขึ้นปันผลหรือ buyback หากกระแสเงินสดแข็งแรงขึ้นในอนาคต",
-    "<b>Q2 2569 ผลงานดีกว่าคาด:</b> FFO $1.78 เหนือกลางไกด์แดนซ์ $0.08 (เทียบ $1.71 ปีก่อน) occupancy 88.4% (+100bps QoQ) และปรับกลางไกด์แดนซ์ FFO เต็มปี 2569 ขึ้น $0.05 เป็น $7.02"
+    "<b>Occupancy ฟื้นเร็วกว่าเป้า:</b> in-service 89.4% (+100bps QoQ) leased 91.9% ผู้บริหารคาดราว 90% ปลายปี 2026 และดีขึ้นต่อในปี 2027",
+    "<b>สัญญาเช่ารอเริ่ม:</b> ช่องว่าง leased กับ occupied 250bps (ราว 1.1M ตร.ฟุต) Q3 เซ็นเช่าราว 1.2M ตร.ฟุต อายุเฉลี่ย 10.3 ปี",
+    "<b>ไกด์แดนซ์ปรับขึ้น:</b> FFO ปี 2026 $7.06–7.08 และ same-property NOI +2.35% ถึง +2.75%",
+    "<b>ขายสินทรัพย์ลดหนี้:</b> เป้ารับเงินสุทธิ $1.9B ภายในปี 2028 และอยู่ระหว่างเจรจาขาย Times Square Tower (สัดส่วน 55%) ตามการประชุมผลประกอบการ Q3",
+    "<b>343 Madison:</b> เช่าแล้ว 56% กำหนดส่งมอบปี 2029 มีเงินกู้ก่อสร้าง $1.2B และขายสัดส่วน 10.6% ให้พันธมิตรแล้ว"
   ],
   "risks": [
-    "<b>Office secular headwinds:</b> hybrid/remote work ยังกดดัน demand พื้นที่ออฟฟิศทั่วอุตสาหกรรม แม้ BXP ทำผลงานดีกว่าตลาด occupancy โดยรวมยังต่ำกว่ายุคก่อนโควิดมาก (86-87% vs 92%+ historically)",
-    "<b>Leverage เพิ่มขึ้นต่อเนื่อง:</b> Net Debt/EBITDAre ขยับจาก 7.86x เป็น 8.50x (Q1'26) สูงกว่าเกณฑ์ investment-grade ทั่วไป (3-5x) เพิ่มความเสี่ยงหากต้อง refinance หนี้ก้อนใหญ่ในช่วงดอกเบี้ยสูง",
-    "<b>FFO หดตัว YoY ในปี 2568:</b> FFO/share ลดจาก $7.10 (FY24) เหลือ $6.85 (−3.5%) จาก lease expiration/downtime แม้ไกด์แดนซ์ FY26 กลับมาโตเล็กน้อย",
-    "<b>Lease rollover risk:</b> สัญญาเช่าขนาดใหญ่หมดอายุต่อเนื่องในบางตลาดหลัก (โดยเฉพาะ SF/DC ที่ demand ฟื้นช้ากว่า Boston/NYC) อาจกดดัน releasing spread เป็นลบ",
-    "<b>อัตราดอกเบี้ยสูง:</b> กดดันต้นทุนการเงินและ cost of capital สำหรับ redevelopment หรือ acquisition ใหม่",
-    "<b>Margin of Safety แทบไม่มี ({{mos}}):</b> ราคาปัจจุบันสูงกว่า Fair Value เล็กน้อย แทบไม่มีส่วนเผื่อรองรับความผิดพลาดของสมมติฐาน"
+    "<b>Refinance ปี 2027:</b> จำนองอาคาร GM Building $2.3B (ส่วน BXP ราว $1.4B ดอกเบี้ย 3.6%) ครบ มิ.ย. 2027 และยังมีหุ้นกู้ $750M กับเงินกู้ Colorado Center ครบในปีเดียวกัน ต้นทุนดอกเบี้ยใหม่น่าจะสูงขึ้น",
+    "<b>Leverage สูง:</b> Net Debt/EBITDAre 7.52x หนี้ตามสัดส่วน BXP ราว $16.3B ณ 30 ก.ย. 2569",
+    "<b>Dilution จากการขายสินทรัพย์:</b> ผู้บริหารประเมินกระทบ FFO ปี 2027 ราว $0.08/หุ้น และอีกราว $0.06 หากขาย Times Square Tower",
+    "<b>Office secular headwinds:</b> hybrid work ยังกดอุปสงค์ออฟฟิศ occupancy 89.4% ยังต่ำกว่าระดับ stabilized ราว 93–94% ที่ผู้บริหารระบุ",
+    "<b>การด้อยค่าและปันผล:</b> 9M 2569 บันทึกด้อยค่า $18.0M และปันผลถูกลดจาก $0.98 เป็น $0.70 ต่อไตรมาสในปี 2568",
+    "<b>Margin of Safety ({{mos}}):</b> แทบไม่มีส่วนเผื่อรองรับความผิดพลาดของสมมติฐาน"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $1.86 (TTM, GAAP diluted) × P/E 37.1x (มัธยฐานของ BXP เอง FY2021–FY2025 · ตัด FY2024 ที่ EPS เกือบศูนย์ · ช่วง 17.6–50.1x กว้าง) — GAAP EPS ของ REIT บิดเบือนจากค่าเสื่อม จึงถ่วงเท่า DDM ไม่มากกว่า",
-      "D₁ = ปันผล $2.80 × (1+g); g 2.0% (สอดคล้องแนวโน้ม FFO กลับมาโตหลังหดตัวปี 2568), r 7.6% (required return REIT เสี่ยงปานกลาง-สูงจาก leverage) → $2.80×1.02/(7.6%−2.0%)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~{{analyst.target}} (Buy, 20 สำนัก)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "FFO −2%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$6.61/sh"
-          ],
-          [
-            "Exit P/FFO",
-            "7.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.40"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +2%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$7.45/sh"
-          ],
-          [
-            "Exit P/FFO",
-            "9.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.55"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +4%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$7.90/sh"
-          ],
-          [
-            "Exit P/FFO",
-            "11.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.75"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      49.55,
-      67.05,
-      86.86
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • FFO ฐาน ~$7.02/หุ้น • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา BXP",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ]
-  },
-  "_sig": "sha256:0e22a5a6bbf426dcf6f8a277c02dcb46f4346633fc77ebe10f2d0173fa63b70d"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "P/FFO ย้อนหลังของ BXP (ราคาเฉลี่ยรายปี ÷ FFO/หุ้น diluted)",
+      "headers": [
+        "ปีงบ",
+        "ราคาเฉลี่ย",
+        "FFO/หุ้น",
+        "P/FFO"
+      ],
+      "rows": [
+        [
+          "FY2021",
+          "$109.04",
+          "$6.56",
+          "16.6x"
+        ],
+        [
+          "FY2022",
+          "$94.91",
+          "$7.53",
+          "12.6x"
+        ],
+        [
+          "FY2023",
+          "$60.61",
+          "$7.28",
+          "8.3x"
+        ],
+        [
+          "FY2024",
+          "$70.38",
+          "$7.10",
+          "9.9x"
+        ],
+        [
+          "FY2025",
+          "$69.43",
+          "$6.85",
+          "10.1x"
+        ],
+        {
+          "kind": "note",
+          "text": "มัธยฐาน 10.1x · ตัดปี 2021 (ก่อนดอกเบี้ยขาขึ้น) มัธยฐาน 4 ปีที่เหลือ ~10.0x"
+        }
+      ]
+    }
+  ],
+  "_sig": "sha256:7f0ae23e37dbed043a3e19c11b2fe057c09c7321c43428c1efde2c1d98931e26"
 }
