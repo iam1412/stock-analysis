@@ -7,18 +7,19 @@
   "meta": {
     "company": "McCormick & Company, Incorporated",
     "exchange": "NYSE",
-    "sub": "ผู้นำเครื่องเทศ/เครื่องปรุงรสระดับโลก • Consumer (McCormick, French's, Frank's RedHot, Cholula) • Flavor Solutions (B2B รสชาติให้ผู้ผลิตอาหาร/ร้านอาหาร) • Dividend King",
+    "sub": "ผู้นำเครื่องเทศ/เครื่องปรุงรสระดับโลก • Consumer (McCormick, French's, Frank's RedHot, Cholula) • Flavor Solutions (รสชาติให้ผู้ผลิตอาหาร/ร้านอาหาร) • อยู่ระหว่างดีลรวมกิจการ Unilever Foods",
     "headerTags": [
       "Consumer Staples",
       "Spices & Flavor"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "McCormick Investor Relations",
-      "Macrotrends"
+      "McCormick earnings release 1 ต.ค. 2569 (Finviz)",
+      "SEC Form S-4 17 ธ.ค. 2569",
+      "UK CMA"
     ],
     "themeLegacy": {
       "accent": "#B81E2D",
@@ -34,6 +35,9 @@
       "updated": "2026-09-21T16:19:45+07:00",
       "v2Hash": "5fa6d4d12409",
       "prevHash": "a773187be726"
+    },
+    "litReasons": {
+      "$53.72": "ราคาปิดก่อนประกาศดีล 30 มี.ค. 2569 ตาม Form S-4 (ค่าในอดีต)"
     }
   },
   "market": {
@@ -96,14 +100,14 @@
     }
   },
   "fundamentals": {
-    "eps": 3.09,
-    "dps": 1.92,
-    "bvps": 26.02,
-    "shares": 268851552,
+    "eps": 3.18,
+    "dps": 2.04,
+    "bvps": 26.03,
+    "shares": 269064479,
     "epsForward": 3.09,
     "peAvg5y": 31.1,
     "roe": 14.2,
-    "revenue": 7390000000,
+    "revenue": 7686000000,
     "grossMargin": 38.9,
     "beta": 0.4,
     "fy": {
@@ -111,27 +115,32 @@
       "netIncome": 789000000,
       "eps": 2.93
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP EPS FY2025)",
+      "label": "P/E × EPS adj. FY2026 (กลางกรอบ guidance)",
       "inputs": {
-        "multiple": 25.1,
+        "multiple": 24.5,
         "multipleSource": "author",
-        "base": "epsFy"
+        "base": "epsForward"
       },
-      "family": "market"
+      "family": "market",
+      "role": "fv",
+      "note": "24.5x = ราคาเฉลี่ยปี FY2025 ÷ adj. EPS FY2025 ซึ่งต่ำสุดใน 5 ปีบัญชี (FY2021–25 อยู่ระหว่าง 24.5–35.4x มัธยฐาน 28.5x) เลือกจุดต่ำสุดเพราะตลาดให้ตัวคูณหุ้นอาหารลดลงต่อเนื่อง · ฐานกำไรและตัวคูณเป็น adjusted ทั้งคู่ · ไม่ใช่ตัวคูณปัจจุบัน"
     },
     {
       "method": "ddm",
       "label": "DDM / Gordon Growth",
       "inputs": {
         "g": 4,
-        "r": 7.5
+        "r": 7.5,
+        "d1": 2.04
       },
-      "family": "rg"
+      "family": "rg",
+      "role": "fv",
+      "note": "D₁ = ปันผลที่ประกาศใหม่ไตรมาสละ 0.51 ดอลลาร์ × 4 · g 4% และ r 7.5% เป็นสมมติฐานของเราเอง"
     }
   ],
   "fvWeights": null,
@@ -151,20 +160,20 @@
       "beta"
     ],
     "notes": {
-      "mcap": "268.85M shares (รวมทุกคลาส)",
-      "peForward": "EPS FY26E {{eps}} · TTM GAAP 8.1x บิดเบือนจากกำไรพิเศษ",
-      "peAvg5y": "FY21–25 ช่วง 25.1–35.5x · de-rate ต่อเนื่อง",
-      "pbv": "BVPS ~{{bvps}}",
-      "netIncomeFy": "EPS (GAAP dil.) {{epsFy}} (+0.3% YoY)",
-      "epsFy": "TTM GAAP $6.01 รวมกำไรพิเศษ Q1 FY26 (EPS $3.77) — ไม่ใช่ฐานปกติ",
-      "bvps": "Q2 FY26 (StockAnalysis) · goodwill ~$6.3B",
-      "roe": "TTM 24.7% รวมกำไรพิเศษ · goodwill กดค่า",
-      "revenue": "+9.5% YoY · TTM (FY25 $6.84B)",
-      "grossMargin": "TTM · Operating Margin 16.5% · FCF $1.02B (~$3.79/หุ้น)",
-      "yield": "Dividend King 102 ปีต่อเนื่อง",
-      "beta": "defensive staple · ผันผวนต่ำ"
+      "mcap": "269.06M หุ้น (รวมทุกคลาส)",
+      "peForward": "adj. EPS FY2026 กลางกรอบ guidance · ปีบัญชีปิด 30 พ.ย. ยังไม่ประกาศผล",
+      "peAvg5y": "ฐาน GAAP FY2021–25 ช่วง 25.1–35.5x · ฐาน adjusted มัธยฐาน 28.5x",
+      "pbv": "BVPS {{bvps}} ณ 31 ส.ค. 2569",
+      "netIncomeFy": "FY2025 · EPS GAAP {{epsFy}}",
+      "epsFy": "GAAP TTM สูงกว่ามากเพราะกำไรจากการวัดมูลค่าใหม่ของ McCormick de Mexico",
+      "bvps": "goodwill ราว $6.3B · สินทรัพย์ไม่มีตัวตนราว $5.0B",
+      "roe": "FY2025 (ค่า TTM สูงกว่าเพราะกำไรพิเศษ)",
+      "revenue": "TTM ถึง 31 ส.ค. 2569 · +13.2% YoY ส่วนใหญ่จาก Mexico",
+      "grossMargin": "TTM",
+      "yield": "ขึ้นปันผลต่อเนื่อง 41 ปี",
+      "beta": "หุ้นสินค้าจำเป็น"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · FY พ.ย. 2568 · Q2 FY26 (พ.ค. 2569)"
+    "hint": "ข้อมูลงบถึง Q3 FY26 (สิ้น 31 ส.ค. 2569) · บนฐาน McCormick ปัจจุบัน ไม่รวม Unilever Foods"
   },
   "scenarios": {
     "years": 3,
@@ -174,156 +183,106 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 4,
-        "exitMultiple": 18,
-        "divCum": 5.76,
-        "desc": "growth ชะลอ tariff กด margin"
+        "growth": 0,
+        "exitMultiple": 13,
+        "divCum": 6.12,
+        "desc": "กำไรต่อหุ้นไม่โต ดีลและหนี้กดตัวคูณลง"
       },
       {
         "growth": 6,
         "exitMultiple": 20,
-        "divCum": 5.76,
-        "desc": "volume ฟื้น + pricing + de Mexico"
+        "divCum": 6.12,
+        "desc": "volume ฟื้น + pricing + Mexico"
       },
       {
         "growth": 8,
         "exitMultiple": 22,
-        "divCum": 5.76,
-        "desc": "re-rating + GLP-1 tailwind + acquisitions"
+        "divCum": 6.12,
+        "desc": "ดีลสำเร็จตามแผน ตลาดให้ตัวคูณกลับ"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์อิง EPS ฐาน {{eps}} (FY26E consensus StockAnalysis) · ปันผลสมมติ {{dps}}/ปีคงที่ (รวม 3 ปี ~$5.76 · ไม่รวมใน % ผลตอบแทน) · P/E ออก 18/20/22x ต่ำกว่ามัธยฐานย้อนหลัง 31.1x (ช่วง 25.1–35.5x) เพื่อความอนุรักษ์นิยม · Bear case ให้ {{scn.bear.ret}} จาก P/E ปัจจุบันที่ต่ำ · ยังไม่รวมผลของดีล Unilever Foods (ทั้ง EPS dilution/หนี้/synergies)"
+    "note": "ฉากคิดบนฐาน McCormick เดี่ยว เริ่มจาก adj. EPS TTM {{baseEps}} · ไม่ใช่ประมาณการของบริษัทรวมหลังดีล · อัตราโตและตัวคูณออก 13/20/22x เป็นสมมติฐานของเราเอง · ปันผลสมมติคงที่ {{dps}} ต่อปี ไม่รวมใน % ผลตอบแทน"
   },
   "analyst": {
-    "target": 60.23,
-    "n": null,
+    "target": 54.09,
+    "n": 16,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา MKC ลดลงจาก $64.16 (ต.ค. 68) · ช่วง ต.ค. 68–ก.พ. 69 แกว่งในกรอบ $62–$71 (สูงสุด $71.04 ก.พ. 69) ก่อนดิ่งแรงใน มี.ค. 69 เหลือ $50.44 · จุดต่ำสุดรอบปี $47.37 ใน พ.ค. 69 (highlight) ก่อนแกว่ง $50–$54 และมาอยู่ที่ {{px}} ใน ก.ย. 69 · ช่วงหลังมีข่าวดีลเข้าซื้อกิจการอาหารของ Unilever (ดูหมวด 7) และ regulator อังกฤษเปิดตรวจสอบ — ไม่ยืนยันว่าเป็นสาเหตุเดียวของราคา · ราคาปัจจุบันอยู่ต่ำกว่า Fair Value {{fv}} และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}}",
-    "valuation": "2 วิธีต่างตระกูล (P/E ตัวคูณมาจากประวัติจริง · DDM ใช้ r/g ที่เราสมมติ) ให้ค่า {{fvLow}}–{{fvHigh}} ห่างกัน ~1.3 เท่า จึงเฉลี่ยได้ตามกฎ · ขา P/E อ่อนไหวมาก: ถ้าใช้ 20x แทน 25.1x มูลค่ารวมจะเหลือ ~$57.8 (ส่วนเผื่อเหลือราว 16 เปอร์เซ็นต์) ⇒ ผลขึ้นกับว่าตลาดคืน P/E ให้แค่ไหนหลังดีลควบรวม · ไม่ใช้ EPS TTM $6.01 เพราะรวมกำไรพิเศษ Q1 FY26 (~$1.0B ตามงบรายไตรมาส StockAnalysis — ยังไม่ได้ตรวจสาเหตุจากเอกสารบริษัท) · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (15 ราย) ไม่ใช่ขาของ FV เป็นแค่จุดเทียบ · DDM หนุน thesis Dividend King (yield ~3.9% + g 4%)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) · ขณะนี้อยู่ในช่วงระหว่างโซน MOS 30% ({{mos30}}) กับ MOS 20% ({{mos20}}) · ราคาต่ำสุดรอบปี $47.37 ใน พ.ค. 69 · นักวิเคราะห์ 15 รายเฉลี่ยเป้า {{analyst.target}} (ช่วง $52–$75) ต่ำกว่า FV ของเรา เพราะขา P/E ของเราใช้ตัวคูณประวัติ 25.1x",
-    "mos": "MOS ระดับดี (≥20%) — แต่ FV พึ่งตัวคูณ P/E 25.1x ที่ไวต่อสมมติฐาน (ที่ 20x ส่วนเผื่อเหลือราว 16 เปอร์เซ็นต์) จึงเหมาะทยอยสะสม ไม่ใช่ all-in · yield ~3.9%",
-    "verdictHeadline": "McCormick: Dividend King ถูกกดราคา — Value/Income Play คุณภาพสูง",
-    "verdictBody": "McCormick ผู้นำเครื่องเทศ/flavor ระดับโลกที่มีแบรนด์แข็ง (McCormick, French's, Frank's RedHot, Cholula) ราคาลดลงในรอบปี · EPS GAAP TTM $6.01 บิดเบือนจากกำไรพิเศษ Q1 FY26 จึงใช้ EPS FY2025 {{epsFy}} และ FY26E {{eps}} · fundamental: Dividend King 102 ปี, Flavor Solutions B2B sticky, FCF TTM ~$1.02B · Fair Value {{fv}} (MOS {{mos}}) เฉลี่ยจาก P/E (ตัวคูณต่ำสุดที่วัดได้ 25.1x) กับ DDM ต่างตระกูลกัน แต่ไวต่อตัวคูณ (ที่ 20x ส่วนเผื่อเหลือราว 16 เปอร์เซ็นต์) · ดีลอาหาร Unilever ยังไม่รวมในตัวเลข · นักวิเคราะห์ 15 ราย เป้าเฉลี่ย {{analyst.target}} ต่ำกว่า FV",
-    "strategy": "ทยอยสะสมที่ราคาต่ำกว่า {{fv}} สำหรับ value/income investor ที่ต้องการ yield ~3.9% · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} (ราคาปัจจุบันอยู่ในโซนนี้) · ไม่เหมาะสำหรับ growth investor ที่คาด P/E re-rating เร็ว เพราะ organic growth ยังช้า ~2–3% และดีลควบรวมยังมีความไม่แน่นอน",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com / Yahoo Finance / McCormick Investor Relations / Macrotrends · ราคา ณ {{priceDate}}"
+    "chart": "ราคา {{chg}} อยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · ระหว่างรอบปีมีการประกาศดีลรวมกิจการ Unilever Foods (31 มี.ค. 2569) โดยราคาหุ้นมีสิทธิออกเสียงก่อนประกาศ (30 มี.ค.) อยู่ที่ {{lit:$53.72}} ตาม Form S-4 · ไม่ยืนยันว่าดีลเป็นสาเหตุเดียวของการอ่อนตัว",
+    "valuation": "ฐานมูลค่าคือ McCormick ปัจจุบันตามงบที่รายงาน ไม่รวม Unilever Foods · ใช้ 2 วิธีต่างตระกูล: P/E จากประวัติของหุ้นเอง กับ DDM ซึ่ง r และ g เป็นสมมติฐานของเรา ได้กรอบ {{fvLow}}–{{fvHigh}} · จุดอ่อนคือตัวคูณ 24.5x มาจากช่วงที่ตลาดให้ราคาหุ้นอาหารสูง: มัธยฐาน P/E 5 ปีของบริษัทอาหาร 7 ราย (GIS, KHC, CPB, HSY, CAG, HRL, MDLZ) อยู่ที่ 20.3x ช่วง 15.7–26.4x (ฐาน GAAP ใช้เป็นบริบท) ถ้าใช้ 20.3x ค่า FV จะอยู่ราว 60 ดอลลาร์ · DDM ที่ r 7.0% หรือ 8.0% ให้ FV รวมราว 72 หรือ 63 ดอลลาร์ · ผลของดีลอยู่ในตารางด้านล่าง",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ 16 รายอยู่ที่ {{analyst.target}} ต่ำกว่า FV ของเรา สะท้อนว่าตลาดให้ตัวคูณต่ำกว่าที่เราใช้",
+    "mos": "ส่วนเผื่อบนฐานเดี่ยวคือ {{mos}} แต่ขึ้นกับตัวคูณ P/E ในอดีตและผลของดีลที่ยังวัดได้ไม่ครบ จึงควรมองเป็นส่วนเผื่อที่เปราะ",
+    "verdictHeadline": "McCormick: ต่ำกว่า Fair Value บนฐานเดี่ยว — ดีล Unilever Foods คือตัวแปรใหญ่",
+    "verdictBody": "งบ Q3 FY26 (สิ้น 31 ส.ค. 2569): ยอดขาย $2,024.8M +17.4% (organic +1.9% จากราคา +2.2% และปริมาณ −0.3%) · adjusted operating income $358.5M +22.1% · บริษัทยืนยัน guidance FY2026 adj. EPS 3.05–3.13 · EPS GAAP ไตรมาสนี้ลดลงเพราะค่าใช้จ่ายพิเศษ รวมถึงการด้อยค่าโครงการพริกไทยในมาเลเซีย · Fair Value {{fv}} (MOS {{mos}}) คิดบน McCormick เดี่ยว · หลังดีล ผู้ถือหุ้นเดิมจะเหลือสัดส่วนราว 35% ของบริษัทรวม และหนี้จะเพิ่มขึ้นมาก",
+    "strategy": "ทยอยสะสมได้เมื่อรับความเสี่ยงดีลได้ · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · สิ่งที่ต้องตาม: ผลการพิจารณาของ CMA, มติผู้ถือหุ้นเรื่องออกหุ้น, ต้นทุนหนี้ที่ออกจริง และงบ Q4 FY26 (คาด 21 ม.ค. 2570)",
+    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com / Yahoo Finance / ข่าวผลประกอบการ McCormick 1 ต.ค. 2569 (Finviz) / SEC Form S-4 / UK CMA · ราคา ณ {{priceDate}}"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี"
   },
   "catalysts": [
-    "<b>Dividend King 102 ปี:</b> จ่ายปันผลต่อเนื่องไม่ขาดกว่าศตวรรษ yield ~3.9% ดึงดูด income investor และสะท้อน financial discipline สูง",
-    "<b>Flavor Solutions B2B sticky:</b> สัญญาระยะยาวกับผู้ผลิตอาหาร/ร้านอาหารชั้นนำ switching cost สูง รายได้มั่นคง (~42% ของ revenue)",
-    "<b>Volume recovery + pricing:</b> volume กลับมาเป็นบวกหลังปีที่ผ่านมา pricing power จากแบรนด์ strength รับต้นทุน commodity",
-    "<b>GLP-1 / Health trend tailwind:</b> ผู้บริโภคที่ใช้ GLP-1 ยังต้องการ flavor เข้มข้น (กินน้อยลงแต่อยากอร่อย) = demand หนุน McCormick",
-    "<b>Mexico acquisition + Flavor Solutions:</b> ยอดขาย Q2 FY26 (ไตรมาสสิ้น พ.ค. 69) $1,937M +16.7% YoY (StockAnalysis) · ข่าว 25 มิ.ย. 69 ระบุแรงหนุนจาก Mexico acquisition และ Flavor Solutions",
-    "<b>De-rating opportunity:</b> P/E {{pe}}x บน EPS FY26E เทียบ 25.1–35.5x ใน FY21–25 (มัธยฐาน 31.1x) ขณะรายได้ยังโต = window สะสมสำหรับ value investor (ถ้าดีลควบรวมไม่ทำให้ฐานกำไรเปลี่ยนมาก)"
+    "<b>ผลประกอบการ Q3 FY26:</b> ยอดขาย +17.4% จากการรวม McCormick de Mexico และ organic +1.9% · adjusted gross margin ทั้งปีคาดขยาย 100–120bp",
+    "<b>ดีล Unilever Foods:</b> บริษัทคาดประหยัดต้นทุนราว $600M ต่อปีภายในสิ้นปีที่ 3 และคาดว่า adj. EPS เพิ่มในปีแรกหลังปิดดีล (เป็นเป้าของบริษัท)",
+    "<b>กระแสเงินสด:</b> เงินสดจากการดำเนินงาน 9 เดือน $598.8M เทียบ $420.2M ปีก่อน",
+    "<b>ปันผล:</b> ประกาศขึ้นเป็นไตรมาสละ 0.51 ดอลลาร์ (จ่าย 11 ม.ค. 2570) ต่อเนื่องปีที่ 41",
+    "<b>Flavor Solutions:</b> ยอดขาย Q3 $809M +8% โดย organic +3.0% และปริมาณยังเป็นบวก"
   ],
   "risks": [
-    "<b>Organic growth ช้า ~2–3%:</b> market saturation ในตลาดพัฒนาแล้ว + consumer staples growth ต่ำเชิงโครงสร้าง อาจไม่ justify P/E re-rating",
-    "<b>ต้นทุน commodity / Tariff:</b> พริกไทย, วานิลลา, pepper มีราคาผันผวน + tariff นำเข้าวัตถุดิบกดดัน gross margin",
-    "<b>Private-label competition:</b> Consumer segment เผชิญ private-label ราคาถูกกว่า โดยเฉพาะในช่วง inflation ที่ผู้บริโภค trade down",
-    "<b>Financial leverage จาก acquisitions:</b> Net Debt ~$4.6B (Q2 FY26), goodwill ~$6.3B จาก total assets ~$16.5B (~38%) จำกัด flexibility ถ้า rates ยังสูง",
-    "<b>ดีลอาหาร Unilever:</b> ตามพาดหัวข่าว StockAnalysis (ก.ย. 69) McCormick วางแผนซื้อกิจการอาหารส่วนใหญ่ของ Unilever คาดปิดปี 2027 เป้า synergies $600M แต่ regulator อังกฤษเปิดตรวจสอบ (16 ก.ย. 69) · เงื่อนไข/การเงินของดีลยังตรวจจากเอกสารต้นทางไม่ได้ในรอบนี้ และตัวเลขในรายงานเป็น standalone",
-    "<b>Consumer confidence:</b> ภาวะเศรษฐกิจชะลอ อาจกด foodservice demand ส่งผลต่อ Flavor Solutions segment"
+    "<b>การเจือจางและหนี้จากดีล:</b> McCormick จ่ายเงินสด $15.7B และออกหุ้นใหม่จนผู้ถือเดิมเหลือราว 35% · บริษัทคาด net leverage ไม่เกินราว 4 เท่า ณ วันปิด และลดเหลือราว 3 เท่าใน 2 ปี",
+    "<b>กฎเกณฑ์การแข่งขัน:</b> CMA ของอังกฤษสรุป Phase 1 (11 พ.ย. 2569) ว่าดีลอาจลดการแข่งขันอย่างมีนัยสำคัญ และจะส่งต่อ Phase 2 หากไม่มีข้อเสนอแก้ไขที่ยอมรับได้ · บริษัทเสนอข้อแก้ไขแล้ว CMA กำลังพิจารณา (สถานะตามหน้าคดี 15 ธ.ค.)",
+    "<b>การควบรวม:</b> การแยกและรวมกิจการข้ามหลายประเทศ คาดปิดกลางปี 2027 ความล่าช้าหรือ synergy ต่ำกว่าเป้าจะกดมูลค่า",
+    "<b>ปริมาณขายอ่อน:</b> volume/mix Q3 ติดลบ 0.3% (Consumer −1.1%) · การเติบโตยังพึ่งการขึ้นราคา",
+    "<b>ต้นทุน:</b> บริษัทระบุว่าเงินคืนภาษีนำเข้าที่รับรู้ใน Q2 จะถูกหักล้างด้วยต้นทุนเงินเฟ้อและการลงทุน"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.93 (FY2025) × P/E 25.1x — 25.1x คือ P/E จริงของ FY2025 (ราคาเฉลี่ยปี $73.60 ÷ EPS $2.93) ซึ่งต่ำสุดใน 5 FY ที่วัดได้ (มัธยฐาน 31.1x ช่วง 25.1–35.5x) · เลือกจุดต่ำสุดเพราะ P/E ลดลงต่อเนื่อง และดีลควบรวม Unilever Foods ทำให้ฐานเปลี่ยน — มาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน",
-      "D₁ = $1.92×1.04; g 4%, r 7.5% (สมมติฐานของเราเอง · คนละตระกูลกับ P/E) → $1.9968÷0.035 ≈ $57.05 (Dividend King จ่าย 102 ปีต่อเนื่อง)"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$60.23 (Buy: 4 Strong Buy · 3 Buy · 8 Hold)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา MKC",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +4%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.48"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.76"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ความไวของ FV ต่อดีล Unilever Foods (สมมติฐานของเรา)",
+      "headers": [
+        "กรณี",
+        "FV ต่อหุ้น (ดอลลาร์)"
+      ],
+      "columns": [
+        {
+          "dp": 0,
+          "unit": "none"
+        },
+        {
+          "dp": 0,
+          "unit": "none"
+        }
+      ],
+      "rows": [
+        [
+          "แผนบริษัท: adj. EPS เพิ่ม 7% (เราเลือกค่ากลางของ mid-to-high single digit) ตัวคูณเดิม",
+          70
+        ],
+        [
+          "EPS ลด 25% ตามสัดส่วน pro forma GAAP FY2025 (2.20 เทียบ 2.93) ตัวคูณเดิม",
+          58
+        ],
+        [
+          "กรณีข้างบน และ r ของ DDM เพิ่มเป็น 8.5% เพราะหนี้สูงขึ้น",
+          51
+        ],
+        [
+          "บริษัทรวม EV/EBITDA 13.8x (ตัวคูณที่ใช้ประกาศดีล) ยังไม่นับ synergy",
+          57
+        ],
+        [
+          "บริษัทรวม EV/EBITDA 12x ยังไม่นับ synergy",
+          46
+        ],
+        [
+          "บริษัทรวม EV/EBITDA 12x นับ synergy $600M เต็มจำนวน",
+          56
         ]
-      },
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.68"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.76"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$3.89"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.76"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      62.56,
-      73.6,
-      85.64
-    ]
-  },
-  "_sig": "sha256:ccd91f59ecfce4e0eb8ddbc51619171255c1a499197e4e5880749a4b34770457"
+      ],
+      "note": "EBITDA รวมปี 2025 ราว $4.7B จากข่าวประกาศดีล · หนี้ pro forma $20.6B หักเงินสดและบวกส่วนได้เสียที่ไม่มีอำนาจควบคุม ≈ $20.8B · หุ้นปรับลด 771M · ตัวเลข pro forma (EPS 2.20 หนี้ และจำนวนหุ้น) อ้างจากบทสรุป Form S-4 ของเว็บ crowdfundedwealth ยังไม่ได้ตรวจกับตาราง pro forma ในเอกสารจริง · เทียบราคาตลาด บริษัทรวมที่ไม่นับ synergy จะต่ำกว่าราคาเมื่อ EV/EBITDA ต่ำกว่าราว 12 เท่า"
+    }
+  ],
+  "_sig": "sha256:e325fb2be5e7282c52bc16097afecb9b6bc8de9468a8d1cf5efb0e28181f393e"
 }
