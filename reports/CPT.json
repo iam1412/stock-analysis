@@ -7,17 +7,17 @@
   "meta": {
     "company": "Camden Property Trust",
     "exchange": "NYSE",
-    "sub": "อพาร์ตเมนต์ให้เช่า ~58,700 ยูนิตใน 15 ตลาด • Sun Belt หลัก: Dallas/Houston (TX), Tampa/Orlando/SE Florida, Phoenix, Denver, Atlanta, Charlotte, Raleigh, Nashville • Washington D.C. Metro • Development pipeline ~$800M–$1B • Dividend เพิ่มต่อเนื่อง 34 ปี",
+    "sub": "อพาร์ตเมนต์ให้เช่า ~57,000 ยูนิตที่เปิดดำเนินการใน 168 โครงการ (30 ก.ย. 2026) • เน้น Sun Belt และ Washington D.C. Metro • ขายพอร์ตแคลิฟอร์เนียแล้ว (ก.ค. 2026) • พัฒนาโครงการเอง",
     "headerTags": [
       "Real Estate · REIT",
       "Residential · Sun Belt"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "SEC EDGAR"
+      "Camden 3Q26 release และ supplement (SEC 8-K)"
     ],
     "themeLegacy": {
       "accent": "#0e9cab",
@@ -94,61 +94,83 @@
   },
   "fundamentals": {
     "dps": 4.24,
-    "shares": 104146188,
-    "eps": 3.07,
-    "ebitda": 889000000,
-    "revenue": 1584000000,
-    "occupancy": 95.5,
+    "shares": 103487000,
+    "eps": 10.7,
+    "epsBasis": "gaap-ttm",
+    "ebitda": 894000000,
+    "netDebt": 3590600000,
+    "revenue": 1573000000,
+    "occupancy": 95.6,
     "beta": 0.81,
-    "epsBasis": "gaap-ttm"
+    "ffoPerShare": 6.86,
+    "ffoBasis": "coreFfo",
+    "ffoForward": {
+      "value": 6.75,
+      "period": "FY2026E",
+      "low": 6.73,
+      "high": 6.77
+    },
+    "pffoAvg5y": 16.2
   },
   "legs": [
     {
       "method": "pffo",
-      "label": "P/FFO Valuation",
+      "label": "P/Core FFO (ประวัติของหุ้นเอง)",
+      "family": "market",
+      "role": "fv",
       "inputs": {
-        "multiple": 16.6,
-        "multipleSource": "peer"
+        "multiple": 16.2,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2025",
+        "multipleRange": [
+          15.8,
+          17.6
+        ]
       },
       "override": {
-        "ffoPerShare": 6.76,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "ffoPerShare": 6.75,
+        "why": "guidance Core FFO FY2026 กลางกรอบ สะท้อนการขายพอร์ตแคลิฟอร์เนียแล้วบางส่วน"
       },
-      "family": "market"
+      "note": "ตัวคูณ = มัธยฐานของราคาเฉลี่ยรายปี ÷ Core FFO/หุ้น ปี 2022–2025 (21.3x, 15.3x, 16.0x, 16.3x) มีเพียง 4 ปีเพราะบริษัทเริ่มรายงาน Core FFO ย้อนถึงปี 2022 · กรอบ = เปอร์เซ็นไทล์ 25–75"
     },
     {
       "method": "ddm",
       "label": "DDM / Gordon Growth",
+      "family": "rg",
+      "role": "fv",
       "inputs": {
         "g": 3.5,
         "r": 7.5
       },
-      "family": "rg"
+      "note": "สมมติฐานของผู้วิเคราะห์ คงจากรอบก่อน · r 7.0% / 8.0% ให้ราว 125 / 98 ดอลลาร์ · g 3.0% ให้ราว 97 ดอลลาร์ (ปันผลรอบล่าสุดขึ้นเพียง ~1% จึงมีความเสี่ยงด้านลง)"
     },
     {
       "method": "declared",
-      "label": "NAV (Asset Value)",
+      "label": "NAV โดยประมาณ (บริบท)",
+      "family": "asset",
+      "role": "context",
       "inputs": {
-        "value": 109,
+        "value": 128.7,
         "basis": "nav"
       },
-      "family": "asset"
+      "note": "NOI ไตรมาส 3 (ไม่รวมส่วนที่จำหน่าย) ×4 ≈ 930M ÷ cap rate 5.5% (สมมติของผู้วิเคราะห์ ไม่มีแหล่งยืนยันระดับ) หัก net debt 3,590.6M หารหุ้นและหน่วย 103.49M · cap rate 6.0% / 6.5% ให้ราว 115 / 104 ดอลลาร์ · ไม่เข้าเฉลี่ย FV"
     }
   ],
   "fvWeights": null,
   "metrics": {
     "cards": [
       "mcap",
+      "pffo",
+      "pffoForward",
+      "pffoAvg5y",
+      "ffoPerShare",
       "custom:0",
-      "custom:1",
+      "ffoPayout",
+      "netDebtEbitda",
       {
         "key": "eps",
         "tone": "neu"
       },
-      "custom:2",
-      "custom:3",
-      "custom:4",
-      "custom:5",
       "revenue",
       {
         "key": "occupancy",
@@ -159,47 +181,23 @@
     ],
     "custom": [
       {
-        "label": "P/FFO (2026E)",
-        "value": "~14.7x",
-        "note": "FFO/sh 2026E ~$6.76 · StockAnalysis estimate",
-        "tone": "neu"
-      },
-      {
-        "label": "P/FFO (2025A)",
-        "value": "~14.6x",
-        "note": "FFO/sh 2025A ~$6.77 · ราคาเฉลี่ยปี 2025 ($112.33) ÷ FFO = 16.6x"
-      },
-      {
-        "label": "Core FFO/sh 2025A",
-        "value": "$6.77",
-        "note": "Revenue FY2025: $1,587M (+2.3% YoY)",
-        "tone": "pos"
-      },
-      {
-        "label": "Core FFO/sh 2026E",
-        "value": "~$6.76",
-        "note": "StockAnalysis forecast (flat vs 2025A)"
-      },
-      {
-        "label": "EBITDA (proxy NOI)",
-        "value": "~$889M",
-        "note": "รายได้ TTM $1,584M × (OpM 17.5% + D&A ~38.5%) · ต่ำกว่า NOI จริงเล็กน้อย (หัก G&A)"
-      },
-      {
-        "label": "Net Debt/EBITDA",
-        "value": "~5.4x",
-        "note": "หนี้ $4,873M − เงินสด $45M = $4,828M ÷ EBITDA proxy $889M",
+        "label": "Core AFFO/หุ้น (TTM)",
+        "value": "5.83",
+        "note": "ดอลลาร์/หุ้น · Q4 2025 1.46 + 9 เดือน 2026 4.37",
         "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "~104.15M shares outstanding (รวมทุกคลาส)",
-      "eps": "บิดเบือนจาก D&A $611M · ไม่ใช้ประเมินมูลค่า",
-      "occupancy": "Sun Belt ภายใต้แรงกดดัน supply wave 2568–2569",
-      "yield": "{{dps}}/sh ปี ($1.06/ไตรมาส) · เพิ่มต่อเนื่อง 34 ปี",
-      "beta": "Volatility ต่ำกว่า S&P · เหมาะ income investor"
+      "mcap": "หุ้นสามัญและหน่วยเทียบเท่า 103.49M (30 ก.ย. 2026)",
+      "ffoPerShare": "Core FFO TTM = Q4 2025 1.76 + 9 เดือน 2026 5.10 ดอลลาร์",
+      "eps": "รวมกำไรขายพอร์ตแคลิฟอร์เนีย (~9.37 ดอลลาร์/หุ้นใน Q3) จึงใช้ประเมินมูลค่าไม่ได้",
+      "netDebtEbitda": "Q3 annualized ตามบริษัท · ค่าเฉลี่ย 9 เดือน = 4.6x",
+      "revenue": "TTM ยังรวมรายได้บางส่วนของทรัพย์สินที่ขายไปแล้ว",
+      "occupancy": "Same property Q3 2026 (Q3 2025: 95.5%)",
+      "yield": "{{dps}}/หุ้น ต่อปี (จ่ายรายไตรมาส)",
+      "beta": "ความผันผวนต่ำกว่าตลาด"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 | REIT — เน้น FFO/Occupancy แทน P/E (GAAP บิดเบือนจาก depreciation)"
+    "hint": "REIT — ใช้ Core FFO แทน EPS (GAAP บิดเบือนจากค่าเสื่อมราคาและกำไรขายทรัพย์สิน)"
   },
   "scenarios": {
     "years": 3,
@@ -209,177 +207,69 @@
     "exitMetric": "pffo",
     "cases": [
       {
-        "growth": 0,
+        "growth": -1,
         "exitMultiple": 14,
         "divCum": 12.72,
-        "desc": "Supply กดต่อเนื่อง · Occupancy ลด · FFO flat",
+        "desc": "ค่าเช่าใหม่ยังติดลบ ดอกเบี้ยสูง cap rate ขยับขึ้น",
         "retNote": "(ไม่รวมปันผล)"
       },
       {
-        "growth": 3,
-        "exitMultiple": 16.6,
-        "divCum": 13.5,
-        "desc": "Supply rolloff ปลาย 2569 · rent growth ฟื้น · FFO +3%",
+        "growth": 2,
+        "exitMultiple": 16.2,
+        "divCum": 13.23,
+        "desc": "อุปทานใหม่ลดลง ค่าเช่าค่อย ๆ ฟื้น ตัวคูณกลับสู่มัธยฐาน",
         "retNote": "(ไม่รวมปันผล)"
       },
       {
-        "growth": 6,
-        "exitMultiple": 19,
-        "divCum": 14.5,
-        "desc": "Rate cut ดัน re-rate · Sun Belt migration accelerates · dev pipeline ROI",
+        "growth": 4,
+        "exitMultiple": 18,
+        "divCum": 13.77,
+        "desc": "ค่าเช่าเร่งตัวหลังรอบก่อสร้างชะลอ และดอกเบี้ยลง",
         "retNote": "(ไม่รวมปันผล)"
       }
     ],
     "exitDp": 1,
     "baseOverride": {
-      "value": 6.76,
-      "why": "ฐานฉากที่ผู้เขียนใช้ (ตัวตั้งที่ขาประเมินพิมพ์)"
+      "value": 6.75,
+      "why": "guidance Core FFO FY2026 กลางกรอบ"
     },
-    "note": "การฉายภาพอิง Core FFO/sh เป็น proxy แทน EPS (เหมาะกว่าสำหรับ REIT) Bear case อิง supply headwind ยาวนานและ P/FFO re-rate ลง; Base case ตาม supply rolloff ปลาย 2569–2570 ที่ consensus คาด; Bull case อิง rate cut + household formation surge จาก Millennial/Gen-Z + development pipeline ROI สูงกว่า cap rate ตลาด ปันผล ~4.3% เป็นหมอนรองในทุก scenario"
+    "note": "ฐานฉาก = Core FFO FY2026 6.75 ดอลลาร์ เติบโตแบบทบต้น 3 ปี · บริษัทบอกว่า earn-in เข้าปี 2027 คาดว่าทรงตัว จึงไม่ใส่การเติบโตสูงในฐาน · อัตราเติบโตและตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์"
   },
   "analyst": {
-    "target": 116.65,
-    "n": null,
+    "target": 108.42,
+    "n": 22,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "CPT เริ่มรอบจากราว $99 ในเดือน ต.ค. 2568 ขึ้นไปยืนแถว $110 ช่วง ธ.ค. 2568 ก่อนถูกกดลงสู่จุดต่ำสุดรายเดือน ~$97.66 ในเดือน มี.ค. 2569 จากความกังวลเรื่องอุปทานอพาร์ทเมนต์ใน Sun Belt จากนั้นฟื้นขึ้นแตะ ~$114.49 ปลาย มิ.ย. 2569 แล้วอ่อนตัวต่อเนื่องสองเดือน กลับมาที่ระดับ {{px}} ในปัจจุบัน ใกล้ต่ำสุดของกรอบ 52 สัปดาห์ ($96.53)",
-    "valuation": "ทั้ง 3 วิธีให้ค่าใกล้เคียงกัน ($109–$112) ราคา {{px}} จึงต่ำกว่ามูลค่าเหมาะสม {{fv}} เล็กน้อย ({{mos}}) · เป้านักวิเคราะห์เฉลี่ย 24 คนที่ {{analyst.target}} (Hold) ใช้เป็นข้อมูลเทียบเท่านั้น ไม่ได้เป็นขาของ FV · หมายเหตุ: ตัวเลข FFO/EBITDA ในรอบนี้ปรับใหม่จากข้อมูลล่าสุด ขาที่ตรวจซ้ำไม่ได้ (NOI จริง, occupancy, ตัวคูณ peer) ถูกถอดหรือระบุว่าเป็นสมมติฐาน",
-    "gauge": "CPT ซื้อขายที่ {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}}) — จุดซื้อ MOS 20% อยู่ที่ {{mos20}} ซึ่งต่ำกว่าจุดต่ำสุดของกรอบ 52 สัปดาห์ ($96.53) ราคาเป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) อยู่สูงกว่า FV ของรายงานนี้ โซนสะสมที่สมเหตุสมผลคือ <$95 (P/FFO <14x)",
-    "mos": "MOS แคบ — ราคาใกล้ Fair Value; รอโอกาสที่ดีกว่า <$95",
-    "verdictHeadline": "CPT — Fairly Valued · คุณภาพดี แต่รอจังหวะราคาดีกว่า",
-    "verdictBody": "Camden Property Trust เป็น Sun Belt apartment REIT คุณภาพสูงที่มีจุดแข็งชัดเจน: development pipeline ที่สร้าง value accretion ได้จริง (yield on cost > cap rate), dividend เพิ่มต่อเนื่อง 34 ปี, และ portfolio ที่กระจายใน 15 ตลาดหลักที่ demographics แข็งแกร่ง ราคา {{px}} ซื้อขายใกล้ Fair Value {{fv}} ({{mos}}) ต่ำกว่าเป้านักวิเคราะห์ 24 คนที่ {{analyst.target}} — นักลงทุนระยะยาวที่เชื่อใน Sun Belt thesis และต้องการ income ที่เติบโตสามารถ initiate position เล็กได้ แต่ risk/reward ที่ดีกว่าอยู่ที่ <$95 (P/FFO <14x) หรือรอจนกว่า supply data จะดีกว่าคาดอย่างชัดเจน",
-    "strategy": "รอซื้อที่ <$95 (MOS >13%) สำหรับ position เต็ม หรือ initiate small position ตอนนี้แล้วเพิ่มหาก supply data ดีกว่าคาด — ถือระยะยาว 3-5 ปีรับทั้งปันผล ~4.3% ที่เพิ่มต่อเนื่อง และ capital gain จาก FFO recovery + development pipeline ROI",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา $99.12 · 24 นักวิเคราะห์ · FFO $6.77/$6.76 · งบ 5 ปี), Yahoo Finance (ราคา $99.12 · chart รายเดือน 12 จุด · 52w range $96.53–$119.81 · เป้า $116.28), digrin.com (ปันผล $4.24/sh · 34 ปี · 5yr DGR 5.03% — ไม่ได้ตรวจซ้ำรอบนี้) · ราคา 2 แหล่งตรงกัน ณ 18 ก.ย. 2569"
+    "chart": "ในรอบปีราคาหุ้นอ่อนตัว ({{chg}}) ภายใต้แรงกดดันจากอุปทานอพาร์ตเมนต์ใน Sun Belt และดอกเบี้ยที่สูงขึ้น ราคาปัจจุบัน {{px}} เทียบกับกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}}",
+    "valuation": "FV {{fv}} มาจาก 2 วิธีต่างตระกูล: P/Core FFO ตามประวัติหุ้น ({{leg1}}) และ DDM ({{leg2}}) ส่วน NAV ({{leg3}}) เป็นบริบทเท่านั้นเพราะ cap rate เป็นสมมติฐานที่ยืนยันระดับไม่ได้ (รอบก่อนนับเป็นขาของ FV) · แก้ตัวเลขรอบก่อน: Core FFO ปี 2025 จริงคือ 6.88 ดอลลาร์/หุ้น · เป้านักวิเคราะห์ {{analyst.target}} ใช้เทียบเท่านั้น",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ส่วนเผื่อความปลอดภัย {{mos}} ยังไม่กว้าง โซนที่น่าสนใจกว่าคือใกล้ {{mos20}}",
+    "verdictHeadline": "CPT — ใกล้มูลค่าเหมาะสม งบดุลแข็งแรง แต่ค่าเช่ายังฟื้นช้า",
+    "verdictBody": "งบ Q3 2026: Core FFO 1.71 ดอลลาร์/หุ้น สูงกว่ากลางกรอบ guidance (1.69) และคง guidance ทั้งปีที่ 6.73–6.77 แต่ลดคาดการณ์ same property รายได้เป็น 0.00% และ NOI เป็น −1.00% (กลางกรอบ) อัตราค่าเช่าผสม +1.0% โดยค่าเช่าสัญญาใหม่ยัง −2.0% · บริษัทขายอพาร์ตเมนต์แคลิฟอร์เนีย 11 แห่ง (3,620 ยูนิต) ราว $1.6B ใช้คืนหนี้ ซื้อทรัพย์สิน และซื้อหุ้นคืน · EPS ปีนี้พองจากกำไรการขายครั้งเดียว ราคา {{px}} เทียบ FV {{fv}} ({{mos}})",
+    "strategy": "ถือ/รอ สำหรับผู้เน้นเงินปันผล (yield {{yield}}) · สะสมเมื่อราคาเข้าใกล้ {{mos20}} หรือเมื่อค่าเช่าสัญญาใหม่กลับเป็นบวก · ติดตามงบ Q4 และ guidance ปี 2027",
+    "disclaimerSources": "แหล่งข้อมูล: Camden 3Q26 earnings release และ supplement (8-K), 4Q25 supplement และ 4Q23 release (Core FFO ย้อนหลัง), StockAnalysis.com และ Yahoo Finance (ราคา EPS ปันผล เป้านักวิเคราะห์), บันทึกการประชุมผลประกอบการ Q3 2026 จาก StockAnalysis"
   },
   "text": {
-    "valIntro": "เฉลี่ย 3 วิธี (ต่างตระกูลสมมติฐาน) · REIT ใช้ P/FFO, DDM, NAV — ไม่ใช้ P/E (pe:null)",
-    "chartHint": "ที่มา Yahoo Finance · รายเดือน 12 จุด ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/FFO เป้าหมาย, cap rate, อัตราเติบโต (g), และผลตอบแทนที่ต้องการ (r)"
+    "valIntro": "เฉลี่ย 2 วิธีต่างตระกูล (ตลาด: P/Core FFO · (r,g): DDM) · NAV แสดงเป็นบริบท · ไม่ใช้ P/E กับ REIT · ไม่ใช้ DCF",
+    "chartHint": "ที่มา Yahoo Finance · รายเดือน",
+    "disclaimerAssump": " P/Core FFO เป้าหมาย, cap rate, อัตราเติบโต (g) และผลตอบแทนที่ต้องการ (r)"
   },
   "catalysts": [
-    "<b>Supply Wave Peak:</b> อุปทานอพาร์ทเมนต์ใหม่ใน Sun Belt คาดว่าสูงสุดปลายปี 2568/ต้น 2569 completions ลดชัดเจน — เป็น catalyst หลักที่ตลาดรอ ทำให้ rent growth กลับมาได้",
-    "<b>Development Pipeline ROI:</b> CPT มี pipeline ~$800M–$1B ที่ stabilized yield คาด 6.0–6.5% สูงกว่า cap rate ตลาด 5.5% สร้าง value accretion อย่างมีนัย",
-    "<b>Sun Belt Demographics:</b> การอพยพเข้า Texas, Florida, Phoenix, Charlotte ยังเป็นโครงสร้างระยะยาว; CPT เน้นตลาดหลักที่ job growth แข็งแกร่ง",
-    "<b>Millennial/Gen-Z Household Formation:</b> กลุ่มอายุ 25-40 ปีเข้าสู่วัยสร้างครัวเรือน แต่ homeownership affordability ยังต่ำ → demand เช่าระยะยาว",
-    "<b>Dividend Compounding:</b> 34 ปีเพิ่มปันผลต่อเนื่อง (5yr DGR 5.03%) ฐานะการเงินแข็งแกร่ง — income ที่น่าเชื่อถือบวก capital appreciation จาก FFO recovery",
-    "<b>Rate Cut Tailwind:</b> Fed ลดดอกเบี้ยต่อเนื่อง → ลด cost of capital + re-rate P/FFO สูงขึ้น (REIT ประวัติศาสตร์ 20-22x ช่วง low rate); CPT beta 0.81 ต่ำกว่าตลาด"
+    "<b>อุปทานใหม่ลดลง:</b> ผู้บริหารระบุว่าการส่งมอบอพาร์ตเมนต์ใน Sun Belt ลงสู่จุดต่ำสุดรอบ 7 ปี และการเริ่มก่อสร้างใหม่ชะลอ",
+    "<b>สัญญาเช่าต่ออายุ:</b> อัตราต่ออายุ Q3 +3.6% หากรอบ ธ.ค.–ม.ค. ลงนามได้ตามที่เสนอ จะช่วยตั้งต้นปี 2027",
+    "<b>ซื้อหุ้นคืน:</b> ปี 2026 ถึง 30 ก.ย. ซื้อคืน 4.54M หุ้น มูลค่า $472.8M เหลือวงเงิน $247.9M",
+    "<b>โครงการพัฒนา:</b> กำลังก่อสร้าง 1,560 ยูนิต งบ $618M เหลือต้องใส่เงินในพอร์ตที่ถือเอง $209.3M",
+    "<b>งบดุล:</b> net debt/EBITDAre 4.0x (Q3) สภาพคล่องราว $1.8B"
   ],
   "risks": [
-    "<b>Supply Overhang ยาวกว่าคาด:</b> หาก completions timeline เลื่อน ภาวะ oversupply อาจกด occupancy และ rent growth ต่อถึงปี 2570 — กระทบ FFO guidance",
-    "<b>Interest Rate Risk:</b> Fed pause หรือขึ้นดอกเบี้ยอีก → กดดัน cap rate ทำให้ asset value ลดและ P/FFO multiple compress; refinancing debt ที่ cost สูงขึ้น",
-    "<b>Concentration Risk:</b> CPT เน้น Sun Belt 80%+ ซึ่งเสี่ยงต่อ demand shock ถ้าเศรษฐกิจ Texas/Florida ชะลอ หรือ tech layoff กลับมา",
-    "<b>Natural Disaster / Climate:</b> Portfolio กระจุกตัวใน Gulf Coast (TX/FL) ซึ่งเสี่ยงต่อเฮอริเคน ภัยแล้ง ความร้อนสุดขีด — ต้นทุน insurance พุ่งสูงหลายปีที่ผ่านมา",
-    "<b>Rent Control Risk:</b> หลายรัฐ Sun Belt เริ่มถกเถียงเรื่อง rent control — หากผ่านกฎหมายใน TX/FL จะจำกัด pricing power อย่างมีนัย",
-    "<b>Development Execution:</b> Pipeline ใหญ่ขึ้น → cost overrun, lease-up ช้า, หรือ cap rate expansion กดดัน yield on cost ให้ต่ำกว่าคาด ส่งผลต่อ FFO"
+    "<b>ค่าเช่าสัญญาใหม่ติดลบ:</b> Q3 ยัง −2.0% บริษัทคาด earn-in เข้าปี 2027 ทรงตัว",
+    "<b>ดอกเบี้ยและ cap rate:</b> ผู้บริหารประเมินว่า cap rate ขยับขึ้นราว 0.15–0.40 จุด เทียบมูลค่าลดราว 3–8%",
+    "<b>การขายทรัพย์สินทำให้ FFO เจือจาง:</b> รายได้จากพอร์ตแคลิฟอร์เนียหายไป ขณะเงินที่ได้ยังนำไปลงทุนไม่ครบ",
+    "<b>ค่าใช้จ่ายนอก Core:</b> 9 เดือน 2026 มีค่าใช้จ่ายทางกฎหมายและการยอมความ $50.6M ตามตารางกระทบยอดของบริษัท ซึ่ง Core FFO ไม่นับ",
+    "<b>กระจุกตัวและภัยธรรมชาติ:</b> พอร์ตเน้น Sun Belt โดยเฉพาะเท็กซัสและฟลอริดา เสี่ยงเฮอริเคนและต้นทุนประกัน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "FFO/sh 2026E $6.76 (StockAnalysis) × P/FFO 16.6x = $112 — 16.6x = ราคาเฉลี่ยปี 2025 $112.33 ÷ FFO/sh 2025A $6.77 (วัดจริงจุดเดียว จึงเป็นสมอที่บาง) · ไม่ใช้ตัวคูณ peer/พีคย้อนหลังที่ตรวจซ้ำไม่ได้ และไม่ใช้ตัวคูณปัจจุบัน",
-      "D₁ = $4.24 × 1.035 = $4.39; g = 3.5% (อิง 5yr DGR 5.03% · moderate ลงช่วง supply headwind), r = 7.5% → FV = 4.39 / (0.075 − 0.035) = $110 · dividend 34 ปีต่อเนื่องสนับสนุน g ระยะยาว",
-      "EBITDA proxy ~$889M (รายได้ TTM $1,584M × 56.1%) / Cap rate 5.5% (สมมติฐาน ตรวจซ้ำกับตลาดไม่ได้) = Gross Assets $16,164M − Net Debt $4,828M (หนี้ $4,873M − เงินสด $45M) = Equity $11,336M / 104.15M shares = $109 · ใช้ EBITDA แทน NOI จึงอนุรักษ์เล็กน้อย"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$116.65 (Hold)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "FFO +0%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$6.76"
-          ],
-          [
-            "P/FFO ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.72"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +3%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$7.39"
-          ],
-          [
-            "P/FFO ออก",
-            "16.6x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$13.50"
-          ]
-        ]
-      },
-      {
-        "head": "FFO +6%/ปี",
-        "rows": [
-          [
-            "FFO ปี 3",
-            "~$8.05"
-          ],
-          [
-            "P/FFO ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.50"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      95,
-      123,
-      153
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • FFO ฐาน ~$6.76/sh",
-    "legend": [
-      {
-        "text": "ราคา CPT",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 110,
-    "fvRange": [
-      105,
-      115
-    ],
-    "cards": {
-      "revenue": {
-        "v": "$1,584M",
-        "d": "Stable; FY2025 $1,587M"
-      }
-    }
-  },
-  "_sig": "sha256:39e0ec90b185e6420f5a0dcff2837864a91d4ec39df505e1ef12b31737ebbb75"
+  "_sig": "sha256:f14ca42d0ca5c4f2e403aa2622dc053f2a769fdd2957fb32de7f0f0a12ae74f8"
 }
