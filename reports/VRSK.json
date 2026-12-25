@@ -7,18 +7,19 @@
   "meta": {
     "company": "Verisk Analytics",
     "exchange": "NASDAQ",
-    "sub": "Insurance data analytics near-monopoly • ISO policy forms & actuarial data • Catastrophe modeling (AIR) • ~70% gross margin • ~45% operating margin • FCF margin ~39% • Jersey City NJ",
+    "sub": "Insurance data analytics • ISO policy forms & actuarial data • Catastrophe modeling • gross margin ~70% • adjusted EBITDA margin ~57% • ส่วนของผู้ถือหุ้นติดลบจากการซื้อหุ้นคืน • Jersey City NJ",
     "headerTags": [
       "Data & Analytics",
       "Insurance Tech"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Verisk Q3 2026 earnings release (5 Nov 2026)",
+      "Verisk FY2025 และ FY2023 earnings releases",
       "Yahoo Finance",
-      "StockAnalysis.com (quote",
-      "financials",
-      "forecast)"
+      "StockAnalysis.com",
+      "Insurance Journal / Insurance Business (คดี AccuLynx)"
     ],
     "themeLegacy": {
       "accent": "#006272",
@@ -95,29 +96,43 @@
   },
   "fundamentals": {
     "dps": 2,
-    "shares": 130156012,
-    "peAvg5y": 42.1,
-    "netIncome": 886000000,
-    "eps": 6.5,
-    "fcf": 1237000000,
-    "revenue": 3140000000,
-    "grossMargin": 70,
+    "shares": 128286417,
+    "netIncome": 878900000,
+    "eps": 7.58,
+    "fcf": 1100400000,
+    "revenue": 3177000000,
+    "ebitda": 1796700000,
+    "netDebt": 3938500000,
+    "grossMargin": 70.2,
     "beta": 0.69,
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP EPS TTM)",
+      "label": "P/E (adjusted EPS TTM × มัธยฐานของหุ้นเอง)",
       "inputs": {
-        "multiple": 42.1,
-        "multipleSource": "median5y"
+        "multiple": 38.1,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2023–FY2025"
       },
-      "family": "market"
+      "family": "market",
+      "note": "adj EPS TTM $7.58 = FY2025 $7.16 + 9M26 $5.76 − 9M25 $5.34 · P/E ปีต่อปี (ราคาเฉลี่ยของปี ÷ adj EPS): FY2023 37.9x · FY2024 39.0x · FY2025 38.1x · ตระกูลตัวคูณยึดตลาด"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/EBITDA (adjusted EBITDA TTM × มัธยฐานของหุ้นเอง)",
+      "inputs": {
+        "multiple": 24,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2023–FY2025"
+      },
+      "family": "market",
+      "note": "adj EBITDA TTM $1,796.7M · หนี้สุทธิ $3,938.5M (หนี้ $4,495.3M − เงินสด $556.8M ณ 30 ก.ย. 2026) · EV (ราคาเฉลี่ยปี × หุ้นถัวเฉลี่ยปรับลด + หนี้สุทธิสิ้นปี) ÷ adj EBITDA: FY2023 24.0x · FY2024 25.2x · FY2025 23.6x · เป็นขาตลาดเช่นเดียวกับ P/E"
     },
     {
       "method": "dcf",
-      "label": "DCF (FCF 2 ขั้น · สมมติฐานของผู้วิเคราะห์)",
+      "label": "DCF (unlevered FCF 2 ขั้น · สมมติฐานของผู้วิเคราะห์)",
       "inputs": {
         "g1": 7,
         "years1": 7,
@@ -126,10 +141,12 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "netDebt": 4065000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 1254800000,
+        "netDebt": 3938500000,
+        "why": "บวกดอกเบี้ยจ่ายสุทธิหลังภาษี (~$154M = $205.9M × 0.75) กลับเข้า FCF TTM $1,100M เพราะ DCF นี้หักหนี้สุทธิแยกแล้ว ไม่หักต้นทุนหนี้ซ้ำ"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "TV คิดเป็น ~70% ของมูลค่ารวม · ถ้าใช้ FCF หลังดอกเบี้ย $1,100M แบบเดิม ขานี้จะได้ ~$154"
     }
   ],
   "fvWeights": null,
@@ -137,7 +154,7 @@
     "cards": [
       "mcap",
       "pe",
-      "peAvg5y",
+      "evEbitda",
       "custom:0",
       "netIncome",
       "eps",
@@ -156,31 +173,31 @@
     ],
     "custom": [
       {
-        "label": "Forward P/E (FY26)",
-        "value": "~22.8x",
-        "note": "consensus FY2026e กำไร/หุ้น $7.71 (SA · ฐานต่างจาก GAAP)",
+        "label": "Guidance adj EPS FY2026",
+        "value": "$7.45–7.75",
+        "note": "คงเดิมในงบ Q3 (5 พ.ย. 2569)",
         "tone": "neu"
       },
       {
-        "label": "หนี้ / เงินสด (TTM)",
-        "value": "~$4.6B / $0.55B",
-        "note": "หนี้สุทธิ ~$4.1B · ROE ไม่มีความหมาย (buyback)",
+        "label": "หนี้ / เงินสด (30 ก.ย. 26)",
+        "value": "$4.50B / $0.56B",
+        "note": "ส่วนของผู้ถือหุ้น −$1.11B (ติดลบ)",
         "tone": "neu"
       }
     ],
     "notes": {
-      "mcap": "130.16M shares คงเหลือ (StockAnalysis)",
-      "pe": "ต่ำกว่ามัธยฐาน 5 ปี 42.1x",
-      "peAvg5y": "FY2021–25 · กรอบ 31.0–51.9x",
-      "netIncome": "Net margin 28.2% (TTM)",
-      "eps": "NI $886M ÷ 136M หุ้นถัวเฉลี่ย · FY2025 $6.48",
-      "fcf": "FCF margin ~39% · FY2025 $1,192M",
-      "revenue": "+5.0% YoY (TTM) · FY2024 +7.5%",
-      "grossMargin": "Operating margin ~45%",
-      "yield": "{{dps}}/หุ้น/ปี · เติบโตต่อเนื่อง",
-      "beta": "ความผันผวนต่ำกว่าตลาด"
+      "mcap": "128.29M หุ้นคงเหลือ (StockAnalysis)",
+      "pe": "ฐาน adjusted EPS · มัธยฐาน FY2023–25 38.1x",
+      "evEbitda": "adjusted EBITDA TTM",
+      "netIncome": "GAAP TTM",
+      "eps": "adjusted TTM · GAAP diluted TTM $6.60",
+      "fcf": "TTM · 9M26 $824M (−10% YoY)",
+      "revenue": "TTM · 9M26 +4.5% (OCC +6.0%)",
+      "grossMargin": "TTM",
+      "yield": "{{dps}}/หุ้น/ปี · ไตรมาสละ $0.50",
+      "beta": "ค่าจากรอบก่อน"
     },
-    "hint": "Insurance Data Analytics · ตัวเลขงบ GAAP จาก StockAnalysis"
+    "hint": "Insurance Data Analytics · งบถึง Q3/2026 (30 ก.ย. 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -190,158 +207,63 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": -2,
-        "exitMultiple": 31,
-        "divCum": 6,
-        "desc": "ลูกค้าประกันลดใช้งาน AI disrupt บางส่วน"
+        "growth": 3,
+        "exitMultiple": 22,
+        "divCum": 6.3,
+        "desc": "ตลาดมองว่า AI กัดกินธุรกิจข้อมูล ตัวคูณหดต่อ"
       },
       {
-        "growth": 8,
-        "exitMultiple": 35,
-        "divCum": 6.3,
-        "desc": "AI เสริม data business, moat คงอยู่ P/E re-rate"
+        "growth": 9,
+        "exitMultiple": 30,
+        "divCum": 6.8,
+        "desc": "รายได้โตกลางหลักเดียว กำไร/หุ้นได้แรงหนุนจากซื้อหุ้นคืน"
       },
       {
         "growth": 12,
-        "exitMultiple": 42,
-        "divCum": 6.6,
-        "desc": "AI upsell พรีเมียม ขยายตลาด global insurance"
+        "exitMultiple": 38,
+        "divCum": 7,
+        "desc": "การเติบโตเร่งและตัวคูณกลับใกล้มัธยฐาน"
       }
     ],
     "exitDp": 0,
-    "note": "ตัวคูณขาออกอิงมัธยฐานที่วัดจริง: Bear ใช้ 31x (ต่ำสุดของ 5 ปี) Base ใช้ 35x (ต่ำกว่ามัธยฐาน 42.1x) Bull ใช้ 42x (เท่ามัธยฐาน) กับ EPS GAAP ฐาน · Bear (EPS หด −2%/ปี) ให้ผลตอบแทนรวม {{scn.bear.ret}} จากจุดเข้า {{px}} · Base ({{scn.base.ret}}) อิง EPS โต 8%/ปี (FY2021–25 EPS โตไม่สม่ำเสมอ: $4.08 → $6.48) และ P/E re-rate บางส่วน · Bull ({{scn.bull.ret}}) ต้องอาศัยทั้ง EPS โตเร็วและตัวคูณกลับมาที่มัธยฐาน — ราคาเป้าทุกฉากเป็นสมมติฐาน ไม่ใช่การพยากรณ์"
+    "note": "ฐาน adjusted EPS $7.58 (TTM) · อัตราโตและตัวคูณขาออกเป็นสมมติฐานของผู้วิเคราะห์: Bear 22x · Base 30x · Bull 38x (เท่ามัธยฐาน FY2023–25) · Bear ให้ผลตอบแทนรวม {{scn.bear.ret}} จากจุดเข้า {{px}} · Base {{scn.base.ret}} · Bull {{scn.bull.ret}} — ไม่ใช่การพยากรณ์"
   },
   "analyst": {
-    "target": 235,
-    "n": 17,
+    "target": 235.64,
+    "n": 18,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "รอบปีที่ผ่านมา VRSK ปิดสิ้นเดือนสูงสุด ~$225 (พ.ย. 2568) ลงมาต่ำสุดรายเดือน ~$175 (พ.ค. 2569) ฟื้นเป็น ~$194 ช่วง ก.ค.–ส.ค. ก่อนอ่อนตัวกลับมาที่ {{px}} — สอดคล้องกับ P/E ที่ถูกลดลงจากมัธยฐาน 5 ปี 42.1x ขณะ EPS GAAP ทรงตัว (FY2024 $6.71 → TTM {{eps}}) และรายได้โตช้าลงเป็น ~5.0% YoY (FY2024 +7.5%) · เหตุผลเชิงข่าว เช่น ความกังวล AI disruption ต่ออุตสาหกรรมประกัน เป็นข้อสันนิษฐานที่ไม่ได้ตรวจกับแหล่งข่าวในรอบนี้",
-    "valuation": "สองขาอิสระให้ผลต่างกัน: P/E ที่ตัวคูณมัธยฐานย้อนหลัง 42.1x ให้ $274 ขณะ DCF (สมมติฐานของผู้วิเคราะห์เอง) ให้ $174 ห่างกัน ~1.6 เท่า (ไม่เกินเกณฑ์ 2 เท่า) จึงเฉลี่ยเป็น FV {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) ⇒ ความไวต่อสมมติฐานสูง: ถ้าเชื่อ DCF เดี่ยว ราคาตลาดใกล้เคียงมูลค่าอยู่แล้ว ถ้าเชื่อ P/E เดี่ยว ส่วนลดสูงมาก ส่วนลดจึงขึ้นกับการที่ตัวคูณกลับสู่มัธยฐาน · ตัวคูณเดียวที่มีมัธยฐานวัดจริงคือ P/E (GAAP diluted) จึงเป็นตระกูลตัวคูณเดียวที่ใช้ — ขา EV/EBITDA เดิม (25x ตามค่า peer ที่ยกมา ไม่มีมัธยฐานที่วัดได้) และขา P/E adj / Forward P/E เดิม (36–38x ตามดุลพินิจ ตระกูล P/E เดียวกัน) ถูกถอดออก · เป้านักวิเคราะห์เฉลี่ย $234.76 (17 คน) ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่าจุดซื้อ MOS 20% ({{mos20}}) แต่ยังสูงกว่า MOS 30% ({{mos30}}) และต่ำกว่า Fair Value {{fv}} · เป้าเฉลี่ยนักวิเคราะห์ $234.76 อยู่เหนือ FV เล็กน้อย ใช้เป็นข้อมูลบริบทเท่านั้น ไม่ได้นำมาคิดใน FV",
-    "mos": "MOS ดี — ราคาต่ำกว่า Fair Value ราว 20–30% แต่ยังไม่ถึงจุดซื้อ MOS 30%",
-    "verdictHeadline": "ธุรกิจข้อมูลคุณภาพสูงที่ตัวคูณถูกลดลง — ส่วนลดขึ้นกับการกลับสู่มัธยฐาน",
-    "verdictBody": "Verisk Analytics เป็นธุรกิจ data analytics ด้านประกันที่มี margin สูง (gross ~70%, operating ~45%, FCF margin ~39%) และ FCF TTM $1,237M สูงกว่ากำไรสุทธิ GAAP $886M ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) เมื่อเฉลี่ย P/E ที่มัธยฐาน 42.1x ($274) กับ DCF ($174) — แต่สองขาห่างกันมาก DCF เดี่ยวชี้ว่าตลาดสะท้อนการโต FCF ~7%/ปีไว้แล้ว ส่วนลดจึงพึ่งการกลับสู่ตัวคูณมัธยฐานเป็นหลัก ซึ่งเป็นสมมติฐานที่ไม่แน่นอน (รายได้โตชะลอเหลือ ~5.0% YoY) นี่คือการประเมินตระกูลตัวคูณเดียวที่วัดมัธยฐานได้ ควรอ่านคู่กับความไวข้างต้น",
-    "strategy": "ราคาปัจจุบัน {{px}} ต่ำกว่าจุดซื้อ MOS 20% ({{mos20}}) แต่ยังสูงกว่า MOS 30% ({{mos30}}) — ทยอยสะสมแบบระวัง (ขนาดเล็ก) และเพิ่มเมื่อราคาลงใกล้ MOS 30% หรือกรอบต่ำสุด 52 สัปดาห์ $155.94 · ผลประกอบการงวดถัดไปคาด 28 ต.ค. 2569 (StockAnalysis) ใช้ยืนยันแนวโน้มรายได้",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (chart API/quote ณ 22 ก.ย. 2569) · StockAnalysis.com (financials/forecast/statistics)"
+    "chart": "ในกราฟราคารายเดือนรอบราว 1 ปี หุ้นอ่อนลงในช่วงก่อนแล้วฟื้นกลับมาที่ {{px}} ขณะที่พื้นฐานยังโต: Q3/2026 รายได้ $809M (+5.3% · OCC +7.4%) และ adjusted EPS $1.96 (+14.0%) ส่วนกำไรสุทธิ GAAP ลดลง 2.8% เพราะดอกเบี้ยจ่ายและการปรับมูลค่าเงินลงทุน",
+    "valuation": "P/E ให้ {{leg1}} และ EV/EBITDA ให้ {{leg2}} (สองขานี้เป็นตระกูลตลาดเดียวกัน อิงตัวคูณของหุ้นเองช่วง FY2023–25) ส่วน DCF ให้ {{leg3}} · เฉลี่ยในตระกูลก่อนแล้วเฉลี่ยกับ DCF ได้ Fair Value {{fv}} · ช่องว่างเกิดจากตัวคูณในอดีตสูงกว่าที่ตลาดให้วันนี้มาก ขณะที่ DCF สมมติ FCF โตเพียง 7% ต่อปี · ความไว: ถ้าตัวคูณทั้งสองต่ำกว่ามัธยฐาน 20% Fair Value จะเหลือราว $208 · ถ้าใช้ DCF บนกระแสเงินสดหลังดอกเบี้ยแบบรอบก่อน จะได้ราว $226 · ดีล AccuLynx ($2.35B) ยังไม่รวมในตัวเลข: สมมติของเราว่ากู้ทั้งจำนวน ดอกเบี้ย 5.5% และไม่มีกำไรเพิ่มเลย (กรณีเลวร้าย) Fair Value จะเหลือราว $218 ถ้าธุรกิจที่ซื้อให้ EBITDA ราว $100M ต่อปี ขา EV/EBITDA จะแทบไม่เปลี่ยน",
+    "gauge": "เทียบราคา {{px}} กับ Fair Value {{fv}} · จุดซื้อ MOS 20% คือ {{mos20}} และ MOS 30% คือ {{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (18 ราย) เป็นบริบท ไม่ได้นำมาคิดใน Fair Value",
+    "mos": "ส่วนเผื่อความปลอดภัยเทียบ Fair Value {{fv}} — ยังพึ่งสมมติฐานการกลับไปหาตัวคูณเดิมและผลของดีล AccuLynx",
+    "verdictHeadline": "ธุรกิจข้อมูลคุณภาพสูง แต่ส่วนลดไม่หนา และมีดีลใหญ่ค้างอยู่",
+    "verdictBody": "Verisk มี adjusted EBITDA margin ราว 57% และรายได้สมัครสมาชิกโตดี (Q3 +8.2% บนฐาน OCC) · บริษัทคง guidance ปี 2026 ไว้ (adj EPS $7.45–7.75) · ที่ราคา {{px}} เทียบ Fair Value {{fv}} MOS {{mos}} โดยมูลค่าจากตัวคูณในอดีตสูงกว่า DCF มาก จึงควรอ่านคู่กับความไว · สิ่งที่ต้องติดตามคือ FTC ต่อดีล AccuLynx หนี้หลังซื้อหุ้นคืน และการเติบโตของรายได้ภายใต้กระแส AI",
+    "strategy": "ทยอยสะสมเมื่อราคาใกล้จุดซื้อ MOS 20% ({{mos20}}) ขึ้นไปสู่ MOS 30% ({{mos30}}) · ก่อนเพิ่มน้ำหนักควรดูงบทั้งปี 2026 และความคืบหน้า FTC ของดีล AccuLynx",
+    "disclaimerSources": "แหล่งข้อมูล: Verisk earnings releases (Q3/2026, FY2025, FY2023) · Yahoo Finance · StockAnalysis.com (ณ 25 ธ.ค. 2569)"
   },
   "text": {
-    "valIntro": "เฉลี่ย 2 วิธีอิสระ (P/E มัธยฐานย้อนหลัง + DCF) — ใช้ GAAP EPS ให้ฐานตรงกับมัธยฐาน",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต และ adj EPS ในอนาคต"
+    "valIntro": "ขาตลาด 2 วิธี (P/E และ EV/EBITDA บน adjusted earnings) ร่วมกับ DCF 1 วิธี · ไม่ใช้วิธีอิงมูลค่าทางบัญชีเพราะส่วนของผู้ถือหุ้นติดลบ",
+    "chartHint": "ราคารายเดือนย้อนหลังราว 1 ปี",
+    "disclaimerAssump": " ตัวคูณเป้าหมาย อัตราเติบโต และสมมติฐานดีล AccuLynx"
   },
   "catalysts": [
-    "<b>Data moat ด้านประกัน:</b> ISO policy forms และ actuarial data ของ Verisk เป็นมาตรฐานที่บริษัทประกัน P&C ในสหรัฐใช้กันแพร่หลาย — switching cost สูง (ข้อสังเกตเชิงธุรกิจ ไม่ได้ตรวจซ้ำรอบนี้)",
-    "<b>AI เสริมธุรกิจ:</b> Verisk นำ AI มาใช้ใน catastrophe modeling (AIR Worldwide), underwriting analytics, claims automation — เพิ่ม value โดยไม่เพิ่มต้นทุนมาก",
-    "<b>Margin สูงและขยายต่อเนื่อง:</b> gross margin 65.3% (FY2021) → 70.2% (TTM) · operating margin 37.1% → 44.9% · FCF TTM $1,237M สูงกว่า NI $886M",
-    "<b>FCF โตต่อเนื่อง:</b> FCF $887M (FY2021) → $1,237M (TTM) รองรับทั้ง buyback และปันผล {{dps}}/หุ้น",
-    "<b>Climate risk tailwind:</b> ภัยพิบัติสภาพอากาศเพิ่มขึ้น ทำให้ประกันต้องการ catastrophe modeling (AIR) มากขึ้น หนุน pricing power ระยะยาว",
-    "<b>Capital return:</b> หุ้นถัวเฉลี่ยปรับลดลดจาก 163M (FY2021) เหลือ 136M (TTM) ช่วยเพิ่ม EPS/share"
+    "<b>รายได้สมัครสมาชิก:</b> Q3/2026 โต 8.2% บนฐาน OCC ขณะรายได้ transactional โต 3.2%",
+    "<b>Margin:</b> adjusted EBITDA margin Q3/2026 56.7% จาก 55.8% ปีก่อน",
+    "<b>ซื้อหุ้นคืน:</b> 9 เดือนแรกปี 2026 ซื้อคืน $1.93B หุ้นถัวเฉลี่ยปรับลด Q3 เหลือ 129.2M จาก 139.9M · วงเงินคงเหลือ $700M ณ 30 ก.ย.",
+    "<b>Guidance คงเดิม:</b> รายได้ $3.19–3.24B · adj EBITDA $1.79–1.83B · adj EPS $7.45–7.75",
+    "<b>ปันผล:</b> ไตรมาสละ $0.50 (เดิม $0.45)"
   ],
   "risks": [
-    "<b>AI disruption risk:</b> InsurTech + LLM อาจช่วยบริษัทประกันสร้าง internal data capability ลดพึ่งพา Verisk — ความเสี่ยงระยะยาว แต่ยังไม่เห็นใน near-term",
-    "<b>Revenue growth ชะลอ:</b> รายได้ TTM โต ~5.0% YoY (FY2024 +7.5%) — ตลาดลด P/E จากมัธยฐาน 5 ปี 42.1x ลงมาต่ำกว่านั้นมาก",
-    "<b>Leverage สูง:</b> หนี้ $4.6B เทียบกับ equity ติดลบจากการ buyback — ดอกเบี้ยกดกำไร GAAP เสี่ยงในสภาพแวดล้อม rate สูง",
-    "<b>Concentration risk:</b> รายได้ส่วนใหญ่จากลูกค้าประกัน P&C ในสหรัฐ — recession หรือการควบรวมในอุตสาหกรรมประกันกระทบโดยตรง",
-    "<b>Regulatory risk:</b> ข้อมูลประกันถูกกำกับดูแลอย่างเข้มงวด — การเปลี่ยน regulation ด้านข้อมูล privacy/data ownership อาจกระทบโมเดลธุรกิจ",
-    "<b>P/E re-rating ไม่เกิด:</b> ขา DCF ($174) ชี้ว่าราคาปัจจุบันสะท้อนการโต FCF ~7%/ปีอยู่แล้ว — ถ้าตัวคูณไม่กลับสู่มัธยฐาน upside จะมาจาก earnings growth อย่างเดียว"
+    "<b>ดีล AccuLynx ($2.35B):</b> ตามรายงานของ Insurance Journal (28 ต.ค. 2569) ศาลฎีการัฐ Delaware ยืนตามคำสั่งให้ Verisk ดำเนินการเข้าซื้อต่อ · ดีลยังต้องผ่าน FTC และบริษัทระบุว่าไม่มีหลักประกันว่าจะปิดได้ (Insurance Business) · หากปิด หนี้จะเพิ่ม",
+    "<b>Leverage:</b> หนี้ $4.50B ส่วนของผู้ถือหุ้น −$1.11B · ดอกเบี้ยจ่ายสุทธิ 9M26 $149M เทียบ $114M ปีก่อน",
+    "<b>กระแสเงินสด:</b> FCF Q3/2026 $200M ลดลง 40.5% YoY และ 9M ลดลง 10%",
+    "<b>AI disruption:</b> ลูกค้าอาจสร้างความสามารถด้านข้อมูลเอง — เป็นข้อสันนิษฐานของเรา ยังไม่เห็นในตัวเลข",
+    "<b>กระจุกตัว:</b> รายได้มาจากลูกค้าธุรกิจประกัน",
+    "<b>ตัวคูณไม่กลับ:</b> ขาตลาดอิงตัวคูณ FY2023–25 ถ้าตลาดให้ตัวคูณต่ำต่อเนื่อง มูลค่าจะใกล้ขา DCF"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $6.50 (TTM GAAP diluted) × P/E 42.1x = $274 — 42.1x คือมัธยฐาน 5 ปีที่วัดจริง (ราคาเฉลี่ยรายปี ÷ EPS diluted ของปีนั้น · FY2021–25 ช่วง 31.0–51.9x) มาจากประวัติของหุ้นเอง ไม่ได้มาจาก P/E ปัจจุบัน",
-      "FCF TTM $1,237M โต 7%/ปี 7 ปี = $1,324M / 1,416 / 1,515 / 1,621 / 1,735 / 1,856 / 1,986M · r = 9% · g ปลาย = 3% · TV = 1,986×1.03÷(9%−3%) = $34,099M · PV(FCF) $8,046M + PV(TV) $18,653M = EV $26,700M (TV ≈ 70% ของ EV) − หนี้ $4,617M + เงินสด $552M = equity $22,635M ÷ 130.16M หุ้นคงเหลือ = $174"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} GAAP",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$234.76 (Buy — 17 analysts)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา VRSK",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.12"
-          ],
-          [
-            "P/E ออก",
-            "31x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.19"
-          ],
-          [
-            "P/E ออก",
-            "35x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.30"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.13"
-          ],
-          [
-            "P/E ออก",
-            "42x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.60"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      189.65,
-      286.58,
-      383.55
-    ]
-  },
-  "_sig": "sha256:95eafea8df73fac110a1e815beb47736b301b8c9bcaed9ca4baf4f3bd663c610"
+  "_sig": "sha256:2097ffa83b909c7559d7580b374a96ed78ef5a6e4195940101fa8518ee87a4bd"
 }
