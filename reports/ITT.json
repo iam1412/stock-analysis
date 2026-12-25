@@ -7,17 +7,17 @@
   "meta": {
     "company": "ITT Inc.",
     "exchange": "NYSE",
-    "sub": "เทคโนโลยีอุตสาหกรรมหลากหลาย · Motion Technologies (Koni/ผ้าเบรก EV+ICE) · Industrial Process (ปั๊ม/วาล์ว/น้ำ) · Connect & Control (connector อวกาศ/กลาโหม) · รายได้ TTM ~$4.7B · White Plains NY · NYSE:ITT",
+    "sub": "เทคโนโลยีอุตสาหกรรม • Flow Technologies (ปั๊ม/วาล์ว รวม SPX FLOW) • Motion Technologies (ผ้าเบรก/Koni) • Connect & Control (คอนเนกเตอร์อากาศยาน/กลาโหม)",
     "headerTags": [
       "Industrial Technology",
       "Motion & Flow Control"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "ITT Q2 2026 earnings release"
+      "ITT Q3 2026 earnings release (SEC 8-K, 4 พ.ย. 2569)"
     ],
     "themeLegacy": {
       "accent": "#D45C00",
@@ -93,43 +93,80 @@
     }
   },
   "fundamentals": {
-    "eps": 5.03,
+    "eps": 8.27,
     "dps": 1.54,
-    "bvps": 34.67,
-    "shares": 89400000,
-    "peAvg5y": 22,
-    "roe": 11.6,
-    "revenue": 4740000000,
-    "grossMargin": 35,
-    "beta": 1.27,
+    "bvps": 53.38,
+    "shares": 89160000,
+    "peAvg5y": 21.7,
+    "roe": 11.4,
+    "revenue": 5180000000,
+    "grossMargin": 35.7,
+    "beta": 1.2,
     "fy": {
       "period": "FY2025",
       "netIncome": 488000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "ebitda": 1276000000,
+    "netDebt": 2955300000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (FY2026E adj)",
+      "label": "P/E บนกำไร adj (ประวัติของ ITT เอง)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 21.7,
-        "multipleSource": "median5y"
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          16.6,
+          22.4
+        ]
       },
       "override": {
-        "eps": 8.25,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "eps": 8.58,
+        "why": "ค่ากลาง guidance adj EPS ปี 2026 ของบริษัท (8.54–8.62)"
       },
-      "family": "market"
+      "note": "ตัวตั้ง = ค่ากลาง guidance adj EPS ปี 2026 (ไม่รวมค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตน) · ตัวคูณ = มัธยฐาน ราคาเฉลี่ยทั้งปี ÷ adj EPS ของปีนั้น FY2021–FY2025 (ช่วง 16.6–22.4x) · adj EPS ย้อนหลังทั้ง 5 ปี ผู้วิเคราะห์ปรับเป็นนิยามใหม่เอง (ตัวเลขปรับเดิมของบริษัท บวกค่าตัดจำหน่ายหลังภาษีสมมติ 22%)"
     },
     {
-      "method": "declared",
-      "label": "กำไรปี 2570E คิดลด 1 ปี (ตระกูลเดียวกับข้อ 1)",
+      "method": "evebitda",
+      "label": "EV/EBITDA เทียบกลุ่ม Flow/อุตสาหกรรม",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "value": 191.32,
-        "basis": "other"
+        "multiple": 17.48,
+        "multipleSource": "peer",
+        "multipleRange": [
+          14.12,
+          20.31
+        ]
       },
-      "family": "rg"
+      "override": {
+        "shares": 89800000,
+        "why": "หุ้นปรับลดถัวเฉลี่ย Q3 2026 (89.8M) รวมหุ้นที่ออกให้ดีล SPX FLOW"
+      },
+      "note": "มัธยฐาน EV/EBITDA ย้อนหลัง 12 เดือนของ FLS, IEX, XYL, DOV, NDSN, CR (StockAnalysis 25 ธ.ค. 2569 · ช่วง 12.7–24.2x · กรอบที่แสดง 14.1–20.3x) × adj EBITDA ปี 2026E ราว $1.28B ที่ผู้วิเคราะห์คำนวณจาก guidance (รายได้โต 42% × adj operating margin 20.6% + ค่าเสื่อมราว $124M) หักหนี้สุทธิ $2.96B ณ 3 ต.ค. 2569 หารหุ้น 89.8M · ฐาน EBITDA ของกลุ่มเป็นตัวเลข vendor จึงไม่ตรงนิยาม adj ของ ITT ทุกรายการ"
+    },
+    {
+      "method": "dcf",
+      "label": "DCF (บริบท ไม่รวมใน FV)",
+      "role": "context",
+      "inputs": {
+        "g1": 10,
+        "years1": 5,
+        "tg": 3,
+        "r": 9.5,
+        "rfCurrency": "USD"
+      },
+      "override": {
+        "fcf": 750000000,
+        "shares": 89800000,
+        "why": "FCF ก่อนดอกเบี้ย = guidance FCF 610M + ดอกเบี้ยหลังภาษีราว 140M"
+      },
+      "note": "บริบทเท่านั้น: มูลค่าปลายทาง (terminal value) เท่ากับราว 76% ของมูลค่ารวม เกินเกณฑ์ 75% · WACC 9.5% = ต้นทุนส่วนผู้ถือหุ้น 10.4% (rf ราว 5.0% จากพันธบัตรสหรัฐ 10 ปี ช่วงกลาง–ปลาย ธ.ค. 2569 + β 1.20 × ERP 4.5% เป็นสมมติฐานผู้วิเคราะห์) ถ่วงกับต้นทุนหนี้หลังภาษีราว 4% · FCF ตั้งต้น = guidance ราว $610M + ดอกเบี้ยหลังภาษีราว $140M"
     }
   ],
   "fvWeights": null,
@@ -138,8 +175,8 @@
       "mcap",
       "pe",
       "peAvg5y",
-      "pbv",
-      "netIncomeFy",
+      "evEbitda",
+      "netDebt",
       "eps",
       "bvps",
       {
@@ -152,20 +189,20 @@
       "beta"
     ],
     "notes": {
-      "mcap": "คงเหลือ (StockAnalysis)",
-      "pe": "อิง GAAP EPS TTM {{eps}} (ถูกกดด้วยต้นทุนดีล SPX FLOW)",
-      "peAvg5y": "มัธยฐาน 21.7x (ช่วง 17.5–26.3x, GAAP diluted FY2021–25)",
-      "pbv": "BVPS FY2025 ~{{bvps}} (ก่อนออกหุ้นเพิ่มปี 2569)",
-      "netIncomeFy": "GAAP EPS $6.11 (FY25) · TTM $422M",
-      "eps": "FY2026E adj $8.25 · guidance ปี 2569 $8.12–8.32",
-      "bvps": "FY2025 ก่อนรวม SPX Flow",
-      "roe": "TTM (FY2025 14.3%)",
-      "revenue": "+28% YoY · FY2025 $3.94B",
-      "grossMargin": "Operating margin ~16.2% TTM",
-      "yield": "{{dps}}/yr · เพิ่มขึ้นต่อเนื่อง",
-      "beta": "ผันผวนมากกว่าตลาดเล็กน้อย"
+      "mcap": "หุ้นคงเหลือ 89.16M",
+      "pe": "บน adj EPS TTM (บน GAAP จะสูงกว่ามาก)",
+      "peAvg5y": "บน adj EPS · ช่วง 16.6–22.4x (FY2021–FY2025)",
+      "evEbitda": "บน adj EBITDA ปี 2026E (ผู้วิเคราะห์คำนวณ)",
+      "netDebt": "หนี้ $3.51B หักเงินสด $0.56B ณ 3 ต.ค. 2569",
+      "eps": "adj TTM ผู้วิเคราะห์รวมจากรายไตรมาส · GAAP TTM ต่ำกว่ามาก",
+      "bvps": "ส่วนผู้ถือหุ้น $4.76B ÷ 89.2M หุ้น (3 ต.ค. 2569)",
+      "roe": "GAAP TTM",
+      "revenue": "TTM · รวม SPX FLOW ตั้งแต่ปิดดีล ยังไม่เต็มปี",
+      "grossMargin": "TTM",
+      "yield": "{{dps}} ต่อปี",
+      "beta": "5 ปี"
     },
-    "hint": "ข้อมูล ณ งบ TTM ล่าสุด (Q2 2026) · FY2025"
+    "hint": "ข้อมูล ณ งบ Q3 2026 (สิ้นงวด 3 ต.ค. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -176,183 +213,111 @@
     "cases": [
       {
         "growth": 3,
-        "exitMultiple": 17.5,
+        "exitMultiple": 16.6,
         "divCum": 4.85,
-        "desc": "ภาวะถดถอย กดดัน industrial"
+        "desc": "อุตสาหกรรมถดถอย ดีล SPX FLOW ให้ผลช้า ตัวคูณลงสู่ระดับต่ำสุดในประวัติ"
       },
       {
         "growth": 10,
         "exitMultiple": 21.7,
         "divCum": 4.94,
-        "desc": "SPX Flow synergies บรรลุเป้า"
+        "desc": "รวมกิจการได้ตามแผน กำไรโตต่อเนื่อง ตัวคูณเท่ามัธยฐาน"
       },
       {
         "growth": 15,
-        "exitMultiple": 25,
+        "exitMultiple": 22.4,
         "divCum": 5.03,
-        "desc": "EV brake + SPX Flow เกินเป้า"
+        "desc": "คำสั่งซื้อกลาโหม/อากาศยานและ synergy เกินคาด ตัวคูณแตะสูงสุดของช่วง"
       }
     ],
     "exitDp": 1,
     "baseOverride": {
-      "value": 8.25,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
+      "value": 8.58,
+      "why": "ค่ากลาง guidance adj EPS ปี 2026"
     },
-    "note": "สถานการณ์ EPS ฐาน = FY2026E adj $8.25 · base case สมมติ EPS โต 10%/ปี (ต่ำกว่า consensus FY2027E ที่โต ~16%) ออกที่ P/E มัธยฐาน 21.7x — ผลตอบแทน {{scn.base.ret}} ใน 3 ปีถือว่าพอใช้แต่ไม่โดดเด่น · bear ใช้ P/E ต่ำสุดในประวัติ 17.5x · bear case เกิดเมื่อ global manufacturing recession กดดัน Motion Technologies และ Industrial Process พร้อมกัน · bull case = ITT กลายเป็น \"EV brake leader\" + SPX Flow pump division ชนะ industrial automation cycle"
+    "note": "EPS ฐาน = {{baseEps}} (ค่ากลาง guidance adj ปี 2026) · กรณีฐานสมมติโต 10% ต่อปีและออกที่ {{scn.base.exit}} ได้ผลตอบแทนราคา {{scn.base.ret}} ใน 3 ปี (ไม่รวมปันผล) · กรณีแย่ {{scn.bear.ret}} กรณีดี {{scn.bull.ret}} · ทั้งหมดอยู่บนกำไร adj ที่ไม่หักค่าตัดจำหน่ายจากดีล"
   },
   "analyst": {
-    "target": 258,
-    "n": null,
+    "target": 260.29,
+    "n": 14,
     "rating": "Strong Buy",
-    "asOf": null
+    "asOf": "2026-12-25"
   },
   "prose": {
-    "chart": "ราคา ITT ย้อนหลัง ~1 ปี (ต.ค. 2568 – ก.ย. 2569, ราคาปิดรายเดือน): เริ่มที่ $185.07 ต่ำสุดรายเดือน $173.51 ใน ธ.ค. 2568 แล้วฟื้นขึ้นสู่จุดสูงสุดรายเดือน $214.34 ใน เม.ย. 2569 และปิดเดือน ก.ย. 2569 ที่ $204.47 (กรอบ 52 สัปดาห์ $166.96–$230.32) · ITT ปิดดีลซื้อ SPX FLOW ในปี 2569 ทำให้รายได้และหนี้สินเพิ่มขึ้นมาก",
-    "valuation": "★ FV มาจากตระกูลเดียว (P/E × กำไรอนาคต ตัวคูณมัธยฐานย้อนหลัง 21.7x) — ไม่มีขาอิสระที่วัดจริง (ถอด EV/EBITDA ที่เป็นตัวคูณ peer ลอย ๆ และเป้านักวิเคราะห์ออก) · ความอ่อนไหว: ตัวคูณ 17.5x–26.3x (ช่วงประวัติ) × EPS FY2026E ให้ ~$144–$217 · ถ้าใช้ GAAP EPS TTM {{eps}} × 21.7x จะได้เพียง ~$109 เพราะ GAAP ถูกกดด้วยต้นทุนดีล SPX FLOW (GAAP guidance ปี 2569 $4.47–4.67 vs adj $8.12–8.32) · เป้านักวิเคราะห์เฉลี่ย $258.38 (13 ราย) ใช้เป็นบริบทเท่านั้น ไม่ใช่ส่วนของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่า Fair Value {{fv}} ({{mos}}) แสดงว่าตลาดกำลังกำหนดราคาเต็มมูลค่า ไม่มี Margin of Safety สำหรับ value investor ที่ต้องการส่วนลด · โซนน่าสนใจสำหรับทยอยซื้อ = ต่ำกว่า {{fv}} (ใกล้ fair value) หรือ {{mos20}} (MOS 20%) · เป้านักวิเคราะห์เฉลี่ย $258.38 สูงกว่า FV เพราะอิงกำไรและ synergies ล่วงหน้า",
-    "mos": "ซื้อขายเหนือมูลค่าเหมาะสม — รอโซนต่ำกว่า {{fv}} เพื่อ margin of safety",
-    "verdictHeadline": "Industrial Compounder คุณภาพสูง — ซื้อขายใกล้มูลค่าเหมาะสม รอจุดเข้า",
-    "verdictBody": "ITT Inc. เป็น diversified industrial technology compounder คุณภาพสูง มีธุรกิจหลัก 3 ขา (Motion Technologies, Industrial Process, Connect & Control) ที่ล้วนอยู่ในกลุ่ม niche ที่มี pricing power สูงและการแข่งขันจำกัด จุดเด่นระยะยาวคือการเป็น #2-3 ของโลกใน friction/brake pads สำหรับ EV และ ICE ซึ่งจะได้รับประโยชน์จากการเติบโตของ EV โดยตรง การซื้อกิจการ SPX Flow Systems (ปิดดีล มี.ค. 2569) เป็น transformational deal ที่ดันรายได้ TTM เป็น ~$4.7B (+28% YoY) แต่ยังมีความเสี่ยง integration และหนี้ที่เพิ่มขึ้น ราคาปัจจุบัน {{px}} ซื้อขายเหนือ Fair Value {{fv}} ({{mos}}) โดย FV มาจากตระกูล P/E เพียงตระกูลเดียว (ตัวคูณมัธยฐาน 21.7x) นักวิเคราะห์ 13 ราย เป้าเฉลี่ย $258.38 (Strong Buy)",
-    "strategy": "ITT เป็น quality compounder น่าถือระยะยาว แต่ราคาปัจจุบันไม่มี margin of safety — รอทยอยซื้อใกล้ {{fv}} (fair value) หรือ {{mos20}} (MOS 20%) หากตลาดปรับตัว · สำหรับ long-term growth investor: ซื้อได้ที่ราคาปัจจุบัน โดยเน้นมุมมอง 3–5 ปี หวัง SPX Flow synergies และ EV brake leadership",
-    "disclaimerSources": "ที่มา: Yahoo Finance (ราคา/52w/beta/dividend), StockAnalysis.com (EPS/revenue/financials), MarketBeat (analyst consensus), ITT Q1 2026 earnings release"
+    "chart": "กราฟคือราคาปิดรายเดือนย้อนหลังราว 1 ปี กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} · ช่วงนี้ ITT ซื้อ SPX FLOW ซึ่งเปลี่ยนขนาดรายได้ หนี้ และจำนวนหุ้นของบริษัท จึงไม่ควรเทียบตัวเลขก่อนและหลังดีลตรง ๆ",
+    "valuation": "<b>ฐานที่ใช้:</b> กำไร adj (ไม่รวมค่าตัดจำหน่ายสินทรัพย์จากการซื้อกิจการและรายการพิเศษ) บนตัวเลขที่รายงานจริง ซึ่งรวม SPX FLOW เฉพาะตั้งแต่ปิดดีล ไม่ใช้ตัวเลข pro forma · หุ้นปรับลด 89.8M · สองขา {{leg1}} และ {{leg2}} <b>เป็นวิธีอิงตลาดทั้งคู่</b> จึงเฉลี่ยเท่ากันเป็น {{fv}} · DCF ได้ {{leg3}} แต่เป็นบริบทเพราะมูลค่าปลายทางราว 76% เกินเกณฑ์ 75% ซึ่งเป็นผลแบบคาบเส้น (ถ้าใช้ WACC 10% จะได้ราว 74.6% ผ่านเกณฑ์ ค่าราว 132 ดอลลาร์ และ FV จะเหลือราว 166 ดอลลาร์) · ถ้าใช้กำไร GAAP ตาม guidance (4.65–4.73 ดอลลาร์) กับตัวคูณเดียวกันจะได้ราว 102 ดอลลาร์ ช่องว่างหลักมาจากค่าตัดจำหน่ายและต้นทุนดีล SPX FLOW",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · โซนมีส่วนเผื่อ 20% อยู่ที่ {{mos20}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} สูงกว่า FV ของรายงานนี้ เป็นบริบทเท่านั้น",
+    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม และยังสูงกว่าในทุกกรณีของตารางความไว",
+    "verdictHeadline": "ธุรกิจดีขึ้นและใหญ่ขึ้นหลังดีล แต่ราคายังไม่มีส่วนเผื่อ",
+    "verdictBody": "งบ Q3 2026: รายได้ $1.44B โต 44% (organic 7.6%) · คำสั่งซื้อ organic โต 20.5% นำโดย Connect & Control ที่โต 55.3% · adj operating margin 21.0% (+140bps) แต่ margin GAAP ลดเหลือ 15.7% จากค่าตัดจำหน่ายและต้นทุนดีล · บริษัทปรับ guidance ปี 2026 adj EPS เป็น 8.54–8.62 ดอลลาร์ และ FCF $600M–$620M · การซื้อ SPX FLOW (จ่ายเงินสดสุทธิราว $3.57B และออกหุ้นมูลค่าราว $0.78B) ทำให้หนี้สุทธิอยู่ที่ $2.96B · ราคา {{px}} เทียบ FV {{fv}} (MOS {{mos}})",
+    "strategy": "ผู้ที่ถืออยู่: ธุรกิจยังแข็งแรง ติดตามการลดหนี้และการรวมกิจการ · ผู้ที่ยังไม่มี: รอราคาใกล้ {{fv}} หรือโซน {{mos20}} · จุดตรวจถัดไปคืองบ Q4 (คาด 4 ก.พ. 2570) และ guidance ปี 2027",
+    "disclaimerSources": "ที่มา: Yahoo Finance (ราคา/52 สัปดาห์), StockAnalysis.com (งบย้อนหลัง ตัวคูณกลุ่ม เป้านักวิเคราะห์), ITT earnings release Q1–Q3 2026 และ Q4 2024 (SEC 8-K)"
   },
   "text": {
-    "valHint": "ตระกูล P/E (2 การ์ด นับเป็น 1 เสียง)"
+    "valHint": "2 ขาอิงตลาด (P/E ประวัติตัวเอง + EV/EBITDA กลุ่ม) · DCF เป็นบริบท"
   },
   "catalysts": [
-    "<b>EV Brake Leadership:</b> ITT เป็น #2-3 ของโลกในตลาด friction/brake pads — ยอดขาย EV เติบโตต้องการผ้าเบรกคุณภาพสูงมากกว่า ICE เพราะน้ำหนักรถมากกว่า",
-    "<b>SPX Flow Acquisition Synergies:</b> การซื้อ SPX Flow Systems (ปิด มี.ค. 2569) เพิ่มรายได้ ($359.6M ในไตรมาส 2 ปี 2569) และขยายฐานธุรกิจ Flow — synergies คาดว่าจะเริ่มปรากฏชัดจาก FY2027",
-    "<b>Industrial Automation Cycle:</b> ธุรกิจ Industrial Process (ปั๊ม/วาล์ว) ได้ประโยชน์จาก capex cycle oil & gas, chemicals, water infrastructure — โดยเฉพาะ onshoring ใน US",
-    "<b>Aerospace & Defense Connectors:</b> Connect & Control Technologies เติบโตตาม defense spending ของ NATO และ US DoD ที่เร่งตัว",
-    "<b>Margin Expansion:</b> Operating margin ปรับขึ้นต่อเนื่อง — pricing power สูง, product mix shift ไป high-margin industrial solutions",
-    "<b>Koni Shock Absorbers:</b> แบรนด์ premium ใน OEM และ aftermarket — ขยายตลาดรถ EV และ autonomous vehicles"
+    "<b>คำสั่งซื้อเร่งตัว:</b> คำสั่งซื้อ organic Q3 2026 โต 20.5% โดย Connect & Control โต 55.3% และ Flow โต 11.2%",
+    "<b>SPX FLOW:</b> ปีหน้ารับรู้รายได้เต็มปีเป็นครั้งแรก และมีโอกาสจาก synergy ด้านต้นทุน",
+    "<b>อัตรากำไร:</b> adj operating margin Q3 รวมขยับขึ้นเป็น 21.0% จาก 19.6% โดย Connect & Control และ Motion ดีขึ้น ส่วน Flow อ่อนลงเล็กน้อย (22.4% จาก 22.8%)",
+    "<b>กระแสเงินสด:</b> guidance FCF $600M–$620M เปิดทางลดหนี้หลังดีล"
   ],
   "risks": [
-    "<b>Acquisition Integration Risk:</b> SPX Flow เป็น deal ใหญ่ที่สุดใน ITT history (~$3.5B EV) — integration ซับซ้อน, ความเสี่ยงสูง ถ้า synergies ไม่เป็นไปตามเป้า EPS จะหาย",
-    "<b>Leverage เพิ่มขึ้น:</b> Net debt TTM ~$3.2B (หนี้ $3.84B − เงินสด $0.59B) จาก ~$0.3B ปลายปี 2567 — อัตราดอกเบี้ยสูง กดดัน free cash flow ในระยะสั้น",
-    "<b>Cyclical Exposure:</b> รายได้จาก oil & gas, chemicals, industrial manufacturing มีความผันผวนตามวัฏจักรเศรษฐกิจ — ถ้า recession มาเร็ว EPS กระทบมาก",
-    "<b>Amortization Drag:</b> GAAP EPS จะถูกกดด้วย amortization of intangibles จาก SPX Flow อีกหลายปี — ตลาดอาจประเมินค่าต่ำกว่าความเป็นจริง",
-    "<b>EV Competition:</b> ผู้ผลิตผ้าเบรกรายใหม่จาก Asia (จีน) อาจเข้ามา disrupt ตลาด OEM EV brake pads ด้วยต้นทุนต่ำกว่า",
-    "<b>Currency & Trade Risks:</b> รายได้นอก US ~50%+ — ดอลลาร์แข็ง/Trade tariffs กระทบ margin ส่วนต่างประเทศ"
+    "<b>การรวมกิจการ:</b> SPX FLOW เป็นดีลใหญ่ ถ้า synergy หรือการเติบโตต่ำกว่าแผน กำไรและตัวคูณจะถูกกดพร้อมกัน",
+    "<b>หนี้สูงขึ้น:</b> หนี้สุทธิ $2.96B ณ 3 ต.ค. 2569 จากเดิมมีเงินสดมากกว่าหนี้เมื่อสิ้นปี 2568",
+    "<b>ช่องว่าง GAAP กับ adj:</b> guidance GAAP EPS ปี 2026 เพียง 4.65–4.73 ดอลลาร์ เทียบ adj 8.54–8.62 ดอลลาร์ ตลาดอาจไม่ให้น้ำหนักกำไร adj เต็มที่",
+    "<b>วัฏจักรอุตสาหกรรม:</b> ลูกค้าเคมี พลังงาน และยานยนต์ลดการลงทุนได้เร็วเมื่อเศรษฐกิจชะลอ",
+    "<b>ยานยนต์:</b> Motion Technologies โต organic เพียง 1.8% ใน Q3 2026",
+    "<b>จำนวนหุ้นเพิ่ม:</b> หุ้นปรับลดเพิ่มจาก 78.4M (Q3 2025) เป็น 89.8M (Q3 2026)"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $8.25 (FY2026E, consensus adj; guidance บริษัท $8.12–8.32) × 21.7x — ตัวคูณ = มัธยฐาน P/E ย้อนหลัง 5 ปีของ ITT เอง (จากประวัติ ไม่ใช่จาก P/E ปัจจุบัน) · หมายเหตุ: มัธยฐานวัดบน GAAP diluted EPS แต่ EPS ที่ใช้เป็น adj (ตัดต้นทุน/ค่าตัดจำหน่ายดีล)",
-      "EPS $9.61 (FY2027E consensus) × 21.7x = $208.54 คิดลด 1 ปีที่ 9% (สมมติฐานของผู้วิเคราะห์เอง) — ตระกูลสมมติฐานเดียวกับข้อ 1 นับเป็นเสียงเดียว"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$258.38 (Strong Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.01"
-          ],
-          [
-            "P/E ออก",
-            "17.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.85"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ความไวของ FV ต่อผลดีล (สมมติฐานผู้วิเคราะห์)",
+      "headers": [
+        "กรณี",
+        "FV (ดอลลาร์)",
+        "MOS เทียบราคาปิด 24 ธ.ค. 2569"
+      ],
+      "rows": [
+        [
+          "ฐาน",
+          "201",
+          "−15.4%"
+        ],
+        [
+          "EBITDA ต่ำกว่าประมาณ 10%",
+          "188",
+          "−23.0%"
+        ],
+        [
+          "EBITDA สูงกว่าประมาณ 10%",
+          "213",
+          "−8.7%"
+        ],
+        [
+          "adj EPS ต่ำกว่า guidance 5%",
+          "196",
+          "−18.1%"
+        ],
+        [
+          "ต่ำทั้งคู่",
+          "184",
+          "−26.1%"
+        ],
+        [
+          "สูงทั้งคู่",
+          "218",
+          "−6.3%"
+        ],
+        [
+          "นับ DCF (WACC 10%) เป็นอีกตระกูล",
+          "166",
+          "−39.3%"
         ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.98"
-          ],
-          [
-            "P/E ออก",
-            "21.7x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.94"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.55"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.03"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      157.7,
-      238.3,
-      313.7
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา ITT",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 185.2,
-    "fvRange": [
-      179,
-      191.3
-    ],
-    "footer": "21 กันยายน 2569",
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้าเฉลี่ย Analyst"
-      }
-    ]
-  },
-  "_sig": "sha256:b93209cb286b3c9b2322033bcdabaf744024df8cb2f7199d362067c64a1f903d"
+      ],
+      "note": "ตัวเลขในตารางคำนวณ ณ วันวิเคราะห์ ไม่ขยับตามราคา · การเปลี่ยน EBITDA ±10% และ EPS −5%/+5% เป็นสมมติฐานของผู้วิเคราะห์ ไม่ใช่ guidance"
+    }
+  ],
+  "_sig": "sha256:1fd2ebf7e1dd4f181c7e5eec550bc01ce0c177737858322cb841872cae6acbee"
 }
