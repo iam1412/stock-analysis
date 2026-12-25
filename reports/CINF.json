@@ -12,12 +12,13 @@
       "Insurance P&C",
       "Dividend King"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "ข่าวผลประกอบการ Q3/2026 ของบริษัท (8-K ex-99.1, 26 ต.ค. 2569)",
+      "ข่าวผลประกอบการ FY2025 ของบริษัท (8-K ex-99.1, 9 ก.พ. 2569)",
       "Yahoo Finance",
-      "StockAnalysis.com (financials/forecast)",
-      "StockAnalysis.com (statistics/dividend) — งบ FY2025 + TTM"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#006B8E",
@@ -93,52 +94,59 @@
     }
   },
   "fundamentals": {
-    "eps": 21.19,
+    "eps": 17.04,
     "dps": 3.76,
-    "bvps": 108.68,
-    "shares": 153478045,
-    "epsForward": 8.44,
-    "roe": 21.5,
-    "revenue": 14000000000,
-    "fcf": 3400000000,
+    "bvps": 105.42,
+    "shares": 153510324,
+    "epsForward": 9.46,
+    "roe": 16.9,
+    "revenue": 13300000000,
+    "fcf": 3080000000,
     "beta": 0.55,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Normalized GAAP EPS)",
+      "label": "P/E บนกำไรจากการดำเนินงาน (มัธยฐานตัวเอง)",
+      "family": "market",
+      "role": "fv",
       "inputs": {
-        "multiple": 9,
-        "multipleSource": "median5y"
+        "multiple": 17.5,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
       "override": {
-        "eps": 13.79,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "eps": 9.76,
+        "why": "non-GAAP operating EPS TTM = 7.95 + 6.39 − 4.58"
       },
-      "family": "market"
+      "note": "ราคาเฉลี่ยรายปี ÷ operating EPS ปีนั้น: 17.4 · 26.5 · 17.5 · 17.0 · 19.0 เท่า มัธยฐาน 17.5 เท่า"
     },
     {
       "method": "ddm",
-      "label": "DDM / Gordon Growth Model",
+      "label": "DDM / Gordon Growth",
+      "family": "rg",
+      "role": "fv",
       "inputs": {
         "g": 7,
         "r": 9
       },
-      "family": "rg"
+      "note": "g 7% ต่ำกว่าปันผลที่ประกาศโตเฉลี่ยราว 8% ต่อปี FY2021–FY2025 · r 9% เป็นสมมติฐาน"
     },
     {
       "method": "pbv",
-      "label": "Justified P/BV",
+      "label": "Justified P/BV บน operating ROE",
+      "family": "rg",
+      "role": "fv",
       "inputs": {
         "g": 7,
         "r": 9
       },
       "override": {
-        "roe": 11,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "roe": 9.6,
+        "why": "operating ROE TTM = 9.76 ÷ BVPS เฉลี่ยของ 30 ก.ย. 2025 และ 30 ก.ย. 2026"
       },
-      "family": "rg"
+      "note": "(r, g) ชุดเดียวกับ DDM = ตระกูลเดียว นับเป็นหนึ่งเสียง"
     }
   ],
   "fvWeights": null,
@@ -159,26 +167,26 @@
     ],
     "custom": [
       {
-        "label": "EPS Operating 2026E",
-        "value": "~$8.44",
-        "note": "Normalized EPS ตัด MTM gains ออก",
+        "label": "EPS Operating TTM",
+        "value": "$9.76",
+        "note": "ตัดกำไร/ขาดทุนจากพอร์ตลงทุน",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "153.5M shares · Beta 0.55 (Defensive)",
-      "pe": "EPS GAAP {{eps}} (รวม MTM equity portfolio ผันผวน)",
-      "peForward": "EPS operating 2026E $8.44 · consensus StockAnalysis (FY2026e)",
-      "pbv": "(equity $16.67B ÷ 153.5M หุ้น) · งบล่าสุด",
-      "eps": "รวมกำไร MTM หุ้น equity portfolio (ผันผวน)",
-      "bvps": "Book Value Per Share งบล่าสุด (StockAnalysis statistics)",
-      "roe": "สูงจาก MTM gains · Operating ROE ต่ำกว่ามาก (~8% จาก EPS 2026E ÷ BVPS)",
-      "revenue": "Net premiums + investment income + realized gains",
-      "fcf": "FY2025 $3.09B · FY2024 $2.63B",
-      "yield": "{{dps}}/share · เพิ่มติดต่อ 65 ปี · payout ~17.7% ของ GAAP EPS",
-      "beta": "ความผันผวนต่ำ · เหมาะ Conservative investor"
+      "mcap": "153.5M หุ้น · Beta 0.55",
+      "pe": "GAAP EPS {{eps}} รวมกำไรจากพอร์ตหุ้น จึงต่ำกว่าฐาน operating มาก",
+      "peForward": "consensus EPS FY2026e $9.46 (StockAnalysis)",
+      "pbv": "equity $16.18B ณ 30 ก.ย. 2569",
+      "eps": "GAAP TTM (ผันผวนตามตลาดหุ้น)",
+      "bvps": "ณ 30 ก.ย. 2569 · สิ้นปี 2025 = $102.35",
+      "roe": "GAAP TTM · operating ROE ราว 9.6%",
+      "revenue": "TTM · รวมกำไรจากการลงทุน",
+      "fcf": "TTM · FY2025 $3.09B",
+      "yield": "{{dps}}/หุ้น · payout ราว 39% ของ operating EPS",
+      "beta": "ความผันผวนต่ำกว่าตลาด"
     },
-    "hint": "ณ ก.ย. 2569 · ปรับสำหรับธุรกิจประกันภัย P&C"
+    "hint": "งบล่าสุด Q3/2026 (30 ก.ย. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -208,94 +216,46 @@
     ],
     "exitDp": 0,
     "baseOverride": {
-      "value": 8.44052,
-      "why": "EPS ฐานฉากถอดกลับจากราคาเป้าที่พิมพ์"
+      "value": 9.76,
+      "why": "non-GAAP operating EPS TTM ณ Q3/2026"
     },
-    "note": "ใช้ Operating EPS 2026E $8.44 เป็นฐาน (ตัด MTM equity portfolio ออกเพื่อภาพ stable กว่า GAAP EPS {{eps}}) · ตัวคูณขาออกเป็นสมมติฐานบน Operating EPS (P/E ปัจจุบันบนฐานเดียวกัน ~20x) โดย Base 16x สอดคล้อง FV Base scenario: ราคาเป้าใกล้ราคาปัจจุบัน (ผลตอบแทนราคา ~−2% หรือ ~−0.8%/ปี ไม่รวมปันผล) + ปันผล ~$12.90 ใน 3 ปี ≈ +7–8% รวมปันผล Base ใช้ EPS โต 7%/ปี ซึ่งเป็นสมมติฐาน (ไม่ใช่ค่าที่วัดจากงบ) Bear scenario เกิดเมื่อ catastrophe losses รุนแรง (ไฟป่า/พายุ) + equity portfolio ปรับลดรุนแรงพร้อมกัน Bull scenario เกิดเมื่อ insurance hard market ต่อเนื่อง + equity portfolio ฟื้นตัวแรง + combined ratio ต่ำกว่า 95%"
+    "note": "EPS ฐาน = operating EPS TTM $9.76 (ไม่รวมกำไร/ขาดทุนพอร์ตลงทุน) · อัตราโต 2/7/12% และตัวคูณขาออก 13/16/19 เท่าเป็นสมมติฐาน โดย Base ต่ำกว่ามัธยฐานย้อนหลัง 17.5 เท่าเล็กน้อย เพราะ TTM มีช่วงที่ผลรับประกันภัยดีรวมอยู่ · ไม่รวมปันผลในราคาเป้า"
   },
   "analyst": {
-    "target": 191.67,
-    "n": null,
+    "target": 192.83,
+    "n": 6,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "CINF เริ่มกราฟที่ ~$155 (ต.ค. 2568) ขึ้นแตะ ~$168 ในพ.ย. 2568 ก่อนแกว่งในกรอบ ~$157–$164 ช่วง ธ.ค. 2568 – พ.ค. 2569 แล้วพุ่งแตะ ~$185 ในมิ.ย. 2569 (ระดับสูงสุดของกราฟ) และย่อลงต่อเนื่องมาปิดที่ {{px}} ณ {{priceDate}} ใกล้มูลค่าเหมาะสม {{fv}} (ราคาสูงกว่าเล็กน้อย)",
-    "valuation": "FV = เฉลี่ย 2 ตระกูล: P/E $124 กับค่าเฉลี่ยของ DDM ($201) และ Justified P/BV ($217) = $209 (สองวิธีหลังใช้ r,g ชุดเดียวกัน จึงนับเสียงเดียว) → ($124 + $209) / 2 ≈ {{fv}} · ช่องห่างระหว่างสองตระกูลราว 1.7 เท่า (ไม่เกิน 2.0 เท่า จึงเฉลี่ยได้) ขา P/E ยึดตลาดจริงด้วยมัธยฐาน 9.0x ของหุ้นเอง แต่ P/E ปัจจุบันบน GAAP TTM ต่ำเพียง ~8x เพราะ TTM EPS {{eps}} รวมกำไร MTM สูง จึงใช้ EPS เฉลี่ย 3 ปีแทน · ขา DDM/JPBV อ่อนไหวต่อ r−g (payout ต่ำ ~17.7% ทำให้ DDM ประเมิน CINF ไม่ตรงนัก) ควรอ่านเป็นกรอบบนมากกว่าค่ากลาง เป้านักวิเคราะห์ ~{{analyst.target}} ไม่ใช่ขาของ FV เป็นเพียงบริบทเทียบ แหล่งข้อมูล: Yahoo Finance (ราคา/EPS) · StockAnalysis.com (financials/statistics/dividend/forecast) · เป้านักวิเคราะห์ Yahoo (6 คน)",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ใกล้มูลค่าเหมาะสม {{fv}} ({{mos}}) สะท้อนว่า CINF ซื้อขายในระดับ Fairly Valued ไม่มี Margin of Safety เป้าเฉลี่ย Analyst 6 คนที่ ~{{analyst.target}} (Hold ตาม StockAnalysis) สูงกว่าราคาปัจจุบันราว 13% แต่ไม่ใช่ขาของ FV โซนน่าสนใจสำหรับ Value Investor คือราคาต่ำกว่า MOS 20% ที่ {{mos20}} โซน Deep Value ต่ำกว่า MOS 30% ที่ {{mos30}} จะเป็นโอกาสสะสมดีมาก แต่อาจรอนานหรือต้องมีเหตุการณ์ Cat loss รุนแรง",
-    "mos": "ราคาใกล้มูลค่าเหมาะสม (สูงกว่าเล็กน้อย) — ไม่มี Margin of Safety (<10%)",
-    "verdictHeadline": "Fairly Valued — Dividend King ที่ตลาดให้ราคาสมเหตุสมผลแล้ว",
-    "verdictBody": "Cincinnati Financial (CINF) คือ P&C insurer ที่มั่นคง เพิ่มปันผล 65 ปีติดต่อกัน และถือ equity portfolio ในสัดส่วนสูงกว่า insurer ทั่วไป ณ ราคา {{px}} CINF ซื้อขายใกล้ FV เฉลี่ย {{fv}} (ราคาสูงกว่าเล็กน้อย) โดย P/E ที่ยึดมัธยฐานจริง 9.0x บน EPS GAAP เฉลี่ย 3 ปีให้ $124 ส่วน DDM/Justified P/BV ให้ราว $209 (สมมติฐาน r−g เพียง 2% จึงอ่อนไหว) จึงเฉลี่ยเป็น 2 ตระกูล ผู้ถืออยู่แล้วถือต่อได้ แต่ผู้ต้องการ MOS ที่มีนัยสำคัญควรรอราคาลงสู่ MOS 20% ที่ {{mos20}} · ผลลัพธ์นี้ขึ้นกับขา DDM/JPBV ที่ประเมินโดยสมมติฐาน ควรมองเป็นกรอบมากกว่าค่าจุดเดียว",
-    "strategy": "Hold สำหรับผู้ถืออยู่แล้ว · ผู้ต้องการเข้าใหม่รอจุดเข้าที่ดีกว่าใกล้ {{mos20}} (MOS 20%) · ระยะยาวให้ weight ประวัติปันผล 65 ปี + equity portfolio compounding",
-    "disclaimerSources": "ที่มา: Yahoo Finance (finance.yahoo.com/quote/CINF) · StockAnalysis.com (stockanalysis.com/stocks/cinf) · Digrin.com (digrin.com/stocks/detail/CINF) · ราคา ณ {{priceDate}}"
+    "chart": "ช่วง 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} ณ {{priceDate}} เทียบมูลค่าเหมาะสม {{fv}}",
+    "valuation": "FV ถ่วง 2 ตระกูลเท่ากัน: ขาตลาดคือ P/E 17.5 เท่าบน operating EPS TTM $9.76 = {{leg1}} ส่วน DDM {{leg2}} และ Justified P/BV {{leg3}} ใช้ (r, g) = (9%, 7%) ชุดเดียวกันจึงเฉลี่ยกันก่อนและนับเป็นเสียงเดียว ได้ FV ราว {{fv}} (ขาสูงสุดกับต่ำสุดห่างกันไม่ถึง 1.5 เท่า) · ไม่ใช้กำไร GAAP เพราะกำไร/ขาดทุนจากพอร์ตหุ้นทำให้ EPS แกว่ง (9 เดือนแรกปี 2026: GAAP $12.75 เทียบ operating $6.39) · ความไว: r 8.5% ให้ FV ราว $198 และ r 9.5% ราว $153 · ใช้ ROE 11% แทน 9.6% ได้ราว $188 · ใช้ operating EPS ปี 2025 ($7.95) แทน TTM ได้ราว $154 และใช้ค่าเฉลี่ย 3 ปี ($7.19) ได้ราว $148 · operating ROE ไม่รวมผลตอบแทนจากพอร์ตหุ้น ขา Justified P/BV จึงอาจต่ำเกินจริง · เป้านักวิเคราะห์ {{analyst.target}} เป็นเพียงบริบท ไม่เข้า FV",
+    "gauge": "ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) อยู่ใกล้กรอบมูลค่า ไม่มีส่วนเผื่อความปลอดภัยที่เพียงพอ จุดที่น่าสนใจกว่าคือ {{mos20}} (MOS 20%) และ {{mos30}} (MOS 30%)",
+    "mos": "MOS {{mos}} — ต่ำกว่าเกณฑ์ 10% ราคาสะท้อนมูลค่าแล้ว",
+    "verdictHeadline": "ราคาเต็มมูลค่า — ธุรกิจแข็งแรง แต่ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictBody": "Cincinnati Financial รายงาน Q3/2026 มี operating income $443M ($2.86 ต่อหุ้น เทียบ $2.85 ปีก่อน) แม้ภัยพิบัติกดดันมากขึ้น (10.8 จุด เทียบ 4.4 จุด) โดย combined ratio อยู่ที่ 90.9% ขณะที่ 9 เดือนแรก operating EPS อยู่ที่ $6.39 เทียบ $4.58 ซึ่งฐานปีก่อนมีผลรับประกันภัยส่วนบุคคลที่อ่อนมาก · มูลค่าเหมาะสมที่ประเมินได้ {{fv}} เทียบราคา {{px}} ผลนี้ไวต่อสมมติฐาน r และ g ผู้ต้องการส่วนเผื่อควรรอใกล้ {{mos20}}",
+    "strategy": "ผู้ถืออยู่แล้วถือต่อได้ · ผู้เข้าใหม่รอราคาใกล้ {{mos20}} (MOS 20%) · ติดตาม combined ratio ของสายพาณิชย์ เบี้ยธุรกิจใหม่ และงบ Q4/2026 (คาดประกาศ 8 ก.พ. 2570)",
+    "disclaimerSources": "ที่มา: ข่าวผลประกอบการ Q3/2026 และ FY2025 ของ Cincinnati Financial · Yahoo Finance · StockAnalysis.com · ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "2 ตระกูลสมมติฐาน (P/E ขายึดมัธยฐานจริง + DDM/Justified P/BV นับเป็นเสียงเดียว)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ ROE ในอนาคต CINF มี equity portfolio ขนาดใหญ่ที่ทำให้ GAAP EPS ผันผวนมาก ควรใช้ Operating EPS ในการ Valuation"
+    "valHint": "ขาตลาด P/E มัธยฐานตัวเอง + ตระกูล (r, g): DDM และ Justified P/BV",
+    "chartHint": "ราคารายเดือนย้อนหลัง 1 ปี",
+    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ ROE ในอนาคต กำไร GAAP ของ CINF ผันผวนตามพอร์ตหุ้น จึงประเมินบนกำไรจากการดำเนินงาน"
   },
   "catalysts": [
-    "<b>Dividend King 65 ปี:</b> เพิ่มปันผลติดต่อกัน 65 ปีไม่เคยหยุด (StockAnalysis) ดึงดูด Income investor และ Index fund ที่ติดตาม Dividend Aristocrat/King ทำให้มีฐาน Buyer ขนาดใหญ่",
-    "<b>Large Equity Portfolio Compounder:</b> CINF ถือ equity portfolio สัดส่วนสูงกว่า P&C insurer ทั่วไป ตลาดหุ้นขาขึ้นระยะยาว = investment income + unrealized gains เพิ่ม = BVPS และ dividend capacity เติบโต",
-    "<b>Premium Rate Hardening:</b> อุตสาหกรรม P&C insurance ยังอยู่ใน hard market หลัง catastrophe losses สูงหลายปี CINF ปรับ premium ขึ้นต่อเนื่อง (ตัวเลข premium growth ไม่ได้ยืนยันรอบนี้)",
-    "<b>กระแสเงินสดแข็งแรง:</b> FCF เพิ่มจาก $2.63B (FY2024) เป็น $3.09B (FY2025) และ ~$3.4B (TTM) พร้อม net margin TTM 23.8% (สูงจาก MTM gains) รองรับปันผล payout ต่ำ ~17.7%",
-    "<b>Agency Model Moat:</b> CINF ขายผ่าน Independent agents ที่มีความภักดีสูง ได้ renewal rate ดีและ combined ratio ต่ำกว่าคู่แข่ง ยากที่จะ disrupt จาก InsurTech",
-    "<b>Low Beta / Defensive:</b> Beta 0.54 ต่ำมาก ในช่วงตลาดผันผวน/recession CINF มักทนทานกว่าตลาดรวม เหมาะสำหรับ Conservative portfolio ที่ต้องการ Dividend + Capital preservation"
+    "<b>รายได้จากการลงทุนโตต่อเนื่อง:</b> ก่อนภาษี 9 เดือนแรกปี 2026 อยู่ที่ $962M เพิ่ม 12% (Q3 +10%)",
+    "<b>ผลรับประกันภัยดีขึ้น:</b> combined ratio 9 เดือน 95.8% เทียบ 98.4% และ Q3 มี favorable reserve development 3.6 จุด",
+    "<b>เบี้ยยังเติบโต:</b> เบี้ยที่ถือเป็นรายได้รวม 9 เดือน +7% ขณะที่เบี้ยรับสุทธิ P&C +4%",
+    "<b>ฐานทุนแข็งแรง:</b> หนี้ต่อทุนรวม 4.8% เงินสดและหลักทรัพย์ของบริษัทแม่ $6.0B",
+    "<b>ประวัติปันผล:</b> บริษัทระบุ (ม.ค. 2569) ว่าเพิ่มปันผลมาแล้ว 65 ปีติดต่อกัน และปรับขึ้น 8% เป็น $0.94 ต่อไตรมาส"
   ],
   "risks": [
-    "<b>Equity Portfolio Volatility:</b> CINF ถือ equity แทน bond แบบ insurer ทั่วไป ตลาดหุ้นลงหนัก = GAAP EPS ติดลบ (FY2022 EPS -$3.07) สร้างความผันผวน EPS และอาจทำให้นักลงทุนกังวล",
-    "<b>Catastrophe Exposure:</b> ไฟป่า น้ำท่วม พายุ tornado ใน Midwest CINF เน้น Commercial lines ในพื้นที่มีความเสี่ยง Cat loss สูง ปี cat loss รุนแรง = combined ratio เกิน 100% + EPS ลด",
-    "<b>Valuation Premium:</b> ราคาปัจจุบันเหนือ FV เล็กน้อย MOS เป็นลบ Forward P/E ~20x บน Operating EPS สูงกว่ามัธยฐานย้อนหลัง 9.0x บนฐาน GAAP (คนละฐานเปรียบตรง ๆ ไม่ได้) จุดเข้าที่ดีกว่าคือใกล้ {{mos20}}",
-    "<b>Climate Change Risk:</b> ความถี่และความรุนแรงของ catastrophe events เพิ่มขึ้นในระยะยาว อาจกดดัน underwriting profitability และต้นทุน reinsurance ในอีก 5–10 ปีข้างหน้า",
-    "<b>Interest Rate Sensitivity:</b> BVPS ของ CINF ผันผวนตามตลาดหุ้น (equity portfolio) มากกว่า interest rate ถ้าตลาดหุ้นปรับฐาน BVPS ลด = Justified P/BV ให้ FV ต่ำลงมาก"
+    "<b>ความผันผวนของพอร์ตหุ้น:</b> หุ้นมูลค่า $13.1B คิดเป็น 39.7% ของเงินลงทุนรวม ปี 2022 บริษัทขาดทุน GAAP",
+    "<b>ภัยพิบัติ:</b> Q3/2026 ภัยพิบัติกระทบ combined ratio 10.8 จุด เทียบ 4.4 จุดปีก่อน",
+    "<b>สายพาณิชย์อ่อนลง:</b> combined ratio 9 เดือน 98.5% เทียบ 92.0%",
+    "<b>ธุรกิจใหม่ชะลอ:</b> เบี้ยธุรกิจใหม่ P&C ลด 12% ทั้ง Q3 และ 9 เดือน",
+    "<b>ดอกเบี้ยและตลาด:</b> มูลค่าตราสารหนี้ที่ยังไม่รับรู้ลดลง $1.3B ก่อนภาษีใน 9 เดือน กดดันการเติบโตของมูลค่าทางบัญชี"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $13.79 (เฉลี่ย FY2023–FY2025: 11.66, 14.53, 15.17) × P/E 9.0x (มัธยฐานย้อนหลังของ CINF เอง วัดจาก ราคาเฉลี่ยปี ÷ EPS ปีนั้น 4 จุด ช่วง 6.1–10.0x) — ใช้ EPS GAAP เฉลี่ยข้ามรอบเพื่อลดผลของ MTM equity · ตัวคูณและ EPS อยู่ฐานเดียวกัน (GAAP) ไม่ใช้ Operating EPS กับมัธยฐานนี้",
-      "D₁ = $3.76 × (1+7%) = $4.02; g = 7% (สมมติฐาน · ปันผลโตต่อเนื่อง 65 ปี); r = 9% (สมมติฐาน cost of equity, beta 0.55) → FV = $4.02 / (9%−7%) = $4.02 / 2% — อ่อนไหวมาก (r−g แค่ 2%)",
-      "P/BV = (ROE 11% − g 7%) / (r 9% − g 7%) = 4%/2% ≈ 2.0x × BVPS $108.68 — ROE 11% เป็นสมมติฐาน (Operating ROE ต่ำกว่า GAAP 21.5% แต่สูงกว่า ~8% ที่ได้จาก EPS 2026E ÷ BVPS) · BVPS $108.68 จาก equity $16.67B ÷ 153.5M หุ้น · (r,g) ชุดเดียวกับ DDM = ตระกูลเดียว"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$191.67 (Hold · 6 นักวิเคราะห์)"
-      }
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$8.44 (Operating 2026E) • ไม่รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา CINF",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 167,
-    "fvRange": [
-      124,
-      217
-    ],
-    "targets": [
-      117,
-      165,
-      225
-    ]
-  },
-  "_sig": "sha256:c7ee9dab121037e062aa9e94e2222071fd465c0547064425853b29e37e15f4f8"
+  "_sig": "sha256:5806d62047f9751fe1cc91d75bfa014bdf00994ae47fbffa114e3a239fd492f4"
 }
