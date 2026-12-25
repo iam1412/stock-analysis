@@ -7,17 +7,17 @@
   "meta": {
     "company": "Align Technology",
     "exchange": "NASDAQ",
-    "sub": "Invisalign clear aligners · iTero intraoral scanners · 10M+ patients treated · dental tech platform · gross margin 67–70% · San Jose CA · Nasdaq",
+    "sub": "Invisalign clear aligners · iTero intraoral scanners · dental tech platform · non-GAAP gross margin ~70% · Nasdaq",
     "headerTags": [
       "MedTech / Dental",
       "Clear Aligner · Orthodontics"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Align Q3/Q4 earnings releases และ 10-Q (SEC)",
       "StockAnalysis.com",
-      "MarketBeat.com"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#009bba",
@@ -93,54 +93,42 @@
     }
   },
   "fundamentals": {
-    "eps": 5.76,
-    "bvps": 57.55,
-    "shares": 71039852,
-    "ebitda": 811000000,
-    "revenue": 4140000000,
-    "netIncome": 414000000,
-    "grossMargin": 70.7,
-    "fcf": 634000000,
-    "roe": 10.2,
-    "beta": 1.67,
-    "dps": 0,
-    "epsBasis": "adj-ttm"
+    "eps": 11.3,
+    "epsForward": 12.27,
+    "epsBasis": "adj-ttm",
+    "bvps": 60.91,
+    "shares": 70487053,
+    "ebitda": 962400000,
+    "netDebt": -998400000,
+    "revenue": 4159000000,
+    "netIncome": 492000000,
+    "grossMargin": 71.5,
+    "fcf": 603000000,
+    "roe": 11.9,
+    "beta": 1.68,
+    "dps": 0
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Non-GAAP)",
+      "label": "P/E (non-GAAP) เทียบ peer",
+      "family": "market",
       "inputs": {
-        "multiple": 20,
-        "multipleSource": "author"
+        "multiple": 14.57,
+        "multipleSource": "peer",
+        "base": "epsForward"
       },
-      "override": {
-        "eps": 10.97,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "EPS non-GAAP consensus FY2027e $12.27 × 14.57x = มัธยฐาน forward P/E ของ peer 5 ราย (XRAY 6.55 · COO 13.23 · NVST 14.57 · HSIC 14.95 · Straumann 32.74) จาก StockAnalysis"
     },
     {
       "method": "evebitda",
-      "label": "EV/EBITDA Valuation",
+      "label": "EV/EBITDA เทียบ peer",
+      "family": "market",
       "inputs": {
-        "multiple": 18,
-        "multipleSource": "author"
+        "multiple": 12.1,
+        "multipleSource": "peer"
       },
-      "override": {
-        "netDebt": -982000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
-    },
-    {
-      "method": "pfcf",
-      "label": "Price/FCF Valuation",
-      "inputs": {
-        "multiple": 25,
-        "multipleSource": "author"
-      },
-      "family": "market"
+      "note": "EBITDA TTM $962M (นิยาม StockAnalysis เดียวกันทั้ง ALGN และ peer) × 12.10x = มัธยฐาน (XRAY 7.22 · NVST 10.11 · HSIC 12.10 · COO 14.41 · Straumann 24.83) + เงินสดสุทธิ ~$998M"
     }
   ],
   "fvWeights": null,
@@ -148,8 +136,8 @@
     "cards": [
       "mcap",
       "pe",
-      "custom:0",
-      "custom:1",
+      "peForward",
+      "evEbitda",
       "revenue",
       "netIncome",
       {
@@ -165,33 +153,21 @@
       "yield",
       "beta"
     ],
-    "custom": [
-      {
-        "label": "P/E (Non-GAAP adj.)",
-        "value": "~13.4x",
-        "note": "EPS adj. ~$10.97 TTM · บวก SBC+intangibles",
-        "tone": "neu"
-      },
-      {
-        "label": "EV/EBITDA",
-        "value": "~11.7x",
-        "note": "EBITDA $811M (ยังไม่ refresh) · EV ~$9.5B",
-        "tone": "neu"
-      }
-    ],
     "notes": {
-      "mcap": "71.04M หุ้นคงเหลือ (Shares Outstanding)",
-      "pe": "EPS GAAP {{eps}} TTM · ยืนยัน 3 ทาง (Yahoo · SA · ตารางงบ)",
-      "revenue": "YoY +4.4% · guidance FY2026 โต 3–4%",
-      "netIncome": "Net margin 10.0% · Operating margin 18.5%",
-      "grossMargin": "TTM · FY2025 69.9% · FY2024 70.0% (ทรงตัว)",
-      "fcf": "FCF margin 15.3% · เงินสด $1.10B · หนี้ $121M",
-      "roe": "Net income $414M / equity ~$4.1B",
-      "pbv": "equity ~$4.1B (มั่นคง)",
-      "yield": "ไม่มี · Buyback แทน · แผนใหม่ $400–500M (SA news)",
-      "beta": "ผันผวนสูงกว่าตลาด 67% · high-beta medtech"
+      "mcap": "70.49M หุ้นคงเหลือ",
+      "pe": "EPS non-GAAP TTM {{eps}} (Q4 2025 $3.29 + 9 เดือน 2026 $8.01) · GAAP TTM $6.87",
+      "peForward": "บน consensus non-GAAP FY2027e $12.27",
+      "evEbitda": "EBITDA TTM $962M (StockAnalysis)",
+      "revenue": "TTM · guidance FY2026 ~$4.11–4.13B",
+      "netIncome": "GAAP TTM · net margin 11.8%",
+      "grossMargin": "GAAP TTM",
+      "fcf": "TTM · FCF margin ~14.5%",
+      "roe": "GAAP TTM",
+      "pbv": "BVPS $60.91",
+      "yield": "ไม่จ่ายปันผล · คืนทุนด้วย buyback",
+      "beta": "5 ปี · ผันผวนสูงกว่าตลาด"
     },
-    "hint": "ข้อมูล TTM ล่าสุด (Q2 2569) · StockAnalysis"
+    "hint": "TTM ถึง Q3 2026 (30 ก.ย. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -201,174 +177,92 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
+        "growth": 2,
+        "exitMultiple": 11,
+        "divCum": 0,
+        "desc": "รายได้โตต่ำ · ASP ลด · ผลสอบ EU กด multiple"
+      },
+      {
+        "growth": 7,
+        "exitMultiple": 14.5,
+        "divCum": 0,
+        "desc": "volume โต mid-single digit · margin ดีขึ้น · buyback · P/E ใกล้มัธยฐาน peer"
+      },
+      {
+        "growth": 11,
         "exitMultiple": 18,
         "divCum": 0,
-        "desc": "growth ชะลอ · EU antitrust กด multiple · ASP ถูกกดดัน"
-      },
-      {
-        "growth": 8,
-        "exitMultiple": 20,
-        "divCum": 0,
-        "desc": "teen+adult case growth ฟื้น · iTero adoption · buyback ต่อเนื่อง"
-      },
-      {
-        "growth": 12,
-        "exitMultiple": 25,
-        "divCum": 0,
-        "desc": "re-rating premium · EM market เร่งตัว · Invisalign AI features ดึง ASP"
+        "desc": "volume เร่งตัว · คดีคลี่คลาย · ตลาดให้พรีเมียมกลับ"
       }
     ],
-    "exitDp": 0,
+    "exitDp": 1,
     "baseOverride": {
-      "value": 10.9708,
-      "why": "EPS ฐานฉากถอดกลับจากราคาเป้าที่พิมพ์"
+      "value": 11.3,
+      "why": "EPS non-GAAP TTM จาก release Q4 2025 + Q3 2026"
     },
-    "note": "ใช้ EPS adjusted (non-GAAP) เป็นฐาน ~$10.97 TTM (บวก SBC และ amortization กลับเข้า — มาตรฐานที่นักวิเคราะห์และบริษัทรายงาน) Bear case (+3%/yr EPS, P/E ออก 18x) ให้ผลตอบแทน {{scn.bear.ret}} หาก multiple ฟื้นจาก ~13.5x ปัจจุบันมา 18x — เป็นสมมติฐานที่พึ่ง re-rating ความเสี่ยงหลัก: ถ้า EU สั่งห้าม business practice สำคัญ อาจกด EPS และ multiple พร้อมกัน ทำให้ Bear case แย่กว่าที่คำนวณ"
+    "note": "ฐานฉากคือ EPS non-GAAP TTM $11.30 (ไม่รวม SBC, amortization, restructuring และค่าคดี) · Bear {{scn.bear.ret}} · Base {{scn.base.ret}} · Bull {{scn.bull.ret}} · อัตราเติบโตและตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์ โดย Base อิงมัธยฐาน forward P/E ของ peer ~14.57x"
   },
   "analyst": {
-    "target": 209,
-    "n": 16,
+    "target": 184.79,
+    "n": 14,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ALGN ขึ้นจากระดับ $137.88 ในเดือน ต.ค. 2568 สู่สูงสุด $190.10 (ก.พ. 2569) ก่อนย่อตัวลงต่อเนื่องมาที่ {{px}} — ยังห่างจากจุดสูงสุดเดิม $700+ (2564) ราว 80% แรงหนุน: Q2 2569 รายได้สถิติใหม่ $1.056B · clear aligner volumes สถิติใหม่ · guidance gross margin Q3 ~71% · Elliott เข้ามา + แผน buyback $400–500M (ที่มา StockAnalysis news) แรงกดดัน: EU Commission เปิดสอบสวน antitrust อย่างเป็นทางการ (ยืนยัน StockAnalysis news) กด sentiment · รายได้โตช้า 3–4% · Beta สูง",
-    "valuation": "ทั้งสามวิธี ($219–223) ใกล้กันมาก แต่เป็นตัวคูณสมมติฐานทั้งหมด (ไม่มีขาที่ยึดมัธยฐานที่วัดได้ นอกจากการเทียบ P/E) จึงมีความไม่แน่นอนสูง เป้าเฉลี่ยนักวิเคราะห์ ($209) ไม่ได้เป็นขาของ FV — ใช้เป็นบริบทเทียบเท่านั้น หมายเหตุ: ใช้ EPS Non-GAAP adjusted สำหรับวิธี P/E (adj. $10.97 ยังไม่ได้ refresh กับงบ Q2 2569 — consensus FY2026e $11.29) GAAP EPS TTM {{eps}} → GAAP P/E ~25.6x (สูงกว่าแต่ไม่ใช่ basis ที่นักวิเคราะห์ใช้กัน) ที่มา: Yahoo Finance, StockAnalysis.com, MarketBeat.com",
-    "gauge": "ALGN ซื้อขายที่ {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) — ต่ำกว่าโซน MOS 30% ({{mos30}}) แล้ว ราคาปัจจุบันต่ำกว่าทั้ง FV ของเรา และเป้าเฉลี่ยนักวิเคราะห์ ($209) สะท้อนว่าตลาดยังกดราคาจาก EU risk โซนน่าสนใจ: ต่ำกว่าโซน MOS 20% ({{mos20}}) และ MOS 30% ({{mos30}}) — แต่ FV มาจากตัวคูณสมมติฐาน จึงควรมี buffer สูง",
-    "mos": "MOS อยู่ในโซนน่าสนใจ — ต่ำกว่า Fair Value มากกว่า 20% เหมาะสำหรับนักลงทุน Value ระยะ 3+ ปี",
-    "verdictHeadline": "ALGN: ผู้นำ Clear Aligner ที่ถูก De-rate ผิดปกติ — Valuation น่าสนใจ ระวัง EU Risk",
-    "verdictBody": "Align Technology เป็นผู้ประดิษฐ์และเจ้าตลาด Clear Aligner ระดับโลก ด้วย Invisalign แบรนด์แข็งแกร่ง ผู้ป่วยสะสม 10M+ ราย คุณภาพธุรกิจชัดเจน: gross margin ~70%, FCF margin 15%, เงินสด $1.10B หนี้ต่ำ, buyback ต่อเนื่อง หุ้นถูก de-rate อย่างรุนแรงจาก $700+ (2564) มา $122–200 (52 สัปดาห์) สาเหตุ: demand normalization, EU antitrust, competition เพิ่มขึ้น ที่ราคา {{px}} adjusted P/E ~13.5x และ EV/EBITDA ~11.7x — ถูกสำหรับธุรกิจคุณภาพนี้ แต่ FV อิงตัวคูณสมมติฐานทั้งหมด MOS {{mos}} จาก FV {{fv}} อยู่ในโซน \"น่าสนใจ\" สำหรับนักลงทุนระยะ 3+ ปีที่รับความเสี่ยง EU ได้ ความเสี่ยงหลักคือผลการสอบสวน EU antitrust ที่เพิ่งเริ่มต้น — ถ้าถูกปรับหนักหรือบังคับเปลี่ยน practice จะกด EPS + multiple พร้อมกัน",
-    "strategy": "ทยอยสะสมได้ต่ำกว่าโซน MOS 20% ({{mos20}}) — ราคาปัจจุบันอยู่ใต้โซนนี้และโซน MOS 30% ({{mos30}}) แล้ว ควรทยอยซื้อเพราะ EU antitrust ยังไม่จบ และ FV อิงตัวคูณสมมติฐาน เป้าระยะ 3 ปี: Base–Bull ตามหมวด 6 โดยอิง re-rating + EPS growth Stop loss: <$120 (52W low ใหม่ = thesis เปลี่ยน · EU อาจมีผลกระทบรุนแรงกว่าคาด)",
-    "disclaimerSources": "ที่มา: Yahoo Finance (finance.yahoo.com), StockAnalysis.com (stockanalysis.com), MarketBeat.com · ราคา ณ {{priceDate}}"
+    "chart": "ราคา {{px}} เทียบกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ({{chg}}) ยังต่ำกว่าระดับยุค 2564 มาก · Q3 2026 (ประกาศ 28 ต.ค. 2569): รายได้ $1,014.8M (+1.9% YoY) · non-GAAP EPS $2.80 (+7.3%) · GAAP EPS $1.90 · Clear Aligner 690,600 เคส (+6.6%) · guidance Q4 รายได้ $1.00–1.02B และ ASP ลงราว 1% · FY2026 รายได้ ~$4.11–4.13B",
+    "valuation": "FV ใช้ 2 วิธีบนฐานตลาดทั้งคู่ (P/E non-GAAP และ EV/EBITDA เทียบ peer ทันตกรรม/medtech: NVST, XRAY, HSIC, COO, Straumann) จึงเป็นการประเมินเชิงเปรียบเทียบ ไม่ใช่มูลค่าโดยเนื้อแท้ · peer กระจายกว้าง (forward P/E 6.55–32.74x · EV/EBITDA 7.22–24.83x) จึงใช้มัธยฐาน · EPS non-GAAP ของ ALGN ตัด SBC, amortization, restructuring และค่าคดีออก ส่วน EBITDA ของ vendor เป็นนิยามเดียวกันทุกบริษัท · ไม่ใช้ DCF เป็นขา · ไม่ใช้ P/E ย้อนหลังของตัวเอง เพราะเป็นช่วงที่ตลาดให้ตัวคูณสูงมาก (มัธยฐาน GAAP 51.6x) · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ใช้เป็นบริบทเท่านั้น",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ส่วนเผื่อความปลอดภัย {{mos}} เทียบ FV {{fv}} — ควรเผื่อมากขึ้นเพราะทั้งสองวิธีอิงตัวคูณตลาดของ peer และมีความเสี่ยงคดีความ/กฎระเบียบ",
+    "verdictHeadline": "ALGN: กำไร non-GAAP ยังโต รายได้โตช้า — ราคามีส่วนลดปานกลาง",
+    "verdictBody": "งบ Q3 2026 แสดงรายได้โตเพียง 1.9% แต่ non-GAAP operating margin 24.4% และ non-GAAP EPS โต 7.3% · เงินสด $1,144.9M ณ 30 ก.ย. 2569 ไม่มีเงินกู้คงค้าง และบริษัทคาดซื้อหุ้นคืนราว $500M ในปี 2026 · ที่ราคา {{px}} P/E non-GAAP ~{{pe}}x · FV {{fv}} (MOS {{mos}}) มาจากตัวคูณ peer ความเสี่ยงหลักคือการสอบสวนของ EU, คดีต่อต้านการผูกขาดในสหรัฐ, ภาษี VAT สหราชอาณาจักร และแรงกดดัน ASP",
+    "strategy": "ทยอยสะสมเมื่อราคาใกล้หรือต่ำกว่าโซน MOS 20% ({{mos20}}) และเพิ่มน้ำหนักได้ที่ MOS 30% ({{mos30}}) · ติดตามงบ Q4 2026 (คาดประกาศ 3 ก.พ. 2570 ตาม StockAnalysis), ASP และความคืบหน้าคดี · ทบทวน thesis หากราคาหลุดจุดต่ำสุด 52 สัปดาห์ {{range52w.lo}}",
+    "disclaimerSources": "ที่มา: Align earnings releases Q3 2026 และ Q4 2025, Form 10-Q Q3 2026 (sec.gov), StockAnalysis.com, Yahoo Finance · ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "เฉลี่ย 3 วิธี",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต EPS, EV/EBITDA target และ FCF ในอนาคต"
+    "valHint": "เฉลี่ย 2 วิธี",
+    "chartHint": "ธ.ค. 2568 – ธ.ค. 2569",
+    "disclaimerAssump": " ตัวคูณของ peer, ประมาณการ EPS, อัตราเติบโตและตัวคูณออกในฉาก"
   },
   "catalysts": [
-    "<b>Record volumes Q2 2569:</b> รายได้สถิติใหม่ $1.056B · clear aligner volumes สถิติใหม่ · โตต่างประเทศแข็งแรง (StockAnalysis news)",
-    "<b>iTero + AI workflow:</b> scanner AI ลด workflow time ~40% · เพิ่ม stickiness ให้ orthodontist จ่าย ASP premium · platform moat แข็งแกร่ง",
-    "<b>Emerging markets runway:</b> penetration ใน APAC/EM ยังต่ำมาก (<5% ของ orthodontic cases) — growth runway ระยะยาวสูงมาก",
-    "<b>Valuation compressed ผิดปกติ:</b> adj. P/E ~13.5x สำหรับ gross margin ~70% business ที่เคยซื้อขาย 40–60x — re-rating potential สูง",
-    "<b>Capital return + Elliott:</b> แผน buyback $400–500M และกรรมการอิสระใหม่ 3 คนหลัง Elliott เข้ามา (StockAnalysis news) · เงินสด $1.10B หนี้ $121M",
-    "<b>Gross margin ทรงตัวสูง:</b> TTM 70.7% · guidance Q3 ~71% (StockAnalysis news) · บ่งชี้ pricing power ยังแข็ง"
+    "<b>กำไรต่อหุ้น non-GAAP ยังโต:</b> Q3 2026 $2.80 (+7.3% YoY) · 9 เดือน $8.01 เทียบ $7.23",
+    "<b>Volume:</b> Clear Aligner Q3 690,600 เคส (+6.6% YoY)",
+    "<b>Margin:</b> guidance Q4 non-GAAP gross margin ~72% และ operating margin ~26% · FY2026 non-GAAP operating margin ~23.7%",
+    "<b>คืนทุน:</b> คาดซื้อหุ้นคืนราว $500M ในปี 2026 · วงเงินคงเหลือ $600M ตาม 10-Q",
+    "<b>ธรรมาภิบาล:</b> หลังหารือกับ Elliott บริษัทประกาศ (29 ก.ค. 2569) จะแต่งตั้งกรรมการอิสระใหม่ 3 คน",
+    "<b>สิทธิบัตร:</b> ศาล UPC ตัดสิน (16 ต.ค. 2569) ว่าสิทธิบัตร power ridge มีผลและ Angel ละเมิด พร้อมสั่งห้ามจำหน่าย (ตาม 10-Q)"
   ],
   "risks": [
-    "<b>EU Antitrust Investigation:</b> European Commission เปิดสอบสวนอย่างเป็นทางการจากข้อร้องเรียนของคู่แข่ง (StockAnalysis news) — ผลและค่าปรับยังไม่ทราบ อาจต้องเปลี่ยน business practice",
-    "<b>การแข่งขันเพิ่มขึ้น:</b> Henry Schein/SureSmile, Straumann ClearCorrect, 3M Clarity ราคาต่ำกว่า 15–30% — กดดัน market share ใน GP dentist segment",
-    "<b>แรงกดดันราคา/ASP:</b> gross margin ทรงตัว ~70% แต่คู่แข่งราคาต่ำกว่า · ต้นทุน SG&A สูง · ถ้าต้องลดราคาแข่งขัน margin จะกดลง",
-    "<b>Revenue growth ชะลอ:</b> +4.4% YoY TTM (guidance FY2026 +3–4%) — ต่ำสำหรับ premium medtech · ตลาด US/Europe saturate · GP dentist adoption ช้ากว่าคาด",
-    "<b>Beta สูง + sentiment เปราะ:</b> Beta 1.67 ผันผวนมาก · ในภาวะ risk-off สามารถทะลุ $122 (52W low) ได้อีก · EU news อาจกดฉับพลัน 10–20%",
-    "<b>Multiple ต้องพึ่ง re-rating:</b> ถ้าตลาดยังให้ ~13–15x adjusted ตลอด upside จำกัดมาก ต้องอาศัย EPS growth ล้วน ๆ ซึ่งช้า 3–8%/ปี"
+    "<b>EU antitrust:</b> คณะกรรมาธิการยุโรปเปิดสอบสวน (30 มิ.ย. 2569) เรื่องการผูกเครื่องสแกน iTero กับ Invisalign ใน EEA จากข้อร้องเรียนของคู่แข่ง · Align ระบุว่าเป็นขั้นตอนทางกระบวนการ ไม่ใช่ข้อกล่าวหาหรือการชี้ว่าผิด (Reuters ผ่าน Yahoo Finance)",
+    "<b>คดีในสหรัฐ:</b> ตาม 10-Q ศาลอุทธรณ์ภาค 9 กลับคำตัดสินที่เคยให้ Align ชนะในคดี City Smiles และส่งกลับไปพิจารณาใหม่ (5 ต.ค. 2569) · คดี Snow ตกลงหลักการยอมความ $32M",
+    "<b>UK VAT:</b> ตั้งประมาณการหนี้ ~$43.1M ณ 30 ก.ย. 2569 · บริษัทได้รับอนุญาตให้อุทธรณ์ต่อ",
+    "<b>รายได้โตช้า:</b> Q3 +1.9% YoY · FY2026 guidance ~$4.11–4.13B",
+    "<b>ASP:</b> guidance Q4 คาด Clear Aligner ASP ลดราว 1% YoY",
+    "<b>พึ่งตัวคูณ peer:</b> ถ้า dental/medtech ถูก de-rate FV จะลดตาม · beta สูง 1.68"
   ],
-  "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS adj. $10.97 × P/E 20x — ไม่ใช้มัธยฐานย้อนหลัง GAAP 51.6x (ช่วง 28.7–64.7x) เพราะเป็นยุครายได้โต 60% ปี 2021 และราคาเฉลี่ย $250–616 · ปัจจุบันโต ~4–8%/ปี จึงใช้ 20x บนกำไร adj. (ปีล่าสุด FY2025 GAAP อยู่ 28.7x ⇒ 20x บน adj. เป็นกรอบอนุรักษ์นิยม) · ปัจจุบัน adj. P/E ~13.5x เป็นเพียงบริบท",
-      "EBITDA $811M × EV/EBITDA 18x = EV $14,598M + cash $1,103M − debt $121M = $15,580M ÷ 71.04M shares — ตัวคูณ 18x เป็นสมมติฐานกลุ่ม medtech (ไม่มีมัธยฐานที่วัดมา) และ EBITDA ยังไม่ได้ refresh",
-      "FCF TTM $634M ÷ 71.04M = $8.92/share × P/FCF 25x — เหมาะ capital-light model FCF margin 15% ที่ใช้ buyback แทนปันผล (25x เป็นสมมติฐาน ไม่มีมัธยฐานที่วัดมา)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$209 (Buy · 16 analysts)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS adj. ปี 3",
-            "~$11.99"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ความไวของ FV (ตัวเลขผู้วิเคราะห์)",
+      "headers": [
+        "สมมติฐาน",
+        "FV โดยประมาณ"
+      ],
+      "rows": [
+        [
+          "ตัด Straumann ออกจาก peer",
+          "~$168"
+        ],
+        [
+          "เฉพาะ peer ทันตกรรม (NVST, XRAY, Straumann)",
+          "~$166"
+        ],
+        [
+          "ขา P/E ใช้ non-GAAP TTM $11.30 แทน FY2027e",
+          "~$172"
         ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS adj. ปี 3",
-            "~$13.82"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS adj. ปี 3",
-            "~$15.41"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      216,
-      276,
-      385
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS adj. ฐาน ~$10.97 • ไม่มีปันผล",
-    "legend": [
-      {
-        "text": "ราคา ALGN",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 220,
-    "fvRange": [
-      219,
-      223
-    ],
-    "custom": {
-      "0": {
-        "op": "pxOverBase",
-        "base": 10.97
-      }
+      ],
+      "note": "คำนวณจากตัวคูณ StockAnalysis ชุดเดียวกับหมวดประเมินมูลค่า"
     }
-  },
-  "_sig": "sha256:707a1c132234fbe3175e0fceed2b5b477914b80b012017c98101daa1e1312dc1"
+  ],
+  "_sig": "sha256:27fe8ba4e7af73141379dfc6a6dbd85bee488d552465357c80013dbb31406106"
 }
