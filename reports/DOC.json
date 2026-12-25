@@ -7,19 +7,19 @@
   "meta": {
     "company": "Healthpeak Properties, Inc.",
     "exchange": "NYSE",
-    "sub": "Outpatient Medical Buildings (MOB) • Lab / Life Science (San Diego, SF Bay Area, Boston) • 81.6% Equity Stake in Janus Living (Senior Housing REIT spinoff, NYSE: JAN)",
+    "sub": "Outpatient Medical • Lab / Life Science (San Diego, SF Bay Area, Boston) • ถือ 69% ใน Janus Living (REIT ที่พักผู้สูงอายุ, NYSE: JAN)",
     "headerTags": [
       "Healthcare REIT",
       "Medical Office • Life Science"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
-      "WebSearch consensus aggregator (Public.com",
-      "Kraken)",
-      "Healthpeak Properties IR",
-      "SEC 8-K Q1 2569"
+      "StockAnalysis",
+      "Healthpeak 8-K Ex.99.1 ผลประกอบการ Q3 2026 (2 พ.ย. 2569)",
+      "Healthpeak 8-K Ex.99.1 ผลประกอบการ Q4 ปี 2022, 2024, 2025",
+      "Motley Fool: transcript คอล Q3 2026"
     ],
     "priceNote": "ปิดตลาด · Yahoo Finance / StockAnalysis",
     "themeLegacy": {
@@ -97,35 +97,38 @@
   },
   "fundamentals": {
     "dps": 1.22,
-    "bvps": 11.26,
-    "shares": 702527260,
-    "occupancy": 91,
+    "bvps": 11.41,
+    "shares": 702543752,
+    "occupancy": 90.3,
     "beta": 0.85,
-    "ffoBasis": "affo",
-    "ffoPerShare": 1.73
+    "ffoBasis": "ffoa",
+    "ffoPerShare": 1.77
   },
   "legs": [
     {
       "method": "pffo",
-      "label": "P/AFFO Valuation",
+      "label": "P/FFOAA มัธยฐาน 5 ปี",
+      "family": "market",
       "inputs": {
-        "multiple": 13,
-        "multipleSource": "author"
+        "multiple": 11.7,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025",
+        "multipleRange": [
+          11.2,
+          16.3
+        ]
       },
-      "override": {
-        "ffoPerShare": 1.73,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "จุดกลาง guidance FFOAA ปี 2026 (1.77 ดอลลาร์/หุ้น) × มัธยฐาน P/FFOAA 5 ปีของ DOC เอง (ราคาเฉลี่ยของปี ÷ FFOAA ของปีนั้น) • กรอบ 11.2–16.3x = เปอร์เซ็นไทล์ 25/75 • ตัวคูณปัจจุบันบังเอิญใกล้มัธยฐาน แต่ตัวคูณเป้าวัดจากประวัติ ไม่ได้อ้างราคาวันนี้"
     },
     {
       "method": "ddm",
       "label": "DDM / Gordon Growth",
+      "family": "rg",
       "inputs": {
         "g": 2,
         "r": 8
       },
-      "family": "rg"
+      "note": "D₁ = ปันผล {{dps}} × 1.02 • g 2% และ r 8% เป็นสมมติฐานของผู้วิเคราะห์ (คงจากรอบก่อน) • ปันผลแทบไม่โตในช่วงหลัง จึงมีความเสี่ยงด้านต่ำถ้า g ต่ำกว่านี้"
     }
   ],
   "fvWeights": null,
@@ -149,51 +152,51 @@
     ],
     "custom": [
       {
-        "label": "P/AFFO (FY2569E)",
-        "value": "~11.8x",
-        "note": "{{px}} ÷ FFOAA guid. กลาง $1.73",
+        "label": "P/FFOAA (FY2026E)",
+        "value": "{{pffo}}x",
+        "note": "{{px}} ÷ จุดกลาง guidance 1.77 ดอลลาร์",
         "tone": "neu"
       },
       {
-        "label": "Net Debt / EBITDA",
-        "value": "5.4x",
-        "note": "Q1 2569 — สูงกว่า peer ชั้นนำเล็กน้อย",
+        "label": "Net Debt / Adj. EBITDAre",
+        "value": "4.7x",
+        "note": "ไตรมาส 3/2569",
         "tone": "neu"
       },
       {
-        "label": "FFOAA (Q1 2569)",
-        "value": "$0.45/sh",
-        "note": "Q1 2568 $0.46/sh (-2.2% YoY)"
+        "label": "FFOAA (Q3 2569)",
+        "value": "0.44 ดอลลาร์/หุ้น",
+        "note": "Q3 2568 อยู่ที่ 0.46 • 9 เดือนแรก 1.35 ดอลลาร์"
       },
       {
-        "label": "FFOAA FY2569E (Guidance)",
-        "value": "$1.71–$1.75/sh",
-        "note": "ปรับขึ้นจาก $1.70–$1.74 หลัง Q1 beat",
+        "label": "Guidance FFOAA ปี 2026",
+        "value": "1.76–1.78 ดอลลาร์",
+        "note": "ปรับขึ้นจาก 1.73–1.77 เมื่อ 2 พ.ย. 2569",
         "tone": "pos"
       },
       {
-        "label": "Lab/Life Science Occ. (Q1 2569)",
-        "value": "77.7%",
-        "note": "ฟื้นตัว QoQ จากจุดต่ำสุดปี 2565-67",
+        "label": "Lab Occupancy (Q3 2569)",
+        "value": "79.8%",
+        "note": "+130 bps จากไตรมาสก่อน (คอลผลประกอบการ)",
         "tone": "neu"
       },
       {
         "label": "หุ้น Janus Living (JAN)",
-        "value": "ถือ 81.6%",
-        "note": "214.7M หุ้น + ค่าบริหารจัดการภายนอก",
+        "value": "ถือ 69%",
+        "note": "214.7M หุ้นและ OP units ณ 30 ก.ย. 2569",
         "tone": "neu"
       },
       {
-        "label": "ROE (Fwd, GAAP)",
-        "value": "~4.3%",
-        "note": "บิดเบือนจาก gain ดีล IPO Janus Living"
+        "label": "ปันผล / FFOAA",
+        "value": "69%",
+        "note": "เทียบจุดกลาง guidance ปี 2026"
       }
     ],
     "notes": {
       "mcap": "รวมทุกคลาส (StockAnalysis)",
-      "pbv": "(Q1 2569)",
-      "occupancy": "cash re-leasing +5.4%, retention 79%",
-      "yield": "{{dps}}/yr (จ่ายรายเดือน $0.10167)",
+      "pbv": "(Q3 2569)",
+      "occupancy": "Outpatient Medical • retention 81.7%",
+      "yield": "{{dps}} ต่อปี (จ่ายรายเดือน)",
       "beta": "ประมาณ — แหล่งต่างกัน 0.57–1.05"
     },
     "hint": "Healthcare REIT — ใช้ FFO as Adjusted (FFOAA) แทน EPS/P-E"
@@ -207,174 +210,113 @@
     "cases": [
       {
         "growth": -1,
-        "exitMultiple": 11,
+        "exitMultiple": 10,
         "divCum": 3.66,
-        "desc": "lab ยังอ่อนแอต่อ, rate สูงต่อเนื่อง, de-rate multiple",
+        "desc": "ต้นทุนรีไฟแนนซ์สูง lab ฟื้นช้า ตัวคูณลงไปใกล้ระดับต่ำสุดของช่วง 5 ปี",
         "retNote": "(รวม div)"
       },
       {
-        "growth": 4,
-        "exitMultiple": 13,
-        "divCum": 3.78,
-        "desc": "MOB มั่นคง, lab ทรงตัว, Janus Living stake ให้ผลตอบแทนสม่ำเสมอ",
+        "growth": 2,
+        "exitMultiple": 11.7,
+        "divCum": 3.73,
+        "desc": "Outpatient Medical โตสม่ำเสมอ lab ทยอยเติมพื้นที่ ดอกเบี้ยกินบางส่วน ตัวคูณที่มัธยฐาน",
         "retNote": "(รวม div)"
       },
       {
-        "growth": 7,
-        "exitMultiple": 15,
+        "growth": 5,
+        "exitMultiple": 14,
         "divCum": 3.9,
-        "desc": "biotech funding ฟื้นเต็มที่ lab occupancy ทะลุ 85%, JAN re-rate",
+        "desc": "lab ปล่อยเช่าเร็ว สินทรัพย์ที่ซื้อใหม่เข้าเป้า yield และ JAN โตต่อ ตลาดให้ตัวคูณสูงขึ้น",
         "retNote": "(รวม div)"
       }
     ],
-    "exitDp": 0,
-    "baseOverride": {
-      "value": 1.73,
-      "why": "ฐานฉากที่ผู้เขียนใช้ (ตัวตั้งที่ขาประเมินพิมพ์)"
-    },
-    "note": "สมมติฐานตั้งอยู่บนพื้นฐาน FFOAA guidance FY2569 ($1.71-$1.75) เป็นปีฐาน หลังพอร์ต consolidated เล็กลงจาก spin-off Janus Living — Bear/Base/Bull สะท้อนความไม่แน่นอนหลักที่ความเร็วในการฟื้นตัวของ lab/life science segment (77.7% occupancy ปัจจุบัน) และทิศทางอัตราดอกเบี้ยระยะยาวที่กระทบ cap rate/P-AFFO multiple ของ REIT ทั้งกลุ่ม"
+    "exitDp": 1,
+    "note": "ฐานฉาก = จุดกลาง guidance FFOAA ปี 2026 • อัตราเติบโตและตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์ (ช่วง P/FFOAA ที่วัดได้ปี 2021–2025 คือ 10.0–20.8x) • ปัจจัยชี้ขาดคือการเติมพื้นที่ lab และต้นทุนรีไฟแนนซ์หนี้ปี 2027"
   },
   "analyst": {
-    "target": 23.05,
-    "n": null,
+    "target": 22.5,
+    "n": 19,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "DOC เริ่มต้นที่ $17.95 ในเดือนตุลาคม 2568 และ $18.26 ในพฤศจิกายน ก่อนย่อตัวลงมาทรงตัวแถว $16-18 ระหว่างธันวาคม 2568 ถึงเมษายน 2569 โดยแตะจุดต่ำสุดรอบปีที่ <b>$16.08</b> ในเดือนธันวาคม 2568 ท่ามกลางความกังวลอัตราดอกเบี้ยระยะยาวและความอ่อนแอต่อเนื่องของตลาด lab/life science จากนั้นหุ้นพลิกกลับแรงหลังผลประกอบการ Q1 2569 ที่ดีกว่าคาด (FFOAA beat) และการปิดดีล IPO Janus Living สำเร็จในมีนาคม 2569 ซึ่งช่วยลด leverage และปลดล็อกมูลค่า พุ่งจาก $16.17 (เมษายน) สู่ $19.15 (พฤษภาคม) และ $21.40 (มิถุนายน) ก่อนแตะจุดสูงสุดรอบปีที่ $21.83 ในเดือนกรกฎาคม 2569 แล้วย่อเป็น $20.82 (สิงหาคม) และ $20.33 (กันยายน) ผลตอบแทนรอบปี: <b>+13.3%</b> (ไม่รวมปันผล ~6.0%) · ที่มา: Yahoo Finance (ข้อมูล ณ 18 ก.ย. 2569)",
-    "valuation": "<b>วิธี 1 (P/AFFO):</b> ให้ค่าสูงสุด $22.5 — ใช้ P/AFFO 13x บนพื้นฐานพอร์ตที่กระชับขึ้นหลัง spin-off · <b>วิธี 2 (DDM):</b> ให้ค่าต่ำสุด $20.7 — สะท้อนเงินปันผลที่ยังไม่โตในช่วง 2-3 ปีที่ผ่านมา · <b>เป้าเฉลี่ย Analyst</b> ~{{analyst.target}} (Yahoo/StockAnalysis, 19 นักวิเคราะห์, Buy) ใช้เป็นบริบทตรวจความสอดคล้องเท่านั้น ไม่นับเป็นขา FV · <b>มูลค่าเฉลี่ย {{fv}}</b> (เฉลี่ยสองตระกูลอิสระ: ตัวคูณ FFOAA กับ DDM) ใกล้ราคาตลาด {{px}} — หุ้นซื้อขาย <b>ใกล้ fair value</b> หลังรีเรทขึ้น +13.3% ในรอบปี",
-    "gauge": "DOC ซื้อขายอยู่ที่ <b>{{px}}</b> ต่ำกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}}) แสดงว่าตลาดรับรู้ข่าวดีจากดีล Janus Living IPO และผลประกอบการ Q1 2569 ไปเกือบหมดแล้ว โซน MOS 20% ({{mos20}}) จะเป็นจุดที่น่าสนใจสำหรับนักลงทุนเน้น margin of safety ซึ่งต้องรอราคาย่อตัวลงจากระดับปัจจุบัน เป้า Analyst เฉลี่ย ~{{analyst.target}} (19 นักวิเคราะห์) สูงกว่า Fair Value ของเราราว 7% — ใช้เป็นบริบทเท่านั้น ไม่ใช่ขา FV",
-    "mos": "ซื้อขายต่ำกว่า Fair Value เล็กน้อย — ยังไม่ถึงเกณฑ์ MOS 10-20% ของนักลงทุนสาย value ทยอยสะสมได้แต่ยังไม่ใช่โซนถูก",
-    "verdictHeadline": "DOC: REIT เชิงคุณภาพหลัง Spin-off Janus Living — ซื้อขายใกล้ Fair Value พอดี รอจังหวะย่อสะสม",
-    "verdictBody": "Healthpeak Properties (DOC) ผ่านการปรับโครงสร้างครั้งใหญ่ในไตรมาส 1/2569 ด้วยการแยกพอร์ต senior housing ออกเป็น Janus Living (JAN) ที่เพิ่ง IPO สำเร็จ ทำให้เหลือธุรกิจหลัก 2 กลุ่มคือ Medical Office Buildings (MOB, occupancy 91%) ที่แข็งแกร่งและ Lab/Life Science (occupancy 77.7%) ที่กำลังฟื้นตัว พร้อมยังถือหุ้น 81.6% ใน JAN เป็นออปชันเพิ่มเติม ด้วยราคาปัจจุบัน {{px}} เทียบ Fair Value เฉลี่ย 2 ตระกูล {{fv}} หุ้นซื้อขายใกล้เคียงมูลค่าที่เหมาะสม (ถูกกว่าเล็กน้อย MOS {{mos}}) หลังปรับตัวขึ้น +13.3% ในรอบปี สะท้อนว่าข่าวดีจาก Janus Living IPO และ guidance ที่ปรับขึ้นถูกรับรู้ไปมากแล้ว จุดเด่นคือเงินปันผล yield ~6.0% ที่มั่นคง และงบดุลที่แข็งแรงขึ้นจากเงินสด IPO $880M แต่นักลงทุนเน้น margin of safety ควรรอราคาย่อตัวสู่โซน {{mos20}} ก่อนทยอยสะสมเพิ่ม",
-    "strategy": "ราคาปัจจุบัน {{px}} ใกล้เคียง Fair Value {{fv}} ทำให้ยังมี Margin of Safety ไม่มาก นักลงทุนเน้นรายได้ปันผล (yield ~6.0%) ถือต่อเนื่องได้ แต่นักลงทุนเน้น MOS ควรรอราคาย่อลงมาที่โซน {{mos20}} (MOS 20%) ก่อนทยอยสะสมเพิ่ม โดยติดตาม (1) การฟื้นตัวของ occupancy Lab/Life Science ให้ผ่าน 80% (2) การใช้เงิน IPO proceeds $880M ให้เกิด accretive M&A/buyback (3) มูลค่าหุ้น Janus Living (JAN) ที่ DOC ถืออยู่ 81.6%",
-    "disclaimerSources": "ข้อมูลจาก Yahoo Finance, Healthpeak Properties IR, SEC 8-K/10-Q Q1 2569, WebSearch consensus aggregators (ณ 21 ก.ย. 2569)"
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ผลตอบแทนราคาตามกราฟ <b>{{chg}}</b> (ไม่รวมปันผล yield {{yield}}) ระหว่างปีบริษัทนำ Janus Living เข้าตลาด (มี.ค. 2569) และปรับ guidance FFOAA ขึ้นหลายครั้ง",
+    "valuation": "<b>วิธี 1 (P/FFOAA):</b> มัธยฐาน 5 ปีของหุ้นเอง {{leg1.multiple}} × 1.77 ดอลลาร์ = {{leg1}} • <b>วิธี 2 (DDM):</b> {{leg2}} • <b>มูลค่าเหมาะสม {{fv}}</b> (เฉลี่ยสองตระกูล) เทียบราคา {{px}} สองขาให้ค่าใกล้กันและใกล้ราคาตลาด โดยคิดจากข้อมูลคนละชุด<br><b>ความไว:</b> ใช้มัธยฐาน 3 ปี (11.2x) ขา P/FFOAA เหลือราว 19.8 ดอลลาร์ • ถ้า FFOAA ต่างจากฐาน ±5% (สมมติฐานของผู้วิเคราะห์) มูลค่าเฉลี่ยจะอยู่ราว 20.2–21.2 ดอลลาร์ • DDM ที่ r 7.5–8.5% ได้ 19.1–22.6 ดอลลาร์ และถ้า g เหลือ 1% ได้ราว 17.6 ดอลลาร์ • เช็คด้วย AFFO นิยามปัจจุบันปี 2023–2025 (มัธยฐาน 12.1x × AFFO ปี 2025 ที่ 1.69 ดอลลาร์) ได้ราว 20.4 ดอลลาร์<br><b>ข้อจำกัด:</b> FFOAA รวมส่วนของ Janus Living ตามสัดส่วนถือหุ้นแล้วใช้ตัวคูณเดียวกับธุรกิจเดิม ฝ่ายบริหารระบุในคอล Q3 ว่าหุ้น JAN ที่ถือมีมูลค่าตลาดราว $6.1B หากตลาดให้ตัวคูณกับ senior housing สูงกว่า การประเมินแยกส่วน (SOTP) อาจได้มูลค่าสูงกว่านี้ • เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ใช้เป็นบริบทเท่านั้น",
+    "gauge": "DOC ซื้อขายที่ <b>{{px}}</b> เทียบ Fair Value {{fv}} (MOS {{mos}}) ราคาจึงอยู่ใกล้มูลค่าประเมิน ยังไม่มีส่วนเผื่อความปลอดภัยที่มีนัยสำคัญ โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% อยู่ที่ {{mos30}}",
+    "mos": "ราคาใกล้ Fair Value — ยังไม่ถึงเกณฑ์ MOS ของนักลงทุนสาย value",
+    "verdictHeadline": "DOC: lab เริ่มฟื้น guidance ปรับขึ้น แต่ราคาใกล้ Fair Value แล้ว",
+    "verdictBody": "Healthpeak ประกาศ Q3 2569 ด้วย FFOAA 0.44 ดอลลาร์/หุ้น และปรับ guidance ทั้งปีขึ้นเป็น 1.76–1.78 ดอลลาร์ Lab Occupancy ขึ้นสู่ 79.8% และ Net Debt/Adj. EBITDAre อยู่ที่ 4.7x อย่างไรก็ดีจุดกลาง guidance ยังต่ำกว่า FFOAA ปี 2025 และปี 2027 มีหนี้ครบกำหนดราว $1.4B ที่ต้องรีไฟแนนซ์ในอัตราสูงขึ้น ที่ราคา {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) จุดเด่นคือปันผลรายเดือน yield {{yield}} ส่วนผู้ที่ต้องการส่วนเผื่อความปลอดภัยควรรอโซน {{mos20}}",
+    "strategy": "ผู้ที่เน้นรายได้ปันผล (yield {{yield}}) ถือต่อได้ ส่วนผู้ที่เน้น MOS ควรรอราคาใกล้ {{mos20}} ก่อนทยอยสะสม สิ่งที่ต้องติดตาม: (1) guidance ปี 2027 ที่จะออกพร้อมงบปี 2026 (2) การรีไฟแนนซ์หนี้ครบกำหนดช่วงไตรมาส 1/2570 (3) การเติมพื้นที่ lab ทั้งพอร์ตเดิมและสินทรัพย์ที่เพิ่งซื้อ (4) การเติบโตและราคาหุ้น JAN",
+    "disclaimerSources": "ข้อมูลจาก Yahoo Finance, StockAnalysis, ประกาศผลประกอบการของ Healthpeak (8-K Ex.99.1 ปี 2022–2026) และ transcript คอล Q3 2026 จาก Motley Fool"
   },
   "text": {
-    "valHint": "2 วิธี — P/AFFO + DDM (เป้า Analyst เป็นบริบท ไม่ใช่ขา FV)",
-    "metricsNote": "<b>หมายเหตุ REIT:</b> Healthpeak (เดิม HCP → Healthpeak → เปลี่ยน ticker เป็น DOC หลังควบรวม Physicians Realty ปี 2567) เป็น REIT — P/E แบบ GAAP ไม่สื่อความหมาย (EPS ถูกบิดเบือนจาก D&A และ gain จากดีล Janus Living IPO) ตัวชี้วัดหลักคือ <b>FFO as Adjusted (FFOAA)</b> ซึ่งบริษัทรายงาน guidance FY2569 ที่ $1.71–$1.75/sh — <b>ต่ำกว่า FY2568 จริง (~$1.83–1.85/sh)</b> ราว 6% เพราะ Healthpeak แยกพอร์ต senior housing ออกเป็น Janus Living (JAN, IPO มี.ค. 2569) แลกกับเงินสด $880M + หุ้น 81.6% + ค่าบริหารจัดการ ทำให้พอร์ต consolidated เล็กลงแต่โฟกัสมากขึ้น (MOB + Lab) ไม่มีการ์ด P/E (TTM) — ตั้ง pe:null ใน stock-meta",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " P/AFFO เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และการฟื้นตัวของ lab occupancy ในอนาคต"
+    "valHint": "2 วิธี — P/FFOAA มัธยฐาน + DDM (เป้า Analyst เป็นบริบท ไม่ใช่ขา FV)",
+    "metricsNote": "<b>หมายเหตุ REIT:</b> กำไร GAAP ของ Healthpeak ถูกกดและบิดเบือนจากค่าเสื่อมราคาและรายการครั้งเดียว (guidance EPS ปี 2026 ลดเป็น 0.39–0.41 ดอลลาร์ จากค่าเสื่อมของสินทรัพย์ที่ JAN ซื้อ) จึงใช้ <b>FFO as Adjusted (FFOAA)</b> เป็นตัวตั้ง จุดกลาง guidance ปี 2026 ต่ำกว่าปี 2025 ที่ 1.84 ดอลลาร์ ราว 4%",
+    "chartHint": "ราคารายเดือนรอบประมาณ 1 ปี",
+    "disclaimerAssump": " ตัวคูณ P/FFOAA เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r), การเติมพื้นที่ lab และต้นทุนรีไฟแนนซ์"
   },
   "catalysts": [
-    "<b>Janus Living optionality:</b> ถือหุ้น 81.6% (214.7M หุ้น) ใน Janus Living (JAN) ที่เพิ่ง IPO มี.ค. 2569 พร้อมรับค่าบริหารจัดการภายนอก — เพิ่มโอกาสจาก senior housing โดยไม่ต้องแบกความเสี่ยงดำเนินงานเต็มตัว",
-    "<b>Lab/Life Science เริ่มฟื้นตัว:</b> occupancy ขยับขึ้นต่อเนื่อง QoQ สู่ 77.7% ในไตรมาส 1/2569 พร้อมปล่อยเช่าใหม่ 129,000 ตร.ฟุต หลังผ่านจุดต่ำสุดของวงจร biotech funding ปี 2565-67",
-    "<b>MOB มั่นคง:</b> occupancy 91%, cash re-leasing spread +5.4%, retention 79% พร้อม renewal รายใหญ่กับ Baylor Scott & White, Norton Health, HCA — เป็นฐานกระแสเงินสดหลักที่ทนต่อภาวะเศรษฐกิจถดถอย",
-    "<b>Guidance ปรับขึ้น:</b> FFOAA FY2569 ปรับเป็น $1.71-$1.75 (จาก $1.70-$1.74) หลัง Q1 beat และการจัดสรรเงินทุนจากเงิน IPO $880M อย่างมีวินัย",
-    "<b>Balance sheet แข็งแรงขึ้น:</b> เงินสด $880M จากดีล Janus Living รองรับการซื้อสินทรัพย์ MOB/Lab เพิ่มเติมแบบ accretive หรือซื้อหุ้นคืน",
-    "<b>เงินปันผลมั่นคง:</b> จ่ายรายเดือน $0.10167 ({{dps}}/yr) yield ~6.0% ต่อเนื่องหลายไตรมาส"
+    "<b>Guidance ปรับขึ้น:</b> FFOAA ปี 2026 เป็น 1.76–1.78 ดอลลาร์/หุ้น และ same-store cash NOI รวมเป็น 0.5%–2.0%",
+    "<b>Lab ฟื้น:</b> ปล่อยเช่า 480,000 ตร.ฟุตใน Q3 และอีก 643,000 ตร.ฟุตลงนามแล้วหรืออยู่ใน LOI หลังจบไตรมาส โดย occupancy ขึ้นสู่ 79.8%",
+    "<b>หมุนเงินทุน:</b> ขายส่วน 49% ของพอร์ต Outpatient Medical ให้ Brookfield ได้ราว $1.025B แล้วนำไปซื้ออาคาร lab ซึ่งบริษัทคาด stabilized cash yield ราว 9–10%",
+    "<b>Janus Living เติบโต:</b> Q3 รายได้ +78% และ same-store Adjusted NOI +25.9% พร้อมปิดซื้อ senior housing $1.75B ในไตรมาส",
+    "<b>สภาพคล่อง:</b> $3.8B ณ 30 ต.ค. 2569 และ Net Debt/Adj. EBITDAre 4.7x"
   ],
   "risks": [
-    "<b>Lab ยังอ่อนแอกว่า MOB มาก:</b> occupancy 77.7% เทียบ MOB 91% — เงินทุน venture biotech ยังต่ำกว่าจุดพีคปี 2564 อาจกดดันค่าเช่า lab ในซาน ดิเอโก/บอสตันนานกว่าคาด",
-    "<b>ความอ่อนไหวต่ออัตราดอกเบี้ย:</b> multiple ของ REIT ทั้งกลุ่มผูกกับทิศทางดอกเบี้ยระยะยาว สถานการณ์ \"higher-for-longer\" จะกด P/AFFO ลงได้อีก",
-    "<b>ความซับซ้อนหลัง spin-off:</b> การเป็นทั้งผู้ถือหุ้นใหญ่ 81.6% และผู้บริหารภายนอกของ Janus Living อาจมี conflict-of-interest และมูลค่าหุ้นที่ถือผันผวนตามราคาหุ้น JAN เอง",
-    "<b>Leverage ค่อนข้างสูง:</b> Net Debt/EBITDA 5.4x สูงกว่า peer ชั้นนำ (เช่น WELL ~2.7x) จำกัดความยืดหยุ่นหาก cap rate ปรับขึ้น",
-    "<b>GAAP earnings ผันผวน:</b> EPS ถูกบิดเบือนจาก gain ทางบัญชีครั้งเดียวจากดีล IPO ทำให้ตัวเลขหน้าปกเทียบยากขึ้น ต้องพึ่ง FFOAA ซึ่งก็เป็นตัวเลขที่บริษัทปรับเอง",
-    "<b>กระจุกตัวผู้เช่า MOB:</b> พึ่งพา health system รายใหญ่ไม่กี่ราย (HCA, Baylor Scott & White, Norton) หากความสัมพันธ์เปลี่ยนอาจกระทบ renewal แม้ retention ปัจจุบันยังสูง (79%)"
+    "<b>รีไฟแนนซ์ปี 2027:</b> ฝ่ายบริหารระบุว่ามีหนี้ครบกำหนดราว $1.4B (ส่วนใหญ่ในไตรมาส 1) ต้นทุนเดิมราว 3% ต่ำกว่าอัตราตลาด จะกดดัน FFOAA",
+    "<b>Lab ยังหดตัวเชิง same-store:</b> guidance same-store cash NOI ของ lab ปี 2026 อยู่ที่ -3% ถึง -6%",
+    "<b>ความเสี่ยงการปล่อยเช่าสินทรัพย์ใหม่:</b> อาคาร lab ที่ซื้อแบบ opportunistic สามแคมปัสมี occupancy เฉลี่ยเพียง 41% และสัญญาเช่า lab ใช้เวลาราว 12–15 เดือนจึงเริ่มรับรู้รายได้",
+    "<b>ความเสี่ยงจาก Janus Living:</b> มูลค่าส่วนที่ถือผันผวนตามราคาหุ้น JAN สัดส่วนถือลดจาก 81.6% ในรายงานรอบก่อนเหลือ 69% และการเป็นผู้บริหารภายนอกอาจมีความขัดแย้งทางผลประโยชน์",
+    "<b>ดอกเบี้ยและ cap rate:</b> ตัวคูณของ REIT ผูกกับอัตราดอกเบี้ยระยะยาว ถ้าสูงนาน ทั้ง P/FFO และมูลค่าสินทรัพย์จะถูกกด",
+    "<b>ตัวชี้วัด non-GAAP:</b> FFOAA เป็นตัวเลขที่บริษัทปรับเอง ขณะที่ EPS ตาม GAAP ต่ำมาก"
   ],
-  "extras": [],
-  "v2Display": {
-    "fv": 21.6,
-    "fvRange": [
-      20.7,
-      22.5
-    ],
-    "legValues": [
-      22.5,
-      20.7
-    ],
-    "targets": [
-      18,
-      25,
-      32
-    ],
-    "legDescs": [
-      "FFOAA FY2569E $1.73/sh (กลาง guidance $1.71–$1.75) × P/AFFO เป้าหมาย ~13x — เป็นสมมติฐาน (ไม่มีมัธยฐานย้อนหลังของ P/AFFO ที่วัดได้ และมัธยฐาน P/E 36.6x ใช้กับ REIT ไม่ได้) สูงกว่าตัวคูณปัจจุบันราว 11.8x ประมาณ 10% เพราะพอร์ต MOB+Lab หลัง spin-off Janus Living กระแสเงินสดมั่นคงกว่าเดิม",
-      "D₁ = ปันผล $1.22/sh × (1+g 2%); g 2%, r 8% → FV = $1.244 / (8%−2%) = $20.7 — g อนุรักษ์นิยม (dividend ทรงตัวหลายไตรมาส) r อิง risk-free 4.4% + REIT premium ~3.6%"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • FFOAA ฐาน ~$1.73/sh • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$23.05 (Buy, consensus 19 นักวิเคราะห์)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา DOC",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "FFOAA -1%/ปี",
-        "rows": [
-          [
-            "FFOAA ปี 3",
-            "~$1.68"
-          ],
-          [
-            "P/AFFO ออก",
-            "11x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.66"
-          ]
-        ]
-      },
-      {
-        "head": "FFOAA +4%/ปี",
-        "rows": [
-          [
-            "FFOAA ปี 3",
-            "~$1.95"
-          ],
-          [
-            "P/AFFO ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.78"
-          ]
-        ]
-      },
-      {
-        "head": "FFOAA +7%/ปี",
-        "rows": [
-          [
-            "FFOAA ปี 3",
-            "~$2.12"
-          ],
-          [
-            "P/AFFO ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.90"
-          ]
-        ]
-      }
-    ]
-  },
-  "_sig": "sha256:f6a961a93bdba5a6853704104326effca6beb4041d1e62e636dfd8d53a16efd4"
+  "extras": [
+    {
+      "after": "valuation",
+      "title": "ที่มาของตัวคูณ P/FFOAA (ราคาเฉลี่ยของปี ÷ FFOAA ของปี)",
+      "headers": [
+        "ปีงบ",
+        "ราคาหุ้นเฉลี่ย (USD)",
+        "FFOAA ต่อหุ้น (USD)",
+        "P/FFOAA"
+      ],
+      "rows": [
+        [
+          "2021",
+          "33.53",
+          "1.61",
+          "20.83x"
+        ],
+        [
+          "2022",
+          "28.42",
+          "1.74",
+          "16.33x"
+        ],
+        [
+          "2023",
+          "20.75",
+          "1.78",
+          "11.66x"
+        ],
+        [
+          "2024",
+          "20.32",
+          "1.81",
+          "11.23x"
+        ],
+        [
+          "2025",
+          "18.37",
+          "1.84",
+          "9.98x"
+        ],
+        {
+          "kind": "note",
+          "text": "มัธยฐาน {{leg1.multiple}} • ปี 2021–2023 เป็นช่วงก่อนรวมกิจการกับ Physicians Realty (2567) และก่อนแยก Janus Living โครงพอร์ตจึงไม่เหมือนปัจจุบัน"
+        }
+      ]
+    }
+  ],
+  "_sig": "sha256:be808a8aa27258c7f27b9495390f3494837ba8cb95930f9e1c7a9b72ff4852e3"
 }
