@@ -12,11 +12,11 @@
       "Transportation & Logistics",
       "Intermodal / Trucking"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "J.B. Hunt Q3 2026 earnings release (SEC 8-K ex.99.1)",
       "StockAnalysis.com",
-      "Digrin.com",
       "Yahoo Finance"
     ],
     "themeLegacy": {
@@ -93,35 +93,52 @@
     }
   },
   "fundamentals": {
-    "eps": 7.62,
+    "eps": 7.09,
     "dps": 1.8,
-    "bvps": 36.49,
-    "shares": 93914939,
-    "epsForward": 7.62,
-    "netIncome": 675000000,
-    "roe": 18.4,
-    "revenue": 12700000000,
-    "opMargin": 7.5,
-    "fcf": 1100000000,
-    "epsBasis": "gaap-ttm"
+    "bvps": 38.98,
+    "shares": 93218722,
+    "epsForward": 7.25,
+    "netIncome": 676000000,
+    "roe": 18.8,
+    "revenue": 13325000000,
+    "opMargin": 7.2,
+    "fcf": 964000000,
+    "epsBasis": "gaap-ttm",
+    "ebitda": 1683000000,
+    "netDebt": 1442000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (มัธยฐานย้อนหลัง)",
+      "label": "P/E (มัธยฐานย้อนหลัง 5 ปี)",
+      "family": "market",
       "inputs": {
         "multiple": 25.2,
-        "multipleSource": "median5y"
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
+      },
+      "note": "EPS diluted TTM ถึง Q3/2026 (ใกล้ค่าเฉลี่ย 5 ปีงบ ~$7.00 จึงใช้เป็นกำไรกลางรอบวัฏจักรได้) × มัธยฐาน P/E (ราคาเฉลี่ยของปีงบ ÷ EPS ปีนั้น) ช่วง 19.4–32.2x · อิงตลาด"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/EBITDA (มัธยฐานย้อนหลัง 5 ปี)",
+      "family": "market",
+      "inputs": {
+        "multiple": 12.12,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
       "override": {
-        "eps": 7.05,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "shares": 94647000,
+        "why": "หุ้นปรับลดถัวเฉลี่ย Q3/2026 ฐานเดียวกับตัวคูณย้อนหลัง"
       },
-      "family": "market"
+      "note": "EBITDA TTM $1,683M × มัธยฐาน EV/EBITDA (ราคาเฉลี่ยของปีงบ · ช่วง 10.27–12.65x) หักหนี้สุทธิ $1,442M (ณ 30 ก.ย. 2569 · รวมหนี้สัญญาเช่าตามฐาน StockAnalysis) ÷ 94.65M หุ้น · อิงตลาด"
     },
     {
       "method": "dcf",
-      "label": "DCF (สมมติฐานของเราเอง)",
+      "label": "DCF (บริบท — ไม่รวมใน FV)",
+      "family": "rg",
+      "role": "context",
       "inputs": {
         "g1": 5,
         "years1": 5,
@@ -130,10 +147,10 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "netDebt": 1399000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "shares": 94647000,
+        "why": "หุ้นปรับลดถัวเฉลี่ย Q3/2026"
       },
-      "family": "rg"
+      "note": "FCF TTM $964M โต 5%/ปี 5 ปี · r 10% · g ปลายทาง 3% (สมมติฐานของเรา) · ไม่นับเป็นขา: เปลี่ยนฐาน FCF เป็นค่าเฉลี่ย FY2021–FY2025 (~$392M) มูลค่าต่างกันเกิน 2 เท่า"
     }
   ],
   "fvWeights": null,
@@ -145,7 +162,7 @@
         "key": "peForward",
         "tone": "none"
       },
-      "pbv",
+      "evEbitda",
       "netIncome",
       "custom:0",
       "bvps",
@@ -161,23 +178,24 @@
     "custom": [
       {
         "label": "EPS (TTM)",
-        "value": "~$7.05",
-        "note": "FY2027E consensus $10.04"
+        "value": "$7.09",
+        "note": "consensus FY2026E $7.25 · FY2027E $9.85"
       }
     ],
     "notes": {
-      "mcap": "~93.9M shares (คงเหลือ)",
-      "pe": "สูงกว่ามัธยฐาน 5 ปี 25.2x",
-      "peForward": "EPS FY2026E {{eps}} consensus",
-      "netIncome": "Margin 5.3% — ฟื้นตัวจาก trough",
-      "bvps": "Equity $3.59B (มี.ค. 69)",
-      "roe": "ROE (TTM) — ผลตอบแทนทุนแข็งแกร่ง",
-      "revenue": "ต่ำกว่า peak $14.8B (2565)",
-      "opMargin": "Gross margin 18.5%",
+      "mcap": "~93.2M หุ้น (ณ 30 ก.ย. 2569)",
+      "pe": "มัธยฐาน 5 ปี 25.2x",
+      "peForward": "บน EPS FY2026E $7.25 (consensus)",
+      "evEbitda": "มัธยฐาน 5 ปี 12.12x",
+      "netIncome": "TTM · net margin ~5.1%",
+      "bvps": "ส่วนผู้ถือหุ้น $3.63B (30 ก.ย. 2569)",
+      "roe": "ROE (TTM)",
+      "revenue": "TTM · ต่ำกว่า peak $14.8B (FY2022)",
+      "opMargin": "Q3/2026 6.7% เทียบ 7.9% ปีก่อน",
       "yield": "{{dps}}/yr (DPS)",
-      "fcf": "FCF yield ~5.0% ของ Market Cap"
+      "fcf": "ได้แรงหนุนจาก capex ที่ลดลง"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 — EPS TTM ฟื้นตัวต่อเนื่อง"
+    "hint": "งบล่าสุด Q3/2026 (สิ้นสุด 30 ก.ย. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -190,158 +208,59 @@
         "growth": 0,
         "exitMultiple": 17,
         "divCum": 5.4,
-        "desc": "Freight cycle ซบเซาต่อเนื่อง"
+        "desc": "Freight cycle กลับซบเซา ต้นทุนคนขับและประกันกด margin"
       },
       {
         "growth": 12,
         "exitMultiple": 22,
         "divCum": 5.4,
-        "desc": "Freight ฟื้นตัวตามคาด"
+        "desc": "กำไรฟื้นตัวต่อ แต่ช้ากว่า consensus"
       },
       {
         "growth": 20,
         "exitMultiple": 25,
         "divCum": 5.4,
-        "desc": "Freight boom + intermodal win"
+        "desc": "Intermodal โตแรงและขึ้นราคาได้ margin ฟื้น"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 7.05,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
-    },
-    "note": "Bull (EPS โต 20%/ปี 3 ปี · P/E ออก 25x) ให้ผลตอบแทนรวม {{scn.bull.ret}} · Base {{scn.base.ret}} · Bear {{scn.bear.ret}} จากจุดเข้า {{px}} — ฉากส่วนใหญ่ไม่ชดเชยความเสี่ยงที่ราคาปัจจุบัน EPS FY2027E ตาม consensus $10.04 (vendor \"forward\" เป็นปีงบถัดไปอีกปี ไม่ใช่ FY2026) × P/E 25.2x (มัธยฐาน) = ~$253 — ราคาปัจจุบันจ่ายล่วงหน้าให้การฟื้นตัวเกือบเต็ม"
+    "note": "Bull (EPS โต 20%/ปี · P/E ออก 25x) ให้ผลตอบแทนรวม {{scn.bull.ret}} · Base {{scn.base.ret}} · Bear {{scn.bear.ret}} จากจุดเข้า {{px}} — Base ใช้เวลา 3 ปีกว่าจะถึง EPS ระดับ {{scn.base.end}} ขณะที่ consensus คาด $9.85 ตั้งแต่ FY2027E"
   },
   "analyst": {
-    "target": 299.09,
+    "target": 277.3,
     "n": 23,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "JBHT ขึ้นจาก ~$169 (สิ้น ต.ค. 2568) สู่จุดสูงสุดของกราฟ ~$289 (สิ้น มิ.ย. 2569) ก่อนย่อลงราว 19% ในสามเดือนหลัง ตลาดคาดกำไรฟื้นตัว: EPS consensus FY2026E {{eps}} → FY2027E $10.04 เทียบ EPS TTM $7.05 ราคาล่าสุด {{px}} ยังสูงกว่ามูลค่าเหมาะสม {{fv}} — ตลาดยังจ่ายล่วงหน้าให้การฟื้นตัวของ freight cycle",
-    "valuation": "สองวิธีเป็นคนละตระกูล (มัธยฐาน P/E ย้อนหลัง vs DCF) และให้ผลใกล้กัน ทำให้ FV {{fv}} อยู่ในกรอบ {{fvLow}} – {{fvHigh}} · ตัวเลขนี้ต่ำกว่าราคาล่าสุด {{px}} ความไว: หาก P/E เท่าค่าต่ำสุดในประวัติ 19.4x → ~$137 · ที่ค่าสูงสุด 32.2x → ~$227 (ต่ำกว่าราคาล่าสุดแม้ในกรณีสูงสุด) ขา EV/EBITDA และ FCF Yield เดิมถูกถอด เพราะเป็นตัวคูณที่สมมติเอง ไม่มีมัธยฐานที่วัดได้ · เป้านักวิเคราะห์ไม่ใช่ขาของ FV (ใช้เป็นบริบทเท่านั้น) · FCF ฐานได้อานิสงส์ capex ที่ลดลง จึงตั้งอัตราโตปานกลาง 5%",
-    "gauge": "ราคาล่าสุด {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) — ตลาดยังจ่ายล่วงหน้าให้การฟื้นตัวของ freight cycle เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) สูงกว่าราคา แต่ผูกกับ EPS ที่คาดโตแรง (FY2027E $10.04 เทียบ TTM $7.05) ซึ่ง FV ของเรา (EPS TTM + DCF) ไม่ได้จ่ายล่วงหน้า โซน MOS 20% ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} เป็นระดับที่น่าสนใจสำหรับ value investor ที่ต้องการ margin of safety",
-    "mos": "ราคาสูงเกิน Fair Value อย่างมีนัยสำคัญ — ไม่มี Margin of Safety",
-    "verdictHeadline": "JBHT: ธุรกิจดี แต่ราคายังสูงกว่ามูลค่า — Wait for Better Entry",
-    "verdictBody": "J.B. Hunt Transport คือผู้นำ intermodal อันดับ 1 ของ US ที่มี moat ชัดเจน มีสัญญาระยะยาวกับ BNSF Railway และส่วนแบ่งตลาด ~60% ที่เส้นทางหลัก ราคาล่าสุด {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) สะท้อนว่าตลาดจ่ายล่วงหน้าให้การฟื้นตัวของ freight cycle P/E TTM ~33x เทียบมัธยฐาน 5 ปี 25.2x — กำไรฟื้นจริง (EPS TTM $7.05 เทียบ $6.12 ปี 2568) แต่ตัวคูณยังสูงกว่าประวัติ Bull case (EPS โต 20%/ปี) ให้ผลตอบแทน 3 ปีราว {{scn.bull.ret}} ขณะที่ Base อยู่ที่ {{scn.base.ret}} — risk/reward ยังไม่คุ้มที่ราคานี้",
-    "strategy": "JBHT เป็นหุ้นคุณภาพสูงที่น่าถือในพอร์ตระยะยาว แต่ควรรอจุดเข้าที่ดีกว่า — โซน {{mos20}} (MOS 20%) จนถึง {{fv}} เป็นระดับที่น่าสนใจสำหรับ value investor ที่ต้องการ margin of safety · สำหรับผู้ที่เชื่อ freight cycle upcycle เต็มรูปแบบ ควรตั้ง stop-loss เพราะ downside จากระดับนี้มากกว่า upside อย่างเห็นได้ชัด",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา/EPS/Financials), Digrin.com (ปันผล/Yield), Yahoo Finance (ข้อมูลตลาด), StockAnalysis Forecast (consensus estimates) — ราคา ณ {{priceDate}}"
+    "chart": "ราคาเคลื่อนในกรอบ 52 สัปดาห์ {{range52w.lo}} – {{range52w.hi}} และย่อลงจากยอดในช่วงครึ่งหลังของรอบปี งบ Q3/2026: รายได้รวม $3.68B โต 20% (ไม่รวม fuel surcharge โต 13%) แต่กำไรจากการดำเนินงานโตเพียง 2% EPS diluted $1.82 เทียบ $1.76 ปีก่อน · รวม 9 เดือน $5.21 เทียบ $4.24",
+    "valuation": "FV {{fv}} = เฉลี่ย P/E {{leg1}} และ EV/EBITDA {{leg2}} (กรอบ {{fvLow}} – {{fvHigh}}) ทั้งสองขาเป็นวิธีอิงตลาดจากประวัติของหุ้นเอง จึงไม่เป็นอิสระต่อกันเต็มที่ · DCF ({{leg3}}) เป็นบริบทเท่านั้น: FCF TTM เป็นบวกและ terminal value ไม่เกิน 75% แต่ FCF ผันผวนมากตามรอบลงทุน (FY2023 ติดลบ) เลื่อนฐานแล้วมูลค่าต่างเกิน 2 เท่า · ความไวตามช่วงประวัติ: P/E 19.4–32.2x → ~$138–$228 · EV/EBITDA 10.27–12.65x → ~$167–$210 · หากใช้ EPS consensus แทน TTM: FY2026E $7.25 → ~$183 และ FY2027E $9.85 → ~$248 (ขา P/E) มุมมองถูกหรือแพงจึงขึ้นกับว่าเชื่อการฟื้นตัวปีหน้าแค่ไหน",
+    "gauge": "ราคาล่าสุด {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}) สูงกว่า FV ของเรา ซึ่งยึดกำไร TTM และยังไม่จ่ายล่วงหน้าให้กำไรที่คาดในปี 2027 · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}}",
+    "mos": "ราคาสูงกว่า Fair Value บนฐานกำไร TTM — ไม่มี Margin of Safety",
+    "verdictHeadline": "JBHT: กำไรฟื้นแล้ว แต่ต้นทุนเริ่มกดดัน — รอราคาที่ดีกว่า",
+    "verdictBody": "J.B. Hunt เป็นผู้ให้บริการ intermodal รายใหญ่ของสหรัฐ Q3/2026 ปริมาณ intermodal โต 8% และกำไรจากการดำเนินงานของส่วนนี้โต 18% แต่ Dedicated กำไรลด 22% จากต้นทุนคนขับ ค่ารักษาพยาบาล ประกัน และอุปกรณ์ (ตามรายงานผลประกอบการของบริษัท) กำไรรวมจึงโตเพียง 2% ที่ราคา {{px}} P/E TTM {{pe}} เทียบมัธยฐาน 5 ปี 25.2x และสูงกว่า Fair Value {{fv}} (MOS {{mos}}) ตลาดจ่ายล่วงหน้าให้การฟื้นตัวของ freight cycle · Base 3 ปีให้ผลตอบแทนรวม {{scn.base.ret}} Bull {{scn.bull.ret}} Bear {{scn.bear.ret}}",
+    "strategy": "หุ้นคุณภาพดีที่ควรรอจุดเข้า: โซน {{mos20}} (MOS 20%) ถึง {{fv}} น่าสนใจกว่าราคาปัจจุบัน · ผู้ที่เชื่อว่ากำไรจะไปถึง consensus FY2027E ควรติดตาม margin ของ Dedicated และผลการต่อสัญญา intermodal ในงบ Q4/2026 ก่อนเพิ่มน้ำหนัก",
+    "disclaimerSources": "แหล่งข้อมูล: J.B. Hunt ผลประกอบการ Q3/2026 (SEC 8-K), StockAnalysis.com (ราคา/EPS/งบย้อนหลัง/consensus), Yahoo Finance (ข้อมูลตลาด) — ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "2 ตระกูล — P/E (มัธยฐานย้อนหลัง) · DCF",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569"
+    "valHint": "2 วิธีอิงตลาด — P/E · EV/EBITDA (DCF เป็นบริบท)",
+    "chartHint": "ราคารายเดือนรอบประมาณ 1 ปี"
   },
   "catalysts": [
-    "<b>Freight Cycle Upcycle:</b> หลังจาก trough ยาวนาน 2022-2025 ตลาด freight กำลังฟื้นตัว — intermodal load คาดโต 5-8% ปี 2569-2570",
-    "<b>Intermodal Leadership:</b> JBHT คือ #1 ผู้ให้บริการ intermodal ใน US มีส่วนแบ่งตลาด ~60% และความสัมพันธ์ระยะยาวกับ BNSF Railway (joint venture)",
-    "<b>Rail Advantage ต้นทุนต่ำ:</b> Intermodal ประหยัดพลังงานกว่า over-the-road trucking ~2x — เมื่อราคาน้ำมันสูงหรือ ESG pressure เพิ่ม JBHT ได้เปรียบ",
-    "<b>Dedicated Contract Services (DCS) เสถียร:</b> ธุรกิจ DCS (~25% รายได้) มีสัญญาระยะยาว รายได้นิ่ง ลดความผันผวนจาก spot market",
-    "<b>FCF แข็งแกร่ง + ลด Capex:</b> FCF TTM $1.10B จาก capex ลดลง ช่วยให้มีเงินสดสำหรับ buyback และ dividend growth (หุ้นถัวเฉลี่ยลดจาก 107M ปี 2564 เหลือ 95.6M)",
-    "<b>Final Mile Expansion:</b> ธุรกิจ Final Mile Services ขยายตัวตาม e-commerce — JBHT เป็นผู้นำในการส่งสินค้าชิ้นใหญ่ถึงบ้าน"
+    "<b>Intermodal โตทั้งปริมาณและกำไร:</b> Q3/2026 ปริมาณโต 8% (ฝั่ง Eastern 18% · Transcontinental 1%) กำไรจากการดำเนินงานโต 18%",
+    "<b>ICS กลับมามีกำไร:</b> รายได้โต 57% ปริมาณโต 22% กำไรจากการดำเนินงาน $9.6M เทียบขาดทุน $0.8M ปีก่อน",
+    "<b>Dedicated ขยายฟลีต:</b> รถที่สร้างรายได้เพิ่ม 162 คันจากปีก่อน อัตรารักษาลูกค้าราว 96% รายได้โต 11%",
+    "<b>งบดุลเบาลง:</b> หนี้เงินกู้เหลือ ~$1.12B จาก $1.47B ณ สิ้นปี 2025 (ไม่รวมหนี้สัญญาเช่า)",
+    "<b>คืนเงินผู้ถือหุ้น:</b> Q3 ซื้อหุ้นคืน ~704,000 หุ้น (~$174M) เหลือวงเงิน ~$619M"
   ],
   "risks": [
-    "<b>Valuation สูงเกินพื้นฐาน:</b> P/E TTM ~33x เทียบมัธยฐาน 5 ปี 25.2x — ตลาด price in การฟื้นตัวไปมากแล้ว ความผิดหวังใดๆ กดราคาได้หนัก",
-    "<b>Freight Cycle Risk:</b> ธุรกิจขนส่งผันผวนตาม GDP และอุปสงค์ผู้บริโภค — recession หรือ trade war กระทบรายได้โดยตรง",
-    "<b>Competition จาก Over-the-Road Trucking:</b> ช่วง spot rate ต่ำ shipper เปลี่ยนกลับไปใช้ trucking แทน intermodal — JBHT เสียส่วนแบ่ง",
-    "<b>Rail Service Disruptions:</b> ต้องพึ่งพา BNSF Railway — การหยุดงาน อุบัติเหตุ หรือ service degradation ของรถไฟกระทบตรง",
-    "<b>Driver Shortage และ Labor Cost:</b> DCS และ Truckload ต้องการคนขับรถ — ต้นทุนแรงงานสูงขึ้น กดดัน margin",
-    "<b>ICS Brokerage Compression:</b> ธุรกิจ ICS (brokerage ~10%) margin บางมากในช่วง soft market — อาจขาดทุนได้ในบางไตรมาส"
+    "<b>ต้นทุนกด margin:</b> Q3/2026 ค่าใช้จ่ายคนขับ ค่าจ้างขนส่งภายนอก อุปกรณ์ ประกันและค่ารักษาพยาบาลสูงขึ้น operating margin ลดจาก 7.9% เหลือ 6.7%",
+    "<b>Dedicated กำไรหด:</b> กำไรจากการดำเนินงานลด 22% แม้รายได้โต",
+    "<b>ความคาดหวังสูง:</b> consensus คาด EPS จาก $7.25 (FY2026E) เป็น $9.85 (FY2027E) ถ้าพลาดมีโอกาส de-rate",
+    "<b>วัฏจักรขนส่ง:</b> อุปสงค์ผันผวนตามเศรษฐกิจและนโยบายการค้า รายได้ส่วนที่โตมี fuel surcharge หนุนซึ่งย้อนกลับได้",
+    "<b>พึ่งพาผู้ให้บริการรถไฟ:</b> ความขัดข้องของเครือข่ายรางกระทบ intermodal โดยตรง",
+    "<b>Final Mile และ Truckload margin บาง:</b> กำไร FMS ลด 76% และ JBT ลด 6% ใน Q3/2026"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $7.05 (TTM, diluted) × P/E 25.2x — มัธยฐาน 5 ปีจากประวัติ (ราคาเฉลี่ยรายปี ÷ EPS diluted: 2021 24.1x · 2022 19.4x · 2023 26.4x · 2024 32.2x · 2025 25.2x; ช่วง 19.4–32.2x) — ตัวคูณมาจากประวัติ ไม่ได้อิงตัวคูณปัจจุบัน",
-      "FCF ฐาน $1,100M (TTM) โต 5%/ปี 5 ปี = $1,155 / 1,213 / 1,273 / 1,337 / 1,404M · r 10% · g ปลายทาง 3% (r, g, อัตราโตเป็นสมมติฐานของเรา) · PV FCF 5 ปี $4,794M + PV มูลค่าปลายทาง $12,827M (TV $20,657M = 73% ของ EV) = EV $17,621M − หนี้ $1,403M + เงินสด $4M = Equity $16,222M ÷ 93.91M หุ้น"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "{{analyst.target}} (Buy — 23 analysts)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา JBHT",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.05"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.40"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.90"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.40"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +20%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.18"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.40"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      119.85,
-      217.9,
-      304.56
-    ]
-  },
-  "_sig": "sha256:9c9746a2906a838f0b80cd16c4086aee0f9bdb942afab60cfc4ce8df14cc5411"
+  "_sig": "sha256:fa2b3e37a16eb878c2199153e99aa0e50e54f5c8b8340eea5ab4c7bd513695f2"
 }
