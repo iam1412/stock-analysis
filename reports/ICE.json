@@ -12,13 +12,14 @@
       "Financial Exchanges",
       "Market Infrastructure"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "ICE Q3 2026 earnings release (SEC 8-K, 29 ต.ค. 2026)",
+      "ICE FY2025 และ FY2022 earnings releases",
+      "ICE 8-K ประกาศปิดดีล MarketAxess",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "ICE Investor Relations (ir.theice.com)",
-      "Macrotrends"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#1F4E96",
@@ -95,29 +96,30 @@
   },
   "fundamentals": {
     "dps": 2.08,
-    "shares": 561394487,
-    "peAvg5y": 29.4,
-    "netIncome": 4040000000,
-    "eps": 7.08,
-    "bvps": 65.4,
-    "roe": 14.1,
-    "revenue": 10560000000,
-    "netDebt": 19500000000,
-    "epsBasis": "gaap-ttm"
+    "shares": 558858412,
+    "peAvg5y": 23.7,
+    "netIncome": 4162000000,
+    "eps": 7.98,
+    "bvps": 53.5,
+    "roe": 14.4,
+    "revenue": 10912000000,
+    "netDebt": 22368000000,
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E Valuation (adjusted EPS)",
       "inputs": {
-        "multiple": 29.4,
+        "multiple": 23.7,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "family": "market",
+      "note": "adjusted diluted EPS TTM {{eps}} (FY2025 $6.95 − 9M25 $5.24 + 9M26 $6.27) × 23.7x · 23.7x = มัธยฐาน FY2021–25 ของ ราคาเฉลี่ยปี ÷ adjusted EPS ($5.06, $5.30, $5.62, $6.07, $6.95) = 23.7x, 20.4x, 19.8x, 23.9x, 24.4x · ช่วง 19.8–24.4x ให้ขานี้ $158–$195 · ตัวคูณมาจากประวัติ แม้บังเอิญใกล้ P/E ปัจจุบัน"
     },
     {
       "method": "dcf",
-      "label": "DCF (FCF to equity)",
+      "label": "DCF (adjusted FCF to equity)",
       "inputs": {
         "g1": 5,
         "years1": 5,
@@ -126,11 +128,12 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 5078000000,
+        "fcf": 4737000000,
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "adjusted FCF TTM ของบริษัท (FY2025 $4,187M − 9M25 $3,178M + 9M26 $3,728M) หลังดอกเบี้ย จึงไม่หักหนี้ซ้ำ"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "adjusted FCF TTM $4,737M โต 5%/ปี 5 ปี · r 9% · g ปลาย 2.5% · terminal value ราว 74.5% ของมูลค่ารวม (ใกล้เพดาน 75%) · โต 3–8% ให้ราว $137–$169 · r 8.5–9.5% ให้ราว $138–$161 · เป็นสมมติฐานของผู้วิเคราะห์"
     }
   ],
   "fvWeights": null,
@@ -151,24 +154,24 @@
     ],
     "custom": [
       {
-        "label": "Operating / Net Margin",
-        "value": "52.4% / 38.2%",
-        "note": "FCF TTM $5.08B"
+        "label": "Adj. operating margin",
+        "value": "63%",
+        "note": "9M26 (GAAP 53%) · adjusted FCF TTM $4.74B"
       }
     ],
     "notes": {
-      "mcap": "561.4M shares คงเหลือ (SA)",
-      "pe": "ต่ำกว่ามัธยฐาน 5 ปี 29.4x",
-      "peAvg5y": "มัธยฐาน FY2021–25 (ช่วง 16.7–42.0x)",
-      "pbv": "สูงจาก goodwill M&A",
-      "netIncome": "FY2025 $3.32B (GAAP)",
-      "eps": "FY2025 EPS $5.77 (dil. GAAP)",
-      "bvps": "Goodwill กด BV ให้ต่ำ",
+      "mcap": "558.9M หุ้นคงเหลือ (StockAnalysis)",
+      "pe": "ฐาน adjusted EPS TTM · GAAP TTM $7.34",
+      "peAvg5y": "มัธยฐาน FY2021–25 ฐาน adjusted (19.8–24.4x)",
+      "pbv": "goodwill และ intangibles จาก M&A สูงกว่าส่วนทุน",
+      "netIncome": "GAAP TTM · มีกำไรปรับมูลค่าเงินลงทุน $452M ใน 9M26",
+      "eps": "adjusted TTM · Q3 2026 $2.02 (+18%) GAAP $1.67",
+      "bvps": "ส่วนทุน $29.9B ณ 30 ก.ย. 2026 ÷ หุ้นคงเหลือ",
       "roe": "ROE TTM (StockAnalysis)",
-      "revenue": "+9.0% YoY (TTM)",
-      "netDebt": "หนี้ $20.5B − เงินสด $1.07B · D/E 0.69"
+      "revenue": "net revenue TTM ถึง Q3 2026",
+      "netDebt": "หนี้ $23.3B − เงินสด $0.94B ณ 30 ก.ย. 2026 ก่อนจ่ายดีล MarketAxess"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569"
+    "hint": "งบล่าสุด Q3 2026 (30 ก.ย. 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -178,155 +181,60 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 4,
-        "exitMultiple": 17,
-        "divCum": 6.24,
-        "desc": "de-rating เหลือ 17x (ต่ำกว่า P/E ปัจจุบันมาก) และกำไรโตช้า"
+        "growth": 3,
+        "exitMultiple": 18,
+        "divCum": 6.5,
+        "desc": "ปริมาณซื้อขายพลังงานกลับสู่ปกติ ดีลใหม่ไม่เพิ่มกำไร และ P/E ลดลงต่ำกว่าช่วงประวัติ"
       },
       {
         "growth": 8,
         "exitMultiple": 22,
-        "divCum": 6.66,
-        "desc": "EPS โตตามรอบ 5 ปีที่ผ่านมา P/E ออกต่ำกว่ามัธยฐานย้อนหลัง 29.4x"
+        "divCum": 6.9,
+        "desc": "adjusted EPS โตใกล้อัตรา 2021–25 (ราว 8%/ปี) P/E ออกต่ำกว่ามัธยฐานเล็กน้อย"
       },
       {
-        "growth": 10,
-        "exitMultiple": 26,
-        "divCum": 7,
-        "desc": "P/E re-rate เข้าใกล้มัธยฐานย้อนหลัง + EPS โตเร็วกว่าฐาน"
+        "growth": 11,
+        "exitMultiple": 24,
+        "divCum": 7.2,
+        "desc": "ปริมาณซื้อขายยังสูง synergy จาก MarketAxess มาตามแผน P/E ใกล้ขอบบนของประวัติ"
       }
     ],
     "exitDp": 0,
-    "note": "Base case ให้ผลตอบแทน ~+30% ใน 3 ปี (รวมปันผล) จาก EPS โต 8%/ปี และ P/E ออก 22x (สมมติฐานฉาก ไม่ใช่ที่มาของ FV) · นักวิเคราะห์ consensus เป้า $187.29 เป็นบริบทเทียบเท่านั้น"
+    "note": "กรณีฐานให้ผลตอบแทนราว {{scn.base.ret}} ใน 3 ปี (รวมปันผล) · เป็นสมมติฐานฉาก ไม่ใช่ที่มาของ FV"
   },
   "analyst": {
-    "target": 187,
-    "n": null,
-    "rating": "Strong Buy",
-    "asOf": null
+    "target": 201.87,
+    "n": 15,
+    "rating": "Buy",
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาเริ่มกราฟ (ต.ค. 2568) $146.29 ขึ้นไปสูงสุด $173.78 (ม.ค. 2569) ก่อนร่วงถึงต่ำสุด $123.11 (มิ.ย. 2569) แล้วฟื้นตัวราว 26% จากจุดต่ำสุดมาที่ราคาปลายกราฟ (ก.ย. 2569) · ข้อมูลกราฟรายเดือนจาก Yahoo Finance",
-    "valuation": "2 ตระกูลอิสระ: P/E ที่ยึดมัธยฐานย้อนหลัง ({{fvHigh}}) กับ DCF ที่ระบุตารางครบ ({{fvLow}}) · เฉลี่ย {{fv}} → FV ปัดเป็น {{fv}} · ⚠️ ความไวสูง: ถ้าใช้ P/E 22x (ใกล้ระดับปัจจุบัน) แทน 29.4x ขา P/E เหลือ $155.76 และ FV เฉลี่ยราว $157 ⇒ ส่วนเผื่อความปลอดภัยเกือบศูนย์ · ตัด EV/EBITDA และ P/FCF เดิม (ไม่มีมัธยฐานที่วัดได้) และไม่ใช้เป้านักวิเคราะห์เป็นขา (เป็นบริบทเท่านั้น) · EPS forward ของ vendor $8.80 คือ FY2027e ($8.13 = FY2026e) จึงไม่ใช้เป็นฐาน",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} · ส่วนเผื่อ (MOS) {{mos}} · กรอบ FV {{fvLow}}–{{fvHigh}} กว้างเพราะสองขาห่างกัน · นักวิเคราะห์เป้าเฉลี่ย $187.29 (+20.5%, Strong Buy) ใกล้ FV จึงใช้เป็นบริบทยืนยัน ไม่ใช่ขา · โซนสะสมที่มีส่วนเผื่อจริงคือ {{mos30}}–{{mos20}} (MOS 30–20%)",
-    "mos": "ราคาต่ำกว่ามูลค่าเหมาะสม มีส่วนเผื่อระดับปานกลาง — เป้า MOS 20%+ อยู่ที่ {{mos20}} หรือต่ำกว่า",
-    "verdictHeadline": "ICE — Wide-Moat Compounder ราคาต่ำกว่ามูลค่าเหมาะสมปานกลาง · MOS {{mos}}",
-    "verdictBody": "ICE เป็น compounder คุณภาพ wide-moat (NYSE + Brent + data) ฟื้นตัวจากจุดต่ำ $123.11 (มิ.ย. 2569) มาที่ {{px}} (P/E ~22x) ต่ำกว่า Fair Value {{fv}} · ส่วนเผื่อ (MOS) {{mos}} · FV มาจาก 2 ตระกูลที่ห่างกัน ({{fvLow}}–{{fvHigh}}) จึงไวต่อตัวคูณ · นักวิเคราะห์เป้าเฉลี่ย $187.29 (Strong Buy) · จุดสะสมที่มี margin of safety จริงอยู่ที่ {{mos30}}–{{mos20}} · งวดงบล่าสุด TTM: รายได้ $10.56B, กำไรสุทธิ $4.04B",
-    "strategy": "ทยอยสะสมได้เมื่อราคาเข้าโซน {{mos20}} หรือต่ำกว่า · เพิ่มหนักใกล้ {{mos30}} · เป้า 3 ปี $196–245 ใน Base/Bull · stop loss เชิงธุรกิจเมื่อ FCF/EPS ต่ำกว่าคาดต่อเนื่อง 2 ไตรมาส",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com / Yahoo Finance / ICE Investor Relations (ir.theice.com) / Macrotrends"
+    "chart": "กรอบราคา 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} การเปลี่ยนแปลงรอบปี {{chg}} ราคาฟื้นขึ้นมามากจากจุดต่ำของช่วง · ข้อมูลกราฟรายเดือนจาก Yahoo Finance",
+    "valuation": "สองตระกูล: P/E บน adjusted EPS ({{leg1}}) และ DCF จาก adjusted FCF ({{leg2}}) เฉลี่ยเป็น {{fv}} · ฐานทั้งสองขาคืองบที่รายงานถึง 30 ก.ย. 2026 ซึ่ง <b>ยังไม่รวม MarketAxess</b> ที่ ICE ซื้อเสร็จเมื่อ 18 ธ.ค. 2026 (เงินสดหุ้นละ $167 รวมราว $5.9B) · ความไวของดีล (ตัวเลขสมมติของผู้วิเคราะห์: กำไรสุทธิ MarketAxess $220–300M/ปี หนี้เพิ่ม $6.0B ดอกเบี้ย 4.5–5.5% ภาษี 23% synergy หลังภาษี 0–$77M) ให้ adjusted EPS เปลี่ยนราว −$0.06 ถึง +$0.30 และ FV ราว $168–$176 ส่วนต่างจากราคา ณ วันวิเคราะห์ยังติดลบ · เป้านักวิเคราะห์เป็นบริบทเท่านั้น",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} · ส่วนเผื่อ (MOS) {{mos}} · กรอบ {{fvLow}}–{{fvHigh}} · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) สูงกว่า FV ของรายงาน · โซนที่มีส่วนเผื่อจริงคือ {{mos30}}–{{mos20}} (MOS 30–20%)",
+    "mos": "ราคาไม่มีส่วนเผื่อความปลอดภัยเมื่อเทียบกับมูลค่าเหมาะสม {{fv}} — ระดับ MOS 20% อยู่ที่ {{mos20}} หรือต่ำกว่า",
+    "verdictHeadline": "ICE — ธุรกิจคุณภาพสูง แต่ราคาเต็มมูลค่าแล้ว · MOS {{mos}}",
+    "verdictBody": "Q3 2026 net revenue $2.8B (+15%) adjusted EPS $2.02 (+18%) นำโดย Exchanges (+22%) · ราคา {{px}} เทียบ Fair Value {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) MOS {{mos}} · FV ต่ำกว่ารอบก่อนเพราะใช้ adjusted EPS คู่กับมัธยฐาน P/E ฐานเดียวกัน และใช้ adjusted FCF ของบริษัทใน DCF · ดีล MarketAxess ปิดแล้วแต่ยังไม่อยู่ในงบ · จุดสะสมที่มีส่วนเผื่ออยู่ที่ {{mos30}}–{{mos20}}",
+    "strategy": "ถือได้หากมีอยู่แล้ว · รอสะสมเมื่อราคาเข้าโซน {{mos20}} หรือต่ำกว่า เพิ่มน้ำหนักใกล้ {{mos30}} · ติดตามงบ Q4 2026 (StockAnalysis ระบุ 4 ก.พ. 2027) ซึ่งจะเริ่มรวม MarketAxess และหนี้ใหม่",
+    "disclaimerSources": "ข้อมูลอ้างอิง: ICE earnings releases (SEC 8-K) / StockAnalysis.com / Yahoo Finance"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี (ตระกูลอิสระ 2 ตระกูล)"
   },
   "catalysts": [
-    "<b>Network effect + switching cost สูง:</b> เจ้าของ NYSE + Brent crude benchmark + fixed income data ไม่มีคู่แข่งทดแทนได้ง่าย",
-    "<b>รายได้ recurring:</b> subscription/service fee และข้อมูลตลาดช่วยกันความผันผวนของปริมาณซื้อขาย · Op margin TTM 52.4%",
-    "<b>Mortgage technology:</b> ธุรกิจ Black Knight + Ellie Mae ได้ประโยชน์หากตลาดสินเชื่อบ้าน/refi ฟื้นตามดอกเบี้ย",
-    "<b>FCF แข็งแกร่ง:</b> FCF TTM $5.08B (~$9.05/หุ้น) รองรับปันผลต่อเนื่อง + ลดหนี้/buyback",
-    "<b>AI + data monetization:</b> ICE มีข้อมูลตลาดพันธบัตร/อนุพันธ์ที่ขายได้มากขึ้นผ่าน AI-powered analytics",
-    "<b>Valuation ต่ำกว่าประวัติ:</b> P/E TTM ~22x vs มัธยฐาน 5 ปี 29.4x (ช่วงประวัติกว้าง อ่านอย่างระวัง)"
+    "<b>Exchanges โตแรง:</b> Q3 2026 net revenue ของ Exchanges $1.54B (+22%) พลังงาน $603M (+25%) · network effect และ switching cost สูง",
+    "<b>รายได้ recurring:</b> ค่าบริการและข้อมูลช่วยกันความผันผวนของปริมาณซื้อขาย · adjusted operating margin 9M26 63%",
+    "<b>MarketAxess:</b> ปิดดีล 18 ธ.ค. 2026 บริษัทตั้งเป้า synergy ค่าใช้จ่าย $100M ต่อปีภายใน 3 ปี และคาดเพิ่ม adjusted EPS ในปีเต็มแรก",
+    "<b>กระแสเงินสด:</b> adjusted FCF 9M26 $3.7B รองรับซื้อหุ้นคืน ปันผล และลดหนี้",
+    "<b>Mortgage technology:</b> ได้ประโยชน์หากสินเชื่อบ้านและ refinance ฟื้น (Q3 net revenue +4%)"
   ],
   "risks": [
-    "<b>Mortgage tech อ่อนแอ:</b> ดอกเบี้ยสูงกดตลาด origination/refi ต่อได้",
-    "<b>หนี้สูง:</b> หนี้รวม $20.5B (D/E 0.69) จาก M&A ที่ผ่านมา + ภาระดอกเบี้ย",
-    "<b>ROE ปานกลาง:</b> ROE TTM 14.1% (FY2025 11.9%) — goodwill จาก M&A กดฐานทุน",
-    "<b>Regulatory risk:</b> ตลาดทุน/ตราสารหนี้ภายใต้การกำกับ SEC/CFTC ซึ่งอาจเข้มงวดขึ้น",
-    "<b>การแข่งขัน data/index:</b> Bloomberg, Refinitiv (LSEG), S&P Global แข่งด้าน fixed income analytics"
+    "<b>หนี้สูงขึ้นหลังดีล:</b> หนี้ $23.3B ณ 30 ก.ย. 2026 ก่อนจ่าย MarketAxess ราว $5.9B · บริษัทจะคงการซื้อคืนหุ้นฐาน $400M ต่อไตรมาสจนกว่า gross leverage กลับสู่ 3.0x",
+    "<b>ปริมาณซื้อขายเป็นวัฏจักร:</b> การเติบโตของพลังงานและสินค้าเกษตรรอบนี้อาจไม่คงอยู่",
+    "<b>MarketAxess:</b> กำไรสุทธิ Q3 2026 ไม่รวมรายการพิเศษ $65.7M เทียบ $68.3M ปีก่อน (GAAP $54.0M) และ EBITDA ลดจาก $108M เป็น $91M ตามงบของ MarketAxess",
+    "<b>Mortgage tech อ่อนแอ:</b> ดอกเบี้ยสูงกดการปล่อยสินเชื่อใหม่ (GAAP operating margin ของส่วนนี้ Q3 เพียง 2%)",
+    "<b>กฎระเบียบและการแข่งขัน:</b> ธุรกิจตลาดทุนอยู่ใต้การกำกับ SEC/CFTC และตลาดข้อมูลแข่งขันสูง"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $7.08 (TTM, diluted) × P/E เป้าหมาย 29.4x — 29.4x คือมัธยฐาน 5 ปี (FY2021–25: ราคาเฉลี่ยปี ÷ EPS dil.) มาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน ~22x · ช่วงกว้าง 16.7–42.0x (2.5 เท่า) ⇒ ขานี้อ่อนไหวต่อตัวคูณ",
-      "สมมติฐานของผู้วิเคราะห์เอง: FCF TTM $5,078M โต 5%/ปี 5 ปี = $5,332M / $5,598M / $5,878M / $6,172M / $6,481M · r 9.0% · g ปลาย 2.5% ⇒ PV FCF $22,728M + TV $102,200M (= $6,481M × 1.025 ÷ 6.5%) คิดลด $66,423M (TV 74.5% ของรวม) = $89,151M ÷ 561.4M sh · FCF เป็นส่วนของผู้ถือหุ้น (หลังดอกเบี้ย) จึงไม่หักหนี้ซ้ำ"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$187.29 (Strong Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา ICE",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +4%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.96"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.24"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.92"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.66"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.42"
-          ],
-          [
-            "P/E ออก",
-            "26x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      135.39,
-      196.21,
-      245.01
-    ]
-  },
-  "_sig": "sha256:8118098b56582b3bdf3bf81066901584269caa6f41fc3cdb7a3c9f9d15ec79c6"
+  "_sig": "sha256:b0c9c4dd564e6b7d875a1b3823a058632203945aaa156f14c1c819ddc0ad2432"
 }
