@@ -7,17 +7,18 @@
   "meta": {
     "company": "CVS Health Corporation",
     "exchange": "NYSE",
-    "sub": "~9,900 ร้านขายยา + Caremark PBM + Aetna ประกันสุขภาพ + Oak Street Health คลินิกปฐมภูมิ • วิกฤต Medicare Advantage MLR 2024 → EPS ทรุด → ฟื้นตัวรอบปี 2025–2026 • เปลี่ยน CEO ต.ค. 2024 (David Joyner) • PBM reform risk สหรัฐ",
+    "sub": "ร้านขายยา ~9,000 สาขา + Caremark PBM + Aetna ประกันสุขภาพ + Oak Street Health • กำไรฟื้นในปี 2026 หลังรอบ Medicare Advantage ปี 2024 • ประกาศ 4 พ.ย. 2569 จะแยกเป็น 2 บริษัทภายในครึ่งแรกปี 2571",
     "headerTags": [
       "Healthcare Services",
       "Diversified Healthcare"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "CVS Health IR"
+      "CVS Health — Q3 2026 earnings release (SEC 8-K, 4 พ.ย. 2569)",
+      "CVS Health — Q4 2025 / Q4 2023 earnings releases"
     ],
     "themeLegacy": {
       "accent": "#CC0000",
@@ -96,38 +97,48 @@
   },
   "fundamentals": {
     "dps": 2.66,
-    "bvps": 60.85,
-    "shares": 1278970369,
-    "peAvg5y": 17,
-    "netIncome": 4890000000,
-    "eps": 3.82,
-    "roe": 6.2,
-    "revenue": 412600000000,
+    "bvps": 62.91,
+    "shares": 1279474188,
+    "peAvg5y": 10.6,
+    "netIncome": 11037000000,
+    "eps": 8.33,
+    "roe": 14.4,
+    "revenue": 418158000000,
+    "ebitda": 19837000000,
+    "netDebt": 48942000000,
     "beta": 0.62,
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (GAAP · มัธยฐานย้อนหลัง)",
+      "label": "P/E บน Adjusted EPS (มัธยฐานตัวเอง)",
       "inputs": {
-        "multiple": 17.2,
-        "multipleSource": "median5y"
+        "multiple": 10.6,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2025",
+        "multipleRange": [
+          8.4,
+          11.6
+        ]
       },
-      "family": "market"
+      "family": "market",
+      "note": "Adj. EPS TTM $8.33 (Q4 2025 $1.09 + 9M 2026 $7.24) · ราคาเฉลี่ยรายปี ÷ adj. EPS ของปีนั้น"
     },
     {
-      "method": "evsales",
-      "label": "EV/Revenue Valuation",
+      "method": "evebitda",
+      "label": "EV/Adjusted EBITDA (มัธยฐานตัวเอง)",
       "inputs": {
-        "multiple": 0.47,
-        "multipleSource": "median5y"
+        "multiple": 8.37,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2025",
+        "multipleRange": [
+          7.4,
+          9.4
+        ]
       },
-      "override": {
-        "netDebt": 62300000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "family": "market",
+      "note": "Adj. EBITDA TTM $19.84B = adj. operating income $17.10B + D&A $4.52B − ค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตน $1.78B · หนี้สุทธิ $48.94B (หนี้ $60.68B − เงินสด $11.74B ณ 30 ก.ย. 2569)"
     }
   ],
   "fvWeights": null,
@@ -145,30 +156,25 @@
         "tone": "neu"
       },
       "revenue",
-      "custom:0",
+      "evEbitda",
       "yield",
       "beta"
     ],
-    "custom": [
-      {
-        "label": "EV/EBITDA",
-        "value": "~10.6x",
-        "note": "EV ~$176.0B (vendor)"
-      }
-    ],
     "notes": {
-      "mcap": "~1.279B shares outstanding",
-      "pe": "Forward P/E adj. ~10.9x (FY2026e $8.04)",
-      "peAvg5y": "มัธยฐาน GAAP ช่วง 11.4–50.3x (EPS FY25 $1.39)",
-      "pbv": "BVPS ~{{bvps}} (ธ.ค. 2025)",
-      "netIncome": "GAAP; FY2025 $1.77B (Adj. สูงกว่ามาก)",
-      "eps": "FY2025 GAAP $1.39 | adj. FY2026e $8.04",
-      "bvps": "หลัง goodwill impairment Oak Street",
-      "roe": "ROE ต่ำ — goodwill/intangibles สูงจาก M&A",
-      "yield": "$0.665/ไตรมาส = {{dps}}/ปี (คงที่ 2024–2026)",
+      "mcap": "หุ้นคงเหลือ ~1.279B หุ้น",
+      "pe": "บน adj. EPS TTM $8.33",
+      "peAvg5y": "ราคาเฉลี่ยปี ÷ adj. EPS · ช่วง 8.4–11.6x",
+      "pbv": "BVPS ~{{bvps}} (30 ก.ย. 2569)",
+      "netIncome": "GAAP TTM รวมประโยชน์ภาษี Omnicare ใน Q4 2025",
+      "eps": "Adjusted TTM · guidance ปี 2026 อย่างน้อย $8.20",
+      "bvps": "ส่วนผู้ถือหุ้น $80.50B",
+      "roe": "GAAP TTM",
+      "revenue": "TTM · guidance ปี 2026 อย่างน้อย $420B",
+      "evEbitda": "adj. EBITDA TTM · หนี้สุทธิไม่รวมเงินลงทุนและสัญญาเช่า",
+      "yield": "$0.665/ไตรมาส = {{dps}}/ปี",
       "beta": "ความผันผวนต่ำกว่าตลาด"
     },
-    "hint": "งบ TTM (GAAP) + consensus adj. EPS • ที่มา Yahoo/StockAnalysis"
+    "hint": "งบ TTM ถึง 30 ก.ย. 2569 • EPS/EBITDA เป็นฐาน adjusted • กำไรสุทธิ/ROE เป็น GAAP"
   },
   "scenarios": {
     "years": 3,
@@ -181,180 +187,60 @@
         "growth": -3,
         "exitMultiple": 8,
         "divCum": 7.98,
-        "desc": "PBM delinking กระทบรายได้ + Aetna MA ยังขาดทุน + Oak Street ล้มเหลว"
+        "desc": "ต้นทุนรักษาพยาบาลเร่งอีกรอบ + ปฏิรูป PBM กด Caremark + ต้นทุนแยกบริษัทสูงกว่าคาด"
       },
       {
         "growth": 6,
         "exitMultiple": 10,
         "divCum": 7.98,
-        "desc": "Aetna MLR ปรับปรุงต่อเนื่อง + PBM ปรับตัวกับกฎหมายใหม่ได้ + pharmacy growth"
+        "desc": "Aetna ฟื้น margin ต่อเนื่องตามแผน + ร้านยาและ Caremark ทรงตัว + แยกบริษัทได้ตามกำหนด"
       },
       {
         "growth": 12,
         "exitMultiple": 12,
         "divCum": 7.98,
-        "desc": "ฟื้นตัวเต็มรูปแบบ: Aetna กลับมากำไรสูง + Oak Street ขยาย + ขึ้นปันผล"
+        "desc": "Aetna กลับถึง margin เป้าเร็วกว่าแผน + ซื้อหุ้นคืน + ตลาดให้ตัวคูณสูงขึ้นหลังแยกบริษัท"
       }
     ],
     "exitDp": 0,
-    "baseOverride": {
-      "value": 8.04355,
-      "why": "EPS ฐานฉากถอดกลับจากราคาเป้าที่พิมพ์"
-    },
-    "note": "Base case ผลตอบแทน 3 ปี +17% (ประมาณ +5%/ปี) จากจุดเข้าราคาปัจจุบัน — ตัวคูณออก (adj. 8/10/12x) เป็นสมมติฐานเทียบกับ forward P/E adj. ปัจจุบัน ~10.9x ไม่ใช่ค่าที่วัดย้อนหลัง · ความเสี่ยง bear case มีน้ำหนักเพราะ (1) PBM delinking กฎหมายผ่านแล้ว ม.ค. 2569 อาจกระทบ Caremark หลักพันล้าน USD (2) Aetna Medicare Advantage ยังอยู่ระหว่างปรับ benefit/pricing สำหรับปี 2027 (3) Oak Street ลดแผนขยายสาขาและตัดมูลค่า ผู้ลงทุนอนุรักษ์นิยมอาจรอราคาลงมาโซน MOS 20% ก่อนสะสม"
+    "note": "ฐานคือ adj. EPS TTM $8.33 · ตัวคูณออก 8/10/12x เป็นสมมติฐานของเรา (มัธยฐานวัดจริง 10.6x ช่วง 8.4–11.6x — ฝั่ง Bull สูงกว่าช่วงที่เคยวัด) · ฉากคิดบนบริษัทรวมเดิมพร้อมปันผลปัจจุบัน แม้แผนแยกบริษัทจะเสร็จภายในช่วง 3 ปีนี้ และนโยบายปันผลของแต่ละบริษัทยังไม่ประกาศ"
   },
   "analyst": {
-    "target": 116,
-    "n": null,
+    "target": 109.19,
+    "n": 26,
     "rating": "Strong Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาปลายเดือนไต่จาก $78.15 (ต.ค. 2568) ผ่านจุดต่ำ $71.82 (มี.ค. 2569) ไปสูงสุด $104.43 (ก.ค. 2569) หลังผลประกอบการ Q1 2569 ดีกว่าคาด (adj. EPS $2.57 vs $2.25 ปีก่อน · Aetna MLR 84.6% จาก 87.3%) แล้วย่อลง ~15% จากจุดสูงสุดมาที่ราคาปัจจุบัน {{px}} — สาเหตุของการย่อหลังสิ้น Q1 ยังไม่ได้ตรวจกับแหล่งปฐมภูมิ · ราคาอยู่ใกล้มูลค่าเหมาะสม {{fv}} ของเรา",
-    "valuation": "สองวิธีต่างตระกูล (กำไร GAAP vs ยอดขาย) ให้ค่า $66–$103 (ห่าง 1.56 เท่า < 2.0 จึงเฉลี่ยได้) ค่าเฉลี่ย {{fv}} · ขาที่ตัดออกจากรอบก่อน: EV/EBITDA 11.5x และ Forward P/E 12x (ตัวคูณ \"peer median\" ที่ไม่มีการวัดรองรับ · EBITDA ตรวจซ้ำไม่ได้) และเป้านักวิเคราะห์ $116.28 ใช้เป็นบริบทเท่านั้น · ฐาน GAAP ต่ำกว่า adj. มาก (consensus FY2026e adj. $8.04) จึงเป็นมุมอนุรักษ์ ส่วน EV/Revenue ให้ค่าสูงเพราะ margin ปัจจุบัน (OpM 2.9%) ต่ำกว่าช่วงที่ตัวคูณถูกวัด · ความเสี่ยง PBM delinking + Oak Street write-off ยังกดดัน multiple · ราคาปัจจุบัน {{px}} ใกล้ FV แต่ยังไม่มีส่วนเผื่อ (MOS {{mos}})",
-    "gauge": "ราคาปัจจุบัน {{px}} <b>สูงกว่ามูลค่าเหมาะสม {{fv}} เล็กน้อย (MOS {{mos}})</b> — ยังไม่มีส่วนเผื่อความปลอดภัย · นักวิเคราะห์ให้เป้าเฉลี่ย $116.28 (+31%) จากฐาน adj. EPS ที่สูงกว่า FV ของเรา (ฐาน GAAP) โซนสะสมที่น่าสนใจ: MOS 20% ที่ {{mos20}}",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสมเล็กน้อย — ยังไม่มีส่วนเผื่อ ควรรอโซน MOS 20%",
-    "verdictHeadline": "ราคาใกล้มูลค่าเหมาะสม — ยังไม่มีส่วนเผื่อ รอโซน MOS 20%",
-    "verdictBody": "CVS Health ผ่านจุดต่ำสุดของวิกฤต Aetna Medicare Advantage แล้ว: adj. EPS ฟื้นจาก $5.42 (FY67) สู่ $6.75 (FY68) และ consensus FY2026e adj. $8.04 กับ Aetna MLR ดีขึ้นชัดเจนใน Q1 69 แต่ FV ของเราตั้งบนฐาน GAAP + ตัวคูณมัธยฐานย้อนหลัง (P/E 17.2x และ EV/Sales 0.47x) ได้ {{fv}} จึงต่ำกว่าเป้านักวิเคราะห์ $116.28 และราคาปัจจุบัน {{px}} ยังไม่มีส่วนเผื่อ (MOS {{mos}}) ความเสี่ยงสำคัญที่ยังหนักอยู่คือ PBM reform (กฎหมาย delinking ผ่านแล้ว อาจกระทบ Caremark ระยะกลาง) + Oak Street integration ไม่เป็นไปตามแผน + Aetna MA star ratings ยังกดดัน enrollment · ผู้ซื้อใหม่ควรรอโซน MOS 20% ที่ {{mos20}}",
-    "strategy": "ราคาปัจจุบัน {{px}} ใกล้ FV {{fv}} แต่ไม่มีส่วนเผื่อ — ผู้ถือหุ้นอยู่ถือต่อได้ตามความเชื่อใน adj. EPS recovery; ผู้สนใจเข้าใหม่ควรรอโซน MOS 20% ที่ {{mos20}} · Base/Bull 3 ปีเป้า $96–$136 ยังพอถือในพอร์ตกระจาย · ห้ามใช้เป็นคำแนะนำซื้อขาย",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา, 52W range), StockAnalysis.com (financials, analyst consensus), CVS Health IR (Q1 2026 / Q4 FY2025 / FY2024 Press Releases), Fierce Healthcare (Aetna MLR analysis), Drug Channels (PBM market share 2025), MarketBeat (analyst targets)"
+    "chart": "ราคารอบ ~1 ปีอยู่ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}} ของเรา · ข้อมูลใหม่ในรอบนี้คือผลประกอบการ Q3 2026 (adj. EPS $2.09 จาก $1.60 ปีก่อน) การปรับ guidance ขึ้น และแผนแยกบริษัทที่ประกาศ 4 พ.ย. 2569 · สาเหตุของการเคลื่อนไหวราคารายช่วงไม่ได้ตรวจสอบ",
+    "valuation": "ใช้ 2 วิธีบนฐาน adjusted เดียวกัน ทั้งคู่เป็นวิธียึดตลาด (ตัวคูณย้อนหลังของ CVS เอง) จึงไม่ใช่ความเห็นอิสระสองตระกูล: P/E {{leg1}} และ EV/Adjusted EBITDA {{leg2}} เฉลี่ยเท่ากันได้ {{fv}} (กรอบ {{fvLow}}–{{fvHigh}} จากช่วงตัวคูณที่วัดได้) · ตัวคูณวัดจากราคาเฉลี่ยรายปี ÷ ตัวเลข adjusted จาก earnings release: P/E ปี 2022–2025 = 10.85 / 8.41 / 11.63 / 10.35x · EV/adj. EBITDA = 8.25 / 7.41 / 9.43 / 8.49x (ปี 2021 ไม่นับเพราะนิยาม adjusted เดิมต่างออกไป) · ไม่ใช้ฐาน GAAP เพราะบิดสองทิศ: FY2025 GAAP EPS $1.39 ถูกกดด้วยการด้อยค่าค่าความนิยม $5.7B ขณะที่ TTM $8.58 มีประโยชน์ภาษีจากการตัดมูลค่าหุ้น Omnicare $1.51 ต่อหุ้นใน Q4 2025 · ถอดขา EV/Revenue เดิมออก (0.47x จะให้ราว $115 เป็นบริบท) เพราะ margin ปัจจุบันต่ำกว่าช่วงที่ตัวคูณถูกวัด · ไม่ใช้ DCF เป็นขา เพราะกระแสเงินสดของกลุ่มประกันแกว่งตามจังหวะรับ-จ่าย (guidance CFO ถูกปรับจากอย่างน้อย $11.5B เป็น $15.5B ในรอบเดียว และ release ไม่อธิบายสาเหตุ)<br><b>ความไว:</b> ใช้ EPS ตาม guidance $8.20 แทน TTM หรือให้เงินสดกลับไปเท่าสิ้นปี 2025 ($8.45B) → FV ลดลงไม่ถึง $1.5 ต่อหุ้นในแต่ละกรณี · สมมติของเราว่าการแยกบริษัททำให้ EPS และ EBITDA หายถาวร 5% (บริษัทยังไม่ให้ตัวเลข) → FV ลดราว $5.5 ต่อหุ้น และส่วนเผื่อความปลอดภัย ณ ราคาวันจัดทำรายงานจะหายไปราวครึ่งหนึ่ง",
+    "gauge": "ราคาปัจจุบัน {{px}} <b>ต่ำกว่ามูลค่าเหมาะสม {{fv}} (MOS {{mos}})</b> — มีส่วนเผื่อบ้างแต่ยังไม่ถึง 20% · นักวิเคราะห์ 26 คนให้เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) · โซนสะสมที่ MOS 20% คือ {{mos20}}",
+    "mos": "ราคาต่ำกว่ามูลค่าเหมาะสมในระดับพอประมาณ — ส่วนเผื่อยังไม่ถึง 20% และบางลงได้ถ้าต้นทุนแยกบริษัทสูง",
+    "verdictHeadline": "กำไรฟื้นจริง ราคาต่ำกว่ามูลค่าเหมาะสมพอประมาณ — ส่วนเผื่อยังไม่หนา",
+    "verdictBody": "Q3 2026 CVS มีรายได้ $108.4B (+5.4%) adj. EPS $2.09 และปรับ guidance ปี 2026 ขึ้นเป็น adj. EPS อย่างน้อย $8.20 (GAAP อย่างน้อย $6.98) โดย Aetna มี medical benefit ratio 91.3% ดีขึ้นจาก 92.8% ปีก่อน · บนฐาน adjusted เดียวกันทั้งตัวตั้งและตัวคูณย้อนหลัง ได้มูลค่าเหมาะสม {{fv}} เทียบราคา {{px}} (MOS {{mos}}) · ข้อจำกัด: ทั้งสองวิธีเป็นวิธียึดตลาด ไม่นับรายการที่ adjusted ตัดออก (รวมคดีความและการด้อยค่าที่เกิดซ้ำได้) และยังไม่รู้ต้นทุนของการแยกบริษัทซึ่งคาดเสร็จครึ่งแรกปี 2571",
+    "strategy": "ผู้ถือเดิมถือต่อได้หากเชื่อในการฟื้น margin ของ Aetna และติดตามรายละเอียดการแยกบริษัท (Form 10 โครงสร้างหนี้ และปันผลของแต่ละบริษัท) · ผู้สนใจเข้าใหม่อาจทยอยสะสมเมื่อเข้าใกล้โซน MOS 20% ที่ {{mos20}} · ห้ามใช้เป็นคำแนะนำซื้อขาย",
+    "disclaimerSources": "แหล่งข้อมูล: CVS Health Q3 2026, Q4 2025 และ Q4 2023 earnings releases, ประกาศแผนแยกบริษัท (4 พ.ย. 2569) และประกาศข้อตกลง FTC (ก.ค. 2569), StockAnalysis.com (ราคา งบ TTM consensus และบทถอดความการประชุม Q3 2026), Yahoo Finance (ราคา, 52W range)"
   },
   "text": {
-    "valHint": "2 วิธี · Diversified Healthcare",
-    "chartHint": "ราคารายเดือน ต.ค. 2568 – ก.ย. 2569",
-    "disclaimerAssump": " มัธยฐานตัวคูณย้อนหลัง (P/E, EV/Sales), อัตราเติบโต EPS, margin และ Net Debt ในอนาคต"
+    "valHint": "2 วิธียึดตลาด · ฐาน adjusted",
+    "chartHint": "ราคารายเดือนรอบ ~1 ปี",
+    "disclaimerAssump": " มัธยฐานตัวคูณย้อนหลัง (P/E, EV/adj. EBITDA), อัตราเติบโต EPS และผลของการแยกบริษัท"
   },
   "catalysts": [
-    "<b>Aetna MA turnaround:</b> Medical Loss Ratio ปรับปรุงแรงในปี 2568–69: MLR ลดจาก 89%+ ปี 2567 มาอยู่ที่ 84.6% ใน Q1 2569 — adj. Operating Income ของ Aetna พุ่ง +52.6% YoY ใน Q1 2569",
-    "<b>EPS recovery momentum:</b> Adj. EPS ฟื้นจากจุดต่ำ $5.42 (FY2567) → $6.75 (FY2568) → guide $7.30–$7.50 (FY2569) — growth +10% ต่อปี; guide ที่ขึ้นแล้วช่วง มิ.ย. 2569 · consensus FY2026e ปัจจุบัน adj. $8.04 (vendor) สูงกว่าช่วง guide นั้น — guidance หลัง Q2 ยังไม่ได้ตรวจกับแหล่งปฐมภูมิ",
-    "<b>Pharmacy strength:</b> ธุรกิจร้านขายยา specialty เติบโตต่อเนื่อง; revenue Health Services +9.7% YoY FY2568; GLP-1 และ specialty drug tailwind ระยะยาว",
-    "<b>Free cash flow แข็งแกร่ง:</b> FCF TTM ~$11.8B (FY2025 $7.8B) ช่วยชำระหนี้ (Net Debt ~$62B) และรักษาปันผล; Debt/Equity 0.95x ลดลงจากช่วงซื้อ Aetna/Oak Street",
-    "<b>Analyst consensus Buy:</b> นักวิเคราะห์ 25–27 คน (Yahoo/StockAnalysis) consensus Strong Buy; เป้าเฉลี่ย $116.28 (+31%)",
-    "<b>Valuation ต่ำกว่า peers:</b> Forward P/E adj. ~10.9x (FY2026e) ต่ำกว่า P/E GAAP TTM ~23x มาก เพราะฐาน adj. ตัดรายการพิเศษ/impairment — ถ้าฟื้นตัวสมบูรณ์ GAAP EPS ไล่ตาม adj. ได้"
+    "<b>Guidance ขึ้น:</b> ปี 2026 adj. EPS อย่างน้อย $8.20 (เดิม $7.90–$8.10) · รายได้อย่างน้อย $420B · กระแสเงินสดจากการดำเนินงานอย่างน้อย $15.5B",
+    "<b>Aetna ฟื้น margin:</b> medical benefit ratio งวด 9 เดือน 87.8% จาก 90.0% · Q3 ดีขึ้นจากธุรกิจภาครัฐเป็นหลัก",
+    "<b>แนวโน้มปี 2027:</b> ฝ่ายบริหารระบุในการประชุมผลประกอบการ (บทถอดความ StockAnalysis) ว่าคาด adj. EPS อย่างน้อย $8.65 และจะกลับมาซื้อหุ้นคืนใน Q4 2026",
+    "<b>แยกเป็น 2 บริษัท:</b> ธุรกิจโซลูชันสุขภาพ (Aetna, Caremark, Specialty, Oak Street, Signify) และ CVS Pharmacy · ตั้งใจให้ปลอดภาษีต่อผู้ถือหุ้นสหรัฐ คาดเสร็จครึ่งแรกปี 2571",
+    "<b>ปันผล:</b> $0.665/ไตรมาส = {{dps}}/ปี (yield {{yield}}) · บริษัทระบุว่าทั้งสองบริษัทหลังแยกคาดว่าจะจ่ายปันผล"
   ],
   "risks": [
-    "<b>PBM delinking law (ผ่านแล้ว ม.ค. 2569):</b> Congress บังคับ PBM ส่งผ่าน rebate 100% ให้ employer plans และ delink ค่าตอบแทนจากราคายา — อาจกระทบรายได้ Caremark หลักพันล้าน USD ต่อปี ยังไม่รู้ผลกระทบเต็ม",
-    "<b>Aetna MA ยังเสี่ยง:</b> MLR ดีขึ้นแต่ยังอยู่ที่ 84.6% (high end); สมาชิก MA ลดลง 600K ในปี 2569 จากการออกจาก individual exchange; ถ้า MLR กลับขึ้น EPS จะทรุดหนัก",
-    "<b>Oak Street ไม่เป็นไปตามแผน:</b> ลงทุน $10.6B แต่ต้องปิดสาขา + ลดแผนขยาย; บันทึกขาดทุน impairment $83M ใน FY2568 และ $4B+ ใน Q3 2568; primary care integration ยาก",
-    "<b>หนี้สินสูง:</b> Net Debt ~$62B (EV ~$176B vs Market Cap ~$114B, vendor) จากการซื้อ Aetna $69B + Oak Street $10.6B; ดอกเบี้ยเป็นภาระ ถ้า FCF ลด flexibility น้อย",
-    "<b>ไม่มีส่วนเผื่อ:</b> ราคาสูงกว่า FV เล็กน้อย (MOS {{mos}}) ไม่มีส่วนเผื่อ; การ de-rating กลับมาได้ถ้าผลประกอบการไม่ตามคาดหรือ PBM news ลบ",
-    "<b>การแข่งขัน + ตลาดยาเปลี่ยน:</b> Amazon Pharmacy + Cost Plus ท้าทาย retail; Cigna Express Scripts + Optum Rx แย่งส่วนแบ่ง Caremark (market share PBM ลด 2 ปีติด)"
+    "<b>การแยกบริษัท:</b> ยังต้องได้รับอนุมัติขั้นสุดท้ายจากบอร์ด Form 10 มีผล และการยืนยันด้านภาษี · บริษัทไม่ได้ให้ตัวเลขต้นทุน และเตือนว่า dis-synergy/ค่าปรับโครงสร้างอาจสูงกว่าประเมิน",
+    "<b>โครงสร้างรายได้ PBM:</b> ข้อตกลงกับ FTC (ก.ค. 2569) ให้ Caremark ปรับข้อเสนอมาตรฐานลูกค้าเชิงพาณิชย์ เช่น เลิก rebate guarantee และ spread pricing บวกกฎหมายปฏิรูป PBM ของสหรัฐ",
+    "<b>ต้นทุนรักษาพยาบาล:</b> บริษัทยังระมัดระวังช่วงที่เหลือของปีจากแนวโน้มต้นทุนสูงและแรงกดดันเศรษฐกิจมหภาค — margin ประกันพลิกเร็ว",
+    "<b>รายการพิเศษเกิดถี่:</b> ปี 2025 มีการด้อยค่าค่าความนิยม $5.7B และค่าใช้จ่ายคดีความ · Q3 2026 มีภาระค้ำประกัน Omnicare $193M ซึ่ง adjusted ตัดออกทั้งหมด",
+    "<b>หนี้:</b> หนี้รวม $60.7B (ไม่รวมสัญญาเช่า) เทียบเงินสด $11.7B ณ 30 ก.ย. 2569",
+    "<b>การแข่งขัน:</b> ร้านยาออนไลน์และโมเดลราคาโปร่งใส รวมถึง PBM คู่แข่ง กดดันส่วนแบ่งและ margin"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS GAAP TTM $3.82 × P/E 17.2x (มัธยฐาน 5 ปีของ CVS เอง: ราคาเฉลี่ยงวด ÷ EPS dil. ช่วง 11.4–50.3x กว้าง 4.4 เท่า จึงเป็นขาที่ไม่นิ่ง) — ฐาน GAAP ตรงกับตัวคูณ ไม่ใช้ adj. EPS กับตัวคูณ GAAP",
-      "Revenue TTM $412.6B × 0.47x (มัธยฐาน EV/Sales 5 ปี: 0.35–0.70x) − Net Debt $62.3B (หนี้ $76.3B − เงินสด $14.0B) ÷ 1.279B shares — ตัวคูณจากประวัติ ไม่ใช่ตัวคูณปัจจุบัน 0.43x"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$116 (Strong Buy · 25–27 คน)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.34"
-          ],
-          [
-            "P/E ออก",
-            "8x (adj.)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.98"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +6%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.58"
-          ],
-          [
-            "P/E ออก",
-            "10x (adj.)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.98"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$11.30"
-          ],
-          [
-            "P/E ออก",
-            "12x (adj.)"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.98"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      59,
-      96,
-      136
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$8.04 (adj. FY2026e consensus) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา CVS",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 85,
-    "fvRange": [
-      66,
-      103
-    ],
-    "cards": {
-      "revenue": {
-        "v": "~$412.6B",
-        "d": "FY2025: $399.8B (+7.9% YoY)"
-      }
-    },
-    "rets": {
-      "texts": [
-        "−24.9%",
-        "+16.7%",
-        "+61.5%"
-      ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": true
-    }
-  },
-  "_sig": "sha256:c78138374147e0cfbd0ccfeac4313e0a4329826fb4f262e59a4e9bcf67585543"
+  "_sig": "sha256:76bdb753b784d567ca5ceb13c94d50c2ed7de44332e842c8d117f55eeb73c272"
 }
