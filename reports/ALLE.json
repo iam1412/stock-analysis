@@ -7,17 +7,17 @@
   "meta": {
     "company": "Allegion plc",
     "exchange": "NYSE",
-    "sub": "Global security products leader · Schlage locks (#1 US residential & commercial) · Von Duprin · LCN · CISA · Interflex · Electronic access control · Smart locks & biometrics · $4.2B revenue · Dublin IE / Carmel IN",
+    "sub": "Global security products leader · Schlage locks · Von Duprin · LCN · CISA · Interflex · Electronic access control · TTM revenue $4.4B · Dublin IE / Carmel IN",
     "headerTags": [
       "Industrials",
       "Security Products"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "Allegion Q3 2026 earnings release (SEC 8-K, 22 ต.ค. 2569)",
       "Yahoo Finance",
-      "StockAnalysis.com",
-      "Barchart.com"
+      "StockAnalysis.com"
     ],
     "themeLegacy": {
       "accent": "#B5860D",
@@ -94,43 +94,50 @@
   },
   "fundamentals": {
     "dps": 2.2,
-    "bvps": 24.88,
-    "shares": 85040000,
-    "peAvg5y": 20.4,
-    "eps": 7.62,
-    "roe": 33.7,
-    "roa": 10,
-    "revenue": 4290000000,
-    "ebitda": 1030000000,
+    "bvps": 25.76,
+    "shares": 84321432,
+    "peAvg5y": 17.7,
+    "eps": 8.73,
+    "roe": 33.6,
+    "roa": 12.6,
+    "revenue": 4390900000,
+    "ebitda": 1089600000,
     "beta": 0.88,
     "fy": {
       "period": "FY2025",
       "netIncome": 643800000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "fcf": 740200000,
+    "netDebt": 1643900000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (adjusted)",
+      "family": "market",
       "inputs": {
-        "multiple": 20.4,
-        "multipleSource": "median5y"
-      },
-      "family": "market"
-    },
-    {
-      "method": "evebitda",
-      "label": "EV/EBITDA Valuation",
-      "inputs": {
-        "multiple": 15,
+        "multiple": 17.7,
         "multipleSource": "author"
       },
-      "override": {
-        "netDebt": 1901000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+      "note": "Adjusted EPS TTM {{eps}} (FY2025 $8.14 + 9M2026 $6.79 − 9M2025 $6.20) × 17.7x = มัธยฐาน P/E ของ ALLE ปี 2022–2025 บนฐาน adjusted เดียวกัน (ราคาเฉลี่ยรายปี ÷ adj EPS $5.99 / $6.96 / $7.53 / $8.14 = 17.9 / 16.0 / 17.5 / 18.7x) · ไม่รวม 2021 เพราะยังไม่ได้ปรับฐานตัดค่าตัดจำหน่ายจากการซื้อกิจการ"
+    },
+    {
+      "method": "dcf",
+      "label": "DCF (FCF to equity)",
+      "family": "rg",
+      "inputs": {
+        "g1": 5,
+        "years1": 5,
+        "tg": 2.5,
+        "r": 9.3,
+        "rfCurrency": "USD"
       },
-      "family": "market"
+      "override": {
+        "netDebt": 0,
+        "why": "FCF ที่ใช้เป็นกระแสเงินสดหลังดอกเบี้ยจ่าย (ของผู้ถือหุ้น) คิดลดด้วยต้นทุนส่วนผู้ถือหุ้น จึงไม่หักหนี้สุทธิซ้ำ"
+      },
+      "note": "Available cash flow TTM $740.2M (FY2025 $686M + 9M2026 $539.4M − 9M2025 $485.2M) โต 5%/ปี 5 ปี แล้ว 2.5% ตลอดไป · r 9.3% เป็นสมมติฐาน (rf ~4.9% + beta 0.88 × ERP 5%) · terminal value ~74% ของมูลค่ารวม (เกณฑ์ไม่เกิน 75% — ผ่านแบบเฉียด)"
     }
   ],
   "fvWeights": null,
@@ -150,19 +157,19 @@
       "beta"
     ],
     "notes": {
-      "mcap": "~85.04 ล้านหุ้นคงเหลือ",
-      "pe": "EPS GAAP diluted {{eps}} · P/E ตาม FY2026e EPS $8.95 ~17.0x",
-      "peAvg5y": "มัธยฐาน FY2021–25 (ช่วง 18.2–24.2x) · ปัจจุบันใกล้เคียงมัธยฐาน",
-      "pbv": "BVPS ~{{bvps}} · equity ~$2.12B",
-      "eps": "FY2025 $7.44 · FY2026e $8.95 · FY2027e $9.77 (StockAnalysis forecast) · Q2 2026 adj $2.40",
-      "bvps": "equity growing steadily",
-      "roe": "High ROE จาก brand moat + leverage (ลดลงจาก 36.1% FY2025 เพราะฐานทุนโต)",
-      "revenue": "+~10% YoY · Q2 +12.7% (organic +6.9%)",
-      "ebitdaMargin": "EBITDA TTM ~$1,030M · op margin ~21.1%",
-      "yield": "{{dps}}/หุ้น · $0.55/ไตรมาส · เติบโตทุกปี",
+      "mcap": "~84.32 ล้านหุ้นคงเหลือ",
+      "pe": "คิดบน adjusted EPS TTM {{eps}} · GAAP diluted TTM $8.04",
+      "peAvg5y": "ค่านี้เป็นฐาน GAAP FY2021–25 (18.2–24.2x) · ขา P/E ใช้ฐาน adjusted 2022–25 = 17.7x",
+      "pbv": "BVPS ~{{bvps}} · equity $2.17B (30 ก.ย. 2569)",
+      "eps": "guidance FY2026 adj $9.05–9.10 · reported $8.35–8.40",
+      "bvps": "equity $2,172M ÷ หุ้นคงเหลือ",
+      "roe": "ROE สูงจากมาร์จินและ leverage (FY2025 36.1%)",
+      "revenue": "Q3 2026 +9.6% (organic +7.2%)",
+      "ebitdaMargin": "Adjusted EBITDA TTM ~$1,090M",
+      "yield": "{{dps}}/หุ้น · $0.55/ไตรมาส",
       "beta": "ผันผวนน้อยกว่า S&P 500"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 (TTM ถึง Q2 2026) · ทวนจาก Yahoo Finance + StockAnalysis"
+    "hint": "ข้อมูล TTM ถึง Q3 2026 (30 ก.ย. 2569) · งบจาก earnings release + StockAnalysis"
   },
   "scenarios": {
     "years": 3,
@@ -172,168 +179,58 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 4,
-        "exitMultiple": 17,
+        "growth": 3,
+        "exitMultiple": 15,
         "divCum": 6.9,
-        "desc": "ตลาดก่อสร้างชะลอ + tariff กดดัน margin"
+        "desc": "ก่อสร้างชะลอ + International ยังหดตัว · ตัวคูณต่ำกว่าช่วงที่ผ่านมา"
       },
       {
         "growth": 8,
-        "exitMultiple": 20,
+        "exitMultiple": 17.7,
         "divCum": 7.35,
-        "desc": "electronics growth + rerating กลับค่าเฉลี่ย"
+        "desc": "Americas โตต่อ · ตัวคูณที่มัธยฐาน adjusted"
       },
       {
-        "growth": 12,
-        "exitMultiple": 22,
+        "growth": 11,
+        "exitMultiple": 20,
         "divCum": 7.9,
-        "desc": "smart lock boom + M&A synergy + rerating สูง"
+        "desc": "electronics + M&A หนุนกำไร · ตัวคูณสูงกว่าช่วง 2022–25"
       }
     ],
     "exitDp": 0,
-    "note": "การประมาณการข้างต้นอิงสมมติฐาน EPS GAAP diluted ฐาน {{eps}} (TTM) และ P/E ออก 17–22x อยู่ในช่วง 18.2–24.2x ของ ALLE ปี 2021–2025 (Bear ต่ำกว่าช่วง = de-rating) ปันผลสะสม 3 ปีคำนวณจาก {{dps}}/หุ้น/ปี (ปรับเพิ่มขึ้น ~5%/ปี) ความเสี่ยงหลัก ได้แก่ ภาษีนำเข้า การชะลอตัวของตลาดที่อยู่อาศัย และการแข่งขันจากคู่แข่งด้าน smart lock ตัวเลขนี้ไม่ใช่การรับประกันผลตอบแทน"
+    "note": "อิง adjusted EPS TTM {{eps}} และ P/E ออก 15–20x เทียบช่วงรายปี adjusted 16.0–18.7x ของปี 2022–2025 · ปันผลสะสม 3 ปีเป็นสมมติฐานจาก {{dps}}/หุ้น/ปี ที่ปรับขึ้นปีละเล็กน้อย · ไม่ใช่การรับประกันผลตอบแทน"
   },
   "analyst": {
-    "target": 175,
-    "n": null,
+    "target": 200.18,
+    "n": 11,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา ALLE ปิดรายเดือนที่ ~$166 ในเดือนตุลาคม–พฤศจิกายน 2568 ก่อนร่วงท่ามกลางแรงกดดันจากความกังวลเรื่องภาษีนำเข้า (tariff) และการชะลอตัวของตลาดที่อยู่อาศัยสหรัฐฯ ราคาปิดรายเดือนต่ำสุดที่ ~$130 ในเดือนพฤษภาคม 2569 ก่อนฟื้นตัวหลังรายงานกำไร Q2 2026 (adj EPS $2.40) ณ 18 ก.ย. 2569 ราคาอยู่ที่ $152.28 ผลตอบแทนรอบปีอยู่ที่ −8.1% เมื่อเทียบกับปลายเดือนตุลาคม 2568 และอยู่ในกรอบ 52 สัปดาห์ $125.00–$183.11",
-    "valuation": "วิธี P/E ให้ค่า $155 (EPS GAAP {{eps}} × P/E มัธยฐาน 20.4x) ขณะที่ EV/EBITDA ให้ค่า $159 ทั้งสองวิธีสอดคล้องกัน เฉลี่ย $157 ปรับจากรอบก่อน ($163) เพราะเปลี่ยนฐาน EPS จาก adj เป็น GAAP diluted ให้ตรงกับมัธยฐาน P/E ที่วัดจริง และตัดการอ้างค่าเฉลี่ย 22–24x ที่ไม่มีหลักฐานวัดได้ ตัวเลข EBITDA และตัวคูณ 15x ยังเป็นสมมติฐานที่ไม่ได้ตรวจกับแหล่งใหม่ในรอบนี้ เป้านักวิเคราะห์ ($175) ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ใกล้มูลค่าเหมาะสม ({{fv}}) มี upside ~3.1% ถึง fair value และ ~14.7% ถึงเป้าเฉลี่ยนักวิเคราะห์ $175 ราคาผ่านโซน MOS 20% ({{mos20}}) มาแล้วตั้งแต่ฟื้นตัวจากจุดต่ำสุด ~$130 ในเดือนพฤษภาคม 2569 นักลงทุนที่เน้น value มี margin of safety ที่จำกัด ควรรอย่อตัวกลับสู่โซน MOS 20% ขึ้นไปก่อนสะสมเพิ่ม",
-    "mos": "MOS จำกัด — ราคาใกล้เคียง Fair Value · รอจังหวะย่อก่อนสะสมเพิ่ม",
-    "verdictHeadline": "ALLE — กำไร Q2 เหนือคาด guidance ปรับขึ้น ราคาเข้าใกล้มูลค่าเหมาะสม",
-    "verdictBody": "Allegion เป็นบริษัทคุณภาพสูงด้วยแบรนด์ Schlage ที่ครองตลาดล็อคสหรัฐฯ มายาวนาน ROE TTM ~33.7% สะท้อน economic moat ที่แข็งแกร่ง (ลดลงจาก 36.1% FY2025 เพราะฐานทุนโต) EBITDA margin ~24% และ FCF conversion ดีเยี่ยม ผลประกอบการ Q2 2026 (ประกาศ 23 ก.ค. 2569) เหนือคาดชัดเจน — adj EPS $2.40 (+17.6% YoY) revenue +12.7% YoY (organic +6.9%) — ทำให้บริษัทปรับเพิ่ม guidance FY2026 adj EPS เป็น $8.85–9.00 ราคาปัจจุบัน {{px}} ซื้อขายที่ P/E GAAP ~{{pe}}x ใกล้มัธยฐานย้อนหลัง 20.4x MOS เหลือจำกัด ({{mos}}) เพราะราคาใกล้มูลค่าเหมาะสม ความเสี่ยงหลักคือ tariff กดดัน margin และการแข่งขันใน smart lock ที่เข้มข้นขึ้น แต่ long-term story ของ security plus electronics convergence ยังคงสมบูรณ์",
-    "strategy": "ราคา {{px}} ใกล้เคียง fair value $157 (MOS ~3.0%) — รอย่อตัวกลับสู่โซน $110–$126 (MOS 20–30%) ก่อนสะสมเพิ่ม · เป้าหมาย 12–18 เดือน $157–$170 (Base) · cut loss ถ้าหลุด $125 (ต่ำกว่าฐาน 52 สัปดาห์)",
-    "disclaimerSources": "ที่มา: Yahoo Finance (query1.finance.yahoo.com), StockAnalysis.com, Barchart.com — ราคา ณ {{priceDate}}"
-  },
-  "text": {
-    "valHint": "เฉลี่ย 2 วิธี (P/E มัธยฐานย้อนหลัง + EV/EBITDA)"
+    "chart": "ราคา ALLE ณ {{priceDate}} อยู่ที่ {{px}} ({{chg}}) ในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} งบล่าสุดคือ Q3 2026 (ประกาศ 22 ต.ค. 2569): รายได้ $1,172.6M (+9.6%, organic +7.2%) adjusted EPS $2.60 (+13.0%) และปรับ guidance FY2026 ขึ้น",
+    "valuation": "FV {{fv}} เป็นค่าเฉลี่ยของ 2 ตระกูลวิธี: P/E adjusted ย้อนหลังของตัวเอง {{leg1}} และ DCF กระแสเงินสดของผู้ถือหุ้น {{leg2}} (กรอบ {{fvLow}}–{{fvHigh}}) ใช้ adjusted EPS ซึ่งตัดค่าตัดจำหน่ายจากการซื้อกิจการ ค่าปรับโครงสร้าง และเงินคืนภาษีนำเข้า (IEEPA) ออก หากใช้ฐาน GAAP ($8.04 × 20.4x) ขา P/E จะได้ ~$164 · DCF อ่อนไหวต่อ r และ terminal value จึงควรอ่านเป็นช่วง · รอบนี้ตัดขา EV/EBITDA 15x เดิมออกเพราะตัวคูณไม่มีที่มาที่วัดได้",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) ส่วนเป้าเฉลี่ยนักวิเคราะห์อยู่ที่ {{analyst.target}} ({{analyst.pct}}) ซึ่งใช้เป็นบริบท ไม่ใช่ขาของ FV โซนที่มี margin of safety 20% คือราคา {{mos20}} ลงไป",
+    "mos": "ราคาอยู่เหนือมูลค่าเหมาะสม — ธุรกิจดี แต่ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "ALLE — Q3 2026 โตดีและปรับ guidance ขึ้น แต่ราคาเกินมูลค่าเหมาะสม",
+    "verdictBody": "Allegion มีแบรนด์ Schlage, Von Duprin และ LCN เป็นแกน ROE TTM ~33.6% กระแสเงินสดสม่ำเสมอ Q3 2026 ฝั่ง Americas โต organic +9.1% มาร์จิน adjusted 30.1% ขณะที่ International organic −0.2% และมาร์จินลดเหลือ 13.9% บริษัทให้ guidance adj EPS FY2026 ที่ $9.05–9.10 · ราคา {{px}} คิดเป็น P/E adjusted TTM ~{{pe}}x สูงกว่ามัธยฐานของตัวเอง 17.7x และ MOS อยู่ที่ {{mos}}",
+    "strategy": "ราคา {{px}} สูงกว่า fair value {{fv}} (MOS {{mos}}) — ยังไม่เข้าสะสม รอโซน {{mos20}}–{{mos30}} · ผู้ที่ถืออยู่ติดตามมาร์จิน International และ organic growth ของ Americas · ถ้า guidance ถูกปรับลงให้ทบทวน FV",
+    "disclaimerSources": "ที่มา: Allegion Q3 2026 earnings release (SEC), ผลประกอบการ FY2022–FY2025 ของบริษัท, Yahoo Finance, StockAnalysis.com — ราคา ณ {{priceDate}}"
   },
   "catalysts": [
-    "<b>แบรนด์ Schlage ครองตลาด:</b> ล็อคที่อยู่อาศัยและเชิงพาณิชย์ #1 ในสหรัฐฯ ด้วย brand loyalty สูง switching cost ต่ำของคู่แข่ง",
-    "<b>การเติบโตของ electronics:</b> segment smart lock และ access control เติบโต double-digit ขับเคลื่อนโดย trends IoT / smart building ขยาย TAM ต่อเนื่อง",
-    "<b>Recurring aftermarket revenue:</b> ~30% ของรายได้มาจาก aftermarket/service ทำให้รายได้มีความสม่ำเสมอและ margin สูงกว่า new install",
-    "<b>การขยายธุรกิจ International:</b> การเข้าซื้อกิจการ CISA (อิตาลี) และ Interflex (เยอรมนี) เสริมฐาน Europe ให้แข็งแกร่งขึ้น",
-    "<b>Free Cash Flow แข็งแกร่ง:</b> FCF conversion มากกว่า 90% เอื้อต่อการเพิ่มปันผล buyback หุ้น และ M&A เพิ่มเติม",
-    "<b>Q2 2026 beat + guidance raise:</b> adj EPS $2.40 (+17.6% YoY) เหนือคาด ปรับเพิ่ม guidance FY2026 adj EPS เป็น $8.85–9.00 ขณะที่ P/E ตาม FY2026e EPS อยู่ที่ ~17x เปิดโอกาส re-rating หากกลับสู่มัธยฐาน"
+    "<b>Americas แข็งแรง:</b> Q3 2026 รายได้ $942.4M organic +9.1% มาร์จิน adjusted 30.1%",
+    "<b>Guidance ปรับขึ้น:</b> adj EPS FY2026 $9.05–9.10 และรายได้โต 9.5–10.5% (organic 5–6%)",
+    "<b>แบรนด์ล็อคและฮาร์ดแวร์ประตู:</b> Schlage, Von Duprin, LCN ใช้งานกว้างทั้งที่อยู่อาศัยและอาคารพาณิชย์",
+    "<b>กระแสเงินสด:</b> available cash flow 9M 2026 $539.4M (+$54.2M) บริษัทคาดทั้งปีที่ 85–95% ของ adjusted net income",
+    "<b>คืนเงินผู้ถือหุ้น:</b> 9M 2026 ซื้อหุ้นคืน $280.3M และจ่ายปันผล $140.2M"
   ],
   "risks": [
-    "<b>ผลกระทบจาก Tariff:</b> ต้นทุนวัตถุดิบและชิ้นส่วนนำเข้าเพิ่มขึ้นจากมาตรการภาษีนำเข้าสหรัฐฯ กดดัน gross margin ระยะสั้น",
-    "<b>ตลาดก่อสร้างซบเซา:</b> อัตราดอกเบี้ยสูงยังกดดันตลาดที่อยู่อาศัยและการก่อสร้างเชิงพาณิชย์ ซึ่งเป็นตลาดหลักของ Allegion",
-    "<b>การแข่งขัน smart lock:</b> Apple, Google, Amazon และ startups ด้าน IoT เข้ามาแข่งในตลาด connected lock อย่างเข้มข้นมากขึ้น",
-    "<b>Net Debt สูง:</b> net debt ~$1.90B (D/E ~1.05x) อาจจำกัดความยืดหยุ่นในการ M&A หากอัตราดอกเบี้ยยังสูง",
-    "<b>ความเสี่ยง FX:</b> รายได้ International ~30% เสี่ยงจาก dollar แข็งค่ากดดัน reported revenue",
-    "<b>Cyclical exposure:</b> รายได้ new construction (~30-40%) มีความผันผวนตามวัฏจักรเศรษฐกิจและตลาดอสังหาริมทรัพย์"
+    "<b>International อ่อน:</b> ~20% ของรายได้ Q3 organic −0.2% มาร์จิน adjusted 13.9% (จาก 14.3%)",
+    "<b>ภาษีนำเข้าและต้นทุน:</b> นโยบายภาษีกระทบต้นทุนและราคาขาย ส่วนเงินคืน IEEPA $19.9M ใน Q3 เป็นรายการครั้งเดียว",
+    "<b>วัฏจักรก่อสร้าง:</b> ดอกเบี้ยสูงกดดันที่อยู่อาศัยและงานก่อสร้างพาณิชย์",
+    "<b>อัตราภาษีสูงขึ้น:</b> adjusted effective tax rate 9M 19.0% จาก 17.2% ปีก่อน",
+    "<b>หนี้:</b> หนี้รวม $2,032M เงินสด $388M (หนี้สุทธิ ~1.5x adjusted EBITDA TTM)",
+    "<b>การแข่งขัน smart lock:</b> ผู้เล่นเทคโนโลยีและ IoT แข่งในตลาด connected lock"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $7.62 (GAAP diluted TTM) × P/E 20.4x = ~$155 — ใช้ P/E มัธยฐานย้อนหลัง 5 ปีของ ALLE เอง (ราคาเฉลี่ยของงวด ÷ EPS diluted: 18.2–24.2x) ฐาน GAAP ตรงกับตัวคูณที่วัด ไม่ใช่ตัวคูณปัจจุบัน",
-      "EBITDA TTM ~$1,030M × 15x (สมมติ peer range 14–17x — ไม่มีมัธยฐานที่วัดได้) = EV ~$15,450M; หัก net debt ~$1,901M (หนี้ $2,222M − เงินสด $321M); หาร 85.04M หุ้น = ~$159"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$175 (Buy consensus)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +4%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.57"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.90"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.60"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.35"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.71"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$7.90"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      145.7,
-      192,
-      235.5
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (GAAP) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา ALLE",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 157,
-    "fvRange": [
-      148,
-      166
-    ],
-    "footer": "21 กันยายน 2569",
-    "cards": {
-      "netIncomeFy": {
-        "v": "$643.8M",
-        "d": "+7.7% YoY · margin 15.8%"
-      }
-    }
-  },
-  "_sig": "sha256:8a40f6b0552f46d2766c6bf0ed41639b43a0885b6c59eb2bbbeee3d373ebd6ac"
+  "_sig": "sha256:ed04851bc0cb2a1907ace63cafc2a3c42b8741c737ac0c61ad678d8a552e56df"
 }
