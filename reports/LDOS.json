@@ -7,17 +7,17 @@
   "meta": {
     "company": "Leidos Holdings",
     "exchange": "NYSE",
-    "sub": "Defense, intelligence & health technology • DoD, intelligence community, VA, FAA • F-35 sustainment, air traffic management, VA EHR • ~$17.6B TTM revenue, strong backlog",
+    "sub": "Defense, intelligence & health technology • DoD, intelligence community, civil & health agencies, energy infrastructure • ~$17.8B TTM revenue, $49.6B backlog",
     "headerTags": [
       "Defense & Government IT",
       "S&P 500"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Macrotrends"
+      "Leidos earnings releases (Q3 FY2026, FY2025, FY2023, FY2021)"
     ],
     "themeLegacy": {
       "accent": "#CC2529",
@@ -93,33 +93,55 @@
     }
   },
   "fundamentals": {
-    "eps": 10.71,
-    "dps": 1.72,
-    "bvps": 38.79,
-    "shares": 125492209,
-    "peAvg5y": 17.4,
-    "roe": 27.8,
-    "fcf": 2160000000,
+    "eps": 12.77,
+    "dps": 1.8,
+    "bvps": 42.39,
+    "shares": 121996926,
+    "peAvg5y": 14.6,
+    "roe": 28.3,
+    "fcf": 1959000000,
     "fy": {
       "period": "FY2025",
       "netIncome": 1448000000,
       "revenue": 17170000000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm",
+    "ebitda": 2445000000,
+    "netDebt": 5450000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (adjusted)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 17.4,
+        "multiple": 14.6,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "Adjusted (non-GAAP) diluted EPS TTM {{baseEps}} (FY2025 $11.99 − 9 เดือนแรก FY2025 $9.25 + 9 เดือนแรก FY2026 $10.03) × {{leg1.multiple}} ซึ่งเป็นมัธยฐานของราคาเฉลี่ยรายปี ÷ adjusted EPS ปีงบ FY2021–FY2025 (13.1–15.3x)"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/EBITDA (adjusted)",
+      "role": "fv",
+      "family": "market",
+      "inputs": {
+        "multiple": 11.2,
+        "multipleSource": "median5y"
+      },
+      "override": {
+        "ebitda": 2445000000,
+        "netDebt": 5450000000,
+        "why": "Adjusted EBITDA TTM ตามบริษัท · หนี้สุทธิ + ส่วนได้เสียที่ไม่มีอำนาจควบคุม ณ 2 ต.ค. 2026"
+      },
+      "note": "Adjusted EBITDA TTM $2,445M × {{leg2.multiple}} (มัธยฐาน 5 ปีงบของ (ราคาเฉลี่ย × หุ้นปรับลด + หนี้ − เงินสด + NCI) ÷ adjusted EBITDA ช่วง 10.3–12.3x) หักหนี้ $6,027M − เงินสด $630M + NCI $53M · เป็นวิธีอิงตลาดเช่นเดียวกับ P/E จึงรวมกันเป็นหนึ่งเสียง"
     },
     {
       "method": "dcf",
       "label": "DCF (FCF to equity)",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
         "g1": 3,
         "years1": 5,
@@ -130,9 +152,9 @@
       "override": {
         "fcf": 1625000000,
         "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "FCF ปีงบเต็มล่าสุด FY2025 (ต่ำกว่า TTM) · เป็น FCF หลังดอกเบี้ยจึงไม่หักหนี้ซ้ำ"
       },
-      "family": "rg"
+      "note": "ฐาน FCF FY2025 $1,625M (TTM $1,959M) โต 3%/ปี 5 ปี · r 10% · g ปลาย 2% (สมมติฐานของผู้วิเคราะห์) · มูลค่าปลายทาง ~69% ของทั้งหมด"
     }
   ],
   "fvWeights": null,
@@ -156,24 +178,24 @@
     ],
     "custom": [
       {
-        "label": "Op. Margin FY2025",
-        "value": "12.2%",
-        "note": "TTM 11.8%"
+        "label": "Adj. EBITDA Margin",
+        "value": "13.9%",
+        "note": "9 เดือนแรก FY2026"
       }
     ],
     "notes": {
-      "pe": "GAAP",
-      "peAvg5y": "มัธยฐาน 4 จุด ช่วง 14.9–20.4x (ตัด FY2023)",
-      "pbv": "BVPS ~{{bvps}} (บวก)",
-      "netIncomeFy": "+15.5% YoY (จาก $1,254M)",
-      "eps": "Forward FY26e: ~$12.40",
-      "bvps": "Equity $5.0B (TTM)",
-      "roe": "FY2025 31.0% — แข็งแกร่ง",
-      "revenueFy": "+3.1% YoY (จาก $16.66B)",
-      "yield": "{{dps}}/หุ้น/ปี · ขึ้นมาต่อเนื่อง",
-      "fcf": "TTM · FCF yield ~13.5%"
+      "pe": "Adjusted",
+      "peAvg5y": "Adjusted · 5 ปีงบ ช่วง 13.1–15.3x",
+      "pbv": "BVPS ~{{bvps}}",
+      "netIncomeFy": "GAAP · +15.5% YoY",
+      "eps": "Adjusted TTM · GAAP TTM $11.19 · guidance FY26 $12.50–12.70",
+      "bvps": "ส่วนของผู้ถือหุ้น $5.17B (2 ต.ค. 2026)",
+      "roe": "GAAP TTM",
+      "revenueFy": "+3.1% YoY · TTM $17.8B",
+      "yield": "{{dps}}/หุ้น/ปี (ไตรมาสล่าสุดประกาศ $0.45)",
+      "fcf": "TTM (OCF − capex)"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 · งบ Q3 FY2026"
   },
   "scenarios": {
     "years": 3,
@@ -184,157 +206,62 @@
     "cases": [
       {
         "growth": -3,
-        "exitMultiple": 12,
-        "divCum": 5.16,
-        "desc": "DOGE ตัดสัญญาหนัก"
+        "exitMultiple": 10,
+        "divCum": 5.4,
+        "desc": "งบรัฐถูกตัด · margin กลุ่ม Health ลดต่อ"
       },
       {
         "growth": 5,
-        "exitMultiple": 15,
-        "divCum": 5.16,
-        "desc": "Defense/IT เติบโตต่อ"
+        "exitMultiple": 12.5,
+        "divCum": 5.4,
+        "desc": "รับรู้ backlog ตามปกติ"
       },
       {
         "growth": 9,
-        "exitMultiple": 18,
-        "divCum": 5.16,
-        "desc": "AI/defense rerating"
+        "exitMultiple": 15,
+        "divCum": 5.4,
+        "desc": "Defense/พลังงานโตเร่ง · rerating"
       }
     ],
-    "exitDp": 0,
-    "note": "กรณี Bear (EPS ลด 3%/ปี, P/E ออก 12x) ให้ผลตอบแทนรวม {{scn.bear.ret}} จากจุดเข้า {{px}} — ยังเสียหายจำกัดเพราะ starting valuation ต่ำ Base case คาด EPS +5%/ปี จากฐาน TTM (สอดคล้อง consensus FY26e ~$12.40 ที่ปีที่ 3 ของสมมติฐานนี้) P/E ออก 15x ซึ่งต่ำกว่ามัธยฐานประวัติ 17.4x ผลตอบแทนรวม {{scn.base.ret}} Bull case หาก LDOS ชนะสัญญาใหม่ขนาดใหญ่ + AI enablement ดัน margin ขึ้น P/E อาจกลับไป 18x ให้ผลตอบแทน {{scn.bull.ret}} ใน 3 ปี ทั้งนี้ความเสี่ยงหลักคือการตัดงบรัฐบาลที่กระทบรายได้ภาคสุขภาพและพลเรือน"
+    "exitDp": 1,
+    "note": "ฐาน adjusted EPS TTM {{baseEps}} · Bear (EPS −3%/ปี, P/E ออก 10x) ให้ผลตอบแทนรวม {{scn.bear.ret}} จาก {{px}} · Base (+5%/ปี, 12.5x ต่ำกว่ามัธยฐาน adjusted 14.6x) ให้ {{scn.base.ret}} · Bull (+9%/ปี, 15x) ให้ {{scn.bull.ret}} · อัตราโตและตัวคูณออกเป็นสมมติฐานของผู้วิเคราะห์"
   },
   "analyst": {
-    "target": 156.6,
-    "n": null,
+    "target": 154.75,
+    "n": 16,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนสูงสุดในกราฟอยู่ราว $191 เมื่อ พ.ย. 2568 ก่อนไหลลงต่อเนื่องถึงจุดต่ำสุดรายเดือน ~$103 เมื่อ มิ.ย. 2569 แล้วฟื้นขึ้นบางส่วน (กรอบ 52 สัปดาห์ $98.86 – $205.77) ป้ายผลตอบแทนรอบปีที่ส่วนหัวคำนวณจากจุดปลายกราฟนี้ · คำอธิบายสาเหตุเรื่องงบประมาณรัฐบาล/DOGE ในหมวด 7 เป็นมุมมองเดิมของรายงาน ไม่ได้ตรวจซ้ำกับแหล่งข้อมูลปฐมภูมิในรอบนี้",
-    "valuation": "FV = เฉลี่ยสองตระกูลอิสระ (P/E ที่ยึดมัธยฐานประวัติ $186 กับ DCF $172 ห่างกันเพียง ~8%) ได้ {{fv}} ครั้งนี้ตัดขา EV/EBITDA (EBITDA เดิมตรวจซ้ำไม่ได้) และขา FCF Yield (ตัวคูณที่กำหนดเอง ไม่มีมัธยฐานวัดได้) ออก · เป้า consensus ของนักวิเคราะห์ ~{{analyst.target}} ใช้เป็นการตรวจความสอดคล้องเท่านั้น ไม่ใช่ขาของ FV (FV สูงกว่า consensus ราว 14%) · ความไวของ MOS: ถ้า P/E ใช้ขอบล่างประวัติ 14.9x FV ≈ $166 ถ้าใช้ขอบบน 20.4x FV ≈ $195 (ทั้งสองกรณีราคาปัจจุบันยังต่ำกว่า FV) · DCF ใช้สมมติฐานของผู้วิเคราะห์เอง (r 10%, g 2%) จึงควรอ่านเป็นกรอบ ไม่ใช่ค่าแน่นอน",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}} MOS) และต่ำกว่าจุดซื้อ MOS 20% ({{mos20}}) แต่ยังสูงกว่าจุด MOS 30% ({{mos30}}) เล็กน้อย · เป้าเฉลี่ยนักวิเคราะห์ ~{{analyst.target}} ต่ำกว่า FV ของรายงานนี้ จึงควรมองส่วนเผื่อของรายงานนี้อย่างระมัดระวัง",
-    "mos": "ส่วนเผื่อความปลอดภัยระดับดี — ราคาต่ำกว่า Fair Value {{fv}} ในโซน MOS 20–30%",
-    "verdictHeadline": "Deep Value ในหุ้น Defense IT ชั้นนำ — DOGE Shadow Discount",
-    "verdictBody": "Leidos เป็นบริษัท defense, intelligence & health technology ใน FORTUNE 500 มีพื้นฐานแข็งแกร่ง: รายได้ $17.6B (TTM), FCF $2.16B (TTM), backlog ผูกมัดรายได้ไว้หลายปี และเป็นผู้รับเหมาหลักของ Intelligence Community (IC) ซึ่งงบมีความมั่นคงสูงกว่าฝั่งพลเรือน ราคาหุ้นร่วงแรงรอบปี ตามที่ตลาดกังวลเรื่อง DOGE ตัดงบและสัญญา VA EHR (มุมมองเดิม) ทำให้ P/E เหลือ ~11.9x — ต่ำกว่ามัธยฐานย้อนหลัง ~17.4x หาก LDOS รักษา EPS ได้ใกล้ consensus FY26e ~$12.4/หุ้น และ P/E ค่อยๆ rerating กลับ 14–15x ใน 2–3 ปี ผลตอบแทนจะสูงมาก — แต่ต้องยอมรับความไม่แน่นอนจากนโยบายงบประมาณระยะสั้น",
-    "strategy": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่าจุดซื้อ MOS 20% ({{mos20}}) และใกล้จุด MOS 30% ({{mos30}}) — เหมาะทยอยสะสมสำหรับนักลงทุนที่รับความเสี่ยงงบประมาณรัฐบาลได้ พร้อม stop-loss หากรายได้ H&C ลดลงมากกว่าคาด · เป้าระยะกลาง (2–3 ปี) ใน Base case ใกล้ {{scn.base.tgt}} หากความเสี่ยงงบประมาณคลาย",
-    "disclaimerSources": "ข้อมูลอ้างอิง: StockAnalysis.com (ราคา {{px}} ณ {{priceDate}}), Yahoo Finance (chart รายเดือน 12 จุด ต.ค. 68–ก.ย. 69), StockAnalysis Forecast (EPS consensus FY26e $12.40, เป้า analyst เฉลี่ย $156.60)"
+    "chart": "หุ้นอยู่ต่ำกว่ากรอบบนของ 52 สัปดาห์มาก (กรอบ {{range52w.lo}} – {{range52w.hi}}) · ป้ายผลตอบแทนรอบปีที่ส่วนหัวคำนวณจากจุดปลายกราฟ",
+    "valuation": "FV {{fv}} ถ่วงสองตระกูลเท่ากัน: ตระกูลอิงตลาด (เฉลี่ย P/E {{leg1}} กับ EV/EBITDA {{leg2}}) และ DCF {{leg3}} · ทุกขาอิงกำไรใช้ฐาน adjusted เดียวกัน (รายงานรอบก่อนใช้ GAAP จึงเปลี่ยนฐานทั้ง EPS และตัวคูณ) · ความไว: ถ้าใช้ตัวคูณต่ำสุด–สูงสุดของ 5 ปี ขา P/E อยู่ราว $167–195 และขา EV/EBITDA ราว $161–202 · DCF ถ้าฐาน FCF $1.4–1.96B ได้ราว $153–214 · <b>ดีล SES/IA:</b> ปิด 5 ต.ค. 2026 หลังวันงบดุล โดย Leidos โอนธุรกิจเข้ากิจการร่วมค้าและถือ 41.5% (ธุรกิจที่โอนมีรายได้คาดการณ์ปี 2026 ราว $625M) ตัวเลขในรายงานยังรวมธุรกิจนี้อยู่ · หากสมมติ (ของผู้วิเคราะห์) ว่า EBITDA หายไป $94M (margin 15%) และไม่นับมูลค่าหุ้น 41.5% เลย ขา P/E และ EV/EBITDA จะลดลงขาละราว $9 และ FV ลดราว $4 ข้อสรุปไม่เปลี่ยน · Entrust (ซื้อเมื่อ มี.ค. 2026) อยู่ในกำไร TTM เพียงบางส่วน แต่หนี้จากการซื้อนับเต็มแล้ว",
+    "gauge": "ราคา {{px}} เทียบ FV {{fv}} ให้ MOS {{mos}} · จุด MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ต่ำกว่า FV ของรายงาน",
+    "mos": "ราคาต่ำกว่า Fair Value {{fv}} อยู่ {{mos}} ส่วนเผื่อนี้ขึ้นกับว่าตัวคูณกลับเข้าใกล้ค่าในอดีต",
+    "verdictHeadline": "ราคาต่ำกว่ามูลค่า แม้รายได้ guidance ถูกปรับลง",
+    "verdictBody": "Q3 FY2026 (สิ้นสุด 2 ต.ค.) รายได้ $4.63B (+4% YoY) adjusted EPS $3.62 (+19%) และบริษัทปรับ guidance adjusted EPS ทั้งปีขึ้นเป็น $12.50–12.70 แต่ลด guidance รายได้เหลือ $18.0–18.2B · backlog $49.6B และยอดรับงานสุทธิ $5.5B (book-to-bill 1.2) · จุดที่ต้องติดตามคือกลุ่ม Health ซึ่งรายได้ลดจาก $1,210M เป็น $1,068M และ non-GAAP operating margin ลดจาก 27.3% เป็น 22.8% · ที่ {{px}} หุ้นซื้อขายที่ P/E adjusted {{pe}} เทียบมัธยฐาน 14.6x",
+    "strategy": "ทยอยสะสมได้สำหรับผู้ที่รับความเสี่ยงงบประมาณรัฐบาลได้ โดยให้น้ำหนักมากขึ้นเมื่อราคาใกล้ {{mos30}} · ทบทวนสมมติฐานหาก margin กลุ่ม Health ลดต่อหรือ backlog หดตัว · เป้า Base case 3 ปีอยู่ที่ {{scn.base.tgt}}",
+    "disclaimerSources": "ข้อมูลอ้างอิง: ข่าวผลประกอบการของ Leidos (Q3 FY2026, FY2025, FY2023, FY2021), StockAnalysis.com (ราคา {{px}} ณ {{priceDate}}, เป้านักวิเคราะห์เฉลี่ย {{analyst.target}}), Yahoo Finance"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ตระกูล (P/E + DCF)",
+    "valHint": "2 ตระกูล: อิงตลาด (P/E, EV/EBITDA) + DCF",
     "chartHint": "รายเดือน",
-    "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) ในอนาคต"
+    "disclaimerAssump": " ตัวคูณเป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) ในอนาคต"
   },
   "catalysts": [
-    "<b>Defense spending แข็งแกร่ง:</b> งบ DoD ยังคงเพิ่ม โดยเฉพาะ intelligence & cyber — LDOS เป็น prime contractor รายใหญ่ที่สุดของ IC ที่มีงบปลอดภัยกว่าฝั่งพลเรือน",
-    "<b>Backlog มหาศาล:</b> Backlog รวม ~$38B+ (หลายเท่าของรายได้รายปี) ให้ทัศนวิสัยรายได้ที่ชัดเจนหลายปีข้างหน้า — กันความเสี่ยงลดรายได้กะทันหัน",
-    "<b>AI & Digital Transformation:</b> LDOS ลงทุน AI/ML สำหรับลูกค้าภาครัฐ — โอกาสชนะสัญญาใหม่ใน CJADC2, cloud migration, autonomous systems",
-    "<b>Valuation ถูกมาก:</b> P/E ~11.9x ต่ำกว่ามัธยฐานย้อนหลัง ~17.4x — หากกังวล DOGE คลายตัว valuation rerating ทำได้มาก ตลาดยังสะท้อน worst case อยู่",
-    "<b>FCF แข็งแกร่ง + Buyback:</b> FCF TTM $2.16B, buyback FY2025 $944M — ผู้บริหารส่งสัญญาณมั่นใจ ลด share count ต่อเนื่อง หนุน EPS/หุ้น",
-    "<b>Dividend Growth:</b> ปันผลเพิ่มขึ้นต่อเนื่อง yield ~1.35% — แหล่งรายได้ระหว่างรอ rerating และสะท้อน commitment ของบริษัท"
+    "<b>Backlog สูง:</b> $49.6B (funded $11.1B, +22% YoY) เทียบ guidance รายได้ปีนี้ $18.0–18.2B",
+    "<b>ยอดรับงาน:</b> Q3 สุทธิ $5.5B (book-to-bill 1.2) · backlog กลุ่ม Defense เพิ่มจาก $10.5B เป็น $14.7B",
+    "<b>โครงสร้างพลังงาน:</b> ซื้อ Entrust เมื่อ มี.ค. 2026 ซึ่งให้รายได้ $142M แก่กลุ่ม Homeland ใน Q3",
+    "<b>คืนเงินผู้ถือหุ้น:</b> ซื้อหุ้นคืน $819M ใน 9 เดือนแรก และเพิ่มปันผลรายไตรมาสเป็น $0.45",
+    "<b>กระแสเงินสด:</b> FCF TTM ราว $1.96B · บริษัทคาด operating cash flow ปีนี้ราว $1.9B"
   ],
   "risks": [
-    "<b>DOGE / งบประมาณรัฐบาลถูกตัด:</b> ความเสี่ยงหลัก — DOGE และแรงกดดันการลดงบพลเรือนกระทบ Health & Civil segment โดยตรง โดยเฉพาะสัญญา VA EHR และ DHS",
-    "<b>VA EHR Transition Risk:</b> โครงการ Electronic Health Record ของ VA เผชิญความล่าช้าและการตรวจสอบ — หากถูกยกเลิก/ลดขนาดกระทบรายได้ระยะกลาง",
-    "<b>Concentration Risk:</b> ~87% ของรายได้มาจากรัฐบาลสหรัฐ — vulnerable to budget uncertainty, continuing resolutions และการเปลี่ยนแปลงนโยบาย",
-    "<b>Net Debt ~$5.8B (หนี้ $6.58B − เงินสด $0.75B):</b> หนี้สูงเทียบ equity — อัตราดอกเบี้ยสูงเพิ่มต้นทุนทางการเงิน จำกัด flexibility ในการ M&A",
-    "<b>การแข่งขัน IDIQ/GWAC:</b> SAIC, Booz Allen แย่งงานใน OASIS+, Alliant 3 — margin อาจถูกกดจากการแข่งราคา และ recompete risk ในสัญญาใหญ่",
-    "<b>Goodwill $8.1B:</b> มาจากการซื้อกิจการ (IS&GS ของ Lockheed) — หาก impairment เกิดขึ้น EPS จะถูกกระทบหนัก"
+    "<b>งบประมาณรัฐบาลสหรัฐ:</b> การตัดงบ การใช้งบชั่วคราว หรือ government shutdown กระทบการรับงานและการเบิกจ่าย",
+    "<b>กลุ่ม Health:</b> Q3 รายได้ลดราว 12% YoY, operating margin ลดลง และ backlog ลดจาก $8.0B เป็น $6.3B",
+    "<b>Guidance รายได้ลดลง:</b> จาก $18.2–18.4B เป็น $18.0–18.2B",
+    "<b>หนี้เพิ่ม:</b> หนี้ $6.0B เงินสด $0.63B หลังซื้อ Entrust (ณ 2 ต.ค. 2026)",
+    "<b>Goodwill $7.7B:</b> หากด้อยค่าจะกระทบกำไร",
+    "<b>กิจการร่วมค้า SES/IA:</b> Leidos ถือส่วนน้อย 41.5% ไม่ได้ควบคุมผลดำเนินงานเอง"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $10.71 (TTM, GAAP diluted) × P/E 17.4x — 17.4x คือมัธยฐาน P/E ย้อนหลังของ LDOS เอง (ราคาเฉลี่ยรายปี ÷ EPS diluted 4 ปีงบ ช่วง 14.9–20.4x ตัด FY2023 ที่ EPS ทรุด) ที่มาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน",
-      "ฐาน FCF FY2025 $1,625M (ใช้ปีงบเต็ม ไม่ใช้ TTM $2,163M ที่สูงกว่า) โต 3%/ปี 5 ปี (สมมติฐานของผู้วิเคราะห์ ใกล้อัตราโตรายได้ล่าสุด 3.1–3.4%) = $1,674M / $1,724M / $1,776M / $1,829M / $1,884M · r 10% g ปลาย 2% (สมมติฐานของผู้วิเคราะห์) · PV 5 ปี $6,699M + TV $24,019M (PV $14,914M, ~69% ของทั้งหมด) = Equity $21,613M ÷ 125.49M หุ้น"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$156.60 (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา LDOS",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$9.78"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.16"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.40"
-          ],
-          [
-            "P/E ออก",
-            "15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.16"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$13.87"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.16"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      117.3,
-      185.97,
-      249.66
-    ]
-  },
-  "_sig": "sha256:82eb53f129124a06f58f7dc6f6cc6af5ddbdfe2a25644a8197bf774a4215af42"
+  "_sig": "sha256:b4151022332afe1aac8fad1870b1b13d84e6d0999d4a0750af9fbab8fe95d970"
 }
