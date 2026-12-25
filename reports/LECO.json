@@ -7,17 +7,17 @@
   "meta": {
     "company": "Lincoln Electric Holdings",
     "exchange": "NASDAQ",
-    "sub": "Global #1 welding products • Machines/consumables/automation systems • 48+ yr dividend streak • Automotive/energy/aero/construction • Revenue $4.2B • Cleveland OH",
+    "sub": "Welding consumables, equipment & automation • Americas / International / Harris Products Group • Cleveland OH",
     "headerTags": [
       "Industrials",
       "Welding & Automation"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
-      "Yahoo Finance",
+      "Lincoln Electric Q3 2026 release (SEC 8-K)",
       "StockAnalysis.com",
-      "Lincoln Electric IR"
+      "Yahoo Finance"
     ],
     "themeLegacy": {
       "accent": "#00306A",
@@ -95,31 +95,33 @@
     }
   },
   "fundamentals": {
-    "eps": 10,
-    "dps": 3.16,
-    "bvps": 27.32,
-    "shares": 54505757,
-    "peAvg5y": 23,
-    "roe": 37.8,
-    "roa": 12.3,
-    "revenue": 4350000000,
-    "grossMargin": 36,
+    "eps": 11.06,
+    "dps": 3.48,
+    "bvps": 28.71,
+    "shares": 54156967,
+    "peAvg5y": 21,
+    "roe": 38.7,
+    "roa": 15,
+    "revenue": 4641000000,
+    "grossMargin": 35.5,
     "beta": 1.22,
     "fy": {
       "period": "FY2025",
       "netIncome": 520500000
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E (adjusted)",
       "inputs": {
-        "multiple": 23.3,
-        "multipleSource": "median5y"
+        "multiple": 21,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS adjusted TTM {{eps}} (9 เดือน 2026 $8.41 + FY2025 $9.87 − 9 เดือน 2025 $7.22) × มัธยฐาน P/E บน adjusted EPS 5 ปี 21.0x (ราคาเฉลี่ยรายปี ÷ adjusted EPS ของปีนั้น: 21.0 / 16.4 / 19.5 / 22.7 / 22.0x)"
     },
     {
       "method": "dcf",
@@ -132,11 +134,12 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 542000000,
-        "netDebt": 960000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 511700000,
+        "netDebt": 866732000,
+        "why": "FCF TTM ถึง 30 ก.ย. 2026 (งบ StockAnalysis) · หนี้ $1,150.0M หักเงินสด $283.2M ตามงบ 30 ก.ย. 2026"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "สมมติฐานของผู้วิเคราะห์: FCF โต 8%/ปี 7 ปี · r 9% · g ปลาย 2.5% · terminal value ราว 69% ของมูลค่ารวม"
     }
   ],
   "fvWeights": null,
@@ -156,19 +159,20 @@
       "beta"
     ],
     "notes": {
-      "mcap": "~54.5 ล้านหุ้น (คงเหลือ)",
-      "pe": "GAAP diluted EPS TTM {{eps}}",
-      "peAvg5y": "มัธยฐาน 5 ปี 23.3x (ช่วง 16.8–28.4x)",
+      "mcap": "~54.2 ล้านหุ้น (คงเหลือ)",
+      "pe": "adjusted EPS TTM {{eps}} (GAAP TTM $10.43)",
+      "peAvg5y": "บน adjusted EPS FY2021–FY2025 (ช่วง 16.4–22.7x)",
       "pbv": "ROE สูง",
-      "eps": "FY2025 adj. EPS $9.87 (record)",
-      "bvps": "Q1 2569 · equity $1,511M",
+      "eps": "adjusted TTM · FY2025 adj. $9.87",
+      "bvps": "ส่วนผู้ถือหุ้น $1,555M ณ 30 ก.ย. 2026",
       "roe": "buyback หนุน ROE สูง",
-      "revenue": "FY2025 $4.23B (+5.6% YoY)",
-      "grossMargin": "operating margin ~17%",
-      "yield": "{{dps}}/หุ้น · 48+ ปีติดต่อกัน",
-      "beta": "ผันผวนใกล้เคียงตลาด"
+      "revenue": "TTM · Q3 2026 $1,221M (+15.1% YoY)",
+      "grossMargin": "Q3 2026 adj. operating margin 18.0%",
+      "yield": "{{dps}}/หุ้น (ไตรมาสละ $0.87 เพิ่ม 10.1%)",
+      "beta": "ผันผวนใกล้เคียงตลาด",
+      "netIncomeFy": "GAAP FY2025 · adjusted $551.3M"
     },
-    "hint": "ข้อมูล ณ ก.ย. 2569 · TTM = trailing twelve months"
+    "hint": "งบล่าสุด Q3 2026 (สิ้นสุด 30 ก.ย. 2026) · TTM = trailing twelve months"
   },
   "scenarios": {
     "years": 3,
@@ -180,187 +184,59 @@
       {
         "growth": 2,
         "exitMultiple": 17,
-        "divCum": 9.95,
-        "desc": "เศรษฐกิจถดถอย capex ตัด"
+        "divCum": 10.65,
+        "desc": "รอบอุตสาหกรรมกลับตัว capex ลูกค้าชะลอ"
       },
       {
         "growth": 8,
         "exitMultiple": 21,
-        "divCum": 10.5,
-        "desc": "RISE Strategy ดำเนินตามแผน"
+        "divCum": 11.3,
+        "desc": "ดีมานด์เชื่อมและ automation โตตามรอบปกติ"
       },
       {
         "growth": 14,
         "exitMultiple": 25,
-        "divCum": 11.5,
-        "desc": "EV boom + automation accelerate"
+        "divCum": 11.9,
+        "desc": "automation และดีมานด์ data center เร่งต่อ margin ขยาย"
       }
     ],
     "exitDp": 0,
-    "note": "Base case ผลตอบแทนรวมปันผลใน 3 ปีต่ำ ไม่โดดเด่นจากราคาปัจจุบัน (EPS ฐาน TTM diluted {{eps}} · P/E ออกทุกฉากเป็นสมมติฐานของผู้วิเคราะห์) เพราะ market price-in การเติบโตบางส่วนแล้ว Bull case เกิดได้ถ้า automation order เร่งตัวจาก EV platform และ RISE Strategy ส่งมอบ margin expansion ตามเป้า Bear case เกิดจากภาวะเศรษฐกิจถดถอยและการตัดงบ capex อุตสาหกรรม หมายเหตุ: ปันผลปรับเพิ่มทุกปี (ประมาณการ CAGR ~8%)"
+    "note": "EPS ฐาน adjusted TTM {{eps}} ซึ่งมาจากช่วงที่ยอดขายโตแรง (Q3 2026 organic +14.5%) อัตราเติบโตและ P/E ออกทุกฉากเป็นสมมติฐานของผู้วิเคราะห์ หุ้นวัฏจักรอาจเจอทั้ง EPS และตัวคูณลดพร้อมกันได้แรงกว่าฉาก Bear"
   },
   "analyst": {
-    "target": 304.91,
-    "n": null,
+    "target": 315.91,
+    "n": 11,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคา LECO ปิดสิ้นเดือน ต.ค. 2568 ราว $234 แล้วขึ้นสู่จุดสูงสุดรายเดือน $287 ใน ก.พ. 2569 ก่อนย่อตัวลงและแกว่งในกรอบ $250–280 ต่อเนื่องถึงปัจจุบัน ราคาปัจจุบันอยู่ที่ {{px}} (ดูป้ายผลตอบแทนรอบปีที่หัวรายงาน) กรอบ 52 สัปดาห์ $216.22 – $310.00",
-    "valuation": "ขา P/E ใช้มัธยฐาน 5 ปีที่วัดจริง (23.3x) ส่วนขา DCF เป็นสมมติฐานของผู้วิเคราะห์ (สองขาห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยได้) FV ไม่รวมเป้านักวิเคราะห์ ราคาปัจจุบัน {{px}} ซื้อขายเหนือ FV {{fv}} บ่งชี้ว่า market price-in การเติบโตของ RISE Strategy บางส่วนแล้ว ความไว: ถ้าใช้ขา P/E ขาเดียว MOS จะแคบลงเหลือราว −10% และถ้าใช้ DCF ขาเดียว MOS ลึกกว่านี้มาก",
-    "gauge": "ราคา {{px}} อยู่เหนือ Fair Value {{fv}} — โซน Fully Valued นักวิเคราะห์ 11 ราย (consensus Buy) ให้เป้าเฉลี่ย {{analyst.target}} (ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV) สูงกว่า FV ที่คำนวณเอง สะท้อนความคาดหวัง upside จาก RISE Strategy และ automation growth ที่สูงกว่า base case",
-    "mos": "ราคาปัจจุบันสูงกว่ามูลค่าเหมาะสม — ยังไม่มี MOS รอจังหวะย่อตัว",
-    "verdictHeadline": "Quality Compounder แต่ Fully Valued — รอจังหวะย่อ",
-    "verdictBody": "Lincoln Electric คือ franchise ชั้นนำโลกด้าน welding มี moat แข็งแกร่งจาก brand loyalty, distribution network และ application expertise สะสมมาหลายทศวรรษ ROE ~38% และ RISE Strategy ที่ทะเยอทะยานสะท้อนคุณภาพธุรกิจระดับยอด อย่างไรก็ตาม ราคาปัจจุบัน {{px}} ซื้อขายเหนือ Fair Value {{fv}} ทำให้ upside จำกัดในระยะสั้น ผู้ลงทุนระยะยาวที่รับ P/E ~26x ได้อาจทยอยสะสมได้ แต่ value investor ควรรอโอกาสย่อตัวสู่โซนต่ำกว่า {{fv}}",
-    "strategy": "LECO เป็นหุ้น Dividend Aristocrat คุณภาพสูง เหมาะกับ long-term สะสม ราคาปัจจุบันยังสูงกว่า FV conservative จึง Hold สำหรับผู้ถือ / รอ Buy เมื่อราคาลงมาต่ำกว่า {{fv}} หรือย่อมาถึงโซน MOS 20% ที่ {{mos20}} สำหรับ value entry",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (finance.yahoo.com) · StockAnalysis.com (stockanalysis.com/stocks/leco) · Lincoln Electric IR (ir.lincolnelectric.com) · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (11 ราย, StockAnalysis ณ 18 ก.ย. 2569) — ราคาปิด {{priceDate}}"
+    "chart": "ราคา LECO แกว่งตัวในช่วงปีที่ผ่านมา ราคาปัจจุบัน {{px}} เทียบกรอบ 52 สัปดาห์ {{range52w.lo}} – {{range52w.hi}} (ดูป้ายผลตอบแทนรอบปีที่หัวรายงาน)",
+    "valuation": "ใช้สองวิธีคนละตระกูล: P/E บน adjusted EPS กับมัธยฐาน 5 ปีของหุ้นเอง (ยึดตลาด) ได้ {{leg1}} และ DCF (สมมติฐาน r/g) ได้ {{leg2}} สองขาห่างกันไม่ถึง 2 เท่าจึงเฉลี่ยเป็น FV {{fv}} ส่วนต่างมาจาก DCF สมมติ FCF โต 8% ขณะที่ตลาดเคยจ่ายตัวคูณสูงกว่านั้น ความไว: P/E ตามช่วงประวัติ 16.4–22.7x ให้ราว $181–$251 · DCF ที่ FCF โต 4–12% ให้ราว $146–$238 · DCF ที่ r 8.5–9.5% ให้ราว $172–$205 เป้านักวิเคราะห์ไม่ถูกนับใน FV",
+    "gauge": "ราคา {{px}} สูงกว่า Fair Value {{fv}} (MOS {{mos}}) เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (11 ราย, Buy) เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV",
+    "mos": "ราคาปัจจุบันสูงกว่ามูลค่าเหมาะสม — ยังไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictHeadline": "ธุรกิจคุณภาพ ผลประกอบการแรง แต่ราคาเกินมูลค่า",
+    "verdictBody": "Q3 2026 Lincoln Electric มี adjusted EPS $2.98 เทียบ $2.47 ปีก่อน (GAAP $2.63) และ adjusted operating margin 18.0% เทียบ 17.4% แต่ International Welding margin ลดเป็น 10.3% จาก 11.3% และการเติบโตของ Harris มาจากราคาขายเป็นหลัก ธุรกิจยังเป็นวัฏจักร ราคา {{px}} สูงกว่า FV {{fv}} จึงยังไม่มี MOS",
+    "strategy": "ผู้ถืออยู่ถือต่อได้โดยติดตามคำสั่งซื้อและ margin · ผู้ที่ยังไม่มีรอราคาย่อใกล้ {{fv}} หรือโซน MOS 20% ที่ {{mos20}}",
+    "disclaimerSources": "แหล่งข้อมูล: Lincoln Electric ผลประกอบการ Q3 2026 (27 ต.ค. 2026), FY2025, FY2023 และ FY2022 จาก SEC 8-K · สำเนาข่าว Business Wire บน FinancialContent · StockAnalysis.com (stockanalysis.com/stocks/leco) · Yahoo Finance · เป้านักวิเคราะห์ {{analyst.target}} (11 ราย, StockAnalysis ณ 24 ธ.ค. 2569) — ราคาปิด {{priceDate}}"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี"
+    "valHint": "เฉลี่ย 2 วิธี (ตลาด + DCF)"
   },
   "catalysts": [
-    "<b>RISE Strategy 2030:</b> ตั้งเป้ารายได้ $6B และ margin expansion โดย automation จะโตเป็น 30%+ ของยอดขาย จากปัจจุบัน ~20%",
-    "<b>EV & Automotive Automation:</b> การผลิต EV ต้องใช้หุ่นยนต์เชื่อมเพิ่มขึ้นมากสำหรับ battery pack และ EV frame โดยเฉพาะ",
-    "<b>Dividend Aristocrat 48+ ปี:</b> ประวัติจ่ายปันผลเพิ่มต่อเนื่อง 48+ ปี กำลังกลายเป็น Dividend King ในอีก 2 ปี",
-    "<b>Capital Return Program:</b> Buyback เชิงรุก ลดหุ้นจาก ~60M เป็น ~55M ใน 3 ปี ยกระดับ EPS per share",
-    "<b>Infrastructure & Energy Transition:</b> Grid upgrade, LNG facility, shipbuilding และ aerospace ล้วนต้องการ welding automation เพิ่มขึ้น",
-    "<b>Global Pricing Power:</b> ส่วนต่างราคา (price/cost) บวกต่อเนื่อง gross margin ขยายจาก 34% สู่ 36%+ ใน 2 ปี"
+    "<b>ดีมานด์ Americas Welding:</b> Q3 2026 ยอดขาย $801.3M (+15.8%) ปริมาณ +13.2% และ adjusted EBIT margin 20.1% จาก 18.2%",
+    "<b>Organic growth:</b> Q3 2026 ทั้งบริษัท organic +14.5% (ปริมาณ +8.8 จุด ราคา +5.7 จุด)",
+    "<b>Automation และ RISE Strategy:</b> กลยุทธ์ใหม่พร้อมเป้าปี 2030 ที่บริษัทประกาศ โอกาสโตจากงานเชื่อมอัตโนมัติ",
+    "<b>คืนเงินผู้ถือหุ้น:</b> ปันผลไตรมาสเพิ่ม 10.1% เป็น $0.87 และซื้อหุ้นคืน $232.2M ใน 9 เดือนแรกปี 2026",
+    "<b>งบดุล:</b> ณ 30 ก.ย. 2026 หนี้ระยะสั้นเป็นศูนย์ (สิ้นปี 2025 $143.8M) และ 9 เดือนมีกระแสเงินสดจากดำเนินงาน $571.7M"
   ],
   "risks": [
-    "<b>Valuation Premium:</b> ราคาปัจจุบัน {{px}} เหนือ FV {{fv}} ผู้ถือหุ้นรับ downside ถ้า growth ต่ำกว่าคาด",
-    "<b>Cyclical Demand:</b> รายได้ผูกกับ capex อุตสาหกรรม รอบเศรษฐกิจถดถอยกด welding machine order ได้ชัดเจน",
-    "<b>Tariff & Trade Risk:</b> รายได้นอก US ~40%+ tariff สงครามการค้า และ FX อาจกดผลประกอบการ",
-    "<b>Competition in Automation:</b> ABB, FANUC, KUKA และ Fronius ขยายใน welding automation ท้าทาย market share",
-    "<b>M&A Integration Risk:</b> กลยุทธ์ซื้อกิจการต่อเนื่อง integration ล่าช้า/ราคาแพงเกินไปอาจกด ROIC",
-    "<b>Leverage Risk:</b> Net debt ~$0.96B vs equity ~$1.5B (D/E ~77%) จำกัด financial flexibility ในช่วง downturn"
+    "<b>วัฏจักรอุตสาหกรรม:</b> ดีมานด์ผูกกับ capex ลูกค้า EPS ฐานปัจจุบันมาจากช่วงยอดขายโตแรง",
+    "<b>Valuation:</b> ราคา {{px}} เหนือ FV {{fv}} หากการเติบโตชะลอ ตัวคูณอาจหด",
+    "<b>ราคาโลหะ:</b> Harris Products โต 28.9% ใน Q3 2026 โดยมาจากราคา +25.7% ซึ่งกลับทิศได้",
+    "<b>International Welding:</b> ปริมาณ −1.4% และ adjusted EBIT margin ลดเหลือ 10.3% ใน Q3 2026",
+    "<b>ต้นทุนและการค้า:</b> ต้นทุนวัตถุดิบ ภาษีนำเข้า และอัตราแลกเปลี่ยนอาจกด margin",
+    "<b>หนี้และเงินลงทุน:</b> หนี้สุทธิราว $0.87B · capex 9 เดือนเพิ่มเป็น $111.8M จาก $84.0M ทำให้ FCF ลดจาก $482.2M เป็น $459.9M"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $10.00 (TTM GAAP diluted) × 23.3x — มัธยฐาน P/E ย้อนหลัง 5 ปี (FY2021–FY2025) วัดจากราคาเฉลี่ยรายปี ÷ EPS diluted ของปีนั้น (ช่วง 16.8–28.4x) ไม่ได้อิงจาก P/E ปัจจุบัน",
-      "สมมติฐานของผู้วิเคราะห์เอง: FCF TTM $542M โต 8%/ปี 7 ปี (585, 632, 683, 737, 796, 860, 929 $M) · r 9% · g ปลาย 2.5% → PV ของ FCF 7 ปี $3,657M + TV $14,648M (PV $8,013M · สัดส่วน TV 69%) = EV $11,670M หักหนี้สุทธิ $960M (หนี้ $1,202M − เงินสด $242M) = $10,710M ÷ 54.51M หุ้น (ตระกูลกระแสเงินสด — อิสระจากขา P/E)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$304.91 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.61"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$9.95"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$12.60"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.50"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +14%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$14.82"
-          ],
-          [
-            "P/E ออก",
-            "25x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.50"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      180,
-      265,
-      370
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา LECO",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 215,
-    "fvRange": [
-      200,
-      230
-    ],
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "px",
-        "label": "ราคาปัจจุบัน"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้า Analyst"
-      }
-    ],
-    "cards": {
-      "netIncomeFy": {
-        "v": "$520.5M",
-        "d": "adj. net income $546M (record)"
-      }
-    }
-  },
-  "_sig": "sha256:e78d6bdc518adef3d39dfb053548ad4d5ce8b5776afe9eaec30c3410798db013"
+  "_sig": "sha256:8c2a931e157f7564ef22eeb980fc99778efc2e53adb747bf82068c166f06d7d7"
 }
