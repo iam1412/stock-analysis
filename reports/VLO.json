@@ -7,17 +7,17 @@
   "meta": {
     "company": "Valero Energy Corporation",
     "exchange": "NYSE",
-    "sub": "World's largest independent refiner (15 refineries, ~3.2M bbl/day) • Pure-play refining earnings + heavy crude advantage • Diamond Green Diesel (DGD, JV w/ Darling) — #1 renewable diesel producer (~1.3B gal/yr) + Ethanol 12 plants • Cyclical margins vs mid-cycle crack normalize $14–16/bbl • ~1.2% dividend yield + aggressive buybacks • Renewable diesel margin pressured by RIN/overcapacity",
+    "sub": "โรงกลั่นน้ำมันอิสระรายใหญ่ของสหรัฐฯ • Refining เป็นแกนกำไร • Diamond Green Diesel (renewable diesel ร่วมทุน) • Ethanol • กำไรผันผวนสูงตาม crack spread",
     "headerTags": [
       "Energy — Refining",
       "Pure-Play Refiner"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-25",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "MarketBeat"
+      "Valero Q3 2026 earnings release (SEC ex-99.1, 22 ต.ค. 2026)"
     ],
     "themeLegacy": {
       "accent": "#C8102E",
@@ -93,40 +93,66 @@
     }
   },
   "fundamentals": {
-    "eps": 23.93,
+    "eps": 43.73,
     "dps": 4.8,
-    "bvps": 78.13,
-    "shares": 287927461,
-    "epsForward": 46.23,
-    "netIncome": 7190000000,
-    "roe": 27.6,
-    "revenue": 132400000000,
-    "fcf": 10120000000,
-    "netDebt": 3470000000,
+    "bvps": 100.31,
+    "shares": 278884400,
+    "epsForward": 57.55,
+    "netIncome": 12908000000,
+    "roe": 46.9,
+    "revenue": 146529000000,
+    "fcf": 14359000000,
+    "netDebt": 1161000000,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Normalized)",
+      "label": "P/E Valuation (Mid-Cycle)",
       "inputs": {
-        "multiple": 19.2,
+        "multiple": 17.1,
         "multipleSource": "median5y"
       },
       "override": {
-        "eps": 14.48,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "eps": 18.87,
+        "why": "กำไรสุทธิเฉลี่ย FY2021–25 $5,264M หารหุ้นคงเหลือ 278.9M"
       },
-      "family": "market"
+      "family": "market",
+      "note": "EPS mid-cycle = กำไรสุทธิเฉลี่ย FY2021–2025 ($5,264M) ÷ หุ้นคงเหลือ 278.9M · ตัวคูณ = มัธยฐานดิบของ P/E ทั้ง 5 ปีงบเดียวกัน (ราคาเฉลี่ยงวด ÷ EPS: 3.8x–31.6x) รวมปีพีค FY2022–23 เพราะเป็นส่วนหนึ่งของวัฏจักร"
     },
     {
-      "method": "declared",
-      "label": "DCF (Normalized FCF)",
+      "method": "dcf",
+      "label": "DCF (Mid-Cycle FCF)",
       "inputs": {
-        "value": 304,
-        "basis": "other"
+        "g1": 3,
+        "years1": 5,
+        "tg": 2,
+        "r": 10,
+        "rfCurrency": "USD"
       },
-      "family": "rg"
+      "override": {
+        "fcf": 5846000000,
+        "netDebt": 4271000000,
+        "why": "FCF เฉลี่ย FY2021–25 หลังรายการลงทุนอื่น · หนี้สุทธิรวมส่วนผู้ถือหุ้นส่วนน้อย"
+      },
+      "family": "rg",
+      "note": "FCF ฐาน $5,846M = เฉลี่ย FY2021–25 ของ OCF − capex − รายการลงทุนอื่น · โต 3%/ปี 5 ปี แล้วโต 2% · r 10% (สมมติฐานของเรา สูงกว่า CAPM ~8% จาก rf 4.98% ณ 18 ธ.ค. 2569 + beta 0.61 × ERP 5%) · หักหนี้สุทธิ $1.16B และส่วนผู้ถือหุ้นส่วนน้อย $3.11B · TV ~69% ของ EV"
+    },
+    {
+      "method": "evebitda",
+      "label": "EV/EBITDA Mid-Cycle (บริบท — ไม่รวมใน FV)",
+      "role": "context",
+      "inputs": {
+        "multiple": 6.83,
+        "multipleSource": "median5y"
+      },
+      "override": {
+        "ebitda": 10334000000,
+        "netDebt": 1161000000,
+        "why": "EBITDA เฉลี่ย FY2021–25 (operating income + D&A)"
+      },
+      "family": "market",
+      "note": "มัธยฐาน EV/EBITDA FY2021–25 คิดจากราคาเฉลี่ยงวด (2.9x–8.8x) × EBITDA เฉลี่ย $10.33B − หนี้สุทธิ (ฐานเดียวกับประวัติ ไม่หักส่วนผู้ถือหุ้นส่วนน้อย)"
     }
   ],
   "fvWeights": null,
@@ -152,18 +178,20 @@
       "netDebt"
     ],
     "notes": {
-      "mcap": "~287.9M shares (คงเหลือ)",
-      "pe": "TTM EPS {{eps}} — ผลจากวัฏจักร (ค่าเฉลี่ย FY2021–25 $14.48)",
-      "peForward": "FY2026e EPS $46.23 (StockAnalysis forecast) — ตลาดตีมาร์จิ้นสูงต่อเนื่อง",
-      "pbv": "(งวดงบก่อนหน้า — ไม่ได้ตรวจซ้ำรอบนี้)",
-      "netIncome": "FY2025: $2.34B (ฟื้นตัวแรง)",
-      "eps": "FY2025: $7.57 · FY2024: $8.58 (diluted)",
-      "bvps": "ฐานหุ้นคงเหลือ ~287.9M — ตรวจซ้ำรอบหน้า",
-      "roe": "TTM — ดีขึ้นมากจาก FY2025 (8.3%)",
-      "yield": "{{dps}}/sh — ปรับขึ้นต่อเนื่อง 10+ ปี",
-      "netDebt": "Debt $11.35B − Cash $7.87B · D/E 0.40"
+      "mcap": "หุ้นคงเหลือ ~278.9M",
+      "pe": "TTM EPS {{eps}} — กำไรช่วงขาขึ้นของวัฏจักร",
+      "peForward": "FY2026e EPS $57.55 (เหลือ Q4 เดียว) · FY2027e $44.62 ต่ำกว่า — StockAnalysis forecast",
+      "pbv": "Equity ส่วนของ Valero $27.97B ณ 30 ก.ย. 2569",
+      "netIncome": "TTM · FY2025 $2.34B · เฉลี่ย FY2021–25 $5.26B",
+      "eps": "Q3 2026 ไตรมาสเดียว $23.89 · FY2025 $7.57",
+      "bvps": "ฐานหุ้นคงเหลือ ~278.9M",
+      "roe": "TTM · FY2025 8.3%",
+      "revenue": "TTM · FY2025 $115.9B",
+      "fcf": "TTM: OCF $15.96B − capex $0.88B − รายการลงทุนอื่น $0.72B",
+      "yield": "{{dps}}/หุ้น (ไตรมาสละ $1.20)",
+      "netDebt": "หนี้+finance lease $11.00B − เงินสด $9.84B (30 ก.ย. 2569)"
     },
-    "hint": "ข้อมูล ณ 22 ก.ย. 2569 (TTM ถึง Q2 2569) — Cyclical: ดู Normalized EPS"
+    "hint": "ข้อมูล ณ 25 ธ.ค. 2569 (TTM ถึง Q3 2569) — หุ้นวัฏจักร ดูกำไรเฉลี่ยรอบวัฏจักรประกอบ"
   },
   "scenarios": {
     "years": 3,
@@ -176,196 +204,64 @@
         "growth": -10,
         "exitMultiple": 12,
         "divCum": 14.4,
-        "desc": "Crack spread ร่วง, DGD ขาดทุน"
+        "desc": "Crack spread ร่วงต่ำกว่าระดับกลางวัฏจักร, DGD กลับไปอ่อนแอ"
       },
       {
         "growth": 3,
-        "exitMultiple": 19.2,
+        "exitMultiple": 17.1,
         "divCum": 14.4,
-        "desc": "Mid-cycle crack spread, DGD ฟื้น"
+        "desc": "กำไรกลับสู่ระดับกลางวัฏจักรและโตช้า ๆ"
       },
       {
         "growth": 15,
-        "exitMultiple": 22,
+        "exitMultiple": 17.1,
         "divCum": 15.6,
-        "desc": "Crack spread สูงต่อเนื่อง, DGD กำไร"
+        "desc": "Crack spread สูงต่อเนื่อง EPS ปี 3 ใกล้ระดับพีค FY2022"
       }
     ],
     "exitDp": 1,
     "baseOverride": {
-      "value": 14.48,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
+      "value": 18.87,
+      "why": "EPS mid-cycle บนหุ้นคงเหลือปัจจุบัน"
     },
-    "note": "ผลตอบแทน 3 ปีขึ้นอยู่กับ <b>crack spread</b> เป็นสำคัญ — กรณีฐาน (EPS mid-cycle $14.48 โต 3%/ปี × P/E มัธยฐาน 19.2x) ให้ผลตอบแทนรวม <b>{{scn.base.ret}}</b> จากราคาปัจจุบัน เพราะตลาดได้ตั้งราคาล่วงหน้าไปมากแล้ว กรณี Bull ต้องอาศัย margin สูงต่อเนื่อง + DGD กำไรฟื้น ซึ่งไม่แน่นอน (ตัวคูณออก Bear 12x / Bull 22x เป็นสมมติฐาน) ปันผล {{dps}}/sh yield ~{{yield}} เป็น cushion เล็กน้อย Valero มีประวัติ buyback 10%+ ต่อปีที่ช่วยหนุน EPS/sh ระยะยาว <b>Risk/Reward จากระดับนี้ไม่น่าสนใจ</b> — จุดเข้าที่ดีกว่าคือ {{mos20}}–{{fv}} หาก margin อ่อนลงสู่ระดับปกติ"
+    "note": "กรณีฐาน (EPS mid-cycle {{baseEps}} โต 3%/ปี × P/E 17.1x) ให้ผลตอบแทนรวม <b>{{scn.base.ret}}</b> ใน 3 ปีจากราคาปัจจุบัน · Bear <b>{{scn.bear.ret}}</b> · Bull <b>{{scn.bull.ret}}</b> — ตัวคูณออกเป็นสมมติฐานของเรา โดย Bull ไม่ให้สูงกว่ามัธยฐานเพราะกำไรระดับพีคมักได้ตัวคูณต่ำ ปันผล {{dps}}/หุ้น (yield ~{{yield}}) เป็นเบาะรองเพียงเล็กน้อย"
   },
   "analyst": {
-    "target": 355,
-    "n": 19,
+    "target": 396.99,
+    "n": 21,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "VLO วิ่งขึ้นต่อเนื่อง <b>+143.7%</b> ในกราฟ 12 เดือน (ต.ค. 2568 → ก.ย. 2569) จาก $169.56 สู่ {{px}} พร้อมกำไร TTM ที่ฟื้นจาก EPS $7.57 (FY2025) เป็น {{eps}} — ราคาพักตัวใน ธ.ค. 2568 ($162.79) แล้วไต่ขึ้นทุกเดือน ($181.43 ม.ค. → $260.44 มิ.ย. → $358.92 ส.ค.) และแตะกรอบบนของช่วง 52 สัปดาห์ ($419.04) — <b>ราคาปัจจุบันสูงกว่า FV mid-cycle ({{fv}})</b> ชี้ว่าตลาดกำลัง Price-in margin การกลั่นที่สูงกว่า mid-cycle ต่อเนื่อง",
-    "valuation": "<b>หมายเหตุสำคัญ:</b> VLO เป็นหุ้น cyclical — การประเมินใช้ <b>EPS และ FCF เฉลี่ย 5 ปีงบ (FY2021–2025) เป็นฐาน mid-cycle</b> ไม่ใช่ TTM ({{eps}}) ที่อยู่ใกล้พีควัฏจักร · สองขามีสมมติฐาน mid-cycle ร่วมกัน (P/E คือขาที่ยึดตลาดจากมัธยฐานประวัติ · DCF คือขาที่ตั้ง r/g เอง) จึงนับเป็นสองตระกูลแต่ไม่อิสระเต็มที่ P/E ให้ $278 · DCF ให้ $304 — ห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยได้ · เป้านักวิเคราะห์ ($355.47) ไม่ใช้เป็นขา เป็นเพียงบริบท <b>ราคาปัจจุบัน {{px}} สูงกว่า FV กลาง {{fv}}</b> (MOS ~ {{mos}}) — ส่วนต่างเกิน 40% จึงต้องอ่านอย่างระวัง: ขา P/E เป็นตัวยืนยันที่ไม่ใช้ (r,g) แต่ FV ถือว่า margin จะกลับสู่ระดับเฉลี่ย ขณะที่ FY2026e EPS $46.23 (StockAnalysis forecast) ชี้ว่าตลาดคาดกำไรสูงต่อเนื่อง — ประมาณการนี้ไม่ได้ยืนยันด้วยแหล่งอื่น แหล่งข้อมูล: StockAnalysis.com, Yahoo Finance (ราคา ณ {{priceDate}}; 12 monthly closes ต.ค. 2568–ก.ย. 2569)",
-    "gauge": "ราคาปัจจุบัน <b>{{px}}</b> อยู่เหนือ Fair Value mid-cycle <b>{{fv}}</b> ชี้ว่าตลาดยอม Premium สำหรับ margin การกลั่นที่ฟื้นตัวแรง Analyst consensus target $355.47 (Buy, 19 analysts) ต่ำกว่าราคาปัจจุบัน แสดงว่า upside จำกัดในระยะสั้นหากยึดมุมมอง Street ราคาเข้าซื้อที่น่าสนใจด้าน Value คือต่ำกว่า {{fv}} (FV) หรือ <b>{{mos20}} (MOS 20%)</b> ซึ่งหมายความว่า margin ต้องปรับลดลงอย่างมีนัยสำคัญจึงจะเห็นโอกาส deep value",
-    "mos": "ราคาสูงกว่ามูลค่าเหมาะสม mid-cycle — ตลาด Price-in crack spread ที่สูงกว่าปกติ",
-    "verdictHeadline": "VLO: Pure-Play Refiner ชั้นนำ — แต่ราคาสูงกว่า Mid-Cycle FV มาก",
-    "verdictBody": "Valero Energy เป็น <b>best-in-class refiner</b> ด้วย scale ที่ใหญ่ที่สุดในโลก (15 refineries, ~3.2M bbl/day), heavy crude advantage, และ FCF แข็งแกร่ง หุ้นวิ่งขึ้นต่อเนื่องในรอบ 12 เดือนบนกำไรที่ฟื้นตัวแรง (TTM EPS {{eps}} เทียบ FY2025 $7.57) ที่ราคา {{px}} หุ้นซื้อขายที่ Forward P/E ~8.9x บน FY2026e ซึ่งดูถูกในบริบทปัจจุบัน <b>แต่สูงกว่า mid-cycle normalized FV {{fv}} มาก</b> ชี้ว่าตลาดกำลัง Price-in margin ที่สูงต่อเนื่อง กรณีฐาน (กำไรกลับ mid-cycle) ให้ผลตอบแทน 3 ปี {{scn.base.ret}} สำหรับ value investor จุดเข้าที่น่าสนใจคือ {{mos20}}–{{fv}} หาก margin ปรับลดลงในอนาคต (FV ต่ำกว่าตลาดเกิน 40% — ยังไม่ได้ยืนยันด้วยประมาณการอื่น)",
-    "strategy": "ถือรอหาก crack spread ยังสูง + FY2026 earnings แข็งแกร่ง; <b>หลีกเลี่ยงเพิ่มสถานะที่ราคาระดับนี้</b> เพราะ upside จำกัด downside สูง; ตั้ง target ซื้อ {{mos20}}–{{fv}} สำหรับ value entry เมื่อ cycle ปรับตัว",
-    "disclaimerSources": "ราคา {{px}} ณ {{priceDate}} จาก StockAnalysis.com/Yahoo Finance; ข้อมูลรายเดือน 12 จุดจาก Yahoo Finance (ต.ค. 2568–ก.ย. 2569); งบการเงิน StockAnalysis.com"
+    "chart": "ราคาเคลื่อนไหว <b>{{chg}}</b> โดยกรอบ 52 สัปดาห์กว้าง {{range52w.lo}}–{{range52w.hi}} — หนุนด้วยกำไรที่พุ่งในปี 2026: Q3 2026 EPS $23.89 เทียบ $3.53 ใน Q3 2025 และ refining margin $39.24/บาร์เรล เทียบ $13.14 <b>ราคาปัจจุบัน {{px}} สูงกว่า FV mid-cycle {{fv}}</b> สะท้อนว่าตลาดคาดว่ามาร์จิ้นจะอยู่เหนือระดับกลางวัฏจักรต่อไป",
+    "valuation": "<b>ฐานประเมินเป็นกำไรกลางวัฏจักร ไม่ใช่ TTM</b> ({{eps}} สูงกว่าฐาน mid-cycle {{baseEps}} กว่าสองเท่า) FV = ค่าเฉลี่ยของ P/E ({{leg1}} — ยึดตลาดจากประวัติตัวเอง) กับ DCF ({{leg2}} — สมมติฐาน r/g ของเรา) ส่วน EV/EBITDA ({{leg3}}) เป็นบริบท · DCF ผ่านเกณฑ์: FCF TTM เป็นบวก, TV ~69% ของ EV และเมื่อเปลี่ยน FCF ฐานระหว่างค่าเฉลี่ย 3 ปีต่ำสุดกับสูงสุด ($4.0B–7.3B) ขา DCF เปลี่ยนราว 1.9 เท่า (ผ่านแบบเฉียดเกณฑ์ 2 เท่า)<br><b>ความไว (MOS เทียบราคาปัจจุบัน):</b> ใช้ r 9.5% / 10.5% → ราว −21% / −29% · ใช้ r ตาม CAPM ~8% → ราว −8% · ใช้ P/E 19.2x (มัธยฐานที่ตัดปีพีคออก) → ราว −17% · ใช้ EPS เฉลี่ยต่อหุ้นในอดีต 14.48 (ไม่ปรับตามจำนวนหุ้นที่ลดลง) → ราว −44% · มัธยฐาน P/E ของคู่แข่งที่วัดแบบเดียวกันต่ำกว่าของ VLO: MPC 5.7x, PSX 11.6x, DINO 8.0x, PBF 2.7x · ทุกกรณีข้างต้นราคายังสูงกว่า FV · เป้านักวิเคราะห์ {{analyst.target}} ไม่ใช้เป็นขา",
+    "gauge": "ราคา <b>{{px}}</b> อยู่เหนือ Fair Value mid-cycle <b>{{fv}}</b> เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ({{analyst.pct}}, Buy, 21 ราย) มองกำไรช่วงนี้ในแง่บวกกว่าเรา โซนเข้าซื้อเชิง value คือ <b>{{mos20}} (MOS 20%)</b> หรือต่ำกว่า ซึ่งมักต้องรอให้มาร์จิ้นการกลั่นอ่อนลงก่อน",
+    "mos": "ราคาสูงกว่ามูลค่ากลางวัฏจักร — ตลาดจ่ายให้มาร์จิ้นการกลั่นที่สูงกว่าปกติ",
+    "verdictHeadline": "VLO: กำไรทำจุดสูงช่วงขาขึ้น แต่ราคาสูงกว่ามูลค่ากลางวัฏจักร",
+    "verdictBody": "Valero มีงบดุลแข็งแรง (หนี้สุทธิเพียง $1.16B) และกำไร Q3 2026 พุ่งแรงตามมาร์จิ้นการกลั่น Renewable Diesel พลิกมามีกำไรและ Ethanol ผลิตสูงสุดเป็นประวัติการณ์ ที่ราคา {{px}} P/E TTM {{pe}} ดูถูก แต่กำไรระดับนี้ไม่ใช่ระดับปกติของโรงกลั่น เมื่อประเมินบนกำไรกลางวัฏจักรได้ FV {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) MOS {{mos}} กรณีฐาน 3 ปีให้ผลตอบแทน {{scn.base.ret}} ความเสี่ยงของมุมมองนี้คือมาร์จิ้นสูงอาจอยู่นานกว่าที่ประวัติ 5 ปีบอก",
+    "strategy": "ผู้ถืออยู่ติดตาม crack spread และงบ Q4 2026 (คาด 28 ม.ค. 2027); <b>ไม่แนะให้ไล่เพิ่มที่ระดับนี้</b> รอจุดเข้าใกล้ {{mos20}}–{{fv}}",
+    "disclaimerSources": "ราคา {{px}} ณ {{priceDate}} จาก Yahoo Finance; งบการเงินและประมาณการจาก StockAnalysis.com; ผลประกอบการ Q3 2026 จากเอกสารแถลงของบริษัท (SEC exhibit 99.1); อัตราผลตอบแทนพันธบัตรสหรัฐฯ 10 ปีจากข่าว Political.org"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี — Normalized Mid-Cycle",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569 (รายเดือน)",
-    "disclaimerAssump": " ตัวเลข valuation อิงสมมติฐาน mid-cycle EPS/FCF (เฉลี่ย FY2021–2025) ที่อาจคลาดเคลื่อนจากความเป็นจริง หุ้น cyclical มีความผันผวนสูงมาก ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
+    "valHint": "เฉลี่ย 2 วิธี — กำไรกลางวัฏจักร",
+    "chartHint": "ราคาปิดรายเดือน",
+    "disclaimerAssump": " ตัวเลข valuation อิงกำไรและ FCF เฉลี่ย FY2021–2025 ซึ่งอาจคลาดเคลื่อนจากวัฏจักรข้างหน้า หุ้นกลุ่มนี้ผันผวนสูง ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
   },
   "catalysts": [
-    "<b>Heavy Crude Advantage:</b> Complex refineries ออกแบบสำหรับ heavy/sour crude ซื้อถูกกว่า WTI $5-10/bbl — margin พิเศษเมื่อ spread กว้าง",
-    "<b>FY2026 Earnings Recovery:</b> TTM EPS {{eps}} เทียบ FY2025 $7.57 · StockAnalysis forecast FY2026e EPS $46.23 — Forward P/E ต่ำเลขหลักเดียว หากกำไรคงอยู่ระดับนี้",
-    "<b>Aggressive Capital Return:</b> Buyback 10%+ ต่อปี + เพิ่มปันผลต่อเนื่อง 10+ ปี — FCF ที่แข็งแกร่งรองรับ shareholder return แม้ margin อ่อน",
-    "<b>Diamond Green Diesel (DGD) Potential:</b> JV กับ Darling Ingredients ขีดความสามารถ 1.3B gal/yr — เมื่อ RIN policy/margin ฟื้น จะเป็น earnings driver สำคัญ",
-    "<b>Global Refining Tightness:</b> Closure ของ refineries เก่าทั่วโลก + ขีดความสามารถใหม่น้อยกว่าการปิด → structural support ระยะกลาง",
-    "<b>Gulf Coast Scale & Logistics:</b> Port Arthur + Texas City refineries ขนาดใหญ่ ต้นทุนต่อหน่วยต่ำ ใกล้ export terminal — competitive moat ด้านโลจิสติกส์"
+    "<b>มาร์จิ้นการกลั่นแข็งแกร่ง:</b> refining margin Q3 2026 $39.24/บาร์เรล และ operating income ของ Refining $8.8B",
+    "<b>งบดุลเบา:</b> เงินสด $9.84B เทียบหนี้รวม finance lease $11.00B และชำระหุ้นกู้คืนใน Q3 2026",
+    "<b>คืนเงินผู้ถือหุ้น:</b> ซื้อหุ้นคืนต่อเนื่อง จำนวนหุ้นถัวเฉลี่ยปรับลดจาก 407M (FY2021) เหลือ 285M (Q3 2026) บวกปันผลไตรมาสละ $1.20",
+    "<b>Renewable Diesel ฟื้น:</b> DGD มี operating income $353M ใน Q3 2026 จากขาดทุน $28M ใน Q3 2025",
+    "<b>โครงการเพิ่มมูลค่า:</b> ปรับปรุงหน่วย FCC ที่ St. Charles แล้วเสร็จใน Q3 2026 ตามกำหนดและงบ"
   ],
   "risks": [
-    "<b>Crack Spread Cyclicality:</b> ความเสี่ยงหลัก — ถ้า EPS กลับ ~$8 (ระดับ FY2024–25: $8.58 / $7.57) × P/E 17–19x ≈ $137–$154 (ต่ำกว่าราคาปัจจุบันมาก)",
-    "<b>DGD / Renewable Diesel Headwinds:</b> RIN credit ไม่แน่นอน + overcapacity ใน renewable diesel กดดัน margin DGD อาจขาดทุนหรือ breakeven ต่อไป",
-    "<b>Demand Disruption:</b> EV adoption เร่งตัว + การประหยัดพลังงาน กดอุปสงค์น้ำมันสำเร็จรูประยะยาว โดยเฉพาะ gasoline ในตลาดพัฒนาแล้ว",
-    "<b>New Capacity (Asia/Middle East):</b> โรงกลั่นใหม่ขนาดใหญ่ในเอเชียและตะวันออกกลาง (เช่น RAPID, Saudi Aramco) เพิ่มอุปทาน กด margin โลก",
-    "<b>Environmental / Carbon Regulation:</b> EPA biofuel mandate ผันผวน, carbon tax อาจกระทบต้นทุน, สินทรัพย์โรงกลั่นอาจ stranded ในระยะยาว",
-    "<b>Valuation Premium Risk:</b> ราคา {{px}} สูงกว่า mid-cycle FV {{fv}} — หาก earnings miss หรือ macro อ่อนแอ ราคาอาจปรับลงแรงและเร็ว"
+    "<b>Crack spread วัฏจักร:</b> ความเสี่ยงหลัก — กำไรต่อหุ้น FY2024–25 อยู่แค่ $8.58 และ $7.57 หากกลับไประดับนั้น ราคาจะมี downside สูง",
+    "<b>กำลังกลั่นลดลง/เหตุขัดข้อง:</b> โรงกลั่น Benicia หยุดกลั่นภายในเม.ย. 2026 และ Port Arthur มีเหตุในมี.ค. 2026 (ค่าซ่อม YTD $19M)",
+    "<b>นโยบายเชื้อเพลิงชีวภาพ:</b> ราคา RIN/เครดิตผันผวน กระทบกำไร DGD และ Ethanol",
+    "<b>อุปสงค์ระยะยาว:</b> EV และประสิทธิภาพพลังงานกดความต้องการน้ำมันเบนซิน",
+    "<b>อุปทานใหม่จากเอเชีย/ตะวันออกกลาง:</b> โรงกลั่นขนาดใหญ่ใหม่อาจกดมาร์จิ้นโลก",
+    "<b>Valuation:</b> ราคา {{px}} สูงกว่า FV mid-cycle {{fv}} — หากมาร์จิ้นอ่อนลง ราคาอาจปรับลงแรง"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $14.48 (mid-cycle = เฉลี่ย FY2021–2025 diluted, 5 ปีงบ) × P/E 19.2x = $278 — ตัวคูณคือมัธยฐานย้อนหลังที่วัดจริง (ราคาเฉลี่ยงวด ÷ EPS: FY2025 19.2x · FY2024 17.1x · FY2021 31.6x; ตัด FY2023–22 ที่ EPS พีค) มาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน 17.3x",
-      "FCF ฐาน $6,842M (เฉลี่ย FY2021–25) โต 3%/ปี 5 ปี: $7,047M · $7,259M · $7,477M · $7,701M · $7,932M; r 10% g 2% (สมมติฐานของเราเอง) → PV FCF $28,208M + TV $101,133M (PV $62,796M = 69% ของ EV) = EV $91,004M − Net Debt $3,475M = Equity $87,529M ÷ 287.9M sh"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$355 (Buy — 19 analysts)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.56"
-          ],
-          [
-            "P/E ออก",
-            "12.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.40"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$15.82"
-          ],
-          [
-            "P/E ออก",
-            "19.2x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$14.40"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$22.02"
-          ],
-          [
-            "P/E ออก",
-            "22.0x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$15.60"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      127,
-      304,
-      484
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (norm.) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา VLO",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 291,
-    "fvRange": [
-      278,
-      304
-    ],
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้าเฉลี่ย Analyst"
-      },
-      {
-        "text": "$484",
-        "label": "Bull Case"
-      }
-    ],
-    "cards": {
-      "revenue": {
-        "v": "$132.4B",
-        "d": "+12.7% YoY (TTM เทียบ FY2025)"
-      },
-      "fcf": {
-        "v": "$10.12B",
-        "d": "FCF margin ~7.6% — buyback+ปันผล"
-      }
-    }
-  },
-  "_sig": "sha256:8a3f9748b8738c7d354f54a06068f198e788a730ffd0235292c854e1418ad569"
+  "_sig": "sha256:dcc5de160d19cc2e56b4f90ec721fe2a47c3158f6833112c39775f784ca04a77"
 }
