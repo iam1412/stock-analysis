@@ -12,8 +12,8 @@
       "Industrial Technology / Software",
       "Workflow SaaS + Sterilization (post-Ralliant spin)"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-27",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Fortive Investor Relations (SEC 8-K)",
@@ -93,12 +93,12 @@
     }
   },
   "fundamentals": {
-    "eps": 1.68,
-    "bvps": 19.92,
-    "shares": 302017052,
-    "roe": 7.3,
+    "eps": 2.1,
+    "bvps": 19.95,
+    "shares": 297644456,
+    "roe": 10.5,
     "roa": 4.9,
-    "revenue": 4320000000,
+    "revenue": 4396000000,
     "beta": 0.98,
     "fy": {
       "period": "FY2025",
@@ -111,24 +111,30 @@
     {
       "method": "pe",
       "label": "P/E Valuation",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 24.6,
-        "multipleSource": "median5y"
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "note": "EPS GAAP diluted TTM × มัธยฐาน P/E 5 ปี (ช่วง 21.8–33.0x) ประวัติบางปีรวมธุรกิจที่ spin-off ออกไปแล้ว; รายการพิเศษ Q3 2026 (คืนภาษีนำเข้าและด้อยค่าซอฟต์แวร์) สุทธิเล็กน้อย จึงไม่ปรับ EPS"
     },
     {
       "method": "pfcf",
       "label": "P/FCF Valuation (ตระกูลเดียวกับ P/E — นับเป็นหนึ่งเสียง)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 14.8,
-        "multipleSource": "median5y"
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
       "override": {
-        "fcf": 887930132.88,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 1062000000,
+        "why": "FCF TTM $1,062M ตามเอกสารผลประกอบการ Q3 2026 ของบริษัท (SEC 8-K) แทนตัวเลขเดิมในใบ v2"
       },
-      "family": "market"
+      "note": "มัธยฐานคำนวณจากราคาเฉลี่ย ÷ FCF ต่อหุ้นปรับลด FY2021–FY2025 (ช่วง 14.1–20.8x; ปีก่อน spin-off รวม Ralliant) ส่วนขานี้หารด้วยหุ้นคงเหลือ จึงสูงกว่าการใช้หุ้นปรับลดเล็กน้อย; ตระกูลเดียวกับ P/E นับเป็นหนึ่งเสียง"
     }
   ],
   "fvWeights": null,
@@ -149,25 +155,25 @@
     ],
     "custom": [
       {
-        "label": "P/E เฉลี่ย ~5 ปี",
-        "value": "N/A",
-        "note": "standalone มา <1 ปี (spin มิ.ย. 68) เทียบย้อนหลังไม่ได้"
+        "label": "P/E มัธยฐาน 5 ปี",
+        "value": "24.6x",
+        "note": "FY2021–FY2025 ช่วง 21.8–33.0x (บางปีรวมธุรกิจก่อน spin-off)"
       },
       {
         "label": "Adjusted EBITDA Margin",
-        "value": "29.6%",
-        "note": "FY2025 (+140bps YoY); Q1 2026 29.3%"
+        "value": "30.6%",
+        "note": "Q3 2026; FY2025 29.6%"
       }
     ],
     "notes": {
-      "mcap": "~302M หุ้นคงเหลือ (SA statistics)",
-      "pe": "EPS GAAP TTM {{eps}} (diluted) • adjusted ~$2.86 ไม่ใช่ฐานของ P/E นี้",
+      "mcap": "~298M หุ้นคงเหลือ (StockAnalysis statistics)",
+      "pe": "EPS GAAP TTM {{eps}} (diluted) • adjusted ไม่ใช่ฐานของ P/E นี้",
       "pbv": "BVPS ~{{bvps}}",
-      "netIncomeFy": "TTM (GAAP) • FY2025 $579M",
-      "eps": "diluted TTM • adjusted (ไม่รวมค่าตัดจำหน่ายฯ) ~$2.86 เป็นบริบท",
-      "bvps": "P/BV 3.14x",
+      "netIncomeFy": "FY2025 (GAAP) • TTM ถึง Q3 2026 ~$605M (SEC XBRL)",
+      "eps": "diluted TTM • guidance adjusted EPS FY2026 $3.10–3.14 ต่อหุ้น (M&A amortization ฯลฯ ไม่รวม) เป็นบริบท",
+      "bvps": "P/BV {{pbv}}x",
       "roe": "Asset-light margin สูงขึ้นหลัง spin-off",
-      "revenue": "TTM +5.6% YoY • Q2 2026 core revenue +6.7%",
+      "revenue": "TTM +7.0% YoY • Q3 2026 core revenue +7.2%",
       "beta": "ใกล้เคียงตลาด"
     },
     "hint": "หลัง spin-off Ralliant (มิ.ย. 2568) — ตัวเลขทั้งหมดเป็น continuing operations เท่านั้น"
@@ -199,153 +205,42 @@
       }
     ],
     "exitDp": 0,
-    "note": "ฉากทั้งหมดใช้ EPS GAAP ฐาน ~{{baseEps}} และ P/E ออกอิงช่วงประวัติ 21.8–{{pe}}x (Base 24x ≈ มัธยฐาน 24.6x) ปันผลสมมติ $0.28/หุ้น/ปี ตาม DPS ปัจจุบัน Base case อิง EPS เติบโต 9%/ปี จาก core revenue growth + margin ขยายตัว ผลตอบแทนติดลบเล็กน้อยสะท้อนว่าราคาปัจจุบันสูงกว่าฐาน GAAP Bear case เกิดได้หากเศรษฐกิจชะลอกระทบงบลูกค้าองค์กร/ภาครัฐ ส่วน Bull case ต้องอาศัยการเร่งตัวของ ARR software และ M&A ที่ประสบความสำเร็จ"
+    "note": "ฉากทั้งหมดใช้ EPS GAAP ฐาน ~{{baseEps}} และ P/E ออกอิงประวัติ (ช่วง 21.8–33.0x, มัธยฐาน 24.6x; Base 24x, Bear ต่ำกว่าช่วงเพื่อสะท้อน de-rating) ปันผลสมมติ $0.28/หุ้น/ปี ตาม DPS ปัจจุบัน Base case อิง EPS เติบโต 9%/ปี จาก core revenue growth + margin ขยายตัว ได้ผลตอบแทนรวมเพียงเล็กน้อยใน 3 ปี สะท้อนว่าราคาปัจจุบันสูงกว่ามูลค่าตามฐาน GAAP Bear case เกิดได้หากเศรษฐกิจชะลอกระทบงบลูกค้าองค์กร/ภาครัฐ ส่วน Bull case ต้องอาศัยการเร่งตัวของ ARR software และ M&A ที่ประสบความสำเร็จ"
   },
   "analyst": {
-    "target": 64.31,
-    "n": null,
+    "target": 67.93,
+    "n": 14,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคาไต่ขึ้นจากช่วง ต.ค. 2568 จนทำจุดสูงในกรอบ 52 สัปดาห์ที่ $64.56 แล้วย่อกลับลงมาช่วง ส.ค.–ก.ย. 2569 ผลไตรมาส 2 ปี 2569 (รายงาน 29 ก.ค. 2569): core revenue โต 6.7%, adjusted EBITDA โต 12%, ปรับเป้า adjusted EPS ทั้งปีขึ้นเป็น $2.95–3.05 (แหล่ง: หน้า StockAnalysis ของ FTV)",
-    "valuation": "การประเมินรอบนี้เป็นตระกูลเดียว (single-family: ตัวคูณกำไร/FCF ที่วัดจากประวัติของหุ้นเอง) จึงไวต่อสมมติฐาน: ถ้าใช้ P/E 30.7x (FY2025 ปีเดียว หลัง spin) กับ EPS GAAP จะได้ ~$51.6 ซึ่งยังต่ำกว่าราคาตลาด ขาเดิม EV/EBITDA 18x และ FCF yield 4.9% ถูกถอดเพราะเป็นตัวคูณที่กำหนดเองไม่มีมัธยฐานที่วัดได้ และเป้านักวิเคราะห์ ({{analyst.target}}, Hold) เป็นเพียงบริบท ไม่เป็นขาของ FV · ฐาน GAAP ต่ำกว่า adjusted (~$2.86) มากเพราะค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตนจากดีล M&A — หากตลาดให้ค่ากับ adjusted EPS จะมองว่าถูกกว่านี้มาก จึงถือ MOS ติดลบนี้เป็นขอบล่างของช่วงประเมิน",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือมูลค่าเหมาะสม {{fv}} ตามฐาน GAAP แต่ต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ (consensus Hold, 13 สำนัก {{analyst.target}}) — เป้านักวิเคราะห์อิง adjusted EPS จึงไม่ใช่ตัวตัดสินมูลค่าในรายงานนี้ ควรรอราคาย่อสู่โซน MOS 20–30% มากกว่าไล่ซื้อ",
+    "chart": "ราคาในรอบปี {{chg}} กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ผลไตรมาส 3 ปี 2569 (บริษัทรายงาน 28 ต.ค. 2569): core revenue โต 7.2%, adjusted EBITDA $339M โต 9.5% และปรับเป้า adjusted EPS ทั้งปีขึ้นเป็น $3.10–3.14 ต่อหุ้น (M&A amortization ฯลฯ ไม่รวม; ตัวเลขหน่วย B/M ดูในเอกสารบริษัท)",
+    "valuation": "การประเมินใช้สองขาจากตลาดในตระกูลเดียวกัน (มัธยฐาน P/E และ P/FCF ของหุ้นเอง) นับเป็นหนึ่งเสียง ได้ FV {{fv}} กรอบ {{fvLow}}–{{fvHigh}} ความไว: ช่วงตัวคูณที่วัดได้กว้าง (P/E 21.8–33.0x, P/FCF 14.1–20.8x) FV จึงขยับได้ทั้งขึ้นและลงตามตัวคูณ ขาเดิม EV/EBITDA และ FCF yield ถูกถอดเพราะเป็นตัวคูณที่กำหนดเองไม่มีมัธยฐานที่วัดได้ เป้านักวิเคราะห์ ({{analyst.target}}, Hold) เป็นเพียงบริบท ฐาน GAAP ต่ำกว่า adjusted มาก (guidance adjusted FY2026 $3.10–3.14 ต่อหุ้น M&A) ส่วนใหญ่คาดว่ามาจากค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตนจาก M&A หากตลาดให้ค่ากับ adjusted EPS จะมองว่าถูกกว่านี้ แต่มัธยฐาน P/E วัดบน GAAP จึงไม่นำมาปนกัน ส่วน Q3 2026 มีรายการคืนภาษีนำเข้า (IEEPA) $18M และด้อยค่าซอฟต์แวร์ $6.2M ซึ่งสุทธิแล้วกระทบ EPS เล็กน้อย",
+    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือมูลค่าเหมาะสม {{fv}} ตามฐาน GAAP แต่ต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ (consensus Hold, 14 สำนัก {{analyst.target}}) เป้านักวิเคราะห์จึงเป็นเพียงบริบท ไม่ใช่ตัวตัดสินมูลค่าในรายงานนี้ ควรรอราคาย่อสู่โซน MOS 20–30% มากกว่าไล่ซื้อ",
     "mos": "ราคาสูงกว่ามูลค่าเหมาะสมตามฐาน GAAP (ประเมินตระกูลเดียว ไวต่อตัวคูณ) — ไม่มี margin of safety เหมาะกับการรอราคาย่อตัวลงมาที่โซน MOS 20–30% ก่อนเข้าซื้อ",
     "verdictHeadline": "รอจังหวะ (Hold) — ราคาสูงกว่ามูลค่าเหมาะสมตามฐาน GAAP",
-    "verdictBody": "Fortive หลัง spin-off Ralliant (มิ.ย. 2568) กลายเป็นธุรกิจ asset-light มากขึ้น เน้น workflow SaaS (Intelligent Operating Solutions) และ sterilization/infection prevention (Advanced Healthcare Solutions) margin และกระแสเงินสดดีขึ้นต่อเนื่อง (adj EBITDA margin 29.6% FY25, FCF ~$938M TTM) พร้อม buyback ต่อเนื่องหนุน EPS growth อย่างไรก็ตาม ราคาหุ้นปรับขึ้นมาแล้ว ทำให้ valuation สูงกว่ามูลค่าเหมาะสมตามฐาน GAAP ({{fv}}) ไม่มี margin of safety นักลงทุนที่ยังไม่ได้ถือควรรอจังหวะย่อตัวสู่โซน MOS 20% ({{mos20}}) มากกว่าไล่ซื้อ ณ ราคาปัจจุบัน",
-    "strategy": "รอสะสมช่วงราคาย่อตัวลงมาใกล้โซน MOS 20% ({{mos20}}) หรือต่ำกว่า • ผู้ถือเดิมถือต่อได้ แต่ไม่แนะนำไล่ซื้อเพิ่มที่ราคาปัจจุบันเพราะไม่มี MOS • ติดตามผลประกอบการไตรมาส 3 (28 ต.ค. 2569) และอัตราเร่งของ core revenue growth เป็นตัวชี้วัดสำคัญ",
+    "verdictBody": "Fortive หลัง spin-off Ralliant (มิ.ย. 2568) กลายเป็นธุรกิจ asset-light มากขึ้น เน้น workflow SaaS (Intelligent Operating Solutions) และ sterilization/infection prevention (Advanced Healthcare Solutions) ไตรมาส 3 ปี 2569 adjusted EBITDA margin 30.6% และ FCF TTM $1,062M พร้อม buyback ต่อเนื่อง อย่างไรก็ตาม ราคาหุ้นสูงกว่ามูลค่าเหมาะสมตามฐาน GAAP ({{fv}}) ไม่มี margin of safety นักลงทุนที่ยังไม่ได้ถือควรรอจังหวะย่อตัวสู่โซน MOS 20% ({{mos20}}) มากกว่าไล่ซื้อ ณ ราคาปัจจุบัน",
+    "strategy": "รอสะสมช่วงราคาย่อตัวลงมาใกล้โซน MOS 20% ({{mos20}}) หรือต่ำกว่า • ผู้ถือเดิมถือต่อได้ แต่ไม่แนะนำไล่ซื้อเพิ่มที่ราคาปัจจุบันเพราะไม่มี MOS • ติดตามผลประกอบการไตรมาส 4 (StockAnalysis ระบุ 3 ก.พ. 2570) และความต่อเนื่องของ core revenue growth",
     "disclaimerSources": "ข้อมูลจาก StockAnalysis.com, Fortive Investor Relations (SEC 8-K filings), MarketBeat — ราคาปัจจุบันคือราคาปิด ณ {{priceDate}}; ตัวเลขงบการเงินเป็น continuing operations หลัง spin-off Ralliant (Precision Technologies) มิ.ย. 2568"
   },
   "text": {
     "valHint": "P/E และ P/FCF (ตระกูลกำไรเดียวกัน)"
   },
   "catalysts": [
-    "<b>SaaS/recurring revenue มากขึ้นหลัง spin-off:</b> Accruent, Gordian, Intelex, eMaint, ServiceChannel ในกลุ่ม IOS ผลักดัน ARR โต พอร์ตธุรกิจ asset-light ขึ้นหลังตัด Precision Technologies (Ralliant) ออก",
-    "<b>Buyback แรงหนุน EPS:</b> ใช้เงินสดจากดีล spin-off ซื้อหุ้นคืนกว่า $1.3B ใน H2 2025 ลดจำนวนหุ้นต่อเนื่อง หนุน adj EPS growth เร็วกว่า net income growth (Q1 2026 +25% vs +21%)",
-    "<b>Advanced Healthcare Solutions โตต่อเนื่อง:</b> ธุรกิจ sterilization/infection prevention (ASP) มี recurring consumables revenue สูง (core +5.8% Q1 2026) ไม่ผันผวนตามวัฏจักรเศรษฐกิจมากนัก",
-    "<b>Guidance FY2026 ปรับขึ้น:</b> Q2 2026 (29 ก.ค. 2569) ปรับเป้า adjusted EPS ทั้งปีเป็น $2.95–3.05 core revenue โต 6.7% adjusted EBITDA โต 12% และขึ้น DPS 16.7% เป็น $0.07/ไตรมาส",
-    "<b>Net leverage ต่ำ (2.5x) เปิดทาง M&A:</b> หลังลดหนี้ด้วยเงินสดจาก spin-off เหลือ net debt ~$3.1B ให้พื้นที่ทำดีล bolt-on กลุ่ม workflow software เพิ่มเติม"
+    "<b>SaaS/recurring revenue หลัง spin-off:</b> Accruent, Gordian, Intelex, eMaint, ServiceChannel ในกลุ่ม IOS โดย Q3 2026 core revenue ของ IOS โต 9.1% ตามรายงานบริษัท",
+    "<b>Buyback หนุน EPS:</b> บริษัทรายงานว่าซื้อหุ้นคืนราว $300M ใน Q3 2026 และรวม $2.3B นับจาก spin-off",
+    "<b>Advanced Healthcare Solutions:</b> ธุรกิจ sterilization/infection prevention (ASP) มีรายได้ consumables ที่เกิดซ้ำ core revenue โต 3.1% ใน Q3 2026",
+    "<b>Guidance FY2026 ปรับขึ้น:</b> บริษัทปรับเป้า adjusted EPS ทั้งปีเป็น $3.10–3.14 ต่อหุ้น M&A amortization ไม่รวม หลัง Q3 core revenue โต 7.2%",
+    "<b>กระแสเงินสดเปิดทาง M&A และคืนทุน:</b> FCF TTM $1,062M เทียบหนี้ระยะยาว $3,514M และเงินสด $377M ณ สิ้น Q3 2026"
   ],
   "risks": [
-    "<b>งบเปรียบเทียบปนกันช่วง look-through spin-off:</b> ตัวเลข GAAP/Adjusted EPS ปี 2025 ต้อง restate เป็น continuing operations เท่านั้น (ตัด Ralliant ออก) แหล่งข้อมูล aggregator บางเจ้ายังโชว์ตัวเลขปนกันไม่ตรง — ต้องเช็คให้แน่ว่าเป็นตัวเลข standalone FTV post-spin",
-    "<b>Valuation ตึง:</b> ราคาสูงกว่ามูลค่าเหมาะสมตามฐาน GAAP และการประเมินเป็นตระกูลเดียว ไม่มี margin of safety เหลือรับความผิดพลาดของสมมติฐาน",
-    "<b>Core growth ยังไม่สูงมาก:</b> Core revenue growth เพียง 1.7% ทั้งปี 2025 (แม้ Q1 2026 เร่งเป็น 5.3%) ความสม่ำเสมอของการเร่งตัวยังต้องพิสูจน์อีกหลายไตรมาส",
-    "<b>Dividend yield ต่ำมาก (~0.5%):</b> ไม่เหมาะกับนักลงทุนสาย income เน้นเติบโตจาก capital gain/buyback เป็นหลัก ความผันผวนราคาสูงกว่าหุ้นปันผลสม่ำเสมอ",
-    "<b>ลูกค้าพึ่งงบภาครัฐ/สถานพยาบาลบางส่วน:</b> ธุรกิจ Gordian (ภาครัฐ/การศึกษา) และ ASP (โรงพยาบาล) พึ่งงบสาธารณะ/reimbursement อาจได้รับผลกระทบหากมีการตัดงบ",
-    "<b>Standalone track record สั้น:</b> เพิ่งดำเนินธุรกิจแบบ standalone หลัง spin-off Ralliant ไม่ถึง 1 ปี (มิ.ย. 2568) ยังไม่มีประวัติผลงานระยะยาวพอให้ประเมิน execution บนโครงสร้างใหม่"
+    "<b>งบเปรียบเทียบปนกันช่วง spin-off:</b> ประวัติ EPS/FCF และตัวคูณบางปีรวม Ralliant แหล่ง aggregator อาจแสดงตัวเลขไม่ตรงกับ continuing operations",
+    "<b>Valuation ตึง:</b> ราคาสูงกว่ามูลค่าเหมาะสมตามฐาน GAAP และการประเมินเป็นตระกูลเดียว ไม่มี margin of safety รับความผิดพลาดของสมมติฐาน",
+    "<b>ความสม่ำเสมอของการเติบโต:</b> core revenue growth ทั้งปี 2025 เพียง {{scn.base.ret}} แม้ Q3 2026 เร่งเป็น 7.2% และกลุ่ม AHS โตเพียง 3.1% ยังต้องพิสูจน์ต่อเนื่อง",
+    "<b>Dividend yield ต่ำ ({{yield}}):</b> ไม่เหมาะกับนักลงทุนสาย income ผลตอบแทนพึ่งราคาหุ้นและ buyback เป็นหลัก",
+    "<b>ลูกค้าพึ่งงบภาครัฐ/สถานพยาบาลบางส่วน:</b> Gordian (ภาครัฐ/การศึกษา) และ ASP (โรงพยาบาล) อาจได้รับผลกระทบหากมีการตัดงบ",
+    "<b>Standalone track record สั้น:</b> ดำเนินธุรกิจหลัง spin-off Ralliant (มิ.ย. 2568) ได้ราว 1.5 ปี ยังไม่มีประวัติระยะยาวบนโครงสร้างใหม่"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $1.68 (GAAP diluted TTM) × P/E เป้าหมาย 24.6x — มัธยฐาน P/E ย้อนหลัง 5 ปีงบ (FY2021–FY2025: 33.0/22.5/21.8/24.6/30.7x = ราคาเฉลี่ยงวด ÷ EPS diluted) มาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน · ข้อควรระวัง: FY2021–23 รวม Ralliant ก่อน spin จึงคนละฐานกับ continuing ops",
-      "FCF/หุ้น TTM $2.94 (FCF $938M ÷ 318M หุ้นถัวเฉลี่ยปรับลด) × P/FCF เป้าหมาย 14.8x = มัธยฐาน 5 ปีงบ (18.2/14.2/14.8/14.1/20.8x ด้วยราคาเฉลี่ยงวด ÷ FCF ต่อหุ้นถัวเฉลี่ยของงวดนั้น — ผมคำนวณเองจากตาราง [3]; ฐาน pre-spin ปนอยู่) → ~$43.65"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$64.31 (Hold)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +2%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$1.78"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.84"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +9%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.18"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.90"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.56"
-          ],
-          [
-            "P/E ออก",
-            "30x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.96"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      32,
-      52,
-      77
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (TTM GAAP) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา FTV",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 42.49,
-    "fvRange": [
-      41.33,
-      43.65
-    ],
-    "legValues": [
-      null,
-      43.65
-    ],
-    "cards": {
-      "yield": {
-        "v": "~0.51%",
-        "d": "DPS ปรับเป็น $0.07/ไตรมาส (+16.7%) • payout ~17% ของ GAAP EPS",
-        "op": "basePct",
-        "base": 0.282744
-      }
-    }
-  },
-  "_sig": "sha256:c39a04eb3849223892ac32b5d542cd6a39c4a26ac8a897482dfa2d31dc79b1a0"
+  "_sig": "sha256:33a3e90ac230ffdc43093852fda71aa74783467e3193b900057fa9013627b2ff"
 }
