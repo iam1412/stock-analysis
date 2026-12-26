@@ -12,8 +12,8 @@
       "Healthcare Distribution",
       "Oncology & GLP-1"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-27",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
@@ -93,14 +93,14 @@
     }
   },
   "fundamentals": {
-    "eps": 37.48,
+    "eps": 38.98,
     "dps": 3.76,
-    "shares": 116590363,
-    "epsForward": 44.64,
-    "revenue": 411000000000,
-    "netIncome": 4600000000,
-    "fcf": 6400000000,
-    "grossMargin": 3.6,
+    "shares": 115456664,
+    "epsForward": 46.1,
+    "revenue": 418790000000,
+    "netIncome": 4700000000,
+    "fcf": 7107000000,
+    "grossMargin": 3.7,
     "beta": 0.55,
     "fy": {
       "period": "FY2026",
@@ -112,22 +112,24 @@
     {
       "method": "pe",
       "label": "P/E Valuation (TTM diluted)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 20.7,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "EPS GAAP diluted TTM × มัธยฐาน P/E ของ MCK ช่วง FY2022–FY2026 (ช่วง 14.1–31.0x) คงวิธีเดิม"
     },
     {
-      "method": "pe",
-      "label": "Forward P/E (FY2027E)",
+      "method": "pfcf",
+      "label": "P/FCF (FCF TTM)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 18.8,
-        "multipleSource": "author",
-        "base": "epsForward"
+        "multiple": 13.4,
+        "multipleSource": "median5y"
       },
-      "baseLabel": "FY2027E consensus",
-      "family": "market"
+      "note": "มัธยฐาน P/FCF ช่วง FY2022–FY2026 (ราคาเฉลี่ยของงวด ÷ FCF ต่อหุ้นปรับลดถัวเฉลี่ย ช่วง 8.5–17.2x) ใช้แทนขา Forward P/E เดิมซึ่งอิง EPS คาดการณ์ FCF แกว่งตามเงินทุนหมุนเวียนได้"
     }
   ],
   "fvWeights": null,
@@ -170,9 +172,9 @@
       }
     ],
     "notes": {
-      "mcap": "~117 ล้านหุ้น (ลดลงต่อเนื่องจากบายแบ็ก)",
+      "mcap": "~115 ล้านหุ้นคงเหลือ (บายแบ็กต่อเนื่อง)",
       "pe": "EPS diluted TTM = {{eps}} (FY2026 = {{epsFy}})",
-      "peForward": "FY2027E EPS consensus $44.64 (StockAnalysis)",
+      "peForward": "FY2027E EPS consensus $46.10 (StockAnalysis)",
       "revenue": "TTM (FY2026 $403.4B, +12.4% YoY) — ผู้จัดจำหน่ายยา #1 ของสหรัฐฯ",
       "epsFy": "+49% YoY (FY2025: $25.72) ตามงบ GAAP",
       "netIncome": "TTM (FY2026 $4.8B)",
@@ -210,35 +212,35 @@
       }
     ],
     "exitDp": 0,
-    "note": "กรณีฐาน EPS +13%/ปี อิงอัตราเติบโตของ consensus FY2027E→FY2028E ($44.64→$50.47 ≈ +13%) เป็นไปได้จาก GLP-1 volume growth, US Oncology Network ขยายตัว และบายแบ็กลดจำนวนหุ้น (ถัวเฉลี่ย 154 ล้านหุ้น FY2022 → 123 ล้านหุ้น TTM) กรณี Bear สมมติว่า tariff กระทบต้นทุนการจัดจำหน่ายและ GLP-1 growth ชะลอ แต่ยังให้ผลตอบแทนบวก เพราะ MCK มี FCF แข็งแกร่ง ~$6.4B ต่อปี ตัวคูณออกเป็นสมมติฐาน (17x/19x/21x เทียบมัธยฐานประวัติ 20.7x) สมมติฐานปันผลเติบโต ~5%/ปี"
+    "note": "กรณีฐาน EPS +13%/ปี ใกล้เคียงอัตราเติบโตของ consensus FY2027E→FY2028E ($46.10→$52.55 ≈ +14%) เป็นไปได้จาก GLP-1 volume growth, US Oncology Network ขยายตัว และบายแบ็กลดจำนวนหุ้น (ถัวเฉลี่ย 154 ล้านหุ้น FY2022 → 121 ล้านหุ้น TTM) กรณี Bear สมมติว่า tariff กระทบต้นทุนการจัดจำหน่ายและ GLP-1 growth ชะลอ จนตัวคูณถูกปรับลง ผลตอบแทนจึงติดลบแม้กำไรยังเติบโต ตัวคูณออกเป็นสมมติฐาน (17x/19x/21x เทียบมัธยฐานประวัติ 20.7x) สมมติฐานปันผลเติบโต ~5%/ปี"
   },
   "analyst": {
-    "target": 981,
-    "n": null,
+    "target": 1174.5,
+    "n": 14,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "MCK เริ่มช่วงกราฟที่ ~$811 (ต.ค. 2568) ขึ้นสูงสุด ~$987 (ก.พ. 2569) ก่อนปรับฐานลงต่ำสุด ~$742 (พ.ค. 2569) แล้วฟื้นกลับมาแถว ~$875 ในเดือนล่าสุด โดยรวมรอบปีให้ผลตอบแทนราว +7.8%",
-    "valuation": "FV มาจากตระกูลเดียว (P/E มัธยฐานประวัติ 20.7x) จึงเป็นการประเมินตระกูลเดียว — ไม่ใช่ 2 เสียงอิสระ: วิธี TTM ให้ $776 ส่วนวิธี Forward ให้ $840 ราคาปัจจุบัน {{px}} สูงกว่า FV เฉลี่ย {{fv}} ({{mos}}) ความอ่อนไหว: ถ้าใช้มัธยฐานที่ 23x (ใกล้ P/E ปัจจุบัน) วิธี TTM จะได้ราว $862 ซึ่งใกล้ราคาตลาด จึงสรุปว่าราคาตลาดสะท้อนตัวคูณสูงกว่าค่ากลางประวัติ เป้าเฉลี่ยนักวิเคราะห์ ($981, 15 คน) ไม่นำมาเป็นขาของ FV ใช้เป็นบริบทเท่านั้น",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือมูลค่าเหมาะสม ({{fv}}) — เต็มมูลค่าแล้ว ({{mos}}) นักวิเคราะห์ 15 คน (Buy) เฉลี่ย $981 (upside ~12%) แต่ประมาณการนี้ไม่ได้เป็นส่วนของ FV จุดเสี่ยงอยู่ที่ tariff กระทบ supply chain และการชะลอตัวของ GLP-1 growth",
+    "chart": "รอบปีที่ผ่านมาราคา MCK {{chg}} โดยมีกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} อยู่ใกล้กรอบบน",
+    "valuation": "FV เฉลี่ยจาก 2 วิธีที่ยึดมัธยฐานประวัติของหุ้นเอง: P/E TTM ({{leg1.multiple}}) ได้ {{leg1}} และ P/FCF ({{leg2.multiple}}) ได้ {{leg2}} ทั้งสองใช้ราคาเฉลี่ยย้อนหลังชุดเดียวกัน จึงไม่ได้เป็นหลักฐานที่อิสระจากกันเต็มที่ ราคาปัจจุบัน {{px}} สูงกว่า FV {{fv}} ({{mos}}) ความอ่อนไหว: แม้ใช้ P/E 22.6x (FY2025) หรือ P/FCF 17.2x (FY2026) มูลค่าก็ยังต่ำกว่าราคาตลาด ส่วนตัวคูณช่วงล่างของประวัติจะให้มูลค่าต่ำลงมาก อีกทั้ง FCF TTM สูงกว่าทุกปีงบ FY2022–FY2026 หาก FCF กลับสู่ระดับปกติ ขา P/FCF จะลดลง เป้าเฉลี่ยนักวิเคราะห์ ({{analyst.target}}, 14 คน) ใช้เป็นบริบทเท่านั้น",
+    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือมูลค่าเหมาะสม ({{fv}}) — เต็มมูลค่าแล้ว ({{mos}}) นักวิเคราะห์ 14 คน (Buy) ตั้งเป้าเฉลี่ย {{analyst.target}} แต่ประมาณการนี้ไม่ได้เป็นส่วนของ FV จุดเสี่ยงอยู่ที่ tariff กระทบ supply chain และการชะลอตัวของ GLP-1 growth",
     "mos": "MOS ติดลบ — ราคาสูงกว่ามูลค่าเหมาะสม เต็มมูลค่าแล้ว",
     "verdictHeadline": "MCK: Defensive Compounder เต็มมูลค่าแล้ว — GLP-1 & Oncology หนุนระยะยาว",
-    "verdictBody": "McKesson คือผู้จัดจำหน่ายยา #1 ของสหรัฐฯ ด้วยรายได้ $403B ในปีงบ FY2026 ธุรกิจ distribution ยาเป็น non-discretionary สูง — ไม่ว่าเศรษฐกิจจะดีหรือแย่ คนต้องกินยา ปัจจุบันราคา {{px}} ซื้อขายที่ P/E TTM ~{{pe}}x สูงกว่ามัธยฐานประวัติ 20.7x และสูงกว่า FV {{fv}} (ตระกูล P/E ตระกูลเดียว) โดย MOS {{mos}} นักวิเคราะห์ 15 คน (Buy) ตั้งเป้าเฉลี่ย $981 จาก GLP-1 ที่ยังเติบโตสูง + US Oncology Network + บายแบ็กลดหุ้น หนุน EPS per share โดยตรง แม้ equity ติดลบจาก buyback เชิงรุก แต่ FCF ~$6.4B/ปียืนยันความแข็งแกร่งของธุรกิจ สำหรับนักลงทุนที่ต้องการ defensive play ที่มี growth engine MCK ณ ราคานี้เต็มมูลค่าแล้ว รอจังหวะปรับฐานก่อนทยอยสะสมเพิ่ม",
+    "verdictBody": "McKesson คือผู้จัดจำหน่ายยา #1 ของสหรัฐฯ ด้วยรายได้ $403B ในปีงบ FY2026 ธุรกิจ distribution ยาเป็น non-discretionary สูง — ไม่ว่าเศรษฐกิจจะดีหรือแย่ คนต้องกินยา ปัจจุบันราคา {{px}} ซื้อขายที่ P/E TTM ~{{pe}}x สูงกว่ามัธยฐานประวัติ 20.7x และสูงกว่า FV {{fv}} (เฉลี่ย P/E และ P/FCF) โดย MOS {{mos}} นักวิเคราะห์ 14 คน (Buy) ตั้งเป้าเฉลี่ย {{analyst.target}} ส่วนปัจจัยหนุนคือ GLP-1, US Oncology Network และบายแบ็กที่หนุน EPS โดยตรง แม้ equity ติดลบจาก buyback เชิงรุก แต่ FCF TTM ~$7.1B ยืนยันความแข็งแกร่งของธุรกิจ สำหรับนักลงทุนที่ต้องการ defensive play ที่มี growth engine MCK ณ ราคานี้เต็มมูลค่าแล้ว รอจังหวะปรับฐานก่อนทยอยสะสมเพิ่ม",
     "strategy": "ราคาปัจจุบัน {{px}} อยู่ใน \"โซนเต็มมูลค่าแล้ว\" (สูงกว่า FV {{fv}}) — รอจังหวะปรับฐานลงมาใกล้ FV หรือต่ำกว่าก่อนทยอยสะสมเพิ่ม โซนน่าสนใจยิ่งขึ้นที่ MOS 20% ({{mos20}}) ลด position ถ้าราคาเข้าใกล้เป้านักวิเคราะห์ หรือ P/E ขยับเกินช่วงประวัติโดยไม่มี EPS growth รองรับ",
     "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคา ณ {{priceDate}}), StockAnalysis.com (EPS/Financials/Analyst), McKesson Investor Relations (FY2026 Annual Results, FY2027 Guidance), SEC EDGAR Form 8-K (FY2026 earnings release)"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูล P/E เดียว)",
+    "valHint": "เฉลี่ย 2 วิธี (P/E และ P/FCF มัธยฐานประวัติ)",
     "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), และ EPS ปรับตัวในอนาคต"
   },
   "catalysts": [
     "<b>GLP-1 Tailwind:</b> MCK เป็นผู้จัดจำหน่ายหลักของ Ozempic, Wegovy, Mounjaro — volume GLP-1 เพิ่มขึ้นทุกปีโดยตรงหนุน revenue และ EPS",
     "<b>US Oncology Network:</b> เครือข่ายคลินิกมะเร็งขนาดใหญ่ — ธุรกิจ oncology เป็นเครื่องยนต์การเติบโตที่บริษัทเน้น",
-    "<b>Share Buyback เชิงรุก:</b> จำนวนหุ้นถัวเฉลี่ยลดต่อเนื่อง (154 ล้านหุ้น FY2022 → 123 ล้านหุ้น TTM) หนุน EPS per share โดยตรง",
+    "<b>Share Buyback เชิงรุก:</b> จำนวนหุ้นถัวเฉลี่ยลดต่อเนื่อง (154 ล้านหุ้น FY2022 → 121 ล้านหุ้น TTM) หนุน EPS per share โดยตรง",
     "<b>Prescription Technology Solutions (RxTS):</b> ธุรกิจ access & adherence solutions เติบโตสม่ำเสมอ ช่วยเพิ่ม margin mix",
     "<b>Defensive Revenue Base:</b> ยา ~85% ของรายได้เป็น non-discretionary — recession-resistant ต่ำกว่า Beta ตลาด (~0.55)",
-    "<b>FCF & Balance Sheet:</b> FCF TTM ~$6.4B — คืน cash ให้ผู้ถือหุ้นได้มากในอนาคต แม้ equity ติดลบจาก buyback"
+    "<b>FCF & Balance Sheet:</b> FCF TTM ~$7.1B — คืน cash ให้ผู้ถือหุ้นได้มากในอนาคต แม้ equity ติดลบจาก buyback"
   ],
   "risks": [
     "<b>Tariff & Supply Chain:</b> นโยบาย tariff ของสหรัฐฯ อาจกระทบต้นทุนนำเข้ายา/อุปกรณ์การแพทย์ — ธุรกิจ distribution บาง margin เสี่ยงถูกกด",
@@ -249,108 +251,5 @@
     "<b>Negative Equity Risk Perception:</b> Equity ติดลบ อาจทำให้นักลงทุน conservative บางกลุ่มวางข้อจำกัดในการถือ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $37.48 (TTM diluted) × P/E 20.7x = $776 — 20.7x คือมัธยฐาน P/E 5 ปีย้อนหลัง (FY2022–FY2026, ราคาเฉลี่ยของปี ÷ EPS diluted, ช่วง 14.1–31.0x) มาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน",
-      "EPS $44.64 (FY2027E consensus) × P/E 18.8x = $840 — 18.8x = มัธยฐาน 20.7x ÷ 1.10 (discount 1 ปีตามสมมติฐานของผู้วิเคราะห์ เพราะ EPS เป็นของปีหน้า) · ตระกูล P/E มัธยฐานเดียวกับวิธี 1 นับเป็นเสียงเดียว"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$981 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$47.21"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.50"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +13%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$54.08"
-          ],
-          [
-            "P/E ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.50"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +17%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$60.03"
-          ],
-          [
-            "P/E ออก",
-            "21x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$12.50"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      803,
-      1027,
-      1261
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา MCK",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 808,
-    "fvRange": [
-      776,
-      840
-    ],
-    "legValues": [
-      null,
-      840
-    ]
-  },
-  "_sig": "sha256:4775b27e27a61dd1eaa6aaef2fd77c2e5f81a922830f63dfb4a1cf54fe7a7ea1"
+  "_sig": "sha256:6fd64fbb979cacd7cdb95406bd533c7bb1434fa687c8af26aadd49ffb0531003"
 }
