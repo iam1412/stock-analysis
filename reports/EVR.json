@@ -12,12 +12,13 @@
       "Investment Banking",
       "Pure Advisory"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-27",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "Macrotrends"
+      "Macrotrends",
+      "SEC EDGAR"
     ],
     "themeLegacy": {
       "accent": "#1C2B4A",
@@ -93,14 +94,14 @@
     }
   },
   "fundamentals": {
-    "eps": 17.71,
+    "eps": 18.26,
     "dps": 3.56,
-    "bvps": 48.22,
-    "shares": 41057778,
-    "epsForward": 19.54,
-    "roe": 39.5,
-    "revenue": 4700000000,
-    "opMargin": 22,
+    "bvps": 51.16,
+    "shares": 39380760,
+    "epsForward": 19.85,
+    "roe": 38,
+    "revenue": 4839000000,
+    "opMargin": 22.1,
     "fy": {
       "period": "FY2025",
       "revenue": 3857000000
@@ -111,26 +112,29 @@
     {
       "method": "pe",
       "label": "P/E Valuation (มัธยฐาน 5 ปี)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 19.9,
-        "multipleSource": "median5y"
+        "multipleSource": "median5y",
+        "multipleRange": [
+          7.9,
+          25.2
+        ],
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "note": "EPS TTM GAAP diluted × มัธยฐาน P/E ที่วัดได้ 5 ปีงบ (ช่วงรายปีกว้าง 7.9–25.2x)"
     },
     {
-      "method": "pe",
-      "label": "P/E ล่วงหน้า FY2026E",
+      "method": "pbv",
+      "label": "Justified P/BV",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
-        "multiple": 19.9,
-        "multipleSource": "median5y"
+        "r": 11,
+        "g": 6
       },
-      "override": {
-        "eps": 19.54,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "role": "context",
-      "note": "บริบท — ไม่รวมใน FV",
-      "family": "market"
+      "note": "(ROE − g)/(r − g) × BVPS ใช้ ROE TTM และ BVPS ล่าสุด; r 11% สะท้อนธุรกิจที่ผันผวนตามวัฏจักร M&A และ g 6% เป็นสมมติฐานระยะยาว (ตั้งใหม่รอบนี้ ให้ r − g กว้าง 5 จุด)"
     }
   ],
   "fvWeights": null,
@@ -156,19 +160,19 @@
       "analystTarget"
     ],
     "notes": {
-      "mcap": "~41.1M shares (รวมทุกคลาส)",
+      "mcap": "~39.4M shares (รวมทุกคลาส)",
       "pe": "(diluted)",
-      "peForward": "EPS FY2026E $19.54 (consensus)",
-      "pbv": "(FY2025)",
+      "peForward": "EPS FY2026E $19.85 (consensus)",
+      "pbv": "(BVPS ล่าสุด)",
       "eps": "FY2025 diluted $14.05",
-      "bvps": "FY2025 book value/share",
+      "bvps": "book value/share ล่าสุด",
       "roe": "ROE TTM (FY2025: 30.1%)",
-      "revenue": "+45.4% YoY (FY2025: $3,857M)",
+      "revenue": "TTM +36.5% เทียบ FY2025 ที่ $3,857M",
       "opMargin": "TTM (FY2025: 20.8%)",
       "yield": "{{dps}}/yr · ~$0.89/Q",
       "analystTarget": "Buy · 10 นักวิเคราะห์ (Yahoo/SA)"
     },
-    "hint": "ที่มา: Yahoo Finance · StockAnalysis.com · ข้อมูล ณ 21 ก.ย. 2569"
+    "hint": "ที่มา: Yahoo Finance · StockAnalysis.com · SEC 10-Q · ราคาปิด 24 ธ.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -178,44 +182,45 @@
     "exitMetric": "pe",
     "cases": [
       {
+        "growth": 0,
         "exitMultiple": 14,
         "divCum": 11.53,
         "desc": "M&A หดตัว ดอกเบี้ยสูง"
       },
       {
-        "growth": 15,
+        "growth": 8,
         "exitMultiple": 19,
         "divCum": 11.53,
-        "desc": "M&A ฟื้นตัว EPS ตาม consensus"
+        "desc": "M&A ฟื้นต่อในอัตราปานกลาง EPS โตใกล้ consensus"
       },
       {
-        "growth": 20,
+        "growth": 15,
         "exitMultiple": 22,
         "divCum": 11.53,
         "desc": "M&A boom + PE/sponsor deal surge"
       }
     ],
     "exitDp": 0,
-    "note": "ผลตอบแทนขึ้นกับวัฏจักร M&A อย่างมีนัยสำคัญ — Bear case สะท้อนภาวะ deal flow หดตัวและ P/E compression (EPS ไม่โต ตัวคูณ 14x) Base case ใช้ EPS โต 15%/ปี จาก {{eps}} (เทียบ consensus FY2026E $19.54 → FY2027E $22.58) และตัวคูณออก 19x ใกล้มัธยฐานย้อนหลัง Bull case เกิดเมื่อ M&A activity เร่งตัวจาก PE buyout + cross-border deal หลังดอกเบี้ยลด · ราคาเป้าเป็นสมมติฐาน ปันผลรวม 3 ปีประมาณ $11.53 (คิดจาก {{dps}}/ปี ปรับขึ้น 8%/ปี) เป็น cushion เพิ่มเติมทุก scenario"
+    "note": "ผลตอบแทนขึ้นกับวัฏจักร M&A อย่างมีนัยสำคัญ — Bear case สะท้อนภาวะ deal flow หดตัวและ P/E compression (EPS ไม่โต ตัวคูณ 14x) Base case ใช้ EPS โต 8%/ปี จาก {{eps}} (consensus FY2026E $19.85 → FY2027E $21.21 โตราว 7%) และตัวคูณออก 19x ใกล้มัธยฐานย้อนหลัง Bull case ใช้ EPS โต 15%/ปี เมื่อ M&A activity เร่งตัวจาก PE buyout + cross-border deal · ราคาเป้าเป็นสมมติฐาน ปันผลรวม 3 ปีประมาณ $11.53 ต่อหุ้น (คิดจาก {{dps}}/ปี ปรับขึ้นราว 8%/ปี) เป็น cushion เพิ่มเติมทุก scenario"
   },
   "analyst": {
-    "target": 364,
-    "n": null,
+    "target": 347.7,
+    "n": 10,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคารายเดือนของ EVR เริ่มที่ $294.56 ใน ต.ค. 2568 ขึ้นไปสูงสุดของกราฟที่ $353.27 ใน ม.ค. 2569 แล้วแกว่งในช่วง $286–$341 ก่อนอ่อนตัวลงต่อเนื่องตั้งแต่ ก.ค. 2569 จนราคาปัจจุบัน {{px}} ซึ่งต่ำกว่าจุดสูงสุดของกราฟกว่าหนึ่งในสี่ และอยู่ใกล้ขอบล่างของกรอบ 52 สัปดาห์ ($258.61–$388.71) ขณะที่ผลประกอบการ TTM ยังเติบโต (รายได้ +45.4% YoY, EPS TTM {{eps}} เทียบ FY2025 $14.05) — ราคาจึงถูกกดด้วยตัวคูณที่ลดลง ไม่ใช่กำไรที่ลดลง ส่วนต่างจากมูลค่าเหมาะสม {{fv}} คือ {{mos}}",
-    "valuation": "<b>FV รอบนี้ตั้งบนตระกูลสมมติฐานเดียว (P/E × มัธยฐานย้อนหลัง)</b> — ขา Justified P/BV และ P/E ล่วงหน้าแบบเดิมถูกถอดออก: Justified P/BV ไวต่อ (r−g) มากเมื่อ r−g เหลือ 2 จุด (เปลี่ยน g ครึ่งจุดขยับค่าเป็นร้อยดอลลาร์) และ ROE ที่ใช้เดิมไม่ตรงกับงบล่าสุด (FY2025 30.1%, TTM 39.5%) จึงไม่นำมาเป็นขา · ขา P/E ล่วงหน้าเดิมใช้ 20x กับ EPS consensus ซึ่งเป็น P/E ตระกูลเดียวกันจึงนับซ้ำไม่ได้ · เป้านักวิเคราะห์เฉลี่ย ~$364 (Buy, 10 คน) ใช้เป็นบริบทเปรียบเทียบเท่านั้น ไม่ใช่ขาของ FV · ความไว: ทุก 1x ของ P/E เป้าหมายขยับ FV ราว $17.7 (ที่ 15x FV ≈ $266 ใกล้ราคาตลาด → MOS แทบเป็นศูนย์) ดังนั้น MOS ที่เห็นขึ้นกับว่าตัวคูณกลับไปหามัธยฐาน 5 ปีหรือไม่ · P/E ล่วงหน้า FY2026E ปัจจุบันอยู่ราว 13.4x เป็นบริบท ไม่ใช่ที่มาของเป้า",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} ({{mos}}) และหลุดลงมาต่ำกว่าโซน MOS 20% ({{mos20}}) แล้ว แต่ยังเหนือโซน MOS 30% ({{mos30}}) — ตัวเลขนี้ตั้งบนตระกูล P/E เดียว (ตัวคูณต้องกลับไปหามัธยฐาน 19.9x) ผู้ที่ต้องการส่วนเผื่อลึกกว่านี้ควรรอราคาใกล้ {{mos30}} ส่วนผู้ที่เชื่อว่าตัวคูณจะกลับเข้าหาประวัติอาจทยอยสะสมได้ในระดับปัจจุบัน",
-    "mos": "MOS สูง — ราคาต่ำกว่า FV เกินโซน 20% แต่ FV มาจากตระกูล P/E เดียว จึงควรอ่านคู่กับความไวของตัวคูณ",
+    "chart": "ราคารายเดือนของ EVR เริ่มที่ $294.56 ต่อหุ้นใน ต.ค. 2568 ขึ้นไปสูงสุดของกราฟที่ $353.27 ใน ม.ค. 2569 ก่อนแกว่งตัวและอ่อนลงในช่วงครึ่งหลังของปี ราคาปัจจุบัน {{px}} อยู่ในครึ่งล่างของกรอบ 52 สัปดาห์ ($245.47–$388.71 ต่อหุ้น) ขณะที่ผลประกอบการ TTM ยังเติบโต (รายได้ TTM สูงกว่า FY2025 36.5%, EPS TTM {{eps}} เทียบ FY2025 $14.05) ส่วนต่างจากมูลค่าเหมาะสม {{fv}} คือ {{mos}}",
+    "valuation": "<b>FV รอบนี้เฉลี่ยจากสองตระกูลสมมติฐาน</b>: P/E × มัธยฐานย้อนหลัง 5 ปี (ยึดตลาด) และ Justified P/BV (r 11%, g 6%) ซึ่งนำกลับมาใช้โดยให้ r − g กว้าง 5 จุด และใช้ ROE/BVPS จากงบล่าสุด · ความไว: ขยับ r ±0.5 จุด ทำให้ขา P/BV เปลี่ยนราว −9% ถึง +11% และถ้าใช้ ROE เฉลี่ย 5 ปีงบราว 31% แทน TTM 38% ขานี้จะลดลงราวหนึ่งในห้า · ทุก 1x ของ P/E เป้าหมายขยับขา P/E ราว 5% · เป้านักวิเคราะห์เฉลี่ย $347.70 ต่อหุ้น (Buy, 10 คน) ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV",
+    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}}) ใกล้โซน MOS 20% ({{mos20}}) แต่ยังไม่ถึง และยังเหนือโซน MOS 30% ({{mos30}}) พอสมควร ผู้ที่ต้องการส่วนเผื่อลึกกว่านี้ควรรอราคาใกล้ {{mos30}}",
+    "mos": "MOS ปานกลาง — ราคาต่ำกว่า FV แต่ยังไม่ถึงโซน 20% และ FV ไวต่อตัวคูณ P/E กับสมมติฐาน ROE, r, g",
     "verdictHeadline": "Premier Boutique Advisory — ราคายังต่ำกว่า FV ในช่วง M&A ฟื้นตัว",
-    "verdictBody": "Evercore เป็น independent investment banking advisory ชั้นนำ ด้วย pure fee model ที่ไม่มี balance-sheet risk operating leverage สูง ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}}) ขณะที่กำไร TTM ยังโตแรง (EPS {{eps}}) แต่ราคาหุ้นอ่อนลงจนตัวคูณอยู่ราว {{pe}}x เทียบมัธยฐานย้อนหลัง 19.9x — FV ตั้งบนตระกูล P/E เพียงตระกูลเดียว ความเสี่ยงหลักคือวัฏจักร M&A ที่ผันผวนและการ retain talent เหมาะกับผู้ลงทุนระยะยาวที่เชื่อว่าตัวคูณกลับเข้าหาประวัติ และรับ volatility ได้",
-    "strategy": "MOS ปัจจุบัน {{mos}} (ตระกูล P/E เดียว) — ผู้ลงทุนระยะยาวอาจทยอยสะสมที่ระดับนี้ ส่วนผู้ที่ต้องการ MOS 30% ควรรอราคาใกล้ {{mos30}} · ราคาปัจจุบันอยู่ใกล้ขอบล่างกรอบ 52 สัปดาห์ ($258.61) จึงควรกำหนดแผนรับความผันผวนไว้ล่วงหน้า",
-    "disclaimerSources": "ราคา ณ {{priceDate}}: Yahoo Finance และ StockAnalysis ตรงกัน (ต่าง 0.0% ≤2% — ผ่านเกณฑ์ cross-verify) · EPS TTM: Yahoo $17.75, StockAnalysis $17.71 (ต่าง 0.2%) — ตรงกัน · ข้อมูลงบการเงินย้อนหลัง: Macrotrends.net · แหล่งอ้างอิง: StockAnalysis.com/stocks/evr, Yahoo Finance EVR, Macrotrends.net/stocks/charts/EVR"
+    "verdictBody": "Evercore เป็น independent investment banking advisory ชั้นนำ ด้วย pure fee model และ operating leverage สูง ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}}) กำไร TTM ยังโตแรง (EPS {{eps}}) โดยตัวคูณอยู่ราว {{pe}}x เทียบมัธยฐานย้อนหลัง 19.9x ความเสี่ยงหลักคือวัฏจักร M&A ที่ผันผวนและการ retain talent เหมาะกับผู้ลงทุนระยะยาวที่รับ volatility ได้",
+    "strategy": "MOS ปัจจุบัน {{mos}} — ผู้ลงทุนระยะยาวอาจทยอยสะสมได้บางส่วน ส่วนผู้ที่ต้องการ MOS 30% ควรรอราคาใกล้ {{mos30}} · กรอบ 52 สัปดาห์กว้าง ($245.47–$388.71 ต่อหุ้น) จึงควรกำหนดแผนรับความผันผวนไว้ล่วงหน้า",
+    "disclaimerSources": "ราคา ณ {{priceDate}}: Yahoo Finance และ StockAnalysis ตรงกัน · EPS TTM: Yahoo $18.28, StockAnalysis $18.26 (ต่าง 0.1%) และสอดคล้องกับ XBRL ใน SEC 10-Q งวด 30 ก.ย. 2569 · ปันผลและการซื้อหุ้นคืน: earnings release Q3 2026 ของบริษัท (SEC EDGAR) · งบการเงินย้อนหลัง: StockAnalysis.com, Macrotrends.net"
   },
   "text": {
-    "valHint": "ตระกูลเดียว: P/E เทียบมัธยฐานย้อนหลัง",
+    "valHint": "P/E มัธยฐานย้อนหลัง + Justified P/BV",
     "chartHint": "· รายเดือน"
   },
   "catalysts": [
@@ -223,121 +228,16 @@
     "<b>Pure advisory model — high leverage:</b> รายได้ทั้งหมดเป็น fee-based ไม่มี balance-sheet risk ต้นทุนหลักคือ compensation → operating leverage สูงมากเมื่อ deal volume เพิ่ม",
     "<b>League table dominance:</b> ติด Top 5 M&A advisor ทั่วโลกอย่างสม่ำเสมอ แบรนด์ \"independent\" ดึงดูด CEO/board ที่ต้องการ conflict-free advice",
     "<b>Restructuring advisory:</b> เมื่อ M&A ซบเซา restructuring (distressed advisory) มักเพิ่มขึ้น เป็น natural hedge ในวัฏจักร",
-    "<b>Shareholder returns:</b> ปันผล ~{{dps}}/ปี (ราว $0.89/ไตรมาส) + FCF TTM $1,626M (FY2025 $1,182M) สะท้อน cash generation ที่แข็งแกร่ง",
-    "<b>กำไรและรายได้ TTM เติบโตแรง:</b> รายได้ TTM $4,710M (+45.4% YoY) กำไรสุทธิ $745M (FY2025 $592M) — ตัวเลขงบยืนยันว่ากิจกรรมดีลแข็งแกร่ง"
+    "<b>Shareholder returns:</b> บริษัทประกาศปันผลรายไตรมาส $0.89 ต่อหุ้น (รวมราว {{dps}}/ปี) และรายงานว่า 9 เดือนแรกปี 2026 ซื้อหุ้นคืน 2.8 ล้านหุ้น มูลค่า $886.0M (earnings release Q3 2026) · FCF TTM $1,725M (FY2025 $1,182M)",
+    "<b>กำไรและรายได้ TTM เติบโตแรง:</b> รายได้ TTM $4,839M (สูงกว่า FY2025 36.5%) กำไรสุทธิ $761M (FY2025 $592M) — ตัวเลขงบยืนยันว่ากิจกรรมดีลแข็งแกร่ง"
   ],
   "risks": [
     "<b>M&A cycle sensitivity (ความเสี่ยงหลัก):</b> รายได้ผันผวนตาม deal volume สูง — รายได้ลด 15.9% ในปี 2022 และ 12.2% ในปี 2023 (งบ 5 ปี) — ตัวคูณและกำไรหดพร้อมกันได้",
     "<b>Talent retention:</b> human-capital firm — banker ดาวเด่นอาจลาออกพาลูกค้าไปด้วย; compensation war กับ Goldman Sachs, Morgan Stanley รุนแรงขึ้น",
     "<b>Competition จาก bulge bracket:</b> Goldman, JPMorgan มีทรัพยากรมากกว่า และยังแข่ง advisory ธุรกรรมใหญ่; Lazard, PJT Partners เป็นคู่แข่ง pure boutique",
-    "<b>Valuation premium ต้องรักษาไว้:</b> ซื้อขาย ~5.4x book — ถ้า ROE ลดลงหรือ growth ชะลอ multiple จะ de-rate ได้เร็ว",
+    "<b>Valuation premium ต้องรักษาไว้:</b> ซื้อขายราว 5.5x book — ถ้า ROE ลดลงหรือ growth ชะลอ multiple จะ de-rate ได้เร็ว",
     "<b>Regulatory/geopolitical:</b> deal บางรายการถูกบล็อกโดย antitrust หรือ geopolitics (เช่น China-related M&A) กระทบ advisory fee"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $17.71 (TTM diluted) × P/E 19.9x — 19.9x คือมัธยฐานย้อนหลัง FY2021–FY2025 ของ EVR เอง (ราคาเฉลี่ยรายปี ÷ EPS diluted; ช่วง 7.9–25.2x) ไม่ได้มาจาก P/E ปัจจุบัน",
-      "EPS $19.54 × P/E 19.9x — ตระกูล P/E เดียวกับวิธีที่ 1 (ตัวคูณมัธยฐานเดิม) จึงไม่นับเป็นเสียงที่สอง · แสดงเพื่อเทียบกรอบบนเท่านั้น"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$364 (Buy · 10 นักวิเคราะห์)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS คงที่ 0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$17.71"
-          ],
-          [
-            "P/E ออก",
-            "14x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.53"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$26.93"
-          ],
-          [
-            "P/E ออก",
-            "19x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.53"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +20%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$30.60"
-          ],
-          [
-            "P/E ออก",
-            "22x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.53"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      248,
-      512,
-      673
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา EVR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 352,
-    "fvRange": [
-      317,
-      388
-    ],
-    "cards": {
-      "revenueFy": {
-        "v": "$3,857M",
-        "d": "+29.4% YoY (FY24: $2,980M)"
-      }
-    }
-  },
-  "_sig": "sha256:5c15f273710f74be70940615c3ce941140ff26fa2c8b8e64f01c567257a2f1d5"
+  "_sig": "sha256:4a97206b01ab864cb2a6f1ee79ef3664d81eead10299d87e23be34fd9d0f509f"
 }
