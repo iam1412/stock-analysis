@@ -14,6 +14,8 @@
  * ที่มาไม่ใช่ 2 แหล่ง: นี่คือแหล่ง Yahoo 1 แหล่ง — agent ยัง cross-verify ราคา/EPS กับแหล่งอิสระที่ 2 ตามกติกาเดิม
  */
 const { fetchChart, buildChartData, niceBounds, annualChg, toYahooSymbol, styledRD, detectMixedBasis, THAI_MONTHS } = require('./update-prices.js');
+const { isIntradayQuote } = require('./update-prices.js');
+const { closingQuote } = require('./price-cron-data.js');
 const MK = require('./v3/market.js');   // Plan 3 (R3): ตัวสร้าง market ตัวเดียว (cron ใช้ตัวเดียวกัน)
 
 const UP = { bg: 'var(--green-soft)', col: '#137333' };
@@ -45,7 +47,9 @@ async function main() {
   if (!symbol) { console.error('ใช้: node tools/fetch-facts.js SYMBOL [--th]'); process.exit(1); }
 
   const currency = th ? 'THB' : 'USD';
-  const q = await fetchChart(toYahooSymbol(symbol, currency));
+  const ticker = toYahooSymbol(symbol, currency);
+  const q = await closingQuote(th ? 'TH' : 'US', ticker, (interval) => fetchChart(ticker, 0, interval), isIntradayQuote);
+  if (!q) throw new Error(`${symbol}: ยืนยันราคาปิดล่าสุดไม่ได้`);
 
   // ★ ซีรีส์ผสมสองฐาน (split ที่ Yahoo ยังไม่ปรับย้อนหลัง) → **หยุด ไม่พิมพ์กราฟเลย**
   // ถ้าพิมพ์ออกไป agent จะคัดลอกลงรายงานตรง ๆ (นั่นคือหน้าที่ของบล็อกนี้) แล้วได้หน้าผาปลอม

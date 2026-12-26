@@ -15,7 +15,6 @@ const path = require('path');
 const { run, must, ROOT } = require('./sh.js');
 const S = require('./state.js');
 const { footerDate, ageDays, todayBangkok } = require('./footer-date.js');
-const { usSessionOpen, setSessionOpen } = require('./market.js');
 const { triage, prePatchList, llmList, STALE_DAYS, parseLightRule } = require('./triage.js');
 const { readStockMeta } = require('../report-meta.js');
 const RS = require('../report-source.js');   // ใบ v2 + v3 (Plan 2b)
@@ -140,8 +139,8 @@ function patchTargets(rows, m) {
     const c = cur.get(sym);
     if (c == null) { out.skippedNoReport.push(sym); continue; }
     const th = c === 'THB';
-    if (!m.allowIntraday && !th && m.usOpen) { out.skippedUS.push(sym); continue; }
-    if (!m.allowIntraday && th && m.setOpen) { out.skippedTH.push(sym); continue; }
+    if (!m.closed && !m.allowIntraday && !th && m.usOpen) { out.skippedUS.push(sym); continue; }
+    if (!m.closed && !m.allowIntraday && th && m.setOpen) { out.skippedTH.push(sym); continue; }
     out.target.push(sym); if (v3.has(sym)) out.v3.push(sym);   // ใบ v3 (Plan 4b · #66): update-prices --write --force เขียนจริง + gate ใต้ lock เอง (Plan 3) — ไม่ต้อง check-reports/ไม่มีไฟล์ให้คืน
   }
   return out;
@@ -291,7 +290,7 @@ function manualSteps(rows) {
 
 /** flag ของ update-prices ที่ preflight ใช้ pre-patch — --force ข้าม decide()/intraday/freeze · --strict-gate (Plan 4b I-1):
  *  ใบ v3 ที่ checkDoc ตกจะไม่ถูกเขียน (ไม่งั้น --force เขียนทับทั้งที่ gate ตก → ship --prepatch verify ตกทั้งชุด) */
-const PREPATCH_FLAGS = ['--write', '--force', '--strict-gate'];
+const PREPATCH_FLAGS = ['--write', '--force', '--strict-gate', '--closed'];
 /** ขั้น pre-patch ของ preflight (แยกออกมาให้เทสฉีด run/must/save/log ได้ — M-4) · แก้ `s.stocks` และ `rows` ในที่
  *  ใบ v2: check-reports เฉพาะใบ v2 → ตก = prePatchRejected + git checkout -- reports/<SYM>.html
  *  ใบ v3 (Plan 4b · #66): gate อยู่ใน update-prices แล้ว (--strict-gate · IO.writeMarket + checkDoc ใต้ lock — ตก = ไม่เขียน + flag)
@@ -300,7 +299,8 @@ const PREPATCH_FLAGS = ['--write', '--force', '--strict-gate'];
 function prePatchStep(t, rows, s, today, deps) {
   const d = { run, must, save: S.save, log: (x) => console.log(x), out: (x) => process.stdout.write(x), ...(deps || {}) };
   d.log(`\n▶ pre-patch ราคา ${t.target.length} ตัวใน process เดียว (lock กันคิวเพี้ยนแล้ว — WS4)`);
-  const r = d.run('node', ['tools/update-prices.js', ...PREPATCH_FLAGS, ...t.target]);
+  const flags = t.allowIntraday ? PREPATCH_FLAGS.filter((f) => f !== '--closed') : PREPATCH_FLAGS;
+  const r = d.run('node', ['tools/update-prices.js', ...flags, ...t.target]);
   d.out(r.out);
   if (r.code !== 0) throw new Error('pre-patch ล้ม: ' + (r.err || r.out).slice(-1000));
   const v2T = t.target.filter((x) => !t.v3.includes(x));
@@ -371,9 +371,8 @@ function preflight(opts) {
   s.startedAt = roundStart(rows, s.startedAt || null, today, s.stocks);   // ★ ก่อน upsertRow — ต้องเทียบกับแถวที่ state จำไว้
   for (const r of rows) s.stocks[r.symbol] = upsertRow(s.stocks[r.symbol], r);
   S.save(s);   // บันทึก snapshot ก่อน pre-patch — patch ล้มก็ต้องเหลือราคาเดิมให้ postcheck ใช้
-  const t = patchTargets(rows, { usOpen: usSessionOpen(), setOpen: setSessionOpen(), allowIntraday: !!o.allowIntraday });
-  if (t.skippedUS.length) console.log(`\n⏳ ตลาด US เปิดอยู่ — ไม่ pre-patch ${t.skippedUS.join(' ')} (ราคา intraday · --force ข้าม guard ของ update-prices เอง — บทเรียน 9 ก.ย. 69) · ต้องการจริงใส่ --allow-intraday`);
-  if (t.skippedTH.length) console.log(`\n⏳ SET เปิดอยู่ — ไม่ pre-patch ${t.skippedTH.join(' ')} · --allow-intraday ถ้าจงใจ`);
+  const t = patchTargets(rows, { closed: !o.allowIntraday, allowIntraday: !!o.allowIntraday });
+  t.allowIntraday = !!o.allowIntraday;
   if (t.skippedNoReport.length) console.log(`\n⚠ ไม่มีไฟล์รายงาน — ไม่ pre-patch ${t.skippedNoReport.join(' ')} (ลบไปแล้ว? รัน node tools/tag-apply.js --prune แล้วปล่อยให้ cron ตัด flag ทิ้ง)`);
   if (t.target.length && !o.noPatch) prePatchStep(t, rows, s, today);
   else if (t.target.length) console.log(`\n(--no-patch) คำสั่งที่จะรัน: node tools/update-prices.js ${PREPATCH_FLAGS.join(' ')} ${t.target.join(' ')}`);

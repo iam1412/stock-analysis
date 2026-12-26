@@ -40,6 +40,14 @@ const strip = (d) => { const { market, _sig, ...x } = d; return x; };
   t.eq([p.reportPrice, p.marketPrice, p.diffPct], [71.33, 73.46, 3], 'happy: log/commit-body numbers'); }
 { const p = plan(real(), quote(73, { week52Low: undefined }));
   t(p.kind === 'write' && JSON.stringify(p.next.market.range52w) === JSON.stringify(real().market.range52w), 'Yahoo 52wk missing → prev range52w kept, still writes (no E51)'); }
+{
+  const report = real();
+  const previousClose = quote(71, { marketTime: Date.UTC(2026, 8, 18, 20) / 1000, historical: true });
+  const standard = plan(report, previousClose);
+  const correction = plan(report, previousClose, { replaceIntraday: true, force: true, strictGate: true });
+  t(standard.stale && correction.kind === 'write' && correction.next.market.priceDate === '2026-09-18',
+    'Only explicit analysis prep can replace a stored intraday date with the verified preceding close');
+}
 
 // ── R5: ไม่มี session ใหม่ ──
 { const T21 = Date.UTC(2026, 8, 21, 20, 0, 0) / 1000;
@@ -231,15 +239,14 @@ t.eq([{ kind: 'write' }, { kind: 'unchanged' }, { kind: 'freeze', flag: { reason
 { const src = fs.readFileSync(path.join(ROOT, 'tools', 'update-prices.js'), 'utf8');
   t(!src.includes('/\\.html$/i.test(f)'), '#49 residue closed: no .html-only readdir filter left in update-prices.js');
   t(!/\bv3Guard\b|\bv3SweepNotice\b|\bv3Refusal\b/.test(src), 'v3Guard/v3Refusal/v3SweepNotice removed from update-prices.js');
-  t(src.includes('evaluatedOf(entries, intraday, staleV3.filter((s) => !deadSyms.has(s)))') && src.includes('if (r.stale) staleV3.push(symbol)'), 'T3-N1/R1: main leaves stale v3 symbols out of evaluated unless the canary confirmed them dead');
+  t(src.includes('evaluatedOf(entries, intraday, [...staleV3, ...deferred].filter((s) => !deadSyms.has(s)))') && src.includes('if (r.stale) staleV3.push(symbol)'), 'T3-N1/R1: main leaves stale v3 symbols out of evaluated unless the canary confirmed them dead');
   t(src.includes('const rv = readV3Doc(fp, symbol);') && !src.includes('try { doc = IO.read(fp); }'), 'm3: main reads v3 files through readV3Doc (no bare IO.read in the loop)'); }
 
-// ── Plan 3 Task 4 — update-prices.yml นับใบ v3 ในชื่อ commit (R7) ──
-{ const yml = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'update-prices.yml'), 'utf8');
-  t(yml.includes("git diff --cached --name-only -- 'reports/*.html' 'reports/*.json'"), 'update-prices.yml: commit count n includes reports/*.json');
-  t(!/ลง reports\/\*\.html ทุกวัน/.test(yml), 'update-prices.yml: header comment no longer says .html only');
-  t(yml.startsWith('# Cron อัปเดตราคาหุ้น + วันที่ราคา ทุกวัน (04:00 น. ไทย วันถัดไป — เดิม 07:17 น. ไทย)\n'
-    + '#   ใบ v2 = reports/*.html (report-data.values) · ใบ v3 = reports/*.json (market.* อย่างเดียว ผ่าน IO.writeMarket — Plan 3 · spec §7)\n'),
-    'update-prices.yml: the new header (v2 .html + v3 .json lanes) is present as the first two lines'); }
+{
+  const yml = fs.readFileSync(path.join(ROOT, '.github/workflows/update-prices.yml'), 'utf8');
+  const ship = fs.readFileSync(path.join(ROOT, 'tools/ship-price-cron.sh'), 'utf8');
+  t(yml.includes('bash tools/ship-price-cron.sh') && ship.includes("git diff --cached --name-only -- 'reports/*.json'"),
+    'workflow counts changed v3 reports in the commit subject');
+}
 
 t.done();

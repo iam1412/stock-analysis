@@ -25,7 +25,9 @@
  * ตารางงบ: หน้าไหนล่มก็ข้ามแถวของหน้านั้นเงียบ ๆ (พิมพ์เท่าที่ได้ ไม่ crash)
  * ticker ที่ Yahoo เปลี่ยนชื่อ → ใช้ tools/symbol-map.json อัตโนมัติ (ผ่าน toYahooSymbol)
  */
-const { toYahooSymbol } = require('./update-prices.js');
+const { toYahooSymbol, fetchChart, isIntradayQuote } = require('./update-prices.js');
+const { closingQuote } = require('./price-cron-data.js');
+const { latestClosed } = require('./price-sessions.js');
 const { entryFor } = require('./symbol-map.js');
 
 const H = { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' };
@@ -106,11 +108,19 @@ async function fromStockAnalysis(symbol, th) {
     } catch (e) { lastErr = e; continue; }
     const info = resolveKeys(findObj(j.nodes, ['eps', 'peRatio', 'target']),
       ['eps', 'peRatio', 'forwardPE', 'dividend', 'dps', 'dividendYield', 'target', 'analysts', 'earningsDate', 'marketCap', 'payoutRatio']);
-    const quote = resolveKeys(findObj(j.nodes, ['p', 'h52', 'l52']), ['p', 'cl', 'u', 'h52', 'l52']);
+    const quote = resolveKeys(findObj(j.nodes, ['p', 'h52', 'l52']), ['p', 'cl', 'u', 'h52', 'l52', 'td', 'ms']);
     if (!('eps' in info)) { lastErr = new Error('หา info object (eps/peRatio/target) ในผลลัพธ์ไม่เจอ — โครง payload อาจเปลี่ยน'); continue; }
     return { src: pathPart, info, quote };
   }
   throw lastErr;
+}
+
+function stockAnalysisClose(quote, market, expected) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(quote?.td)) return null;
+  if (quote.td === expected && quote.ms === 'closed') return asNum(quote.p);
+  if (quote.td > expected && latestClosed(market, Date.parse(`${quote.td}T06:00:00Z`)) === expected)
+    return asNum(quote.cl);
+  return null;
 }
 
 // ---------- แหล่งเสริม 1: /statistics/ = หุ้นคงเหลือจริง + market cap (คนละนิยามกับแถว Shares ใน [3]) ----------
@@ -616,11 +626,16 @@ async function main() {
   const symbol = (args.find((a) => !a.startsWith('--')) || '').toUpperCase();
   if (!symbol) { console.error('ใช้: node tools/fetch-fundamentals.js SYMBOL [--th] [--json]'); process.exit(1); }
   const ysym = toYahooSymbol(symbol, th ? 'THB' : 'USD');
+  const closed = args.includes('--closed'), market = th ? 'TH' : 'US', now = Date.now();
+  const session = closed ? latestClosed(market, now) : null;
 
   let y = null, yErr = null, s = null, sErr = null, stats = null, statsErr = null;
   let fc = null;   // [2c] /forecast/ — หน้าเสริม ล่มแล้วข้ามได้
+  let yahooClose = null;
   const finPages = [null, null, null]; let finErr = null;
   await Promise.all([
+    ...(closed ? [closingQuote(market, ysym, (interval) => fetchChart(ysym, 0, interval), isIntradayQuote, now)
+      .then((q) => { yahooClose = q; }).catch((e) => console.error(`⚠ Yahoo closing price: ${e.message}`))] : []),
     fromYahoo(ysym).then((v) => { y = v; }).catch((e) => { yErr = e.message; }),
     fromStockAnalysis(symbol, th).then((v) => { s = v; }).catch((e) => { sErr = e.message; }),
     fromStatistics(symbol, th).then((v) => { stats = v; }).catch((e) => { statsErr = e.message; }),
@@ -628,6 +643,9 @@ async function main() {
     ...FIN_SUBS.map((sub, i) =>
       fetchFinPage(symbol, th, sub).then((v) => { finPages[i] = v; }).catch((e) => { finErr = finErr || e.message; })),
   ]);
+  if (closed && yahooClose) y = { ...y, price: yahooClose.price };
+  else if (closed && y) y.price = null;
+  if (closed && s) s.quote = { ...s.quote, p: stockAnalysisClose(s.quote, market, session), u: `ปิด ${session}` };
   if (args.includes('--json')) {   // sidecar ของ prep (Plan 2b · spec §6.4) — JSON บรรทัดเดียว ไม่พิมพ์ตาราง/บรรทัดเทียบ
     const snap = snapshotJson({ y, s, stats, pages: finPages, yErr, sErr, statsErr, finErr });
     for (const [k, e] of Object.entries(snap.errors)) if (e) console.error(`✗ ${k}: ${e}`);   // stderr — stdout คง JSON ล้วน
@@ -636,6 +654,7 @@ async function main() {
   }
 
   console.log(`=== FUNDAMENTALS ${symbol} (${th ? 'TH' : 'US'}) — 2 แหล่งอิสระสำหรับ cross-verify (SKILL STEP 2) ===`);
+  if (closed) console.log(`ราคาอ้างอิง: ราคาปิด ${session}`);
   if (y) {
     console.log(`[1] Yahoo quoteSummary (${ysym}):`);
     console.log(`    price=${fmt(y.price)} epsTTM=${fmt(y.epsTTM)} epsFwd=${fmt(y.epsFwd)} PE=${fmt(y.pe, 1)} fwdPE=${fmt(y.fwdPE, 1)}` +
@@ -695,6 +714,7 @@ async function main() {
 }
 
 module.exports = {
+  stockAnalysisClose,
   statsFromPayload, statNum, tableEpsTTM, epsTableLine, epsReconcile, epsBasisNote, statsLines, yieldLine,
   // cookie/crumb ของ Yahoo — tools/earnings-calendar.js ใช้ต่อ (ขอครั้งเดียวต่อรอบ)
   yahooSession,

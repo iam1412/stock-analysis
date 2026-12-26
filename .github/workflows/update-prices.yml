@@ -1,27 +1,19 @@
-# Cron อัปเดตราคาหุ้น + วันที่ราคา ทุกวัน (04:00 น. ไทย วันถัดไป — เดิม 07:17 น. ไทย)
-#   ใบ v2 = reports/*.html (report-data.values) · ใบ v3 = reports/*.json (market.* อย่างเดียว ผ่าน IO.writeMarket — Plan 3 · spec §7)
-# รายละเอียด: docs/price-refresh.md · ตัวรัน: tools/update-prices.js (deterministic ไม่มี LLM)
-# push เข้า main → Cloudflare Workers Builds deploy เว็บให้เองตามปกติ
+# Cron ราคาปิดหุ้นไทยและสหรัฐฯ (04:17 น. ไทย วันถัดไป)
+# GitHub Actions ดึงราคาปิด → ตรวจชุดเต็ม → push main → Cloudflare Workers Builds
 name: price-refresh
 
 on:
   schedule:
-    # 21:00 UTC = 04:00 Asia/Bangkok วันถัดไป — เลื่อนจาก 00:17 UTC เดิม (open-item #33)
-    # ★ ห้ามขยับให้เร็วกว่า 21:00 และห้ามขยับให้ช้ากว่านี้ — 21:00 คือจุดเดียวที่ปลอดภัยทั้งสองด้าน:
-    #   ขอบล่าง 21:00 UTC = 16:00 ET ในฤดู EST (US close ครอบทั้ง EDT/EST) · guard isIntradayQuote เป็น
-    #     `now < regularEnd` แบบ strict ⇒ ที่ 21:00 เป๊ะยังนับเป็นราคาปิด ไม่ต้องเสีย buffer
-    #     (open-items #33 เสนอ 20:30 UTC = 15:30 ET ในฤดู EST = กลาง session US ⇒ ได้ราคา intraday — ห้ามใช้)
-    #   ขอบบน 02:55 UTC ไม่ใช่ 03:00 — SET เปิดสุ่ม 09:55–10:00 น. ไทย แต่ Yahoo ตั้ง regular.start ไว้ 10:00 เป๊ะ
-    #   หักเวลารันอีก ~8 นาที — ลูป RS.list (.html + .json เรียงตามชื่อไฟล์) กระจายหุ้นไทยตลอด A–Z + FETCH_DELAY_MS 450 ⇒ ตัวท้าย
-    #     (T*/U*/V*/W*) ถูก fetch ที่ createdAt + ~8 นาที (วัดจาก log รอบ 13 ก.ย. 69: จบลูป +7 นาที 38 วิ)
-    # ⇒ รับ skew ได้สูงสุด 5.78 ชม. · GitHub ไม่รันตรงเวลา config: skew ปัจจุบัน (2–13 ก.ย. 69) = 4.30–4.61 ชม.
-    #   ⇒ เริ่มรันจริง ~01:18–01:37 UTC, fetch หุ้นไทยตัวท้ายจบ ~01:26–01:45 UTC ⇒ margin 70–89 นาที
-    # ⚠️ skew ไม่คงที่และไม่มี config ใดปลอดภัย 100% — dead-ticker-canary.yml ในรีโปนี้วัดได้ 5.59 ชม.
-    #   (14 ก.ย. 69 · margin เหลือ 12 นาที) และ 6.35 ชม. (31 ส.ค. 69 · ทะลุ ceiling) · update-prices เองเคยขึ้น
-    #   5.41 ชม. (30 ส.ค.–1 ก.ย.) และ 6.9–11.2 ชม. 3 วันติด (27–29 ส.ค.) ⇒ ต้องวัด skew ซ้ำเป็นระยะ
-    #   รายละเอียด/ตัวเลขเต็ม: docs/price-refresh.md §ภาพรวม
-    - cron: '0 21 * * *'
-  workflow_dispatch: {}
+    # Leave 17 minutes after the latest US regular close and avoid the top of the hour.
+    # Exchange calendars and historical daily bars handle starts during the next session.
+    - cron: '17 21 * * *'
+  workflow_dispatch:
+    inputs:
+      market:
+        description: Market to refresh
+        type: choice
+        options: [all, TH, US]
+        default: all
 
 permissions:
   contents: write
@@ -38,6 +30,7 @@ concurrency:
 
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -47,44 +40,14 @@ jobs:
         with:
           node-version: 20
 
-      - name: Unit test ตัวอัปเดต (offline canary)
-        run: npm run test:prices
-
-      - name: ดึงราคา + patch รายงาน
-        env:
-          PRICE_COMMIT_BODY: /tmp/price-commit-body.txt
-        run: node tools/update-prices.js --write
-
-      - name: Build + คงวันที่วิเคราะห์เดิม (ราคา refresh ไม่ใช่ re-analysis)
-        run: |
-          npm run build
-          node tools/preserve-dates.js
-          npm run build
-
-      - name: Quality gate ประตู cron (verify:cron — เฉพาะสิ่งที่ cron แตะ · verify เต็มรันใน ci-verify หลัง push)
-        run: npm run verify:cron
-
-      - name: Commit + push
+      - name: Refresh, verify and publish closing prices
         id: commit_push
+        env:
+          PRICE_MARKET: ${{ inputs.market || 'all' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # scope: cron แตะแค่รายงาน + manifest + flags — กันไฟล์แปลกปลอมที่ step ก่อนหน้าเผลอเขียนลง repo root หลุดขึ้น main
-          git add reports reports.json price-flags.json
-          if git diff --cached --quiet; then echo "ไม่มีอะไรเปลี่ยน — ข้าม commit"; exit 0; fi
-          # นับทั้งใบ v2 (.html) และใบ v3 (.json · Plan 3) — ชื่อ commit ต้องตรงจำนวนหุ้นที่ราคาเปลี่ยนจริง
-          n=$(git diff --cached --name-only -- 'reports/*.html' 'reports/*.json' | wc -l | tr -d ' ')
-          # log ต่อหุ้น (เก่า→ใหม่ + freeze) เข้า commit body — ถาวรใน git history
-          { echo "price: refresh ${n} symbols ($(TZ=Asia/Bangkok date +%Y-%m-%d))"; echo ""; cat /tmp/price-commit-body.txt 2>/dev/null || true; } > /tmp/price-commit-msg.txt
-          git commit -F /tmp/price-commit-msg.txt
-          for i in 1 2 3; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
-            echo "push ชนกับ session อื่น — retry ($i/3)"
-            git rebase --abort 2>/dev/null || true
-            sleep 20
-          done
-          echo "push ไม่สำเร็จหลัง retry 3 รอบ — ปล่อยให้รอบ cron ถัดไปจัดการ"
-          exit 1
+          bash tools/ship-price-cron.sh
 
       - name: อัปเดต issue คิว re-analysis (price-flags)
         # อัปเดตเฉพาะตอน price-flags.json ใหม่ "ไปถึง main" จริง — เช็ค outcome ของ step commit_push
@@ -96,8 +59,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TITLE="Price-refresh flags — หุ้นรอ re-analysis"
-          num=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number' || echo "")
-          count=$(node -e 'try{console.log(require("./price-flags.json").length)}catch(e){console.log(0)}')
+          num=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          git fetch --no-tags origin main
+          export FLAGS_FILE="$RUNNER_TEMP/published-price-flags.json"
+          git show FETCH_HEAD:price-flags.json > "$FLAGS_FILE"
+          count=$(node -e 'const flags = require(process.env.FLAGS_FILE); if (!Array.isArray(flags)) process.exit(1); console.log(flags.length)')
           if [ "$count" = "0" ]; then
             if [ -n "$num" ]; then gh issue close "$num" --comment "คิวเคลียร์หมดแล้ว ✅ (ปิดอัตโนมัติโดย price-refresh)"; fi
             exit 0

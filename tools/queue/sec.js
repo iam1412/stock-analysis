@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path');
 const S = require('./state.js');
 const EC = require('../earnings-calendar.js');
-const UA = () => (process.env.SEC_USER_AGENT || '').trim() || 'stock-report-updater/1.0';
+const UA = () => (process.env.SEC_USER_AGENT || '').trim() || 'Gaohoon Research https://gaohoon.com';
 const GAP_MS = 145, DAY = 86400000;   // ≤7 คำขอ/วินาที (SEC จำกัด 10)
 // รหัส 8-K ที่ทำให้ตัวเลขต่อหุ้น/ตัวบริษัทเปลี่ยน — 1.01 (สัญญา) กว้างเกินไป ไม่นับ
 const ITEMS = { '1.03': 'ล้มละลาย', '2.01': 'ซื้อ/ขาย/แยกกิจการเสร็จ', '3.01': 'แจ้งเพิกถอน', '4.02': 'งบเดิมเชื่อถือไม่ได้', '5.01': 'เปลี่ยนผู้มีอำนาจควบคุม' };
@@ -20,8 +20,15 @@ async function getJson(url) {
 function filings(sub, since) {
   const r = sub.filings.recent; let st = null; const events = [];
   r.form.forEach((f, i) => {
-    if (/^10-(K|Q|KT)$/.test(f) && (!st || r.filingDate[i] > st.filed)) st = { form: f, filed: r.filingDate[i], period: r.reportDate[i] };
-    if (f === '8-K' && r.filingDate[i] > since) for (const k of String(r.items[i] || '').split(',').map((x) => x.trim())) if (ITEMS[k]) events.push({ date: r.filingDate[i], item: k, what: ITEMS[k] });
+    if (/^10-(K|Q|KT)(\/A)?$/.test(f) && r.reportDate[i] &&
+        (!st || r.reportDate[i] > st.period || (r.reportDate[i] === st.period && r.filingDate[i] > st.filed))) {
+      st = { form: f, filed: r.filingDate[i], period: r.reportDate[i] };
+    }
+    if (/^10-(K|Q|KT)\/A$/.test(f) && r.filingDate[i] >= since)
+      events.push({ date: r.filingDate[i], item: f, what: 'แก้ไขงบที่ยื่นแล้ว' });
+    if (/^8-K(\/A)?$/.test(f) && r.filingDate[i] >= since)
+      for (const k of String(r.items?.[i] || '').split(',').map((x) => x.trim()))
+        if (ITEMS[k]) events.push({ date: r.filingDate[i], item: k, what: ITEMS[k] });
   });
   return st ? { statement: st, events } : null;
 }
@@ -43,20 +50,41 @@ const round = (x, n) => (x == null ? null : Math.round(x * 10 ** n) / 10 ** n);
 /** → { statement, events, eps, netIncome, revenue } | null (ไม่ใช่ผู้ยื่นในสหรัฐฯ/ดึงไม่ได้) · cache รายวัน */
 async function official(sym, since, today, o = {}) {
   const ck = (o.ciks || EC.loadCiks() || {}), cik = ck[sym] || ck[sym.replace(/\./g, '-')]; if (!cik) return null;
-  const dir = path.join(S.DIR, 'sec'), file = path.join(dir, `${sym}.json`), get = o.getJson || getJson;
-  let c = null; if (!o.getJson) { try { c = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { /* ยังไม่มี cache */ } }
-  if (!c || c.day !== today || c.since > since) {
+  const dir = o.cacheDir || path.join(S.DIR, 'sec'), file = path.join(dir, `${sym}.json`), get = o.getJson || getJson;
+  const useCache = !o.getJson || !!o.cacheDir;
+  let c = null; if (useCache) { try { c = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { /* ยังไม่มี cache */ } }
+  if (c?.version !== 2 || c.cik !== String(cik)) c = null;
+  if (!c || c.day !== today || (!c.factsKey && (o.requireFacts ||
+      c.statement.filed >= since || c.events.some((e) => e.date >= since)))) {
     const id = String(cik).padStart(10, '0');
     try {
-      const f = filings(await get(`https://data.sec.gov/submissions/CIK${id}.json`), since); if (!f) return null;
-      let facts = {}; try { facts = (await get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${id}.json`)).facts || {}; } catch (_) { /* มีแค่วันยื่นก็ยังใช้ได้ */ }
-      const p = f.statement.period;
-      c = { day: today, since, ...f, eps: round(ttm(facts, ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted'], p), 2), netIncome: ttm(facts, ['NetIncomeLoss', 'ProfitLoss'], p),
-        revenue: ttm(facts, ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet'], p) };
+      const f = c?.day === today ? c : filings(await get(`https://data.sec.gov/submissions/CIK${id}.json`), '');
+      if (!f) return null;
+      const { statement, events } = f;
+      const revisions = events.filter((e) => e.item === '4.02' || e.item.endsWith('/A'));
+      const key = JSON.stringify([statement, revisions]);
+      const needFacts = o.requireFacts || statement.filed >= since || events.some((e) => e.date >= since);
+      const next = { version: 2, cik: String(cik), day: today, statement, events,
+        factsKey: null, eps: null, netIncome: null, revenue: null };
+      if (c?.factsKey === key) {
+        Object.assign(next, { factsKey: key, eps: c.eps, netIncome: c.netIncome, revenue: c.revenue });
+      } else if (needFacts) try {
+        const facts = (await get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${id}.json`)).facts || {};
+        const p = statement.period;
+        Object.assign(next, { factsKey: key, eps: round(ttm(facts, ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted'], p), 2),
+          netIncome: ttm(facts, ['NetIncomeLoss', 'ProfitLoss'], p),
+          revenue: ttm(facts, ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet'], p) });
+      } catch (_) { /* metadata is still useful; leave facts eligible for retry */ }
+      c = next;
     } catch (_) { return null; }
-    if (!o.getJson) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file, JSON.stringify(c) + '\n'); }
+    if (useCache) {
+      fs.mkdirSync(dir, { recursive: true });
+      const tmp = `${file}.${process.pid}.${require('node:crypto').randomUUID()}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(c) + '\n');
+      fs.renameSync(tmp, file);
+    }
   }
-  return { ...c, events: c.events.filter((e) => e.date > since) };
+  return { ...c, events: c.events.filter((e) => e.date >= since) };
 }
 const line = (x) => (!x ? '' : `\n[SEC official] ${x.statement.form} period ${x.statement.period} filed ${x.statement.filed} · TTM computed from XBRL: GAAP diluted EPS ${x.eps ?? 'n/a'}, net income ${x.netIncome ?? 'n/a'}, revenue ${x.revenue ?? 'n/a'} (EPS before a later split is not restated)${x.events.length ? ` · 8-K events after the last analysis: ${x.events.map((e) => `${e.date} item ${e.item}`).join(', ')}` : ''}`);
 module.exports = { official, filings, ttm, line, ITEMS };

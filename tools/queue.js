@@ -67,7 +67,24 @@ const jobs = () => { const n = val('--jobs') == null ? 6 : +val('--jobs'); if (!
       const N = require('./queue/news.js'), RS = require('./report-source.js'), dir = path.join(__dirname, '..', 'reports');
       const docs = list().map((x) => { const r = RS.load(x, dir); if (!r || !r.doc) throw new Error(`${x}: ไม่มีใบ v3`); return r.doc; });
       const since = val('--since') || docs.map((d) => d.meta.analysisDate).sort()[0];
-      const stocks = docs.map((d) => ({ sym: d.symbol, name: d.meta.company, exchange: d.meta.exchange }));
+      const { parsePack, needsNews } = require('./queue/fast.js');
+      const { official } = require('./queue/sec.js');
+      const { pool } = require('./queue/llm.js');
+      const { PREP_DIR } = require('./queue/state.js');
+      const { todayBangkok } = require('./queue/footer-date.js');
+      const fs = require('node:fs');
+      const pending = await pool(docs, jobs(), async (d) => {
+        if (has('--force') || d.currency !== 'USD') return d;
+        const sec = await official(d.symbol, d.meta.analysisDate, todayBangkok());
+        let pack = null;
+        try { pack = parsePack(fs.readFileSync(path.join(PREP_DIR, d.symbol + '.md'), 'utf8')); }
+        catch (_) { /* Missing prep data keeps new filings eligible for a targeted search. */ }
+        if (needsNews(d, pack, sec)) return d;
+        console.log(`✓ ${d.symbol} · ข้อมูล SEC เพียงพอ ข้ามการค้นซ้ำ`);
+        return null;
+      });
+      const stocks = pending.filter(Boolean).map((d) => ({ sym: d.symbol, name: d.meta.company, exchange: d.meta.exchange }));
+      if (!stocks.length) break;
       if (has('--print')) { console.log(N.request(stocks, since, val('--dir') || N.newsDir())); break; }
       const rows = await N.searchAll(stocks, since, { jobs: jobs(), force: has('--force') });
       for (const r of rows) console.log(`${r.ok ? '✓' : '✗'} ${r.sym} · ${r.cost} หน่วย Haiku · ${Math.round(r.sec)} วิ${r.err ? ' · ' + r.err : ''}`);

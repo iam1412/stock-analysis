@@ -37,7 +37,8 @@ function parsePack(md) {
   const mil = (k) => { const v = col(k); return v == null ? null : v * 1e6; };
   const so = text.match(/Shares Outstanding=([\d,]+)/);
   const debt = mil('Debt'), cash = mil('Cash'), fw = text.match(/epsFwd=(-?[\d.]+)/), md5 = text.match(/— P\/E \([^\n]*\n[\s\S]*?★ มัธยฐาน ([\d.]+)x/);
-  return { text, hasTTM, conflict: /🛑|ขัดกัน (?!=)|⚠ (?:EPS\(TTM\)|EPS quote|ราคา 2 แหล่ง|entity mismatch)/.test(text), mixedCur: /ผสมสกุลเงิน/.test(text),
+  return { text, hasTTM, conflict: /🛑|ขัดกัน (?!=)|⚠ (?:EPS\(TTM\)|EPS quote|ราคา 2 แหล่ง|entity mismatch)/.test(text),
+    priceConflict: /🛑 ราคา|⚠ ราคา 2 แหล่ง/.test(text), mixedCur: /ผสมสกุลเงิน/.test(text),
     ttm: { eps: col('EPS(dil)'), revenue: mil('Revenue'), netIncome: mil('NetIncome'), fcf: mil('FCF'), roe: col('ROE%'), grossMargin: col('GrossM%'), opMargin: col('OpM%'), netMargin: col('NetM%'), debtToEquity: col('D/E'),
       netDebt: debt != null && cash != null ? debt - cash : null, shares: so ? +so[1].replace(/,/g, '') : null },
     revFY: hasTTM ? row('Revenue')[1] : null, epsRow: row('EPS(dil)'), epsFwd: fw ? +fw[1] : null, peMedian: md5 ? +md5[1] : null };
@@ -57,7 +58,7 @@ function roll(doc, pack, bvps) {
 /** เหตุผลที่ต้องใช้โหมด full (บริสุทธิ์) — [] = เข้าโหมดเร็วได้ */
 function preGate(doc, pack, bvps, news, sec) {
   const f = doc.fundamentals, t = pack.ttm, why = [], legs = doc.legs.filter(isFv);
-  if (pack.conflict && !(sec && isNum(sec.eps) && isNum(t.eps) && !over(chg(t.eps, sec.eps), 2))) why.push('สองแหล่งขัดกัน');   // งบทางการยืนยันตัวเลขในตาราง = หายขัดกัน
+  if (pack.priceConflict || (pack.conflict && !(sec && isNum(sec.eps) && isNum(t.eps) && !over(chg(t.eps, sec.eps), 2)))) why.push('สองแหล่งขัดกัน');
   if (sec && isNum(sec.eps) && isNum(t.eps) && over(chg(t.eps, sec.eps), 10)) why.push(`EPS ในตาราง ${t.eps} ไม่ตรงงบ SEC ${sec.eps}`);
   if (sec && sec.events.length) why.push(`8-K: ${sec.events.map((e) => `${e.what} ${e.date}`).join(', ')}`);
   if (pack.mixedCur || (f.reportCurrency && f.reportCurrency !== doc.currency)) why.push('งบคนละสกุลกับราคา');
@@ -78,6 +79,16 @@ function preGate(doc, pack, bvps, news, sec) {
   const st = news && news.statement;   // GAAP กับ adjusted ห่างกันมาก = กำไรไตรมาสล่าสุดมีรายการพิเศษ แม้ผู้ค้นไม่ได้ติดธง material
   if (st && isNum(st.epsGaapDiluted) && isNum(st.epsAdjusted) && Math.abs(st.epsGaapDiluted - st.epsAdjusted) > 0.15 * Math.abs(st.epsAdjusted)) why.push('EPS GAAP กับ adjusted ห่างกัน >15%');
   return why;
+}
+function needsNews(doc, pack, sec) {
+  if (!sec || doc.currency !== 'USD' || sec.events.length) return true;
+  if (sec.statement.filed < doc.meta.analysisDate) return false;
+  if (!pack || !isNum(sec.eps) || !isNum(sec.revenue) || !isNum(pack.ttm.revenue) ||
+      !isNum(pack.ttm.eps) || over(chg(pack.ttm.eps, sec.eps), 2) ||
+      over(chg(pack.ttm.revenue, sec.revenue), 2)) return true;
+  // Only straightforward updates can omit the separate search. P/BV and residual
+  // income checks still require the independent BVPS if the live lane uses it.
+  return preGate(doc, pack, doc.fundamentals.bvps, null, sec).length > 0;
 }
 /** เหตุผลที่ผลลัพธ์ไม่ควรเผยแพร่เอง (บริสุทธิ์) · v = { fv, mos, legs:[{value,role,family}] } */
 function postGate(v, ref, mode) {
@@ -162,14 +173,16 @@ async function one(sym, o) {
   const seeds = JSON.parse(fs.readFileSync(seedsFile, 'utf8')), r = { sym, mode, cost: 0, sec: 0, rounds: 0 };
   const end = (status, why, x) => ({ ...r, status, why: [].concat(why || []), ...x });
   let doc, pack;
-  try { doc = JSON.parse(fs.readFileSync(path.join(reportsDir, sym + '.json'), 'utf8')); pack = parsePack(fs.readFileSync(path.join(o.prepDir || S.PREP_DIR, sym + '.md'), 'utf8')); }
+  try { doc = JSON.parse(fs.readFileSync(path.join(reportsDir, sym + '.json'), 'utf8')); }
+  catch (e) { return end('FAIL', e.message); }
+  const sec = o.sec !== undefined ? o.sec : doc.currency === 'USD' ? await SEC.official(sym, doc.meta.analysisDate, today, { requireFacts: o.force }) : null;
+  if (sec && !o.force && sec.statement.filed < doc.meta.analysisDate && !sec.events.length) return end('SKIP', `ไม่มีงบ/เหตุการณ์ใหม่หลัง ${doc.meta.analysisDate} (งบล่าสุดยื่น ${sec.statement.filed})`);
+  try { pack = parsePack(fs.readFileSync(path.join(o.prepDir || S.PREP_DIR, sym + '.md'), 'utf8')); }
   catch (e) { return end('FAIL', e.message); }
   const bvps = o.bvps !== undefined ? o.bvps : await (o.fetchBvps || fetchBvps)(sym, doc.currency === 'THB');
-  const sec = o.sec !== undefined ? o.sec : doc.currency === 'USD' ? await SEC.official(sym, doc.meta.analysisDate, today) : null;
-  if (sec && !o.force && sec.statement.filed <= doc.meta.analysisDate && !sec.events.length) return end('SKIP', `ไม่มีงบ/เหตุการณ์ใหม่หลัง ${doc.meta.analysisDate} (งบล่าสุดยื่น ${sec.statement.filed})`);
   const news = NEWS.load(sym, today, o.newsDir), reasons = preGate(doc, pack, bvps, news, sec);
   if (mode === 'fast' && reasons.length) return end('FULL', reasons);
-  if (mode === 'fast' && !news && !o.noNews) return end('FULL', 'ไม่มีแฟ้มข่าว');
+  if (mode === 'fast' && !news && !o.noNews && (o.force || needsNews(doc, pack, sec))) return end('FULL', 'ไม่มีแฟ้มข่าว');
   const rolled = roll(doc, pack, bvps), v0 = viewOf(doc, seeds), v1 = viewOf(rolled.doc, seeds);
   if (mode === 'fast' && !v1) return end('FULL', 'คำนวณ FV จากงบใหม่ไม่ได้');
   const ref = { old: v0 && v0.fv, mech: v1 && v1.fv };
@@ -216,4 +229,4 @@ async function fast(syms, o) {
   if (by('REVIEW').length && !o.reportsDir) console.log(`ร่าง + เหตุผลที่รอคนดู: ${path.relative(ROOT, path.join(S.DIR, 'review'))}/<SYM>.json`);
   return rows;
 }
-module.exports = { parsePack, roll, preGate, postGate, basisErrors, applyPatch, tidy, autoToken, one, fast, fetchBvps, systemOf, LIM };
+module.exports = { parsePack, roll, preGate, needsNews, postGate, basisErrors, applyPatch, tidy, autoToken, one, fast, fetchBvps, systemOf, LIM };

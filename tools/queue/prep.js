@@ -223,23 +223,15 @@ function decideMode({ exists, rec, lightRule, stmt }) {
   return { mode: 'UPDATE', why: stmt && stmt.after === true ? `มีงบใหม่หลัง footer — ${stmt.detail}` : `ไม่รู้วันงบล่าสุด ⇒ FULL${stmt && stmt.detail ? ' — ' + stmt.detail : ''}` };
 }
 
-/** วันของ session ล่าสุดที่ปิดแล้ว (ISO ของกระดานนั้น) — BUG-008: ใช้เทียบ priceDate ในใบว่าราคาสดจริงไหม
- *  ไม่รู้วันหยุดตลาด (วันหยุด = ประมาณเกินไป 1 วัน ⇒ ใบที่ patch แล้วดูเก่า → บอกให้รัน update-prices ซ้ำได้ ไม่อันตราย) */
-function lastSessionISO(th, now) {
-  const tz = th ? 'Asia/Bangkok' : 'America/New_York', closeMin = th ? 16 * 60 + 30 : 16 * 60;
-  const d = now || new Date();
-  const { dow, min } = require('./market.js').partsIn(tz, d);
-  let back = 0;
-  if (dow === 'Sat') back = 1; else if (dow === 'Sun') back = 2; else if (min < closeMin) back = dow === 'Mon' ? 3 : 1;
-  const iso = new Date(d.getTime() - back * 86400000).toLocaleDateString('en-CA', { timeZone: tz });
-  return iso;
+function lastSessionISO(th, now = new Date()) {
+  return require('../price-sessions.js').latestClosed(th ? 'TH' : 'US', now.getTime());
 }
 
 function extraBlock(i) {
   const L = ['=== บันทึกจาก runbook (controller) — อ่านก่อนเริ่ม ==='];
   // BUG-008: ถ้ารู้ priceDate จริง (priceFresh true/false) ใช้ค่านั้นตัดสิน — ไม่เชื่อ state.prePatched อย่างเดียว (cron ประทับราคาสดให้ใบที่ไม่ได้ผ่าน preflight ได้)
   const fresh = i.priceFresh === true || (i.priceFresh == null && !!i.prePatched);
-  const stamp = i.priceFresh != null ? `priceDate ${i.priceDate} ${i.priceFresh ? '≥' : '<'} session ล่าสุด ${i.lastSession}` : `patch แล้ว ${i.prePatched}`;
+  const stamp = i.priceFresh != null ? `priceDate ${i.priceDate} ${i.priceFresh ? '=' : i.priceDate > i.lastSession ? '>' : '<'} session ล่าสุด ${i.lastSession}` : `patch แล้ว ${i.prePatched}`;
   // ใบ NEW (Plan 2c-i): ไม่มีไฟล์ให้ update-prices แตะ และบนใบ v3 update-prices exit ≠0 ⇒ ไม่พิมพ์ประโยคราคา/hint update-prices เลย
   if (i.mode === 'NEW') L.push(`- โหมด **${i.mode}**${i.modeWhy ? ` (${i.modeWhy})` : ''}`);
   else L.push(`- โหมด **${i.mode}**${i.modeWhy ? ` (${i.modeWhy})` : ''} · ${fresh
@@ -247,8 +239,8 @@ function extraBlock(i) {
     : i.v3
       // Plan 4a fix1: ใบ v3 — update-prices --write บนใบ v3 เขียน reports/<SYM>.json ตรง (นอก report.js) ⇒ เป็นงานของ controller ก่อน spawn ไม่ใช่ของ worker
       // Plan 4b final review M-4: ปกติ preflight pre-patch แถว v3 ให้แล้ว (--strict-gate) ⇒ บรรทัดนี้ = ทางสำรอง · คำสั่งมือมี --strict-gate (gate ตก = ไม่เขียน)
-      ? `ราคาในไฟล์ยังไม่สด${i.priceFresh === false ? ` (${stamp})` : ' (ยังไม่ได้ pre-patch)'} — ใบ v3: ปกติ preflight pre-patch ให้แล้ว · ทางสำรอง (แถวที่ preflight ข้าม เช่นตลาดเปิด): controller รัน \`node tools/update-prices.js --write --force --strict-gate ${i.sym}\` ก่อน spawn${i.marketOpen ? ' (ตลาดเปิดอยู่ — รอปิดตลาดก่อน)' : ''} · **worker ห้ามรัน** (market.* เป็นของ cron/controller — ทำงานต่อได้ ราคาใน prose เป็น token)`
-      : `ราคาในไฟล์ยังไม่สด${i.priceFresh === false ? ` (${stamp})` : ' (ยังไม่ได้ pre-patch)'} — โหมด UPDATE รัน \`node tools/update-prices.js --write --force ${i.sym}\` ตาม SKILL STEP 1 ได้ · ตลาด${i.marketOpen ? 'เปิดอยู่ — ราคาจะเป็น intraday รอปิดตลาดก่อนรัน' : 'ปิดแล้ว รันได้'}`}`);
+      ? `ราคาในไฟล์ยังไม่สด${i.priceFresh === false ? ` (${stamp})` : ' (ยังไม่ได้ pre-patch)'} — ใบ v3: ปกติ preflight pre-patch ให้แล้ว · ทางสำรอง: controller รัน \`node tools/update-prices.js --write --force --strict-gate --closed ${i.sym}\` ก่อน spawn${i.marketOpen ? ' (ตลาดเปิดอยู่ — ใช้ราคาปิดรอบล่าสุดและวิเคราะห์ได้ทันที)' : ''} · **worker ห้ามรัน** (market.* เป็นของ cron/controller — ทำงานต่อได้ ราคาใน prose เป็น token)`
+      : `ราคาในไฟล์ยังไม่สด${i.priceFresh === false ? ` (${stamp})` : ' (ยังไม่ได้ pre-patch)'} — โหมด UPDATE รัน \`node tools/update-prices.js --write --force --closed ${i.sym}\` ตาม SKILL STEP 1 ได้ · ตลาด${i.marketOpen ? 'เปิดอยู่ — ใช้ราคาปิดรอบล่าสุด' : 'ปิดแล้ว รันได้'}`}`);
   if (i.lightRule === 'legacy') {
     if (i.epsScreen != null) L.push(`- EPS ในใบ ${i.baseEPS} vs vendor ${i.epsTTM} = ต่าง ${i.epsScreen.toFixed(1)}% → ${i.epsScreen <= EPS_SCREEN_PCT
       ? 'FV เดิมยืนได้ (UPDATE-LIGHT ตาม 5C ข้อ 2)'
@@ -415,7 +407,7 @@ async function prep(sym, opts) {
   const tags = T.tagsOf(sym, T.loadTags()).join(' ');
   const hs = hardStock(rec, ctx, vend);
   const priceIso = ctx && ctx.priceAge && ctx.priceAge.iso, lastSession = lastSessionISO(th);
-  const priceFresh = priceIso ? priceIso >= lastSession : null;
+  const priceFresh = priceIso ? priceIso === lastSession : null;
   const effort = hs.hard ? 'high' : 'medium';
   const marketOpen = th ? setSessionOpen() : usSessionOpen();   // ใช้ทั้ง extraBlock (worker) และบรรทัด controller ของใบ v3 (re-review R-1)
 
@@ -439,7 +431,7 @@ async function prep(sym, opts) {
   if (med.warn.length) console.log(`⚠ มัธยฐาน: ${med.warn.join(' · ')}`);
   console.log('\n── ขั้นที่ต้องทำเอง ──');
   let n = 0;
-  if (src.kind === 'v3' && priceFresh !== true) console.log(`${++n}. ใบ v3 ราคายังไม่สด: node tools/update-prices.js --write --force ${sym} แล้วรัน prep ใหม่ ก่อน spawn (worker ห้ามรันเอง) · ${marketOpen ? 'ตลาดเปิดอยู่ตอนนี้ — รอปิดก่อน' : 'ตลาดปิดแล้ว รันได้'} (--force ข้าม guard intraday — ตลาดเปิดอยู่ = ราคา intraday ลงไฟล์)`);
+  if (src.kind === 'v3' && priceFresh !== true) console.log(`${++n}. ใบ v3 ราคายังไม่สด: node tools/update-prices.js --write --force --strict-gate --closed ${sym} แล้วรัน prep ใหม่ (controller รันได้ทันที ใช้ราคาปิดรอบล่าสุด)`);
   if (hs.hard) console.log(`${++n}. หุ้นยาก: แทนบรรทัด "<ยังไม่ได้วาง …>" ใน prompt ด้วยแนวทาง valuation`);
   if (mode === 'NEW' && !o.brand) console.log(`${++n}. NEW: เลือกสีแบรนด์จาก tools/brand-colors.md แล้วรัน prep ใหม่ด้วย --brand "#hex" (หรือให้ worker รัน pick-brand เอง — มี lock แล้ว)`);
   console.log(`${++n}. spawn worker 1 ตัว: prompt = ไฟล์ข้างบน · effort ${effort} (Agent tool หรือ analyze-wave stocks=[1 ตัว])`);

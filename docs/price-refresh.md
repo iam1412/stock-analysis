@@ -5,38 +5,15 @@
 
 ## ภาพรวม
 
-GitHub Actions (`.github/workflows/update-prices.yml`) config ตั้ง **21:00 UTC ทุกวัน** (= 04:00 น. ไทยวันถัดไป — เดิม 07:17 น. ไทย / 00:17 UTC ก่อนแก้ open-item #33 15 ก.ย. 69):
+GitHub Actions ตั้งไว้ที่ **21:17 UTC ทุกวัน** (04:17 น. ไทยวันถัดไป) ใช้ปฏิทิน SET และ NYSE ใน `tools/price-sessions.js` เลือกวันซื้อขายที่ปิดแล้วและเผื่อเวลาฟีด 15 นาที อัปเดตปฏิทินก่อนเริ่มปีใหม่และเมื่อมีประกาศวันหยุดพิเศษ
 
-> **ทำไมต้องเลื่อน (open-item #33):** GitHub ไม่รันตรงเวลา config — วัด `gh run list --workflow update-prices.yml` ย้อนหลัง 30 รอบ (15 ก.ย. 69) พบ skew (เวลารันจริง − เวลา config) นิ่งที่ **4.30–4.61 ชม.** ในช่วง 12 วันล่าสุด (2–13 ก.ย. 69) เวลาเดิม 00:17 UTC จึงลงจริง ~04:40–04:53 UTC = **กลางช่วง SET เปิดตลาด** ทำให้ guard `isIntradayQuote` ข้ามหุ้นไทยทั้งชุดทุกวันธรรมดา — หุ้นไทย refresh ได้จริงเฉพาะรอบวันเสาร์เท่านั้น (ดู `docs/open-items.md` #33)
->
-> **ขอบเขตหน้าต่างที่ปลอดภัย** (ตัวเลขทั้งหมดวัดจริง ไม่ใช่ประมาณ):
-> - **ขอบล่าง = 21:00 UTC** (16:00 ET ในฤดู EST — ครอบทั้ง EDT/EST) · skew ของ GitHub เป็นบวกเสมอ (27/27 รอบ ต่ำสุด 1.59 ชม.) ⇒ config ≥ 21:00 การันตีขอบล่างโดยไม่ต้องพึ่ง skew · guard เป็น `now < regularEnd` แบบ strict ⇒ ที่ 21:00 เป๊ะยังนับเป็น**ราคาปิด** จึงไม่ต้องเสีย buffer เผื่อ
-> - **ขอบบน = 02:55 UTC ไม่ใช่ 03:00** — SET เปิดแบบสุ่มระหว่าง 09:55–10:00 น. ไทย ขณะที่ Yahoo ตั้ง `currentTradingPeriod.regular.start` ไว้ 10:00 เป๊ะ ⇒ ถ้ารันคาบเกี่ยว random open guard จะไม่ยิงแต่ราคาที่ได้เป็นราคาเปิด
-> - **ต้องนับเวลารันด้วย ~8 นาที** — `update-prices.js` วนไฟล์ตาม `RS.list` (ใบ v2 `.html` + v3 `.json` เรียงตามชื่อไฟล์) หุ้นไทยจึงกระจายตลอดตัวอักษร A–Z และ `FETCH_DELAY_MS = 450` ⇒ หุ้นไทยตัวท้าย (T*/U*/V*/W*) ถูก fetch ที่ `createdAt + ~8 นาที` (วัดจาก log รอบ 13 ก.ย.: เริ่ม +14 วิ · `ITC` +3.4 นาที · `SSP` +6.3 นาที · จบลูป +7 นาที 38 วิ) — `isIntradayQuote` ใช้เวลา ณ ตอน fetch ของแต่ละตัว ⇒ margin ต้องวัดที่ตัวท้าย
->
-> **เวลาใหม่ = 21:00 UTC เป๊ะ** ⇒ รับ skew ได้สูงสุด **5.78 ชม.** (21:00 + 5:47 = 02:47 UTC เริ่มรัน + 8 นาที = 02:55 พอดี) · ที่ skew ปัจจุบัน 4.30–4.61 ชม. → เริ่มรัน 01:18–01:37 UTC (08:18–08:37 น. ไทย) fetch หุ้นไทยตัวท้ายจบ ~01:26–01:45 UTC ⇒ **margin 70–89 นาที**
->
-> **skew ไม่ใช่ค่าคงที่ — ห้ามอ่านว่า "ปลอดภัยเสมอ"**: 4.30–4.61 ชม. เป็นแค่ steady state ของ workflow นี้ในหน้าต่างสั้น ๆ · skew เป็นความแออัดระดับ repo/account ⇒ ต้องดู workflow พี่น้องด้วย `dead-ticker-canary.yml` (`cron: '23 2 * * 1'`) วัดได้ **5.59 ชม. เมื่อ 14 ก.ย. 69** (margin เหลือ 12 นาที — 21:15 UTC ที่เคยเสนอจะติดลบ 4 นาที จึงถูกตีตก) และ **6.35 ชม. เมื่อ 31 ส.ค. 69** (ทะลุ ceiling) · `update-prices.yml` เองก็เคยขึ้น 5.41 ชม. (30 ส.ค.–1 ก.ย.) และพุ่ง 6.9–11.2 ชม. 3 วันติด (27–29 ส.ค.) · **หน้าต่าง 21:00→02:55 กว้างแค่ 5 ชม. 55 นาที หัก 8 นาทีเหลือรับ skew 5.78 ชม. ⇒ ไม่มี config เดี่ยว ๆ ที่ปลอดภัย 100%** — เป็นข้อจำกัดเชิงโครงสร้าง ถ้า skew เกินนี้ `isIntradayQuote` จะข้ามหุ้นไทยตัวท้ายเงียบ ๆ (gate ไม่เห็น) ต้องวัดซ้ำเป็นระยะ
->
-> **ทำไมไม่ใช้ 20:30 UTC ตามที่ open-items #33 เขียนไว้:** 20:30 UTC = **15:30 ET ในฤดู EST คือกลาง session ของตลาด US** ⇒ ราคาที่ได้เป็น intraday ไม่ใช่ราคาปิด (ฤดู EDT ถึงจะเป็น 16:30 ET ที่ปิดแล้ว) · 21:00 UTC เป็นเวลาที่**เร็วที่สุด**ที่ยังปลอดภัยทั้งสองฤดู จึงให้ margin ฝั่ง SET มากที่สุดเท่าที่ทำได้ ตรงเจตนาของ #33 — **ห้ามดันกลับไป 20:30**
+- Yahoo กราฟรายเดือนให้ราคาและประวัติในคำขอเดียว เมื่อ quote อยู่ในรอบอื่น ขอแท่งรายวันของรอบที่ต้องการแทน กราฟรายเดือนใช้ราคาปิดของรอบเดียวกันเป็นจุดท้าย
+- `price-refresh-state.json` บันทึกรอบที่ตรวจแล้วและหุ้นที่ยังไม่มีราคาปิด รอบถัดไปขอราคาซ้ำเฉพาะหุ้นที่ยังขาดในรอบเดิม การรันมือเลือกตลาด TH/US ได้ และการทดสอบหุ้นเดี่ยวใช้ `node tools/update-prices.js --closed SYMBOL`
+- รอบเดียวกันลองแก้หุ้นที่ยังขาดอีกครั้ง สรุป GitHub Actions แสดงวันปิดและจำนวนที่รับได้ ขาด หรือข้ามแยกตามตลาด หากยังขาดจะขึ้นคำเตือนใน run
+- เมื่อ `main` เดินหน้า ใช้ snapshot ชั่วคราวของราคาเดิมทาบกับรายงานล่าสุด ตรวจ `npm run verify` เต็มชุดและยืนยันว่า Cron เปลี่ยนได้เฉพาะข้อมูลตลาดของใบ v3 ก่อนส่งซ้ำ
+- Cloudflare Workers Builds ใช้ `npm run build` ตามเดิม เมื่อ `WORKERS_CI=1` คำสั่งนี้รัน `npm run verify` ก่อน deploy ส่วน `verify:cron` ยังใช้ตรวจแบบย่อ <!-- gen:verify-cron-steps -->6<!-- /gen:verify-cron-steps --> ขั้นในเครื่องได้
 
-```
-tools/update-prices.js --write     # ดึงราคา Yahoo → patch reports/*.html (v2) + market.* ของ reports/*.json (v3) + price-flags.json
-npm run build                      # dist + reports.json (วันที่ขยับเป็นวันนี้)
-node tools/preserve-dates.js       # คืนวันที่ "วิเคราะห์" เดิม (refresh ราคา ≠ re-analysis)
-npm run build                      # build อีกรอบให้ dist ตรงวันที่เดิม
-npm run verify:cron            # ประตู cron <!-- gen:verify-cron-steps -->6<!-- /gen:verify-cron-steps --> ขั้น (เฉพาะสิ่งที่ cron แตะ) — verify เต็มรันโดย ci-verify หลัง push
-git commit -F …                    # title: price: refresh N symbols (YYYY-MM-DD)
-                                   # body:  log ต่อหุ้น "AAPL 297.21 → 315.32 (+6.1%)" + บรรทัด freeze — ถาวรใน git history
-```
-
-> **Log ต่อหุ้น:** script เขียนบรรทัดต่อหุ้นลงไฟล์ตาม env `PRICE_COMMIT_BODY` (เมื่อ `--write`) → workflow ใส่เป็น commit body
-> ดูย้อนหลัง: `git log --grep "price: refresh"` · ประวัติหุ้นตัวเดียว: `git log --oneline -- reports/AAPL.html`
-> (Actions run log มีข้อมูลเดียวกัน แต่หายใน ~90 วัน — git history คือที่เก็บถาวร)
-
-- push เข้า `main` → Cloudflare deploy เองตามปกติ · วันหยุด/ราคาไม่ขยับ → ไม่มี diff → ไม่ commit
-- **ไม่มี LLM ในลูป** — script deterministic ล้วน (ราคา/วันที่/กราฟ = ข้อมูลจริงจาก Yahoo, MOS/upside = สูตรเดิม)
-- แหล่งข้อมูล: Yahoo chart `?range=1y&interval=1mo` ยิงเดียวได้ครบ (ราคาปัจจุบัน + 13 จุดกราฟ + currency + เวลาตลาด) · หุ้นไทย = `<SYM>.BK` · throttle ~2 req/s + retry/backoff · fetch พังเกินครึ่งใน 20 ตัวแรก = abort ทั้งรอบ (โดน rate-limit — กัน mass-flag)
+เริ่มวิเคราะห์ได้ระหว่างตลาดเปิดโดยใช้ราคาปิดจากรอบล่าสุด หากผู้ให้ข้อมูลยังส่งราคาปิดมาไม่ครบ ให้แยกร่างวิเคราะห์ออกจากการรับรองตัวเลขเพื่อเผยแพร่ Cron จะรับช่วงราคาปิดรอบใหม่ตามปกติ
 
 ## จุดที่ script แตะ (เฉพาะตัวเลขโครงสร้างที่ gate คุม)
 
@@ -121,7 +98,7 @@ git commit -F …                    # title: price: refresh N symbols (YYYY-MM-
 
   ใบที่ปฏิเสธ/ล้ม = `prePatchRejected` (เหมือน v2 ที่ gate ตก) · หลังจากนั้นแถว v3 เดินทางเดียวกับ v2: **`ship --prepatch`** รับ `reports/<SYM>.json` เมื่อ `freshHash` (ไม่นับ `market`/`_sig`/`meta.aiModel`) ของ HEAD = worktree (เนื้อเปลี่ยน/ไฟล์ใหม่/rename = ปฏิเสธ "ใช้ ship <SYM> แทน" · hash อ่านไม่ได้ = หยุดทั้งชุด) → `mos-sign-flip` (PREPATCH) จบตรงนี้ · LIGHT/FULL → `prep <SYM>` ตามปกติ (worker: `report.js export/save` — STEP 5U) · บรรทัดมือ `ℹ v3 <SYM>: …` และ commit `price: pre-patch <SYM> (v3 flip)` เองของ Plan 4a **ถอดแล้ว** · `prep` ยังพิมพ์ `node tools/update-prices.js --write --force --strict-gate <SYM>` เมื่อราคาในไฟล์ยังไม่สด = **ทางสำรอง** (preflight ไม่ได้ pre-patch เช่นตลาดเปิดอยู่ · ตอนตลาดปิดแล้วเท่านั้น — `--force` ข้าม guard intraday)
 - **ใบที่ migrate v2→v3 (Plan 4b · แบตช์ = Plan 4c)**: `node tools/migrate-v3.js convert <SYM> --write` (ใส่ `reports/` จริงต้อง env `MIGRATE_V3_ALLOW_REAL=1`) → build ทันที (ก่อนแก้ใบ — spec §8) → `npm run queue -- ship --migrate "SYM SYM…" [--no-push]` = commit `migrate: v3 <SYMS>` (−`.html` +`.json` + reports.json · ไม่ stage `tools/seeds.json`) · ใบ `.json` ที่ไม่มี `meta.migratedFrom` ถูกปฏิเสธ `<SYM>: ไม่ใช่ใบที่ migrate (ไม่มี meta.migratedFrom) — ใช้ ship <SYM>` · หลัง commit ใบนั้นเป็นใบ v3 ปกติของ cron (`market.*` อย่างเดียว) · แบตช์ (Plan 4c-prep · spec §3.7 ฉ): `MIGRATE_V3_ALLOW_REAL=1 node tools/migrate-v3.js batch <ตารางที่อนุมัติ.csv> --class CLEAN|<driftClass…> --n <push ทุก N commit> [--no-push] [--dry-run]` — migrate ใหม่ทุกใบตอนแบตช์ · ใบที่ bucket/driftClass ต่างจากแถว = ปฏิเสธ (exit 3) · CLEAN ≤50 ใบ/commit · VALUE-DRIFT 1 ใบ/commit · verify ครั้งเดียวก่อน push
-- ⚠ **ใบ v3 ที่ save วันเดียวกับ cron → ship ก่อน 04:00** — `_sig` อยู่บรรทัดท้ายไฟล์ ⇒ save ของคนกับ cron ในวันเดียวกัน = conflict ตอน `pull --rebase` ของ workflow (retry 3 รอบแล้วล้มทั้งวัน) · ความเสี่ยงที่ยอมรับ (Plan 3 R2) ทบทวนแล้วที่ Plan 4a (คงกฎ — worker save บนใบ v3 กลายเป็นงานประจำ ⇒ ship ก่อน 04:00 สำคัญขึ้น) · ทบทวนอีกครั้งที่ 4c เมื่อใบ v3 มีจำนวนมาก
+- งานวิเคราะห์พร้อมส่งได้ตลอดวัน ถ้า GitHub Actions เจอ `main` ที่ขยับระหว่างรัน จะใช้ราคาที่ดึงแล้วทาบกับรายงานล่าสุดแล้วตรวจใหม่
 
 ### ค่าที่ derive จากราคา — `patchDerived` (19 ส.ค. 2569)
 
@@ -229,7 +206,7 @@ npm run build && node tools/preserve-dates.js && npm run build   # ★ ซ่อ
   - ⚠️ **เป็นตัวชี้ให้ไปดู ไม่ใช่คำตัดสิน** (ปรัชญาเดียวกับ canary หุ้นตาย): split ตัวคูณเล็กที่ยังตกในกรอบ 52wk กว้าง ๆ จะรอดสายตาเช็คนี้ — ยืนยัน split จากแหล่งปฐมภูมิเสมอก่อนแก้ตัวเลข
 - **ยกเว้น `not-on-exchange`**: อยู่ใน `EXTERNAL_REASONS` ของ `mergeFlags` — snapshot รายวัน **ไม่มีสิทธิเคลียร์แบบเงียบ ๆ** เพราะ "ไม่มี freeze รอบนี้" ไม่ได้แปลว่าหุ้นฟื้น (ไม่งั้น canary เขียนคืนวันจันทร์ เช้าอังคารหายเกลี้ยง) · ถอนได้ **3 ทางเท่านั้น**: TradingView เจอ ticker กลับมา (cron รายวันตอนยืนยัน candidate หรือ canary รายสัปดาห์) · ไฟล์รายงานถูกลบ · **`--alive <SYM>`** = ผู้ใช้ยืนยันด้วยมือว่ายังอยู่บนกระดาน (เคส "mapping เพี้ยน" ใน SKILL STEP 0 ที่ห้ามลบรายงาน — เดิมไม่มีทางออกเลยนอกจากแก้ `price-flags.json` มือ) · ถ้าชนกับ flag ราคา → `not-on-exchange` ชนะ (triage ต่างกัน: ยืนยันแล้ว**ลบ** ไม่ใช่ re-analyze)
   > ⚠️ **`--alive` ต้องแยกจาก `--force`** — SKILL สั่ง `--force` เป็นคำสั่งประจำของ re-analysis ทุกครั้ง (STEP 1 · 5B · 5C) ถ้าผูกการปลด flag ไว้กับ `--force` แค่มีคนสั่ง "วิเคราะห์ X" ตามปกติ หุ้นที่ติด flag ก็จะถูก patch จากราคาค้างของ Yahoo แล้วลบ flag ทิ้งเงียบ ๆ = **เปิดจุดบอด EA/BPP คืนทางประตูหลัง** · `--alive` ปลดเฉพาะ symbol ที่รอบนั้นไม่ได้ล้มแบบ plumbing (fetch/patch/meta) ด้วย — ไม่งั้น net error ระหว่างรันจะแปลง flag เป็น `fetch-failed` = ลดระดับ triage จาก "ยืนยันแล้วลบ" เหลือ "plumbing" โดยไม่มีหลักฐานว่ายังเทรด
-- **ตลาดยังเปิด = ไม่ใช่ freeze แต่ "ข้ามเงียบ ๆ"** (เพิ่ม 11 ส.ค. 2569 · `isIntradayQuote`): ราคาที่ดึงมากลาง session เป็น intraday ไม่ใช่ราคาปิด → ข้ามตัวนั้นทั้งตัว ไม่ patch ไม่เขียน flag (ยังไม่ได้ตัดสินอะไร แค่รอรอบที่มีราคาปิดจริง)
+- **ตลาดยังเปิด**: งาน Cron และงานเตรียมวิเคราะห์เลือกแท่งราคาปิดของรอบก่อนตามปฏิทิน หากยังไม่ได้ราคาปิดให้บันทึกในผลความครอบคลุมและคงข้อมูลเดิม
   - v8 chart **ไม่มี field `marketState`** (วัดจริง: AAPL + IIG.BK ได้ `undefined` ทั้งคู่) → ใช้ `currentTradingPeriod.regular` แทน โดยเช็ค **สองเงื่อนไขคู่กัน**: `marketTime ≥ regular.start` (tick ล่าสุดอยู่ในหน้าต่างที่ชี้อยู่) **และ** `now < regular.end` (หน้าต่างยังไม่จบ) — เพราะ Yahoo เลื่อนหน้าต่างไป session ถัดไปทันทีที่ปิด (IIG.BK ปิด 16:30 ICT แล้ว `regular` = 10:00–16:30 ของวันรุ่งขึ้น แต่ `regularMarketTime` ยังเป็นราคาปิดวันนี้) ⇒ เงื่อนไขเดียวโดด ๆ ตัดสินผิดทั้งคู่
   - หุ้นสภาพคล่องต่ำที่ยังไม่มี tick วันนี้ → `marketTime` < `start` = ถือเป็นราคาปิด patch ต่อตามปกติ (ไม่ false-skip — บทเรียนเดียวกับ FP 99/248 วันของ stale-quote) · ไม่มี `currentTradingPeriod` (Yahoo เปลี่ยนโครง) = **fail-open** ตั้งใจต่างจาก `currency-mismatch` ที่ fail-closed เพราะ fail-closed ที่นี่ = cron ข้ามทั้งกระดานทุกวันเงียบ ๆ
   - ตัวที่ถูกข้าม **ถูกหักออกจาก `processed` ก่อนเข้า `mergeFlags`** — ไม่งั้นรันมือกลาง session จะล้าง `drift`/`mos-flip` ที่ค้างคิวอยู่ทิ้งทั้งที่ยังไม่ได้ประเมินซ้ำ (คิวหายเงียบ) · และถูกหักออกจาก cohort ของ `detectStaleQuotes` ด้วย (session ที่ยังเดินอยู่ใช้คาลิเบรตไม่ได้)

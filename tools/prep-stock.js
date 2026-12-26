@@ -114,7 +114,7 @@ async function main() {
   if (a.error) { console.error(a.error); process.exit(1); }
   const thArg = a.th ? ['--th'] : [];
 
-  const jobs = [runTool('fetch-fundamentals.js', [a.symbol, ...thArg])];
+  const jobs = [runTool('fetch-fundamentals.js', [a.symbol, ...thArg, '--closed'])];
   if (!a.update) jobs.push(runTool('fetch-facts.js', [a.symbol, ...thArg]));
   const [fund, facts] = await Promise.all(jobs);
 

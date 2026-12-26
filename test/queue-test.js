@@ -43,7 +43,8 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
   for (const must of ['node test/check-reports.js', 'node test/check-v3.js', 'node build.js', 'node test/build-test.js', 'node test/engine-exec.js', 'node test/check-site.js'])
     ok(cron.includes(must), `verify:cron: มี ${must}`);
   const yml = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'update-prices.yml'), 'utf8');
-  ok(/run:\s*npm run verify:cron\s*$/m.test(yml) && !/run:\s*npm run verify\s*$/m.test(yml), 'update-prices.yml: รัน verify:cron (ไม่ใช่ verify เต็ม)');
+  const publisher = fs.readFileSync(path.join(ROOT, 'tools', 'ship-price-cron.sh'), 'utf8');
+  ok(yml.includes('bash tools/ship-price-cron.sh') && /\bnpm run verify\b/.test(publisher), 'price-refresh runs the full verification before publishing');
 }
 
 // ── 1) footer-date: อ่าน "ข้อมูล ณ" ใน <footer> (พ.ศ./ค.ศ. · ย่อ/เต็ม) — ความสดต้องอ่านจาก footer ไม่ใช่ reports.json.updated (C15) ──
@@ -681,7 +682,7 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
   const Pp = require('../tools/queue/prep.js');
   const base = { sym: 'AAA', mode: 'UPDATE', escalated: false, oldPrice: 10, price: 11, baseEPS: 1, epsTTM: 1, epsScreen: 0, snap: [], medWarn: [], hard: false };
   const openTxt = Pp.extraBlock({ ...base, prePatched: null, marketOpen: true });
-  ok(/intraday/.test(openTxt) && /update-prices.js --write --force AAA/.test(openTxt), 'extraBlock: ยังไม่ patch + ตลาดเปิด → เตือน intraday', openTxt.split('\n')[1]);
+  ok(/ใช้ราคาปิดรอบล่าสุด/.test(openTxt) && /update-prices.js --write --force --closed AAA/.test(openTxt), 'extraBlock: ยังไม่ patch + ตลาดเปิด → ใช้ราคาปิด', openTxt.split('\n')[1]);
   const closedTxt = Pp.extraBlock({ ...base, prePatched: null, marketOpen: false });
   ok(/ตลาดปิดแล้ว รันได้/.test(closedTxt) && !/intraday/.test(closedTxt), 'extraBlock: ยังไม่ patch + ตลาดปิด → รันได้', closedTxt.split('\n')[1]);
   const patched = Pp.extraBlock({ ...base, prePatched: '2026-09-12', marketOpen: true });
@@ -1492,7 +1493,7 @@ const applyEditsRacePromise = testApplyEditsStdin(ok);
   const eOld = Pp.extraBlock({ lightRule: 'new', sym: 'A', mode: 'UPDATE-LIGHT', prePatched: null, priceFresh: true, priceDate: '2026-09-21', lastSession: '2026-09-21', oldPrice: 10, price: 11, epsScreen: null, snap: [], medWarn: [], hard: false });
   const eStale = Pp.extraBlock({ lightRule: 'new', sym: 'A', mode: 'UPDATE-LIGHT', prePatched: '2026-09-10', priceFresh: false, priceDate: '2026-09-10', lastSession: '2026-09-21', epsScreen: null, snap: [], medWarn: [], hard: false, marketOpen: false });
   ok(/ห้ามรัน update-prices ซ้ำ/.test(eOld) && !/ยังไม่ได้ pre-patch/.test(eOld), 'W11/BUG-008: priceDate ≥ session ล่าสุด → ราคาสดแล้วแม้ state ไม่มี prePatched');
-  ok(/ยังไม่สด/.test(eStale) && /update-prices.js --write --force A/.test(eStale) && !/ห้ามรัน update-prices ซ้ำ/.test(eStale), 'W11/BUG-008: priceDate เก่ากว่า session → บอกให้รัน update-prices แม้ state มี prePatched');
+  ok(/ยังไม่สด/.test(eStale) && /update-prices.js --write --force --closed A/.test(eStale) && !/ห้ามรัน update-prices ซ้ำ/.test(eStale), 'W11/BUG-008: priceDate เก่ากว่า session → บอกให้รัน update-prices แม้ state มี prePatched');
   ok(Pp.lastSessionISO(false, new Date('2026-09-20T12:00:00Z')) === '2026-09-18' && Pp.lastSessionISO(false, new Date('2026-09-22T12:00:00Z')) === '2026-09-21', 'W11/BUG-008: lastSessionISO US — อาทิตย์ → ศุกร์ · ช่วงเช้า ET วันอังคารก่อนปิด → จันทร์');
 }
 
@@ -1601,13 +1602,13 @@ let v3PrepatchPromise = null;   // Plan 4a fix1 (Review Focus 3) — prep() เ�
       'v3/prep (4a): extraBlock ใบ v3 UPDATE-LIGHT → save --light + allowlist ของ save --light (มี meta.priceNote) + บอกว่า cron เป็นเจ้าของราคา · ไม่มีประโยค v2', ebV3L);
     // fix1 I-1: ราคายังไม่สด — ใบ v3 ห้าม worker รัน update-prices (controller pre-patch ก่อน spawn) · ใบ v2 ข้อความเดิม
     const ebV3S = Pp.extraBlock({ sym: 'ZTS', mode: 'UPDATE', v3: true, priceFresh: false, priceDate: '2026-09-21', lastSession: '2026-09-24', oldPrice: 71.33, price: 71.33, baseEPS: 5.5, epsTTM: 5.6, epsScreen: 1.8, snap: [], medWarn: [], hard: false, hardWhy: '', marketOpen: false });
-    ok(/worker ห้ามรัน/.test(ebV3S) && /ทางสำรอง .*--strict-gate ZTS/.test(ebV3S) && !/โหมด UPDATE รัน/.test(ebV3S) && /ยังไม่สด \(priceDate 2026-09-21 < session ล่าสุด 2026-09-24\)/.test(ebV3S) && !/ตลาดเปิดอยู่/.test(ebV3S),
+    ok(/worker ห้ามรัน/.test(ebV3S) && /ทางสำรอง: .*--strict-gate --closed ZTS/.test(ebV3S) && !/โหมด UPDATE รัน/.test(ebV3S) && /ยังไม่สด \(priceDate 2026-09-21 < session ล่าสุด 2026-09-24\)/.test(ebV3S) && !/ตลาดเปิดอยู่/.test(ebV3S),
       'v3/prep (4a fix1 · 4b M-4): extraBlock ใบ v3 ราคายังไม่สด → ทางสำรองของ controller (--strict-gate) · worker ห้ามรัน (ไม่มีคำสั่ง "โหมด UPDATE รัน")', ebV3S.split('\n')[1]);
     const ebV3SO = Pp.extraBlock({ sym: 'ZTS', mode: 'UPDATE', v3: true, priceFresh: null, snap: [], medWarn: [], hard: false, hardWhy: '', marketOpen: true });
-    ok(/ยังไม่สด \(ยังไม่ได้ pre-patch\) — ใบ v3/.test(ebV3SO) && /\(ตลาดเปิดอยู่ — รอปิดตลาดก่อน\)/.test(ebV3SO) && /worker ห้ามรัน/.test(ebV3SO),
-      'v3/prep (4a fix1): ใบ v3 ยังไม่ pre-patch + ตลาดเปิด → stamp เดียวกับ v2 + รอปิดตลาด', ebV3SO.split('\n')[1]);
+    ok(/ยังไม่สด \(ยังไม่ได้ pre-patch\) — ใบ v3/.test(ebV3SO) && /\(ตลาดเปิดอยู่ — ใช้ราคาปิดรอบล่าสุดและวิเคราะห์ได้ทันที\)/.test(ebV3SO) && /worker ห้ามรัน/.test(ebV3SO),
+      'v3/prep (4a fix1): ใบ v3 ยังไม่ pre-patch + ตลาดเปิด → stamp เดียวกับ v2 + ใช้ราคาปิดรอบก่อน', ebV3SO.split('\n')[1]);
     const ebV2S = Pp.extraBlock({ sym: 'A', mode: 'UPDATE', v3: false, priceFresh: false, priceDate: '2026-09-21', lastSession: '2026-09-24', oldPrice: 1, price: 1, baseEPS: 1, epsTTM: 1, epsScreen: 0, snap: [], medWarn: [], hard: false, hardWhy: '', marketOpen: false });
-    ok(/โหมด UPDATE รัน `node tools\/update-prices\.js --write --force A` ตาม SKILL STEP 1 ได้/.test(ebV2S) && !/worker ห้ามรัน/.test(ebV2S) && !/pre-patch มือ/.test(ebV2S),
+    ok(/โหมด UPDATE รัน `node tools\/update-prices\.js --write --force --closed A` ตาม SKILL STEP 1 ได้/.test(ebV2S) && !/worker ห้ามรัน/.test(ebV2S) && !/pre-patch มือ/.test(ebV2S),
       'v3/prep (4a fix1): extraBlock ใบ v2 ราคายังไม่สด → ข้อความเดิม (worker รัน update-prices ตาม SKILL STEP 1)', ebV2S.split('\n')[1]);
     const ebV2 = Pp.extraBlock({ sym: 'AAPL', mode: 'UPDATE', v3: false, priceFresh: true, priceDate: '2026-09-24', lastSession: '2026-09-24', oldPrice: 1, price: 1, baseEPS: 1, epsTTM: 1, epsScreen: 0, snap: [], medWarn: [], hard: false, hardWhy: '' });
     ok(!/STEP 5U/.test(ebV2) && /SKILL 5B ข้อ 3/.test(ebV2) && /pick-brand\/update-prices มี lock แล้ว/.test(ebV2), 'v3/prep (4a): extraBlock ใบ v2 ไม่เปลี่ยน (ยังมีประโยค 5B ข้อ 3 · ไม่มี STEP 5U)');
@@ -1742,7 +1743,7 @@ let v3PrepatchPromise = null;   // Plan 4a fix1 (Review Focus 3) — prep() เ�
     const m = mk([{ code: 0, out: UP, err: '' }]);
     const rows = rowsOf(syms), s = { stocks: { OGE: { prePatched: '2026-09-01' } } };
     P.prePatchStep({ target: syms, v3: syms }, rows, s, TODAY, m.deps);
-    ok(m.calls.length === 1 && m.calls[0].join(' ') === 'node tools/update-prices.js --write --force --strict-gate ZTS OGE ICC KO' && !m.musts.length,
+    ok(m.calls.length === 1 && m.calls[0].join(' ') === 'node tools/update-prices.js --write --force --strict-gate --closed ZTS OGE ICC KO' && !m.musts.length,
       'preflight wiring (4b M-4): ใบ v3 ล้วน → update-prices --write --force --strict-gate ครั้งเดียว · ไม่ยิง check-reports · ไม่ git checkout', JSON.stringify({ calls: m.calls, musts: m.musts }));
     ok(s.stocks.ZTS.prePatched === TODAY && s.stocks.KO.prePatched === TODAY && s.stocks.OGE.prePatchRejected === TODAY && !s.stocks.ICC && rows[1].prePatchRejected === TODAY && !rows[0].prePatchRejected && !rows[2].prePatchRejected,
       'preflight wiring (4b M-4): applyGateResult บนใบ v3 ลบใบที่ไม่มีผล (ICC ไม่ถูกประทับ) · strict-gate reject = prePatchRejected (state + rows)', JSON.stringify(s.stocks));
@@ -1770,7 +1771,7 @@ let v3PrepatchPromise = null;   // Plan 4a fix1 (Review Focus 3) — prep() เ�
     ok(/--strict-gate แต่ update-prices ยังเขียนใบ v3 ทั้งที่ gate ตก — ZTS · คืนไฟล์: git checkout -- reports\/ZTS\.json/.test(err || '') && !Object.keys(s.stocks).length && !m.saves.length,
       'preflight wiring (4b I-1): forced ต้องว่างภายใต้ --strict-gate — ถ้าไม่ว่าง throw ก่อนประทับ state', err);
   }
-  ok(P.PREPATCH_FLAGS.join(' ') === '--write --force --strict-gate', 'preflight (4b I-1): flag ของ pre-patch = --write --force --strict-gate', P.PREPATCH_FLAGS.join(' '));
+  ok(P.PREPATCH_FLAGS.join(' ') === '--write --force --strict-gate --closed', 'preflight (4b I-1): flag ของ pre-patch = --write --force --strict-gate', P.PREPATCH_FLAGS.join(' '));
 }
 
 // ── Plan 4b final review M-4: prep ใบ v3 ราคายังไม่สด = ทางสำรอง (preflight pre-patch ให้แล้วตามปกติ) · คำสั่งมือมี --strict-gate
@@ -1779,10 +1780,10 @@ let v3PrepatchPromise = null;   // Plan 4a fix1 (Review Focus 3) — prep() เ�
   const base = { sym: 'ZZZQ', mode: 'UPDATE-LIGHT', v3: true, priceFresh: false, priceDate: '2026-09-24', lastSession: '2026-09-25', snap: [], medWarn: [] };
   const txt = (i) => [].concat(PR.extraBlock(i)).join('\n');
   const t1 = txt(base);
-  ok(t1.includes('ใบ v3: ปกติ preflight pre-patch ให้แล้ว · ทางสำรอง (แถวที่ preflight ข้าม เช่นตลาดเปิด): controller รัน `node tools/update-prices.js --write --force --strict-gate ZZZQ` ก่อน spawn'),
+  ok(t1.includes('ใบ v3: ปกติ preflight pre-patch ให้แล้ว · ทางสำรอง: controller รัน `node tools/update-prices.js --write --force --strict-gate --closed ZZZQ` ก่อน spawn'),
     'prep (4b M-4): ใบ v3 ราคาไม่สด → ถ้อยคำทางสำรอง + --strict-gate', t1.slice(0, 400));
   ok(!/--write --force ZZZQ/.test(t1), 'prep (4b M-4): ไม่มีคำสั่ง pre-patch มือที่ไม่มี --strict-gate');
-  ok(txt({ ...base, marketOpen: true }).includes('(ตลาดเปิดอยู่ — รอปิดตลาดก่อน)'), 'prep (4b M-4): ตลาดเปิด → รอปิดตลาดก่อน');
+  ok(txt({ ...base, marketOpen: true }).includes('(ตลาดเปิดอยู่ — ใช้ราคาปิดรอบล่าสุดและวิเคราะห์ได้ทันที)'), 'prep (4b M-4): ตลาดเปิด → ใช้ราคาปิดรอบก่อน');
 }
 
 // ── โหมดเร็ว (fast/full/news/ship --batch · 26 ธ.ค. 69) — AI และเว็บเป็นตัวจำลองทั้งหมด ──
@@ -1798,7 +1799,7 @@ const fastPromise = (async () => {
   ok(F.preGate(doc, pack, 12.5, null).length === 0, 'fast: preGate ใบปกติผ่าน', F.preGate(doc, pack, 12.5, null).join());
   const has = (why, w) => why.some((x) => x.includes(w));
   ok(has(F.preGate(doc, F.parsePack(md('9.50')), 12.5, null), 'EPS เปลี่ยน'), 'fast: EPS กระโดด → full');
-  ok(has(F.preGate(doc, F.parsePack(md('6.30', '🛑 ราคาไม่ตรง')), 12.5, null), 'ขัดกัน'), 'fast: สองแหล่งขัดกัน → full');
+  ok(has(F.preGate(doc, F.parsePack(md('6.30', '⚠ EPS quote ขัดกัน')), 12.5, null), 'ขัดกัน'), 'fast: สองแหล่งขัดกัน → full');
   ok(has(F.preGate({ ...doc, legs: [{ ...doc.legs[0], override: { eps: 7, why: 'x' } }, doc.legs[1]] }, pack, 12.5, null), 'กำหนดเอง'), 'fast: override → full');
   ok(has(F.preGate({ ...doc, legs: [doc.legs[0], { method: 'pbv', inputs: { multiple: 3 } }] }, pack, null, null), 'BVPS'), 'fast: ขา P/BV ไม่มี BVPS → full');
   ok(has(F.preGate(doc, pack, 12.5, { events: [{ type: 'deal' }] }), 'deal') && has(F.preGate(doc, pack, 12.5, { statement: { epsGaapDiluted: 1, epsAdjusted: 2 } }), 'adjusted'), 'fast: ดีล / GAAP ห่าง adjusted → full');
@@ -1824,7 +1825,7 @@ const fastPromise = (async () => {
   ok(fl.statement.period === '2026-09-30' && fl.events.length === 1 && fl.events[0].item === '2.01', 'sec: งบล่าสุด + 8-K หลังวันวิเคราะห์เท่านั้น', JSON.stringify(fl));
   const fx = { 'us-gaap': { EPS: { units: { 'USD/shares': [E('2025-01-01', '2025-12-31', 5), E('2025-01-01', '2025-09-30', 3.5), E('2026-01-01', '2026-09-30', 4.5), E('2026-07-01', '2026-09-30', 1.6)] } } } };
   ok(SEC.ttm(fx, ['EPS'], '2026-09-30') === 6 && SEC.ttm(fx, ['EPS'], '2025-12-31') === 5 && SEC.ttm(fx, ['EPS'], '2026-06-30') === null, 'sec: TTM = ปีเต็ม + สะสม − ปีก่อน · งวดไม่ตรง = null');
-  const sx = (eps, ev) => ({ statement: { filed: '2026-09-23' }, eps, events: ev || [] }), cf = F.parsePack(md('6.30', '🛑 ราคาไม่ตรง'));
+  const sx = (eps, ev) => ({ statement: { filed: '2026-09-23' }, eps, events: ev || [] }), cf = F.parsePack(md('6.30', '⚠ EPS quote ขัดกัน'));
   ok(!has(F.preGate(doc, cf, 12.5, null, sx(6.31)), 'ขัดกัน') && has(F.preGate(doc, cf, 12.5, null, sx(8)), 'ไม่ตรงงบ SEC') && has(F.preGate(doc, pack, 12.5, null, sx(6.3, fl.events)), '8-K'), 'fast: SEC ยืนยัน = หายขัดกัน · ไม่ตรง/มี 8-K = full');
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fast-')), dir = (n) => { const d = path.join(tmp, n); fs.mkdirSync(d); return d; };
