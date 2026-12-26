@@ -7,13 +7,13 @@
   "meta": {
     "company": "Exelixis Inc.",
     "exchange": "NASDAQ",
-    "sub": "Oncology biopharma • Cabometyx (kidney/liver cancer) • BMS & Roche collaborations • $1.4B+ cash & investments • Pipeline: zanzalintinib, XL092",
+    "sub": "Oncology biopharma • Cabometyx (kidney/liver cancer) • BMS & Roche collaborations • Pipeline: zanzalintinib (XL092)",
     "headerTags": [
       "Healthcare / Oncology",
       "Biopharma"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-27",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis",
@@ -93,14 +93,14 @@
     }
   },
   "fundamentals": {
-    "eps": 3.19,
-    "bvps": 7.63,
-    "shares": 247781692,
+    "eps": 3.35,
+    "bvps": 7.49,
+    "shares": 244010895,
     "peAvg5y": 28.4,
-    "roe": 44,
-    "revenue": 2440000000,
-    "opMargin": 40.7,
-    "fcf": 1170000000,
+    "roe": 44.3,
+    "revenue": 2497000000,
+    "opMargin": 40.2,
+    "fcf": 1161000000,
     "beta": 0.42,
     "fy": {
       "period": "FY2025",
@@ -111,31 +111,43 @@
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (จุดกลาง)",
+      "label": "P/E มัธยฐาน FY2024–25",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 21.5,
+        "multiple": 14.6,
         "multipleSource": "median5y",
         "medianWindow": "FY2024–FY2025"
       },
-      "family": "market"
+      "note": "P/E วัดได้ของ 2 ปีล่าสุด (14.3x และ 14.8x) ซึ่งสเกลกำไรใกล้ปัจจุบัน แต่มีเพียง 2 จุด ใช้ EPS GAAP diluted TTM"
     },
     {
       "method": "pe",
-      "label": "P/E Valuation (กรอบล่าง)",
-      "inputs": {
-        "multiple": 14.6,
-        "multipleSource": "median5y"
-      },
-      "family": "market"
-    },
-    {
-      "method": "pe",
-      "label": "P/E Valuation (กรอบบน)",
+      "label": "P/E มัธยฐาน FY2021–25",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 28.4,
-        "multipleSource": "median5y"
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "note": "มัธยฐาน 5 ปีที่วัดได้ (ช่วง 14.3–33.8x) รวมปีที่ margin ต่ำ จึงอาจสูงเกินสำหรับกำไรระดับปัจจุบัน ใช้ EPS GAAP diluted TTM"
+    },
+    {
+      "method": "pfcf",
+      "label": "P/FCF มัธยฐาน FY2021–25",
+      "role": "fv",
+      "family": "market",
+      "inputs": {
+        "multiple": 18.3,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
+      },
+      "override": {
+        "shares": 265000000,
+        "why": "ใช้หุ้นถัวเฉลี่ยปรับลด TTM 265M ให้ฐานตรงกับตัวคูณที่วัด (FCF ÷ หุ้นปรับลดของแต่ละปี)"
+      },
+      "note": "ราคาเฉลี่ย ÷ FCF ต่อหุ้นปรับลดรายปี FY2021–25 = 19.0x, 18.3x, 22.0x, 11.5x, 12.8x มัธยฐาน 18.3x (วัดได้)"
     }
   ],
   "fvWeights": null,
@@ -158,20 +170,20 @@
       "beta"
     ],
     "notes": {
-      "mcap": "247.8M shares (คงเหลือ) — Mid-cap oncology",
+      "mcap": "244.0M shares (คงเหลือ) — Mid-cap oncology",
       "pe": "(GAAP diluted)",
       "peAvg5y": "มัธยฐาน FY2021–25 · ช่วง 14.3–33.8x",
       "pbv": "Asset-light biopharma",
       "netIncomeFy": "+50.3% YoY vs FY2024 $521M",
-      "eps": "diluted TTM · FY2026E consensus $3.58",
-      "bvps": "ประมาณจาก Equity ÷ 247.8M shares",
+      "eps": "diluted TTM · FY2026E consensus $3.75",
+      "bvps": "ประมาณจาก Equity ÷ 244.0M shares",
       "roe": "ROE · TTM — สูงมาก (ฐานทุนเล็กจาก buyback)",
-      "revenue": "+9.2% YoY — Cabometyx หลัก",
-      "opMargin": "Net margin 35.3% — คุณภาพสูง",
-      "fcf": "FCF yield ~8% vs market cap (FY2025 $876M)",
+      "revenue": "+9.1% YoY — Cabometyx หลัก",
+      "opMargin": "Net margin 35.4% — คุณภาพสูง",
+      "fcf": "FCF yield ~7% vs market cap (FY2025 $876M)",
       "beta": "ความผันผวนต่ำกว่าตลาดมาก"
     },
-    "hint": "ข้อมูล TTM / FY2025 — ยืนยัน ≥2 แหล่ง"
+    "hint": "ข้อมูล TTM ถึง Q3 2026 / FY2025"
   },
   "scenarios": {
     "years": 3,
@@ -184,181 +196,64 @@
         "growth": 5,
         "exitMultiple": 13,
         "divCum": 0,
-        "desc": "Cabometyx แข่งขันเพิ่ม, zanzalintinib ล้มเหลว, P/E compression"
+        "desc": "Cabometyx แข่งขันเพิ่ม, zanzalintinib ไม่ได้รับอนุมัติหรือล่าช้า, P/E compression"
       },
       {
         "growth": 12,
         "exitMultiple": 17,
         "divCum": 0,
-        "desc": "Cabometyx เติบโตต่อ, zanzalintinib อนุมัติ FDA, buyback หนุนราคา"
+        "desc": "Cabometyx เติบโตต่อ, zanzalintinib อนุมัติ FDA, buyback หนุน EPS"
       },
       {
         "growth": 18,
         "exitMultiple": 18,
         "divCum": 0,
-        "desc": "zanzalintinib ประสบความสำเร็จ, XL092 breakthrough, expansion indication ใหม่"
+        "desc": "zanzalintinib ประสบความสำเร็จและขยาย indication ใหม่ได้"
       }
     ],
     "exitDp": 0,
     "baseOverride": {
-      "value": 3.58,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
+      "value": 3.35,
+      "why": "EPS GAAP diluted TTM ถึง Q3 2026 ฐานเดียวกับขา P/E"
     },
-    "note": "คาดการณ์อิง EPS ฐาน FY2026E $3.58 (consensus) โดย Base case สอดคล้องกับ consensus growth ~12%/ปี ขับเคลื่อนจาก Cabometyx + การลดจำนวนหุ้น (P/E ออก 13x/17x/18x เป็นสมมติฐาน ไม่ใช่ค่าวัด) Bear case สะท้อนความเสี่ยง P/E compression หากผลิตภัณฑ์ใหม่ล้าช้า Bull case เกิดขึ้นหาก zanzalintinib เป็น blockbuster ในมะเร็งลำไส้ใหญ่ ไม่มีปันผล — ผลตอบแทนทั้งหมดมาจาก capital gain"
+    "note": "คาดการณ์อิง EPS ฐาน GAAP diluted TTM {{baseEps}} ฐานเดียวกับขา P/E ของ FV อัตราเติบโตและ P/E ออกเป็นสมมติฐาน ไม่ใช่ค่าวัด (consensus FY2026E $3.75 จาก StockAnalysis ใช้เป็นบริบท) Bear case สะท้อนความเสี่ยง P/E compression หากผลิตภัณฑ์ใหม่ล่าช้า Bull case เกิดขึ้นหาก zanzalintinib ประสบความสำเร็จสูง ไม่มีปันผล ผลตอบแทนทั้งหมดมาจาก capital gain"
   },
   "analyst": {
-    "target": 53.69,
-    "n": null,
+    "target": 61.36,
+    "n": 14,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-27"
   },
   "prose": {
-    "chart": "EXEL ปรับตัวขึ้นราว +50% ในรอบ 1 ปีที่ผ่านมา จากฐาน ~$38.7 (ต.ค. 2568) ขึ้นมาอยู่ใกล้ระดับสูงสุดของกรอบ 52 สัปดาห์ ขับเคลื่อนโดยกำไรที่โตต่อเนื่อง — กำไรสุทธิ FY2025 โต +50% YoY และรายได้ Q2 2026 ราว $629M (Cabometyx โต ~10% YoY) ขณะที่ FDA ขยายเวลาพิจารณายาผสมสำหรับมะเร็งลำไส้ใหญ่ออกไปอีก 3 เดือน และบริษัทปรับลด guidance เพราะยอดขายกลุ่ม neuroendocrine tumor เริ่มช้ากว่าคาด (จากพาดหัวข่าว StockAnalysis)",
-    "valuation": "มูลค่านี้อาศัยตระกูลเดียวคือ P/E จึงอ่อนไหวต่อตัวคูณมาก: ที่ 14.6x ได้ $46.57 (ต่ำกว่าราคา) ที่ 28.4x ได้ {{fvHigh}} — กรอบกว้างกว่า 2 เท่า จุดกลาง 21.5x ให้ FV {{fv}} เทียบราคาปัจจุบัน {{px}} (MOS {{mos}}) ตัดวิธี EV/Revenue, EV/FCF และ adj. P/E เดิมออก เพราะตัวคูณ (5x, 18x, 20x) ไม่มีค่ามัธยฐานที่วัดได้รองรับ และเป้านักวิเคราะห์ใช้เป็นเพียงบริบท ไม่ใช่ขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ระหว่างโซน MOS 20% ({{mos20}}) และ Fair Value ({{fv}}) — ซื้อขายต่ำกว่ามูลค่า (MOS {{mos}}) แต่ Consensus Analyst Target {{analyst.target}} ({{analyst.pct}}) อยู่ต่ำกว่าราคาปัจจุบัน สะท้อนว่านักวิเคราะห์เห็น upside จำกัดในระยะสั้น — ใช้เป็นบริบทเท่านั้น ไม่ได้อยู่ใน FV และเนื่องจาก FV มาจาก P/E ตระกูลเดียว (กรอบ {{fvLow}}–{{fvHigh}}) จึงควรอ่านโซนราคาเหล่านี้อย่างระมัดระวัง",
-    "mos": "MOS ปานกลาง — ราคาซื้อขายต่ำกว่ามูลค่าเหมาะสมพอมีส่วนเผื่อ แต่ยังไม่ถึงโซน Deep Value",
-    "verdictHeadline": "Oncology Cash Machine — MOS ปานกลาง ราคาสะท้อนคุณภาพแล้ว",
-    "verdictBody": "Exelixis (EXEL) เป็น oncology biopharma ที่ทำกำไรจริง — ROE ~44%, FCF margin ~48% (TTM), หนี้แทบไม่มี ฐานธุรกิจหลัก Cabometyx ยังโตราว 10% YoY แต่ guidance ถูกปรับลดและ FDA ขยายเวลาพิจารณา zanzalintinib ออกไป 3 เดือน ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) แต่ FV มาจาก P/E ตระกูลเดียว: กรอบ {{fvLow}}–{{fvHigh}} กว้างมาก และที่ตัวคูณช่วงหลัง ~14.6x มูลค่าจะต่ำกว่าราคาปัจจุบัน — จึงเป็นการประเมินที่ไม่แน่นอนสูง เหมาะกับผู้ที่ยอมรับความเสี่ยงจาก pipeline",
-    "strategy": "โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} ซึ่งใกล้ analyst target เฉลี่ย {{analyst.target}} — รอ catalyst สำคัญ: ผล FDA zanzalintinib (ขยายเวลาแล้ว) + ผลประกอบการ Q3 2026 (คาด 3 พ.ย. 2569) ไม่เหมาะกับผู้ต้องการปันผล เนื่องจาก EXEL ไม่จ่ายเงินปันผล",
+    "chart": "EXEL ในกราฟ {{chg}} และอยู่ในช่วงบนของกรอบ 52 สัปดาห์ ({{range52w.lo}}–{{range52w.hi}}) กำไรยังโตต่อเนื่อง โดย Q3 2026 มี EPS GAAP diluted $0.85 (adjusted $0.94) บริษัทคงคาดการณ์รายได้รวม FY2026 ที่ $2.50–2.55B ส่วน FDA ขยายเวลาพิจารณา zanzalintinib โดยกำหนดใหม่คือ 3 มี.ค. 2570",
+    "valuation": "FV ใช้ 2 วิธี คือ P/E และ P/FCF โดยอิงตัวคูณที่วัดจากประวัติของหุ้นเอง ได้ FV {{fv}} เทียบราคา {{px}} (MOS {{mos}}) ความไวสูง: P/E {{leg1.multiple}} ของปี FY2024–25 ให้ {{leg1}} (ต่ำกว่าราคา) ส่วน P/E {{leg2.multiple}} ของ 5 ปีให้ {{leg2}} และ P/FCF {{leg3.multiple}} ให้ {{leg3}} มัธยฐาน 5 ปีรวมช่วงที่ margin ต่ำกว่าปัจจุบันมาก จึงควรมองค่าด้านบนอย่างระมัดระวัง เป้านักวิเคราะห์ใช้เป็นบริบทเท่านั้น",
+    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) แต่ยังสูงกว่าโซน MOS 20% ({{mos20}}) ส่วน Consensus Analyst Target {{analyst.target}} ({{analyst.pct}}) อยู่ต่ำกว่าราคาปัจจุบัน ใช้เป็นบริบทเท่านั้น ไม่ได้อยู่ใน FV กรอบมูลค่า {{fvLow}}–{{fvHigh}} กว้าง จึงควรอ่านโซนราคาอย่างระมัดระวัง",
+    "mos": "MOS จำกัด — ราคาต่ำกว่ามูลค่าเหมาะสมเพียงเล็กน้อย ส่วนเผื่อยังไม่ถึง 20%",
+    "verdictHeadline": "Oncology Cash Machine — ส่วนเผื่อความปลอดภัยยังบาง",
+    "verdictBody": "Exelixis (EXEL) เป็น oncology biopharma ที่ทำกำไรจริง ROE ~44%, FCF margin ~46% (TTM) และหนี้ต่ำ ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) แต่กรอบ {{fvLow}}–{{fvHigh}} กว้างมาก ขึ้นกับว่าใช้ตัวคูณช่วงหลังหรือช่วง 5 ปี อีกทั้งยังมีความเสี่ยงจากผลพิจารณา zanzalintinib และการเข้ามาของยาสามัญตั้งแต่ปี 2031 เหมาะกับผู้ที่ยอมรับความเสี่ยงด้าน pipeline",
+    "strategy": "โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} รอ catalyst สำคัญ: ผลพิจารณา FDA ของ zanzalintinib (กำหนด 3 มี.ค. 2570) และผลประกอบการรอบถัดไป (StockAnalysis ระบุ 9 ก.พ. 2570) ไม่เหมาะกับผู้ต้องการปันผล เนื่องจาก EXEL ไม่จ่ายเงินปันผล",
     "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (chart/price), StockAnalysis.com (financials/forecast), Finviz (valuation ratios) — ราคา ณ {{priceDate}}"
   },
   "text": {
-    "valHint": "ตระกูลเดียว (P/E)"
+    "valHint": "P/E + P/FCF"
   },
   "catalysts": [
-    "<b>Zanzalintinib ในมะเร็งลำไส้ใหญ่:</b> NDA อยู่ระหว่าง FDA พิจารณา (FDA ขยายเวลาออกไปอีก 3 เดือน ตามข่าวล่าสุด) — หากอนุมัติ เปิดตลาดใหม่มูลค่าสูง",
+    "<b>Zanzalintinib ในมะเร็งลำไส้ใหญ่:</b> NDA สูตรร่วมกับ atezolizumab อยู่ระหว่าง FDA พิจารณา ตาม 10-Q กำหนด PDUFA 3 มี.ค. 2570 หากอนุมัติจะเปิดตลาดใหม่",
     "<b>Cabometyx ยังโตต่อ:</b> franchise โตราว 10% YoY ใน Q2 2026 และผลการศึกษา CABINET ใน neuroendocrine tumor เป็นแรงหนุนการขยาย indication",
-    "<b>FCF แข็งแกร่ง + ลดจำนวนหุ้น:</b> FCF TTM $1.17B และจำนวนหุ้นถัวเฉลี่ยลดจาก 322M (FY2021) เหลือ 270M (TTM) — หนุน EPS/share",
-    "<b>งบแข็งแกร่ง:</b> เงินสด $839M กับหนี้เพียง $166M (D/E 0.09x) — ไม่ต้องกู้เพิ่ม รองรับ R&D และโอกาส M&A",
-    "<b>รายได้โตต่อเนื่อง:</b> TTM $2.44B (+9.2% YoY) margin ดำเนินงาน 40.7% — consensus EPS FY2026E $3.58 (+12% จาก TTM)",
-    "<b>Beta ต่ำ 0.42:</b> ความผันผวนต่ำกว่าตลาดมาก เหมาะสำหรับ defensive healthcare portfolio"
+    "<b>ซื้อหุ้นคืน:</b> โครงการสูงสุด $750M ถึงสิ้นปี 2027 ซื้อแล้ว $402.1M ถึงสิ้น Q3 2026 ที่ราคาเฉลี่ย $54.03 (ตาม 10-Q)",
+    "<b>FCF แข็งแกร่ง:</b> FCF TTM $1.16B และจำนวนหุ้นถัวเฉลี่ยปรับลดลดจาก 322M (FY2021) เหลือ 265M (TTM)",
+    "<b>งบแข็งแกร่ง:</b> เงินสด $892M กับหนี้เพียง $162M (D/E 0.09x) รองรับ R&D และโอกาส M&A",
+    "<b>รายได้โตต่อเนื่อง:</b> TTM $2.50B (+9.1% YoY) margin ดำเนินงาน 40.2% และบริษัทคาดรายได้ FY2026 $2.50–2.55B",
+    "<b>Beta ต่ำ 0.42:</b> ความผันผวนต่ำกว่าตลาดมาก"
   ],
   "risks": [
-    "<b>Zanzalintinib FDA Rejection/ล่าช้า:</b> FDA เพิ่งขยายเวลาพิจารณา 3 เดือน — หากถูกปฏิเสธหรือ Complete Response Letter ราคาจะดิ่งหนัก เป็น binary event",
-    "<b>การแข่งขัน RCC เพิ่มขึ้น:</b> ยาใหม่ในกลุ่ม IO+TKI combination อาจกดดัน Cabometyx ในระยะยาว หาก label ถูกจำกัดหรือ real-world data ไม่โดดเด่น",
-    "<b>Analyst Target ต่ำกว่าราคาปัจจุบัน:</b> Consensus target {{analyst.target}} (ต่ำกว่าราคาปัจจุบันราว 8%) แสดงว่านักวิเคราะห์เห็น upside จำกัดในระยะสั้น",
-    "<b>Pipeline Execution Risk:</b> XL092 (next-gen TKI) ยังอยู่ใน early stage — ต้องการ trial ระยะยาวก่อนเห็นผลเชิงพาณิชย์",
-    "<b>Guidance ถูกปรับลด:</b> ยอดขาย neuroendocrine tumor เริ่มช้ากว่าคาดใน Q2 2026 และมีคดีสิทธิบัตรกับ MSN Laboratories อยู่ระหว่างอุทธรณ์ — กดดัน sentiment",
-    "<b>Concentration Risk:</b> Cabometyx เป็นสินค้าหลักของรายได้ — ธุรกิจ single-product ยังมีความเสี่ยงสูง"
+    "<b>Zanzalintinib ถูกปฏิเสธหรือล่าช้า:</b> FDA ขยายเวลาพิจารณา 3 เดือนและยังไม่อนุมัติ หากได้ Complete Response Letter ราคาอาจลงแรง เป็น binary event",
+    "<b>ยาสามัญในอนาคต:</b> ตาม 10-Q ข้อตกลงกับ Azurity ให้ทำตลาดผลิตภัณฑ์ 505(b)(2) ที่เสนอไว้ได้ตั้งแต่ 1 ธ.ค. 2030 และ generic cabozantinib มีผล 1 ม.ค. 2031",
+    "<b>การแข่งขัน RCC เพิ่มขึ้น:</b> ยาใหม่ในกลุ่ม IO+TKI combination อาจกดดัน Cabometyx ในระยะยาว",
+    "<b>Analyst Target ต่ำกว่าราคาปัจจุบัน:</b> Consensus target {{analyst.target}} ({{analyst.pct}}) สะท้อน upside จำกัดในระยะสั้น",
+    "<b>Pipeline Execution Risk:</b> การขยาย indication ของ zanzalintinib (XL092) ต้องอาศัย trial ระยะยาวก่อนเห็นผลเชิงพาณิชย์",
+    "<b>Concentration Risk:</b> Cabometyx เป็นสินค้าหลักของรายได้ ธุรกิจยังพึ่งพาผลิตภัณฑ์เดียวสูง"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $3.19 (TTM GAAP) × 21.5x — กึ่งกลางระหว่างมัธยฐานปีที่สเกลใกล้ปัจจุบัน (FY2024–25 ~14.6x) กับมัธยฐาน 5 ปีเต็ม 28.4x (วัดจากราคาเฉลี่ยงวด ÷ EPS จริง ไม่ได้มาจาก P/E วันนี้)",
-      "EPS $3.19 × 14.6x — มัธยฐาน FY2024 (14.8x) และ FY2025 (14.3x) ช่วงที่กำไรสเกลใกล้ปัจจุบัน",
-      "EPS $3.19 × 28.4x — มัธยฐาน 5 ปีเต็ม (FY2021–23 P/E 28–34x เพราะกำไรฐานต่ำ margin 11–16%)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$53.69 (Buy — 16 คน)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$4.14"
-          ],
-          [
-            "P/E ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.03"
-          ],
-          [
-            "P/E ออก",
-            "17x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +18%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$5.88"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$0.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      53.9,
-      85.5,
-      105.9
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (FY2026E) • ไม่มีปันผล",
-    "legend": [
-      {
-        "text": "ราคา EXEL",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 68.6,
-    "fvRange": [
-      46.6,
-      90.6
-    ],
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้าเฉลี่ย Analyst"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "fvHigh",
-        "label": "กรอบบน FV"
-      }
-    ]
-  },
-  "_sig": "sha256:1655f84302c2e7e3a3107ed0a0f088d5596887589aabf91121579e616345cabd"
+  "_sig": "sha256:539ed7a763af5efbc0fdc0d1f2a7611225ebff61a1093f63c188b1dcf59523a7"
 }
