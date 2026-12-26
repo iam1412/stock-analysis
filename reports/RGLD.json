@@ -7,17 +7,19 @@
   "meta": {
     "company": "Royal Gold, Inc.",
     "exchange": "NASDAQ",
-    "sub": "Gold & silver royalties & streams • Mount Milligan (BC), Pueblo Viejo (DR), Cortez (NV) • Zero mining operations — leveraged gold price upside, low cost structure • ~0.76% dividend, growing",
+    "sub": "Gold & silver royalties & streams • Mount Milligan (BC), Pueblo Viejo (DR), Cortez (NV) • Zero mining operations — leveraged gold price upside, low cost structure • ~0.8% dividend, growing",
     "headerTags": [
       "Precious Metals",
       "Royalty & Streaming"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-27",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "Macrotrends"
+      "Macrotrends",
+      "SEC 10-Q (งวด 30 ก.ย. 2026)",
+      "ประกาศ Royal Gold ผ่าน InvestingNews และ Finviz"
     ],
     "themeLegacy": {
       "accent": "#B8860B",
@@ -93,14 +95,14 @@
     }
   },
   "fundamentals": {
-    "dps": 1.9,
-    "bvps": 99.75,
-    "shares": 84727857,
+    "dps": 2.1,
+    "bvps": 91.47,
+    "shares": 84544408,
     "peAvg5y": 26.4,
-    "eps": 9.3,
-    "roe": 13.6,
-    "revenue": 1536000000,
-    "fcf": 600000,
+    "eps": 9.97,
+    "roe": 15,
+    "revenue": 1747000000,
+    "fcf": 1164000000,
     "beta": 0.43,
     "fy": {
       "period": "FY2025",
@@ -112,24 +114,26 @@
     {
       "method": "pe",
       "label": "P/E Valuation",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 26.4,
-        "multipleSource": "median5y"
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "note": "EPS GAAP diluted TTM × มัธยฐาน P/E 5 ปีงบของตัวเอง • ตระกูลเดียวกัน (ตัวคูณย้อนหลังของตัวเอง) กับ P/S นับเป็นหนึ่งเสียง"
     },
     {
       "method": "ps",
       "label": "P/S (Price-to-Sales)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 12,
-        "multipleSource": "median5y"
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "override": {
-        "revenue": 1642873147.23,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "รายได้ TTM ต่อหุ้นคงเหลือ × มัธยฐาน P/S FY2021–FY2025 (ราคาเฉลี่ยของปี × หุ้นถัวเฉลี่ย ÷ รายได้) • ตระกูลเดียวกันกับ P/E นับเป็นหนึ่งเสียง"
     }
   ],
   "fvWeights": null,
@@ -153,18 +157,18 @@
     ],
     "notes": {
       "mcap": "คงเหลือ (StockAnalysis)",
-      "pe": "สูงกว่ามัธยฐาน 5 ปีงบของตัวเองเล็กน้อย",
+      "pe": "ใกล้เคียงมัธยฐาน 5 ปีงบของตัวเอง (ต่ำกว่าเล็กน้อย)",
       "peAvg5y": "มัธยฐาน 5 ปีงบ (FY2021–FY2025) • ช่วง 25.7–32.9x",
-      "pbv": "BVPS ~{{bvps}} (Mar 26)",
-      "netIncomeFy": "+40.4% YoY vs FY2024 $332M (TTM $738M)",
-      "eps": "diluted (StockAnalysis) • Yahoo $9.04 • FY2025: $6.69",
-      "bvps": "Mar 2026 (หลังเพิ่มทุน/acquisition FY2025)",
-      "roe": "ROE TTM (Yahoo/StockAnalysis) • FY2025: 9.1%",
-      "fcf": "FY2025: −$460M • ตามตาราง StockAnalysis (ยังไม่ได้ตรวจสาเหตุ)",
-      "yield": "{{dps}}/หุ้น/ปี (forward) • เพิ่มต่อเนื่อง 20+ ปี",
+      "pbv": "BVPS {{bvps}} (งบล่าสุด)",
+      "netIncomeFy": "+40.4% YoY vs FY2024 $332M (TTM $839M)",
+      "eps": "GAAP diluted TTM (StockAnalysis) • Yahoo และ SEC XBRL 9.79 (ต่าง 1.8%) • FY2025: 6.69",
+      "bvps": "ตามงบล่าสุด (หลังดีล Sandstorm/Horizon เมื่อ ต.ค. 2568)",
+      "roe": "ROE TTM • FY2025: 9.1%",
+      "fcf": "TTM • FY2025: −$460M (ตามตาราง StockAnalysis)",
+      "yield": "{{dps}}/หุ้น/ปี (อัตราประกาศสำหรับปี 2027) • ขึ้นปันผลต่อเนื่อง 26 ปี",
       "beta": "ความผันผวนต่ำกว่าตลาด (Gold leverage)"
     },
-    "hint": "ข้อมูล ณ ก.ย. 2569 • TTM = 12 เดือนล่าสุด"
+    "hint": "ข้อมูล ณ ธ.ค. 2569 • TTM = 12 เดือนสิ้นสุด ก.ย. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -176,169 +180,60 @@
       {
         "growth": 5,
         "exitMultiple": 20,
-        "divCum": 5.7,
+        "divCum": 6.3,
         "desc": "ทองคำย่อแรง กด EPS และ P/E พร้อมกัน"
       },
       {
         "growth": 15,
         "exitMultiple": 24,
-        "divCum": 6.29,
+        "divCum": 6.95,
         "desc": "ทองคำทรงตัว + สินทรัพย์ใหม่ ramp-up"
       },
       {
         "growth": 20,
         "exitMultiple": 28,
-        "divCum": 6.6,
+        "divCum": 7.3,
         "desc": "ทองคำหนุนต่อ • RGLD เพิ่มสตรีมใหม่"
       }
     ],
     "exitDp": 0,
-    "note": "คาดการณ์ข้างต้นอิง EPS TTM {{eps}} และสมมติฐานการเติบโตแต่ละสถานการณ์ (consensus FY2026e $10.44 → FY2027e $12.81 ≈ +17%/ปี) • RGLD เป็นหุ้น leveraged ต่อราคาทองคำโดยตรง — ถ้าทองคำยืนสูงต่อเนื่อง รายได้และ EPS จะเติบโตเร็ว เนื่องจาก cost structure แทบคงที่ (royalty model = ไม่มีค่าขุด) • base case {{scn.base.ret}} เป็นผลตอบแทนที่น่าสนใจสำหรับสินทรัพย์คุณภาพสูงที่มี beta ต่ำ 0.43 • ความเสี่ยงสำคัญ: ราคาทองคำย่อแรง ส่งผลให้ EPS และ P/E shrink พร้อมกัน (double whammy)"
+    "note": "คาดการณ์ข้างต้นอิง EPS TTM {{eps}} และสมมติฐานการเติบโตของแต่ละสถานการณ์ (consensus ของ StockAnalysis จาก FY2026e ไป FY2027e โตราว +15%) • RGLD เป็นหุ้น leveraged ต่อราคาทองคำโดยตรง ถ้าทองคำยืนสูงต่อเนื่อง รายได้และ EPS มีโอกาสโตเร็วเพราะโมเดล royalty ไม่มีค่าขุด • base case {{scn.base.ret}} สมมติ P/E ออกต่ำกว่ามัธยฐานของตัวเองเล็กน้อย และผลตอบแทนมาจากการเติบโตของ EPS เป็นหลัก ส่วน Fair Value วันนี้ {{fv}} ยังไม่รวมการเติบโตข้างหน้า • ความเสี่ยงสำคัญ: ราคาทองคำย่อแรง ทำให้ EPS และ P/E หดพร้อมกัน"
   },
   "analyst": {
-    "target": 305,
-    "n": null,
+    "target": 314.25,
+    "n": 12,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
     "chart": "RGLD ขึ้นจาก $174.79 ในเดือน ต.ค. 2568 ไปแตะสูงสุดรายเดือน $299.79 ใน ก.พ. 2569 ก่อนย่อลงมาต่ำสุดรายเดือน $198.35 ใน ก.ค. 2569 แล้วฟื้นขึ้นมาที่ {{px}} • Fair Value {{fv}} อยู่ต่ำกว่าราคาเล็กน้อย (MOS {{mos}}) • ข้อมูลรายเดือนจาก Yahoo Finance",
-    "valuation": "การประเมินนี้เป็นตระกูลเดียว (ตัวคูณย้อนหลังของตัวเอง: P/E และ P/S) จึงไม่ใช่การยืนยันอิสระ — ความอ่อนไหว: ถ้า P/E เป้าหมายเป็น 25.7x (ต่ำสุดของช่วง) ขา P/E ได้ ~$239 ถ้า 32.9x ได้ ~$306 • ตัดขา P/CF และ Justified P/BV เดิมออก เพราะใช้ตัวคูณที่ไม่มีมัธยฐานวัดจริง (P/CF 22x และ P/BV 2.5x เป็นตัวเลขที่ยกมาลอย ๆ) และตัวเลข OCF เดิมตรวจซ้ำไม่ได้ • เป้านักวิเคราะห์เฉลี่ย ~$305 (Yahoo n=12 $306.50 · StockAnalysis $304.83) ใช้เป็นบริบทเท่านั้น ไม่ได้เป็นส่วนของ FV • EPS forward FY2026e $10.44 (SA) — ตัวเลข $12.81 ที่ vendor เรียก forward เป็น FY2027e จึงไม่นำมาใช้",
-    "gauge": "{{px}} อยู่เหนือ Fair Value {{fv}} เล็กน้อย — หมายความว่าหากเชื่อ FV นี้ แทบไม่เหลือ Margin of Safety (MOS {{mos}}) จากราคาปัจจุบัน • นักวิเคราะห์ให้เป้าเฉลี่ย ~$305 (Buy · Yahoo n=12) • ราคาต่ำกว่า {{mos20}} = โซน MOS 20% ที่น่าสนใจสำหรับ value investor",
+    "valuation": "FV {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) เฉลี่ยจาก P/E {{leg1}} และ P/S {{leg2}} ทั้งสองขาเป็นตระกูลเดียว (ตัวคูณย้อนหลังของตัวเอง) นับเป็นหนึ่งเสียง จึงไม่ใช่การยืนยันอิสระ และไม่มีขาจากตระกูลอื่นเพราะไม่มีตัวคูณ peer ที่วัดจริง • ความอ่อนไหวตามช่วงประวัติ FY2021–FY2025: ขา P/E ที่ 25.7–32.9x เปลี่ยนราว −3% ถึง +25% ส่วนขา P/S ที่ราว 11.0–13.1x เปลี่ยนราว −8% ถึง +9% รวมแล้ว FV เปลี่ยนราว −5% ถึง +17% • เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ใช้เป็นบริบทเท่านั้น ไม่เป็นส่วนของ FV • EPS ล่วงหน้าที่ vendor เรียก forward เป็นของ FY2027e ไม่ใช่ FY2026e จึงไม่นำมาใช้",
+    "gauge": "{{px}} อยู่เหนือ Fair Value {{fv}} เล็กน้อย — หากเชื่อ FV นี้ แทบไม่เหลือ Margin of Safety (MOS {{mos}}) จากราคาปัจจุบัน • นักวิเคราะห์ให้เป้าเฉลี่ย {{analyst.target}} (Buy • n=12) • ราคาต่ำกว่า {{mos20}} = โซน MOS 20% ที่น่าสนใจสำหรับ value investor",
     "mos": "แทบไม่มีส่วนเผื่อ — ราคาปัจจุบันสูงกว่า Fair Value เล็กน้อย (MOS {{mos}})",
-    "verdictHeadline": "Gold Royalty ที่ดีที่สุด — ราคาใกล้โซนน่าสนใจ",
-    "verdictBody": "Royal Gold (RGLD) คือบริษัท royalty & streaming ทองคำที่มีโมเดลธุรกิจ asset-light รับรายได้จากการผลิตทองคำโดยไม่มีความเสี่ยงค่าขุด/ค่าดำเนินงานเหมือง Revenue TTM $1,536M (+93.9% YoY) กำไรสุทธิ TTM $738M (EPS {{eps}}) ราคาปัจจุบัน {{px}} ใกล้เคียง Fair Value {{fv}} (แทบไม่มีส่วนเผื่อ) โดยเป็นการประเมินตระกูลเดียว (ตัวคูณย้อนหลังของตัวเอง) และยังต่ำกว่าเป้า analyst เฉลี่ย ~$305 เหมาะสำหรับนักลงทุนที่ต้องการ gold exposure คุณภาพสูงในพอร์ตระยะยาว",
+    "verdictHeadline": "Gold Royalty คุณภาพสูง — ราคาใกล้ Fair Value",
+    "verdictBody": "Royal Gold (RGLD) คือบริษัท royalty & streaming ทองคำที่มีโมเดลธุรกิจ asset-light รับรายได้จากการผลิตโลหะโดยไม่แบกค่าขุดหรือค่าดำเนินงานเหมือง Revenue TTM $1,747M กำไรสุทธิ TTM $839M (EPS {{eps}}) และประกาศของบริษัทระบุว่าชำระหนี้หมดในเดือน ต.ค. 2569 ราคาปัจจุบัน {{px}} ใกล้เคียง Fair Value {{fv}} (แทบไม่มีส่วนเผื่อ) โดยเป็นการประเมินตระกูลเดียว และยังต่ำกว่าเป้า analyst เฉลี่ย {{analyst.target}} เหมาะสำหรับนักลงทุนที่ต้องการ gold exposure คุณภาพสูงในพอร์ตระยะยาว",
     "strategy": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value เล็กน้อย (MOS {{mos}}) — ยังไม่ใช่จุดเข้าที่มีส่วนเผื่อความปลอดภัย รอสะสมที่โซน MOS 20% ({{mos20}}) หรือ MOS 30% ({{mos30}}) ถ้าราคาปรับฐาน โดยเฉพาะถ้ายังเชื่อใน gold bull market ระยะยาว",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (P/E 27.4, EPS TTM $9.04, เป้า analyst $306.50 n=12, beta 0.43, 52 สัปดาห์ $168.88–$306.25); StockAnalysis.com (EPS TTM $9.30 FY2025–TTM งบ, Revenue TTM $1,536M, หุ้นคงเหลือ 84.7M, forecast FY2026e $10.44); ราคารายเดือน Yahoo Finance"
+    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance และ StockAnalysis.com (ราคาปิด 24 ธ.ค. 2569, EPS, เป้านักวิเคราะห์, ประมาณการ, งบย้อนหลัง); SEC 10-Q งวด 30 ก.ย. 2026 (XBRL); ประกาศผลประกอบการ Q3 2026 และประกาศปันผล 17 พ.ย. 2026 ของ Royal Gold ผ่าน Finviz และ InvestingNews; ราคารายเดือน Yahoo Finance"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี"
   },
   "catalysts": [
-    "<b>ราคาทองคำยืนสูง:</b> รายได้ TTM $1,536M (+93.9% YoY) สะท้อน leverage ต่อราคาโลหะและปริมาณ หนุน royalty revenue โดยตรง ไม่ต้องแบกต้นทุนเพิ่ม",
-    "<b>โมเดล Asset-Light:</b> RGLD รับเปอร์เซ็นต์รายได้/ซื้อทองราคาคงที่ต่ำ — margin ขยายอัตโนมัติเมื่อทองแพง ต้นทุนดำเนินงานต่ำ ไม่มีความเสี่ยงเหมือง",
-    "<b>Portfolio หลากหลาย:</b> >180 royalties/streams ใน >15 ประเทศ — กระจาย operator risk, mine life risk ได้ดีที่สุดในอุตสาหกรรม",
-    "<b>การขยาย portfolio:</b> รายได้ FY2025 +43.4% และ TTM +93.9% พร้อมหุ้นถัวเฉลี่ยเพิ่มจาก 65.8M (FY2024) เป็น 79.2M (TTM) — ยังไม่ได้ตรวจรายละเอียดดีลจากเอกสารต้นทาง",
-    "<b>เงินปันผลเติบโต 20+ ปี:</b> ปันผลเพิ่มต่อเนื่องมากกว่า 2 ทศวรรษ เป็น dividend growth stock สำหรับ gold exposure",
-    "<b>Macro หนุน Gold:</b> กังวลเงินเฟ้อ, ความไม่แน่นอนทาง geopolitical, และ de-dollarization หนุน demand ทองคำระยะยาว"
+    "<b>ราคาโลหะยืนสูง:</b> ประกาศ Q3 2026 ของบริษัทระบุรายได้ $464.8M (+84% YoY) และปริมาณขายเทียบทองคำสูงเป็นประวัติการณ์ โดยราคาทองคำเฉลี่ยสูงขึ้น 23%",
+    "<b>โมเดล Asset-Light:</b> RGLD รับเปอร์เซ็นต์รายได้/ซื้อโลหะในราคาต่ำ — margin ขยายเมื่อทองแพง ต้นทุนดำเนินงานต่ำ ไม่ต้องดำเนินการเหมืองเอง",
+    "<b>Portfolio หลากหลาย:</b> >180 royalties/streams ใน >15 ประเทศ — ช่วยกระจายความเสี่ยงผู้ดำเนินการและอายุเหมือง",
+    "<b>ปลอดหนี้:</b> บริษัทระบุว่าชำระหนี้จากดีล Sandstorm/Horizon ครบเมื่อ 19 ต.ค. 2026 เร็วกว่าแผน มีสภาพคล่องราว $1.48B และซื้อหุ้นคืนใน Q3 ราว $49M",
+    "<b>เงินปันผลเติบโต 26 ปีติด:</b> บริษัทประกาศขึ้นปันผลปี 2027 อีก 10.5% เป็น {{dps}} ต่อหุ้น",
+    "<b>Macro หนุน Gold:</b> กังวลเงินเฟ้อ, ความไม่แน่นอนทาง geopolitical และ de-dollarization อาจหนุน demand ทองคำระยะยาว"
   ],
   "risks": [
-    "<b>ราคาทองคำย่อ:</b> รายได้และกำไรผันผวนตามราคาทองคำโดยตรง — ถ้าทองย่อแรง กระทบ EPS ทันที",
+    "<b>ราคาทองคำย่อ:</b> รายได้และกำไรผันผวนตามราคาโลหะโดยตรง — ถ้าทองย่อแรง กระทบ EPS ทันที",
     "<b>Operator Risk:</b> RGLD พึ่งพาบริษัทเหมือง (Barrick, Centerra, Kinross) ในการผลิต — ถ้าเหมือง disrupt/ปิด RGLD สูญรายได้ส่วนนั้น",
     "<b>Mine Life ลดลง:</b> royalty บางส่วนจะหมดอายุเมื่อเหมืองปิด — ต้องหา acquisition ใหม่ต่อเนื่อง",
-    "<b>Valuation Premium สูง:</b> P/E ~27x ยังสูงกว่าตลาดทั่วไป — ถ้า gold narrative เปลี่ยน P/E อาจ re-rate ลง",
-    "<b>Dilution:</b> หุ้นถัวเฉลี่ย diluted เพิ่มจาก 65.8M (FY2024) เป็น 79.2M (TTM) และคงเหลือ ~84.7M — EPS ต่อหุ้นโตช้ากว่ากำไรรวม",
-    "<b>ดอกเบี้ยสูง:</b> ถ้า Fed ขึ้นดอกเบี้ยอีก ต้นทุน debt สูงขึ้น + gold มักย่อเมื่อ real yield สูง"
+    "<b>Valuation:</b> P/E {{pe}} อิงกำไรช่วงราคาโลหะสูง — ถ้า gold narrative เปลี่ยน ทั้งกำไรและ P/E อาจลดลง",
+    "<b>Dilution:</b> หุ้นถัวเฉลี่ย diluted เพิ่มจาก 65.8M (FY2024) เป็น 84.0M (TTM) — EPS ต่อหุ้นโตช้ากว่ากำไรรวม",
+    "<b>ดอกเบี้ยสูง:</b> ทองคำมักอ่อนตัวเมื่อ real yield สูง"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $9.30 (TTM diluted) × P/E เป้าหมาย 26.4x — มัธยฐานย้อนหลัง 5 ปีงบของ RGLD เอง (ราคาเฉลี่ยปี ÷ EPS diluted: 25.7–32.9x) มาจากประวัติ ไม่ได้มาจาก P/E ปัจจุบัน",
-      "รายได้/หุ้น TTM $19.39 (รายได้ $1,536M ÷ 79.2M หุ้นถัวเฉลี่ย diluted) × P/S เป้าหมาย 12.0x — มัธยฐานย้อนหลัง 5 ปีงบของ RGLD เอง (11.0–13.1x คำนวณจากราคาเฉลี่ยปี ÷ รายได้/หุ้น) • ตระกูลเดียวกับ P/E (ตัวคูณย้อนหลังของตัวเอง) นับเป็น 1 เสียง"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$305 (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.77"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.70"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +15%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$14.14"
-          ],
-          [
-            "P/E ออก",
-            "24x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.29"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +20%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$16.07"
-          ],
-          [
-            "P/E ออก",
-            "28x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$6.60"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      215,
-      339,
-      450
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}}",
-    "legend": [
-      {
-        "text": "ราคา RGLD",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 240,
-    "fvRange": [
-      234,
-      246
-    ],
-    "legValues": [
-      null,
-      234
-    ],
-    "cards": {
-      "revenue": {
-        "v": "$1,536M",
-        "d": "+93.9% YoY • FY2025: $1,022M (+43.4%)"
-      }
-    }
-  },
-  "_sig": "sha256:d4798ce02d32587908fb81e3d779561b326fc141dc05ff89430b4217095ea610"
+  "_sig": "sha256:dbefedfcd94d4f30b6c170c1277e1c3bb32001c97a10601c7078c25fc45d94a8"
 }
