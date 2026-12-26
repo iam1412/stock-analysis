@@ -38,6 +38,8 @@
 - **fast** = โค้ดใส่งบ TTM + BVPS ลงใบเอง · AI ไม่มีเครื่องมือ ตอบเป็น patch · เกณฑ์คัดออก = `LIM`/`preGate`/`postGate` ใน `tools/queue/fast.js`
 - **full** = AI ค้นเว็บได้ + กติกา STEP 3–4 ของ SKILL · ผลเป็น `REVIEW` = ไม่บันทึก ต้องมีคนดู (หรือใช้ worker เดิม)
 - **แฟ้มข่าว** `.queue/news/<SYM>.json` (env `NEWS_DIR`): ค้นเองด้วย Haiku หรือมอบผู้ค้นอื่นด้วย `news "…" --print --dir <โฟลเดอร์>` · อายุ ≤14 วัน · ไม่มีแฟ้ม = fast ส่งต่อ full
+- **SEC (หุ้น US ที่ยื่น 10-Q/10-K)** `tools/queue/sec.js` — โค้ดดึงวันยื่นงบ · EPS TTM จาก XBRL (ตรวจทาน vendor) · รหัส 8-K ที่กระทบตัวเลขต่อหุ้น · cache รายวันใน `.queue/sec` · env `SEC_USER_AGENT` (ไม่ตั้ง = ชื่อกลาง)
+- **กันงานซ้ำ**: ไม่มีงบ/เหตุการณ์ใหม่หลังวันวิเคราะห์ = `SKIP` ไม่เรียก AI · แฟ้มข่าวที่ยังสดไม่ค้นซ้ำ · `--force` = ข้ามทั้งสองข้อ
 - ใบใหม่ (NEW) ยังใช้ worker เดิมตาม §3
 
 ## 5. Workflow `analyze-wave` — spawn แบบคุม effort ได้ (ทางเลือก)

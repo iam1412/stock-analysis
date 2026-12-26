@@ -25,9 +25,9 @@ const usage = `ใช้: npm run queue -- <คำสั่ง> [ตัวเล
   preflight [--no-patch] [--allow-intraday] [--allow-dirty] [--age N] [--no-age] [--light-rule new|legacy]
   ship --prepatch
   ship --batch "SYM SYM…" [--no-push]
-  news "SYM SYM…" [--since YYYY-MM-DD] [--jobs N] [--print --dir <โฟลเดอร์>]
-  fast "SYM SYM…" [--jobs N] [--no-news] [--model id]
-  full "SYM SYM…" [--jobs N] [--reason "…"] [--model id]
+  news "SYM SYM…" [--since YYYY-MM-DD] [--jobs N] [--force] [--print --dir <โฟลเดอร์>]
+  fast "SYM SYM…" [--jobs N] [--no-news] [--force] [--model id]
+  full "SYM SYM…" [--jobs N] [--reason "…"] [--force] [--model id]
   ship --migrate "SYM SYM…" [--no-push]
   prep <SYM> [--mode NEW|UPDATE|UPDATE-LIGHT] [--brand "#hex"] [--median-spec SYM:TICKER] [--th] [--light-rule new|legacy]
   postcheck <SYM>
@@ -69,13 +69,13 @@ const jobs = () => { const n = val('--jobs') == null ? 6 : +val('--jobs'); if (!
       const since = val('--since') || docs.map((d) => d.meta.analysisDate).sort()[0];
       const stocks = docs.map((d) => ({ sym: d.symbol, name: d.meta.company, exchange: d.meta.exchange }));
       if (has('--print')) { console.log(N.request(stocks, since, val('--dir') || N.newsDir())); break; }
-      const rows = await N.searchAll(stocks, since, { jobs: jobs() });
+      const rows = await N.searchAll(stocks, since, { jobs: jobs(), force: has('--force') });
       for (const r of rows) console.log(`${r.ok ? '✓' : '✗'} ${r.sym} · ${r.cost} หน่วย Haiku · ${Math.round(r.sec)} วิ${r.err ? ' · ' + r.err : ''}`);
       if (rows.some((r) => !r.ok)) process.exitCode = 1;
       break;
     }
     case 'fast': case 'full': {
-      const rows = await require('./queue/fast.js').fast(list(), { mode: cmd, jobs: jobs(), noNews: has('--no-news'), model: val('--model') || undefined, reason: val('--reason') });
+      const rows = await require('./queue/fast.js').fast(list(), { mode: cmd, jobs: jobs(), noNews: has('--no-news'), force: has('--force'), model: val('--model') || undefined, reason: val('--reason') });
       if (rows.some((r) => r.status === 'FAIL')) process.exitCode = 1;
       break;
     }

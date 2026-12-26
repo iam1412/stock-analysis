@@ -1818,8 +1818,17 @@ const fastPromise = (async () => {
   ok(c && c.events.length === 1 && c.events[0].what === 'bx/b' && c.statement === null && !('extra' in c), 'news: clean ทิ้งข้อเท็จจริงไม่มี URL + ช่องแปลก', JSON.stringify(c));
   ok(N.clean({ symbol: 'AA' }, 'ZZ') === null, 'news: ชื่อหุ้นไม่ตรงไฟล์ = ไม่รับ');
 
+  const SEC = require('../tools/queue/sec.js'), E = (start, end, val) => ({ start, end, val });
+  const sub = { filings: { recent: { form: ['8-K', '10-Q', '8-K', '10-K'], filingDate: ['2026-12-07', '2026-11-01', '2026-09-01', '2026-02-01'], reportDate: ['', '2026-09-30', '', '2025-12-31'], items: ['2.01,9.01', '', '2.01', ''] } } };
+  const fl = SEC.filings(sub, '2026-10-01');
+  ok(fl.statement.period === '2026-09-30' && fl.events.length === 1 && fl.events[0].item === '2.01', 'sec: งบล่าสุด + 8-K หลังวันวิเคราะห์เท่านั้น', JSON.stringify(fl));
+  const fx = { 'us-gaap': { EPS: { units: { 'USD/shares': [E('2025-01-01', '2025-12-31', 5), E('2025-01-01', '2025-09-30', 3.5), E('2026-01-01', '2026-09-30', 4.5), E('2026-07-01', '2026-09-30', 1.6)] } } } };
+  ok(SEC.ttm(fx, ['EPS'], '2026-09-30') === 6 && SEC.ttm(fx, ['EPS'], '2025-12-31') === 5 && SEC.ttm(fx, ['EPS'], '2026-06-30') === null, 'sec: TTM = ปีเต็ม + สะสม − ปีก่อน · งวดไม่ตรง = null');
+  const sx = (eps, ev) => ({ statement: { filed: '2026-09-23' }, eps, events: ev || [] }), cf = F.parsePack(md('6.30', '🛑 ราคาไม่ตรง'));
+  ok(!has(F.preGate(doc, cf, 12.5, null, sx(6.31)), 'ขัดกัน') && has(F.preGate(doc, cf, 12.5, null, sx(8)), 'ไม่ตรงงบ SEC') && has(F.preGate(doc, pack, 12.5, null, sx(6.3, fl.events)), '8-K'), 'fast: SEC ยืนยัน = หายขัดกัน · ไม่ตรง/มี 8-K = full');
+
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fast-')), dir = (n) => { const d = path.join(tmp, n); fs.mkdirSync(d); return d; };
-  const o = { reportsDir: dir('reports'), workDir: dir('work'), prepDir: dir('prep'), newsDir: dir('news'), seedsFile: path.join(ROOT, 'tools/seeds.json'), today: '2026-09-24', bvps: 12.5 };
+  const o = { reportsDir: dir('reports'), workDir: dir('work'), prepDir: dir('prep'), newsDir: dir('news'), seedsFile: path.join(ROOT, 'tools/seeds.json'), today: '2026-09-24', bvps: 12.5, sec: null };
   const sym = doc.symbol, file = path.join(o.reportsDir, sym + '.json');
   fs.copyFileSync(path.join(ROOT, 'test/fixtures/v3/ZTS.json'), file); fs.writeFileSync(path.join(o.prepDir, sym + '.md'), md('6.30'));
   const before = fs.readFileSync(file, 'utf8'), same = () => fs.readFileSync(file, 'utf8') === before;
@@ -1827,8 +1836,12 @@ const fastPromise = (async () => {
   const nonews = await F.one(sym, { ...o, ask: say({}) });
   ok(nonews.status === 'FULL' && calls === 0, 'fast: ไม่มีแฟ้มข่าว → full โดยไม่เรียก AI', JSON.stringify(nonews));
   fs.writeFileSync(path.join(o.newsDir, sym + '.json'), JSON.stringify({ symbol: sym, searchedAt: '2026-09-24' }));
+  const skip = await F.one(sym, { ...o, sec: { statement: { filed: '2026-08-01' }, eps: null, events: [] }, ask: say({}) });
+  ok(skip.status === 'SKIP' && calls === 0 && same(), 'fast: ไม่มีงบ/เหตุการณ์ใหม่ → ข้าม ไม่เรียก AI', JSON.stringify(skip));
   const esc = await F.one(sym, { ...o, ask: say({ decision: 'ESCALATE', why: 'ดีล', patch: [] }) });
   ok(esc.status === 'FULL' && tools === '' && same(), 'fast: AI ขอส่งต่อ → full · ไม่มีเครื่องมือ · ใบเดิมไม่ถูกแตะ', JSON.stringify(esc));
+  let k = 0; const junk = await F.one(sym, { ...o, ask: async () => ({ text: k++ ? '{"decision":"ESCALATE","why":"x","patch":[]}' : 'ไม่ใช่ json', usage: {}, sec: 0 }) });
+  ok(k === 2 && junk.status === 'FULL', 'fast: คำตอบไม่ใช่ JSON → ลองใหม่ครั้งเดียว', JSON.stringify(junk));
   const far = await F.one(sym, { ...o, ask: say({ decision: 'SAVE', patch: [{ path: 'legs[0].inputs.multiple', value: 60 }] }) });
   ok(far.status === 'FULL' && same(), 'fast: FV หลุดเกณฑ์ → ไม่บันทึก', JSON.stringify(far));
   const good = await F.one(sym, { ...o, ask: say({ decision: 'SAVE', patch: [{ path: 'meta.analysisDate', value: '2026-09-24' }, { path: 'meta.aiModel', value: 'Claude Sonnet 5.6' }, { path: 'market.px', value: 1 }] }) });

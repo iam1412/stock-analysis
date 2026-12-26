@@ -40,6 +40,7 @@ async function searchAll(stocks, since, opts) {
   const o = opts || {}, dir = o.dir || newsDir(), today = o.today || todayBangkok();
   fs.mkdirSync(dir, { recursive: true });
   return pool(stocks, o.jobs || 6, async (s) => {
+    if (!o.force && load(s.sym, today, dir)) return { sym: s.sym, ok: true, cached: true, cost: 0, sec: 0, turns: 0 };   // แฟ้มยังสด = ไม่ค้นซ้ำ
     const r = await ask({ model: o.model || MODEL, effort: 'low', tools: 'WebSearch,WebFetch', timeoutMs: 300000,
       system: `You collect web facts for a stock report. Reply with JSON only:\n${FORMAT}\n${RULES}`, input: `Stock: ${s.sym} (${s.name}), ${s.exchange}. Period: ${since} to ${today}. Today is ${today}.` });
     const j = parseJson(r.text), d = clean(j && { ...j, symbol: s.sym, searchedAt: today }, s.sym);

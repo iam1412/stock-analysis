@@ -1,0 +1,62 @@
+'use strict';
+/** ข้อเท็จจริงทางการจาก SEC (data.sec.gov · ฟรี · ไม่ใช้ AI) ของหุ้น US ที่ยื่น 10-Q/10-K:
+ *  งบล่าสุดยื่นเมื่อไร · เหตุการณ์ใหญ่จากรหัส 8-K หลังวันวิเคราะห์ · EPS/กำไร/รายได้ TTM = ปีเต็ม + สะสมปีนี้ − สะสมช่วงเดียวกันปีก่อน
+ *  ★ ไม่แน่ใจ = null (งวดใน XBRL ไม่ตรงงบล่าสุด · หาช่วงเทียบไม่เจอ) — ไม่เดา · EPS ก่อนแตกหุ้นไม่ได้ปรับย้อนหลัง ⇒ ใช้ตรวจทาน ไม่เขียนทับ */
+const fs = require('fs'), path = require('path');
+const S = require('./state.js');
+const EC = require('../earnings-calendar.js');
+const UA = () => (process.env.SEC_USER_AGENT || '').trim() || 'stock-report-updater/1.0';
+const GAP_MS = 145, DAY = 86400000;   // ≤7 คำขอ/วินาที (SEC จำกัด 10)
+// รหัส 8-K ที่ทำให้ตัวเลขต่อหุ้น/ตัวบริษัทเปลี่ยน — 1.01 (สัญญา) กว้างเกินไป ไม่นับ
+const ITEMS = { '1.03': 'ล้มละลาย', '2.01': 'ซื้อ/ขาย/แยกกิจการเสร็จ', '3.01': 'แจ้งเพิกถอน', '4.02': 'งบเดิมเชื่อถือไม่ได้', '5.01': 'เปลี่ยนผู้มีอำนาจควบคุม' };
+let next = 0;
+async function getJson(url) {
+  const t = Math.max(Date.now(), next); next = t + GAP_MS; await new Promise((r) => setTimeout(r, t - Date.now()));
+  const r = await fetch(url, { headers: { 'user-agent': UA() }, signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error('SEC HTTP ' + r.status);
+  return r.json();
+}
+/** submissions → { statement:{filed,period,form}|null, events[] } (บริสุทธิ์) · ไม่มี 10-Q/10-K = null */
+function filings(sub, since) {
+  const r = sub.filings.recent; let st = null; const events = [];
+  r.form.forEach((f, i) => {
+    if (/^10-(K|Q|KT)$/.test(f) && (!st || r.filingDate[i] > st.filed)) st = { form: f, filed: r.filingDate[i], period: r.reportDate[i] };
+    if (f === '8-K' && r.filingDate[i] > since) for (const k of String(r.items[i] || '').split(',').map((x) => x.trim())) if (ITEMS[k]) events.push({ date: r.filingDate[i], item: k, what: ITEMS[k] });
+  });
+  return st ? { statement: st, events } : null;
+}
+/** TTM ของ tag แรกที่งวดล่าสุดตรงกับ period ของงบ (บริสุทธิ์) */
+function ttm(facts, tags, period) {
+  for (const tag of tags) {
+    const u = ((facts['us-gaap'] || {})[tag] || {}).units; if (!u) continue;
+    const m = new Map(); for (const e of u['USD/shares'] || u.USD || []) if (e.start) m.set(e.start + e.end, { ...e, n: Math.round((Date.parse(e.end) - Date.parse(e.start)) / DAY) });
+    const v = [...m.values()], fy = v.filter((e) => e.n > 349 && e.n < 380 && e.end <= period).sort((a, b) => (a.end < b.end ? 1 : -1))[0];
+    if (!fy) continue;
+    if (fy.end === period) return fy.val;
+    const y = v.find((e) => e.end === period && Math.abs(Date.parse(e.start) - Date.parse(fy.end)) < 8 * DAY);
+    const p = y && v.find((e) => Math.abs(Date.parse(y.end) - Date.parse(e.end) - 365 * DAY) < 8 * DAY && Math.abs(e.n - y.n) < 8);
+    if (p) return fy.val + y.val - p.val;
+  }
+  return null;
+}
+const round = (x, n) => (x == null ? null : Math.round(x * 10 ** n) / 10 ** n);
+/** → { statement, events, eps, netIncome, revenue } | null (ไม่ใช่ผู้ยื่นในสหรัฐฯ/ดึงไม่ได้) · cache รายวัน */
+async function official(sym, since, today, o = {}) {
+  const ck = (o.ciks || EC.loadCiks() || {}), cik = ck[sym] || ck[sym.replace(/\./g, '-')]; if (!cik) return null;
+  const dir = path.join(S.DIR, 'sec'), file = path.join(dir, `${sym}.json`), get = o.getJson || getJson;
+  let c = null; if (!o.getJson) { try { c = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { /* ยังไม่มี cache */ } }
+  if (!c || c.day !== today || c.since > since) {
+    const id = String(cik).padStart(10, '0');
+    try {
+      const f = filings(await get(`https://data.sec.gov/submissions/CIK${id}.json`), since); if (!f) return null;
+      let facts = {}; try { facts = (await get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${id}.json`)).facts || {}; } catch (_) { /* มีแค่วันยื่นก็ยังใช้ได้ */ }
+      const p = f.statement.period;
+      c = { day: today, since, ...f, eps: round(ttm(facts, ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted'], p), 2), netIncome: ttm(facts, ['NetIncomeLoss', 'ProfitLoss'], p),
+        revenue: ttm(facts, ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet'], p) };
+    } catch (_) { return null; }
+    if (!o.getJson) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file, JSON.stringify(c) + '\n'); }
+  }
+  return { ...c, events: c.events.filter((e) => e.date > since) };
+}
+const line = (x) => (!x ? '' : `\n[SEC official] ${x.statement.form} period ${x.statement.period} filed ${x.statement.filed} · TTM computed from XBRL: GAAP diluted EPS ${x.eps ?? 'n/a'}, net income ${x.netIncome ?? 'n/a'}, revenue ${x.revenue ?? 'n/a'} (EPS before a later split is not restated)${x.events.length ? ` · 8-K events after the last analysis: ${x.events.map((e) => `${e.date} item ${e.item}`).join(', ')}` : ''}`);
+module.exports = { official, filings, ttm, line, ITEMS };
