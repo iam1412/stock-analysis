@@ -12,8 +12,8 @@
       "Industrials",
       "LTL Freight"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-27",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
@@ -94,13 +94,13 @@
     }
   },
   "fundamentals": {
-    "eps": 5.2,
+    "eps": 5.57,
     "dps": 1.16,
-    "bvps": 20.48,
-    "shares": 207400000,
-    "netIncome": 1090000000,
-    "revenue": 5600000000,
-    "opMargin": 75,
+    "bvps": 22.61,
+    "shares": 206039886,
+    "netIncome": 1162000000,
+    "revenue": 5787000000,
+    "opMargin": 26.2,
     "beta": 1.2,
     "epsBasis": "gaap-ttm"
   },
@@ -108,24 +108,24 @@
     {
       "method": "pe",
       "label": "P/E Valuation (TTM)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 32.3,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "EPS TTM (GAAP diluted) × มัธยฐาน P/E ของ FY2021–25 (ช่วง 23.2–36.1x)"
     },
     {
-      "method": "pe",
-      "label": "Normalized P/E (Mid-cycle EPS)",
+      "method": "ps",
+      "label": "P/S Valuation (TTM)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
-        "multiple": 32.3,
+        "multiple": 6.14,
         "multipleSource": "median5y"
       },
-      "override": {
-        "eps": 5.32,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
-      },
-      "family": "market"
+      "note": "รายได้ TTM ต่อหุ้น × มัธยฐาน P/S ของ FY2021–25 (ช่วง 5.11–7.35x) คำนวณจากราคาเฉลี่ยของงวด ÷ รายได้ต่อหุ้นถัวเฉลี่ยปรับลด ใช้แทนขา Normalized P/E เดิมเพื่อให้มีวิธีที่ไม่อิง EPS"
     }
   ],
   "fvWeights": null,
@@ -151,28 +151,28 @@
       {
         "label": "P/E เฉลี่ย ~5 ปี",
         "value": "~23.2–36.1x",
-        "note": "มัธยฐาน 32.3x · ปัจจุบัน 33.3x อยู่ปลายบนของหน้าต่าง 5 ปี"
+        "note": "มัธยฐาน 32.3x · ปัจจุบัน {{pe}}x ต่ำกว่ามัธยฐานเล็กน้อย"
       },
       {
-        "label": "ROE / ROIC",
-        "value": "~24.8% / ~19.9%",
-        "note": "สูงกว่าค่าเฉลี่ยอุตสาหกรรม",
+        "label": "ROE (TTM)",
+        "value": "~26.0%",
+        "note": "FY2025 อยู่ที่ 23.9%",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "207.4M shares outstanding",
-      "pe": "สูงกว่ามัธยฐาน 5 ปี (32.3x) เล็กน้อย — ปลายบนของช่วงย้อนหลัง",
+      "mcap": "หุ้นคงเหลือ 206.04M หุ้น",
+      "pe": "ต่ำกว่ามัธยฐาน 5 ปี (32.3x) เล็กน้อย",
       "pbv": "BVPS ~{{bvps}}",
-      "netIncome": "FY25 $1.02B → TTM ฟื้นตัวเล็กน้อย",
+      "netIncome": "FY25 $1.02B → TTM $1.16B ฟื้นตัว",
       "eps": "FY25: $4.84 · FY24: $5.48 · FY22 peak: $6.09",
       "bvps": "Book value/share (split-adj)",
-      "revenue": "FY22 peak $6.26B; เริ่มทรงตัว/ฟื้น",
-      "opMargin": "ดีสุดในกลุ่ม LTL (อุตสาหกรรม ~90%)",
+      "revenue": "TTM +3.8% จาก FY25 · ยังต่ำกว่า FY22 peak $6.26B",
+      "opMargin": "operating ratio ~73.8% ดีสุดในกลุ่ม LTL (อุตสาหกรรม ~90%)",
       "yield": "virtually debt-free",
       "beta": "อ่อนไหวต่อ industrial cycle"
     },
-    "hint": "ข้อมูล TTM ณ ก.ย. 2569"
+    "hint": "ข้อมูล TTM ถึง Q3 2026 (สิ้นสุด 30 ก.ย. 2569)"
   },
   "scenarios": {
     "years": 3,
@@ -201,37 +201,38 @@
       }
     ],
     "exitDp": 0,
-    "note": "Base case ให้ผลตอบแทน {{scn.base.ret}} ใน 3 ปี จาก EPS ที่เริ่มฟื้นตัวจาก trough และ P/E ออก 32x (ใกล้มัธยฐาน 5 ปี) แม้ราคาปัจจุบันจะสูงกว่า Fair Value ใหม่เล็กน้อย Bear case หาก P/E de-rate เหลือ 28x บน EPS ที่ฟื้นช้า = {{scn.bear.ret}} ใกล้เคียงทุนคืน (รวมปันผล) เพราะ valuation ไม่ได้ตึงมาก Bull case freight ฟื้นแรง (+14%/ปี) และ P/E ขึ้นถึง 36x (สูงสุดของช่วง 5 ปี) ให้ผลตอบแทน {{scn.bull.ret}} · ปันผล ~{{dps}}/ปี (yield ~0.67%) ช่วยได้น้อยแต่ไม่ผันผวน"
+    "note": "Base case ให้ผลตอบแทน {{scn.base.ret}} ใน 3 ปี จาก EPS ที่ฟื้นตัวต่อและ P/E ออก 32x (ใกล้มัธยฐาน 5 ปี ซึ่งสอดคล้องกับฐานของ Fair Value) Bear case หาก P/E de-rate เหลือ 28x บน EPS ที่ฟื้นช้า ให้ผลตอบแทน {{scn.bear.ret}} (รวมปันผล) Bull case freight ฟื้นแรง (+14%/ปี) และ P/E ขึ้นถึง 36x (ใกล้จุดสูงสุดของช่วง 5 ปี) ให้ผลตอบแทน {{scn.bull.ret}} · ปันผล ~{{dps}}/ปี (yield ~{{yield}}) ช่วยได้น้อย"
   },
   "analyst": {
-    "target": 228.78,
-    "n": null,
+    "target": 212.19,
+    "n": 21,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคา ODFL ปรับขึ้น <b>+23.2%</b> ในรอบปี จาก $140.42 (ต.ค. 68) แตะจุดต่ำสุดรอบปีที่ $135.29 (พ.ย. 68) ก่อนพุ่งขึ้นแรงตามความหวัง freight cycle ฟื้นตัว จุดสูงสุดรอบปีอยู่ที่ <b>$225.15 (พ.ค. 69)</b> ก่อนย่อตัวลงต่อเนื่องมาที่ {{px}} (ก.ย. 69) ตามความกังวลเรื่อง freight cycle ที่ยังฟื้นไม่เต็มที่ ราคาปัจจุบันอยู่ใกล้มูลค่าเหมาะสมใหม่ {{fv}} (MOS {{mos}}) โดย EPS (TTM) {{eps}} สูงกว่า FY25 ($4.84) ราว 7% และ P/E ที่ตลาดให้ ({{pe}}x) ใกล้มัธยฐาน 5 ปี (32.3x)",
-    "valuation": "วิธีที่ 1 (P/E TTM $168) ใช้ P/E มัธยฐาน 5 ปีที่วัดจริง (32.3x) ไม่ใช่ P/E ปัจจุบัน ({{pe}}x) ที่จะคืนราคาวันนี้กลับมาเอง วิธีที่ 2 (Normalized P/E $172) ใช้ EPS เฉลี่ย 3 ปีล่าสุด × P/E มัธยฐานเดียวกัน — ตระกูล P/E เดียวกับวิธี 1 จึงนับเป็นหนึ่งเสียง (สองวิธีห่างกันไม่ถึง 2 เท่า) ไม่ใช้ Forward P/E เป็นขาของ FV: EPS \"forward\" $6.65 ของ vendor เป็น FY2027e ไม่ใช่ FY2026e ($5.83) และเป็นตัวเลขนักวิเคราะห์ จึงเก็บเป็นบริบทเท่านั้น DDM ไม่เหมาะ (yield ~0.67%) จึงไม่นับเป็นขา · ⚠ ประเมินตระกูลเดียว (P/E) — เฉลี่ยสองวิธี ≈ <b>{{fv}}</b> · ความไวต่อตัวคูณ: ที่ P/E 28x FV ≈ $147 (ราคาปัจจุบันสูงกว่า FV ราว 17%) · ที่ 36x FV ≈ $189 (ราคาต่ำกว่า FV ราว 9%)",
-    "gauge": "ราคาปัจจุบัน {{px}} <b>สูงกว่า Fair Value {{fv}} เล็กน้อย (MOS {{mos}})</b> — อยู่ที่โซนเต็มมูลค่า ยังไม่มี Margin of Safety จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} — ห่างจากราคาปัจจุบัน 21–31% นักวิเคราะห์ 23 ราย (Yahoo) ตั้งเป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน → consensus Buy ตาม StockAnalysis) — ใช้เป็นบริบท ไม่อยู่ใน FV P/E {{pe}}x สูงกว่ามัธยฐาน 5 ปี (32.3x) เล็กน้อย สะท้อนว่าตลาดให้พรีเมียมกับการฟื้นตัวพอสมควร",
-    "mos": "ราคาสูงกว่า Fair Value ใหม่เล็กน้อย — เข้าใกล้โซนเต็มมูลค่า ยังไม่มี Margin of Safety · รอโซน {{mos30}}–{{mos20}} เพื่อ MOS ที่มากขึ้น",
-    "verdictHeadline": "ธุรกิจดีเยี่ยม ราคาปัจจุบันสูงกว่ามูลค่าเหมาะสมเล็กน้อย — รอจังหวะ MOS ที่มากขึ้นสำหรับสะสมเพิ่ม",
-    "verdictBody": "Old Dominion คือผู้นำ LTL คุณภาพสูงสุดในสหรัฐ — operating ratio ~75% (ดีสุดในกลุ่ม), virtually debt-free, ROIC ~20%, และได้ market share ช่วง freight recession ทุกรอบ ราคาย่อลงจากจุดสูงสุด $225.15 (พ.ค. 69) มาที่ {{px}} ขณะ EPS (TTM) ฟื้นเป็น {{eps}} (FY25 $4.84) ทำให้ P/E เหลือ {{pe}}x ใกล้มัธยฐาน 5 ปี 32.3x — ราคายังสูงกว่ามูลค่าเหมาะสม {{fv}} เล็กน้อย นักวิเคราะห์ 23 ราย เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน · ไม่นับใน FV) Base case 3 ปีให้ผลตอบแทน {{scn.base.ret}} แต่ยังไม่ถึงโซน MOS ลึก",
-    "strategy": "ธุรกิจดีเยี่ยมระยะยาว ราคาปัจจุบัน {{px}} สูงกว่า Fair Value ใหม่เล็กน้อย (MOS {{mos}}) — <b>ยังไม่มี Margin of Safety รอโซน {{mos30}}–{{mos20}} เพื่อ MOS ที่มากขึ้นก่อนสะสม</b> โซน MOS 20% ({{mos20}}) น่าสนใจกว่าสำหรับ value investor · ถือระยะยาว 3–5 ปี bull case freight ฟื้นแรงให้ {{scn.bull.tgt}} ({{scn.bull.ret}}) valuation ปัจจุบันใกล้มัธยฐาน 5 ปี (P/E {{pe}}x vs 32.3x) และ bear case ให้ {{scn.bear.ret}} หากฟื้นตัวช้ากว่าคาด · ⚠ FV มาจากตระกูล P/E ตระกูลเดียว",
-    "disclaimerSources": "ที่มา: StockAnalysis.com / Yahoo Finance / Old Dominion Investor Relations / Macrotrends"
+    "chart": "ราคา ODFL ในรอบ 52 สัปดาห์เคลื่อนไหวในกรอบ {{range52w.lo}}–{{range52w.hi}} ล่าสุดอยู่ที่ {{px}} ({{priceDate}}) ใกล้มูลค่าเหมาะสม {{fv}} (MOS {{mos}}) โดย EPS (TTM) {{eps}} สูงกว่า FY25 ($4.84) ราว 15% และ P/E ที่ตลาดให้ ({{pe}}x) ต่ำกว่ามัธยฐาน 5 ปี (32.3x) เล็กน้อย",
+    "valuation": "วิธีที่ 1 (P/E TTM {{leg1}}) ใช้ P/E มัธยฐาน 5 ปีที่วัดจริง ({{leg1.multiple}}) วิธีที่ 2 (P/S {{leg2}}) ใช้รายได้ TTM ต่อหุ้น × P/S มัธยฐาน 5 ปี 6.14x เฉลี่ยสองวิธีได้ <b>{{fv}}</b> ทั้งสองขาอิงตัวคูณย้อนหลังของหุ้นเอง จึงมีข้อจำกัดร่วมกันหากตลาดปรับระดับการให้มูลค่าใหม่ โดยช่วงย้อนหลังกว้าง (P/E 23.2–36.1x · P/S 5.11–7.35x) ไม่ใช้ Forward P/E เป็นขาของ FV: EPS \"forward\" $6.78 ของ vendor เป็น FY2027e ไม่ใช่ FY2026e ($5.96) จึงเป็นบริบทเท่านั้น DDM ไม่เหมาะเพราะ yield ต่ำ ({{yield}})",
+    "gauge": "ราคาปัจจุบัน {{px}} <b>ใกล้เคียง Fair Value {{fv}} (MOS {{mos}})</b> ส่วนลดยังบางมาก จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} นักวิเคราะห์ 21 ราย ตั้งเป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน · consensus Buy ตาม StockAnalysis) ใช้เป็นบริบท ไม่อยู่ใน FV",
+    "mos": "ราคาใกล้เคียง Fair Value — Margin of Safety ยังบางมาก · รอโซน {{mos30}}–{{mos20}} เพื่อ MOS ที่มากขึ้น",
+    "verdictHeadline": "ธุรกิจดีเยี่ยม ราคาใกล้มูลค่าเหมาะสม — รอจังหวะ MOS ที่มากขึ้นสำหรับสะสมเพิ่ม",
+    "verdictBody": "Old Dominion คือผู้นำ LTL คุณภาพสูงของสหรัฐ — operating ratio ~73.8% (TTM) แทบไม่มีหนี้ และ ROE ~26% ข้อมูลบริษัทระบุว่าซื้อหุ้นคืน $400.6M ใน 9 เดือนแรกของปี 2026 EPS (TTM) ฟื้นเป็น {{eps}} (FY25 $4.84) P/E {{pe}}x ต่ำกว่ามัธยฐาน 5 ปี 32.3x เล็กน้อย ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) นักวิเคราะห์ 21 ราย เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}} · ไม่นับใน FV) Base case 3 ปีให้ผลตอบแทน {{scn.base.ret}} แต่ยังไม่ถึงโซน MOS ลึก",
+    "strategy": "ธุรกิจดีเยี่ยมระยะยาว ราคาปัจจุบัน {{px}} ใกล้เคียง Fair Value {{fv}} (MOS {{mos}}) — <b>Margin of Safety ยังบาง รอโซน {{mos30}}–{{mos20}} ก่อนสะสมเพิ่ม</b> ถือระยะยาว 3–5 ปี bull case freight ฟื้นแรงให้ {{scn.bull.tgt}} ({{scn.bull.ret}}) ส่วน bear case ให้ {{scn.bear.ret}} หากฟื้นตัวช้ากว่าคาด · ⚠ FV อิงตัวคูณย้อนหลังของหุ้นเองทั้งสองขา",
+    "disclaimerSources": "ที่มา: SEC (10-Q และเอกสารผลประกอบการ Q3 2026) / StockAnalysis.com / Yahoo Finance / Old Dominion Investor Relations / Macrotrends"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี (ตระกูล P/E)"
+    "valHint": "เฉลี่ย 2 วิธี (P/E และ P/S มัธยฐาน 5 ปี)"
   },
   "catalysts": [
-    "<b>Operating ratio ดีสุดในกลุ่ม:</b> ~75% vs อุตสาหกรรม ~90% — เปรียบเทียบคู่แข่งไม่ติด ทำกำไรสูงกว่าทุกสภาวะ",
+    "<b>Operating ratio ดีสุดในกลุ่ม:</b> ~73.8% (TTM) vs อุตสาหกรรม ~90% — ทำกำไรได้สูงกว่าคู่แข่ง",
     "<b>Market share ได้เพิ่มช่วง recession:</b> ODFL ใช้ช่วง freight down สร้าง service center เพิ่ม — คู่แข่งอ่อนแอลงแต่ ODFL แข็งแกร่งขึ้น",
-    "<b>Freight cycle ฟื้นตัว:</b> สัญญาณ inventory restocking + near-shoring ช่วยเพิ่ม LTL volume ปลาย 69/ต้น 70",
-    "<b>Virtually debt-free:</b> D/E 0.009 — ไม่มีภาระดอกเบี้ย FCF ทั้งหมดกลับสู่ผู้ถือหุ้น (buyback + ปันผล)",
-    "<b>Pricing power จาก service quality:</b> on-time/low-claims ระดับสูงสุด → ลูกค้า B2B ยินดีจ่ายแพงกว่า",
+    "<b>Freight cycle ฟื้นตัว:</b> สัญญาณ inventory restocking + near-shoring อาจช่วยเพิ่ม LTL volume ในปี 2570",
+    "<b>Virtually debt-free:</b> หนี้เพียง $20M เทียบเงินสด $466M และ FCF TTM $1,174M",
+    "<b>ซื้อหุ้นคืน:</b> บริษัทรายงานว่าซื้อหุ้นคืน $400.6M ใน 9 เดือนแรกของปี 2026",
+    "<b>Pricing power จาก service quality:</b> on-time/low-claims ระดับสูง → ลูกค้า B2B ยินดีจ่ายแพงกว่า",
     "<b>Near-shoring + e-commerce B2B:</b> กระแส supply chain กลับ US เพิ่ม LTL demand ระยะยาว"
   ],
   "risks": [
-    "<b>Valuation ตึงกว่าค่าเฉลี่ย:</b> P/E {{pe}}x สูงกว่ามัธยฐาน 5 ปี (32.3x) และค่อนไปทางจุดสูงสุดของช่วง (36.1x) — ถ้า freight ฟื้นช้ากว่าคาด ตัวคูณอาจถูกกด",
+    "<b>Valuation ไม่ได้ถูก:</b> P/E {{pe}}x แม้ต่ำกว่ามัธยฐาน 5 ปี (32.3x) เล็กน้อย แต่ยังเป็นตัวคูณที่สูง — ถ้า freight ฟื้นช้ากว่าคาด ตัวคูณอาจถูกกดเข้าหาขอบล่างของช่วง (23.2x)",
     "<b>Cyclical exposure:</b> LTL ผูกกับ industrial production / manufacturing PMI — recession กด volume และ yield",
     "<b>ต้นทุนแรงงาน/น้ำมัน:</b> driver shortage + ค่าจ้างขึ้น + น้ำมันผันผวน กดดัน operating ratio",
     "<b>การแข่งขัน XPO/SAIA:</b> คู่แข่งลงทุนขยาย service center — ลดความได้เปรียบ ODFL บางส่วน",
@@ -239,104 +240,5 @@
     "<b>Execution risk:</b> การขยาย capacity ช่วง downturn เพิ่มต้นทุน fixed — break-even volume สูงขึ้น"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $5.20 (TTM) × P/E เป้าหมาย 32.3x (มัธยฐานของราคาเฉลี่ยรายปี ÷ EPS diluted รายปี 5 ปี FY21–25 วัดจากประวัติ ไม่ได้ลอกจาก P/E ปัจจุบัน) — ตระกูล P/E",
-      "EPS กลางวงจร $5.32 (เฉลี่ย FY23–25: 5.63/5.48/4.84) × P/E เป้าหมาย 32.3x (มัธยฐานชุดเดียวกับวิธี 1) — normalize freight cycle · ตระกูล P/E เดียวกับวิธี 1 นับเป็น 1 เสียง"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~{{analyst.target}} (Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.02"
-          ],
-          [
-            "P/E ออก",
-            "28x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.48"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +10%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.92"
-          ],
-          [
-            "P/E ออก",
-            "32x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.72"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +14%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$7.70"
-          ],
-          [
-            "P/E ออก",
-            "36x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.14"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      168.56,
-      221.44,
-      277.2
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา ODFL",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 170,
-    "fvRange": [
-      168,
-      172
-    ]
-  },
-  "_sig": "sha256:a6c357a75e7ae2754060a34d1738b007f70c752fec3877f3a65596890bbf02c9"
+  "_sig": "sha256:ccba3c0207d663be93c8c77c023c1f56989ecca1e85b7049c3afad6cc4dacd01"
 }
