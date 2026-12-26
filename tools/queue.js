@@ -73,20 +73,30 @@ const jobs = () => { const n = val('--jobs') == null ? 6 : +val('--jobs'); if (!
       const { PREP_DIR } = require('./queue/state.js');
       const { todayBangkok } = require('./queue/footer-date.js');
       const fs = require('node:fs');
+      const today = todayBangkok(), print = has('--print'), force = has('--force'), explicitSince = has('--since');
+      const outputDir = val('--dir') || N.newsDir();
       const pending = await pool(docs, jobs(), async (d) => {
-        if (has('--force') || d.currency !== 'USD') return d;
-        const sec = await official(d.symbol, d.meta.analysisDate, todayBangkok());
+        const previous = print ? N.readDossier(d.symbol, outputDir) : null;
+        if (N.isFresh(previous, today) && !force && !explicitSince) {
+          console.log(`✓ ${d.symbol} · ใช้แฟ้มข่าวเดิม`);
+          return null;
+        }
+        const stock = { sym: d.symbol, name: d.meta.company, exchange: d.meta.exchange,
+          since: explicitSince ? since : d.meta.analysisDate, previous };
+        if (d.currency !== 'USD' || (force && !print)) return stock;
+        const sec = await official(d.symbol, print ? stock.since : d.meta.analysisDate, today);
+        if (force || (print && explicitSince)) return { ...stock, sec };
         let pack = null;
         try { pack = parsePack(fs.readFileSync(path.join(PREP_DIR, d.symbol + '.md'), 'utf8')); }
         catch (_) { /* Missing prep data keeps new filings eligible for a targeted search. */ }
-        if (needsNews(d, pack, sec)) return d;
+        if (needsNews(d, pack, sec)) return { ...stock, sec };
         console.log(`✓ ${d.symbol} · ข้อมูล SEC เพียงพอ ข้ามการค้นซ้ำ`);
         return null;
       });
-      const stocks = pending.filter(Boolean).map((d) => ({ sym: d.symbol, name: d.meta.company, exchange: d.meta.exchange }));
+      const stocks = pending.filter(Boolean);
       if (!stocks.length) break;
-      if (has('--print')) { console.log(N.request(stocks, since, val('--dir') || N.newsDir())); break; }
-      const rows = await N.searchAll(stocks, since, { jobs: jobs(), force: has('--force') });
+      if (print) { console.log(N.prepareRequest(stocks, since, today, outputDir)); break; }
+      const rows = await N.searchAll(stocks, since, { jobs: jobs(), force });
       for (const r of rows) console.log(`${r.ok ? '✓' : '✗'} ${r.sym} · ${r.cost} หน่วย Haiku · ${Math.round(r.sec)} วิ${r.err ? ' · ' + r.err : ''}`);
       if (rows.some((r) => !r.ok)) process.exitCode = 1;
       break;

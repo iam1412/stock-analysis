@@ -27,14 +27,44 @@ function clean(d, sym) {
     oneOffs: list(d.oneOffs, ['what', 'amount', 'period']), guidance: list(d.guidance, ['what', 'value', 'basis']), events: list(d.events, ['date', 'type', 'what', 'status']),
     notFound: (Array.isArray(d.notFound) ? d.notFound : []).slice(0, 6).map((x) => str(x, 160)) };
 }
+function readDossier(sym, dir) {
+  try { return clean(JSON.parse(fs.readFileSync(path.join(dir || newsDir(), sym + '.json'), 'utf8')), sym); }
+  catch (_) { return null; }
+}
+function isFresh(d, today) {
+  if (!d) return false;
+  const age = (Date.parse(today || todayBangkok()) - Date.parse(d.searchedAt)) / 86400000;
+  return age <= MAX_AGE && age >= -7;
+}
 /** แฟ้มที่ใช้ได้ (ผ่าน clean · อายุ ≤14 วัน) | null */
 function load(sym, today, dir) {
-  let d; try { d = clean(JSON.parse(fs.readFileSync(path.join(dir || newsDir(), sym + '.json'), 'utf8')), sym); } catch (_) { return null; }
-  const age = d && (Date.parse(today || todayBangkok()) - Date.parse(d.searchedAt)) / 86400000;
-  return d && age <= MAX_AGE && age >= -7 ? d : null;
+  const d = readDossier(sym, dir);
+  return isFresh(d, today) ? d : null;
 }
-/** ข้อความมอบงานให้ Bot Search (controller ส่งเอง — repo ไม่รู้จัก OpenBot) */
-const request = (stocks, since, dir) => `Search web facts for these stocks since ${since}: ${stocks.map((s) => `${s.sym} (${s.name})`).join('; ')}.\nWrite one JSON file per stock at ${dir}/<SYM>.json, exactly in this format:\n${FORMAT}\n${RULES}\nWrite each file as soon as it is done. Change no other file. Reply only with the file count and what is missing.`;
+/** แฟ้มหลักฐานหนึ่งชุดต่อการส่งงาน ใช้เฉพาะข้อมูลที่คิวมีอยู่แล้ว */
+function prepareRequest(stocks, since, today, outputDir) {
+  const dir = path.resolve(outputDir);
+  fs.mkdirSync(dir, { recursive: true });
+  const handoff = fs.mkdtempSync(path.join(dir, '.handoff-'));
+  const evidence = path.join(handoff, 'evidence.json');
+  const records = stocks.map(({ sym, name, exchange, since: stockSince, sec, previous }) => {
+    const id = sec?.cik?.padStart(10, '0');
+    return { symbol: sym, name, exchange, since: stockSince || since, previousResearch: previous || null,
+      sec: id ? { statement: sec.statement, events: sec.events,
+        trailing12Months: { eps: sec.eps, netIncome: sec.netIncome, revenue: sec.revenue },
+        filingsUrl: `https://data.sec.gov/submissions/CIK${id}.json`,
+        factsUrl: `https://data.sec.gov/api/xbrl/companyfacts/CIK${id}.json` } : null };
+  });
+  fs.writeFileSync(evidence, JSON.stringify({ since, asOf: today, stocks: records }, null, 2) + '\n');
+  return `Collect the missing facts for these stocks since ${since}, as of ${today}: ${stocks.map((s) => s.sym).join(', ')}.
+Read the shared evidence file once: ${evidence}
+Handle this batch yourself in one session and use each stock's own date range from the packet. Reuse sourced facts and keep one list of URLs already seen across the batch. Search only unresolved facts or updates after prior coverage. Open a document at most once and reuse what you read for every relevant stock and question.
+SEC filing metadata and calculated trailing-12-month values are reference data. Do not use them as reported quarter EPS or proof of the absence of an event. Keep prior research attributed and preserve missing or conflicting values.
+Write one JSON file per stock at ${dir}/<SYM>.json, exactly in this format:
+${FORMAT}
+${RULES}
+Write each file as soon as it is done. Change no other file. Reply with the file count and unresolved facts.`;
+}
 
 async function searchAll(stocks, since, opts) {
   const o = opts || {}, dir = o.dir || newsDir(), today = o.today || todayBangkok();
@@ -48,4 +78,4 @@ async function searchAll(stocks, since, opts) {
     return { sym: s.sym, ok: !!d, err: d ? null : r.err || 'ตอบไม่ใช่ JSON', cost: weigh(r.usage), sec: r.sec, turns: r.turns };
   });
 }
-module.exports = { FORMAT, RULES, clean, load, request, searchAll, newsDir };
+module.exports = { FORMAT, RULES, clean, load, readDossier, isFresh, prepareRequest, searchAll, newsDir };
