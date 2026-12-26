@@ -489,6 +489,8 @@ process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // s
   const hits = Pc.findOldPrice(html, 297.21);
   ok(hits.length === 2 && hits[0].line === 1 && hits[1].line === 4, 'findOldPrice: จับทั้งทศนิยมและจำนวนเต็ม · ข้ามบล็อก stock-meta', JSON.stringify(hits));
   ok(Pc.findOldPrice(html, null).length === 0, 'findOldPrice: ไม่มีราคาเดิม → ว่าง');
+  const subDollar = Pc.findOldPrice('$1 เกณฑ์ Nasdaq\n$1.51 เงินสดต่อหุ้น\n$0.669 คนละราคา\n$0.66 ราคาเดิม', 0.66);
+  ok(subDollar.length === 1 && subDollar[0].line === 4, 'findOldPrice: ราคาเดิมต่ำกว่าหนึ่งดอลลาร์ไม่จับ $1 หรือเศษส่วนที่ยาวกว่า', JSON.stringify(subDollar));
   const ctxLoss = { aiModel: 'Claude Sonnet 5', baseEPS: -0.5, sm: { ok: true, data: { pe: 12, roe: 4.1 } } };
   const m1 = Pc.checkMeta(ctxLoss, { iso: '2026-09-11', era: 'BE' }, '2026-09-11');
   ok(m1.some((s) => /stock-meta\.pe/.test(s)), 'checkMeta: EPS ≤ 0 แต่ pe ไม่ null → issue', m1.join('|'));

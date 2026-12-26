@@ -17,8 +17,9 @@ const REPORTS = path.join(ROOT, 'reports');
 /** ราคาเดิม (ก่อน pre-patch) ที่ยังโผล่ในเนื้อความ — ทั้งรูปทศนิยม/จำนวนเต็ม/มี comma · ข้ามบล็อก JSON */
 function findOldPrice(html, oldPrice) {
   if (!(oldPrice > 0)) return [];
-  const forms = new Set([String(oldPrice), oldPrice.toFixed(2), oldPrice.toFixed(1), String(Math.round(oldPrice)), oldPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })]);
-  const re = new RegExp(`(?:[฿$]|C\\$)\\s*(?:${[...forms].map((f) => f.replace(/[.]/g, '\\.')).join('|')})(?![0-9])`);
+  const forms = new Set([String(oldPrice), oldPrice.toFixed(2), oldPrice.toFixed(1), oldPrice.toLocaleString('en-US', { maximumFractionDigits: 2 })]);
+  if (oldPrice >= 1) forms.add(String(Math.round(oldPrice)));
+  const re = new RegExp(`(?:[฿$]|C\\$)\\s*(?:${[...forms].map((f) => f.replace(/[.]/g, '\\.')).join('|')})(?![0-9]|[.,][0-9])`);
   const hits = [];
   String(html).split('\n').forEach((l, i) => {
     if (/id="(stock-meta|report-data)"/.test(l)) return;

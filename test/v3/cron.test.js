@@ -72,6 +72,20 @@ t.eq(plan(real(), quote(73, { currency: 'THB' }), { force: true }).reason, 'curr
   t(p.kind === 'write' && p.warnings.some((w) => w.id === 'W18'), 'R6: W18 that fires only at the new price is a warning — still writes'); }
 
 // ── bad-chart ──
+{
+  const reference = real();
+  reference.market.chart.data.at(-1)[0] = 'ธ.ค.26';
+  const prev = resign({ ...reference, symbol: 'KYCCF', market: { ...reference.market, priceDate: '2026-12-24' } });
+  const close = Date.UTC(2026, 11, 28, 21) / 1000;
+  const bars = [{ ts: Date.UTC(2026, 9, 1) / 1000, close: 495.42 }, { ts: close, close: 73 }];
+  const mixed = quote(73, { marketTime: close, week52Low: 70.26, week52High: 581.6, bars });
+  const result = plan(prev, mixed, { today: '2026-12-28', nowSec: close });
+  t.eq(result.kind, 'write', 'KYCCF mixed history still accepts the new closing price');
+  t.eq(result.next.market.range52w, prev.market.range52w, 'KYCCF mixed history retains the verified 52-week range');
+  t.eq(result.next.market.chart.data.slice(0, -1), prev.market.chart.data.slice(0, -1), 'KYCCF mixed history retains the verified chart');
+  const adjusted = { ...mixed, week52High: 148.79, bars: [{ ...bars[0], close: 99.08 }, bars[1]] };
+  t.eq(plan(prev, adjusted, { today: '2026-12-28', nowSec: close }).chartSrc, '1mo', 'KYCCF resumes chart updates when the feed is adjusted');
+}
 { const q = quote(73); q.bars = q.bars.map((b, i) => (i === 3 ? { ...b, close: 200 } : b));   // จุดในหน้าต่าง 52 สัปดาห์หลุดกรอบ 148.79 เกิน 10%
   const p = plan(real(), q);
   t(p.kind === 'freeze' && p.reason === 'bad-chart' && /หลุดกรอบ 52 สัปดาห์/.test(p.detail), 'freeze: mixed-basis series → bad-chart');

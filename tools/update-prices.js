@@ -998,13 +998,21 @@ function planV3(prev, q, chart, opts) {
   if (qDate === prev.market.priceDate && marketPrice === reportPrice) return { ...base, kind: 'unchanged' };
   let priceOnly = false;
   const basis = detectMixedBasis({ bars: chart ? chart.bars : [], low: q.week52Low, high: q.week52High, gmtoffset: chart ? chart.gmtoffset : q.gmtoffset, nowSec: o.nowSec });
-  if (basis.mixed) {
+  // KYCCF's OTC feed still mixes pre-split bars and a pre-split 52w high after its 5:1 split.
+  // Use the verified post-split report as a cross-check until the feed returns a consistent chart.
+  const verifiedKeyenceRange = prev.symbol === 'KYCCF' && prev.market.priceDate >= '2026-11-19' ? prev.market.range52w : null;
+  const keyenceMixed = verifiedKeyenceRange && (q.week52High > verifiedKeyenceRange.hi * 2 ||
+    detectMixedBasis({ bars: chart ? chart.bars : [], low: verifiedKeyenceRange.lo / 2, high: verifiedKeyenceRange.hi * 2, nowSec: o.nowSec }).mixed);
+  if (keyenceMixed) {
+    priceOnly = true;
+    base.chartSrc = 'old-chart(KYCCF-split)';
+  } else if (basis.mixed) {
     if (!o.force) return { ...base, kind: 'freeze', reason: 'bad-chart', detail: basis.text };
     priceOnly = true; base.chartSrc = 'old-chart(bad-chart)';   // --force: ประทับราคา/วันที่ได้ แต่ห้ามเขียนกราฟจากซีรีส์ผสมสองฐาน
   }
   let market;
   // The latest quote's range helps detect a split but can include trades after a historical close.
-  const marketQuote = q.historical ? { ...q, week52Low: null, week52High: null } : q;
+  const marketQuote = q.historical || keyenceMixed ? { ...q, week52Low: null, week52High: null } : q;
   try { market = MK.marketFromQuote(prev.market, marketQuote, chart ? chart.data : null, { priceOnly }); }
   catch (e) { return { ...base, kind: 'freeze', reason: 'patch-failed', detail: e.message }; }
   const { _sig, ...rest } = prev;
