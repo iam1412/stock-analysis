@@ -12,12 +12,13 @@
       "Specialty Ingredients (Flavors & Fragrances)",
       "Portfolio Transformation — Food Ingredients Divestiture Pending"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-27",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "IFF Investor Relations"
+      "IFF Investor Relations",
+      "SEC EDGAR"
     ],
     "themeLegacy": {
       "accent": "#15803d",
@@ -94,11 +95,11 @@
   },
   "fundamentals": {
     "dps": 1.6,
-    "bvps": 54.94,
-    "shares": 255150000,
-    "eps": 1.07,
-    "roe": 2,
-    "revenue": 10780000000,
+    "bvps": 52.95,
+    "shares": 250391293,
+    "eps": 0.7,
+    "roe": -7.4,
+    "revenue": 10854000000,
     "beta": 0.94,
     "fy": {
       "period": "FY2025",
@@ -110,24 +111,28 @@
     {
       "method": "evsales",
       "label": "EV/Sales (มัธยฐาน 5 ปี)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 2.72,
         "multipleSource": "median5y"
       },
       "override": {
-        "netDebt": 5710000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "netDebt": 5788000000,
+        "why": "Net Debt ณ 30 ก.ย. 2569 จากประกาศงบ Q3 2026: หนี้รวม $6,307M − เงินสด $519M = $5,788M"
       },
-      "family": "market"
+      "note": "มัธยฐาน 5 ปีของ IFF × ยอดขาย TTM ฐานรวม หัก Net Debt ล่าสุด · ตระกูลเดียวกับ P/S นับเป็นหนึ่งเสียง"
     },
     {
       "method": "ps",
       "label": "P/S (มัธยฐาน 5 ปี — ตระกูลเดียวกับข้อ 1)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 1.88,
         "multipleSource": "median5y"
       },
-      "family": "market"
+      "note": "มัธยฐาน 5 ปีของ IFF × ยอดขาย TTM ต่อหุ้น · ตระกูลเดียวกัน นับเป็นหนึ่งเสียง"
     }
   ],
   "fvWeights": null,
@@ -153,202 +158,92 @@
       {
         "label": "P/E เฉลี่ย ~5 ปี",
         "value": "ใช้ไม่ได้",
-        "note": "5 ปีมี 3 ปีขาดทุน/กำไรใกล้ศูนย์ — ใช้ EV/Sales และ P/S แทน"
+        "note": "5 ปีมี 3 ปีขาดทุน และอีก 1 ปี P/E สุดขั้วจากกำไรใกล้ศูนย์ — ใช้ EV/Sales และ P/S แทน"
       },
       {
         "label": "EBITDA Margin (adj., ต่อเนื่อง)",
-        "value": "~21.8%",
-        "note": "H1'26 $841M · FY2026 guide $1.53–1.60B (ไม่รวม disc. ~$520M)"
+        "value": "~20.8%",
+        "note": "Q3 2026 · FY2026 guide EBITDA $1.55–1.60B บนยอดขาย $7.5–7.6B (ธุรกิจต่อเนื่อง)"
       }
     ],
     "notes": {
-      "mcap": "~255.15M shares outstanding",
-      "pe": "EPS GAAP TTM {{eps}} (ตัวหารต่ำจากรายการ divest) · Forward P/E adj. FY2026E ~25.3x",
-      "pbv": "D/E 0.45x",
-      "netIncomeFy": "loss · ขาดทุนจากรายการ divest/impairment (EPS GAAP −$1.41)",
-      "eps": "diluted; ต่อเนื่อง H1'26 $0.73 · Adj. EPS ex-amort ต่อเนื่อง Q2'26 $0.82 / H1'26 $1.74",
-      "bvps": "Equity ~$14.0B ณ 30 มิ.ย. 2569 (goodwill/intangibles ~$11.9B)",
-      "roe": "NI TTM ~$277M ÷ equity ~$14.0B · ROE vendor −5.5% ค้างฐานเก่า ไม่ใช้",
+      "mcap": "~250.39M shares outstanding",
+      "pe": "EPS GAAP TTM {{eps}} ตัวหารต่ำจากรายการพิเศษ จึงไม่ใช้ประเมินมูลค่า",
+      "pbv": "D/E 0.51x",
+      "netIncomeFy": "ขาดทุน FY2025 จากรายการ divest/impairment (EPS GAAP −$1.41)",
+      "eps": "diluted; ธุรกิจต่อเนื่อง 9M'26 GAAP $0.23 · adj. ex-amort $2.58 (Q3: GAAP −$0.50 · adj. $0.83)",
+      "bvps": "ส่วนของผู้ถือหุ้นต่อหุ้นตามงบล่าสุด",
+      "roe": "ค่าจาก vendor ซึ่งไม่สอดคล้องกับกำไรสุทธิ TTM ที่เป็นบวก ~$182M จึงไม่ใช้ประเมินมูลค่า",
       "yield": "{{dps}}/share ต่อปี",
       "beta": "ใกล้เคียงตลาดโดยรวม"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 · TTM (ฐานรวมก่อนแยกธุรกิจ) / Q2 2026 (ฐานธุรกิจต่อเนื่อง)"
+    "hint": "ข้อมูล ณ 27 ธ.ค. 2569 · TTM ถึง 30 ก.ย. 2569 / Q3 2026 (ฐานธุรกิจต่อเนื่อง)"
   },
   "scenarios": {
     "years": 3,
     "divIncluded": true,
     "perYear": null,
     "driver": "revenuePerShare",
-    "exitMetric": "evsales",
+    "exitMetric": "ps",
     "cases": [
       {
-        "growth": 0,
-        "exitMultiple": 2.15,
+        "growth": -2,
+        "exitMultiple": 1.59,
         "divCum": 4.8,
-        "desc": "ยอดขายไม่โต · de-rating ลงต่ำสุดของ 5 ปี (2.15x) · ดีลขาย Food Ingredients ล่าช้า/ไม่ปิด"
+        "desc": "ยอดขายหดตัว · de-rating ลงต่ำสุดในช่วงประวัติ (P/S 1.59x) · ดีลขาย Food Ingredients ล่าช้า/ไม่ปิด"
       },
       {
         "growth": 3,
-        "exitMultiple": 2.72,
+        "exitMultiple": 1.88,
         "divCum": 4.8,
-        "desc": "เติบโตตามกรอบ guide comparable +2–4% · กลับสู่มัธยฐาน 5 ปี · Net Debt คงที่"
+        "desc": "เติบโตราว 3% ใกล้กรอบ guide · P/S อยู่ที่มัธยฐาน 5 ปี"
       },
       {
         "growth": 4.5,
-        "exitMultiple": 3.03,
+        "exitMultiple": 2.2,
         "divCum": 4.8,
-        "desc": "โตเหนือ guide + margin ต่อเนื่องสูงกว่า ~21% และ re-rating ไปที่ระดับ FY2022 (3.03x)"
+        "desc": "โตเหนือ guide, margin ดีขึ้น และตลาด re-rating P/S ขึ้น (สมมติฐาน)"
       }
     ],
     "exitDp": 2,
-    "note": "ฉากทั้งสามใช้ฐานยอดขายรวม TTM $10.78B × EV/Sales ที่วัดจริงจากประวัติ 5 ปีของ IFF (ต่ำสุด 2.15x · มัธยฐาน 2.72x · 3.03x) หัก Net Debt คงที่ $5.71B หารด้วย 255.15M หุ้น (สมมติว่ากระแสเงินสดอิสระใกล้เคียงปันผลที่จ่าย ไม่รวมผลของ ASR $500M) ปันผล {{dps}}/หุ้น × 3 ปี ราคาเป้าเป็นสมมติฐาน ไม่ใช่คำพยากรณ์ · Base สูงกว่า FV ปัจจุบันเพราะรวมการเติบโตของยอดขาย 3 ปี · ควรทบทวนเมื่อ IFF ประกาศงบ Q3 2026 (3 พ.ย. 2569) และเมื่อดีล Food Ingredients ปิด"
+    "note": "ฉากทั้งสามใช้ยอดขายต่อหุ้นฐานรวม TTM × P/S ณ ปีที่ 3 บวกปันผล {{dps}}/หุ้น × 3 ปี · สมมติจำนวนหุ้นคงที่ และยังไม่จำลองการตัดยอดขาย Food Ingredients กับเงินรับจากดีลแยกกัน ราคาเป้าเป็นสมมติฐาน ไม่ใช่คำพยากรณ์ · ควรทบทวนเมื่อประกาศงบ Q4 2026 (กำหนด 10 ก.พ. 2570 ตาม StockAnalysis) และเมื่อดีลปิด"
   },
   "analyst": {
-    "target": 95.66,
-    "n": null,
+    "target": 98.41,
+    "n": 17,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "ราคาปิดรายเดือนย้อนหลัง 12 เดือน: ต่ำสุดที่ $62.97 ในเดือน ต.ค. 2568 (ความกังวลเรื่องภาระหนี้และดีลขายธุรกิจ) ก่อนฟื้นตัวแตะ $82.23 ในเดือน ก.พ. 2569 ย่อลงช่วง มี.ค.–เม.ย. แล้วไต่ขึ้นทำจุดสูงสุดของช่วงที่ $86.33 ในเดือน ส.ค. 2569 หลังประกาศขาย Food Ingredients ให้ CVC (29 พ.ค. 2569) และงบ Q2 2026 ที่แข็งแรง จากนั้นย่อลงมาอยู่ที่ {{px}} — ใกล้มูลค่าเหมาะสมประมาณการ {{fv}} ตลาดจึงราคาเต็มมูลค่าตามฐานยอดขายไปแล้วเป็นส่วนใหญ่ กรอบ 52 สัปดาห์ (ระหว่างวัน) อยู่ที่ $59.14–$89.31",
-    "valuation": "<b>Single-family valuation:</b> ทั้งสองวิธีเป็นตัวคูณยอดขายจากประวัติของ IFF เอง จึงนับเป็นตระกูลเดียว ไม่ใช่การยืนยันอิสระ — ความไวของผล: EV/Sales ±0.25x = ±$10.6 ต่อหุ้น และหาก P/S อยู่ที่ต่ำสุดในช่วง (1.59x) ขานั้นเหลือ ~$67 ทำให้ MOS ติดลบได้ · ไม่ใช้ P/E เพราะมัธยฐานย้อนหลังเหลือจุดที่เชื่อได้เพียง 1 จุด (ปีขาดทุน 3 ปี) และ EPS GAAP TTM ({{eps}}) ถูกกดจากรายการ divest · ไม่ใช้เป้านักวิเคราะห์เป็นขา (ใช้เทียบเท่านั้น: เป้าเฉลี่ย {{analyst.target}} จาก 18 คน) · ข้อควรระวังฐานข้อมูล: ยอดขาย/EV ที่ใช้เป็นฐาน<b>รวม</b>ธุรกิจ Food Ingredients ที่กำลังขาย (~$3.2B ยอดขายปี 2026 · net proceeds ~$3.8B ปิดดีลคาดภายในสิ้น Q2 2027) จึงสอดคล้องกับ Net Debt ที่ยังรวมธุรกิจนี้อยู่ · การจัดฐานยอดขายต่อเนื่องหลังปิดดีลต้องคำนวณใหม่เมื่อ IFF เปิดเผยงบ TTM ต่อเนื่องครบ 4 ไตรมาส",
-    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (Buy consensus จาก 18 คน) ราว 13% — ตลาดให้น้ำหนักกับการขาย Food Ingredients ($3.8B) การลดหนี้ และโครงการซื้อหุ้นคืน $2.5B ไปพอสมควรแล้ว โซนสะสมสำหรับ value investor คือ {{mos30}}–{{mos20}} (MOS 30–20%) ซึ่งอยู่ต่ำกว่าราคาปัจจุบันพอสมควร",
-    "mos": "ราคาปัจจุบันใกล้มูลค่าเหมาะสม — margin of safety บาง (<10%) ควรรอโซนสะสมที่ต่ำกว่า",
-    "verdictHeadline": "IFF: ราคาใกล้มูลค่าเหมาะสม — รอ Food Ingredients ปิดดีลและ Net Debt ลด",
-    "verdictBody": "International Flavors & Fragrances กำลังเปลี่ยนโครงสร้างธุรกิจ: ข้อตกลงขาย Food Ingredients ให้ CVC (net cash ~$3.8B คาดปิดภายใน Q2 2027 และ IFF ถือ ~10% ต่อ) ทำให้ Taste / Scent / Health & Biosciences เป็นธุรกิจต่อเนื่อง Q2 2026 EPS GAAP ต่อเนื่อง $0.13 (adj. ex-amort $0.82) ยอดขาย comparable +6% margin EBITDA 20.9% guidance FY2026 ต่อเนื่อง sales $7.4–7.6B EBITDA $1.53–1.60B ด้วยฐานยอดขายรวม (ตัวคูณ EV/Sales และ P/S มัธยฐาน 5 ปี) Fair Value ประมาณ {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) ราคาปัจจุบัน {{px}} จึงมี MOS บางเพียง {{mos}} และต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (Buy, 18 คน) ราว 13% ประเด็นสำคัญคือ Fair Value มาจากตระกูลเดียว (ตัวคูณยอดขาย) จึงอ่อนไหวต่อตัวคูณ · ความเสี่ยงหลักคือดีลไม่ปิด/ปิดช้าและ execution ของแผน stranded cost",
-    "strategy": "ราคาปัจจุบัน {{px}} ใกล้ FV {{fv}} (MOS {{mos}}) — ยังไม่มีส่วนเผื่อพอ · รอทยอยสะสมในโซน {{mos30}}–{{mos20}} (MOS 30–20%) หากราคาย่อลง · ติดตาม: งบ Q3 2026 (3 พ.ย. 2569), ความคืบหน้าอนุมัติดีล Food Ingredients, ASR $500M และผลการลด stranded costs",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา {{px}} · EPS TTM GAAP $1.08 · Forward P/E 24.2x · dividend yield 1.93% · 52wk $59.14–$89.31 · analyst target เฉลี่ย {{analyst.target}} จาก 18 นักวิเคราะห์ · FY2026E EPS $3.28, FY2027E $3.96 · ratios รายปี FY2021–FY2025 · Shares 255.15M), Yahoo Finance (ราคาตรงกัน · target ตรงกัน · กราฟราคารายเดือน 12 เดือนจาก chart API · EPS TTM −$3.09 ฐานเก่า ไม่ใช้), SEC EDGAR (8-K/Ex-99.1 งบ Q2 2026 ลงวันที่ 4 ส.ค. 2569: EPS ต่อเนื่อง $0.13, adj. EPS ex-amort $0.82, guidance FY2026 ต่อเนื่อง, net debt $5,166M, ข้อตกลงขาย Food Ingredients ให้ CVC ~$3.8B, buyback $2.5B) — ข้อมูล ณ 21 ก.ย. 2569"
+    "chart": "ราคาปิดล่าสุด {{px}} ({{chg}}) ภายในกรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} เทียบกับมูลค่าเหมาะสมประมาณการ {{fv}}",
+    "valuation": "<b>Single-family valuation:</b> ทั้งสองวิธีเป็นตัวคูณยอดขายจากประวัติของ IFF เอง จึงนับเป็นตระกูลเดียว ไม่ใช่การยืนยันอิสระ กรอบ {{fvLow}}–{{fvHigh}} เฉลี่ยเป็น {{fv}} · ความไว: EV/Sales ±0.25x เปลี่ยนมูลค่าขานั้นราว ±$11 ต่อหุ้น และหาก P/S อยู่ที่ 1.59x ขานั้นเหลือราว $69 · ไม่ใช้ P/E เพราะมัธยฐานย้อนหลังเหลือจุดที่เชื่อได้เพียง 1 จุด และ EPS GAAP TTM ({{eps}}) ถูกกดจากรายการพิเศษ เช่น ขาดทุนจากสินทรัพย์ held-for-sale $236M ก่อนภาษีใน Q3 2026 · ฐานยอดขายเป็น<b>ฐานรวม</b>ที่ยังใกล้เคียงกับการนับ Food Ingredients ให้สอดคล้องกับ Net Debt ก่อนรับเงินจากดีล · <b>ตรวจทานฐานต่อเนื่อง:</b> หากใช้ยอดขาย guide ราว $7.55B × 2.72x และหัก Net Debt หลังเงินรับสุทธิ ~$3.8B (ไม่นับหุ้น ~10% ที่ถือต่อ) ได้ราว $74 ต่อหุ้น ต่ำกว่าราคาปัจจุบัน จึงควรอ่าน MOS อย่างระมัดระวัง",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} (MOS {{mos}}) ส่วนเป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (Buy, 17 คน) สูงกว่าราคา {{analyst.pct}} · โซนสะสมสำหรับ value investor คือ {{mos30}}–{{mos20}} (MOS 30–20%)",
+    "mos": "ราคาต่ำกว่ามูลค่าเหมาะสมไม่มาก — margin of safety ยังบางและพึ่งตัวคูณยอดขายตระกูลเดียว ควรรอโซนสะสมที่ต่ำกว่า",
+    "verdictHeadline": "IFF: ส่วนเผื่อความปลอดภัยยังบาง — รอดีล Food Ingredients ปิดและหนี้ลด",
+    "verdictBody": "IFF กำลังปรับโครงสร้างธุรกิจ โดย Food Ingredients และ SCL ถูกรายงานเป็น discontinued operations และดีล Food Ingredients คาดปิดภายในสิ้น Q2 2027 · ตามประกาศงบ Q3 2026 ยอดขายต่อเนื่อง $1.94B โต 5% แบบ currency-neutral adjusted EBITDA margin 20.8% EPS GAAP ต่อเนื่อง −$0.50 (adj. ex-amort $0.83) และ guidance FY2026 เป็นยอดขาย $7.5–7.6B EBITDA $1.55–1.60B · Fair Value ประมาณ {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) ราคา {{px}} ให้ MOS {{mos}} แต่มูลค่านี้อิงตัวคูณยอดขายตระกูลเดียว และการตรวจทานบนฐานต่อเนื่องให้ค่าต่ำกว่า · ความเสี่ยงหลักคือดีลปิดช้า/ไม่ปิด หนี้ และต้นทุนตกค้าง",
+    "strategy": "ราคาปัจจุบัน {{px}} เทียบ FV {{fv}} (MOS {{mos}}) ยังมีส่วนเผื่อไม่พอ · รอทยอยสะสมในโซน {{mos30}}–{{mos20}} (MOS 30–20%) · ติดตามงบ Q4 2026 ความคืบหน้าดีล Food Ingredients ระดับหนี้ และการลด stranded costs",
+    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา {{px}} · EPS TTM GAAP {{eps}} · จำนวนหุ้น · งบย้อนหลัง · กรอบ 52 สัปดาห์), Yahoo Finance (ราคาและเป้านักวิเคราะห์ใช้เทียบ), SEC EDGAR (10-Q งวด 30 ก.ย. 2569 และประกาศงบ Q3 2026: ยอดขาย, EPS, หนี้และเงินสด, guidance, ดีล Food Ingredients) · เงินรับสุทธิ ~$3.8B อ้างจากข้อมูลดีลที่ประกาศเมื่อ พ.ค. 2569 — ข้อมูลราคา ณ {{priceDate}}"
   },
   "text": {
     "valIntro": "2 วิธีในตระกูลเดียว (EV/Sales + P/S) — ใช้มัธยฐาน 5 ปีที่วัดจริง เพราะ P/E มัธยฐานใช้ไม่ได้และงบกำลังเปลี่ยนฐานจาก discontinued ops",
     "disclaimerAssump": " ตัวคูณ EV/Sales และ P/S จากประวัติ, Net Debt และการเปลี่ยนฐานงบจาก discontinued operations หุ้น specialty ingredients มีความผันผวนตามวัฏจักร CPG/F&B และอัตราแลกเปลี่ยน ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
   },
   "catalysts": [
-    "<b>ขาย Food Ingredients:</b> ข้อตกลง 29 พ.ค. 2569 ขายให้ CVC Capital Partners net cash proceeds ~$3.8B (คาดปิดภายในสิ้น Q2 2027) IFF ถือหุ้นส่วนน้อย ~10% ต่อ ทำให้โฟกัส Taste / Scent / Health & Biosciences",
-    "<b>ใช้เงินลดหนี้ + ซื้อหุ้นคืน:</b> ตั้งใจลดหนี้กว่า $1B และ Board อนุมัติ buyback $2.5B (ASR $500M ใน H2 2026 ส่วนที่เหลือ $2.0B หลังปิดดีล คาดครบสิ้นปี 2027) เป้า leverage 2.0–2.5x net debt/EBITDA",
-    "<b>Guidance ต่อเนื่อง:</b> FY2026 sales $7.4–7.6B, adj. operating EBITDA $1.53–1.60B, comparable sales +2–4% และ EBITDA +4–8%",
-    "<b>Q2 2026 แข็งแรง:</b> comparable currency-neutral sales +6% (Scent +8%, Taste +4%, H&B +5%) EBITDA margin ต่อเนื่อง 20.9% free cash flow H1 $378M เพิ่ม $284M YoY (รวม disc. ops)",
-    "<b>ตัดต้นทุนตกค้าง:</b> stranded costs ~$100M คาดกำจัด ~2/3 ภายใน 1 ปีหลังปิดดีล และเกือบทั้งหมดภายใน 2 ปี",
-    "<b>โครงสร้างตลาด oligopoly:</b> ร่วมกับ Givaudan, Symrise, dsm-firmenich เป็นผู้เล่นระดับโลกไม่กี่รายในธุรกิจ flavors/fragrances มี switching cost สูงและสัญญาระยะยาวกับลูกค้า CPG/F&B รายใหญ่"
+    "<b>ขาย Food Ingredients:</b> ข้อตกลง 29 พ.ค. 2569 ขายให้ CVC Capital Partners เงินรับสุทธิราว $3.8B โดย IFF ถือต่อราว 10% · บริษัทระบุว่าคาดปิดภายในสิ้น Q2 2027",
+    "<b>ลดหนี้ + ซื้อหุ้นคืน:</b> แผนลดหนี้กว่า $1B และ buyback $2.5B · ซื้อคืนแล้ว $500M ตามประกาศงบ Q3 2026",
+    "<b>Guidance ยกกรอบล่าง:</b> FY2026 ยอดขาย $7.5–7.6B, adj. operating EBITDA $1.55–1.60B, comparable currency-neutral sales +3–4%",
+    "<b>Q3 2026:</b> ยอดขายต่อเนื่อง currency-neutral +5% (Taste +6%, Scent +6%, H&B +1%) · free cash flow 9 เดือน $371M",
+    "<b>ตัดต้นทุนตกค้าง:</b> stranded costs ~$100M คาดกำจัดราว 2/3 ภายใน 1 ปีหลังปิดดีล และเกือบทั้งหมดภายใน 2 ปี",
+    "<b>โครงสร้างตลาด:</b> ร่วมกับ Givaudan, Symrise, dsm-firmenich เป็นผู้เล่นระดับโลกไม่กี่รายในธุรกิจ flavors/fragrances มี switching cost สูง"
   ],
   "risks": [
-    "<b>ดีลขายยังไม่ปิด:</b> ต้องผ่านการอนุมัติตามกฎหมายและเงื่อนไขปิดดี คาดสิ้น Q2 2027 · ปิดช้า/ไม่ปิดกระทบแผนลดหนี้และ buyback ส่วน $2.0B",
-    "<b>Leverage:</b> Net debt/credit-adj. EBITDA 2.5x ณ Q2 2026 (รวม disc. ops) · net debt $5.17B (ไม่รวมสัญญาเช่า) — ยังอยู่ปลายบนของเป้า 2.0–2.5x",
-    "<b>กำไร GAAP ผันผวน:</b> FY2025 ขาดทุน (EPS −$1.41) จากรายการ divest/impairment · Q2 2026 ต่อเนื่อง EPS GAAP เพียง $0.13 (รวมขาดทุนจากสินทรัพย์ held-for-sale $27M) ช่องว่างกับ adj. EPS ex-amort ($0.82) กว้าง",
-    "<b>Stranded costs / dis-synergies:</b> ~$100M ของต้นทุนที่เคยปันให้ Food Ingredients ยังค้างที่ IFF จนกว่าจะลดสำเร็จ",
-    "<b>การแข่งขันและกำลังต่อรองลูกค้า:</b> Givaudan, Symrise, dsm-firmenich แข่งขันแย่งส่วนแบ่ง · Fine Fragrance ถูกกระทบจากความขัดแย้งในตะวันออกกลาง",
-    "<b>ตัวคูณยอดขายเป็นตระกูลเดียว:</b> Fair Value อิงมัธยฐาน EV/Sales และ P/S ที่ถูกดันด้วยปี 2021–22 · หากตลาดไม่ให้ตัวคูณระดับนั้น ขา P/S ต่ำสุด (1.59x) สื่อ FV ต่ำกว่าราคาปัจจุบันได้"
+    "<b>ดีลขายยังไม่ปิด:</b> คาดปิดภายในสิ้น Q2 2027 หากปิดช้าหรือไม่ปิดจะกระทบแผนลดหนี้และซื้อหุ้นคืน",
+    "<b>Leverage:</b> Net debt/credit-adjusted EBITDA 2.75x ณ Q3 2026 · net debt $5.79B",
+    "<b>กำไร GAAP ผันผวน:</b> Q3 2026 EPS GAAP ต่อเนื่อง −$0.50 เทียบ adj. ex-amort $0.83 โดยมีขาดทุนจากสินทรัพย์ held-for-sale $236M ก่อนภาษี",
+    "<b>Stranded costs / dis-synergies:</b> ต้นทุนราว $100M ที่เคยปันให้ Food Ingredients ยังค้างที่ IFF จนกว่าจะลดสำเร็จ",
+    "<b>การแข่งขันและกำลังต่อรองลูกค้า:</b> Givaudan, Symrise, dsm-firmenich แข่งขันแย่งส่วนแบ่ง · Health & Biosciences โตเพียง 1% ใน Q3",
+    "<b>ตัวคูณยอดขายเป็นตระกูลเดียว:</b> Fair Value อิงมัธยฐาน EV/Sales และ P/S ของช่วงที่ธุรกิจยังรวม Food Ingredients หากตลาดให้ตัวคูณต่ำลง มูลค่าอาจต่ำกว่าราคาปัจจุบัน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "Sales TTM $10.78B (ฐานรวมก่อนแยกธุรกิจ) × EV/Sales 2.72x (มัธยฐาน FY2021–FY2025 ของ IFF: 4.30/3.03/2.72/2.69/2.15 จาก StockAnalysis ratios — ค่าประวัติ ไม่ใช่ตัวคูณปัจจุบัน) = EV $29.32B − Net Debt $5.71B (EV − Market Cap ฐานเดียวกับ vendor รวมสัญญาเช่า) = Equity $23.61B ÷ 255.15M shares ≈ $92.55",
-      "Sales/หุ้น $42.25 ($10.78B ÷ 255.15M) × P/S 1.88x (มัธยฐาน FY2021–FY2025: 3.29/2.15/1.80/1.88/1.59) ≈ $79.44 — นับเป็นเสียงเดียวกับข้อ 1 (ทั้งคู่คือตัวคูณยอดขายฐานเดียวกัน) ทั้งสองห่างกัน 1.17x (<2x)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$95.66 (Buy · 18 คน)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "Sales 0%/ปี",
-        "rows": [
-          [
-            "Sales ปี 3",
-            "~$10.78B"
-          ],
-          [
-            "EV/Sales ออก",
-            "2.15x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.80"
-          ]
-        ]
-      },
-      {
-        "head": "Sales +3%/ปี",
-        "rows": [
-          [
-            "Sales ปี 3",
-            "~$11.78B"
-          ],
-          [
-            "EV/Sales ออก",
-            "2.72x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.80"
-          ]
-        ]
-      },
-      {
-        "head": "Sales +4.5%/ปี",
-        "rows": [
-          [
-            "Sales ปี 3",
-            "~$12.30B"
-          ],
-          [
-            "EV/Sales ออก",
-            "3.03x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$4.80"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      68.47,
-      103.21,
-      123.72
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • ฐาน Sales TTM $10.78B · EPS อ้างอิง ~$3.28 (consensus adj. FY2026E) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา IFF",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 85.99,
-    "fvRange": [
-      79.4,
-      92.6
-    ],
-    "legValues": [
-      92.55,
-      79.44
-    ],
-    "cards": {
-      "revenue": {
-        "v": "$10.78B",
-        "d": "ฐานรวมก่อนแยกธุรกิจ · FY2026 guide ต่อเนื่อง $7.4–7.6B (ไม่รวม disc. ~$3.2B)"
-      }
-    },
-    "driverTotal": true
-  },
-  "_sig": "sha256:69bda50968d84364498fecc7cad3c7eaea6e9881ede3e5fa9da01b8d710e0894"
+  "_sig": "sha256:c1ed674fd15323b571a9c5342f596ae53d3095862e4d60124549e33a4c144ba9"
 }
