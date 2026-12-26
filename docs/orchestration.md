@@ -31,6 +31,15 @@
 
 = CLAUDE.md §5 (worker ห้าม push · controller verify+push)
 
+## 4b. โหมดเร็ว (ใบ v3 ที่มีอยู่แล้ว · ประหยัด token)
+
+`prep <SYM>` ทุกตัว → `queue -- news "SYM…"` → `queue -- fast "SYM…"` → `queue -- full "…"` เฉพาะตัวที่ fast ส่งต่อ → `queue -- ship --batch "…"` (≤25 ใบ/ชุด)
+
+- **fast** = โค้ดใส่งบ TTM + BVPS ลงใบเอง · AI ไม่มีเครื่องมือ ตอบเป็น patch · เกณฑ์คัดออก = `LIM`/`preGate`/`postGate` ใน `tools/queue/fast.js`
+- **full** = AI ค้นเว็บได้ + กติกา STEP 3–4 ของ SKILL · ผลเป็น `REVIEW` = ไม่บันทึก ต้องมีคนดู (หรือใช้ worker เดิม)
+- **แฟ้มข่าว** `.queue/news/<SYM>.json` (env `NEWS_DIR`): ค้นเองด้วย Haiku หรือมอบผู้ค้นอื่นด้วย `news "…" --print --dir <โฟลเดอร์>` · อายุ ≤14 วัน · ไม่มีแฟ้ม = fast ส่งต่อ full
+- ใบใหม่ (NEW) ยังใช้ worker เดิมตาม §3
+
 ## 5. Workflow `analyze-wave` — spawn แบบคุม effort ได้ (ทางเลือก)
 
 ใช้เมื่ออยากลด token ของ worker งาน mechanical (effort ต่ำลง = tool calls กระชับ/turn น้อยลง) — `Agent` tool ปกติตั้ง effort เองไม่ได้ · กติกา 1 หุ้น/agent ทุกข้อยังใช้ครบ (skill `stock-controller` §3.2–3.3 · script บังคับ `stocks.length === 1`):

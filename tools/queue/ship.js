@@ -424,6 +424,47 @@ function shipPrepatch() {
   closeIssueIfNoLlmRows(st.stocks, null, st.startedAt);
 }
 
+/** แผนของ ship --batch (ส่วนบริสุทธิ์): dirty = ไฟล์ tracked/ใหม่ที่ค้าง · posts = { SYM: 'pass'|'review' } → { errors[], stocks[] } */
+function batchPlan(syms, dirty, posts) {
+  const stocks = [...new Set(syms)], want = new Set(stocks.map((s) => `reports/${s}.json`)), errors = [];
+  const shared = new Set(['reports.json', 'price-flags.json', 'tags.json', 'tools/seeds.json']);
+  if (!stocks.length) errors.push('ต้องระบุหุ้นอย่างน้อย 1 ตัว');
+  if (stocks.length > 25) errors.push(`ชุดละไม่เกิน 25 ใบ (ได้ ${stocks.length}) — แบ่งชุด`);
+  const missing = stocks.filter((s) => !dirty.includes(`reports/${s}.json`));
+  if (missing.length) errors.push(`ไม่มีการเปลี่ยนแปลงในใบ v3: ${missing.join(' ')}`);
+  const foreign = dirty.filter((f) => !want.has(f) && !shared.has(f));
+  if (foreign.length) errors.push(`มีไฟล์อื่นค้าง: ${foreign.slice(0, 8).join(' ')}`);
+  const bad = stocks.filter((s) => posts[s] !== 'pass');
+  if (bad.length) errors.push(`postcheck ยังไม่ผ่าน: ${bad.join(' ')} (แก้ หรือเอาออกจากชุดด้วย git checkout -- reports/<SYM>.json)`);
+  return { stocks, errors };
+}
+/** ship --batch "SYM SYM…": postcheck ทุกตัว → verify ครั้งเดียว → commit 1 หุ้นต่อ commit → commit ไฟล์รวม → push ครั้งเดียว
+ *  (pre-push hook ยัง verify ซ้ำที่ปลายชุด) · ล้มก่อน commit แรก = ไม่มีอะไรเปลี่ยนใน git */
+function shipBatch(symsArg, opts) {
+  const o = opts || {}, syms = String(symsArg || '').toUpperCase().split(/[\s,]+/).filter(Boolean);
+  const dirty = parsePorcelainZ(run('git', ['status', '--porcelain', '-z', '--untracked-files=no']).out).map((e) => e.path);
+  const posts = {}; const { postcheck } = require('./postcheck.js');
+  const early = batchPlan(syms, dirty, Object.fromEntries(syms.map((s) => [s, 'pass'])));
+  if (early.errors.length) throw new Error('ship --batch: ' + early.errors.join(' · '));
+  for (const s of early.stocks) posts[s] = postcheck(s).issues.length ? 'review' : 'pass';
+  const plan = batchPlan(syms, dirty, posts);
+  if (plan.errors.length) throw new Error('ship --batch: ' + plan.errors.join(' · '));
+  const st = S.load().stocks;
+  const jobs = plan.stocks.map((s) => ({ s, file: `reports/${s}.json`, tr: resolveTrailer(s, reportAiModel(s)), msg: commitMessage(s, st[s], RS.stockMeta(s, path.join(ROOT, 'reports'))) }));
+  verify(); keepDates();
+  for (const j of jobs) {
+    must('git', ['add', '--', j.file], 'git add');
+    must('git', commitArgs(`${j.msg}\n\n${j.tr}`, [j.file]), `git commit ${j.s}`);
+    S.update(j.s, { committedSha: run('git', ['rev-parse', 'HEAD']).out.trim() || null, committedSubject: j.msg, committedAt: todayBangkok() });
+  }
+  const shared = dirtyTracked().filter((f) => ['reports.json', 'price-flags.json', 'tags.json', 'tools/seeds.json'].includes(f));
+  if (shared.length) { must('git', ['add', '--', ...shared], 'git add'); must('git', commitArgs(`build: reports index for ${jobs.length} updates\n\n${jobs[0].tr}`, shared), 'git commit ไฟล์รวม'); }
+  console.log(`✅ commit ${jobs.length} หุ้น`);
+  if (!shouldPush(o)) { console.log(NO_PUSH_NOTE); return; }
+  try { pushWithRebase(); } catch (e) { throw new Error(`${e.message}\n⇒ push ล้ม — commit อยู่ครบแล้ว: แก้แล้วรัน git pull --rebase origin main && git push origin HEAD:main`); }
+  reconcile(); console.log(`✅ push ${jobs.length} หุ้นในครั้งเดียว`); closeIssueIfEmpty();
+}
+
 /** ใบ v3 นี้มาจาก migrate-v3 convert ไหม (meta.migratedFrom) — อ่าน/parse ไม่ได้ = false (fail closed) */
 function isMigratedDoc(file) { try { return !!((IO.read(file).meta || {}).migratedFrom); } catch (_) { return false; } }
 /** แผน ship --migrate (ส่วนบริสุทธิ์): ใบที่ migrate = worktree มี .json ไม่มี .html · HEAD มี .html ไม่มี .json → add ทั้งคู่ (−.html +.json)
@@ -525,5 +566,5 @@ function status() {
   if (stale.length) console.log(`ค้างจากรอบก่อน — ยังไม่นับเป็น flag ใหม่ของรอบนี้ (${stale.length}): ${stale.join(' ')}`);
 }
 
-module.exports = { shipStock, shipPrepatch, shipMigrate, migratePlan, v3HashPair, isMigratedDoc, filesToAdd, V3_REPORT_RE, status, commitMessage, commitArgs, resolveTrailer, reportAiModel,
+module.exports = { shipStock, shipBatch, batchPlan, shipPrepatch, shipMigrate, migratePlan, v3HashPair, isMigratedDoc, filesToAdd, V3_REPORT_RE, status, commitMessage, commitArgs, resolveTrailer, reportAiModel,
   landedOnOrigin, shipPhaseOf, rowsToHeal, reconcile, dirtyTracked, pushIfClean, shouldPush, closeIssueIfEmpty, closeIssueIfNoLlmRows, prepatchBlockers, prepatchRefusal, prepatchCandidates, parsePorcelain, parsePorcelainZ, unquotePath, pendingCommitFor, postcheckGuard, STOCK_FILES, TITLE };

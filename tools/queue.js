@@ -9,23 +9,35 @@
  *   npm run queue -- postcheck <SYM>        gate + spotcheck + ราคาค้าง + ai-model + pe/roe + footer
  *   npm run queue -- ship <SYM> [--tags …]  verify → commit 1 หุ้น → push · ปิด issue เมื่อคิวว่าง
  *   npm run queue -- ship --migrate "SYM…"   ใบที่ migrate-v3 convert แล้ว → verify → commit "migrate: v3 …" (−.html +.json) → push
+ *   npm run queue -- news "SYM…"            ค้นข่าว/งบด้วย Haiku → .queue/news/<SYM>.json (--print = ข้อความมอบงานให้ Bot Search)
+ *   npm run queue -- fast "SYM…"            อัปเดตแบบเร็ว (โค้ดคำนวณ · AI ไม่มีเครื่องมือ) · ตัวเสี่ยง → รายชื่อสำหรับ full
+ *   npm run queue -- full "SYM…"            โหมดเต็มแบบเบา (ค้นเว็บได้) · ผิดเกณฑ์ = REVIEW ไม่บันทึก
+ *   npm run queue -- ship --batch "SYM…"    postcheck → verify ครั้งเดียว → commit รายหุ้น → push ครั้งเดียว
  *   npm run queue -- status                 X/Y push แล้ว / รอ push / ยังไม่เริ่ม
  * สิ่งที่ยังต้องทำเอง (script พิมพ์บอกทุกครั้ง): แนวทางหุ้นยาก · spawn worker · ยืนยันเพิกถอน · ชั้น 0 valuation · publish/skip
  */
 // parseArgs อยู่นอก IIFE ข้างล่าง ⇒ error ของมัน (`--force=true` = flag ที่ไม่รับค่า) จะไม่ผ่าน .catch ท้ายไฟล์
 // ต้องดักเองให้ได้ข้อความเดียวกัน ("✗ …" + exit 1) ไม่ใช่ stack ดิบ
-let cmd, has, val, sym;
-try { ({ cmd, has, val, sym } = require('./queue/args.js').parseArgs(process.argv.slice(2))); }
+let cmd, has, val, sym, positional;
+try { ({ cmd, has, val, sym, positional } = require('./queue/args.js').parseArgs(process.argv.slice(2))); }
 catch (e) { console.error('✗ ' + e.message); process.exit(1); }
 const usage = `ใช้: npm run queue -- <คำสั่ง> [ตัวเลือก]
   preflight [--no-patch] [--allow-intraday] [--allow-dirty] [--age N] [--no-age] [--light-rule new|legacy]
   ship --prepatch
+  ship --batch "SYM SYM…" [--no-push]
+  news "SYM SYM…" [--since YYYY-MM-DD] [--jobs N] [--print --dir <โฟลเดอร์>]
+  fast "SYM SYM…" [--jobs N] [--no-news] [--model id]
+  full "SYM SYM…" [--jobs N] [--reason "…"] [--model id]
   ship --migrate "SYM SYM…" [--no-push]
   prep <SYM> [--mode NEW|UPDATE|UPDATE-LIGHT] [--brand "#hex"] [--median-spec SYM:TICKER] [--th] [--light-rule new|legacy]
   postcheck <SYM>
   ship <SYM> [--tags "slug slug"] [--message "…"] [--force] [--no-push] (commit เท่านั้น — ไม่ rebase/ไม่ push · flow branch → PR)
   status
   (--light-rule legacy = กฎ LIGHT/FULL เดิม · env LIGHT_RULE=legacy ก็ได้ · ship รับแต่ไม่ใช้)`;
+
+const path = require('path');
+const list = () => { const a = [...new Set(positional.join(' ').toUpperCase().split(/[\s,]+/).filter(Boolean))]; if (!a.length) throw new Error(usage); for (const x of a) if (!/^[A-Z0-9][A-Z0-9.\-]*$/.test(x)) throw new Error(`symbol ไม่ถูกรูป: ${x}`); return a; };
+const jobs = () => { const n = val('--jobs') == null ? 6 : +val('--jobs'); if (!Number.isInteger(n) || n < 1 || n > 16) throw new Error('--jobs ต้องเป็น 1–16'); return n; };
 
 (async () => {
   switch (cmd) {
@@ -41,9 +53,30 @@ const usage = `ใช้: npm run queue -- <คำสั่ง> [ตัวเล
         sh.shipMigrate(val('--migrate'), { noPush: has('--no-push') });
         break;
       }
+      if (has('--batch')) {
+        if (sym || has('--prepatch')) throw new Error('ship: --batch ใช้เดี่ยว ๆ (รายชื่อใส่ในเครื่องหมายคำพูด)');
+        sh.shipBatch(val('--batch'), { noPush: has('--no-push') });
+        break;
+      }
       if (has('--prepatch')) sh.shipPrepatch();
       else if (sym) sh.shipStock(sym, { tags: has('--tags') ? val('--tags') : null, message: val('--message'), force: has('--force'), noPush: has('--no-push') });
       else throw new Error(usage);
+      break;
+    }
+    case 'news': {
+      const N = require('./queue/news.js'), RS = require('./report-source.js'), dir = path.join(__dirname, '..', 'reports');
+      const docs = list().map((x) => { const r = RS.load(x, dir); if (!r || !r.doc) throw new Error(`${x}: ไม่มีใบ v3`); return r.doc; });
+      const since = val('--since') || docs.map((d) => d.meta.analysisDate).sort()[0];
+      const stocks = docs.map((d) => ({ sym: d.symbol, name: d.meta.company, exchange: d.meta.exchange }));
+      if (has('--print')) { console.log(N.request(stocks, since, val('--dir') || N.newsDir())); break; }
+      const rows = await N.searchAll(stocks, since, { jobs: jobs() });
+      for (const r of rows) console.log(`${r.ok ? '✓' : '✗'} ${r.sym} · ${r.cost} หน่วย Haiku · ${Math.round(r.sec)} วิ${r.err ? ' · ' + r.err : ''}`);
+      if (rows.some((r) => !r.ok)) process.exitCode = 1;
+      break;
+    }
+    case 'fast': case 'full': {
+      const rows = await require('./queue/fast.js').fast(list(), { mode: cmd, jobs: jobs(), noNews: has('--no-news'), model: val('--model') || undefined, reason: val('--reason') });
+      if (rows.some((r) => r.status === 'FAIL')) process.exitCode = 1;
       break;
     }
     case 'status': require('./queue/ship.js').status(); break;

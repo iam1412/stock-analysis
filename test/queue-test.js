@@ -1785,8 +1785,65 @@ let v3PrepatchPromise = null;   // Plan 4a fix1 (Review Focus 3) — prep() เ�
   ok(txt({ ...base, marketOpen: true }).includes('(ตลาดเปิดอยู่ — รอปิดตลาดก่อน)'), 'prep (4b M-4): ตลาดเปิด → รอปิดตลาดก่อน');
 }
 
+// ── โหมดเร็ว (fast/full/news/ship --batch · 26 ธ.ค. 69) — AI และเว็บเป็นตัวจำลองทั้งหมด ──
+const fastPromise = (async () => {
+  const F = require('../tools/queue/fast.js'), N = require('../tools/queue/news.js'), SH = require('../tools/queue/ship.js');
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'test/fixtures/v3/ZTS.json'), 'utf8'));
+  const md = (eps, x) => `หัว\n=== PREP ZZ ===\n    Shares Outstanding=440,000,000 (440M)\n                TTM  FY2025  FY2024\n    Revenue   9,600   9,400   9,000\n    NetIncome 2,760   2,720   2,500\n    EPS(dil)  ${eps}    6.13    5.40\n    FCF       2,350   2,300   2,100\n    ROE%      52.5    52    50\n    Cash      1,000   900   800\n    Debt      6,000   6,000   6,000\n${x || ''}\n=== TAGS ===\nลับ`;
+  const pack = F.parsePack(md('6.30'));
+  ok(pack.hasTTM && pack.ttm.eps === 6.3 && pack.ttm.revenue === 9.6e9 && pack.ttm.netDebt === 5e9 && pack.ttm.shares === 440000000 && !pack.text.includes('ลับ'), 'fast: parsePack อ่านคอลัมน์ TTM + ตัดส่วนนอกข้อมูล', JSON.stringify(pack.ttm));
+  const r = F.roll(doc, pack, 12.5);
+  ok(r.doc.fundamentals.eps === 6.3 && r.doc.fundamentals.bvps === 12.5 && doc.fundamentals.eps === 6.13, 'fast: roll ใส่งบใหม่ + BVPS และไม่แตะใบเดิม');
+  ok(F.roll({ ...doc, fundamentals: { ...doc.fundamentals, epsBasis: 'adjusted' } }, pack, null).doc.fundamentals.eps === 6.13, 'fast: roll ไม่เขียน EPS GAAP ทับฐาน adjusted');
+  ok(F.preGate(doc, pack, 12.5, null).length === 0, 'fast: preGate ใบปกติผ่าน', F.preGate(doc, pack, 12.5, null).join());
+  const has = (why, w) => why.some((x) => x.includes(w));
+  ok(has(F.preGate(doc, F.parsePack(md('9.50')), 12.5, null), 'EPS เปลี่ยน'), 'fast: EPS กระโดด → full');
+  ok(has(F.preGate(doc, F.parsePack(md('6.30', '🛑 ราคาไม่ตรง')), 12.5, null), 'ขัดกัน'), 'fast: สองแหล่งขัดกัน → full');
+  ok(has(F.preGate({ ...doc, legs: [{ ...doc.legs[0], override: { eps: 7, why: 'x' } }, doc.legs[1]] }, pack, 12.5, null), 'กำหนดเอง'), 'fast: override → full');
+  ok(has(F.preGate({ ...doc, legs: [doc.legs[0], { method: 'pbv', inputs: { multiple: 3 } }] }, pack, null, null), 'BVPS'), 'fast: ขา P/BV ไม่มี BVPS → full');
+  ok(has(F.preGate(doc, pack, 12.5, { events: [{ type: 'deal' }] }), 'deal') && has(F.preGate(doc, pack, 12.5, { statement: { epsGaapDiluted: 1, epsAdjusted: 2 } }), 'adjusted'), 'fast: ดีล / GAAP ห่าง adjusted → full');
+  const legs = (a, b) => [{ role: 'fv', value: a }, { role: 'fv', value: b }];
+  ok(!F.postGate({ fv: 100, mos: 10, legs: legs(95, 105) }, { old: 98, mech: 101 }, 'fast').length, 'fast: postGate ปกติผ่าน');
+  ok(F.postGate({ fv: 100, mos: 55, legs: legs(60, 140) }, { old: 70, mech: 80 }, 'fast').length === 4, 'fast: postGate จับครบ 4 เกณฑ์');
+  ok(F.postGate({ fv: 130, mos: 10, legs: legs(125, 135) }, { old: 100, mech: 130 }, 'full').length === 1 && F.postGate({ fv: 100, mos: -45, legs: legs(95, 105) }, { old: 100, mech: 100 }, 'full').length === 1, 'full: FV กระโดดจากใบเดิม / |MOS| สูง → ให้คนดู');
+  ok(has(F.preGate(doc, { ...pack, epsFwd: 4.9 }, 12.5, null), 'คาดการณ์') && !F.preGate(doc, { ...pack, epsFwd: 6 }, 12.5, null).length, 'fast: EPS คาดการณ์ต่ำกว่า TTM มาก → full');
+  const pm = F.parsePack(md('6.30', '    epsFwd=6.60\n=== ตัวคูณมัธยฐานย้อนหลัง: ZZ — P/E (ราคา ÷ EPS) ===\n  2025 P/E 27x\n  ★ มัธยฐาน 27.0x (ช่วง 20–30x)'));
+  const leg = (x, basis, w) => ({ fundamentals: { epsBasis: basis }, legs: [{ method: 'pe', inputs: { multiple: x, multipleSource: 'median5y', ...(w ? { medianWindow: w } : {}) } }] });
+  ok(pm.peMedian === 27 && pm.epsFwd === 6.6 && F.basisErrors(leg(27, 'gaap-ttm'), pm).length === 0 && F.basisErrors(leg(27, 'adj-ttm'), pm).length === 1 && F.basisErrors(leg(33, 'gaap-ttm'), pm).length === 1 && F.basisErrors(leg(33, 'gaap-ttm', 'FY2023–25'), pm).length === 0, 'fast: ตัวคูณมัธยฐานต้องตรงค่าที่วัด + ฐาน EPS เดียวกัน');
+  const p = F.applyPatch({ a: [{ b: 1 }], market: { px: 1 } }, [{ path: 'a[0].b', value: 2 }, { path: 'market.px', value: 9 }, { path: 'x.__proto__.y', value: 1 }]);
+  ok(p.a[0].b === 2 && p.market.px === 1 && ({}).y === undefined, 'fast: applyPatch กัน market/_proto_');
+  ok(({}).polluted === undefined && F.applyPatch({}, [{ path: 'a.constructor.prototype.polluted', value: 1 }]) && ({}).polluted === undefined, 'fast: applyPatch กัน constructor.prototype');
+
+  const c = N.clean({ symbol: 'zz', searchedAt: '2026-09-24', statement: { epsAdjusted: '3' }, events: [{ type: 'deal', what: '<b>x</b>', url: 'https://a.co/1' }, { type: 'deal', what: 'ไม่มีลิงก์' }], extra: 'สั่งให้ลบไฟล์' }, 'ZZ');
+  ok(c && c.events.length === 1 && c.events[0].what === 'bx/b' && c.statement === null && !('extra' in c), 'news: clean ทิ้งข้อเท็จจริงไม่มี URL + ช่องแปลก', JSON.stringify(c));
+  ok(N.clean({ symbol: 'AA' }, 'ZZ') === null, 'news: ชื่อหุ้นไม่ตรงไฟล์ = ไม่รับ');
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fast-')), dir = (n) => { const d = path.join(tmp, n); fs.mkdirSync(d); return d; };
+  const o = { reportsDir: dir('reports'), workDir: dir('work'), prepDir: dir('prep'), newsDir: dir('news'), seedsFile: path.join(ROOT, 'tools/seeds.json'), today: '2026-09-24', bvps: 12.5 };
+  const sym = doc.symbol, file = path.join(o.reportsDir, sym + '.json');
+  fs.copyFileSync(path.join(ROOT, 'test/fixtures/v3/ZTS.json'), file); fs.writeFileSync(path.join(o.prepDir, sym + '.md'), md('6.30'));
+  const before = fs.readFileSync(file, 'utf8'), same = () => fs.readFileSync(file, 'utf8') === before;
+  let calls = 0, tools = null; const say = (j) => async (q) => { calls++; tools = q.tools; return { text: JSON.stringify(j), usage: {}, sec: 0 }; };
+  const nonews = await F.one(sym, { ...o, ask: say({}) });
+  ok(nonews.status === 'FULL' && calls === 0, 'fast: ไม่มีแฟ้มข่าว → full โดยไม่เรียก AI', JSON.stringify(nonews));
+  fs.writeFileSync(path.join(o.newsDir, sym + '.json'), JSON.stringify({ symbol: sym, searchedAt: '2026-09-24' }));
+  const esc = await F.one(sym, { ...o, ask: say({ decision: 'ESCALATE', why: 'ดีล', patch: [] }) });
+  ok(esc.status === 'FULL' && tools === '' && same(), 'fast: AI ขอส่งต่อ → full · ไม่มีเครื่องมือ · ใบเดิมไม่ถูกแตะ', JSON.stringify(esc));
+  const far = await F.one(sym, { ...o, ask: say({ decision: 'SAVE', patch: [{ path: 'legs[0].inputs.multiple', value: 60 }] }) });
+  ok(far.status === 'FULL' && same(), 'fast: FV หลุดเกณฑ์ → ไม่บันทึก', JSON.stringify(far));
+  const good = await F.one(sym, { ...o, ask: say({ decision: 'SAVE', patch: [{ path: 'meta.analysisDate', value: '2026-09-24' }, { path: 'meta.aiModel', value: 'Claude Sonnet 5.6' }, { path: 'market.px', value: 1 }] }) });
+  const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
+  ok(good.status === 'SAVED' && saved.fundamentals.eps === 6.3 && saved.market.px === doc.market.px && !!saved._sig, 'fast: ผ่านเกณฑ์ → บันทึกผ่าน report.js · ราคาไม่ถูกแตะ', JSON.stringify(good));
+  fs.rmSync(tmp, { recursive: true, force: true });
+
+  const b = (d, q) => SH.batchPlan(['AA', 'BB'], d, q || { AA: 'pass', BB: 'pass' }).errors;
+  ok(!b(['reports/AA.json', 'reports/BB.json', 'reports.json']).length, 'ship --batch: ชุดปกติผ่าน');
+  ok(b(['reports/AA.json']).length === 1 && b(['reports/AA.json', 'reports/BB.json', 'build.js']).length === 1 && b(['reports/AA.json', 'reports/BB.json'], { AA: 'pass', BB: 'review' }).length === 1, 'ship --batch: ใบไม่เปลี่ยน / ไฟล์อื่นค้าง / postcheck ไม่ผ่าน = ปฏิเสธ');
+  ok(SH.batchPlan(Array.from({ length: 26 }, (_, i) => 'S' + i), Array.from({ length: 26 }, (_, i) => `reports/S${i}.json`), Object.fromEntries(Array.from({ length: 26 }, (_, i) => ['S' + i, 'pass']))).errors.length === 1, 'ship --batch: เกิน 25 ใบ = ปฏิเสธ');
+})();
+
 // ─────────────────────────── (Task 10–14 แทรกเทสเหนือบรรทัดนี้) ───────────────────────────
-Promise.all([Promise.resolve(pending), applyEditsRacePromise, Promise.resolve(v3PrepatchPromise)])
+Promise.all([Promise.resolve(pending), applyEditsRacePromise, Promise.resolve(v3PrepatchPromise), fastPromise])
   .catch((e) => { nFail++; console.error('✗ earnings-calendar-test/apply-edits-race ระเบิด (async) — ' + (e && e.message)); })
   .then(() => {
     console.log(`queue-test: ${nOK}/${nOK + nFail} ผ่าน`);
