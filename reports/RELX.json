@@ -10,10 +10,10 @@
     "sub": "LexisNexis Risk Solutions (ข้อมูลความเสี่ยง/กันฉ้อโกง/KYC) • Elsevier (วารสารวิทยาศาสตร์ • ScienceDirect • Scopus) • LexisNexis Legal (Lexis+ AI) • RX (งานแสดงสินค้า)",
     "headerTags": [
       "Communication Services",
-      "ข้อมูลวิเคราะห์เชิงวิชาชีพ (de-rated จากกลัว AI)"
+      "ข้อมูลวิเคราะห์เชิงวิชาชีพ (ประเด็นติดตาม: AI)"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-27",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
@@ -94,12 +94,12 @@
   },
   "fundamentals": {
     "dps": 0.92,
-    "shares": 1750000000,
+    "shares": 1749800000,
     "peAvg5y": 28.6,
-    "netIncome": 3000000000,
-    "eps": 1.66,
+    "netIncome": 2913000000,
+    "eps": 1.61,
     "opMargin": 31.7,
-    "revenue": 13000000000,
+    "revenue": 12520000000,
     "beta": 0.25,
     "epsBasis": "gaap-ttm"
   },
@@ -107,15 +107,20 @@
     {
       "method": "pe",
       "label": "P/E Valuation (มัธยฐานประวัติ)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 28.6,
-        "multipleSource": "median5y"
+        "multipleSource": "median5y",
+        "medianWindow": "FY2021–FY2025"
       },
-      "family": "market"
+      "note": "ใช้ 28.6x (FY2021–FY2025, ราคา LSE ÷ EPS £ สกุลเงินเดียวกัน) แทนค่า 36.9x ที่วัดจากราคา ADR ดอลลาร์หารด้วย EPS ปอนด์ ซึ่งสูงเกินจริงเพราะปนสกุลเงิน · ตรวจทานโดยแปลง EPS เป็น USD ด้วยอัตราเฉลี่ยรายปีโดยประมาณ ได้มัธยฐานราว 29x"
     },
     {
       "method": "dcf",
       "label": "DCF (FCF-based, 2-stage)",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
         "g1": 5,
         "years1": 7,
@@ -124,11 +129,11 @@
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 3692500000,
-        "netDebt": 0,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 3684000000,
+        "netDebt": 11188000000,
+        "why": "FCF TTM £2,860M และหนี้สุทธิ £8,686M (หนี้ £8,906M − เงินสด £220M) จาก StockAnalysis คูณ GBP/USD 1.288 (=EPS quote 1.61 ÷ EPS ตาราง 1.25) · ค่าเดิมในใบไม่ได้หักหนี้สุทธิ"
       },
-      "family": "rg"
+      "note": "คง g1 5% 7 ปี, g ปลายทาง 3%, r 9% ตามเดิม แต่หักหนี้สุทธิที่ใบเดิมใส่เป็นศูนย์"
     }
   ],
   "fvWeights": null,
@@ -159,8 +164,8 @@
     "custom": [
       {
         "label": "P/BV",
-        "value": "~17x",
-        "note": "Equity เล็ก (buyback/net-debt) — ไม่ Meaningful",
+        "value": "~46x",
+        "note": "Equity เล็กมาก (buyback/หนี้) จึงไม่มีความหมายต่อการประเมินมูลค่า",
         "tone": "neu"
       },
       {
@@ -172,17 +177,17 @@
     ],
     "notes": {
       "mcap": "1.75B หุ้น (ADR 1:1 กับหุ้นสามัญ LSE)",
-      "pe": "de-rated จาก ~28.6x (มัธยฐาน 5 FY) — H1 2026 ยันไม่มี AI erosion",
-      "peAvg5y": "ช่วง 26.8–34.1x ฐาน £ (ราคา LSE ÷ EPS £) — ปัจจุบันต่ำกว่ามาก",
-      "netIncome": "£2.26B TTM × GBP/USD 1.337",
-      "eps": "£1.25 × 1.337 (StockAnalysis/Yahoo quote {{eps}}) · H1 2026 adj. EPS +11% cc",
+      "pe": "เทียบมัธยฐาน 5 ปีงบ ~28.6x (ฐานสกุลเงินเดียวกัน)",
+      "peAvg5y": "ช่วงราว 26.8–34.2x · ปัจจุบันต่ำกว่าค่ากลางเล็กน้อย",
+      "netIncome": "£2.26B TTM × GBP/USD 1.288",
+      "eps": "GAAP TTM diluted (StockAnalysis) · Yahoo แสดง 1.67 · H1 2026 adj. EPS +11% cc",
       "opMargin": "Margin สูง เสถียร (ROE distorted — ไม่แสดง)",
-      "revenue": "£9.72B TTM × 1.337 · H1 2026 +7% underlying",
+      "revenue": "£9.72B TTM × 1.288 · H1 2026 +7% underlying",
       "yield": "{{dps}}/ADR ปี • interim +7% YoY",
       "beta": "Defensive มาก — ต่ำกว่าตลาดอย่างมีนัย",
-      "analystTarget": "Strong Buy consensus — H1 2026 หนุนบวก"
+      "analystTarget": "Buy (StockAnalysis) · n=3"
     },
-    "hint": "ข้อมูล ณ 21 ก.ย. 2569 | ที่มา: StockAnalysis.com, Yahoo Finance, RELX IR"
+    "hint": "ข้อมูล ณ 24 ธ.ค. 2569 | ที่มา: StockAnalysis.com, Yahoo Finance, RELX IR"
   },
   "scenarios": {
     "years": 3,
@@ -195,39 +200,39 @@
         "growth": 3,
         "exitMultiple": 20,
         "divCum": 2.92,
-        "desc": "AI erosion กลับมาเป็นจริงในระยะยาว แม้ H1 2026 ยังไม่เห็น P/E ยังกดต่อ"
+        "desc": "AI erosion กลายเป็นจริงในระยะยาว กำไรโตช้าและ P/E ถูกกดลง"
       },
       {
         "growth": 8,
         "exitMultiple": 23,
         "divCum": 3.1,
-        "desc": "H1 2026 ยืนยันโตทุก segment ต่อเนื่อง Lexis+ AI เป็น Enabler P/E ฟื้นบางส่วน"
+        "desc": "ธุรกิจโตต่อเนื่องตามแนวโน้ม H1 2026 Lexis+ AI เป็น Enabler แต่ P/E ต่ำกว่ามัธยฐานประวัติ"
       },
       {
         "growth": 12,
         "exitMultiple": 27,
         "divCum": 3.22,
-        "desc": "AI กลายเป็น Enabler ชัดเจน: Lexis+ AI ชนะตลาด LegalTech Elsevier ขยาย AI licensing P/E re-rate"
+        "desc": "AI กลายเป็น Enabler ชัดเจน: Lexis+ AI ชนะตลาด LegalTech Elsevier ขยาย AI licensing P/E อยู่ใกล้มัธยฐานประวัติ"
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์อิงสมมติฐาน EPS ฐาน {{eps}} (TTM หลังรวม H1 2026) · Bear case: EPS เติบโตช้าลงเหลือ 3%/ปี จาก AI-erosion ที่ยังไม่เห็นจริงแต่ยังเป็นความเสี่ยง P/E คง 20x — ให้ผลตอบแทนรวมปันผล ~+17% · Base case: กำไรโต 8%/ปี ตามแนวโน้ม H1 2026 (guidance \"another year of strong growth\") P/E ฟื้นสู่ 23x ให้ผลตอบแทนรวมปันผล ~+53% · Bull case: AI กลายเป็น Tailwind ชัดเจน P/E re-rate 27x ผลตอบแทนรวมปันผล ~+98% · ปันผลเติบโตต่อเนื่องตาม interim +7% ล่าสุด"
+    "note": "การคาดการณ์อิงสมมติฐาน EPS ฐาน {{eps}} (GAAP TTM) · Bear case: EPS โต 3%/ปี P/E ออก {{scn.bear.exit}} ผลตอบแทนรวมปันผล {{scn.bear.ret}} · Base case: EPS โต 8%/ปี ตามแนวโน้ม H1 2026 P/E ออก {{scn.base.exit}} ผลตอบแทนรวมปันผล {{scn.base.ret}} · Bull case: AI เป็น Tailwind P/E ออก {{scn.bull.exit}} ผลตอบแทนรวมปันผล {{scn.bull.ret}} · ปันผลเติบโตตาม interim +7% ล่าสุด"
   },
   "analyst": {
-    "target": 53.05,
-    "n": null,
-    "rating": "Strong Buy",
-    "asOf": null
+    "target": 47.57,
+    "n": 3,
+    "rating": "Buy",
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "RELX ADR ปรับตัวลงจาก $44.24 (ต.ค. 2025) มาอยู่ที่ $33.41 (ปิด 18 ก.ย. 2026) คิดเป็น −24.5% ในรอบปี การปรับลดส่วนใหญ่เป็น <b>Valuation de-rating จากความกลัว AI-disruption</b> ไม่ใช่ผลประกอบการแย่ลง — งบ H1 2026 (รายงาน 23 ก.ค. 2026) รายได้ +7% underlying กำไรจากการดำเนินงาน +9% (£1,727M) adj. EPS +11% cc ราคาแตะจุดต่ำสุดบริเวณ $31–33 ช่วง พ.ค.–มิ.ย. 2026 ฟื้นถึง $36 หลังงบ H1 แล้วย่อกลับมาที่ $33 ในเดือนกันยายน",
-    "valuation": "FV = เฉลี่ย 2 ตระกูล: P/E มัธยฐานประวัติ {{fvHigh}} กับ DCF {{fvLow}} (ห่างกัน 1.17 เท่า จึงเฉลี่ยได้) = $44.05 ปัดเป็น {{fv}} · ความไว: ใช้ P/E ต่ำสุดของช่วง 26.8x → P/E $44.49 FV ~$42.6 (MOS {{mos}}); ถ้า P/E ย้อนกลับไปแค่ 23x (เท่าฉาก Base) → $38.18 FV ~$39.4 (MOS {{mos}}) · ตัวคูณ 28.6x เป็นสมมติฐานว่าตลาดคืนระดับเดิมหลังคลายกลัว AI จึงต้องอ่านคู่กับ DCF · เป้าเฉลี่ยนักวิเคราะห์ ~{{analyst.target}} (n=2) ใช้เป็นบริบทเท่านั้น ไม่เป็นขา FV · EPS/FCF แปลงจาก £ ด้วย GBP/USD 1.3371 (Yahoo GBPUSD=X)",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า MOS 20% ({{mos20}}) และอยู่เหนือ MOS 30% ({{mos30}}) — MOS {{mos}} ต่อ Fair Value {{fv}} · ถ้าซื้อต่ำกว่า {{mos20}} จะมี MOS 20% เต็ม ๆ ต่ำกว่า {{mos30}} มี MOS 30% (Deep Value) · <b>เป้า Analyst {{analyst.target}} (*)</b> (n=2) — ใช้เป็น Reference Optimistic ไม่ใช่ตัวตั้ง FV",
-    "mos": "MOS ระดับกลาง-ดี — ราคาต่ำกว่า Fair Value ใหม่หลังปรับ EPS ตามงบ H1 2026 ที่แข็งแกร่ง",
-    "verdictHeadline": "Defensive Compounder ที่ผลงาน H1 2026 ยืนยัน — AI Fear ยังไม่เป็นจริง",
-    "verdictBody": "RELX เป็นธุรกิจข้อมูลเชิงวิชาชีพที่มี Moat ยาวนาน (คลัง Elsevier 17M+ บทความ + Database LexisNexis ที่สะสมหลายสิบปี) รายได้ Recurring ~80% FCF/NI ~126% (TTM) · งบ H1 2026 (23 ก.ค. 2026) ยืนยันธุรกิจแข็งแกร่ง: รายได้ +7% underlying กำไรดำเนินงาน +9% adj. EPS +11% cc พร้อม reaffirm outlook · ราคา ADR ต่ำกว่าจุดสูงสุดปีก่อนมาก (−24.5% รอบปี) ส่วนใหญ่เป็น Sentiment De-rating จากความกลัว AI ที่ยังไม่เห็นผลกระทบจริงต่อรายได้ · ณ $33.41 ซื้อขายที่ P/E ~20x ต่ำกว่ามัธยฐานประวัติ ~28.6x · ความเสี่ยง AI-disruption ยังคงมีในระยะยาว แต่หลักฐาน H1 2026 สนับสนุนมุมมองบวก",
-    "strategy": "ราคาปัจจุบัน {{px}} ต่ำกว่า MOS 20% ({{mos20}}) — H1 2026 ยืนยัน RELX Adapt กับ AI ได้ดี (Lexis+ AI เป็นหลักฐาน) · <b>ทยอยสะสมที่ระดับปัจจุบันหรือต่ำกว่า {{mos20}}</b> และเพิ่มถ้าราคาลงมาที่ {{mos30}} (MOS 30%) · ติดตาม: Revenue Growth ต่อไตรมาสต่อเนื่อง — ตราบใดที่ Organic Growth ยังอยู่ที่ +5–7% Constant Currency แปลว่า AI ยังไม่กัดเซาะ · Beta 0.25 เหมาะสำหรับพอร์ต Defensive ที่ต้องการ Compounder ที่ไม่แกว่งตามตลาด",
-    "disclaimerSources": "ข้อมูลราคาปิด {{priceDate}} $33.41 (Yahoo + StockAnalysis ตรงกัน ~$33.34 ระหว่างวัน 21 ก.ย.) · EPS TTM $1.66 (Yahoo 1.67 / StockAnalysis 1.66; ตารางงบเป็น £ EPS £1.25 × GBP/USD 1.337) · งบ H1 2026 จาก RELX 2026 Interim Results (SEC 6-K, 23 ก.ค. 2026) · ราคา LSE/FX จาก Yahoo Finance · ราคาประวัติ ADR จาก digrin.com · เป้านักวิเคราะห์ ADR จาก StockAnalysis.com"
+    "chart": "RELX ADR ปิดที่ {{px}} ({{priceDate}}) เปลี่ยนแปลง {{chg}} กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ราคาฟื้นขึ้นมาใกล้กรอบบน · งบ H1 2026 (รายงาน 23 ก.ค. 2026) รายได้ +7% underlying กำไรจากการดำเนินงานปรับปรุง +9% (£1,727M) adj. EPS +11% cc",
+    "valuation": "FV = เฉลี่ย 2 ตระกูล: P/E มัธยฐานประวัติ {{leg1}} กับ DCF {{leg2}} (ห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยได้) = {{fv}} กรอบ {{fvLow}}–{{fvHigh}} · DCF ฉบับนี้หักหนี้สุทธิแล้ว จึงต่ำกว่าฉบับก่อน · ความไว: ถ้าตลาดให้ P/E ต่ำกว่า {{leg1.multiple}} มูลค่าจะต่ำลงอีก ตัวคูณนี้จึงต้องอ่านคู่กับ DCF · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (n=3) ใช้เป็นบริบทเท่านั้น ไม่เป็นขา FV · ตัวเลขงบแปลงจาก £ ด้วย GBP/USD ราว 1.288",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} คิดเป็น MOS {{mos}} คือยังไม่มีส่วนเผื่อความปลอดภัย · จุด MOS 20% อยู่ที่ {{mos20}} และ MOS 30% อยู่ที่ {{mos30}} · <b>เป้า Analyst {{analyst.target}}</b> (n=3) เป็นบริบทฝั่งมองบวก ไม่ใช่ตัวตั้ง FV",
+    "mos": "ไม่มี MOS — ราคาสูงกว่า Fair Value หลังราคาฟื้นตัวและ DCF หักหนี้สุทธิ",
+    "verdictHeadline": "Defensive Compounder คุณภาพดี แต่ราคาเกินมูลค่าประเมินเล็กน้อย",
+    "verdictBody": "RELX เป็นธุรกิจข้อมูลเชิงวิชาชีพที่มี Moat ยาวนาน (คลัง Elsevier 17M+ บทความ + Database LexisNexis ที่สะสมหลายสิบปี) รายได้ Recurring ~80% FCF/NI ~126% (TTM) · งบ H1 2026 รายได้ +7% underlying กำไรดำเนินงานปรับปรุง +9% adj. EPS +11% cc · ณ {{px}} ซื้อขายที่ P/E {{pe}}x เทียบมัธยฐานประวัติ ~28.6x แต่ราคายังสูงกว่า Fair Value {{fv}} · หนี้สุทธิ £8,733M (2.3 เท่า EBITDA ณ H1 2026 ตามบริษัท) และความเสี่ยง AI ระยะยาวเป็นสิ่งที่ต้องติดตาม",
+    "strategy": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} — <b>ถือ/รอจังหวะ</b> ทยอยสะสมเมื่อราคาเข้าใกล้ {{mos20}} และเพิ่มถ้าลงถึง {{mos30}} · ติดตาม: งบเต็มปี 2026 และ Organic Growth ว่ายังอยู่ที่ +5–7% Constant Currency หรือไม่ · Beta 0.25 เหมาะกับพอร์ต Defensive",
+    "disclaimerSources": "ข้อมูลราคาปิด {{priceDate}} {{px}} (Yahoo + StockAnalysis) · EPS TTM {{eps}} จาก StockAnalysis (Yahoo แสดง 1.67) · งบในตารางเป็น £ แปลงด้วย GBP/USD ราว 1.288 ซึ่งคำนวณจาก EPS USD ÷ EPS £ · งบ H1 2026 จาก RELX Interim Results (23 ก.ค. 2026) · เป้านักวิเคราะห์จาก StockAnalysis.com"
   },
   "text": {
     "valHint": "2 วิธี (P/E มัธยฐานประวัติ + DCF) · DDM เป็นบริบท",
@@ -235,125 +240,23 @@
   },
   "catalysts": [
     "<b>Recurring Revenue ~80%:</b> รายได้ส่วนใหญ่มาจาก Subscription/Renewal ระยะยาว — กองทุน บริษัทกฎหมาย สถาบันการศึกษาต่ออายุสม่ำเสมอ ลดความผันผวนในสภาวะเศรษฐกิจถดถอย",
-    "<b>Lexis+ AI เป็น Catalyst แทน Disruptor:</b> RELX ลงทุน Lexis+ AI เชิงรุก ลูกค้าใช้งาน AI Layer บน Database ของ RELX แทนที่จะไปใช้ ChatGPT ตรง ๆ — AI อาจเพิ่ม ARPU ไม่ใช่ลดรายได้",
-    "<b>LexisNexis Risk Solutions = Defensive Moat:</b> ธุรกิจ KYC/AML/Fraud Detection สำหรับธนาคาร ประกัน รัฐบาล — AI ไม่กัดเซาะ เพราะ AI ต้องการข้อมูล (ที่ RELX มี) ไม่ใช่แข่งกัน",
-    "<b>Elsevier — Unique Data Moat:</b> คลัง 17+ ล้านบทความ Peer-reviewed ที่สะสมมาหลายสิบปี ไม่มีใครลอกเลียนได้ — โมเดล AI ยังต้องการ Elsevier เป็น Training/Licensing Data",
-    "<b>FCF สูง + การจัดสรรทุนที่ดี:</b> FCF/NI ~126% Buyback สม่ำเสมอ ปันผลเติบโต Beta 0.25 — \"Defensive Compounder\" ในพอร์ต",
-    "<b>ผลประกอบการ H1 2026 ยืนยันไม่มี AI erosion:</b> รายได้ £4,871M +7% underlying กำไรจากดำเนินงาน +9% เป็น £1,727M (margin ~35.5%) adj. EPS +11% cc (68.6p) ปันผล interim +7% — reaffirm outlook (ที่มา: RELX 2026 Interim Results, SEC 6-K ex-99.1)",
-    "<b>Buyback เดินหน้าต่อเนื่อง:</b> ทำแล้ว £1,750M จากโครงการ £2,250M (ปิดงบ H1 2026) — หนุน EPS และคืนทุนผู้ถือหุ้น",
-    "<b>Valuation de-rated เกินจริง:</b> P/E ยังอยู่ที่ ~20x ต่ำกว่ามัธยฐานประวัติ ~28.6x ทั้งที่งบ H1 2026 รายได้ +7% กำไรดำเนินงาน +9% — หากความกลัว AI คลายลงต่อเนื่อง P/E มีโอกาสฟื้นกลับสู่ 23–28x ให้ Upside เพิ่มเติม"
+    "<b>Lexis+ AI เป็น Catalyst แทน Disruptor:</b> RELX ลงทุน Lexis+ AI เชิงรุก ลูกค้าใช้งาน AI Layer บน Database ของ RELX — AI อาจเพิ่ม ARPU ไม่ใช่ลดรายได้",
+    "<b>LexisNexis Risk Solutions = Defensive Moat:</b> ธุรกิจ KYC/AML/Fraud Detection สำหรับธนาคาร ประกัน รัฐบาล — AI ต้องการข้อมูลที่ RELX มี",
+    "<b>Elsevier — Unique Data Moat:</b> คลัง 17+ ล้านบทความ Peer-reviewed ที่สะสมมาหลายสิบปี",
+    "<b>FCF สูง + การจัดสรรทุน:</b> FCF/NI ~126% Buyback สม่ำเสมอ ปันผลเติบโต Beta 0.25",
+    "<b>ผลประกอบการ H1 2026:</b> รายได้ £4,871M +7% underlying กำไรดำเนินงานปรับปรุง £1,727M +9% (margin 35.5%) adj. EPS +11% cc (68.6p) ปันผล interim +7% (ที่มา: RELX 2026 Interim Results)",
+    "<b>Buyback เดินหน้าต่อเนื่อง:</b> ตามประกาศบริษัท ทำแล้ว £1,750M ใน H1 จากโครงการ £2,250M และอีก £100M หลัง 1 ก.ค. เหลือ £400M ก่อนสิ้นปี",
+    "<b>ซื้อกิจการเสริม:</b> H1 2026 ซื้อ 2 กิจการ มูลค่ารวม £103M และขายกิจการเล็ก 1 รายการ (ที่มา: RELX)"
   ],
   "risks": [
-    "<b>⚠️ ความเสี่ยงหลัก — AI Disruption (ยังไม่เกิดจริงถึงตอนนี้):</b> LLMs เช่น ChatGPT/Gemini อาจทำให้นักกฎหมาย/นักวิจัยลด dependency บน LexisNexis/Elsevier ในระยะยาว — H1 2026 ยังไม่เห็นผลกระทบต่อรายได้เลย (ทุก segment โตดี) แต่ตลาดยังคง price-in ความกลัวนี้บางส่วน (P/E ~20x ต่ำกว่ามัธยฐาน ~28.6x) ต้องติดตามต่อเนื่องหลายไตรมาส",
-    "<b>Elsevier — Open Access Pressure:</b> Mandate ของรัฐบาล/มหาวิทยาลัยให้งานวิจัยที่ได้ทุนหลวงต้อง Open Access กดรายได้ Subscription ระยะยาว — Structural Headwind ที่ดำเนินมา 10+ ปี",
-    "<b>ความเสี่ยงค่าเงิน GBP/USD:</b> RELX รายงานในปอนด์ แต่ ADR ซื้อขายใน USD — ถ้า GBP อ่อน EPS USD ลดลง (FY2025: constant-currency +7% แต่ USD +1.65%)",
-    "<b>ความเสี่ยงด้านกฎระเบียบ:</b> GDPR/Privacy Law ใหม่อาจกระทบ LexisNexis Risk · RX (งานแสดงสินค้า) ถูกคุกคามจาก Virtual Events หลัง COVID",
-    "<b>Valuation ยังไม่ Cheap มาก:</b> P/E ~20x ไม่ได้ถูกในแบบ \"Value Trap Cheap\" — ถ้า EPS โตช้าลงเหลือ 3–5%/ปี FV จะต่ำกว่าราคาปัจจุบัน",
-    "<b>เป้านักวิเคราะห์ ADR น้ำหนักน้อย:</b> Coverage เพียง 2 คน (Yahoo n=2) เป้า {{analyst.target}} อาจแปลจากเป้า LSE โดยตรงโดยไม่ปรับ FX อย่างละเอียด — ควรระวังการยึดตัวเลขนี้เป็นหลัก"
+    "<b>⚠️ ความเสี่ยงหลัก — AI Disruption:</b> LLMs อาจทำให้นักกฎหมาย/นักวิจัยลดการพึ่งพา LexisNexis/Elsevier ในระยะยาว — H1 2026 รายได้ยังโตดี แต่ต้องติดตามต่อเนื่องหลายไตรมาส",
+    "<b>Elsevier — Open Access Pressure:</b> ข้อกำหนดให้งานวิจัยทุนรัฐต้อง Open Access กดรายได้ Subscription ระยะยาว",
+    "<b>ความเสี่ยงค่าเงิน GBP/USD:</b> RELX รายงานเป็นปอนด์ แต่ ADR ซื้อขายเป็นดอลลาร์ — ปอนด์อ่อนทำให้ EPS และมูลค่าในรูป USD ลดลง",
+    "<b>ความเสี่ยงด้านกฎระเบียบ:</b> กฎหมาย Privacy ใหม่อาจกระทบ LexisNexis Risk · RX (งานแสดงสินค้า) เสี่ยงต่อ Virtual Events",
+    "<b>ราคาไม่มีส่วนเผื่อ:</b> ราคา {{px}} สูงกว่า Fair Value {{fv}} — ถ้า EPS โตช้าลงเหลือ 3–5%/ปี ผลตอบแทนอาจติดลบ",
+    "<b>หนี้เพิ่มขึ้น:</b> หนี้สุทธิ £8,733M ณ 30 มิ.ย. 2026 (ปีก่อน £7,443M)",
+    "<b>Coverage นักวิเคราะห์ ADR น้อย:</b> เป้า {{analyst.target}} มาจากเพียง 3 ราย ไม่ควรยึดเป็นหลัก"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $1.66 (TTM, ต่อ ADR = £1.25 × GBP/USD 1.337) × P/E 28.6x = $47.48 — 28.6x คือมัธยฐาน P/E 5 FY (2021–2025) ที่วัดบนฐานสกุลเดียว £ (ราคาเฉลี่ยปี LSE REL.L ÷ EPS £: 26.8 / 27.1 / 28.6 / 32.8 / 34.1x) ไม่ได้มาจาก P/E ปัจจุบัน (~20x) · ค่ามัธยฐานที่ prep วัดบนราคา $ ÷ EPS £ (36.9x) ปนสกุลเงิน จึงไม่ใช้ · ตระกูล: ตัวคูณตลาดย้อนหลัง",
-      "FCF/ADR ฐาน $2.11 = FCF TTM £2,860M ÷ 1,813M หุ้น (ถัวเฉลี่ยปรับลด) £1.578 × 1.337 · Stage 1 โต 5%/ปี × 7 ปี: 2.21 → 2.33 → 2.44 → 2.56 → 2.69 → 2.83 → 2.97 · r 9% · terminal g 3% (สมมติฐานของผู้วิเคราะห์) · PV Stage 1 $12.75 + TV $50.95 (PV $27.87, 69% ของมูลค่า) = $40.62/ADR · ตระกูล: สมมติฐาน r,g · DDM (D₁/(r−g) ชุด r,g เดียวกัน) เป็นบริบทเท่านั้น ไม่เป็นขา FV"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$53.05 (Strong Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$1.81"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$2.92"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.09"
-          ],
-          [
-            "P/E ออก",
-            "23x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.10"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$2.33"
-          ],
-          [
-            "P/E ออก",
-            "27x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.22"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      36.2,
-      48.07,
-      62.91
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา RELX ADR",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 44,
-    "fvRange": [
-      40.62,
-      47.48
-    ],
-    "legValues": [
-      null,
-      40.62
-    ]
-  },
-  "_sig": "sha256:c29e5520602c07b74ec7f5ad94cdec6a430be8086504e0a794a143c138dafcd9"
+  "_sig": "sha256:d1e9ae2b449d73c94204bd91d4dffcec1ca6284cda3ae6b09cc6272aa1828766"
 }
