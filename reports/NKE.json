@@ -13,8 +13,8 @@
       "Consumer Discretionary",
       "Footwear & Apparel"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-27",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
@@ -94,15 +94,15 @@
     }
   },
   "fundamentals": {
-    "eps": 2.1,
+    "eps": 1.91,
     "dps": 1.64,
-    "bvps": 10.02,
-    "shares": 1483498703,
-    "epsForward": 1.71,
-    "roe": 22.1,
+    "bvps": 10.46,
+    "shares": 1485308829,
+    "epsForward": 1.24,
+    "roe": 19.2,
     "roa": 7,
-    "revenue": 46400000000,
-    "grossMargin": 43.2,
+    "revenue": 44487000000,
+    "grossMargin": 43.5,
     "beta": 1.11,
     "fy": {
       "period": "FY26",
@@ -113,21 +113,30 @@
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (มัธยฐาน 5 ปี)",
+      "label": "P/E Valuation (มัธยฐาน 5 ปี × EPS normalized)",
+      "role": "fv",
+      "family": "market",
       "inputs": {
         "multiple": 34.2,
-        "multipleSource": "median5y"
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2026"
       },
-      "family": "market"
+      "override": {
+        "eps": 1.66,
+        "why": "TTM มีผลบวกครั้งเดียวจากการคืนภาษี IEEPA $0.52/หุ้น และ EPS คาดการณ์ FY2027 ต่ำกว่า TTM เกิน 20% · EPS normalized = (FY25 2.16 + FY26 ไม่รวมคืนภาษี (2.10−0.52=1.58) + FY27e 1.24)/3 = 1.66"
+      },
+      "note": "มัธยฐาน P/E 5 ปีวัดจากราคาเฉลี่ย ÷ EPS GAAP ของแต่ละปีงบ (ช่วง 27.4–40.0x) · ใช้กับ EPS normalized แทน TTM · ตัวคูณมาจากช่วงที่ตลาดให้ค่าสูง จึงควรอ่านเป็นกรอบบน"
     },
     {
-      "method": "declared",
-      "label": "DCF (FCF ทั้งบริษัท 5 ปี)",
+      "method": "ddm",
+      "label": "DDM (Gordon Growth)",
+      "role": "fv",
+      "family": "rg",
       "inputs": {
-        "value": 39.87,
-        "basis": "other"
+        "g": 4,
+        "r": 9
       },
-      "family": "rg"
+      "note": "แทนขา DCF เดิมที่เป็นค่าพิมพ์เองและตรวจสูตรไม่ได้ · g 4% และ r 9% เป็นสมมติฐานของเรา · ปันผลสูงกว่า EPS คาดการณ์ FY2027 จึงมีความเสี่ยงว่าการเติบโตของปันผลจะช้ากว่านี้"
     }
   ],
   "fvWeights": null,
@@ -151,19 +160,19 @@
     ],
     "notes": {
       "mcap": "(รวมทุกคลาส)",
-      "pe": "บน EPS TTM {{eps}} (FY2026) — ยังต่ำกว่า peak FY24 $3.73",
-      "peForward": "EPS FY2027e $1.71 (StockAnalysis forecast) · คาดกำไรลดอีกก่อนฟื้น",
-      "pbv": "BVPS ~{{bvps}} (StockAnalysis)",
-      "netIncomeFy": "ลด −3% YoY (FY26 ปิด พ.ค. 2569 · FY25 $3.22B)",
-      "eps": "FY25 $2.16 · FY24 peak $3.73",
+      "pe": "บน EPS TTM {{eps}} ซึ่งรวมผลคืนภาษีนำเข้าครั้งเดียว จึงดูต่ำกว่าความเป็นจริง",
+      "peForward": "EPS FY2027e $1.24 (StockAnalysis) · บริษัทให้กรอบ adjusted $1.15–$1.35",
+      "pbv": "BVPS ~{{bvps}}",
+      "netIncomeFy": "FY26 (ปิด พ.ค. 2569) ลด −3% YoY แม้มีผลคืนภาษีช่วย",
+      "eps": "TTM ถึง พ.ย. 2569 · FY26 $2.10 · FY24 peak $3.73",
       "bvps": "ตาม StockAnalysis",
-      "roe": "Moat แข็งแม้กำไรลด",
-      "revenue": "ทรงตัว +0.2% YoY · ต่ำกว่า peak FY24 $51.4B ~10%",
-      "grossMargin": "ฟื้นจาก 42.7% (FY25) · ยังต่ำกว่า 46% (FY22)",
-      "yield": "payout ~78% ของ EPS",
+      "roe": "ลดจาก 40.1% (FY24) · TTM ยังมีผลคืนภาษีช่วย",
+      "revenue": "TTM −4.4% · Q2 FY27 −11% YoY",
+      "grossMargin": "TTM รวมผลคืนภาษี · Q2 FY27 อยู่ที่ 40.8%",
+      "yield": "ปันผลราว 86% ของ EPS TTM และสูงกว่า EPS คาดการณ์ FY27",
       "beta": "สูงกว่าตลาดเล็กน้อย (5Y)"
     },
-    "hint": "ข้อมูล ณ 18 ก.ย. 2569 — งบ FY2026 (ปิด พ.ค. 2569) · ฐานกำไรต่ำกว่า peak FY24"
+    "hint": "ข้อมูล ณ 24 ธ.ค. 2569 — TTM ถึง Q2 FY2027 (ปิด พ.ย. 2569) · มีรายการพิเศษในกำไร"
   },
   "scenarios": {
     "years": 3,
@@ -173,14 +182,14 @@
     "exitMetric": "pe",
     "cases": [
       {
-        "growth": 3,
-        "exitMultiple": 14,
+        "growth": -5,
+        "exitMultiple": 18,
         "divCum": 4.92,
-        "desc": "ฟื้นช้า margin ยังต่ำ"
+        "desc": "ยอดขายหดต่อ จีนไม่ฟื้น ตลาดลดมูลค่า"
       },
       {
         "growth": 10,
-        "exitMultiple": 20,
+        "exitMultiple": 21,
         "divCum": 4.92,
         "desc": "Turnaround สำเร็จบางส่วน"
       },
@@ -192,96 +201,51 @@
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์ใช้ EPS ฐาน TTM {{eps}} เป็นจุดตั้งต้น (อัตราเติบโตและ P/E ออกเป็นสมมติฐานของเรา) · Base case EPS ปี 3 = {{eps}} × 1.10³ = $2.80 × P/E 20x = {{scn.base.tgt}} (ใกล้ FV) · Bear case EPS +3%/ปี = $2.29 × 14x (de-rating ต่ำกว่า P/E ปัจจุบัน) = {{scn.bear.tgt}} ปันผลช่วยให้ผลตอบแทนรวม ~+4% · Bull case EPS +18%/ปี = $3.45 × 24x = {{scn.bull.tgt}} สูงกว่า 52w high · ปันผล {{dps}}/ปี (~4.6%) สมมติคงที่ 3 ปี = ~$4.92"
+    "note": "ใช้ EPS normalized {{baseEps}} เป็นจุดตั้งต้น (ไม่ใช่ TTM {{eps}} ที่มีรายการคืนภาษี) อัตราเติบโตและ P/E ออกเป็นสมมติฐานของเรา · Base: EPS ปี 3 {{scn.base.end}} × {{scn.base.exit}} = {{scn.base.tgt}} (ใกล้ FV) · Bear: {{scn.bear.end}} × {{scn.bear.exit}} = {{scn.bear.tgt}} · Bull: {{scn.bull.end}} × {{scn.bull.exit}} = {{scn.bull.tgt}} · ปันผล {{dps}}/ปี สมมติคงที่ 3 ปี",
+    "baseOverride": {
+      "value": 1.66,
+      "why": "ฐานเดียวกับขา P/E: (2.16 + 1.58 + 1.24)/3 = 1.66 ตัดผลคืนภาษีครั้งเดียวออกจาก FY26"
+    }
   },
   "analyst": {
-    "target": 48,
-    "n": null,
+    "target": 35.41,
+    "n": 38,
     "rating": "Hold",
     "asOf": null
   },
   "prose": {
-    "chart": "NKE ร่วงลงต่อเนื่องตลอดปี ลดลง −45.0% จาก $64.59 (สิ้น ต.ค. 68) สู่ $35.51 (ก.ย. 69) · กรอบ 52 สัปดาห์ $35.50–$76.97 จึงอยู่ที่ขอบล่างของกรอบ · แรงกดดันหลัก: รายได้ FY25 ร่วง −9.8% แล้วทรงตัว +0.2% ใน FY26, margin จาก operating 13.2% (FY24) เหลือ 9.0% (FY26) · CEO ใหม่ Elliott Hill เข้ารับตำแหน่ง ต.ค. 2567 ประกาศ turnaround plan ดึง wholesale กลับ — ตลาดยังรอผลฟื้นตัวที่ชัดเจน · งบไตรมาสถัดไปคาดออก 1 ต.ค. 2569",
-    "valuation": "ขา P/E มัธยฐาน $71.82 กับ DCF $39.87 ห่างกัน 1.8 เท่า (ไม่เกิน 2.0) · เฉลี่ย 2 ขา = $55.85 → ปัดเป็น <b>{{fv}}</b> ({{mos}}) · ความอ่อนไหว: ขา P/E เดี่ยวให้ค่าสูงกว่าราคาราว 2 เท่า ขา DCF เดี่ยวสูงกว่าราคาราว 12% — FV อิงขา P/E ที่คำนวณบนฐาน EPS ช่วงกำไรลด จึงควรอ่านเป็นกรอบบน · เป้านักวิเคราะห์ ~$48 (Yahoo $48.21 n=36 · StockAnalysis $48.38 Hold) เป็นเพียงบริบทตรวจความสอดคล้อง ไม่ใช่ขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่าจุดซื้อ MOS 30% ({{mos30}}) อยู่ในโซน <b>deep value</b> ตามสมมติฐานของเรา · ส่วนต่างจาก Fair Value {{fv}} คือ {{mos}} · ราคาอยู่ที่ 52w low $35.50 พอดี (ทะลุแนวรับเดิม $40) · เป้านักวิเคราะห์ ~$48 ยังสูงกว่าราคา แต่ต่ำกว่า FV ของเรา (ขา P/E มัธยฐานสูง) · ปันผล ~4.6% เป็น \"ค่าน้ำร้อน\" ระหว่างรอฟื้นตัว แต่ payout ~78% ไม่เหลือส่วนเผื่อมาก",
-    "mos": "MOS สูง · ราคาต่ำกว่ามูลค่าเหมาะสม อยู่ในโซน MOS 30% · แต่ FV พึ่งขา P/E มัธยฐานที่สูง จึงควรทยอยสะสมและระวัง execution risk",
-    "verdictHeadline": "NIKE — Turnaround Bet · Brand Moat แกร่ง · ราคาใกล้ 52w Low",
-    "verdictBody": "Nike แบรนด์กีฬาอันดับ 1 โลก (moat แกร่งมาก) กำลังอยู่ใน turnaround ลึก — ราคาร่วง −45% อยู่ที่ 52w low บน EPS TTM {{eps}} ที่ต่ำกว่า peak FY24 · CEO ใหม่ Elliott Hill เข้ารับตำแหน่ง ต.ค. 2567 ดึง wholesale กลับ · Fair Value {{fv}} ({{mos}}) เฉลี่ยจาก P/E มัธยฐาน 5 ปีกับ DCF ที่สมมติ FCF ฟื้น — ขา P/E สูงจากฐานกำไรช่วงลด จึงควรอ่านเป็นกรอบบน · ปันผล ~4.6% เป็น \"รับค่าน้ำร้อน\" ระหว่างรอ แต่ payout ~78% · Execution risk สูง แต่ Brand Moat + ราคาที่ต่ำกว่าประวัติทำให้ risk/reward น่าสนใจสำหรับนักลงทุนระยะยาว",
-    "strategy": "ทยอยสะสมที่ราคาปัจจุบัน {{px}} ({{mos}}) · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · รับปันผล ~4.6% ระหว่างรอ turnaround · ตั้ง horizon 3 ปีขึ้นไป · ระวัง execution risk — ติดตามงบไตรมาสถัดไป (1 ต.ค. 2569) ว่า gross margin และ FCF เริ่มฟื้นหรือไม่",
+    "chart": "ราคา NKE {{chg}} มาอยู่ที่ {{px}} · กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ราคาอยู่ใกล้ขอบล่าง · ตามประกาศบริษัท Q2 FY2027 (17 ธ.ค. 2569) รายได้ $11.0B ลด −11% จากจีน อเมริกาเหนือ และ EMEA · EPS $0.37 · บริษัทคงเป้าปีงบ 2027 ว่ารายได้จะลดในอัตราเลขหลักเดียวช่วงสูง",
+    "valuation": "ขา P/E มัธยฐานบน EPS normalized {{baseEps}} ได้ {{leg1}} และขา DDM ได้ {{leg2}} · ห่างกันไม่เกิน 2 เท่า เฉลี่ยได้ <b>{{fv}}</b> ({{mos}}) · EPS normalized ตัดผลคืนภาษีนำเข้าครั้งเดียวออกจาก FY26 และรวมประมาณการ FY27 ที่ต่ำ · ขา P/E ใช้ตัวคูณจากช่วงที่ตลาดให้ค่าสูง จึงควรอ่านเป็นกรอบบน · เป้านักวิเคราะห์ {{analyst.target}} เป็นเพียงบริบท ไม่ใช่ขาของ FV",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} ({{mos}}) · จุดซื้อ MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้านักวิเคราะห์ {{analyst.target}} ต่ำกว่า FV ของเรา สะท้อนว่าตลาดยังไม่เชื่อการฟื้นตัว · ปันผล {{yield}} แต่ส่วนเผื่อความปลอดภัยของปันผลบางมาก",
+    "mos": "ราคาต่ำกว่ามูลค่าเหมาะสมที่ {{mos}} แต่ FV พึ่งตัวคูณ P/E ในอดีตและการฟื้นของกำไร จึงควรทยอยสะสมและระวัง execution risk",
+    "verdictHeadline": "NIKE — Turnaround ยังใช้เวลา · Brand Moat แกร่ง · กำไรปีนี้ยังหด",
+    "verdictBody": "Nike ยังมีแบรนด์แข็งแกร่ง แต่ turnaround ยังไม่เห็นในตัวเลขรวม: Q2 FY2027 รายได้ลด −11% และบริษัทให้กรอบ adjusted EPS ปีงบ 2027 ที่ $1.15–$1.35 · EPS TTM {{eps}} มีผลคืนภาษีนำเข้าครั้งเดียว เราจึงใช้ EPS normalized {{baseEps}} · Fair Value {{fv}} ({{mos}}) จาก P/E มัธยฐานกับ DDM · ปันผล {{yield}} สูงกว่ากำไรคาดการณ์ เป็นความเสี่ยงที่ต้องติดตาม · เหมาะกับนักลงทุนระยะยาวที่รับความผันผวนได้",
+    "strategy": "ทยอยสะสมแบบแบ่งไม้ที่ {{px}} ({{mos}}) · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · ตั้ง horizon 3 ปีขึ้นไป · ติดตามว่ารายได้หยุดหด gross margin ฟื้น และกระแสเงินสดรองรับปันผลได้หรือไม่",
     "disclaimerSources": "ที่มาข้อมูล: StockAnalysis.com / Yahoo Finance / NIKE Investor Relations (ir.nikeinc.com) / Macrotrends"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ตระกูลอิสระ — P/E มัธยฐานย้อนหลัง + DCF (สมมติฐานของเราเอง)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
+    "valHint": "เฉลี่ย 2 ตระกูลอิสระ — P/E มัธยฐานย้อนหลังบน EPS normalized + DDM",
+    "chartHint": "รอบ 1 ปีถึง ธ.ค. 2569",
     "disclaimerAssump": " Normalized EPS, P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และระยะเวลา turnaround"
   },
   "catalysts": [
-    "<b>CEO ใหม่ Elliott Hill (ต.ค. 2024):</b> อดีตผู้บริหาร Nike 32 ปี รู้จัก DNA บริษัทดี · ดึง wholesale กลับ, ลดการพึ่ง DTC มากเกินไป, เน้นนวัตกรรม performance sport",
-    "<b>Brand Moat อันดับ 1 โลก:</b> Nike + Jordan + Converse · Swoosh เป็น icon pop culture ทั่วโลก · pricing power สูง · athlete endorsement ที่แข็งแกร่ง (LeBron, Cristiano, Serena)",
-    "<b>ปันผลสูง ~4.6%:</b> {{dps}}/ปี · \"รับค่าน้ำร้อน\" ระหว่างรอฟื้นตัว · แต่ payout ~78% ของ EPS TTM ค่อนข้างสูง ความปลอดภัยขึ้นกับการฟื้นของ EPS",
-    "<b>Valuation ต่ำกว่าประวัติ:</b> ราคาร่วง −45% อยู่ที่ 52w low · P/E TTM ~16.9x ต่ำกว่ามัธยฐาน 5 ปี 34.2x มาก (แม้มัธยฐานคิดบน EPS ช่วงกำไรลด) · ตลาด \"price in\" ปัญหาไว้มากแล้ว",
-    "<b>การฟื้นตัวของตลาดจีน:</b> จีน 14% ของรายได้ · ถ้าจีนฟื้น + Nike สร้างแบรนด์ใหม่กับ gen Z จีนได้ = upside สำคัญ",
-    "<b>นักวิเคราะห์ Consensus เป้า ~$48:</b> 36 รายเป้าเฉลี่ย $48.21 (Yahoo) · $48.38 Hold (StockAnalysis) · สูงกว่าราคาปัจจุบัน ~36%"
+    "<b>CEO Elliott Hill (ต.ค. 2024):</b> อดีตผู้บริหาร Nike 32 ปี รู้จัก DNA บริษัทดี · เดินแผนฟื้นฟูแบรนด์ เน้นนวัตกรรม performance sport",
+    "<b>Brand Moat อันดับ 1 โลก:</b> Nike + Jordan + Converse · Swoosh เป็น icon pop culture ทั่วโลก · athlete endorsement ที่แข็งแกร่ง (LeBron, Cristiano, Serena)",
+    "<b>โครงการ Pace ลดต้นทุน:</b> บริษัทตั้งเป้าประหยัดราว $2.5B ต่อปีภายในปีงบ 2031",
+    "<b>ปันผล {{yield}}:</b> {{dps}}/ปี · แต่สูงเมื่อเทียบกับกำไรคาดการณ์ ความปลอดภัยขึ้นกับการฟื้นของ EPS",
+    "<b>Valuation ต่ำกว่าประวัติ:</b> P/E TTM {{pe}} เทียบมัธยฐาน 5 ปี {{leg1.multiple}} แม้ TTM จะมีรายการครั้งเดียวช่วย",
+    "<b>การฟื้นตัวของตลาดจีน:</b> ถ้าจีนฟื้นและ Nike เชื่อมกับผู้บริโภครุ่นใหม่ได้ จะเป็น upside สำคัญ",
+    "<b>มุมมองนักวิเคราะห์:</b> เป้าเฉลี่ย {{analyst.target}} (38 ราย, Hold) เทียบราคาปัจจุบัน {{analyst.pct}}"
   ],
   "risks": [
-    "<b>Turnaround Execution Risk (สูงสุด):</b> ไม่มีการันตีว่า Elliott Hill จะฟื้น brand position ได้ · อาจใช้เวลา 3–5 ปี ไม่ใช่ 1–2 ปี · ตลาดอาจหมดใจก่อนเห็นผล",
-    "<b>การแข่งขันแรงขึ้น:</b> On Running, Hoka (ฟื้นตัวแข็ง), Adidas กลับมาแข็ง · เสีย market share ใน running/trail · Nike ยังไม่มีรุ่น \"hero product\" ใหม่ที่ดังเทียบ Ultraboost/Gel",
-    "<b>Gross Margin ฟื้นช้า:</b> ลดจาก 46% (FY22) → 43.2% (FY26) · ต้องลด discount + ปรับ product mix → อาจกดดัน EPS อีก 1–2 ปี",
-    "<b>จีนอ่อนต่อเนื่อง:</b> จีน −13% ใน FY25 · กระแสชาตินิยมในจีน (ชอบแบรนด์จีน Li-Ning, Anta) · tariff/trade war อาจกระทบซัพพลายเชน",
-    "<b>Inventory & Markdown Risk:</b> สต็อก lifestyle ยังสูง · ต้องลดราคาต่อเนื่อง → กดดัน margin อีกหลายไตรมาส",
-    "<b>Macro & Consumer Spending:</b> ถ้า recession ลึก → consumer ลด discretionary spend → Nike ได้รับผลกระทบ แม้เป็น premium brand ที่มี brand loyalty สูง"
+    "<b>Turnaround Execution Risk (สูงสุด):</b> ซีอีโอระบุว่าต้องใช้เวลากว่าความคืบหน้าจะปรากฏในผลรวม · ตลาดอาจหมดความอดทนก่อนเห็นผล",
+    "<b>รายได้หดต่อ:</b> บริษัทคาดรายได้ปีงบ 2027 ลดในอัตราเลขหลักเดียวช่วงสูง และ adjusted operating margin ราว 6%",
+    "<b>การแข่งขันแรงขึ้น:</b> On Running, Hoka และ Adidas กดดันส่วนแบ่งตลาด โดยเฉพาะ running",
+    "<b>Gross Margin ฟื้นช้า:</b> Q2 FY27 อยู่ที่ 40.8% เทียบกับ 46% ใน FY22",
+    "<b>จีนอ่อนต่อเนื่อง:</b> ยังลดลงใน Q2 FY27 · แบรนด์ท้องถิ่นอย่าง Li-Ning และ Anta รวมถึงความตึงเครียดการค้า",
+    "<b>ความเสี่ยงปันผล:</b> ปันผล {{dps}} สูงกว่า EPS คาดการณ์ FY27 ราว $1.24 · เงินสดและเงินลงทุนระยะสั้นลดราว $1.3B YoY เหลือ $7.1B",
+    "<b>Macro & Consumer Spending:</b> หาก recession ลึก ผู้บริโภคจะลดรายจ่ายฟุ่มเฟือย"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $2.10 (FY2026) × P/E 34.2x — มัธยฐานย้อนหลัง 5 ปีงบ (ราคาเฉลี่ยรอบปี ÷ EPS ปีนั้น: 29.9/34.3/27.4/34.2/40.0x) มาจากประวัติ ไม่ใช่ P/E ปัจจุบัน · ⚠ มัธยฐานนี้คิดบน EPS ช่วงกำไรลด จึงค่อนข้างสูง",
-      "FCF FY2026 $2,184M (FY24 $6,617M) · สมมติฐานของเรา: FCF ปี 1–5 = $2,800/3,500/4,200/4,800/5,300M (ฟื้นแต่ยังต่ำกว่า peak FY24) · r 9.5% · g 2.0% · PV ของ FCF = $15,381M · TV = 5,300×1.02/(0.095−0.02) = $72,080M → PV $45,787M (75% ของทั้งหมด) · EV $61,168M − หนี้สุทธิ $2,016M ÷ หุ้น 1,483.5M = $39.87/หุ้น"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$48 (Hold)"
-      }
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน TTM $2.10 • รวมปันผล ~$4.92 (3 ปี)",
-    "legend": [
-      {
-        "text": "ราคา NKE",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 56,
-    "fvRange": [
-      40,
-      72
-    ],
-    "rets": {
-      "texts": [
-        "−9.5% (+4.92 ปันผล = ~+4%)",
-        "+57.4% (+4.92 ปันผล = ~+71%)",
-        "+133.2% (+4.92 ปันผล = ~+147%)"
-      ],
-      "neg": "−",
-      "perYear": "cagr",
-      "div": true
-    }
-  },
-  "_sig": "sha256:49f86d035b95db233920e96cf66b7e343efe0b4b948a79e3afc408eaa5da05fc"
+  "_sig": "sha256:d8894a70b79b4093bbf8b5342ef3396cbf5d17a14e0bf844d9e1009ff6984678"
 }
