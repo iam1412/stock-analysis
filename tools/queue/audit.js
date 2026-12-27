@@ -53,17 +53,17 @@ function weak(doc, old, pack) {
     : MARKET.test(l.method) && /^(author|peer|sector)$/.test(l.inputs?.multipleSource || '') ? [`legs[${i}] ใช้ตัวคูณ ${l.inputs.multiple}x (${l.inputs.multipleSource}) ที่โค้ดตรวจไม่ได้ ต้องมีค่าที่วัดได้รองรับและไม่ลอกตัวคูณปัจจุบัน`]
     : MARKET.test(l.method) && unproved(l) ? [`legs[${i}] อ้างมัธยฐาน ${l.inputs.multiple}x ที่โค้ดยืนยันไม่ได้${l.inputs.medianWindow ? ` (${l.inputs.medianWindow})` : ''} ต้องคำนวณซ้ำได้จาก DATA หรือ NEWS`] : []));
 }
-const EQUITY_RG = new Set(['ddm', 'ddm2', 'pbv', 'ri']);
+const EQUITY_RG = new Set(['ddm', 'ddm2', 'pbv', 'ri', 'declared']);
 /** ทุกขา FV เป็นค่าพิมพ์เองหรือตัวคูณที่ผู้เขียนตั้ง และไม่มีมัธยฐาน P/E ให้ใช้แทน = ผู้ตรวจต้อง HOLD แน่ → พักก่อนเรียก AI (บริสุทธิ์) */
 function noAnchor(doc, pack) {
   const legs = doc.legs.filter(isFv), typedLeg = (l) => l.method === 'declared' || (MARKET.test(l.method) && /^(author|peer|sector)$/.test(l.inputs?.multipleSource || ''));
   return !pack?.peMedian && legs.length && legs.every(typedLeg) ? 'ไม่มีขาที่วัดได้: ทุกขา FV เป็นค่าที่ผู้เขียนตั้ง และประวัติ P/E วัดมัธยฐานไม่ได้ พักไว้จนมีงบหรือวิธีที่วัดได้ (ไม่เรียก AI)' : null;
 }
-/** ตัดขาจนเหลือขาเดียวที่อิง r,g ไม่มีเบตารองรับ แล้ว FV ขยับแรง = ผลมาจากการเลือกขา ไม่ใช่จากงบ → ใบเดิมอยู่ต่อ (PSP −5% → +23%) (บริสุทธิ์) */
+/** ตัดขาจนเหลือขาเดียวที่อิง r,g หรือค่าพิมพ์เอง ไม่มีเบตารองรับ แล้ว FV ขยับแรง = ผลมาจากการเลือกขา ไม่ใช่จากงบ → ใบเดิมอยู่ต่อ (PSP −5% → +23%) (บริสุทธิ์) */
 function thin(next, prev, pack, fv, old) {
   const legs = next.legs.filter(isFv), moved = old > 0 && Number.isFinite(fv) ? Math.abs(fv / old - 1) * 100 : 0;
   return legs.length === 1 && prev.legs.filter(isFv).length > 1 && EQUITY_RG.has(legs[0].method) && pack?.beta == null && moved > 25
-    ? `เหลือขา ${legs[0].method} ขาเดียวจากสมมติฐาน r,g ที่ไม่มีเบตารองรับ และ FV ขยับ ${Math.round(moved)}% จากใบเดิม` : null;
+    ? `เหลือขา ${legs[0].method} ขาเดียวที่ไม่มีเบตารองรับ และ FV ขยับ ${Math.round(moved)}% จากใบเดิม` : null;
 }
 /** ธงที่ PASS ไม่ได้ ไม่ว่า AI ตอบอะไร (บริสุทธิ์) */
 function blocked(flags, doc, view, pack, news) {
