@@ -26,10 +26,12 @@ function measured(pack, window) {
 /** พยานของ |MOS| >40% (บริสุทธิ์): ★ โค้ดตรวจเอง ไม่เชื่อป้าย multipleSource ที่ AI ใส่
  *  = ขา pe ที่ตัวคูณตรงมัธยฐานที่วัด (±5%) × EPS GAAP TTM ตัวเดียวกับตาราง ไม่มีเลขที่ผู้เขียนแทน ชี้ทางเดียวกับ FV
  *    และขานั้นเองต้องห่างราคาอย่างน้อยครึ่งหนึ่งของที่ FV ห่าง (กันขาอื่นที่วัดไม่ได้เป็นตัวดัน FV)
+ *    · ราคาต่ำกว่า FV แต่เงินสดอิสระ 12 เดือนติดลบ = กำไรทางบัญชียังไม่เป็นเงินสด ใช้ P/E ยืนยันว่า "ถูกมาก" ไม่ได้ (SMCI MOS 57%) ยกเว้นธนาคาร
  *  พีบีวี/พีเอส/EV/peer/sector โค้ดยังวัดเองไม่ได้ จึงเป็นพยานไม่ได้ */
 function witness(doc, view, pack) {
   const px = doc.market.px, dir = Math.sign(view.fv - px), f = doc.fundamentals || {};
   if (!pack || pack.conflict || pack.mixedCur || !['gaap-ttm', 'ifrs'].includes(f.epsBasis) || !near(f.eps, pack.ttm?.eps, 0.02)) return false;
+  if (dir > 0 && !f.bank && pack.ttm.fcf < 0) return false;
   return doc.legs.some((l, i) => isFv(l) && l.method === 'pe' && (!l.inputs?.base || l.inputs.base === 'eps') &&
     !Object.keys(l.override || {}).some((k) => k !== 'why') && near(l.inputs?.multiple, measured(pack, l.inputs?.medianWindow), 0.05) &&
     (view.legs[i].value - px) * dir >= Math.abs(view.fv - px) / 2);

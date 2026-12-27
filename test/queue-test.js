@@ -2063,6 +2063,8 @@ const fastPromise = (async () => {
   const aPack = { peMedian: 15, ttm: { eps: 5 }, peSamples: [['2025', 20], ['2024', 15], ['2023', 12], ['2022', 18], ['2021', 14]].map(([y, multiple]) => ({ date: y + '-12-31', multiple })) };
   const aDoc = (m, src, inputs, extra) => ({ market: { px: 100 }, fundamentals: { eps: 5, epsBasis: 'gaap-ttm', beta: 1, opMargin: 44 }, legs: [{ method: m, inputs: { multiple: 15, multipleSource: src, ...inputs }, ...extra }, { method: 'dcf', inputs: { r: 9 } }] });
   const aView = (x, y) => ({ fv: (x + y) / 2, legs: [{ value: x }, { value: y }] }), sees = (doc, v = aView(50, 60), p = aPack) => A.witness(doc, v, p);
+  { const w = (fcf, bank, v = aView(150, 160)) => { const d = aDoc('pe', 'median5y'), p = aPack; return A.witness({ ...d, fundamentals: { ...d.fundamentals, ...(bank ? { bank } : {}) } }, v, { ...p, ttm: { ...p.ttm, fcf } }); };
+    ok(w(1) && !w(-1) && w(-1, true), 'audit: กำไรดีแต่เงินสดอิสระติดลบ → P/E ยืนยันว่าหุ้นถูกมากไม่ได้'); }
   ok(sees(aDoc('pe', 'median5y')) && !sees(aDoc('pe', 'median5y'), aView(110, 20)) && !sees(aDoc('ddm', 'median5y')) && !A.witness(aDoc('pe', 'median5y'), aView(50, 60)),
     'audit: |MOS| >40% ต้องมีตัวคูณตลาดที่วัดจริงชี้ทางเดียวกัน');
   ok([aDoc('pe', 'peer', { multiple: 60 }), aDoc('pe', 'peer'.concat(''), {}, { override: { eps: 40 } }), aDoc('pe', 'median5y', { multiple: 60 }), aDoc('pe', 'median5y', { multiple: 60, medianWindow: '4 ปี' }),
