@@ -50,6 +50,7 @@ function parsePack(md) {
     priceConflict: /🛑 ราคา|⚠ ราคา 2 แหล่ง/.test(text), mixedCur: /ผสมสกุลเงิน/.test(text),
     ttm: { eps: col('EPS(dil)'), revenue: mil('Revenue'), netIncome: mil('NetIncome'), fcf: mil('FCF'), roe: col('ROE%'), grossMargin: col('GrossM%'), opMargin: col('OpM%'), netMargin: col('NetM%'), debtToEquity: col('D/E'),
       netDebt: debt != null && cash != null ? debt - cash : null, shares: so ? +so[1].replace(/,/g, '') : null },
+    dps: +(text.match(/ปันผล reconcile: dps ([\d.]+) ÷[^\n]*✅/) || [])[1] || null,
     revFY: hasTTM ? row('Revenue')[1] : null, epsRow: row('EPS(dil)'), epsFwd: fw ? +fw[1] : null, beta: NEWS.plausibleBeta(+(text.match(/^\[2d\] beta=([\d.]+)/m) || [])[1]), peMedian: md5 ? +md5[1] : null, peSamples };
 }
 /** ใส่ตัวเลขงบล่าสุดลงช่องที่ใบมีอยู่แล้ว (บริสุทธิ์) — EPS เฉพาะฐาน gaap-ttm/ifrs · วิธี/สมมติฐานไม่แตะ */
@@ -61,6 +62,12 @@ function roll(doc, pack, bvps) {
     if (!isNum(v) || !isNum(f[k]) || f[k] === v) continue;
     if (k === 'eps' && !['gaap-ttm', 'ifrs'].includes(f.epsBasis)) continue;
     changed.push(`${k}: ${f[k]} → ${v}`); f[k] = v;
+  }
+  // ปันผลที่สองแหล่งตรงกัน · D₁ ที่พิมพ์ไว้จากปันผลเดิมต้องขยับตาม (RJH ค้าง 0.6 ทั้งที่จ่าย 1.0) · D₁ ที่ผู้เขียนปรับเองคงไว้
+  if (pack.dps && isNum(f.dps) && f.dps > 0 && Math.abs(pack.dps / f.dps - 1) > 0.01) {
+    d.legs.forEach((l, i) => { const g = 1 + l.inputs?.g / 100, d1 = l.inputs?.d1;
+      if (l.method === 'ddm' && isNum(d1) && l.override?.dps == null && Math.abs(d1 / (f.dps * g) - 1) <= 0.03) { l.inputs.d1 = Math.round(pack.dps * g * 1000) / 1000; changed.push(`legs[${i}].inputs.d1: ${d1} → ${l.inputs.d1}`); } });
+    changed.push(`dps: ${f.dps} → ${pack.dps}`); f.dps = pack.dps;
   }
   return { doc: d, changed };
 }
@@ -371,6 +378,8 @@ async function one(sym, o) {
   }
   const lean = mode === 'full' && !o.classic, blocked = lean && LEAN.epsConflict(pack, sec);
   if (blocked) return end('REVIEW', blocked, ref);
+  const noAnchor = lean && AUDIT.noAnchor(rolledDraft, pack);
+  if (noAnchor) return end('REVIEW', noAnchor, ref);
   const prepared = prepareUpdate(rolledDraft, pack, v0);
   r.preparedTokens = prepared.converted;
   r.preparedRanges = prepared.ranged;
