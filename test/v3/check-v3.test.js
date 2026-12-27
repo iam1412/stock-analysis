@@ -220,7 +220,7 @@ const e51 = (r) => r.errors.find((x) => x.id === 'E51');
   t(e51(r) && e51(r).details.some((x) => x.path === 'risks[0]'), 'E51: TODO sentinel left in a text field'); }
 { const d = Z(); delete d._sig; d.scenarios.cases[0].growth = 'TODO'; const r = run(signed(d));
   t(e51(r) && e51(r).details.filter((x) => x.path === 'scenarios.cases[0].growth').length === 2, 'E51: TODO sentinel left in a number field (type + sentinel)'); }
-{ const d = Z(); delete d._sig; d.meta.themeLegacy = null; delete d.scenarios.baseOverride; d.scenarios.driver = 'bvps'; d.legs[1].inputs.extrasRef = 0;
+{ const d = Z(); delete d._sig; d.meta.themeLegacy = null; delete d.scenarios.baseOverride; d.scenarios.driver = 'bvps'; d.scenarios.exitMetric = 'pbv'; d.legs[1].inputs.extrasRef = 0;
   const r = run(signed(d));
   t.eq(ids(r, 'errors'), ['E51'], 'semantic faults: exactly one E51 entry (entry count unchanged — R5)');
   t.eq(e51(r).details.map((x) => x.path).sort(), ['legs[1].inputs.extrasRef', 'meta.themeLegacy', 'scenarios.driver'], 'semantic faults: all three reported at once (#52)');

@@ -25,6 +25,12 @@ function local(market, ms) {
 }
 const dateAt = (market, seconds) => local(market, seconds * 1000).date;
 
+/** ตลาดที่ยังไม่มีปฏิทินของปีหน้า (เตือนตั้งแต่ พ.ย.) — ขาดแล้วทั้ง cron และ prep หยุดวันแรกของปี (บริสุทธิ์) */
+function calendarGap(now) {
+  const d = new Date(now), next = String(d.getUTCFullYear() + 1);
+  return d.getUTCMonth() < 10 ? [] : Object.keys(MARKETS).filter((m) => !MARKETS[m].holidays[next]).map((m) => `${m} ${next}`);
+}
+
 function latestClosed(market, now) {
   const calendar = MARKETS[market];
   const t = local(market, now);
@@ -42,6 +48,10 @@ function latestClosed(market, now) {
   }
 }
 
+/** เดือนของแท่งราคา (Date UTC ที่อ่านปี/เดือนได้) — Yahoo ให้ gmtoffset ของ "วันนี้" ค่าเดียว แท่งรายเดือนที่ประทับเที่ยงคืนช่วงเวลาออมแสง
+ *  จึงเลื่อนไป 23:00 ของเดือนก่อนในฤดูหนาว (669 กราฟ ธ.ค. 2569) · เผื่อ 2 ชม. ไม่ชนแท่งปิดตลาด 16:00 ของวันสิ้นเดือน (บริสุทธิ์) */
+const barMonth = (ts, gmtoffset) => new Date((ts + (gmtoffset || 0) + 7200) * 1000);
+
 function historicalQuote(market, date, monthly, daily) {
   if (monthly.currency !== daily.currency || marketOf(daily.currency) !== market) return null;
   const bar = daily.bars.find((b) => dateAt(market, b.ts) === date);
@@ -51,11 +61,11 @@ function historicalQuote(market, date, monthly, daily) {
   const bars = monthly.bars.filter((b) => {
     // Yahoo monthly timestamps are not consistently at midnight in the exchange zone.
     // The daily bar below provides the unambiguous last point for the target month.
-    const label = new Date((b.ts + monthly.gmtoffset) * 1000).toISOString().slice(0, 7);
+    const label = barMonth(b.ts, monthly.gmtoffset).toISOString().slice(0, 7);
     return label < month;
   }).concat(bar);
   return { ...monthly, price: bar.close, marketTime: bar.ts, gmtoffset: daily.gmtoffset,
     bars, historical: true };
 }
 
-module.exports = { marketOf, dateAt, latestClosed, historicalQuote };
+module.exports = { marketOf, dateAt, latestClosed, historicalQuote, barMonth, calendarGap };

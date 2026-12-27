@@ -60,6 +60,17 @@ const strip = (d) => { const { market, _sig, ...x } = d; return x; };
   { const p = plan(real(), quote(72.1, { marketTime: T21, regularEnd: T21, regularStart: T21 - 23400 }));   // วันเดียวกับ priceDate · ราคาต่าง
     t(p.kind === 'write' && p.next.market.priceDate === '2026-09-21' && p.next.market.px === 72.1, 'M1: same market day + different px → write (priceDate stays)'); } }
 
+// ── ราคา+วันเดิม แต่กราฟที่เก็บไว้ผิด → ซ่อมกราฟ (รันซ้ำแล้วนิ่ง) ──
+{ const T21 = Date.UTC(2026, 8, 21, 20, 0, 0) / 1000, over = { marketTime: T21, regularEnd: T21, regularStart: T21 - 23400 };
+  const q = quote(71.33, over), good = chartOf(q).data;
+  const bad = real(); bad.market.chart.data = good.map((d, i) => (i === 2 ? [d[0], d[1] + 5] : d));
+  const p = plan(resign(bad), q);
+  t(p.kind === 'write' && JSON.stringify(p.next.market.chart.data) === JSON.stringify(good) && p.next.market.px === 71.33 && p.next.market.priceDate === '2026-09-21', 'same quote + wrong stored chart → chart repaired, price and date stay');
+  t.eq(plan(p.next, q).kind, 'unchanged', 'chart repair is idempotent');
+  t.eq(U.planV3(resign(bad), q, { ...chartOf(q), src: '1wk' }, { seeds, today, nowSec: NOW }).kind, 'unchanged', 'same quote: a weekly fallback never replaces the stored chart');
+  const mixed = quote(71.33, over); mixed.bars = mixed.bars.map((b, i) => (i === 3 ? { ...b, close: 200 } : b));
+  t.eq(plan(real(), mixed).kind, 'unchanged', 'same quote + mixed-basis feed → unchanged, no new flag'); }
+
 // ── freeze (R4 — decide() บน FV จาก view) ──
 t.eq(plan(real(), quote(73, { currency: 'THB' })).reason, 'currency-mismatch', 'freeze: currency ≠ doc.currency');
 t.eq(plan(real(), quote(71.33 * 1.16)).reason, 'drift-gt-15pct', 'freeze: drift 16%');

@@ -79,6 +79,7 @@ const RS = require('./report-source.js');   // ใบ v2 + v3 (Plan 2b) — repo
 const MK = require('./v3/market.js');   // Plan 3 (R3): ตัวสร้าง market ของใบ v3 + priceOnlyChart (ทาง v2 เรียกตัวเดียวกัน)
 const IO = require('./v3/io.js');       // Plan 3 (R1): ผู้เขียนใบ v3 ของ cron = IO.writeMarket (lock เดียว · gate ก่อนเขียน)
 const PSessions = require('./price-sessions.js');
+const { barMonth } = PSessions;
 const CronData = require('./price-cron-data.js');
 const SEEDS_FILE = path.join(__dirname, 'seeds.json');   // compute ของใบ v3 ใช้ seed สีแบรนด์ (themeOf) — อ่านครั้งเดียวต่อรอบ
 const MAX_PTS = 13;          // กราฟรายเดือน ~1 ปี (E37)
@@ -127,7 +128,8 @@ const toYahooSymbol = (symbol, currency) => {
 // ---------- Yahoo fetch ----------
 const REQ_TIMEOUT_MS = 20000; // undici default ~300 วิ — ยิงเดียวค้างกินงบ job (45 นาที); ตัดเองที่ 20 วิ (ค่าเดียวกับ dead-ticker-canary)
 async function fetchChart(ysym, attempt = 0, interval = '1mo') {
-  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ysym)}?range=1y&interval=${interval}`;
+  // รายเดือนขอ 2 ปีแล้วตัดเหลือ 13 จุด — range=1y เริ่มที่ราคาปิดเดือนเต็มแรก ป้าย "รอบปี" จึงครอบแค่ 10–11 เดือน (ASML −5.5% ทั้งที่จริงราว +26%)
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ysym)}?range=${interval === '1mo' ? '2y' : '1y'}&interval=${interval}`;
   let res;
   try {
     res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' }, signal: AbortSignal.timeout(REQ_TIMEOUT_MS) });
@@ -195,7 +197,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function buildChartData(bars, currentPrice, gmtoffset) {
   const byMonth = new Map(); // "YYYY-MM" → {y, m, close} เก็บค่าท้ายสุดของเดือน (กัน bar ซ้ำเดือน)
   for (const b of bars) {
-    const d = new Date((b.ts + gmtoffset) * 1000);
+    const d = barMonth(b.ts, gmtoffset);
     const y = d.getUTCFullYear(), m = d.getUTCMonth();
     byMonth.set(`${y}-${m}`, { y, m, close: b.close });
   }
@@ -995,7 +997,10 @@ function planV3(prev, q, chart, opts) {
     return { ...base, kind: 'unchanged', stale: true, quoteDate: qDate };
   const d = decide({ oldPrice: reportPrice, newPrice: q.price, fv: pre.view.rd.fv, currencyOk: currencyMatches(q.currency, prev.currency), force: !!o.force });
   if (d.freeze) return { ...base, kind: 'freeze', reason: d.freeze };
-  if (qDate === prev.market.priceDate && marketPrice === reportPrice) return { ...base, kind: 'unchanged' };
+  // ราคา+วันเดิม: เขียนได้กรณีเดียว = กราฟรายเดือนที่เก็บไว้ไม่ตรงแหล่ง (ซ่อมเดือนเลื่อน/จุดขาด) · นอกนั้นคง unchanged และไม่สร้าง flag
+  const sameQuote = qDate === prev.market.priceDate && marketPrice === reportPrice;
+  const sameChart = () => JSON.stringify(chart.data) === JSON.stringify(prev.market.chart.data);
+  if (sameQuote && (!chart || chart.src !== '1mo' || !Array.isArray(chart.data) || chart.data.length < 2 || sameChart())) return { ...base, kind: 'unchanged' };
   let priceOnly = false;
   const basis = detectMixedBasis({ bars: chart ? chart.bars : [], low: q.week52Low, high: q.week52High, gmtoffset: chart ? chart.gmtoffset : q.gmtoffset, nowSec: o.nowSec });
   // KYCCF's OTC feed still mixes pre-split bars and a pre-split 52w high after its 5:1 split.
@@ -1003,6 +1008,7 @@ function planV3(prev, q, chart, opts) {
   const verifiedKeyenceRange = prev.symbol === 'KYCCF' && prev.market.priceDate >= '2026-11-19' ? prev.market.range52w : null;
   const keyenceMixed = verifiedKeyenceRange && (q.week52High > verifiedKeyenceRange.hi * 2 ||
     detectMixedBasis({ bars: chart ? chart.bars : [], low: verifiedKeyenceRange.lo / 2, high: verifiedKeyenceRange.hi * 2, nowSec: o.nowSec }).mixed);
+  if (sameQuote && (keyenceMixed || basis.mixed)) return { ...base, kind: 'unchanged' };
   if (keyenceMixed) {
     priceOnly = true;
     base.chartSrc = 'old-chart(KYCCF-split)';
@@ -1021,6 +1027,7 @@ function planV3(prev, q, chart, opts) {
   const g = checkDoc(next, gOpt);
   const codes = [...new Set(g.errors.map((x) => x.id))];
   let forced = null;
+  if (sameQuote && codes.length) return { ...base, kind: 'unchanged' };
   if (codes.length) {
     const preExisting = codes.every((c) => preCodes.includes(c));
     const detail = `${codes.join(',')}${preExisting ? ' (ค้างก่อน patch)' : ' (patch ทำให้ตก)'} — ${errText(g.errors)}`;

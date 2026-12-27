@@ -59,7 +59,7 @@ description: วิเคราะห์หุ้นรายตัว (ไท�
   - NEW → ต้อง **≥2 แหล่งอิสระ** — `fetch-fundamentals` ให้ครบแล้ว (Yahoo + StockAnalysis = 2 แหล่ง) · ยิง WebFetch เพิ่ม**เฉพาะเมื่อ**แหล่งใดล่ม (✗) หรือเลขสองแหล่งขัดกัน
   - UPDATE → EPS จาก StockAnalysis ≈ EPS ในรายงานเดิม (±2%) = ยังไม่มีงบใหม่ **ถือว่ายืนยันแล้ว** (ค่าเดิมผ่าน 2 แหล่งรอบก่อน) · ต่างเกินนั้น = มีงบใหม่ → ยืนยันแหล่งที่ 2 เหมือน NEW
 - **host สำหรับ WebFetch สำรอง** (วัดจริงเวฟ robotics 13 ก.ค. 2569 ตอน Yahoo ล่มทั้งเวฟ): ที่ใช้ได้จริง = `stockanalysis.com`, `google.com/finance` (+Yahoo เมื่อไม่ล่ม) · **ห้ามลอง** `wsj.com` / `marketwatch.com` (โดน block เสมอ) · **เลี่ยง** `nasdaq.com` / `barchart.com` (timeout บ่อย) — host นอกลิสต์นี้ = เสีย turn เปล่า
-- ราคาต่าง >5% หรือ EPS ขัดกัน → **หยุด** — worker: รายงานกลับ controller · session หลัก: ถามผู้ใช้ · **อย่าเดา อย่าเผยแพร่**
+- ราคาต่าง >5% หรือ EPS ขัดกัน → **หยุด** — worker: รายงานกลับ controller · session หลัก: คงใบเดิมแล้วหาแหล่งที่สามผ่าน Bot Search · **อย่าเดา อย่าเผยแพร่**
 - หุ้นยาก (IPO <1 ปี / spinoff / split / cyclical) → normalize EPS ให้ถูกก่อนเขียน (cyclical ใช้ EPS เฉลี่ยรอบวัฏจักร ไม่ใช่ peak)
 
 ## STEP 3 — Fair Value (เลือก ≥2 วิธีให้เหมาะกับหุ้น → เฉลี่ยเป็น FV + กรอบ FV_LOW–FV_HIGH)

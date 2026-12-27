@@ -85,11 +85,11 @@ const jobs = () => { const n = val('--jobs') == null ? 6 : +val('--jobs'); if (!
           since: explicitSince ? since : d.meta.analysisDate, previous, needs: N.needs(d, null) };
         if (d.currency !== 'USD' || (force && !print)) return stock;
         const sec = await official(d.symbol, print ? stock.since : d.meta.analysisDate, today);
-        stock.needs = N.needs(d, sec);
-        if (force || (print && explicitSince)) return { ...stock, sec };
         let pack = null;
         try { pack = parsePack(fs.readFileSync(path.join(PREP_DIR, d.symbol + '.md'), 'utf8')); }
         catch (_) { /* Missing prep data keeps new filings eligible for a targeted search. */ }
+        stock.needs = N.needs(d, sec, pack);
+        if (force || (print && explicitSince)) return { ...stock, sec };
         if (needsNews(d, pack, sec)) return { ...stock, sec };
         console.log(`✓ ${d.symbol} · ข้อมูล SEC เพียงพอ ข้ามการค้นซ้ำ`);
         return null;

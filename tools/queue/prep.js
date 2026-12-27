@@ -209,6 +209,9 @@ function assemblePrompt(template, vals, extra) {
   return `${out}\n\n${extra}\n`;
 }
 
+/** แถวที่ ship ไปแล้ว = ผลตัดสินของรอบก่อน ห้ามใช้กับรอบนี้ (FULL ค้าง = เสีย Token ฟรี · LIGHT ค้าง = ข้ามงบใหม่) (บริสุทธิ์) */
+const liveRow = (rec) => { if (!rec || !(rec.shippedAt || rec.prepatchShippedAt)) return rec || {}; const { bucket, ...rest } = rec; return rest; };
+
 /** เลือกโหมดตามกฎ LIGHT/FULL (ส่วนบริสุทธิ์) — BUG-026: เดิม UPDATE เสมอถ้าไม่อยู่ในคิว ⇒ LIGHT เลือกนอกคิวไม่ได้
  *  ลำดับ: ไม่มีไฟล์ = NEW · แถวคิวที่ triage ตัดสินแล้ว (bucket LIGHT/FULL) ใช้ตามนั้น · นอกคิว (ไม่มี bucket) = ตัดสินจาก stmt
  *  (`{after}` จาก EC.statementAfter): false = LIGHT · true/null = UPDATE เต็ม (ไม่รู้ = FULL)
@@ -342,7 +345,7 @@ async function prep(sym, opts) {
   const exists = src.kind !== null;
   const html = src.html;
   const th = src.th;
-  const rec = S.load().stocks[sym] || {};
+  const rec = liveRow(S.load().stocks[sym]);
   checkNotPrepatch(sym, rec);   // C2: PREPATCH ไม่ส่ง LLM — ปฏิเสธก่อนยิง network ใด ๆ ข้างล่าง
   const lightRule = parseLightRule(o.lightRule, process.env);
   // BUG-026: นอกคิว (ไม่มี bucket LIGHT/FULL) ตัดสินจากกฎ "มีงบใหม่หลัง footer ไหม" — ทางเดิม UPDATE เสมอ
@@ -439,4 +442,4 @@ async function prep(sym, opts) {
   return { file, mode, effort, hard: hs.hard };
 }
 
-module.exports = { prep, decideMode, lastSessionISO, parseVendor, snapshotDiff, assemblePrompt, extraBlock, hardStock, checkNotPrepatch, reportSource, snapshotDiffV3, medianBlock, TOKENS, EPS_SCREEN_PCT };
+module.exports = { liveRow, prep, decideMode, lastSessionISO, parseVendor, snapshotDiff, assemblePrompt, extraBlock, hardStock, checkNotPrepatch, reportSource, snapshotDiffV3, medianBlock, TOKENS, EPS_SCREEN_PCT };

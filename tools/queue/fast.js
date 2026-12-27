@@ -50,7 +50,7 @@ function parsePack(md) {
     priceConflict: /🛑 ราคา|⚠ ราคา 2 แหล่ง/.test(text), mixedCur: /ผสมสกุลเงิน/.test(text),
     ttm: { eps: col('EPS(dil)'), revenue: mil('Revenue'), netIncome: mil('NetIncome'), fcf: mil('FCF'), roe: col('ROE%'), grossMargin: col('GrossM%'), opMargin: col('OpM%'), netMargin: col('NetM%'), debtToEquity: col('D/E'),
       netDebt: debt != null && cash != null ? debt - cash : null, shares: so ? +so[1].replace(/,/g, '') : null },
-    revFY: hasTTM ? row('Revenue')[1] : null, epsRow: row('EPS(dil)'), epsFwd: fw ? +fw[1] : null, peMedian: md5 ? +md5[1] : null, peSamples };
+    revFY: hasTTM ? row('Revenue')[1] : null, epsRow: row('EPS(dil)'), epsFwd: fw ? +fw[1] : null, beta: NEWS.plausibleBeta(+(text.match(/^\[2d\] beta=([\d.]+)/m) || [])[1]), peMedian: md5 ? +md5[1] : null, peSamples };
 }
 /** ใส่ตัวเลขงบล่าสุดลงช่องที่ใบมีอยู่แล้ว (บริสุทธิ์) — EPS เฉพาะฐาน gaap-ttm/ifrs · วิธี/สมมติฐานไม่แตะ */
 function roll(doc, pack, bvps) {
@@ -89,6 +89,8 @@ function preGate(doc, pack, bvps, news, sec) {
   if (st && isNum(st.epsGaapDiluted) && isNum(st.epsAdjusted) && Math.abs(st.epsGaapDiluted - st.epsAdjusted) > 0.15 * Math.abs(st.epsAdjusted)) why.push('EPS GAAP กับ adjusted ห่างกัน >15%');
   return why;
 }
+// เหตุผลจากโครงของใบเดิม ไม่ใช่ข้อเท็จจริงที่ขาด — ค้นเว็บไม่ช่วย (ขาดจริงตอนวิเคราะห์ AI ตอบ NEED_WEB)
+const STRUCTURAL = /^(ขา FV (ใช้ตัวเลขที่ผู้เขียนกำหนดเอง|เป็นค่าพิมพ์เอง|ใช้ EPS คาดการณ์|ไม่ถึง 2 วิธี))/;
 function needsNews(doc, pack, sec) {
   if (!sec || doc.currency !== 'USD' || sec.events.length) return true;
   if (sec.statement.filed < doc.meta.analysisDate) return false;
@@ -97,12 +99,13 @@ function needsNews(doc, pack, sec) {
       over(chg(pack.ttm.revenue, sec.revenue), 2)) return true;
   // Only straightforward updates can omit the separate search. P/BV and residual
   // income checks still require the independent BVPS if the live lane uses it.
-  return preGate(doc, pack, doc.fundamentals.bvps, null, sec).length > 0;
+  return preGate(doc, pack, doc.fundamentals.bvps, null, sec).some((x) => !STRUCTURAL.test(x));
 }
 /** เหตุผลที่ผลลัพธ์ไม่ควรเผยแพร่เอง (บริสุทธิ์) · v = { fv, mos, legs:[{value,role,family}] } */
 function postGate(v, ref, mode) {
   const why = [], x = v.legs.filter((l) => l.role === 'fv').map((l) => l.value);
-  if (Math.max(...x) / Math.min(...x) > LIM.legGap) why.push(`ขา FV ห่างกัน >${LIM.legGap} เท่า`);
+  if (Math.min(...x) <= 0) why.push('ขา FV ติดลบหรือเป็นศูนย์');   // อัตราส่วนติดลบจะหลุดเกณฑ์บรรทัดล่าง
+  if (Math.min(...x) > 0 && Math.max(...x) / Math.min(...x) > LIM.legGap) why.push(`ขา FV ห่างกัน >${LIM.legGap} เท่า`);
   if (Math.abs(v.mos) > LIM.mos) why.push(`|MOS| >${LIM.mos}%`);
   if (mode === 'fast' && over(chg(v.fv, ref.old), LIM.fvOld)) why.push(`FV ต่างจากใบเดิม >${LIM.fvOld}%`);
   if (mode === 'full' && over(chg(v.fv, ref.old), LIM.fvFull)) why.push(`FV ต่างจากใบเดิม >${LIM.fvFull}%`);
@@ -126,6 +129,9 @@ function basisErrors(doc, pack) {
 function tidy(d) {
   for (const l of Array.isArray(d.legs) ? d.legs : []) { if (l && l.inputs && isFv(l)) { const f = SC.requiredFamily(l); if (f && l.family !== f && (l.family || d.legs.some((x) => x && x.family))) l.family = f; } }
   for (const l of Array.isArray(d.legs) ? d.legs : []) if (l && l.baseLabel !== undefined && !/^eps(Forward|Fy)$/.test((l.inputs || {}).base || '')) delete l.baseLabel;   // ป้ายฐานใช้ได้เฉพาะ EPS คาดการณ์/ปีบัญชี
+  // ขา (r,g) ตั้งแต่ 2 ขา = หนึ่งเสียง — ไม่ระบุ family แล้วน้ำหนักเท่ากันทุกขา ทำให้สมมติฐานชุดเดียวนับซ้ำ
+  const fvLegs = (Array.isArray(d.legs) ? d.legs : []).filter((l) => l && l.inputs && isFv(l));
+  if (!d.fvWeights && !fvLegs.some((l) => l.family) && fvLegs.filter((l) => SC.requiredFamily(l) === 'rg').length >= 2) for (const l of fvLegs) l.family = SC.requiredFamily(l) || 'market';
   const b = d.scenarios && d.scenarios.baseOverride;
   if (b && !isNum(b.value)) delete d.scenarios.baseOverride;
   return d;
@@ -269,6 +275,15 @@ function unchangedSinceAnalysis(doc, sec, news) {
     !news.events?.some((event) => event.material !== false && (!dated(event.date) || event.date >= since));
 }
 
+/** ยื่น 10-Q/10-K หลังวันวิเคราะห์ แต่ใบใช้ตัวเลขงวดนั้นแล้ว (บริษัทประกาศผลก่อนยื่นงบ) = ไม่มีอะไรใหม่ ไม่เรียก AI
+ *  ต้องตรงกันทั้งใบ ตาราง และ SEC ทั้ง EPS กับรายได้ และไม่มีเหตุการณ์/ข้อเท็จจริงใหม่ (บริสุทธิ์) */
+function sameStatement(doc, pack, sec, news) {
+  const f = doc.fundamentals, t = pack.ttm, close = (a, b, lim) => isNum(a) && isNum(b) && b !== 0 && chg(a, b) <= lim;
+  if (doc.currency !== 'USD' || !sec || sec.recast || sec.events.length || pack.conflict || !['gaap-ttm', 'ifrs'].includes(f.epsBasis)) return false;
+  if (news && (news.guidance.length || news.oneOffs.length || news.events.some((e) => e.material !== false && (!e.date || e.date >= doc.meta.analysisDate)))) return false;
+  return close(t.eps, f.eps, 0.5) && close(t.revenue, f.revenue, 0.5) && close(t.eps, sec.eps, 2) && close(t.revenue, sec.revenue, 2);
+}
+
 // Bind the review to the report, its assumptions, and the exact editable fields.
 function reviewHash(doc, fields) {
   const { market, _sig, ...content } = structuredClone(doc);
@@ -329,6 +344,7 @@ async function one(sym, o) {
   const reasons = preGate(doc, pack, bvps, news, sec);
   if (mode === 'fast' && reasons.length) return end('FULL', reasons);
   if (mode === 'fast' && !news && !o.noNews && (o.force || needsNews(doc, pack, sec))) return end('FULL', 'ไม่มีแฟ้มข่าว');
+  if (!o.force && sameStatement(doc, pack, sec, news)) return end('SKIP', `งบที่ยื่น ${sec.statement.filed} มีตัวเลขตรงกับใบอยู่แล้ว`, { checkedAt: today, checkedAnalysisDate: doc.meta.analysisDate });
   const rolled = roll(doc, pack, bvps), v0 = viewOf(doc, seeds), v1 = viewOf(rolled.doc, seeds);
   if (mode === 'fast' && !v1) return end('FULL', 'คำนวณ FV จากงบใหม่ไม่ได้');
   const ref = { old: v0 && v0.fv, mech: v1 && v1.fv };
@@ -365,9 +381,10 @@ async function one(sym, o) {
   if (lean) {
     const dealt = LEAN.postDeal(pack, news);
     const flow = !dealt && doc.currency === 'USD' && draft.legs.some((l) => l.method === 'dcf') ? FCFF.combine(await (o.loadFlow || FCFF.load)(sym, sec), LEAN.fcfRow(pack)) : null;
-    const beta = NEWS.checked(news, 'beta'), based = beta == null ? draft : { ...draft, fundamentals: { ...draft.fundamentals, beta } };   // เบตาที่มีแหล่งต้องเข้าก่อนคิด r
+    if (sec?.recast && NEWS.checked(news, 'recast') == null) return end('REVIEW', 'NEED_WEB: บริษัทแก้งบปีก่อนย้อนหลัง ต้องมีมาร์จิ้นดำเนินงาน 12 เดือนบนฐานใหม่ (checks recast) ก่อนเรียก AI', ref);   // ด่านจะไม่ปล่อยอยู่แล้ว ไม่เสียรอบ AI
+    const beta = pack.beta ?? NEWS.checked(news, 'beta'), based = beta == null ? draft : { ...draft, fundamentals: { ...draft.fundamentals, beta } };   // เบตาที่มีแหล่งต้องเข้าก่อนคิด r
     const rate = LEAN.discount({ ...based, market }, pack, flow, today, o.rates);
-    if (rate && beta != null) rate.note = rate.note.replace('เบตาสมมติ', 'เบตาจากแหล่งที่ค้นยืนยัน');
+    if (rate && beta != null) rate.note = rate.note.replace('เบตาสมมติ', pack.beta ? 'เบตา 5 ปี (Yahoo, StockAnalysis)' : 'เบตาจากแหล่งที่ค้นยืนยัน');
     const own = LEAN.owned({ ...based, market }, pack, { sec, flow, rate, today, label: LABEL[model] || model, beta, recast: NEWS.checked(news, 'recast') });
     own.dealt = dealt;
     const start = applyPatch(draft, own), full = { ...start, market };
@@ -410,7 +427,7 @@ async function one(sym, o) {
         const full = { ...next, market }, must = [...AUDIT.blocked(bad, full, view, pack, news), ...broken]; broken = [];
         if (must.some((x) => /^NEED_WEB/.test(x))) { bad = [...must, ...bad]; break; }   // ข้อเท็จจริงขาด = AI ตัดสินแทนไม่ได้
         const facts = LEAN.firstInput({ ...plan.args, doc: full, view, must: [] }).full;
-        const q = await (o.askAudit || o.ask || ask)({ model: o.auditModel || model, effort: 'medium', system: AUDIT.SYSTEM, input: AUDIT.input(bad, must, facts), tools: '' });
+        const q = await (o.askAudit || o.ask || ask)({ model: o.auditModel || model, effort: o.auditEffort || 'medium', system: AUDIT.SYSTEM, input: AUDIT.input(bad, must, facts), tools: '' });
         r.audits = (r.audits || 0) + 1; count(q);
         const v = AUDIT.read(parseJson(q.text), bad);
         r.audit = [...(r.audit || []), { flags: bad, ...v }];
@@ -468,4 +485,4 @@ async function fast(syms, o) {
   if (by('REVIEW').length && !o.reportsDir) console.log(`งานต่อของเอเจนต์ (NEED_WEB → Bot Search แล้วรันใหม่ · DEAL → deals.json · อื่น ๆ อ่านร่างแล้วแก้เอง): ${path.relative(ROOT, path.join(S.DIR, 'review'))}/<SYM>.json`);
   return rows;
 }
-module.exports = { parsePack, roll, preGate, needsNews, postGate, basisErrors, applyPatch, tidy, autoToken, prepareUpdate, one, fast, fetchBvps, systemOf, reviewHash, LIM };
+module.exports = { parsePack, roll, preGate, needsNews, postGate, basisErrors, applyPatch, tidy, autoToken, prepareUpdate, one, fast, fetchBvps, systemOf, sameStatement, reviewHash, LIM };

@@ -13,7 +13,8 @@ const TOKEN_RE = /\{\{([A-Za-z0-9.]+)\}\}/g;
 const LIT_RE = /\{\{lit:([^{}]+)\}\}/g;
 const stripSpans = (text) => String(text).replace(LIT_RE, ' ').replace(TOKEN_RE, ' ');
 const ALLOWED = /<\/?b>|<\/?i>|<br\s*\/?>/gi;
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// entity ที่พิมพ์มาในใบแล้ว (&amp;) ไม่ escape ซ้ำ — ไม่งั้นผู้อ่านเห็น "&amp;" บนหน้า
+const esc = (s) => s.replace(/&(?!(?:amp|lt|gt|quot|#\d{1,6});)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function escapeKeepAllowed(s) {
   let out = '', last = 0, m;
@@ -158,6 +159,20 @@ const bare = (s) => normShown(s).replace(/^(US\$|\$|฿)/, '').replace(/(บา�
 const numOf = (s) => parseFloat(String(s).replace(/,/g, ''));
 const TOL = { money: (a, b) => Math.abs(a - b) <= 0.015 * Math.abs(b), pct: (a, b) => Math.abs(a - b) <= 0.6, mult: (a, b) => Math.abs(a - b) <= 0.03 * Math.abs(b) };
 
+// ตัวเลขของปีอื่น บริษัทอื่น หรืออัตราดอกเบี้ย ที่บังเอิญเท่าค่าวันนี้ — ไม่ใช่สำเนาค่าผูกราคา ห้ามแทนด้วย token (จะขยับตามราคาทุกวัน)
+const NOT_TICKER = /^(?:PE|PB|PS|PBV|PTBV|EV|EPS|FFO|AFFO|FCF|DCF|DDM|TTM|NTM|MOS|FV|ROE|ROA|YTD|EBIT|EBITDA|GAAP|IFRS|USD|THB|US|TH|BASE|BEAR|BULL)$/;
+function otherSubject(kind, before, symbol, after) {
+  if (kind === 'money') return false;
+  const s = before.replace(/<[^>]*>/g, '');
+  if (/(?:FY\s?\d{2,4}[EeAa]?|(?:^|[^\d.,])(?:20|25)\d\d|Q[1-4](?:\/\d{2,4})?)\s*[:=(~≈]?\s*$/.test(s)) return true;
+  if (kind === 'pct') return /(?:ดอกเบี้ย|หุ้นกู้|คูปอง|พันธบัตร)[^.·;]{0,20}$/.test(s);
+  // ค่าที่วัดย้อนหลัง/สมมติฐาน และรายการหรือช่วงของตัวคูณหลายค่า
+  if (/(?:มัธยฐาน|median|ช่วง|กรอบ|เป้าหมาย|ต่ำสุด|สูงสุด|D\/E|Bear|Base|Bull)[^.·;|]{0,12}$/i.test(s)) return true;
+  if (/\d\s*(?:x|เท่า)?\s*[–\-/,→]\s*$/.test(s) || /^\s*[–\-/,→]\s*(?:[A-Z]{1,5}\s*)?\d/.test(after || '')) return true;
+  const t = s.match(/(?:^|[^A-Za-z/])([A-Z]{1,5})\s*[:=(~≈]?\s*$/);
+  return !!t && !NOT_TICKER.test(t[1]) && t[1] !== symbol;
+}
+
 function checkRuleB(doc, view) {
   const pb = priceBound(view), errors = [], warnings = [];
   for (const { path, text } of proseFields(doc)) {
@@ -172,7 +187,7 @@ function checkRuleB(doc, view) {
           const exact = bare(literal) === bare(b.shown);
           const cmp = kind === 'pct' ? n : Math.abs(n);
           // spec §4 ข้อ 1–2: error = เป๊ะ "รวมทศนิยม" เท่านั้น · จำนวนเต็มล้วนเป็นอย่างมาก warn
-          if (exact && /\d\.\d/.test(literal)) { errors.push({ path, literal, token: b.token }); break; }
+          if (exact && /\d\.\d/.test(literal) && !otherSubject(kind, plain.slice(Math.max(0, m.index - 40), m.index), doc.symbol, plain.slice(m.index + m[0].length, m.index + m[0].length + 12))) { errors.push({ path, literal, token: b.token }); break; }
           if (exact || TOL[kind](cmp, kind === 'pct' ? b.raw : Math.abs(b.raw))) { warnings.push({ path, literal, token: b.token }); break; }
         }
       }

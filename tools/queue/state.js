@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const { run, ROOT } = require('./sh.js');
+const LK = require('../lockfile.js');
 
 /** โฟลเดอร์ state: env QUEUE_DIR (เทส) > <git-common-dir>/../.queue (checkout หลัก — ใช้ร่วมทุก worktree บนเครื่อง · open-item #22) > ROOT/.queue */
 function resolveQueueDir(env, gitCommonDir) {
@@ -32,18 +33,38 @@ const DIR = resolveQueueDir(process.env, (() => { try { return run('git', ['rev-
 const FILE = path.join(DIR, 'state.json');
 const PREP_DIR = path.join(DIR, 'prep');
 
-function load() {
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const BASE = new WeakMap();   // สำเนาตอน load — save เขียนเฉพาะช่องที่ผู้เรียกเปลี่ยน ไม่ทับของ process อื่น
+function load() { const s = read(); BASE.set(s, clone(s)); return s; }
+function read() {
   try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); }
   catch (e) {
     if (e.code === 'ENOENT') return { startedAt: null, stocks: {} };
     throw new Error(`อ่าน ${FILE} ไม่ได้ (${e.message}) — ลบไฟล์แล้วรัน preflight ใหม่`);
   }
 }
+/** ใส่เฉพาะส่วนที่ต่างระหว่าง base → next ลงบน cur (บริสุทธิ์) */
+function applyDiff(cur, base, next) {
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), out = clone(cur);
+  for (const k of new Set([...Object.keys(base), ...Object.keys(next)])) {
+    if (k === 'stocks' || same(base[k], next[k])) continue;
+    if (next[k] === undefined) delete out[k]; else out[k] = next[k];
+  }
+  const a = base.stocks || {}, b = next.stocks || {}; out.stocks = out.stocks || {};
+  for (const sym of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (same(a[sym], b[sym])) continue;
+    if (b[sym] === undefined) { delete out.stocks[sym]; continue; }
+    const row = { ...(out.stocks[sym] || {}) }, was = a[sym] || {};
+    for (const k of new Set([...Object.keys(was), ...Object.keys(b[sym])])) if (!same(was[k], b[sym][k])) { if (b[sym][k] === undefined) delete row[k]; else row[k] = b[sym][k]; }
+    out.stocks[sym] = row;
+  }
+  return out;
+}
+/** เขียนใต้ lock · object ที่มาจาก load() = รวมเฉพาะส่วนที่เปลี่ยน (preflight/ship ถือ state ข้ามงานยาว) · อื่น ๆ = เขียนทั้งก้อน */
 function save(s) {
   fs.mkdirSync(PREP_DIR, { recursive: true });
-  const tmp = FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(s, null, 2) + '\n');
-  fs.renameSync(tmp, FILE);
+  LK.withLock(FILE, () => LK.writeJsonAtomic(FILE, JSON.stringify(BASE.has(s) ? applyDiff(read(), BASE.get(s), s) : s, null, 2) + '\n'));
+  BASE.set(s, clone(s));
   return s;
 }
 /** ฟิลด์ที่เป็นของ "รอบ" ไม่ใช่ของ symbol — flag ใหม่มา = ล้างทิ้ง ไม่งั้นคำสั่งของรอบก่อนสั่งงานรอบนี้ (Task 21)
@@ -62,4 +83,4 @@ function update(sym, patch) {
   save(s);
   return s.stocks[sym];
 }
-module.exports = { DIR, FILE, PREP_DIR, load, save, update, resolveQueueDir, ROUND_FIELDS, inRound };
+module.exports = { DIR, FILE, PREP_DIR, load, save, update, resolveQueueDir, applyDiff, ROUND_FIELDS, inRound };

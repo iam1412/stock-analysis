@@ -1629,7 +1629,7 @@ let v3PrepatchPromise = null;   // Plan 4a fix1 (Review Focus 3) — prep() เ�
           sec: () => { netCalls++; throw new Error('network must not be called'); } })
           .then(() => ok(false, 'v3/prep (4a fix1): ใบ v3 + PREPATCH → prep ต้องปฏิเสธ (Review Focus 3)', 'resolved'),
             (e) => ok(/ZTS เป็น PREPATCH/.test(e.message) && netCalls === 0, 'v3/prep (4a fix1): ใบ v3 + bucket PREPATCH → checkNotPrepatch ปฏิเสธก่อน network (Review Focus 3)', `${e.message} · netCalls=${netCalls}`));
-      } finally { S.save(before); }
+      } finally { S.save({ ...before }); }   // สำเนา = เขียนทับทั้งก้อน (object จาก load() จะรวมเฉพาะส่วนที่เปลี่ยน)
     }
     // final review M-4: prep() ใบ v3 เดินจบ offline (buildCtx บนหน้า render · ★ 5U ใน .md · ไม่มี sidecar · คืน mode)
     //   reportSource อ่าน V3DIR แบบ sync ก่อน await แรก ⇒ finally ข้างล่างลบ V3DIR ได้ · .md ลง QUEUE_DIR ชั่วคราว (บรรทัดบนสุด)
@@ -2104,6 +2104,32 @@ const fastPromise = (async () => {
   const noProof = await betaRun(null), proved = await betaRun(1);
   ok(noProof.res.status === 'REVIEW' && noProof.res.why.some((x) => /^NEED_WEB/.test(x)) && noProof.doc.fundamentals.beta === 1.7, 'audit: ไม่มีหลักฐานเบตา AI แก้เบตาเองไม่ได้ และยังติด NEED_WEB', JSON.stringify([noProof.res.status, noProof.res.why, noProof.doc.fundamentals.beta]));
   ok(proved.r < noProof.r - 2 && proved.doc.fundamentals.beta === 1 && proved.doc.legs[1].inputs.r === proved.r && !/1\.7(?!\d)/.test(proved.doc.legs[1].note || ''), 'audit: มีหลักฐานเบตา → โค้ดใช้คิด r ใหม่ เบตา อัตรา และหมายเหตุตรงกัน', JSON.stringify([proved.r, noProof.r, proved.res.status, proved.res.why, proved.doc.legs[1]]));
+  const withBeta = (line) => F.parsePack(fs.readFileSync(path.join(o.prepDir, sym + '.md'), 'utf8').replace('=== TAGS', line + '\n=== TAGS')).beta;
+  ok(withBeta('[2d] beta=0.65 (5 ปีรายเดือน · Yahoo 0.65 · StockAnalysis 0.65)') === 0.65 && withBeta('[2d] เบตายืนยันไม่ได้ (Yahoo 0.65 · StockAnalysis -)') === null && withBeta('[2d] beta=0.08 (x)') === null, 'fast: เบตาจาก prep ใช้เฉพาะค่าที่สองแหล่งตรงกันและอยู่ในช่วงเป็นไปได้');
+  ok(!A.blocked([S2], aDoc('pe', 'median5y'), aView(50, 60), { ...aPack, beta: 1 }).length && !N.needs(dcfDoc, null, { beta: 1 }).length, 'audit: เบตาที่โค้ดดึงเองจากสองแหล่ง = ไม่ต้องค้นเว็บ');
+  const FE = require('../tools/fetch-fundamentals.js');
+  ok(/beta=0\.65 /.test(FE.betaLine(0.646, 0.647)) && !/beta=/.test(FE.betaLine(0.6, 1.2)) && !/beta=/.test(FE.betaLine(1, undefined)) && FE.betaLine() === null, 'fetch: เบตาพิมพ์เฉพาะเมื่อสองแหล่งตรงกัน');
+  ok(F.postGate({ fv: 40, mos: 10, legs: legs(100, -20) }, { old: 40, mech: 40 }, 'full').some((x) => /ติดลบ/.test(x)), 'fast: ขา FV ติดลบไม่หลุดเกณฑ์ห่าง 2 เท่า');
+  let asked0 = 0; IO.write(file, candidate);
+  const early = await F.one(sym, { ...fullOpts, sec: { recast: true, statement: { form: '10-Q', filed: '2026-09-23', period: '2026-06-30' }, eps: null, events: [] }, ask: async () => { asked0++; return { text: '{}' }; } });
+  ok(early.status === 'REVIEW' && /NEED_WEB/.test(early.why[0]) && asked0 === 0, 'lean: งบแก้ย้อนหลังยังไม่มีหลักฐาน = ไม่เสียรอบ AI', JSON.stringify([early, asked0]));
+  { // state: ผู้เรียกที่ถือ state นาน ๆ ต้องไม่ลบงานของ process อื่น
+    const ST = require('../tools/queue/state.js'), base = { startedAt: 'a', stocks: { A: { x: 1, old: 1 }, B: { y: 1 } } }, mine = { startedAt: 'b', stocks: { A: { x: 2 }, B: { y: 1 } } }, cur = { startedAt: 'a', stocks: { A: { x: 1, old: 1, committedSha: 'z' }, B: { y: 9 }, C: { n: 1 } } };
+    ok(JSON.stringify(ST.applyDiff(cur, base, mine)) === JSON.stringify({ startedAt: 'b', stocks: { A: { x: 2, committedSha: 'z' }, B: { y: 9 }, C: { n: 1 } } }), 'state: save รวมเฉพาะช่องที่เปลี่ยน');
+    const qd = path.join(tmp, 'qstate'), code = "const S=require(process.argv[1]);for(let i=0;i<15;i++)S.update(process.argv[2]+i,{v:i})";
+    fs.mkdirSync(qd, { recursive: true });
+    await Promise.all(['P', 'Q', 'R'].map((p) => new Promise((res) => require('child_process').spawn(process.execPath, ['-e', code, path.join(ROOT, 'tools/queue/state.js'), p], { env: { ...process.env, QUEUE_DIR: qd } }).on('close', res))));
+    ok(Object.keys(JSON.parse(fs.readFileSync(path.join(qd, 'state.json'), 'utf8')).stocks).length === 45, 'state: หลาย process เขียนพร้อมกันไม่มีแถวหาย');
+    const rgDoc = { legs: [{ method: 'pe', inputs: { multiple: 9, multipleSource: 'median5y' } }, { method: 'ddm', inputs: { r: 9, g: 2 } }, { method: 'pbv', inputs: { r: 9, g: 2 } }] };
+    ok(F.tidy(rgDoc).legs.map((l) => l.family).join() === 'market,rg,rg', 'fast: ขา (r,g) ซ้ำถูกนับเป็นหนึ่งเสียง');
+  }
+  { const sd = { currency: 'USD', meta: { analysisDate: '2026-10-30' }, fundamentals: { eps: 5, revenue: 100, epsBasis: 'gaap-ttm' } }, sp = { ttm: { eps: 5, revenue: 100 } }, ss = { eps: 5.02, revenue: 100, events: [], statement: { filed: '2026-11-04' } };
+    ok(F.sameStatement(sd, sp, ss, null) && !F.sameStatement(sd, { ttm: { eps: 5.4, revenue: 104 } }, ss, null) && !F.sameStatement(sd, sp, { ...ss, eps: 6 }, null) && !F.sameStatement(sd, sp, { ...ss, events: [{}] }, null) && !F.sameStatement(sd, sp, ss, { guidance: [{}], oneOffs: [], events: [] }),
+      'fast: ยื่นงบทีหลังแต่ตัวเลขตรงกับใบแล้ว = ข้าม ไม่เรียก AI');
+    const PR = require('../tools/queue/prep.js'), after = { after: false, source: 'x' };
+    ok(PR.decideMode({ exists: true, rec: PR.liveRow({ bucket: 'FULL', shippedAt: 'x' }), lightRule: 'new', stmt: after }).mode === 'UPDATE-LIGHT' && PR.liveRow({ bucket: 'FULL' }).bucket === 'FULL' && !PR.liveRow({ bucket: 'PREPATCH', prepatchShippedAt: 'x' }).bucket, 'prep: ผลตัดสินของรอบที่ ship แล้วไม่ใช้ซ้ำ');
+    const PS = require('../tools/price-sessions.js');
+    ok(!PS.calendarGap(Date.UTC(2026, 11, 28)).length && PS.calendarGap(Date.UTC(2027, 10, 1)).length === 2 && !PS.calendarGap(Date.UTC(2027, 5, 1)).length, 'ปฏิทินตลาดปีหน้าขาด = เตือนล่วงหน้าตั้งแต่ พ.ย.'); }
   const reSec = { recast: true, revenue: 14990, statement: { form: '10-Q', period: '2026-09-30', filed: '2026-10-28' } }, marginOf = (recast) => {
     const base = { ...dcfDoc, meta: {}, prose: {}, fundamentals: { ...dcfDoc.fundamentals, opMargin: 30 } }, q = L.owned(base, lp, { sec: reSec, flow: null, rate: null, today: o.today, label: 'M', recast }), start = F.applyPatch(base, q);
     return L.relock(F.applyPatch(start, [{ path: 'fundamentals.opMargin', value: 44 }]), start, q).fundamentals.opMargin;

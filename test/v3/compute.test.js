@@ -83,7 +83,7 @@ t.eq(C.weightsOf(load('ZTS')), [0.5, 0.5], 'legacy: equal weights, byte-identica
   t.eq(C.semanticErrors(Z(), { seeds: {} }), [], 'ZTS-real: no semantic errors (themeLegacy present)');
   const d = Z();
   d.meta.themeLegacy = null;                                      // (1) ไม่มีสีแบรนด์ (seeds ว่าง)
-  delete d.scenarios.baseOverride; d.scenarios.driver = 'bvps';   // (2) ฐาน driver ไม่มี (ZTS-real ไม่มี fundamentals.bvps)
+  delete d.scenarios.baseOverride; d.scenarios.driver = 'bvps'; d.scenarios.exitMetric = 'pbv';   // (2) ฐาน driver ไม่มี (ZTS-real ไม่มี fundamentals.bvps)
   d.legs[1].inputs.extrasRef = 0;                                  // (3) declared ชี้ extras[0] ที่ไม่มี
   d.legs[2].inputs.r = 5;                                          // (4) ddm r (5%) ≤ g (5.5%) → legValue throw
   t.eq(C.semanticErrors(d, { seeds: {} }).map((e) => e.path).sort(), ['legs[1].inputs.extrasRef', 'legs[2]', 'meta.themeLegacy', 'scenarios.driver'], 'four faults → four paths in one call');
@@ -106,11 +106,11 @@ t.eq(C.weightsOf(load('ZTS')), [0.5, 0.5], 'legacy: equal weights, byte-identica
     ['prepLeg extrasRef', 'legs[1].inputs.extrasRef', (d) => { d.legs[1].inputs.extrasRef = 0; }],
     ["prepLeg 'current' no base", 'legs[3].inputs.multipleSource', (d) => { d.fvWeights = null; d.legs.push({ method: 'pbv', label: 'P/BV ตลาด', role: 'context', inputs: { multipleSource: 'current' } }); }],
     ['L.legValue (ddm r ≤ g)', 'legs[2]', (d) => { d.legs[2].inputs.r = 5; }],
-    ['driverStart', 'scenarios.driver', (d) => { delete d.scenarios.baseOverride; d.scenarios.driver = 'bvps'; }],
+    ['driverStart', 'scenarios.driver', (d) => { delete d.scenarios.baseOverride; d.scenarios.driver = 'bvps'; d.scenarios.exitMetric = 'pbv'; }],
     ['themeOf', 'meta.themeLegacy', (d) => { d.meta.themeLegacy = null; }],
     // Plan 4b Task 1 — exitTarget: exit EV/Sales หักหนี้สุทธิต่อหุ้น ⇒ ต้องมี shares > 0
     // (driver revenuePerShare — schema pairs it with evsales · ZTS-real's baseOverride keeps driverStart clear of the missing shares)
-    ['exitTarget evsales no shares', 'scenarios.exitMetric', (d) => { d.scenarios.driver = 'revenuePerShare'; d.scenarios.exitMetric = 'evsales'; delete d.fundamentals.shares; }],
+    ['exitTarget evsales no shares', 'scenarios.exitMetric', (d) => { d.scenarios.driver = 'revenuePerShare'; d.scenarios.exitMetric = 'evsales'; d.fundamentals.netDebt = 0; delete d.fundamentals.shares; }],
     // fix round 1 (I-1): net debt ≥ EV in one case → named throw on that case's exitMultiple (was E51 at render)
     ['exitTarget evsales equity ≤ 0', 'scenarios.cases[0].exitMultiple', (d) => { d.scenarios.driver = 'revenuePerShare'; d.scenarios.exitMetric = 'evsales'; d.scenarios.cases[0].exitMultiple = 0.01; d.fundamentals.netDebt = 5e8; }],
   ];
@@ -125,7 +125,7 @@ t.eq(C.weightsOf(load('ZTS')), [0.5, 0.5], 'legacy: equal weights, byte-identica
     ['baseline', () => {}],
     ['seed replaces themeLegacy', (d) => { d.meta.themeLegacy = null; }, { ZTS: '#e8731a' }],
     ['multipleRange still > 0', (d) => { d.legs[0].inputs.multipleRange = [0.0001, 20]; d.legs[0].inputs.multiple = 14; }],
-    ['evsales with shares', (d) => { d.scenarios.driver = 'revenuePerShare'; d.scenarios.exitMetric = 'evsales'; }],
+    ['evsales with shares', (d) => { d.scenarios.driver = 'revenuePerShare'; d.scenarios.exitMetric = 'evsales'; d.fundamentals.netDebt = 0; }],
   ];
   for (const [name, mut, sd] of [...SITES.map(([n, , m]) => [n, m]), ...CLEAN]) {
     const d = Z(); mut(d); const seeds = sd || {};
