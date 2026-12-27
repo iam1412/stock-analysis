@@ -31,7 +31,7 @@ const sym = (f) => f.replace(/\.html$/i, '');
 
 const FONT_ALLOW = /^https:\/\/fonts\.(googleapis|gstatic)\.com(?:\/|$)/; // อนุญาตทั้ง preconnect (origin เปล่า) และ css (มี path)
 // โดเมนของเว็บเอง (mirror ค่า SITE_ORIGIN ใน build.js — อย่า require('../build.js') มาดึงตรง ๆ เพราะไฟล์นั้นรัน build ทั้งก้อนทันทีที่ import)
-// หน้า tag ใช้ absolute URL ใน <link rel="canonical"> (index/รายงานใช้ relative "/" หรือ "/SYM") ต้องอนุญาตไว้ ไม่งั้น external-resource check จะฟ้องผิด
+// หน้า tag ใช้ absolute URL ใน <link rel="canonical"> (ทุกหน้า รวม index/รายงาน) ต้องอนุญาตไว้ ไม่งั้น external-resource check จะฟ้องผิด
 const SITE_ALLOW = /^https:\/\/gaohoon\.com(?:\/|$)/;
 const CONTAINER_TAGS = ['html', 'head', 'body', 'script', 'style', 'footer', 'svg', 'header', 'section'];
 

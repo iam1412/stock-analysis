@@ -94,6 +94,12 @@ ok(cd[cd.length - 1][1] === 215.37, 'จุดท้าย = ราคาปั�
 ok(cd.every((p) => typeof p[0] === 'string' && p[0].length > 0 && Number.isFinite(p[1])), 'label ไม่ว่าง + ค่า finite (W12)');
 ok(/^(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)\d\d$/.test(cd[0][0]), 'label เดือนไทย+ปี 2 หลัก', cd[0][0]);
 // bar ซ้ำเดือน → ใช้ค่าท้ายสุด
+{ // แท่งรายเดือนประทับเที่ยงคืนเวลาออมแสง (−4) แต่ Yahoo ให้ gmtoffset ของฤดูหนาว (−5) — เดือนต้องไม่เลื่อน/หาย
+  const PS = require('../tools/price-sessions.js'), nyMidnight = (y, m) => Date.UTC(y, m, 1, m >= 3 && m <= 10 ? 4 : 5) / 1000;
+  const bars = [8, 9, 10, 11].map((m, i) => ({ ts: nyMidnight(2026, m), close: 100 + i })), got = U.buildChartData(bars, 103, -18000);
+  ok(got.map((x) => x.join(':')).join(' ') === 'ก.ย.26:100 ต.ค.26:101 พ.ย.26:102 ธ.ค.26:103', 'กราฟรายเดือนไม่เลื่อนเดือนข้ามเวลาออมแสง', JSON.stringify(got));
+  ok(PS.barMonth(Date.UTC(2026, 9, 30, 20) / 1000, -14400).getUTCMonth() === 9 && PS.barMonth(Date.UTC(2026, 11, 31, 21) / 1000, -18000).getUTCMonth() === 11, 'แท่งปิดตลาดวันสิ้นเดือนยังอยู่เดือนเดิม');
+}
 const dup = U.buildChartData([{ ts: Date.UTC(2026, 0, 1) / 1000, close: 10 }, { ts: Date.UTC(2026, 0, 15) / 1000, close: 11 }, { ts: Date.UTC(2026, 1, 1) / 1000, close: 12 }], 12, 0);
 ok(dup.length === 2, 'เดือนซ้ำถูก dedupe');
 

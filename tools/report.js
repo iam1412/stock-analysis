@@ -190,6 +190,9 @@ function writeDraft(c, draft) {
   fs.mkdirSync(c.workDir, { recursive: true });
   LK.writeJsonAtomic(workFile(c), IO.serialize(draft));
 }
+/** ลายนิ้วมือของใบ (ไม่รวม market ที่ cron ขยับทุกวัน) ตอน export — save เทียบกันร่างเก่าทับใบที่ใหม่กว่า */
+const baseFile = (c) => path.join(c.workDir, c.sym + '.base');
+const baseOf = (doc) => { const { market, _sig, ...rest } = doc; return IO.sign(rest); };
 const refuseDraft = (c) => { c.err(`✗ มี draft ${rel(workFile(c))} อยู่แล้ว — ไม่เขียนทับงานที่ทำค้าง (ตั้งใจเริ่มใหม่: --force)`); return 1; };
 
 /** error ของ checkDoc → บรรทัดละ path · E51 ที่ไม่มี details (compute fallback / badLeg / render leak) = พิมพ์ msg */
@@ -238,6 +241,7 @@ function cmdExport(c) {
   if (fs.existsSync(workFile(c)) && !c.force) return refuseDraft(c);
   const { market, _sig, ...draft } = RS.load(c.sym, c.reportsDir).doc;
   writeDraft(c, draft);
+  fs.writeFileSync(baseFile(c), baseOf(draft));
   c.log(`✓ ${rel(workFile(c))} ← ${c.sym}.json (ตัด market + _sig — save เติม market จากใบเดิมให้เอง)`);
   return 0;
 }
@@ -259,9 +263,14 @@ function cmdSave(c) {
     if (draft.symbol !== c.sym) pre.push(`symbol: ${JSON.stringify(draft.symbol)} ไม่ตรงกับ ${c.sym}`);
     if (!kind && isObj(draft.meta) && draft.meta.themeLegacy != null) pre.push('meta.themeLegacy: ใบใหม่ใช้สีจาก tools/seeds.json (node tools/pick-brand.js) — ลบช่องนี้ (§3.5)');
   }
+  if (isObj(draft) && isObj(draft.meta) && draft.meta.analysisDate > c.today) pre.push(`meta.analysisDate: ${draft.meta.analysisDate} อยู่ในอนาคต (วันนี้ ${c.today})`);
   if (c.light && !kind) pre.push('--light: ใช้กับใบที่มีอยู่แล้วเท่านั้น (UPDATE-LIGHT) — ใบใหม่ใช้ save เต็ม');
   let market = null, before = null;
-  if (kind === 'v3') { before = RS.load(c.sym, c.reportsDir).doc; market = before.market; }
+  if (kind === 'v3') {
+    before = RS.load(c.sym, c.reportsDir).doc; market = before.market;
+    let base = null; try { base = fs.readFileSync(baseFile(c), 'utf8').trim(); } catch (_) { /* ร่างก่อนมีระบบนี้ */ }
+    if (base && base !== baseOf(before)) { c.err(`✗ ${c.sym}: ใบถูกแก้หลังจากร่างนี้ถูก export — export --force ใหม่แล้วแก้ซ้ำ (กันทับงานที่ใหม่กว่า)`); return 3; }
+  }
   else { const s = loadSidecar(c); pre.push(...s.errs); if (s.sc) market = s.sc.market; }
   if (pre.length) { for (const e of pre) c.err('✗ ' + e); c.err(`❌ save ไม่ผ่าน — ${pre.length} ข้อ · ไม่ได้เขียน ${c.sym}.json`); return 1; }
 
@@ -281,6 +290,7 @@ function cmdSave(c) {
   for (const w of warns) c.log(w);
   if (lines.length) { for (const l of lines) c.err(l); c.err(`❌ save ไม่ผ่าน — ${lines.length} ข้อ · ไม่ได้เขียน ${c.sym}.json`); return 1; }
   IO.write(reportFile(c), doc, { expectedSignature: c.expectedSignature });
+  fs.writeFileSync(baseFile(c), baseOf(doc));
   const v = r.view;
   c.log(`✓ ${rel(reportFile(c))} — FV ${v.cur}${v.fv.toFixed(2)} · MOS ${signed1(v.sm.mos)}% (ราคา ${v.cur}${doc.market.px} · ${doc.market.priceDate})`);
   c.log('ต่อไป: คืนงาน controller (tag-apply → postcheck) — worker ไม่รัน npm test บนใบใหม่');

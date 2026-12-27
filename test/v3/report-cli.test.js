@@ -182,7 +182,7 @@ try {
   fs.writeFileSync(path.join(PD, 'ZZZT.json'), JSON.stringify({ ...SC, symbol: 'ZZZT' }));
   { const r = cli(['init', 'ZZZT']); t(r.code === 0 && !/sourceErrors/.test(r.out), 'sourceErrors null → no line'); }
   // (a) draft เขียนแบบ atomic (tmp + rename) ไม่ผ่าน IO.write — ไม่มี _sig · ไม่เหลือไฟล์ tmp
-  t(fs.readdirSync(W).every((f) => /^[A-Z0-9.\-]+\.json$/.test(f)) && !('_sig' in readW('ZZZS')), 'drafts: no leftover tmp files, unsigned');
+  t(fs.readdirSync(W).every((f) => /^[A-Z0-9.\-]+\.(json|base)$/.test(f)) && !('_sig' in readW('ZZZS')), 'drafts: no leftover tmp files, unsigned');
   // (b) E51 ที่ไม่มี details (compute fallback / badLeg / render leak) ต้องพิมพ์ msg
   t.eq(RC.errorLines([{ id: 'E51', label: 'สคีมา', msg: 'compute: legs[0] ค่าขา 0 (ต้อง > 0)' }, { id: 'E51', label: 'สคีมา', msg: 'x', details: [{ path: 'a.b', msg: 'ว่าง' }] }]),
     ['✗ [E51] สคีมา: compute: legs[0] ค่าขา 0 (ต้อง > 0)', '✗ [E51] a.b: ว่าง'], 'errorLines: details per path, msg fallback when details are absent');

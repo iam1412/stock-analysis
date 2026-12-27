@@ -53,13 +53,13 @@ function blocked(flags, doc, view, pack, news) {
   const out = [], f2 = doc.fundamentals || {};
   // หลักฐานที่ค้นยืนยันแล้ว (แฟ้มข่าว checks[] มี url) ต้องมีค่าตรงกับใบ · beta/opMargin ในใบถูก LEAN.relock ล็อกเป็นค่าที่โค้ดใช้คิด AI แก้ให้ตรงหลักฐานเองไม่ได้
   const confirmed = (type, value) => (news?.checks || []).some((c) => c.type === type && near(c.value, value, 0.03));
-  const dcfBeta = () => confirmed('beta', f2.beta), recast = () => confirmed('recast', f2.opMargin ?? pack?.ttm?.opMargin);
+  const dcfBeta = () => near(f2.beta, pack?.beta, 0.03) || confirmed('beta', f2.beta), recast = () => confirmed('recast', f2.opMargin ?? pack?.ttm?.opMargin);
   for (const f of flags) {
     if (/^ขา FV ห่างกัน/.test(f)) out.push(`${f}: ห้ามเฉลี่ย ต้องย้ายขาที่ใช้สมมติฐานเป็นบริบท`);
     else if (/^\|MOS\|/.test(f) && !witness(doc, view, pack)) out.push(`${f}: ไม่มีขาตัวคูณตลาดที่วัดจริงยืนยัน`);
     else if (/^อัตราคิดลด DCF เปลี่ยน/.test(f)) { if (!dcfBeta()) out.push(`NEED_WEB: ${f}`); }
     else if (/^บริษัทแก้งบปีก่อน/.test(f)) { if (!recast()) out.push(`NEED_WEB: ${f}`); }
-    else if (/^AI เพิ่มขา DCF/.test(f)) out.push(f);
+    else if (/^(AI เพิ่มขา DCF|ขา FV ติดลบ)/.test(f)) out.push(f);
   }
   return out;
 }

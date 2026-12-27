@@ -40,6 +40,11 @@ t.eq(P.countMoneyLiterals(load()), 0, 'fixture has no money literals');
 { const d = load(); d.prose.chart = 'ราคา $120.00 แล้ว'; const r = P.checkRuleB(d, view);
   t(r.errors.some((e) => e.token === 'px'), 'rule 1: exact decimal copy is an error'); }
 // rule 2: integer-only literal is never an error, even when it equals the rendered token exactly (mosText is "+13%"-style)
+{ // ตัวเลขของปี/บริษัทอื่น มัธยฐาน ช่วง หรือดอกเบี้ย ที่บังเอิญเท่าค่าวันนี้ ห้ามบังคับเป็น token
+  const pe = view.d.pe.toFixed(1), errs = (s) => { const d = load(); d.prose.valuation = s; return P.checkRuleB(d, view).errors.length; };
+  t.eq(['FY2024 ' + pe + 'x', 'WTW ' + pe + 'x', 'มัธยฐาน 5 ปี ' + pe + 'x', 'ช่วง 1.1x–' + pe + 'x', pe + 'x / 99.9x'].map(errs), [0, 0, 0, 0, 0], 'rule B: ตัวคูณของเรื่องอื่นไม่ใช่สำเนาค่าผูกราคา');
+  t.eq(['P/E ' + pe + 'x', 'ซื้อขายที่ ' + pe + 'x'].map(errs), [1, 1], 'rule B: สำเนา P/E ปัจจุบันยังถูกจับ'); }
+{ t.eq(P.escapeKeepAllowed('Pratt &amp; Whitney & Co <x>'), 'Pratt &amp; Whitney &amp; Co &lt;x&gt;', 'entity ที่พิมพ์มาแล้วไม่ escape ซ้ำ'); }
 { const d = load(); d.prose.chart = 'MOS ' + view.d.mosText; const r = P.checkRuleB(d, view);
   t(!/\./.test(view.d.mosText), `precondition: mos token renders integer (${view.d.mosText})`);
   t(r.errors.length === 0 && r.warnings.some((w) => w.token === 'mos'), 'rule 2: integer exact match → warning only'); }

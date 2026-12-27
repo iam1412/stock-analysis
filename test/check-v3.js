@@ -126,6 +126,13 @@ function checkDoc(doc, opts) {
   const px = doc.market.px, fq = view.fq;
   doc.legs.forEach((leg, i) => {
     const k = MULT_BASE[leg.method], m = leg.inputs.multiple;
+    // ตัวคูณที่ผู้เขียนตั้งเองของขายอดรวม (P/S P/FCF EV) — ฐาน/หนี้สุทธิชุดเดียวกับ compute · ค่าที่วัดมัธยฐาน/peer แล้วไม่ฟ้อง
+    const TOT = { ps: 'revenue', pfcf: 'fcf', evsales: 'revenue', evebitda: 'ebitda' }[leg.method];
+    if (leg.role !== 'context' && TOT && isNum(m) && leg.inputs.multipleSource === 'author') {
+      const q = L.inputsOf({ ...leg, override: C.toQuote(leg.override, view.fx) }, fq), cap = px * q.shares + (/^ev/.test(leg.method) ? q.netDebt || 0 : 0), cur = cap / q[TOT];
+      if (cur > 0 && Math.abs(m / cur - 1) * 100 <= DEAD_ANCHOR_PCT) add('W18', `legs[${i}] ${leg.method} เป้า ${m}x เทียบตัวคูณปัจจุบัน ${cur.toFixed(1)}x ห่างเพียง ${(Math.abs(m / cur - 1) * 100).toFixed(1)}% — ขานี้คืนราคาตลาดกลับมา ต้องยึดมัธยฐาน/peer ที่วัดจริง`);
+      return;
+    }
     if (leg.role === 'context' || !k || !isNum(m)) return;
     // override เป็นสกุลงบเหมือน fundamentals → แปลงชุดเดียวกับ compute (toQuote แตะแค่ยอดรวม · ตัวตั้งต่อหุ้นคงเดิม)
     // Plan 4c-prep Task 5 (ruling Task 2 review): ตัวตั้งตาม inputs.base (epsForward/epsFy) ผ่าน C.withBase ตัวเดียวกับ compute — ไม่งั้นขาฐาน FY ที่ตัวคูณ = ราคา ÷ fy.eps หลุด W18

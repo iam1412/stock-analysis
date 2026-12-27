@@ -51,11 +51,17 @@
     priceEl.style.position = 'relative';
     var rsiEl = document.createElement('div'); rsiEl.style.height = '110px';
 
+    // แกนเวลาใช้เวลาท้องถิ่นและปีไทยเหมือนป้าย OHLC (ค่าเริ่มต้นของไลบรารีเป็น UTC)
+    function tickLabel(t, type) {
+      var d = new Date(t * 1000);
+      if (type >= 3) return d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      return d.toLocaleDateString('th-TH', type === 0 ? { year: 'numeric' } : type === 1 ? { month: 'short' } : { day: 'numeric' });
+    }
     var base = {
       layout: { background: { color: 'transparent' }, textColor: '#6b7383', fontFamily: 'IBM Plex Mono, monospace', attributionLogo: true },
       grid: { vertLines: { color: '#eef1f5' }, horzLines: { color: '#eef1f5' } },
-      timeScale: { borderColor: '#eef1f5' }, rightPriceScale: { borderColor: '#eef1f5' },
-      localization: { locale: 'th-TH' },
+      timeScale: { borderColor: '#eef1f5', tickMarkFormatter: tickLabel }, rightPriceScale: { borderColor: '#eef1f5' },
+      localization: { locale: 'th-TH', timeFormatter: function (t) { return thDate(t); } },
       handleScroll: { mouseWheel: false, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false }, // C5
       handleScale: { mouseWheel: false, pinch: true, axisPressedMouseMove: true },                            // C5
     };
@@ -150,6 +156,7 @@
       { p: CFG.fv * 0.8, c: '#b06000', style: 1, t: 'MOS 20% ' + (CFG.fv * 0.8).toFixed(CFG.dec) },
       { p: CFG.fv * 0.7, c: '#137333', style: 1, t: 'MOS 30% ' + (CFG.fv * 0.7).toFixed(CFG.dec) },
     ];
+    if (CFG.deal) refs = refs.slice(0, 1);                          // หุ้นที่มีดีลซื้อกิจการไม่แสดง MOS
     refs.forEach(function (rf) {
       candles.createPriceLine({ price: rf.p, color: rf.c, lineStyle: rf.style, lineWidth: 1, axisLabelVisible: false, title: '' });
     });
@@ -248,6 +255,7 @@
     }
     var TF_DEF_RANGE = { '1H': 1, '4H': 3, D: 6, W: 12 };            // range เริ่มต้นเมื่อสลับ TF
     function setTF(tf, btn) {
+      var seq = ++tfSeq;                                              // ทุกปุ่มยกเลิกผลที่กำลังโหลดอยู่
       var done = function (bars) {
         setBars(tf, bars); setRangeMonths(TF_DEF_RANGE[tf]);
         markOn(tfWrap, btn); markOn(rangeWrap, rangeBtns[TF_DEF_RANGE[tf]] || null);
@@ -255,7 +263,6 @@
       if (tf === 'D') return done(daily);
       if (tf === 'W') return done(TA.resample(daily, 'W'));
       if (hourly) return done(tf === '4H' ? TA.resample(hourly, '4H') : hourly);
-      var seq = ++tfSeq;
       btn.disabled = true;
       fetchOhlc('H', 8000).then(function (d2) {
         hourly = d2.bars;
@@ -303,7 +310,7 @@
     actWrap.appendChild(mkBtn('🔍−', 'ซูมออก', function () { zoom(1.5); }));
     actWrap.appendChild(mkBtn('🔍+', 'ซูมเข้า', function () { zoom(1 / 1.5); }));
     actWrap.appendChild(mkBtn('รีเซ็ต', 'กลับมุมมองเริ่มต้น (TF D · 6 เดือน)', function () {
-      setBars('D', daily); setRangeMonths(6);
+      ++tfSeq; setBars('D', daily); setRangeMonths(6);
       markOn(tfWrap, tfWrap.children[2]); markOn(rangeWrap, rangeBtns[6]);
     }));
     var logOn = false;

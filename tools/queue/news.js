@@ -29,10 +29,12 @@ function clean(d, sym) {
     checks: list(d.checks, ['type']).map((x, i) => ({ ...x, value: num(d.checks.filter((c) => c && url(c.url))[i].value) })),
     notFound: (Array.isArray(d.notFound) ? d.notFound : []).slice(0, 6).map((x) => str(x, 160)) };
 }
-/** ค่าที่ด่านในโหมด full ต้องใช้หลักฐาน: เบตา (ใบ USD ที่มีขา DCF) · มาร์จิ้นหลังบริษัทแก้งบปีก่อน (บริสุทธิ์) */
-const needs = (doc, sec) => [...(doc.currency === 'USD' && doc.legs.some((l) => l.method === 'dcf' && l.role !== 'context') ? ['beta'] : []), ...(sec?.recast ? ['recast'] : [])];
+/** ค่าที่ด่านในโหมด full ต้องใช้หลักฐาน: เบตา (ใบ USD ที่มีขา DCF และ prep ยืนยันเบตาจากสองแหล่งไม่ได้) · มาร์จิ้นหลังบริษัทแก้งบปีก่อน (บริสุทธิ์) */
+const needs = (doc, sec, pack) => [...(doc.currency === 'USD' && !pack?.beta && doc.legs.some((l) => l.method === 'dcf' && l.role !== 'context') ? ['beta'] : []), ...(sec?.recast ? ['recast'] : [])];
 /** ค่าจาก checks[] ที่อยู่ในช่วงเป็นไปได้ | null (บริสุทธิ์) */
-const LIMIT = { beta: [0.1, 4], recast: [-100, 100] };
+const LIMIT = { beta: [0.3, 3], recast: [-100, 100] };
+/** ต่ำ/สูงผิดปกติ = สัญญาณรบกวนของหุ้นสภาพคล่องต่ำ ใช้ตั้งอัตราคิดลดไม่ได้ */
+const plausibleBeta = (x) => (Number.isFinite(x) && x >= LIMIT.beta[0] && x <= LIMIT.beta[1] ? x : null);
 const checked = (news, type) => (news?.checks || []).find((c) => c.type === type && c.url && num(c.value) != null && c.value >= LIMIT[type][0] && c.value <= LIMIT[type][1])?.value ?? null;
 function readDossier(sym, dir) {
   try { return clean(JSON.parse(fs.readFileSync(path.join(dir || newsDir(), sym + '.json'), 'utf8')), sym); }
@@ -62,7 +64,7 @@ function prepareRequest(stocks, since, today, outputDir) {
         filingsUrl: `https://data.sec.gov/submissions/CIK${id}.json`,
         factsUrl: `https://data.sec.gov/api/xbrl/companyfacts/CIK${id}.json` } : null };
   });
-  fs.writeFileSync(evidence, JSON.stringify({ since, asOf: today, stocks: records }, null, 2) + '\n');
+  fs.writeFileSync(evidence, JSON.stringify({ since, asOf: today, stocks: records }) + '\n');
   return `Collect the missing facts for these stocks since ${since}, as of ${today}: ${stocks.map((s) => s.sym).join(', ')}.
 Read the shared evidence file once: ${evidence}
 Handle this batch yourself in one session and use each stock's own date range from the packet. Reuse sourced facts and keep one list of URLs already seen across the batch. Search only unresolved facts or updates after prior coverage. Open a document at most once and reuse what you read for every relevant stock and question.
@@ -85,4 +87,4 @@ async function searchAll(stocks, since, opts) {
     return { sym: s.sym, ok: !!d, err: d ? null : r.err || 'ตอบไม่ใช่ JSON', cost: weigh(r.usage), sec: r.sec, turns: r.turns };
   });
 }
-module.exports = { FORMAT, RULES, clean, load, readDossier, isFresh, needs, checked, prepareRequest, searchAll, newsDir };
+module.exports = { FORMAT, RULES, clean, load, readDossier, isFresh, needs, checked, plausibleBeta, prepareRequest, searchAll, newsDir };

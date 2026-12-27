@@ -63,6 +63,7 @@ async function fromYahoo(ysym) {
     price: raw(fd.currentPrice), epsTTM: raw(ks.trailingEps), epsFwd: raw(ks.forwardEps),
     pe: raw(sd.trailingPE), fwdPE: raw(sd.forwardPE), divYield: raw(sd.dividendYield),
     target: raw(fd.targetMeanPrice), analysts: raw(fd.numberOfAnalystOpinions),
+    beta: raw(sd.beta) ?? raw(ks.beta),
     lo52: raw(sd.fiftyTwoWeekLow), hi52: raw(sd.fiftyTwoWeekHigh), roe: raw(fd.returnOnEquity),
   };
 }
@@ -126,7 +127,7 @@ function stockAnalysisClose(quote, market, expected) {
 // ---------- แหล่งเสริม 1: /statistics/ = หุ้นคงเหลือจริง + market cap (คนละนิยามกับแถว Shares ใน [3]) ----------
 // payload เป็น devalue เหมือนหน้าอื่น แต่ค่าอยู่ในการ์ด {id,title,value,hover} — hover = เลขเต็มไม่ปัด
 // ("46,044,477" ขณะ value="46.04M") ⇒ ใช้ hover เป็นหลัก
-const STAT_IDS = { sharesout: 'sharesOut', sharesOutClass: 'sharesOutClass', marketcap: 'marketCap' };
+const STAT_IDS = { sharesout: 'sharesOut', sharesOutClass: 'sharesOutClass', marketcap: 'marketCap', beta: 'beta' };
 function statNum(s) {
   if (typeof s === 'number') return Number.isFinite(s) ? s : null;
   if (typeof s !== 'string') return null;
@@ -414,6 +415,14 @@ function statsLines(stats, statsErr, tableShares, capFires) {
   return out;
 }
 
+/** [2d] เบตา 5 ปีรายเดือนจาก 2 แหล่งที่ดึงอยู่แล้ว — ต่างกันเกิน 0.15 หรือมีแหล่งเดียว = ไม่พิมพ์ `beta=` (โค้ดคิวใช้เฉพาะค่าที่สองแหล่งตรงกัน) (บริสุทธิ์) */
+function betaLine(yahoo, sa) {
+  const ok = (x) => Number.isFinite(x) && x > 0, a = ok(yahoo), b = ok(sa);
+  if (!a && !b) return null;
+  const shown = `Yahoo ${a ? yahoo.toFixed(2) : '-'} · StockAnalysis ${b ? sa.toFixed(2) : '-'}`;
+  return a && b && Math.abs(yahoo - sa) <= 0.15 ? `[2d] beta=${((yahoo + sa) / 2).toFixed(2)} (5 ปีรายเดือน · ${shown})` : `[2d] เบตายืนยันไม่ได้ (${shown})`;
+}
+
 // ปันผล: yield ของ vendor มัก reconcile ไม่ลงตัว — ★ ไม่แปลงหน่วยให้เงียบ ๆ พิมพ์ค่าที่ vendor ส่งมาตรง ๆ แล้วให้คนตัดสิน
 function yieldLine(dps, price, yDivYieldRaw, saYield) {
   if (!(dps > 0) || !(price > 0)) return null;
@@ -686,6 +695,8 @@ async function main() {
   // ★ ต้องคำนวณ capLine ก่อนพิมพ์บรรทัด Market Cap ของ statsLines — ไม่งั้นสองบรรทัดสั่งขัดกันเอง (ข้อ 3)
   const capMsg = capLine(stats, sPrice || (y && y.price), s && s.info);
   for (const line of statsLines(stats, statsErr, table.shares, !!capMsg)) console.log(line);
+  const bl = betaLine(y && y.beta, stats && stats.beta && stats.beta.num);
+  if (bl) console.log(bl);
   // กับดักเชิงกล (WS9(a)) — entity mismatch (6O) + SA market cap ล้าหลัง quote ของตัวเอง — WARN เท่านั้น ไม่เปลี่ยน exit code
   for (const l of [entityMismatchLine(table, stats), capMsg]) if (l) console.log(l);
   // [2c] epsFwd ของ Yahoo อยู่ปีงบไหน — currentFY = ปีงบที่ปิดแล้วจากตาราง [3] (แหล่งเดียวกับที่ worker อ่าน)
@@ -713,7 +724,7 @@ async function main() {
   printFinancialTable(finPages, finErr);
 }
 
-module.exports = {
+module.exports = { betaLine,
   stockAnalysisClose,
   statsFromPayload, statNum, tableEpsTTM, epsTableLine, epsReconcile, epsBasisNote, statsLines, yieldLine,
   // cookie/crumb ของ Yahoo — tools/earnings-calendar.js ใช้ต่อ (ขอครั้งเดียวต่อรอบ)

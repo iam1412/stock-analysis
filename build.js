@@ -349,7 +349,7 @@ function injectFooterCopyright(html) {
 
 // inject config + script TA เฉพาะรายงานแบบ template ใน dist (source ยัง content-only)
 // currency มาจาก stock-meta (ISO) · dec = ทศนิยมราคา (THB 2 ตำแหน่ง, ราคา<1 = 4)
-function injectTA(html, symbol, rd, meta, taAsset) {
+function injectTA(html, symbol, rd, meta, taAsset, deal) {
   if (!rd) return html;                       // รายงาน legacy (ไม่มี report-data) → ข้าม
   const cur = meta && meta.currency === 'THB' ? 'THB' : 'USD';
   // rd ที่นี่เป็น report-data ดิบจาก parseJsonScript (ไม่ผ่าน validateReportData เสมอ) — v2 ไม่มี gauge.cur
@@ -358,7 +358,7 @@ function injectTA(html, symbol, rd, meta, taAsset) {
   const px = (RV.isV2(rd) ? (rd.values && rd.values.px) : (rd.gauge && rd.gauge.cur)) || 0;
   const dec = px && px < 1 ? 4 : 2;
   const t = { ...THEME_DEFAULTS, ...(rd.theme || {}) };
-  const cfg = { sym: symbol, cur, fv: rd.fv, accent: t.accent, accentDark: t.accentDark, dec };
+  const cfg = { sym: symbol, cur, fv: rd.fv, accent: t.accent, accentDark: t.accentDark, dec, ...(deal ? { deal: true } : {}) };
   // escape '<' กัน </script>/<!-- breakout — เป็นชั้นสอง: allowlist ใน validateReportData กัน '<'/'>' ที่ต้นทางแล้ว
   // แต่ injectTA รับ rd ดิบจาก parseJsonScript ซึ่ง "ไม่ผ่าน validate" ถ้าไฟล์ไม่มี marker TEMPLATE (expandReport = identity)
   const cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
@@ -392,7 +392,7 @@ function injectViewVoteScript(html, symbol) {
     `function setVote(v){try{v?localStorage.setItem(lk,v):localStorage.removeItem(lk)}catch(e){}}` +
     `var vote=getVote();` +
     `function hi(){if(lb)lb.className="vbtn"+(vote==="like"?" on":"");if(db)db.className="vbtn"+(vote==="dislike"?" on":"")}` +
-    `function fill(d){if(!d)return;` +
+    `function fill(d){if(!d||d.error)return;` +
     `if(typeof d.count==="number"&&num){num.textContent=d.count.toLocaleString();if(box)box.hidden=false;}` +
     `if(typeof d.likes==="number"&&ln)ln.textContent=d.likes.toLocaleString();` +
     `if(typeof d.dislikes==="number"&&dn)dn.textContent=d.dislikes.toLocaleString();` +
@@ -469,14 +469,14 @@ function injectSectionNav(html) {
 
 // แทรก meta สำหรับ Social share card (Open Graph + Twitter) + description + canonical เข้า <head>
 // — ฉีดเฉพาะใน dist/ (ต้นฉบับ reports/ ไม่แตะ) · ใช้ content="https://…" (gate สแกนเฉพาะ href/src จึงไม่โดนแฟลก)
-//   canonical ใช้ relative (/SYM) กัน gate เข้าใจผิดว่าเป็น external resource
+//   canonical = URL เต็มของโดเมนหลัก — แบบ relative ทำให้ www/workers.dev อ้างตัวเองเป็นต้นฉบับ (check-site อนุญาตโดเมนนี้แล้ว)
 function injectShareMeta(html, r) {
   const cleanUrl = SITE_ORIGIN + '/' + encodeURIComponent(r.symbol); // /<SYM> (clean URL)
   const desc =
     `วิเคราะห์หุ้น ${r.name} (${r.symbol}) — มูลค่าที่เหมาะสม (Fair Value), Margin of Safety, ` +
     `จุดเข้าซื้อ และผลตอบแทนคาดการณ์ · ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน`;
   const tags = [
-    `<link rel="canonical" href="/${escAttr(r.symbol)}">`,
+    `<link rel="canonical" href="${escAttr(cleanUrl)}">`,
     `<meta name="description" content="${escAttr(desc)}">`,
     `<meta property="og:type" content="article">`,
     `<meta property="og:site_name" content="Stock Analysis">`,
@@ -526,13 +526,7 @@ function renderTagRow(html, { symbol, market, tagData, vocab }) {
   const m = html.match(TAG_RUN_RE);
   if (!m) return html;
   const spans = [...m[0].matchAll(/<span class="tag">([^<]*)<\/span>/g)].map((x) => x[1]);
-  // 3 span = รายงานเดิม (ตลาด+sector+niche) · 1 span = skeleton ใหม่ (ตลาดอย่างเดียว)
-  // จำนวนอื่น = โครงที่ยังไม่รู้จัก → ไม่แตะ แต่ต้อง log ไว้ ไม่งั้นรายงานที่ tag ถูกต้องแต่ไม่ขึ้นชิป
-  // จะเงียบหายไปโดยไม่มีอะไรจับได้เลย (gate ไม่ครอบเคสนี้)
-  if (spans.length !== 3 && spans.length !== 1) {
-    log(`renderTagRow: ${symbol} มี ${spans.length} span (ต้องการ 3 หรือ 1) — ข้าม ไม่ต่อชิป`);
-    return html;
-  }
+  // span แรก = ตลาดเสมอ · ที่เหลือ (sector/niche กี่ป้ายก็ได้) ถูกแทนด้วยชิปที่ลิงก์ไปหน้าธีม
   const slugs = tagData ? tagData.tags[symbol] || [] : [];
   // สร้างชิปก่อนตัดสินใจ — ถ้าไม่มี tag เลย "หรือ" slug ทุกตัวหายจาก vocab (version drift/slug ถูกลบ/เปลี่ยนชื่อ)
   // ก็คืน html เดิมทั้งแถวเหมือนกัน (คงป้าย free-text เดิมไว้ ดีกว่าทำข้อมูลหาย) — gate E40 เป็นตัวฟ้องแทน
@@ -724,7 +718,7 @@ if (fs.existsSync(REPORTS_DIR)) {
     rec.accentDark = bt.effectiveHex(_th.accentDark, '#ffffff');
     // expandReport: source แบบ template (content-only) → inject โครงที่ใช้ร่วม ; source เก่า → identity (ไม่เปลี่ยน)
     // injectTA ครอบผลลัพธ์สุดท้าย เพิ่ม __TA_CFG__ + <script src="/assets/ta-*.js"> เฉพาะใน dist (เหมือน decorateReport)
-    fs.writeFileSync(path.join(OUT, file), injectTA(decorateReport(deal ? DN.clearMeta(expandReport(DN.applyDeal(content, deal, symbol)), symbol) : expandReport(content), rec), symbol, rd, meta, TA_ASSET)); // hash อิงต้นฉบับ, share meta+footer+ตัวนับ+TA ใส่เฉพาะใน dist
+    fs.writeFileSync(path.join(OUT, file), injectTA(decorateReport(deal ? DN.clearMeta(expandReport(DN.applyDeal(content, deal, symbol)), symbol) : expandReport(content), rec), symbol, rd, meta, TA_ASSET, !!deal)); // hash อิงต้นฉบับ, share meta+footer+ตัวนับ+TA ใส่เฉพาะใน dist
     log('report:', file, updated === nowISO ? '(updated)' : '');
   }
 } else {
@@ -1191,12 +1185,13 @@ const searchScript = reports.length ? `
         if (m === 'updated') {
           var ub = sortbar.querySelector('[data-sort="updated"]'); if (ub) ub.click();
         } else {
+          var cleared = false;
           [].slice.call(sortbar.querySelectorAll('.sortbtn.on')).forEach(function (b) {
             var bk = b.getAttribute('data-sort');
-            if (isMetric(bk) && bk !== m) b.click();          // ล้าง composite member อื่นออกก่อน (exclusive)
+            if (isMetric(bk) && bk !== m) { b.click(); cleared = true; }          // ล้าง composite member อื่นออกก่อน (exclusive)
           });
-          var mb = sortbar.querySelector('[data-sort="' + m + '"]');
-          if (mb) mb.click();                                 // toggle m เอง — คลิกซ้ำหัวเดิม = ปิด กลับไป "ล่าสุด"
+          var mb = sortbar.querySelector('[data-sort="' + m + '"]'), was = [].slice.call(sortbar.querySelectorAll('.sortbtn.on'));
+          if (mb && !(cleared && was.indexOf(mb) >= 0)) mb.click();                                 // toggle m เอง — คลิกซ้ำหัวเดิม = ปิด กลับไป "ล่าสุด"
         }
         syncThead();
       });
@@ -1454,7 +1449,7 @@ const indexHtml = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stock Analysis — รวมรายงานวิเคราะห์หุ้น</title>
 <meta name="description" content="รวมรายงานวิเคราะห์หุ้น (Fair Value, Margin of Safety, จุดเข้าซื้อ)">
-<link rel="canonical" href="/">
+<link rel="canonical" href="${SITE_ORIGIN}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stock Analysis">
 <meta property="og:locale" content="th_TH">

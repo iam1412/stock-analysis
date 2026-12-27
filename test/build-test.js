@@ -334,9 +334,10 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const oNone = b.renderTagRow(row(['NYSE: ZZZ', 'Sector เดิม', 'Niche เดิม']), { symbol: 'ZZZ', market: 'US', tagData, vocab });
   ok(oNone.includes('Sector เดิม') && oNone.includes('Niche เดิม'), 'renderTagRow: ไม่มี entry → คงป้ายเดิม ไม่ throw');
 
-  // จำนวน span ผิดแบบ → ไม่แตะ
+  // จำนวนป้ายเดิมกี่ป้ายก็ได้ → ป้ายแรกเป็นตลาด ที่เหลือแทนด้วยชิปธีม (เดิม 14 ใบไม่มีลิงก์ธีม)
   const o2 = b.renderTagRow(row(['NASDAQ: LITE', 'a']), { symbol: 'LITE', market: 'US', tagData, vocab });
-  ok(o2.includes('>a<'), 'renderTagRow: 2 span (โครงไม่รู้จัก) → ไม่แตะ');
+  ok(!o2.includes('>a<') && o2.includes('href="/tag/') && o2.includes('NASDAQ: LITE'), 'renderTagRow: 2 span → ตลาด + ชิปธีม');
+  ok(b.injectTA("<body></body>", 'NSC', { fv: 1, theme: {}, gauge: { cur: 1 } }, { currency: 'USD' }, 'assets/ta-abc123.js', true).includes('"deal":true'), 'injectTA: หุ้นมีดีล → บอกกราฟไม่ให้วาดเส้น MOS');
 
   // idempotent
   const twice = b.renderTagRow(out, { symbol: 'LITE', market: 'US', tagData, vocab });

@@ -163,7 +163,8 @@ function validate(doc) {
     closed(m, 'meta', ['company', 'exchange', 'sub', 'headerTags', 'analysisDate', 'aiModel', 'sources', 'priceNote', 'sectorLine', 'themeLegacy', 'litReasons', 'migratedFrom', 'autoUpdate']);
     str(m.company, 'meta.company'); str(m.exchange, 'meta.exchange'); str(m.sub, 'meta.sub', { minLen: 10 });
     if (m.headerTags != null) strList(m.headerTags, 'meta.headerTags', 0, 3);   // ≤ 3 (Plan 4b Task 1 — ADR/dual listing)
-    if (!ISO.test(m.analysisDate || '')) E('meta.analysisDate', 'ต้องเป็น ISO YYYY-MM-DD (ค.ศ.)');
+    const ad = String(m.analysisDate || ''), adOk = ISO.test(ad) && new Date(ad + 'T00:00:00Z');
+    if (!adOk || !Number.isFinite(+adOk) || adOk.toISOString().slice(0, 10) !== ad || +ad.slice(0, 4) < 2015 || +ad.slice(0, 4) > 2100) E('meta.analysisDate', 'ต้องเป็นวันที่จริงแบบ ISO YYYY-MM-DD (ค.ศ. ไม่ใช่ พ.ศ.)');
     if (m.autoUpdate !== undefined) {
       if (isObj(m.autoUpdate)) closed(m.autoUpdate, 'meta.autoUpdate', ['fields', 'hash']);
       else E('meta.autoUpdate', 'ต้องเป็น object');
@@ -306,6 +307,7 @@ function validate(doc) {
     if (!spec) return;
     if (!isObj(leg.inputs)) return E(`${p}.inputs`, 'ต้องมี (object)');
     closed(leg.inputs, `${p}.inputs`, spec.req.concat(spec.opt));
+    if (/^ev(sales|ebitda)$/.test(leg.method) && !isNum(isObj(leg.override) ? leg.override.netDebt : undefined) && !(isObj(doc.fundamentals) && isNum(doc.fundamentals.netDebt))) E(`${p}.override.netDebt`, `วิธี ${leg.method} ต้องระบุหนี้สุทธิใน fundamentals.netDebt หรือ override (เงินสดสุทธิ = ติดลบ · ไม่มีหนี้ = 0)`);
     const live = leg.inputs.multipleSource === 'current';   // ตัวคูณสด — compute คิด ⇒ ไม่มี (และห้ามมี) inputs.multiple
     for (const k of spec.req) if (leg.inputs[k] == null && !(live && k === 'multiple')) E(`${p}.inputs.${k}`, 'ต้องมี');
     const inp = leg.inputs;
@@ -478,6 +480,10 @@ function validate(doc) {
     // Plan 4c-prep (spec §3.7 ก): EV/EBITDA ออก คู่ EBITDA ต่อหุ้น — กันทั้งสองทาง
     if (!allCells && s.exitMetric === 'evebitda' && s.driver !== 'ebitdaPerShare') E('scenarios.exitMetric', `evebitda (EV/EBITDA ออก) คูณ EBITDA ต่อหุ้น — ต้องใช้ scenarios.driver = "ebitdaPerShare" (พบ ${JSON.stringify(s.driver)})`);
     if (!allCells && s.driver === 'ebitdaPerShare' && s.exitMetric !== 'evebitda') E('scenarios.driver', `ebitdaPerShare ใช้คู่ exitMetric "evebitda" เท่านั้น (พบ ${JSON.stringify(s.exitMetric)})`);
+    // ฉากที่ราคาเป้าคิดจากสูตร: ตัวตั้งกับตัวคูณต้องนิยามเดียวกัน และ EV ต้องมีหนี้สุทธิ (ใบ migrate ที่ตรึงเป้า/ฐานของผู้เขียนไว้ไม่เข้า)
+    const PAIR = { eps: ['pe'], de: ['pe'], fre: ['pe'], ffo: ['pffo'], bvps: ['pbv'], revenuePerShare: ['ps', 'evsales'], fcfPerShare: ['pfcf'], ebitdaPerShare: ['evebitda'] };
+    if (!isMigrated(doc) && PAIR[s.driver] && ENUM.exitMetric.includes(s.exitMetric) && !PAIR[s.driver].includes(s.exitMetric) && !/^ev/.test(s.exitMetric)) E('scenarios.exitMetric', `ตัวตั้ง ${s.driver} ต้องคูณด้วย ${PAIR[s.driver].join(' หรือ ')} (พบ ${JSON.stringify(s.exitMetric)})`);
+    if (/^ev(sales|ebitda)$/.test(s.exitMetric) && !(isObj(doc.v2Display) && Array.isArray(doc.v2Display.targets)) && !(isObj(doc.fundamentals) && isNum(doc.fundamentals.netDebt))) E('fundamentals.netDebt', `ฉากออกด้วย ${s.exitMetric} ต้องระบุหนี้สุทธิ (เงินสดสุทธิ = ติดลบ · ไม่มีหนี้ = 0)`);
     // Plan 4b Task 2: exitDp = จำนวนทศนิยมที่พิมพ์ตัวคูณออก (v2 พิมพ์ 17.25x ได้) · ไม่มี = render พิมพ์ค่าดิบ / token toFixed(1) เหมือนเดิม
     if (s.exitDp != null) { num(s.exitDp, 'scenarios.exitDp', { int: true, min: 0 }); if (isNum(s.exitDp) && s.exitDp > 2) E('scenarios.exitDp', 'ต้อง 0–2'); }
     if (s.baseOverride != null) { closed(s.baseOverride, 'scenarios.baseOverride', ['value', 'why']); num(s.baseOverride.value, 'scenarios.baseOverride.value', { gt: 0 }); str(s.baseOverride.why, 'scenarios.baseOverride.why'); }

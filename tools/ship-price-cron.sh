@@ -20,6 +20,9 @@ verify() {
   node tools/check-price-cron-diff.js
 }
 
+gap="$(node -p 'require("./tools/price-sessions.js").calendarGap(Date.now()).join(", ")')"
+if [[ -n "$gap" ]]; then echo "::warning::Missing market calendar: $gap. Add it to tools/price-sessions.js before year-end."; fi
+
 for attempt in 1 2 3; do
   git fetch --no-tags origin main
   base="$(git rev-parse FETCH_HEAD)"
@@ -31,8 +34,15 @@ for attempt in 1 2 3; do
     if [[ "$missing" == 'TH US' ]]; then missing=all; fi
     cp "$PRICE_COMMIT_BODY" "$RUNNER_TEMP/first-price-body.txt"
     sleep 20
-    PRICE_MARKET="$missing" PRICE_COMMIT_BODY="$RUNNER_TEMP/retry-price-body.txt" node tools/update-prices.js --write
-    cat "$RUNNER_TEMP/first-price-body.txt" "$RUNNER_TEMP/retry-price-body.txt" > "$PRICE_COMMIT_BODY"
+    cp "$PRICE_MISSING_MARKETS" "$RUNNER_TEMP/first-missing.txt"
+    # The first pass already holds good prices. A failed retry must not discard them.
+    if PRICE_MARKET="$missing" PRICE_COMMIT_BODY="$RUNNER_TEMP/retry-price-body.txt" node tools/update-prices.js --write; then
+      cat "$RUNNER_TEMP/first-price-body.txt" "$RUNNER_TEMP/retry-price-body.txt" > "$PRICE_COMMIT_BODY"
+    else
+      echo '::warning::Retry for missing quotes failed. Publishing the first pass.'
+      cp "$RUNNER_TEMP/first-price-body.txt" "$PRICE_COMMIT_BODY"
+      cp "$RUNNER_TEMP/first-missing.txt" "$PRICE_MISSING_MARKETS"
+    fi
   fi
   if [[ -s "$PRICE_MISSING_MARKETS" ]]; then
     echo "::warning::Partial close refresh. Missing quotes in $(cat "$PRICE_MISSING_MARKETS")."
