@@ -1,6 +1,6 @@
 # Stock Analysis — Project Rules
 
-รีโปนี้เก็บ **รายงานวิเคราะห์หุ้น** เป็นไฟล์ HTML → build เป็นเว็บ static → deploy อัตโนมัติบน **Cloudflare Workers (Static Assets)** ผ่านการเชื่อม GitHub
+รีโปนี้เก็บ **รายงานวิเคราะห์หุ้น** เป็นไฟล์ JSON (v3) → build เป็นเว็บ static → deploy อัตโนมัติบน **Cloudflare Workers (Static Assets)** ผ่านการเชื่อม GitHub
 
 > **ไฟล์นี้ถูก inject ให้ทั้ง session หลัก (controller) และ subagent (worker)** (วัดจริงทั้งทาง Agent tool และ workflow `analyze-wave` — ได้ทั้ง CLAUDE.md และ MEMORY.md เหมือนกัน) · หัวข้อที่ติดป้าย **[controller]** เป็นงานของ session หลักเท่านั้น **worker ห้ามทำตาม** (worker ยึด `_template/agent-prompt.md` + stock-analyzer SKILL.md · โดยเฉพาะ: worker ห้าม push · ห้ามเขียน tags.json · ห้ามเรียก skill `stock-controller`) · หัวข้อไม่ติดป้าย = ใช้ทั้งสองบทบาท
 
@@ -11,8 +11,7 @@
 ## 1. โครงสร้างโฟลเดอร์
 
 ```
-reports/<SYMBOL>.html   # ★ ต้นฉบับรายงาน — 1 ไฟล์ = 1 หุ้น (พิมพ์ใหญ่)
-reports/<SYMBOL>.json   # ★ ต้นฉบับใบ v3 (ใบใหม่ตั้งแต่ Plan 2c) — เขียนโดย tools/report.js เท่านั้น
+reports/<SYMBOL>.json   # ★ ต้นฉบับรายงาน (v3) — 1 ไฟล์ = 1 หุ้น (พิมพ์ใหญ่) เขียนผ่าน tools/report.js เท่านั้น
 _template/              # skeleton-{th,us}.html, dashboard.css, engine.js, agent-prompt.md
 build.js                # สแกน reports/ → index.html + reports.json → flatten ลง dist/
 reports.json            # manifest (build เขียนเอง, committed) ห้ามแก้มือ
@@ -89,7 +88,7 @@ Co-Authored-By: <ป้าย ai-model ในใบ> <noreply@anthropic.com>
 
 ## 6. Build & Deploy
 
-- **Build:** `npm run build` (= `node build.js`) — ไม่มี dependency, Node ≥20.19
+- **Build:** `npm run build` (= `node build.js` · บน Cloudflare รัน `npm run verify` ก่อน ไม่ผ่าน = ไม่ deploy) — ไม่มี dependency, Node ≥20.19
 - **Deploy:** Cloudflare รัน build + `wrangler deploy` อัตโนมัติเมื่อ push เข้า `main` · เว็บนี้เป็น **Worker (Static Assets)** ไม่ใช่ Pages — อย่าใช้ `wrangler pages deploy` (ดู `DEPLOY.md`)
 
 ---

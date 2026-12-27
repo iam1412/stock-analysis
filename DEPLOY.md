@@ -11,11 +11,11 @@
 
 ```
 stock-analysis/
-├─ reports/            ← วางไฟล์รายงานหุ้นแต่ละตัวไว้ที่นี่ (content-only template)
-│  ├─ GOOGL.html
+├─ reports/            ← ต้นฉบับรายงาน 1 หุ้น = 1 ไฟล์ JSON (เขียนผ่าน tools/report.js เท่านั้น)
+│  ├─ GOOGL.json
 │  └─ ...
-├─ _template/          ← โครงร่วม (dashboard.css, engine.js) + skeleton-{th,us}.html — build inject ตอน expand
-├─ build.js            ← สคริปต์ build (expand template + สร้าง index + screener + เครดิตโมเดล + inject ตัวนับวิว)
+├─ _template/          ← โครงร่วม (v3/render.js, dashboard.css, engine.js) — build ใช้สร้างหน้า HTML
+├─ build.js            ← สคริปต์ build (render รายงาน + สร้าง index + screener + เครดิตโมเดล + inject ตัวนับวิว)
 ├─ reports.json        ← manifest (committed — เก็บ hash/วันที่อัปเดต) ห้ามแก้มือ
 ├─ package.json        ← npm run build / verify
 ├─ wrangler.toml       ← Worker + [assets] directory = "./dist" + DO + D1 + rate limit
@@ -24,19 +24,19 @@ stock-analysis/
 ├─ _headers            ← HTTP headers
 ├─ static/             ← og.png / og.svg (social card)
 ├─ test/               ← quality gate (check-reports, build-test, engine-exec, skeleton-test, check-site)
-├─ tools/              ← migrate.js, brandtheme.js ฯลฯ
+├─ tools/              ← report.js, queue.js, update-prices.js ฯลฯ
 ├─ .githooks/pre-push  ← บล็อก push ถ้า gate ไม่ผ่าน (เปิดใช้: git config core.hooksPath .githooks)
 └─ dist/               ← ผลลัพธ์ build (gitignore — Cloudflare สร้างเอง)
 ```
 
 ## build.js ทำอะไร
 
-1. สแกนไฟล์รายงาน `reports/<SYMBOL>.html` ทั้งหมด แล้ว **expand template** (inject `_template/dashboard.css` + `engine.js`)
-2. ติดตามวันที่อัปเดตผ่าน `reports.json` (เนื้อหาวิเคราะห์เปลี่ยน → ประทับเวลาใหม่; เปลี่ยนแค่ meta `ai-model`/`stock-meta` ไม่นับ)
+1. อ่านรายงาน `reports/<SYMBOL>.json` ทั้งหมด คำนวณ FV/MOS แล้ว render เป็น HTML (`_template/v3/render.js` + `dashboard.css` + `engine.js`)
+2. ติดตามวันที่อัปเดตผ่าน `reports.json` (เนื้อหาวิเคราะห์เปลี่ยน → ประทับเวลาใหม่; เปลี่ยนแค่ราคาหรือชื่อโมเดลไม่นับ)
 3. สร้างหน้า `index.html` (เรียงหุ้นที่อัปเดตล่าสุดขึ้นก่อน) — ดึง `stock-meta` ของแต่ละไฟล์ไปทำ **screener** (ปุ่มเรียง MOS/Upside/P-E/Yield/ROE + ป้าย "จุดเด่น"/มงกุฎ) + แทนเครดิตโมเดล AI ใน footer (จาก meta `ai-model`) + inject สคริปต์ตัวนับวิว/ไลก์
 4. คัดลอกรายงานแบบ **flatten** ลง `dist/` (`/<SYMBOL>.html` และ `/<SYMBOL>`) + คัดลอก `_headers` + เขียน `dist/reports.json`
 
-> **เพิ่มหุ้นใหม่:** วางไฟล์ `reports/<SYMBOL>.html` แล้ว push — หน้า index อัปเดตเองตอน build (ปรับจำนวนหุ้น/หน้าได้ที่ `PAGE_SIZE` ใน `build.js`, ค่าเริ่มต้น 12)
+> **เพิ่มหุ้นใหม่:** ทำตาม [README](README.md) หัวข้อ "เพิ่มหุ้นใหม่" — หน้า index อัปเดตเองตอน build (ปรับจำนวนหุ้น/หน้าได้ที่ `PAGE_SIZE` ใน `build.js`, ค่าเริ่มต้น 12)
 
 ## URL หลัง deploy
 
@@ -53,14 +53,14 @@ npm run build      # หรือ: node build.js
 open dist/index.html
 ```
 
-ไม่ต้องติดตั้ง dependency ใด ๆ (ใช้แค่ Node.js ≥ 18)
+ไม่ต้องติดตั้ง dependency ใด ๆ (ใช้แค่ Node.js ≥ 20.19)
 
 ## Quality gate ก่อน push (บังคับ)
 
-`push → main` คือสิ่งที่ trigger ให้ Cloudflare deploy → **ต้องผ่าน gate ก่อนเสมอ**:
+`push → main` คือสิ่งที่ trigger ให้ Cloudflare deploy · บน Cloudflare `npm run build` จะรัน `npm run verify` ก่อน ไม่ผ่าน = ไม่ deploy → **ตรวจในเครื่องให้ผ่านก่อนเสมอ**:
 
 ```bash
-npm run verify     # 11 ขั้น: update-prices-test → dead-ticker-test → check-reports → self-test → ohlc-test → ta-engine-test → build → build-test → engine-exec → skeleton-test → check-site
+npm run verify     # รายการขั้นทั้งหมดอยู่ใน README หัวข้อ Quality gate
 ```
 
 เปิด git pre-push hook (ครั้งเดียวต่อ clone) ให้บล็อก `git push` อัตโนมัติถ้า gate ไม่ผ่าน:

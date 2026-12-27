@@ -1,25 +1,33 @@
 # 📊 Stock Analysis
 
-รวม **รายงานวิเคราะห์หุ้น** (Fair Value, Margin of Safety, จุดเข้าซื้อ, ผลตอบแทนคาดการณ์)
-เป็นเว็บ static (1 หุ้น = 1 ไฟล์ HTML) + **screener เรียง/คัดกรองด้วย MOS · P/E · Yield · ROE · Upside** (เรียงฝั่ง client, 0 request)
-\+ **ป้ายไฮไลต์ "จุดเด่น" อัตโนมัติต่อหุ้น** (เลือก metric ที่เด่นสุด + มงกุฎให้ตัวที่ดีสุดในกลุ่ม — คำนวณตอน build)
-\+ **รายงานแบบ content-only template** (โครง CSS/กราฟใช้ร่วมใน `_template/` inject ตอน build — เล็กลง ~45%) + **สีแบรนด์เฉพาะตัวทุกหุ้น** (เลือกตามลักษณะหุ้น)
-\+ **GUI แบบ brand-forward** (ส.ค. 2569 — ดู [DESIGN.md](DESIGN.md)): สีแบรนด์คุมทั้งหน้ารายงานผ่านโทเคนสีที่ derive ตอน build · หน้าแรกไทล์สี ⇄ ตาราง (สลับได้, เรียงจากหัวคอลัมน์ได้) · การ์ดสถิติบน header เป็นปุ่มกรองตลาดในตัว · การ์ดสถิติหน้ารายงาน (👁 วิว + 👍/👎 กดโหวตได้ + อัปเดตแบบ "1d ago") · section nav sticky + scroll-spy
-\+ **กราฟ TA แบบ TradingView** (แท่งเทียน + volume + EMA 7/30/200 + RSI + เส้น FV/MOS · toolbar เปลี่ยน TF/ซูม/log scale/บันทึกรูป — inject ตอน build ไม่แตะไฟล์รายงาน)
-\+ **ราคา + กราฟ + วันที่ราคา อัปเดตอัตโนมัติทุกวัน** (GitHub Actions cron — script deterministic ไม่มี LLM · ตัวที่ขยับแรงเข้าคิว re-analysis)
-\+ **ระบบนับยอดวิว / 👍👎 แบบนับเป๊ะทั่วโลกด้วย Durable Object** — deploy อัตโนมัติบน Cloudflare Workers
+เว็บรวม **รายงานวิเคราะห์หุ้นไทยและสหรัฐฯ** ที่ [gaohoon.com](https://gaohoon.com/) แต่ละใบบอกมูลค่าเหมาะสม (Fair Value) ส่วนเผื่อความปลอดภัย (MOS) จุดเข้าซื้อ และผลตอบแทนคาดการณ์ 3 ปี
+
+- **ต้นฉบับ 1 หุ้น = 1 ไฟล์ JSON** (`reports/<SYMBOL>.json`) เก็บข้อเท็จจริง สมมติฐาน และข้อความ ส่วน FV, MOS, P/E และตัวเลขที่ผูกกับราคา `build` คำนวณให้ทั้งหมด
+- **หน้าแรก** ค้นหา กรองตลาดและธีม เรียงตาม MOS · P/E · Yield · ROE · Upside ได้ในเบราว์เซอร์ พร้อมป้ายจุดเด่นรายหุ้น
+- **กราฟแท่งเทียน** พร้อม EMA, RSI และเส้นมูลค่า
+- **ราคาอัปเดตเองทุกวัน** ด้วยสคริปต์ที่ไม่ใช้ AI
+- **บทวิเคราะห์อัปเดตผ่านคิว** โค้ดเตรียมตัวเลขและตรวจผล AI ทำเฉพาะส่วนที่ต้องใช้ดุลพินิจ เพื่อลด Token
+- **ยอดเข้าชมและโหวต** นับด้วย Cloudflare Durable Object ตัวเดียวทั้งเว็บ
 
 > ⚠️ ข้อมูลทั้งหมดเพื่อการศึกษาเท่านั้น **ไม่ใช่คำแนะนำการลงทุน**
 
-## 🔗 เว็บไซต์
+| หน้า | ที่อยู่ |
+|---|---|
+| หน้ารวม | `https://gaohoon.com/` |
+| รายงานรายหุ้น | `https://gaohoon.com/GOOGL` หรือ `/GOOGL.html` |
+| รายชื่อหุ้นทั้งหมด (JSON) | [`/reports.json`](reports.json) |
 
-```
-https://gaohoon.com/          → หน้ารวมรายงาน
-https://gaohoon.com/GOOGL     → รายงาน GOOGL
-https://gaohoon.com/GOOGL.html
-```
+## 🚦 เริ่มใช้งานเร็ว
 
-API/manifest รายชื่อหุ้นทั้งหมด: [`/reports.json`](reports.json)
+ต้องมี Node ≥ 20.19 งาน build และ test ไม่ต้องติดตั้ง dependency
+
+```bash
+npm run build            # สร้างเว็บลง dist/ (โฟลเดอร์นี้ห้ามแก้มือ)
+open dist/index.html     # ดูหน้า static (ตัวนับ = 0 และกราฟเป็นแบบ SVG เพราะ /api/* ไม่ทำงาน)
+npm install && npm run dev   # wrangler dev ใช้เมื่อต้องทดสอบตัวนับ โหวต หรือกราฟแท่งเทียน
+npm run verify           # ★ ชุดตรวจครบ ต้องผ่านก่อน push
+git config core.hooksPath .githooks   # เปิด pre-push hook ครั้งเดียวต่อ clone
+```
 
 ## 📁 โครงสร้าง
 
@@ -27,43 +35,35 @@ API/manifest รายชื่อหุ้นทั้งหมด: [`/reports.
 
 ```
 # ── ข้อมูล ──
-reports/<SYMBOL>.html   # ★ ต้นฉบับรายงาน 1 ไฟล์ = 1 หุ้น (พิมพ์ใหญ่) — content-only: เนื้อหา 8 section + report-data (กราฟ/gauge/ธีม)
-reports.json            # manifest (build เขียนเอง — วันที่วิเคราะห์/freshHash) ห้ามแก้มือ · price-flags.json = คิวหุ้นรอ re-analysis จาก cron ราคา
-tags.json               # แท็กธีม symbol → slug — tools/tag-apply.js เป็นทางเข้าเดียวที่เขียน · tags-vocab.json = คลังคำที่อนุมัติ
+reports/<SYMBOL>.json   # ★ ต้นฉบับรายงาน (v3) เขียนผ่าน tools/report.js คิว หรือ cron เท่านั้น มีลายเซ็น _sig ห้ามแก้มือ
+reports.json            # รายชื่อและวันที่อัปเดต build เขียนเอง ห้ามแก้มือ
+price-flags.json        # คิวหุ้นที่ราคาขยับแรงหรือข้อมูลน่าสงสัย · price-refresh-state.json = รอบราคาที่ตรวจแล้ว
+deals.json              # หุ้นที่มีดีลซื้อกิจการค้างอยู่ หน้าเว็บแสดงป้ายดีลแทน MOS จนกว่าจะลบรายการ
+tags.json               # ธีมของแต่ละหุ้น เขียนผ่าน tools/tag-apply.js เท่านั้น · tags-vocab.json = คำที่ใช้ได้
 
-# ── โครงใช้ร่วม: inject ตอน build ไม่แตะไฟล์รายงาน ──
-_template/              # skeleton-{th,us}.html = จุดตั้งต้นรายงานใหม่ · dashboard.css · fonts.css · engine.js · agent-prompt.md (prompt แม่แบบ worker)
-                        #   ta-engine.js (คำนวณ TA) + ta-chart.js (glue) · vendor/ = lightweight-charts v5.2.0 (Apache-2.0, ไม่พึ่ง CDN)
-fonts/ static/          # Sarabun + IBM Plex Mono self-host (+OFL) / og.png · og.svg (พรีวิวตอนแชร์ลิงก์)
+# ── หน้าเว็บ ──
+build.js                # อ่าน reports/ → หน้า HTML + index + reports.json ลง dist/
+_template/              # v3/render.js · dashboard.css · engine.js · ta-engine.js + ta-chart.js · vendor/ (lightweight-charts)
+                        #   skeleton-{th,us}.html = โครงรุ่นเก่า (v2) ที่ชุดทดสอบยังใช้
+fonts/ static/          # Sarabun + IBM Plex Mono / รูปตอนแชร์ลิงก์
+src/worker.js ohlc.js   # /api/* ตัวนับ โหวต และข้อมูลกราฟ
+wrangler.toml _headers schema.sql   # ตั้งค่า Cloudflare / HTTP headers / ตาราง D1 สำรอง
 
-# ── build + runtime ──
-build.js                # expandReport + injectTA + section nav/การ์ดสถิติ header + index.html + reports.json → flatten ลง dist/ (⚠️ dist/ = gitignore ห้ามแก้มือ)
-src/worker.js src/ohlc.js     # Worker (route /api/* + rate-limit + Durable Object ตัวนับ) / Yahoo chart JSON → แท่งเทียน
-wrangler.toml _headers schema.sql migrate-votes.sql   # Cloudflare Workers + Static Assets + DO / HTTP headers / ตาราง D1 + migration โหวต
+# ── เครื่องมือ ──
+tools/report.js         # สร้างและแก้รายงาน: init · export · save · show · diff
+tools/v3/               # สคีมา การคำนวณ FV/MOS และตัวตรวจข้อความของใบ v3
+tools/queue.js queue/   # คิววิเคราะห์: preflight · prep · news · fast · full · postcheck · ship · status
+tools/prep-stock.js     # ดึงราคา/งบและเทียบ 2 แหล่ง · fetch-facts.js · fetch-fundamentals.js · median-multiples.js
+tools/update-prices.js  # อัปเดตราคา · price-sessions.js (ปฏิทินตลาด) · ship-price-cron.sh (ขั้นตอนของ cron)
+tools/dead-ticker-canary.js   # หาหุ้นที่ถูกเพิกถอนหรือเปลี่ยนชื่อ · symbol-map.json = ชื่อใหม่ที่ประกาศแล้ว
+tools/pick-brand.js     # สีประจำหุ้น → seeds.json
+tools/gen-docs.js       # เติมตัวเลขในเอกสารจากโค้ด (ช่วงที่มี marker gen:)
 
-# ── tools/ = CLI + library ของเครื่องมือทั้งหมด ──
-prep-stock.js     # pre-fetch + CROSS-VERIFY ราคา/EPS 2 แหล่ง (exit 2 = ขัดกัน หยุด) · fetch-facts.js · fetch-fundamentals.js · median-multiples.js · earnings-calendar.js
-update-prices.js  # cron ราคา (patch + freeze) · preserve-dates.js · price-date.js · dead-ticker-canary.js · flags-issue-body.js
-queue.js + queue/ # runbook เคลียร์คิว price-flags — คำสั่ง: preflight · prep · postcheck · ship · status (โมดูลใน queue/: triage · state · market · footer-date)
-report-meta.js    # เจ้าของ regex ของบล็อกในรายงาน · report-values.js (schema v2) · derived-values.js · apply-edits.js · keep-map.js · field-manifest.js
-pick-brand.js     # สีแบรนด์ → seeds.json · brandtheme.js · brand-colors.md · fix-contrast.js · tag-apply.js + tag-lib.js (ทางเข้าเดียวที่เขียน tags.json)
-migrate.js        # HTML เก่า → template · migrate-v2.js = v1 → report-data.values · migrate-annual-chg.js
-gen-docs.js       # generate ตัวเลข/ตารางในเอกสารจากโค้ด (เจ้าของ marker gen:) · spotcheck.js · lockfile.js · analysis-age.js · symbol-map.json
-
-# ── quality gate + CI ──
-test/                   # เทสทุกชั้นของ gate (รายการเต็ม → ✅ Quality gate) + fixtures/ · เทส/ลินต์ที่ถูก require จากขั้นอื่น: fixture-lint.js · parser-lint.js · earnings-calendar-test.js
-.githooks/pre-push      # บล็อก git push ถ้า gate ไม่ผ่าน (เปิดเอง: git config core.hooksPath .githooks)
-.github/workflows/      # update-prices.yml = cron ราคา 04:00 น. ไทย · fundamentals-canary.yml (จันทร์ 09:00) · dead-ticker-canary.yml (จันทร์ 09:23)
-                        #   verify.yml = ci-verify รัน npm run verify ทุก push เข้า main + ทุก PR — โชว์สถานะบน commit/PR ไม่ใช่ deploy gate
-
-# ── เอกสาร ──
-CLAUDE.md               # กฎสำหรับ Claude · .claude/skills/stock-analyzer/SKILL.md = ★ ขั้นตอนวิเคราะห์ต่อหุ้น (source of truth)
-                        #   .claude/skills/stock-controller/SKILL.md = กติกา controller ฉบับเต็ม (หลายหุ้น/เวฟ §3 · cron+คิว §9 — CLAUDE.md เหลือแต่สรุป)
-DESIGN.md DEPLOY.md     # ระบบดีไซน์ GUI (ฟอนต์/สี brand-forward/mobile) / คู่มือ deploy
-docs/                   # quality-gate.md · templates.md · counters.md · price-refresh.md · ta-chart.md · orchestration.md
-                        #   open-items.md = ทะเบียนของค้าง · decisions.md = ที่มา/หลักฐานของกฎใน CLAUDE.md · superpowers/ = spec/plan/audit
-DISCOVERY-TH-US-2026-08.md  US-GAP-124.md  THAI-GROWTH-130.md  THAI-MISSED-21.md  ROBOTICS-DISCOVERY.md  # บันทึกโครงการสำรวจหุ้นที่ปิดแล้ว
-LICENSE  package.json
+# ── ตรวจสอบและเอกสาร ──
+test/  .githooks/pre-push  .github/workflows/
+CLAUDE.md               # กฎสำหรับ AI ที่ทำงานในรีโป · .claude/skills/ = ขั้นตอนวิเคราะห์ฉบับเต็ม
+docs/  DESIGN.md  DEPLOY.md
+.queue/  .work/         # ไฟล์ทำงานในเครื่อง ไม่ขึ้น git
 ```
 
 ## 🏗️ สถาปัตยกรรมระบบ
@@ -115,65 +115,82 @@ range 1M–3Y (default 6M) · ซูม/รีเซ็ต/log scale · toggle �
 ## ➕ เพิ่มหุ้นใหม่
 
 ```bash
-# 1. ก๊อปโครงต้นแบบให้ตรงตลาด (ห้ามก๊อปรายงานเก่า — เลขเดิมจะติดมา)
-cp _template/skeleton-us.html reports/AAPL.html    # หุ้นต่างประเทศ ($ · NASDAQ/NYSE)
-cp _template/skeleton-th.html reports/HMPRO.html   # หุ้นไทย (฿ · SET)
-
-# 2. ดึงข้อมูลตั้งต้นครบใน 1 คำสั่ง (ราคา+กราฟ 13 จุด+ป้าย % รอบปี+สี · งบ 5 ปี · CROSS-VERIFY ราคา/EPS 2 แหล่ง)
-node tools/prep-stock.js AAPL           # หุ้นไทยเติม --th · อัปเดตหุ้นเดิมเติม --update
-#    ↳ exit 2 = ราคาสองแหล่งต่างกัน >5% → หยุด อย่าเผยแพร่ (gate ตรวจ "ความจริง" ของราคาแทนคนไม่ได้)
-#    (เอาเฉพาะราคา/กราฟ: node tools/fetch-facts.js AAPL · เอาเฉพาะงบ: node tools/fetch-fundamentals.js AAPL)
-
-# 3. แทนทุก {{TOKEN}} (ตัวใหญ่ของ skeleton) ด้วยข้อมูลจริง (gate E13 จะ error ถ้าเหลือ {{TOKEN}} ค้าง · `{{rd:…}}` ของ schema v2 คงไว้ ไม่นับ) + ให้ตัวเลขสอดคล้องกัน
-node tools/pick-brand.js AAPL "#rrggbb" --auto    # สีแบรนด์: hex เลือกจาก tools/brand-colors.md ก่อน (บังคับใส่ hex)
-
-# 3b. อัปเดตหุ้นเดิม → ไม่ต้องเริ่ม skeleton ใหม่: แก้ไฟล์เดิมเฉพาะจุด (EPS/FV/prose/วันที่วิเคราะห์)
-#     แล้ว node tools/update-prices.js --write --force AAPL patch ราคา/กราฟ/MOS ให้อัตโนมัติ
-
-# 4. push — Cloudflare build & deploy ให้เอง
-npm run verify && git add -A && git commit -m "analyze: add AAPL stock analysis" && git pull --rebase origin main && git push origin HEAD:main
+npm run queue -- prep AAPL            # ดึงราคา งบ และตัวคูณย้อนหลัง เทียบ 2 แหล่ง (หุ้นไทยเติม --th)
+                                      #   ราคาสองแหล่งต่างกัน >5% = หยุด อย่าเผยแพร่
+node tools/report.js init AAPL        # สร้างร่าง .work/AAPL.json ช่องที่ต้องวิเคราะห์มีคำว่า TODO
+#   เติมทุก TODO ในร่าง
+node tools/pick-brand.js AAPL "#rrggbb" --auto   # สีประจำหุ้น (ข้ามได้ถ้า prep ลงสีให้แล้ว)
+node tools/report.js show AAPL        # ดู FV/MOS และตัวแปรที่ใช้ในข้อความได้
+node tools/report.js save AAPL        # ตรวจและบันทึก reports/AAPL.json
+npm run queue -- postcheck AAPL
+npm run queue -- ship AAPL --tags "slug slug"    # ตรวจครบชุด → commit → push → deploy
 ```
-หน้า index จะเพิ่มการ์ดหุ้นใหม่ + เรียงตัวที่อัปเดตล่าสุดขึ้นบนสุดให้อัตโนมัติ
 
-> **ขั้นตอนเต็มต่อหุ้น** (NEW / UPDATE / UPDATE-LIGHT · cross-source verify · Fair Value ≥2 วิธี) = [`.claude/skills/stock-analyzer/SKILL.md`](.claude/skills/stock-analyzer/SKILL.md) ·
-> **โครงต้นแบบ + พิธีสีแบรนด์เต็ม** = [`docs/templates.md`](docs/templates.md) + [`tools/brand-colors.md`](tools/brand-colors.md) — โครงมีครบ 8 section, marker, บล็อก `stock-meta`/`report-data`, comment กำกับทุกช่อง · เติมแล้ว **การันตีผ่าน gate** (`test/skeleton-test.js` คุม) ·
-> **ปรับ metric/วิธี valuation ตามเซกเตอร์ได้อิสระ** (ธนาคาร NIM/NPL, REIT Occupancy/DPU, หุ้นขาดทุนตัด P/E ออก) — gate ไม่บังคับชุด metric · cross-check ที่บังคับแล้ว: **P/E (E41) = error** · **ปันผล % (W19) · P/BV (W20) ยกเป็น error เมื่อ 12 ก.ย. 2569** · ROE ยังเป็น warning ·
-> **ป้าย % หลังราคา (header) ต้องเป็นผลตอบแทน "รอบปี"** (`▲ +X.X% (รอบปี)` · IPO ใหม่ใช้ `(ตั้งแต่ IPO)`) = ผลตอบแทนปลายกราฟ section 2 ที่ต้องเป็น **ราคาย้อนหลัง ~1 ปี (≤13 จุด)** — gate E34–E37 บังคับ ·
-> HTML เต็มแบบเก่ายังใช้ได้ (`expandReport` ปล่อยผ่าน) → template ด้วย `node tools/migrate.js <SYM> --write` · v1 → schema v2: dry-run `node tools/migrate-v2.js <SYM>` แล้วเขียนจริงด้วย `node tools/migrate-v2.js <SYM> --write --cron-diff` (`--write` ต้องมาคู่ `--cron-diff` เสมอ — ไม่มีตัวเลือกข้าม)
+- ใช้อย่างน้อย 2 วิธีประเมินมูลค่าที่เหมาะกับธุรกิจ และห้ามตั้งตัวคูณเป้าหมายจากตัวคูณปัจจุบัน
+- ตัวเลขที่ผูกกับราคาในข้อความต้องเขียนเป็นตัวแปร เช่น `{{px}}` `{{fv}}` `{{mos}}` เพื่อให้ขยับตามราคาเอง
+- ขั้นตอนเต็มอยู่ใน [`stock-analyzer`](.claude/skills/stock-analyzer/SKILL.md) (STEP 5V = ใบใหม่ · 5U = ใบเดิม) และ [`docs/templates.md`](docs/templates.md)
 
-## 🔄 อัปเดตราคาอัตโนมัติทุกวัน (cron)
+## 🧠 อัปเดตบทวิเคราะห์ (คิวแบบประหยัด Token)
 
-GitHub Actions ([`update-prices.yml`](.github/workflows/update-prices.yml)) ตั้ง cron ไว้ **04:00 น. ไทย** (config 21:00 UTC — GitHub รันช้ากว่า config เสมอ · skew ไม่คงที่ ตัวเลขล่าสุด + เหตุผลของเวลานี้ดู [`docs/price-refresh.md`](docs/price-refresh.md)) — ดึงราคาจริงจาก Yahoo
-(ยิงเดียวต่อหุ้น: `?range=1y&interval=1mo`) แล้ว patch **เฉพาะตัวเลขโครงสร้าง** ลงทุกรายงาน
-→ ผ่าน `npm run verify:cron` (ประตู cron <!-- gen:verify-cron-steps -->6<!-- /gen:verify-cron-steps --> ขั้น) แล้วจึง commit + push เอง (Cloudflare deploy ต่อ)
-
-- **แตะอะไรบ้าง:** ราคา header + วันที่ราคา + กราฟ 13 จุด (~1 ปี) + ป้าย % รอบปี + เข็ม gauge + MOS + เครื่องคิดเลข + `stock-meta` · และทุกค่าที่เป็น **ฟังก์ชันของราคา** (P/E · Market Cap · P/S · ปันผล % · P/BV · ฉากหมวด 6 · ช่องสรุป "ส่วนต่างจากราคา" + คลาส verdict) — รายการเต็มใน [`docs/price-refresh.md`](docs/price-refresh.md)
-- **script deterministic ล้วน ไม่มี LLM ในลูป** ([`tools/update-prices.js`](tools/update-prices.js)) · **ไม่แตะ** prose วิเคราะห์ / EPS / Fair Value / วันที่วิเคราะห์ (`preserve-dates.js` คืนลำดับ index ให้) — ยกเว้นช่องสรุป MOS ที่ cron เป็นเจ้าของเอง (`summaryPlan`, 12 ก.ย. 2569)
-- ตัวที่ขยับแรงจนคำวิเคราะห์เดิมผิดความหมาย (ต่าง **>15%** · **MOS พลิกเครื่องหมายเกิน dead-band ±5 จุด** · สงสัย split **>25%**) → **ไฟล์ไม่ถูกแตะ** แต่เข้าคิว [`price-flags.json`](price-flags.json) + GitHub Issue เดียวรอ **re-analysis** (flag หายเองเมื่อรายงานสดแล้ว) · patch แล้ว gate ตก = freeze `patch-rejected` กักรายไฟล์ ไม่ล้มทั้งรอบ
-- ตรงข้าม — เคสที่ **ไม่** freeze: MOS พลิกใน ±5 จุด = patch ผ่านปกติ · ราคาหลุดขอบ gauge = **ขยายขอบให้เอง** (auto-rescale) — สองข้อนี้ตัด noise ในคิวไป ~80% · **ตลาดยังเปิด = ข้ามตัวนั้น** (ราคากลาง session เป็น intraday) เว้นแต่ `--force`/`--alive`/`--allow-intraday`
-- ticker เปลี่ยนชื่อ (เช่น BKI→BKIH) ประกาศใน [`tools/symbol-map.json`](tools/symbol-map.json) ใช้ร่วมทั้ง cron ราคาและ `/api/ohlc` · log ต่อหุ้นเก็บถาวรใน commit body: `git log --grep "price: refresh"`
+```mermaid
+flowchart LR
+    P["prep<br/>ดึงและเทียบข้อมูล"] --> N["news<br/>เฉพาะตัวที่ขาดข้อเท็จจริง"]
+    N --> F{"fast<br/>งานตรงไปตรงมา"}
+    F -->|"เข้าเกณฑ์"| C["postcheck"]
+    F -->|"มีจุดเสี่ยง"| U["full<br/>โค้ดเตรียม · AI แก้เฉพาะจุด"]
+    U -->|"ติดเกณฑ์มูลค่า"| A["ผู้ตรวจ AI อีก prompt<br/>+ เงื่อนไขที่โค้ดบังคับ"]
+    U -->|"ผ่าน"| C
+    A -->|"ผ่าน"| C
+    A -->|"หลักฐานไม่พอ"| R["พักร่างไว้<br/>ใบเดิมอยู่ต่อ"]
+    C --> S["ship --batch<br/>verify → commit → push"]
+```
 
 ```bash
-node tools/update-prices.js AAPL           # dry-run ตัวเดียว (โชว์ว่าจะเปลี่ยนอะไร ไม่เขียนไฟล์)
-node tools/update-prices.js --write AAPL   # เขียนจริง → ตามด้วย build + preserve-dates + build + verify
-npm run test:prices                        # unit test offline (fixture + mock Yahoo)
-npm run queue -- preflight                 # runbook เคลียร์คิว price-flags (preflight → ship --prepatch → prep → postcheck → ship)
+npm run queue -- preflight                     # ดึง main ล่าสุด จัดประเภทคิว และอัปเดตราคา
+npm run queue -- ship --prepatch               # push ราคาที่อัปเดตก่อนเริ่มวิเคราะห์
+npm run queue -- prep AAPL                     # ทีละตัว
+npm run queue -- news "AAPL MSFT" --print --dir <โฟลเดอร์>   # พิมพ์โจทย์ค้นข้อมูลที่ยังขาด
+NEWS_DIR=<โฟลเดอร์> npm run queue -- fast "AAPL MSFT"
+NEWS_DIR=<โฟลเดอร์> npm run queue -- full "MSFT"             # เฉพาะตัวที่ fast ส่งต่อ
+npm run queue -- ship --batch "AAPL MSFT"
+npm run queue -- status
 ```
 
-> กลไกเต็ม / กติกา freeze / วิธี debug: [`docs/price-refresh.md`](docs/price-refresh.md)
+**จุดที่หยุดก่อนเรียก AI (ไม่เสีย Token)**
 
-**canary รายสัปดาห์ 2 ตัว · ล้ม → เปิด GitHub Issue ทันที** — [`fundamentals-canary.yml`](.github/workflows/fundamentals-canary.yml) (จันทร์ 09:00 น. ไทย) ยิง `fetch-fundamentals` จริงแล้วเช็คว่ายังได้ราคา + บรรทัด Δ + ตารางงบครบแถว ·
-[`dead-ticker-canary.yml`](.github/workflows/dead-ticker-canary.yml) (จันทร์ 09:23 น. ไทย) full sweep ถาม TradingView ว่าทุก ticker ยังมีตัวตนบนกระดาน
-มีไว้เพราะแหล่งข้อมูลเคย **degrade เงียบ** (2 ส.ค. 2569: StockAnalysis ย้าย `/financials/` เป็นหน้าว่าง) และ Yahoo **ไม่ 404** เวลาหุ้นถูกเพิกถอน — serve ราคาปิดวันสุดท้ายค้างไปเรื่อย ๆ (เคส EA/BPP)
+- ไม่มีงบหรือเหตุการณ์ใหม่ (เฉพาะเมื่อไม่ใส่ `--force`)
+- EPS 12 เดือนไม่ตรงงบ SEC (หุ้น US) หรือกำไร 12 เดือนไม่ตรงผลรวม 4 ไตรมาส (หุ้นไทย)
+- งบคนละสกุลเงินกับราคา หรือไม่มีวิธีประเมินที่วัดได้เลย
+- เคยพักไว้ด้วยข้อมูลชุดเดียวกัน และราคาขยับไม่เกิน 10% ระบบคืนเหตุผลเดิมแม้ใส่ `--force` จะรันใหม่เองเมื่องบ หลักฐาน หรือกติกาในโค้ดเปลี่ยน ถ้าต้องการบังคับ ให้ลบ `.queue/review/<SYM>.json`
 
-## 🛠 พัฒนา / ทดสอบในเครื่อง
+**เงื่อนไขที่โค้ดบังคับ แม้ผู้ตรวจ AI บอกว่าผ่าน**
+
+- MOS เกิน ±40% ต้องมี P/E ที่โค้ดวัดจากประวัติจริงชี้ทางเดียวกัน
+- DCF ที่อัตราคิดลดห่างจากการเติบโตระยะยาวไม่ถึง 3 จุด ไม่บันทึก
+- เหลือวิธีเดียวที่อิงสมมติฐานและไม่มีเบตารองรับ แล้วมูลค่าขยับเกิน 25% ไม่บันทึก
+- หนี้ใน DCF ไม่นับสัญญาเช่าดำเนินงานซ้ำ และใช้อัตราคิดลดจากแหล่งที่ลงวันที่ไว้ใน `tools/queue/market-rates.json` (ตอนนี้มีเฉพาะ USD)
+
+ร่างที่ไม่ผ่านอยู่ใน `.queue/review/<SYM>.json` พร้อมเหตุผล รายงานบนเว็บไม่เปลี่ยน · กลไกเต็ม: [`docs/orchestration.md` §4b](docs/orchestration.md) · เกณฑ์มูลค่า: [`docs/quality-gate.md`](docs/quality-gate.md)
+
+## 🔄 ราคาอัตโนมัติทุกวัน
+
+GitHub Actions ([`update-prices.yml`](.github/workflows/update-prices.yml)) ตั้งไว้ **04:17 น. ไทย** (21:17 UTC) และ GitHub อาจเริ่มช้ากว่านั้น
+
+1. ใช้ปฏิทินตลาดไทยและสหรัฐฯ เลือกวันซื้อขายที่ปิดแล้ว ดึงราคาจาก Yahoo และลองซ้ำเฉพาะตัวที่ขาด
+2. เขียนเฉพาะช่อง `market` ของรายงาน ส่วน MOS, P/E, ปันผล %, กราฟ และผลตอบแทนคาดการณ์คำนวณใหม่ตอน build
+3. รัน `npm run verify` ครบชุดและตรวจว่าไม่มีส่วนอื่นเปลี่ยน แล้ว commit และ push เอง
+
+**ไม่แตะ** บทวิเคราะห์ EPS มูลค่าเหมาะสม และวันที่วิเคราะห์ · หุ้นที่ราคาต่าง **>15%** · MOS พลิกเครื่องหมายเกิน ±5 จุด · สงสัยแตกพาร์ (**>25%**) หรือไม่ผ่านชุดตรวจ จะคงใบเดิมและเข้าคิว [`price-flags.json`](price-flags.json) พร้อม GitHub Issue
 
 ```bash
-npm run verify     # ★ quality gate ครบชุด — ต้องผ่านก่อน push
-npm run build      # = node build.js (ไม่ต้องติดตั้ง dependency, Node ≥ 20.19)
-open dist/index.html   # ดูหน้าเว็บ static — แต่ /api/* ไม่ทำงาน (ตัวนับ = 0, กราฟ TA คงเป็น SVG เดิม)
-npm run dev        # = wrangler dev — ต้องใช้ตัวนี้ถ้าจะทดสอบตัวนับวิว/โหวต หรือกราฟ TA จริง
+node tools/update-prices.js AAPL           # ดูว่าจะเปลี่ยนอะไร ไม่เขียนไฟล์
+node tools/update-prices.js --write AAPL   # เขียนจริง
+npm run test:prices                        # ทดสอบแบบไม่ต่อเน็ต
 ```
+
+มีตัวเฝ้าแหล่งข้อมูลทุกวันจันทร์ พบปัญหาแล้วเปิด GitHub Issue: [`fundamentals-canary.yml`](.github/workflows/fundamentals-canary.yml) (09:00 น.) ตรวจว่ายังดึงงบได้ครบ และ [`dead-ticker-canary.yml`](.github/workflows/dead-ticker-canary.yml) (09:23 น.) ตรวจว่าหุ้นยังซื้อขายอยู่ เพราะ Yahoo ส่งราคาวันสุดท้ายของหุ้นที่เพิกถอนต่อไปโดยไม่แจ้ง
+
+รายละเอียด: [`docs/price-refresh.md`](docs/price-refresh.md)
 
 ## ✅ Quality gate (ตรวจก่อนเผยแพร่)
 
@@ -211,22 +228,39 @@ npm run test:tags        # tags.json ทั้งคลัง (corpus)      npm 
 npm run test:self        # meta-test ของ check-reports     npm run test:ohlc     # แปลง Yahoo OHLC
 npm run test:ta          # นิยาม TA engine                 npm run test:build    # unit-test build.js
 npm run test:engine      # รัน engine ใน mock DOM (-- BBL = เฉพาะตัว)  npm run test:skeleton # โครงต้นแบบ TH/US
+npm run test:v3          # สคีมา/คำนวณ/render ของใบ v3      npm run check:v3      # gate ของใบ v3 ทั้งคลัง
 npm run check:site       # ระดับเว็บไซต์ (build ก่อน)     node test/v2-path-test.js  # ขั้นเดียวที่ไม่มี npm script
 # --- เครื่องมือ controller (ไม่ใช่เทส) ---
 npm run spotcheck -- AAPL               # ตัวชี้ที่ gate ตัดสินอัตโนมัติไม่ได้ (รันคู่ npm test ก่อน commit)
 npm run medians -- AAPL                 # ตัวคูณมัธยฐานย้อนหลัง (กัน "สมอตายวนกลับ")
-npm run verify:cron                     # ประตูย่อยที่ cron ราคาใช้
+npm run verify:cron                     # ประตูย่อยสำหรับตรวจแบบเร็วในเครื่อง
 git config core.hooksPath .githooks     # เปิดใช้ pre-push hook (ครั้งเดียวต่อ clone)
 ```
 
-> ⚠️ gate ตรวจ "ความสอดคล้อง + ความสด + การอ้างอิง" ได้ แต่ **ตรวจ "ความถูกต้องตามจริง" ของราคา/งบเทียบตลาดไม่ได้** — ส่วนนั้นต้อง cross-source verify ≥2 แหล่งตอนสร้าง + วิจารณญาณคน
+> ⚠️ gate ตรวจ "ความสอดคล้อง + ความสด + การอ้างอิง" ได้ แต่ **ตรวจ "ความถูกต้องตามจริง" ของราคา/งบเทียบตลาดไม่ได้** — ส่วนนั้นต้อง cross-source verify ≥2 แหล่งตอนเตรียมข้อมูล + ด่านตรวจมูลค่าของคิว (หัวข้อ "อัปเดตบทวิเคราะห์")
 
 > รายละเอียดทุกชั้น / ทุก E-code + env threshold + คำอธิบายเต็มของแต่ละขั้น: [`docs/quality-gate.md`](docs/quality-gate.md)
 
 ## 🚀 Deploy
 
-deploy อัตโนมัติเมื่อ push เข้า `main` (Cloudflare Workers + Static Assets — **ไม่ใช่ Pages**) · มือ = `npm run deploy` · ตั้ง D1 = `npm run d1:init:local` / `d1:init:remote`
-รายละเอียดการตั้งค่าครั้งแรกดูที่ [DEPLOY.md](DEPLOY.md)
+push เข้า `main` → Cloudflare Workers Builds รัน `npm run build` ซึ่งบน Cloudflare จะรัน `npm run verify` ก่อน **ไม่ผ่าน = ไม่ deploy** (Workers + Static Assets ไม่ใช่ Pages) · [`verify.yml`](.github/workflows/verify.yml) รันชุดเดียวกันบน GitHub ทุก PR และทุก push เข้า `main`
+
+deploy มือ = `npm run deploy` · ตั้งค่าครั้งแรก: [DEPLOY.md](DEPLOY.md)
+
+## 📚 เอกสาร
+
+| เรื่อง | ไฟล์ |
+|---|---|
+| ขั้นตอนวิเคราะห์ต่อหุ้น / หลายหุ้น | [`stock-analyzer`](.claude/skills/stock-analyzer/SKILL.md) / [`stock-controller`](.claude/skills/stock-controller/SKILL.md) |
+| คิวและการลด Token | [`docs/orchestration.md`](docs/orchestration.md) |
+| ชุดตรวจทุกข้อ | [`docs/quality-gate.md`](docs/quality-gate.md) |
+| ราคาอัตโนมัติ | [`docs/price-refresh.md`](docs/price-refresh.md) |
+| แหล่งข้อมูลสำรอง | [`docs/data-source-fallbacks.md`](docs/data-source-fallbacks.md) |
+| กราฟ / ตัวนับ | [`docs/ta-chart.md`](docs/ta-chart.md) / [`docs/counters.md`](docs/counters.md) |
+| หน้าตาเว็บ / โครงรายงาน | [`DESIGN.md`](DESIGN.md) / [`docs/templates.md`](docs/templates.md) |
+| ที่มาของกฎ / งานค้าง | [`docs/decisions.md`](docs/decisions.md) / [`docs/open-items.md`](docs/open-items.md) |
+
+ไฟล์ `*-DISCOVERY*.md`, `US-GAP-124.md` และ `THAI-*.md` เป็นบันทึกการสำรวจหุ้นที่ปิดแล้ว
 
 ## ✉️ ติดต่อ
 

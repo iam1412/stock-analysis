@@ -325,6 +325,15 @@ function mechanicalRefresh(doc, rolled, pack, sec, news, today) {
     policy.hash === reviewHash(doc, policy.fields);
 }
 
+/** ลายนิ้วมือของสิ่งที่ AI เห็นและโค้ดที่ตัดสิน ไม่รวมราคา วันที่ค้น และบันทึกการตรวจ — ตรงกับรอบที่พักไว้ = เรียก AI ซ้ำก็ได้คำถามเดิม */
+const CODE = ['fast.js', 'lean.js', 'audit.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
+function holdKey(draft, pack, news, sec, extra) {
+  const { searchedAt, ...facts } = news || {}, { netDebt, ...ttm } = pack.ttm;
+  return createHash('sha256').update(JSON.stringify([draft, ttm, netDebt, pack.dps, pack.epsRow, pack.epsFwd, pack.peSamples, pack.beta, pack.quarters, facts, SEC.line(sec), extra, CODE])).digest('hex');
+}
+/** รอบก่อนพักไว้หลังเรียก AI ด้วยข้อมูลชุดเดียวกัน และราคาขยับไม่เกิน 10% → เหตุผลเดิม | null (บริสุทธิ์) */
+const heldBefore = (prev, key, px) => (prev?.status === 'REVIEW' && prev.out > 0 && prev.key === key && Math.abs(px / prev.px - 1) <= 0.1 ? prev.why?.[0] || '-' : null);
+
 const viewOf = (doc, seeds) => { try { return C.compute(doc, { seeds }); } catch (_) { return null; } };
 
 async function fetchBvps(sym, th) {
@@ -335,6 +344,7 @@ async function fetchBvps(sym, th) {
 async function one(sym, o) {
   const mode = o.mode || 'fast', today = o.today || todayBangkok(), model = o.model || MODEL[mode];
   const reportsDir = o.reportsDir || path.join(ROOT, 'reports'), workDir = o.workDir || path.join(ROOT, '.work'), seedsFile = o.seedsFile || path.join(ROOT, 'tools/seeds.json');
+  const reviewDir = o.reviewDir || (o.reportsDir ? '' : path.join(S.DIR, 'review'));
   const seeds = JSON.parse(fs.readFileSync(seedsFile, 'utf8')), r = { sym, mode, cost: 0, sec: 0, rounds: 0 };
   const end = (status, why, x) => ({ ...r, status, why: [].concat(why || []), ...x });
   let doc, pack;
@@ -384,8 +394,14 @@ async function one(sym, o) {
   if (noAnchor) return end('REVIEW', noAnchor, ref);
   if (lean && doc.region === 'TH') {
     const rows = await (o.loadQuarters || QUARTERS.load)(sym).catch(() => null), split = QUARTERS.conflict(rows, pack.ttm.netIncome, today);
-    pack.quarters = QUARTERS.line(rows);
+    pack.quarters = QUARTERS.line(rows, today);
     if (split) return end('REVIEW', split, ref);
+  }
+  if (lean) {
+    r.key = holdKey(rolledDraft, pack, news, sec, [model, o.effort, o.auditModel, o.auditEffort]); r.px = market.px;
+    let prev = null; if (reviewDir) try { prev = JSON.parse(fs.readFileSync(path.join(reviewDir, sym + '.json'), 'utf8')); } catch (_) { /* ไม่เคยพัก */ }
+    const same = heldBefore(prev, r.key, market.px);
+    if (same) return end('REVIEW', `ข้อมูลเดิมกับรอบที่พักไว้ ไม่เรียก AI ซ้ำ: ${same}`, { ...ref, repeat: true });
   }
   const prepared = prepareUpdate(rolledDraft, pack, v0);
   r.preparedTokens = prepared.converted;
@@ -489,7 +505,8 @@ async function fast(syms, o) {
     if (!o.reportsDir && x.status === 'SKIP') {
       S.update(s, { checkedAt: x.checkedAt, checkedAnalysisDate: x.checkedAnalysisDate });
     }
-    if (!o.reportsDir && x.status === 'REVIEW') { const d = path.join(S.DIR, 'review'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, s + '.json'), JSON.stringify(x, null, 1) + '\n'); }
+    if (!o.reportsDir && x.status === 'SAVED') fs.rmSync(path.join(S.DIR, 'review', s + '.json'), { force: true });   // บันทึกแล้ว ร่างที่เคยพักไว้หมดความหมาย
+    if (!o.reportsDir && x.status === 'REVIEW' && !x.repeat) { const d = path.join(S.DIR, 'review'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, s + '.json'), JSON.stringify(x, null, 1) + '\n'); }
     console.log(`${x.status.padEnd(6)} ${s}${x.fv ? ` FV ${x.fv.toFixed(2)}` : ''} · ${x.cost} หน่วย · ${Math.round(x.sec)} วิ${x.why.length ? ' · ' + x.why.join(' · ') : ''}`); return x; });
   const by = (k) => rows.filter((x) => x.status === k).map((x) => x.sym);
   const usage = rows.reduce((sum, row) => {
@@ -503,4 +520,4 @@ async function fast(syms, o) {
   if (by('REVIEW').length && !o.reportsDir) console.log(`งานต่อของเอเจนต์ (NEED_WEB → Bot Search แล้วรันใหม่ · DEAL → deals.json · อื่น ๆ อ่านร่างแล้วแก้เอง): ${path.relative(ROOT, path.join(S.DIR, 'review'))}/<SYM>.json`);
   return rows;
 }
-module.exports = { parsePack, roll, preGate, needsNews, postGate, basisErrors, applyPatch, tidy, autoToken, prepareUpdate, one, fast, fetchBvps, systemOf, sameStatement, reviewHash, LIM };
+module.exports = { parsePack, roll, preGate, needsNews, postGate, basisErrors, applyPatch, tidy, autoToken, prepareUpdate, one, fast, holdKey, heldBefore, fetchBvps, systemOf, sameStatement, reviewHash, LIM };
