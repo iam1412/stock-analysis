@@ -196,7 +196,7 @@ function firstInput({ doc, pack, view, ref, rate, flow, rolled, reasons, must, n
   const prose = P.proseFields(doc).filter((x) => !CODE_PROSE.test(x.path)).map((x) => `${typed(x.text) ? '* ' : ''}${x.path}: ${x.text}`);
   const core = [`FACTS\n${JSON.stringify(facts)}`, `LEGS\n${status}`, `ROLLED\n${rolled.join('\n') || '-'}`, `REASONS\n${reasons || '-'}`,
     ...(must.length ? [`MUST FIX (validator found these in the current draft)\n${must.join('\n')}`] : []), ...(warn.length ? [`DATA WARNINGS\n${warn.join('\n')}`] : []),
-    `TOKENS\n${tokenNames(doc)}`, `DATA (millions; forward EPS ${pack.epsFwd ?? 'n/a'})\n${table.join('\n')}\n${pe ? `P/E history ${pe} · median ${pack.peMedian}x` : 'P/E history: not measurable'}\n${forecast}${secLine}`].join('\n\n');
+    `TOKENS\n${tokenNames(doc)}`, `DATA (millions; forward EPS ${pack.epsFwd ?? 'n/a'})\n${table.join('\n')}\n${pack.quarters ? `${pack.quarters}\n` : ''}${pe ? `P/E history ${pe} · median ${pack.peMedian}x` : 'P/E history: not measurable'}\n${forecast}${secLine}`].join('\n\n');
   return { core, full: `${core}\n\nNEWS\n${news ? JSON.stringify(strip(news)) : 'none collected'}\n\nTEXT (path: current)\n${prose.join('\n')}` };
 }
 const retryInput = (core, patch, errors) => `${core}\n\n(NEWS and TEXT were reviewed in round 1 and are omitted.)\n\nYOUR PREVIOUS PATCH\n${JSON.stringify(patch)}\n\nVALIDATOR ERRORS (return the full corrected JSON, including valid prior edits)\n${errors}`;

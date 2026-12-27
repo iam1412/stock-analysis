@@ -23,6 +23,7 @@ const SEC = require('./sec.js');
 const LEAN = require('./lean.js');
 const AUDIT = require('./audit.js');
 const FCFF = require('./fcff.js');
+const QUARTERS = require('./quarters.js');
 const MODEL = { fast: 'claude-sonnet-5-6', full: 'claude-sonnet-5-6' };
 const LABEL = { 'claude-sonnet-5-6': 'Claude Sonnet 5.6', 'claude-opus-5-6': 'Claude Opus 5.6', 'claude-haiku-5-5': 'Claude Haiku 5.5' };
 const LIM = { epsChg: 25, revChg: 30, shares: 10, fvOld: 20, fvMech: 10, mos: 40, legGap: 2, fwdDrop: 20, fvFull: 25 };
@@ -380,6 +381,11 @@ async function one(sym, o) {
   if (blocked) return end('REVIEW', blocked, ref);
   const noAnchor = lean && AUDIT.noAnchor(rolledDraft, pack);
   if (noAnchor) return end('REVIEW', noAnchor, ref);
+  if (lean && doc.region === 'TH') {
+    const rows = await (o.loadQuarters || QUARTERS.load)(sym).catch(() => null), split = QUARTERS.conflict(rows, pack.ttm.netIncome, today);
+    pack.quarters = QUARTERS.line(rows);
+    if (split) return end('REVIEW', split, ref);
+  }
   const prepared = prepareUpdate(rolledDraft, pack, v0);
   r.preparedTokens = prepared.converted;
   r.preparedRanges = prepared.ranged;
@@ -467,7 +473,7 @@ async function one(sym, o) {
     if (!sv.code) return end('SAVED', [], { fv: view && view.fv, mos: view && view.sm.mos, ...ref, news: !!news, unverified: j.unverified, audited: r.audits || 0 });
     errs = sv.err.trim();
     } else errs = basis.join('\n');
-    if (r.rounds >= (mode === 'full' ? 3 : 2)) return end(mode === 'fast' ? 'FULL' : 'REVIEW', 'gate ไม่ผ่าน: ' + errs.slice(0, 400));
+    if (r.rounds >= (mode === 'full' ? 3 : 2)) return end(mode === 'fast' ? 'FULL' : 'REVIEW', 'gate ไม่ผ่าน: ' + errs.slice(0, 400), { ...ref, draft: next });   // เก็บร่างไว้แก้จุดเดียว ไม่ต้องเรียก AI ใหม่ทั้งใบ
     const errors = errs.slice(0, 4000);
     if (plan) { input = LEAN.retryInput(plan.core, j, errors); continue; }
     const retryContext = context ? `${context.base}\nCURRENT TEXT RELATED TO PATCH OR ERRORS\n${retryText(context.prose, j.patch, errors)}` : base;
