@@ -7,6 +7,7 @@
  *                 · prePatched | prePatchRejected                                  ← preflight หลังยิง gate ตามผล pre-patch
  *                 · mode, effort, prepAt, escalated, epsScreen, snapDeltas  ← prep (`escalated` ที่นี่ = **boolean** ของ EPS screen)
  *                 · fyYears                                                        ← prep (Task 24 · #7 GABLE — จำนวน FY ที่มี EPS(dil) จริงในตาราง [3] · postcheck เทียบกับ f55)
+ *                 · checkedAt, checkedAnalysisDate ← fast: SEC ไม่มีงบ/เหตุการณ์ใหม่ (แยกจากวันที่วิเคราะห์)
  *                 · postcheck: 'pass'|'review', postcheckAt                        ← postcheck
  *                 · committedSha, committedSubject, committedAt                    ← ship <SYM> ทันทีหลัง `git commit` (ก่อน push — push ล้มก็ยังมีหลักฐาน)
  *                 · shippedAt | prepatchShippedAt }                                ← ship <SYM> / ship --prepatch

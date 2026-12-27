@@ -1831,6 +1831,15 @@ const fastPromise = (async () => {
   ok(!has(F.preGate(doc, cf, 12.5, null, sx(6.31)), 'ขัดกัน') && has(F.preGate(doc, cf, 12.5, null, sx(8)), 'ไม่ตรงงบ SEC') && has(F.preGate(doc, pack, 12.5, null, sx(6.3, fl.events)), '8-K'), 'fast: SEC ยืนยัน = หายขัดกัน · ไม่ตรง/มี 8-K = full');
 
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fast-')), dir = (n) => { const d = path.join(tmp, n); fs.mkdirSync(d); return d; };
+  const secCache = dir('sec');
+  const oldSub = { filings: { recent: { form: ['10-Q'], filingDate: ['2026-09-01'], reportDate: ['2026-06-30'] } } };
+  const secOptions = { ciks: { ZTS: '123' }, cacheDir: secCache, getJson: async () => oldSub };
+  await SEC.official('ZTS', '2026-09-24', '2026-12-07', secOptions);
+  const refreshed = await SEC.official('ZTS', '2026-09-24', '2026-12-07', { ...secOptions,
+    refreshFilings: true, getJson: async (url) => url.includes('submissions') ? sub : { facts: fx },
+  });
+  ok(refreshed?.statement.filed === '2026-11-01' && refreshed.events.length === 1,
+    'sec: refresh sees a new filing and event despite a same-day cached result');
   const o = { reportsDir: dir('reports'), workDir: dir('work'), prepDir: dir('prep'), newsDir: dir('news'), seedsFile: path.join(ROOT, 'tools/seeds.json'), today: '2026-09-24', bvps: 12.5, sec: null };
   const sym = doc.symbol, file = path.join(o.reportsDir, sym + '.json');
   fs.copyFileSync(path.join(ROOT, 'test/fixtures/v3/ZTS.json'), file); fs.writeFileSync(path.join(o.prepDir, sym + '.md'), md('6.30'));
@@ -1841,6 +1850,40 @@ const fastPromise = (async () => {
   fs.writeFileSync(path.join(o.newsDir, sym + '.json'), JSON.stringify({ symbol: sym, searchedAt: '2026-09-24' }));
   const skip = await F.one(sym, { ...o, sec: { statement: { filed: '2026-08-01' }, eps: null, events: [] }, ask: say({}) });
   ok(skip.status === 'SKIP' && calls === 0 && same(), 'fast: ไม่มีงบ/เหตุการณ์ใหม่ → ข้าม ไม่เรียก AI', JSON.stringify(skip));
+  ok(skip.checkedAt === o.today && skip.checkedAnalysisDate === doc.meta.analysisDate, 'fast: records the no-change check separately from analysis');
+  const stale = { statement: { filed: '2026-08-01' }, events: [] };
+  const newsFile = path.join(o.newsDir, sym + '.json');
+  fs.writeFileSync(newsFile, JSON.stringify({ symbol: sym, searchedAt: o.today,
+    events: [{ date: o.today, type: 'deal', what: 'A new deal', url: 'https://example.com/deal' }] }));
+  const deal = await F.one(sym, { ...o, sec: stale, ask: say({}) });
+  ok(deal.status === 'FULL' && calls === 0 && same(), 'fast: a new dossier event prevents SEC-only skip');
+  fs.writeFileSync(newsFile, JSON.stringify({ symbol: sym, searchedAt: o.today }));
+  const planned = require('../tools/queue/preflight.js').plan([], o.today, {
+    listReports: () => [sym], footerAgeOf: () => 100, liteOf: () => ({ analysisDate: doc.meta.analysisDate }),
+    priorStocks: { [sym]: { checkedAt: o.today, checkedAnalysisDate: doc.meta.analysisDate } },
+    statementAfterOf: () => ({ after: true, source: 'fixture' }),
+  });
+  ok(planned.length === 1, 'preflight: a same-day no-change check does not block a new filing');
+
+  const prepFile = path.join(o.prepDir, sym + '.md');
+  fs.writeFileSync(prepFile, md('6.30').replace('=== TAGS', '— P/E (5Y)\n★ มัธยฐาน 27x\n=== TAGS'));
+  const requests = [];
+  const retry = await F.one(sym, { ...o, ask: async (q) => {
+    requests.push(q);
+    const result = requests.length === 1 ? { decision: 'SAVE', patch: [
+      { path: 'legs[0].inputs.multiple', value: 30 },
+      { path: 'legs[0].inputs.multipleSource', value: 'median5y' },
+    ] } : { decision: 'ESCALATE', why: 'missing evidence' };
+    return { text: JSON.stringify(result) };
+  } });
+  ok(retry.status === 'FULL' && requests.length === 2 && same() &&
+    requests[0].input.includes('PROSE (patch paths and current text)') &&
+    !requests[0].input.includes('=== PREP') &&
+    requests[1].input.includes('VALIDATOR ERRORS') &&
+    requests[1].input.length < requests[0].input.length, 'fast: compact first prompt and narrower gate retry');
+  fs.writeFileSync(prepFile, md('6.30'));
+  const full = await F.one(sym, { ...o, mode: 'full', ask: say({ decision: 'ESCALATE', why: 'NEED_WEB: evidence' }) });
+  ok(full.status === 'REVIEW' && tools === '' && same(), 'full: missing evidence goes to review without web tools');
   const esc = await F.one(sym, { ...o, ask: say({ decision: 'ESCALATE', why: 'ดีล', patch: [] }) });
   ok(esc.status === 'FULL' && tools === '' && same(), 'fast: AI ขอส่งต่อ → full · ไม่มีเครื่องมือ · ใบเดิมไม่ถูกแตะ', JSON.stringify(esc));
   let k = 0; const junk = await F.one(sym, { ...o, ask: async () => ({ text: k++ ? '{"decision":"ESCALATE","why":"x","patch":[]}' : 'ไม่ใช่ json', usage: {}, sec: 0 }) });

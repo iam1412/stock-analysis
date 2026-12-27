@@ -54,11 +54,11 @@ async function official(sym, since, today, o = {}) {
   const useCache = !o.getJson || !!o.cacheDir;
   let c = null; if (useCache) { try { c = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { /* ยังไม่มี cache */ } }
   if (c?.version !== 2 || c.cik !== String(cik)) c = null;
-  if (!c || c.day !== today || (!c.factsKey && (o.requireFacts ||
+  if (o.refreshFilings || !c || c.day !== today || (!c.factsKey && (o.requireFacts ||
       c.statement.filed >= since || c.events.some((e) => e.date >= since)))) {
     const id = String(cik).padStart(10, '0');
     try {
-      const f = c?.day === today ? c : filings(await get(`https://data.sec.gov/submissions/CIK${id}.json`), '');
+      const f = !o.refreshFilings && c?.day === today ? c : filings(await get(`https://data.sec.gov/submissions/CIK${id}.json`), '');
       if (!f) return null;
       const { statement, events } = f;
       const revisions = events.filter((e) => e.item === '4.02' || e.item.endsWith('/A'));
