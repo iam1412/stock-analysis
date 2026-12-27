@@ -379,6 +379,7 @@ async function one(sym, o) {
   }
   const lean = mode === 'full' && !o.classic, blocked = lean && LEAN.epsConflict(pack, sec);
   if (blocked) return end('REVIEW', blocked, ref);
+  if (lean && pack.mixedCur) return end('REVIEW', 'งบคนละสกุลกับราคา: ตัวเลขในตารางต้องแปลงสกุลก่อน ใบเดิมอยู่ต่อ (ไม่เรียก AI)', ref);
   const noAnchor = lean && AUDIT.noAnchor(rolledDraft, pack);
   if (noAnchor) return end('REVIEW', noAnchor, ref);
   if (lean && doc.region === 'TH') {

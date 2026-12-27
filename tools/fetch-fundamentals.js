@@ -65,8 +65,12 @@ async function fromYahoo(ysym) {
     target: raw(fd.targetMeanPrice), analysts: raw(fd.numberOfAnalystOpinions),
     beta: raw(sd.beta) ?? raw(ks.beta),
     lo52: raw(sd.fiftyTwoWeekLow), hi52: raw(sd.fiftyTwoWeekHigh), roe: raw(fd.returnOnEquity),
+    finCur: fd.financialCurrency, cur: sd.currency,
   };
 }
+
+/** งบกับราคาคนละสกุลตาม Yahoo → บรรทัดเตือน | null (บริสุทธิ์) — ตาราง [3] เป็นสกุลงบ ห้ามใส่ใบตรง ๆ (ATS: CAD ในใบ USD) */
+const mixedCurrency = (y) => (y && y.finCur && y.cur && y.finCur !== y.cur ? `    ⛔ ผสมสกุลเงิน: งบเป็น ${y.finCur} แต่ราคาเป็น ${y.cur} — ตัวเลขในตาราง [3] ต้องแปลงสกุลก่อนใช้` : null);
 
 // ---------- แหล่ง 2: StockAnalysis __data.json (SvelteKit devalue: object = map key→index ใน array เดียวกัน) ----------
 function findObj(nodes, requiredKeys) {
@@ -669,6 +673,7 @@ async function main() {
     console.log(`    price=${fmt(y.price)} epsTTM=${fmt(y.epsTTM)} epsFwd=${fmt(y.epsFwd)} PE=${fmt(y.pe, 1)} fwdPE=${fmt(y.fwdPE, 1)}` +
       ` divYield=${pct(y.divYield)} target=${fmt(y.target)}${Number.isFinite(y.analysts) ? ` (n=${y.analysts})` : ''}` +
       ` 52wk=${fmt(y.lo52)}–${fmt(y.hi52)} ROE=${pct(y.roe)}`);
+    if (mixedCurrency(y)) console.log(mixedCurrency(y));
   } else console.log(`[1] Yahoo quoteSummary (${ysym}): ✗ ${yErr} — ใช้ WebFetch targeted แทนแหล่งนี้`);
   if (s) {
     const i = s.info, q = s.quote;
@@ -724,7 +729,7 @@ async function main() {
   printFinancialTable(finPages, finErr);
 }
 
-module.exports = { betaLine,
+module.exports = { mixedCurrency, betaLine,
   stockAnalysisClose,
   statsFromPayload, statNum, tableEpsTTM, epsTableLine, epsReconcile, epsBasisNote, statsLines, yieldLine,
   // cookie/crumb ของ Yahoo — tools/earnings-calendar.js ใช้ต่อ (ขอครั้งเดียวต่อรอบ)
