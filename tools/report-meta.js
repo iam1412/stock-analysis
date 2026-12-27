@@ -72,11 +72,13 @@ const AI_MODEL_RE = /<meta\s+name=["']ai-model["']\s+content=["']([^"']*)["']/i;
 function readAiModel(html) { const m = String(html).match(AI_MODEL_RE); return m && m[1].trim() ? m[1].trim() : null; }
 
 /** แยกป้าย ai-model → { key, text } (key = ตระกูลตัวเล็ก: 'opus' | 'sonnet' | 'haiku' | …) · รูปไม่ตรง/ไม่มี → null
- *  รูปที่รับ = รูปเดียวกับที่ E28 บังคับ ("Claude <ตระกูล> <เวอร์ชัน>") — ตัวเลือกรุ่นอยู่ในข้อความ ไม่ใช่ใน key
+ *  รองรับ Claude และ GPT ที่ระบุเวอร์ชัน — ตัวเลือกรุ่นอยู่ในข้อความ ไม่ใช่ใน key
  *  (ใบที่ประทับ "Claude Opus 4.8" ต้องได้ trailer 4.8 ไม่ใช่ 5 ⇒ ผู้ใช้ค่านี้ต้องใช้ `text` ตรงตัว) */
 const AI_MODEL_FMT = /^Claude\s+([A-Za-z]+)\s+\d+(?:\.\d+)?$/;
+const GPT_MODEL_FMT = /^GPT-\d+(?:\.\d+)?(?:-Codex)?$/i;
 function parseAiModel(aiModel) {
   const t = String(aiModel == null ? '' : aiModel).trim();
+  if (GPT_MODEL_FMT.test(t)) return { key: 'gpt', text: t };
   const m = AI_MODEL_FMT.exec(t);
   return m ? { key: m[1].toLowerCase(), text: t } : null;
 }
@@ -86,4 +88,4 @@ const stripStockMeta = (html) => String(html).replace(new RegExp('\\n?' + STOCK_
 
 module.exports = { readStockMeta, readStockMetaState, readReportData, readHeaderPrice, readAiModel, parseAiModel, stripStockMeta,
   STOCK_META_RE, STOCK_META_PARTS_RE, REPORT_DATA_RE, REPORT_DATA_PARTS_RE, CUR_SRC, PX_RE, PX_PARTS_RE, PX_TOKEN_RE, RANGE52_RE,
-  MCUR_LABEL_RE, MCUR_LABEL_PARTS_RE, MCUR_TOKEN_RE, VERDICT_CLASS_RE, AI_MODEL_RE, AI_MODEL_FMT };
+  MCUR_LABEL_RE, MCUR_LABEL_PARTS_RE, MCUR_TOKEN_RE, VERDICT_CLASS_RE, AI_MODEL_RE, AI_MODEL_FMT, GPT_MODEL_FMT };

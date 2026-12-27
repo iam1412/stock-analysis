@@ -503,7 +503,8 @@ function injectShareMeta(html, r) {
 // แทนข้อความ "สร้างด้วย stock-analyzer workflow" ใน footer ต้นฉบับ ด้วยเครดิตโมเดล AI ที่ใช้วิเคราะห์
 // (ดึงจาก meta ai-model ต่อ report → ระบุรุ่นที่สร้างรายงานนั้นจริง · ทำตอน build เฉพาะใน dist)
 function injectModelCredit(html, model) {
-  const credit = `🤖 วิเคราะห์และจัดทำด้วย AI · <b>${escAttr(model)}</b> · ${AI_MAKER}`;
+  const maker = RM.GPT_MODEL_FMT.test(model) ? 'OpenAI' : AI_MAKER;
+  const credit = `🤖 วิเคราะห์และจัดทำด้วย AI · <b>${escAttr(model)}</b> · ${maker}`;
   const re = /สร้างด้วย\s*stock-analyzer\s*workflow/i;
   if (re.test(html)) return html.replace(re, () => credit); // function replacer → ไม่ตีความ $ ใน credit (ชื่อโมเดลมาจาก meta ของไฟล์)
   // ไม่พบข้อความเดิม → ผนวกเครดิตเข้าใน <footer> ท้ายสุด (กันรายงานที่ไม่มีบรรทัดนี้ ให้ยังมี attribution)

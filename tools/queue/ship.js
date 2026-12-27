@@ -31,7 +31,8 @@ const STOCK_FILES = (sym) => [`reports/${sym}.html`, `reports/${sym}.json`, 'tag
  *  ★ ต้องเช็ค **ก่อน** verify/keepDates — ป้ายหาย/รูปผิดต้องล้มก่อนเสียเวลารัน gate (C1) */
 function resolveTrailer(sym, aiModel) {
   const file = parseAiModel(aiModel);
-  if (!file) throw new Error(`${sym}: ป้าย ai-model ในใบ ("${aiModel || '-'}") อ่านไม่ได้ — ต้องเป็นรูป "Claude <ตระกูล> <เวอร์ชัน>" (E28) แก้ใบก่อน`);
+  if (!file) throw new Error(`${sym}: ป้าย ai-model ในใบ ("${aiModel || '-'}") อ่านไม่ได้ — ต้องระบุ Claude หรือ GPT พร้อมเวอร์ชัน (E28) แก้ใบก่อน`);
+  if (file.key === 'gpt') return 'Co-authored-by: OpenBot <335604065+openbotgit[bot]@users.noreply.github.com>';
   return `Co-Authored-By: ${file.text} <noreply@anthropic.com>`;
 }
 /** ป้าย ai-model ของใบ (ไม่มีไฟล์ = null — resolveTrailer ล้มพร้อมบอกสาเหตุ) · v2 = <meta ai-model> · v3 = meta.aiModel */

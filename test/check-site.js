@@ -10,7 +10,7 @@
  *   3) ความปลอดภัย: external resource = Google Fonts (https) เท่านั้น, ห้าม <script src> ภายนอก, ห้าม http://
  *   4) โครงสร้าง: container tag สมดุล, มี <title>/<h1> อย่างละ 1
  *   5) กราฟ/gauge สมเหตุสมผล: จุดสุดท้าย≈ราคา, min/max ครอบข้อมูล, marker อยู่ในช่วง gmin–gmax
- *   6) เครดิตโมเดล AI: ไม่เหลือ "stock-analyzer workflow", มีเครดิต 🤖 …·Anthropic, โมเดลใน footer = meta ai-model
+ *   6) เครดิตโมเดล AI: ไม่เหลือ "stock-analyzer workflow", มีเครดิต 🤖 …·ผู้พัฒนาโมเดล, โมเดลใน footer = meta ai-model
  *
  * ใช้: node test/check-site.js   (npm run verify จะรัน build แล้วตามด้วยตัวนี้)
  * exit 0 = ผ่าน, 1 = มี error → ห้าม publish. ไม่มี dependency ภายนอก
@@ -89,16 +89,19 @@ function checkSecurityStructure(html, name, isReport) {
   return { errors, warnings };
 }
 
-// ---- เครดิตโมเดล AI ในรายงาน dist (build.js แทน "stock-analyzer workflow" → 🤖 … <model> · Anthropic) ----
+// ---- เครดิตโมเดล AI ในรายงาน dist (build.js แทน "stock-analyzer workflow" → 🤖 … <model> · ผู้พัฒนาโมเดล) ----
 // ตรวจ end-to-end ว่า: (1) ไม่เหลือข้อความ workflow เดิม (2) มีเครดิตโมเดล (3) โมเดลใน footer = meta ai-model ของไฟล์นั้น
 function checkModelCredit(html, name) {
   const errors = [];
   if (/สร้างด้วย\s*stock-analyzer\s*workflow/i.test(html))
     errors.push('ยังพบ "สร้างด้วย stock-analyzer workflow" ใน dist (build แทนเครดิตโมเดลไม่สำเร็จ)');
-  const m = html.match(/🤖[^<]*<b>([^<]+)<\/b>\s*·\s*Anthropic/);
-  if (!m) { errors.push('footer ไม่มีเครดิตโมเดล AI (🤖 … · <model> · Anthropic)'); return { errors, warnings: [] }; }
+  const m = html.match(/🤖[^<]*<b>([^<]+)<\/b>\s*·\s*(Anthropic|OpenAI)\b/);
+  if (!m) { errors.push('footer ไม่มีเครดิตโมเดล AI และผู้พัฒนา'); return { errors, warnings: [] }; }
   const footerModel = m[1].trim();
-  if (!/^Claude\s/i.test(footerModel)) errors.push(`โมเดลใน footer ควรขึ้นต้น "Claude " — พบ "${footerModel}"`);
+  const gpt = RM.GPT_MODEL_FMT.test(footerModel);
+  if (!gpt && !/^Claude\s/i.test(footerModel)) errors.push(`ไม่รู้จักโมเดลใน footer "${footerModel}"`);
+  const maker = gpt ? 'OpenAI' : 'Anthropic';
+  if (m[2] !== maker) errors.push(`เครดิตผู้พัฒนา "${m[2]}" ไม่ตรงกับโมเดล "${footerModel}"`);
   const meta = grab(/<meta\s+name=["']ai-model["']\s+content=["']([^"']+)["']/i, html);
   if (meta && footerModel !== meta.trim())
     errors.push(`โมเดลใน footer "${footerModel}" ≠ meta ai-model "${meta.trim()}" (per-report ไม่ตรงกัน)`);

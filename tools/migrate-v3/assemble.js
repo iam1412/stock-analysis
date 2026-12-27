@@ -11,6 +11,7 @@ const C = require('../v3/compute.js');
 const K = require('../v3/cards.js');
 const P3 = require('../v3/prose.js');
 const RV = require('../report-values.js');
+const { parseAiModel } = require('../report-meta.js');
 const PV = require('./parse-v2.js');
 const LG = require('./legs.js');
 const MC = require('./cards.js');
@@ -131,7 +132,7 @@ function metaOf(parsed, ctx, H, F) {
   if (tags.length > 3) H.push(`header tags ${tags.length} > 3`);
   m.headerTags = tags.slice(0, 3);
   if (parsed.fd && parsed.fd.iso) m.analysisDate = parsed.fd.iso; else H.push('footer unreadable (no "ข้อมูล ณ" date)');
-  if (!parsed.aiModel || !/^Claude\s+[A-Za-z]+\s+\d+(?:\.\d+)?$/.test(parsed.aiModel)) H.push(`ai-model ${JSON.stringify(parsed.aiModel)} missing or not "Claude <family> <version>"`);
+  if (!parseAiModel(parsed.aiModel)) H.push(`ai-model ${JSON.stringify(parsed.aiModel)} missing or not a versioned Claude or GPT label`);
   m.aiModel = parsed.aiModel || '';
   const px = pxMetaOf(parsed.pxMeta, null, F);
   if (px.sources.length < 3) H.push(`sources < 3 (${px.sources.length})`);
