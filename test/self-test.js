@@ -1227,6 +1227,8 @@ require('./parser-lint.js')(ok);
   // NEITHER 18 แถว (code-audit §1.1) ต้องมีทุกแถวใน manifest และต้องได้ binding ที่ผูกกับของจริง (เกณฑ์จบ "NEITHER 18 → 0")
   const NEITHER = ['f13', 'f23', 'f24', 'f25', 'f25b', 'f32', 'f33', 'f41', 'f46', 'f47', 'f48', 'f49', 'f54', 'f55', 'f58', 'f60', 'f61', 'f63b'];
   ok(NEITHER.every((id) => MF.FIELDS.some((f) => f.id === id && ['pair', 'presence'].includes(f.binding))), 'manifest: NEITHER 18 แถวมีครบ + ได้ binding pair/presence');
+  { const f08 = MF.FIELDS.find((f) => f.id === 'f08').extract, ctx = (chg, theme) => ({ chg, rd: { ok: true, data: { theme } } });
+    ok(f08('', ctx('≈ ทรงตัว รอบปี', {})).found && !f08('', ctx('▲ +12% รอบปี', {})).found && !f08('', ctx('▼ −12% รอบปี', {})).found, 'manifest: ปีที่ราคาทรงตัวไม่มีสีขึ้น/ลง = ครบ ไม่ใช่โครงพัง'); }
   const r = MF.extractAll(base, C);
   for (const id of ['f01', 'f02', 'f03', 'f04', 'f09', 'f10', 'f13', 'f14', 'f15', 'f16', 'f17', 'f19', 'f43', 'f44', 'f45', 'f46', 'f47', 'f49', 'f50', 'f51', 'f52', 'f54', 'f62', 'f66', 'f67'])
     ok(r.found.has(id), `manifest: BBL fixture พบ ${id} (${MF.FIELDS.find((f) => f.id === id).name}) = ${JSON.stringify(r.values[id])}`);

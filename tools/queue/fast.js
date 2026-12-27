@@ -390,7 +390,7 @@ async function one(sym, o) {
     const start = applyPatch(draft, own), full = { ...start, market };
     const check = (reports, work, ...a) => run('node', ['tools/report.js', ...a, '--reports-dir', reports, '--work-dir', work, '--seeds', seedsFile, '--today', today]);
     const must = [...LEAN.precheck(check, sym, path.join(reportsDir, sym + '.json'), start), ...LEAN.unsupportedDcf(start, pack, own)];
-    const args = { dealt, pack, ref, rate, flow, rolled: rolled.changed, reasons: reasons.join('; ') || o.reason, news, secLine: SEC.line(sec) };
+    const args = { dealt, pack, ref, rate, flow, rolled: [...rolled.changed, ...own.filter((x) => own.ke != null && x.value === Math.round(own.ke * 10) / 10 && /inputs\.r$/.test(x.path)).map((x) => `${x.path} = ${x.value} set by code: old rate was over 1.5 points below CAPM cost of equity`)], reasons: reasons.join('; ') || o.reason, news, secLine: SEC.line(sec) };
     plan = { start, own, rate, args, ...LEAN.firstInput({ ...args, doc: full, view: viewOf(full, seeds), must }) };
   }
   const context = mode === 'fast' ? fastContext(draft, pack, rolled, preparedView, ref, market, news, sec) : null;
