@@ -1989,6 +1989,8 @@ const fastPromise = (async () => {
   spin['us-gaap'].NetCashProvidedByUsedInOperatingActivities = tag([at(year(2025, 120e6), '2026-02-11', '10-K'), at(q(2025, 80e6), '2025-10-30', '10-Q')]);
   spin['us-gaap'][CONT] = tag([at(q(2025, 60e6), '2026-10-28', '10-Q'), at(q(2026, 70e6), '2026-10-28', '10-Q')]);
   spin['us-gaap'].PaymentsToAcquirePropertyPlantAndEquipment = tag([at(year(2025, 20e6), '2026-02-11', '10-K'), at(q(2025, 15e6), '2025-10-30', '10-Q'), at(q(2025, 5e6), '2026-10-28', '10-Q'), at(q(2026, 8e6), '2026-10-28', '10-Q')]);
+  { const row = (start, end, val, filed) => ({ start, end, val, filed }), split = (fy) => ({ 'us-gaap': { EPS: { units: { 'USD/shares': [row('2025-01-01', '2025-09-30', 6.43, '2025-10-30'), row('2025-01-01', '2025-12-31', fy, '2026-01-29'), row('2025-01-01', '2025-09-30', 1.29, '2026-10-28'), row('2026-01-01', '2026-09-30', 1.01, '2026-10-28')] } } } }), t = (fy) => SEC.ttm(split(fy), ['EPS'], '2026-09-30');
+    ok(Math.abs(t(1.67) - 1.39) < 0.005 && Math.abs(t(8.35) - 1.395) < 0.01, 'sec: แตกพาร์ก่อนหรือหลังยื่นงบปี → กำไรต่อหุ้น 12 เดือนอยู่ฐานหุ้นเดียวกัน (NOW 5:1)'); }
   ok(SEC.ttm(spin, [RV], '2026-09-30') === 14990 && SEC.recast(spin, '2026-09-30') === true, 'sec: แยกกิจการแล้ว TTM ใช้ 9 เดือนปีก่อนฐานเดียวกับงบปี ไม่นับธุรกิจที่แยกซ้ำ');
   ok(FC.parts(spin, '2026-09-30').ttm.fcf === 97e6, 'fcff: CFO/capex หลังแยกกิจการใช้ฐานเดียวกัน', JSON.stringify(FC.parts(spin, '2026-09-30').ttm));
   const steady = { 'us-gaap': { [RV]: tag([at(year(2025, 100), '2026-02-11', '10-K'), at(q(2025, 70), '2025-10-30', '10-Q'), at(q(2025, 71), '2026-10-28', '10-Q'), at(q(2026, 80), '2026-10-28', '10-Q')]) } };
