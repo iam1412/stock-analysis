@@ -13,13 +13,13 @@
  *   --th     = หุ้นไทย (ส่งต่อให้ทุกสคริปต์ลูก)
  *   --update = โหมด UPDATE — ข้าม fetch-facts (ราคา/กราฟมาจาก update-prices --write --force แล้ว)
  *   --brand  = ต่อ pick-brand --auto ให้ด้วย (ปกติ worker เลือกสีแบรนด์เอง — สีโลโก้ไม่ deterministic)
- * exit: 0 ปกติ/warn · 1 usage ผิด/ล้มทุกแหล่ง · 2 = ราคาขัดแหล่ง >5% (ห้ามเผยแพร่ — ถามผู้ใช้)
+ * exit: 0 ปกติ/warn · 1 usage ผิด/ล้มทุกแหล่ง · 2 = ราคาขัดแหล่ง >5% (ห้ามเผยแพร่ — คงใบเดิมแล้วหาแหล่งที่สามผ่าน Bot Search)
  */
 const path = require('path');
 const { execFile } = require('child_process');
 
 const PRICE_PASS_PCT = 2;  // Δ ราคาสองแหล่ง ≤2% = ผ่าน (เกณฑ์เดียวกับบรรทัด Δ ของ fetch-fundamentals)
-const PRICE_STOP_PCT = 5;  // >5% = invariant CLAUDE.md §2 "หยุด ถามผู้ใช้ อย่าเผยแพร่"
+const PRICE_STOP_PCT = 5;  // >5% = invariant CLAUDE.md §2 "หยุด อย่าเผยแพร่"
 const EPS_PASS_PCT = 2;    // Δ EPS(TTM) ≤2% = ตรงกัน
 const EPS_TABLE_PASS_PCT = 2;   // Δ quote↔ตาราง [3] ≤2% = ฐานเดียวกัน (เกณฑ์เดียวกับ fetch-fundamentals)
 const EPS_TABLE_ABS_TOL = 0.03; // ★ ต้องเท่ากับ fetch-fundamentals: หุ้นขาดทุน −0.77 vs −0.79 = 2.5% แต่ต่างจริง 0.02
@@ -69,7 +69,7 @@ function verdict({ dP, dE, single, dT = null, hasT = false, epsQuote = null, eps
   let exitCode = 0;
   if (dP <= PRICE_PASS_PCT) lines.push(`✅ ราคา 2 แหล่งต่าง ${dP}% (≤${PRICE_PASS_PCT}%) — ผ่าน`);
   else if (dP <= PRICE_STOP_PCT) lines.push(`⚠ ราคา 2 แหล่งต่าง ${dP}% (${PRICE_PASS_PCT}–${PRICE_STOP_PCT}%) — ตรวจวันที่ราคา/intraday ก่อนใช้`);
-  else { exitCode = 2; lines.push(`🛑 ราคา 2 แหล่งต่าง ${dP}% (>${PRICE_STOP_PCT}%) — หยุดตาม CLAUDE.md §2: ถามผู้ใช้ อย่าเผยแพร่ (exit 2)`); }
+  else { exitCode = 2; lines.push(`🛑 ราคา 2 แหล่งต่าง ${dP}% (>${PRICE_STOP_PCT}%) — หยุดตาม CLAUDE.md §2: อย่าเผยแพร่ คงใบเดิมแล้วหาแหล่งที่สามผ่าน Bot Search (exit 2)`); }
   if (dE == null) lines.push('⚠ EPS(TTM) เทียบไม่ได้ — ยืนยัน EPS กับแหล่งที่ 2 เองก่อนเขียน');
   else if (dE <= EPS_PASS_PCT) lines.push(`✅ EPS(TTM) ต่าง ${dE}% (≤${EPS_PASS_PCT}%) — ตรงกัน`);
   else lines.push(`⚠ EPS(TTM) ต่าง ${dE}% (>${EPS_PASS_PCT}%) — ขัดกัน ตรวจ dil/basic/งวดตาม SKILL STEP 2 ก่อนเขียน (อย่าเดา)`);
