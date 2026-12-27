@@ -35,7 +35,7 @@ function discount(doc, pack, flow, today, rates = RATES) {
   const f = doc.fundamentals, m = rates[doc.currency];
   if (!m || !(f.beta > 0) || !(f.shares > 0) || !(doc.market?.px > 0)) return null;
   for (const k of Object.keys(MAX_AGE)) { const age = (Date.parse(today) - Date.parse(m[k].date)) / 86400000; if (!(age >= 0 && age <= MAX_AGE[k])) return null; }
-  const rf = m.riskFree.percent, ke = rf + f.beta * m.erp.percent, cap = f.shares * doc.market.px, debt = cell(pack, 'Debt');
+  const rf = m.riskFree.percent, ke = rf + f.beta * m.erp.percent, cap = f.shares * doc.market.px, debt = borrowed(pack, flow);
   if (debt == null) return null;
   const tax = flow ? flow.ttm.rate * 100 : 21;
   let kd = debt && flow?.ttm.interest ? flow.ttm.interest / debt * 100 : 0;
@@ -53,11 +53,13 @@ function fcfRow(pack) {
   if (!head.length || head.length !== row.length) return {};
   return Object.fromEntries(head.map((k, i) => [k, /^-?[\d.,]+$/.test(row[i]) ? +row[i].replace(/,/g, '') * 1e6 : NaN]));
 }
-function flowWhy(flow, debt, cash) {
+/** หนี้ที่ใช้คู่กับ FCFF = หนี้ในตาราง − สัญญาเช่าดำเนินงาน (บริสุทธิ์) */
+const borrowed = (pack, flow) => { const d = cell(pack, 'Debt'), l = flow?.lease || 0; return d != null && l > 0 && l <= d * 1.02 ? Math.max(0, d - l) : d; };
+function flowWhy(flow, debt, cash, cut) {
   const basis = flow.basis === 'avg3'
     ? `เฉลี่ยปีบัญชี ${flow.years.map((y) => y.end.slice(0, 4)).reverse().join(', ')} = ${mil(flow.avg)} ล้าน เพราะ 12 เดือนล่าสุด (${mil(flow.ttm.fcff)} ล้าน) ต่ำกว่าครึ่งของค่าเฉลี่ย`
     : `12 เดือนล่าสุด = ${mil(flow.base)} ล้าน`;
-  return `FCFF = CFO − capex + ดอกเบี้ยสุทธิ × (1 − ภาษี) จากงบ SEC${flow.table ? ' และ FCF ตาราง StockAnalysis (ใช้ค่าที่ต่ำกว่า)' : ''} · ${basis} · หนี้สุทธิ = หนี้ ${mil(debt)} − เงินสด ${mil(cash)}${flow.nci ? ` + ส่วนได้เสียที่ไม่มีอำนาจควบคุม ${mil(flow.nci)}` : ''} = ${mil(debt - cash + flow.nci)} ล้าน`;
+  return `FCFF = CFO − capex + ดอกเบี้ยสุทธิ × (1 − ภาษี) จากงบ SEC${flow.table ? ' และ FCF ตาราง StockAnalysis (ใช้ค่าที่ต่ำกว่า)' : ''} · ${basis} · หนี้สุทธิ = หนี้${cut ? ' (ไม่รวมสัญญาเช่าดำเนินงานที่หักใน CFO แล้ว)' : ''} ${mil(debt)} − เงินสด ${mil(cash)}${flow.nci ? ` + ส่วนได้เสียที่ไม่มีอำนาจควบคุม ${mil(flow.nci)}` : ''} = ${mil(debt - cash + flow.nci)} ล้าน`;
 }
 /** ขาที่คิดลดด้วยต้นทุนส่วนผู้ถือหุ้น: r ต่ำกว่า CAPM (เบตาที่มีแหล่ง) เกิน 1.5 จุด = มูลค่าสูงเกินจริง → ใช้ CAPM
  *  ปรับขึ้นอย่างเดียว: เบตาต่ำมากเป็นค่าประมาณที่แกว่ง ไม่ใช้ลดอัตราที่ผู้เขียนตั้งไว้ (บริสุทธิ์) */
@@ -70,7 +72,7 @@ function owned(doc, pack, { sec, flow, rate, today, label, beta, recast }) {
   if (beta != null) out.push({ path: 'fundamentals.beta', value: beta });
   const n = doc.metrics?.notes || {}, t = pack.ttm, q = pack.text.match(/target=([\d.]+) \(n=(\d+)\)/), yoy = pack.text.match(/YoY%\s+(-?[\d.]+)/);
   if (q && doc.analyst) out.push({ path: 'analyst.target', value: +q[1] }, { path: 'analyst.n', value: +q[2] }, { path: 'analyst.asOf', value: doc.market.priceDate });
-  const debt = cell(pack, 'Debt'), cash = cell(pack, 'Cash');
+  const debt = borrowed(pack, flow), cash = cell(pack, 'Cash');
   out.ke = beta != null && rate ? rate.ke : null;
   doc.legs.forEach((l, i) => {
     const ke = equityRate(l, out.ke);
@@ -78,7 +80,7 @@ function owned(doc, pack, { sec, flow, rate, today, label, beta, recast }) {
     if (l.method !== 'dcf') return;
     if (!flow || debt == null || cash == null) return;   // WACC ใช้คู่กับ FCFF เท่านั้น
     if (rate) out.push({ path: `legs[${i}].inputs.r`, value: rate.r });
-    out.push({ path: `legs[${i}].override`, value: { ...l.override, fcf: Math.round(flow.base), netDebt: Math.round(debt - cash + flow.nci), why: flowWhy(flow, debt, cash) } });
+    out.push({ path: `legs[${i}].override`, value: { ...l.override, fcf: Math.round(flow.base), netDebt: Math.round(debt - cash + flow.nci), why: flowWhy(flow, debt, cash, debt !== cell(pack, 'Debt')) } });
   });
   if (n.mcap && t.shares) out.push({ path: 'metrics.notes.mcap', value: `~${(t.shares / 1e6).toLocaleString('en-US', { maximumFractionDigits: 2 })}M หุ้นคงเหลือ × ราคาปิด {{priceDate}}` });
   if (sec?.recast && isNum(sec.revenue)) {

@@ -465,7 +465,7 @@ async function one(sym, o) {
       }
       if (basis.length) bad = [];   // ฐานตัวคูณผิด → ส่งกลับให้แก้ในรอบปกติด้านล่าง
       if (bad.length) return end(mode === 'fast' ? 'FULL' : 'REVIEW', bad, { fv: view.fv, mos: view.sm.mos, ...ref, unverified: j.unverified, draft: next });
-      const thin = plan && !basis.length && AUDIT.thin(next, doc, pack, view.fv, ref.old);
+      const thin = plan && !basis.length && (AUDIT.thin(next, doc, pack, view.fv, ref.old) || AUDIT.narrow(next));
       if (thin) return end('REVIEW', thin, { fv: view.fv, mos: view.sm.mos, ...ref, unverified: j.unverified, draft: next });
       if (!basis.length) { const t = autoToken({ ...next, market }, view); r.tokenFix = t.n; const { market: _m, ...rest } = t.doc; next = rest; }
     }

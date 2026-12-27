@@ -1,5 +1,6 @@
 'use strict';
 /** กระแสเงินสดของกิจการ (FCFF) จาก XBRL ของ SEC = CFO − capex + (ดอกเบี้ยจ่าย − ดอกเบี้ยรับ) × (1 − ภาษี) · ไม่ใช้ AI
+ *  หนี้ในตาราง StockAnalysis รวมสัญญาเช่าดำเนินงาน แต่ CFO หักค่าเช่าไปแล้ว ⇒ `lease` ให้ผู้เรียกตัดออกจากหนี้ ไม่งั้นหักซ้ำ (TXRH หนี้ 1,116 ล้าน = เช่า 1,066 + กู้ 50)
  *  ★ ขาดชิ้นที่ต้องใช้ = null ไม่เดา · ฐาน = TTM ยกเว้น TTM ต่ำกว่าครึ่งของค่าเฉลี่ย 3 ปี → ใช้ค่าเฉลี่ย */
 const fs = require('fs'), path = require('path');
 const S = require('./state.js');
@@ -57,7 +58,8 @@ const instant = (facts, tag, end) => (facts['us-gaap']?.[tag]?.units?.USD || [])
 function parts(facts, period) {
   const ends = [...new Set([...TAGS.cfo, ...TAGS.interest].flatMap((t) => series(facts, t)).filter((e) => fiscal(e) && e.end <= period).map((e) => e.end))].sort().reverse().slice(0, 3);
   const nci = instant(facts, 'MinorityInterest', period) + (instant(facts, 'RedeemableNoncontrollingInterestEquityCarryingAmount', period) || instant(facts, 'RedeemableNoncontrollingInterestEquityFairValue', period));
-  return { ttm: pick((k) => trailing(facts, k, period)), years: ends.map((end) => ({ end, ...pick((k) => yearly(facts, k, end)) })), nci };
+  const lease = instant(facts, 'OperatingLeaseLiability', period) || instant(facts, 'OperatingLeaseLiabilityCurrent', period) + instant(facts, 'OperatingLeaseLiabilityNoncurrent', period);
+  return { ttm: pick((k) => trailing(facts, k, period)), years: ends.map((end) => ({ end, ...pick((k) => yearly(facts, k, end)) })), nci, lease };
 }
 /** (บริสุทธิ์) ชิ้นส่วน SEC + FCF ในตาราง { TTM, FY2025, … } (ดอลลาร์) → { base, basis, years, ttm, avg, nci, table } | null
  *  FCF ใช้ค่าต่ำกว่าเมื่อสองแหล่งต่างกัน (ตารางมักหักเงินลงทุนที่ไม่อยู่ใน capex) · ดอกเบี้ย TTM หาไม่ได้ = ปีบัญชีล่าสุด */
@@ -78,12 +80,12 @@ function combine(p, row = {}) {
   if (!ttm) return null;
   const avg = years.length === 3 ? years.reduce((s, y) => s + y.fcff, 0) / 3 : null;
   const useAvg = avg != null && ttm.fcff < avg * 0.5, base = useAvg ? avg : ttm.fcff;
-  return base > 0 ? { base, basis: useAvg ? 'avg3' : 'ttm', years, ttm, avg, nci: p.nci || 0, table } : null;
+  return base > 0 ? { base, basis: useAvg ? 'avg3' : 'ttm', years, ttm, avg, nci: p.nci || 0, lease: p.lease || 0, table } : null;
 }
 /** ดึง + cache ตามงวดงบใน .queue/fcff · ดึงไม่ได้ = null */
 async function load(sym, sec, o = {}) {
   if (!sec?.cik || !sec.statement) return null;
-  const file = path.join(o.cacheDir || path.join(S.DIR, 'fcff'), sym + '.json'), key = `v4|${sec.statement.period}|${sec.statement.filed}`;
+  const file = path.join(o.cacheDir || path.join(S.DIR, 'fcff'), sym + '.json'), key = `v5|${sec.statement.period}|${sec.statement.filed}`;
   try { const c = JSON.parse(fs.readFileSync(file, 'utf8')); if (c.key === key) return c.parts; } catch (_) { /* ยังไม่มี cache */ }
   try {
     const get = o.getJson || require('./sec.js').getJson;

@@ -2022,6 +2022,10 @@ const fastPromise = (async () => {
   const subEdit = edit({ path: 'meta.sub', value: 'ใหม่' }, { path: 'meta.company', value: 'X' });
   ok(subEdit.meta.sub === 'ใหม่' && subEdit.meta.company !== 'X' && held(subEdit), 'lean: AI แก้รายชื่อธุรกิจใน meta.sub ได้ แต่ช่อง meta อื่นยังล็อก');
   ok(L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0]] }, owned, []).length === 1, 'lean: AI เพิ่มขา DCF เอง → ให้คนตรวจ');
+  { const nd = (lease) => L.owned(dcfDoc, lp, { sec: null, flow: { ...flowTtm, nci: 0, lease }, rate, today: o.today, label: 'M' }).find((x) => /override$/.test(x.path)).value;
+    ok(nd(0).netDebt === 60e6 && nd(70e6).netDebt === -10e6 && /ไม่รวมสัญญาเช่า/.test(nd(70e6).why) && !/ไม่รวมสัญญาเช่า/.test(nd(0).why) && nd(300e6).netDebt === 60e6, 'lean: หนี้สุทธิไม่รวมสัญญาเช่าดำเนินงานที่ CFO หักไปแล้ว');
+    const at = (val) => ({ units: { USD: [{ end: '2026-09-30', val }] } }), P = (g) => FC.parts({ 'us-gaap': g }, '2026-09-30').lease;
+    ok(P({ OperatingLeaseLiabilityCurrent: at(34), OperatingLeaseLiabilityNoncurrent: at(1032) }) === 1066 && P({ OperatingLeaseLiability: at(333), OperatingLeaseLiabilityCurrent: at(97), OperatingLeaseLiabilityNoncurrent: at(236) }) === 333 && P({}) === 0, 'fcff: หนี้สัญญาเช่าดำเนินงานจากงบ SEC ไม่นับซ้ำ'); }
   ok(!L.owned(dcfDoc, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' }).some((x) => /^legs/.test(x.path)), 'lean: ไม่มี FCFF = ไม่ใส่ WACC คู่กับกระแสเงินสดคนละฐาน');
   ok(L.rateShift(dcfDoc, owned, own).length === 1 && !L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0], { ...dcfDoc.legs[1], inputs: { r: 8 } }] }, owned, own).length, 'lean: อัตราคิดลดเปลี่ยน ≥1.5 จุด → ให้คนตรวจ');
   { const bank = (r, beta) => ({ ...dcfDoc, meta: {}, prose: {}, fundamentals: { beta, shares: 90e6 }, legs: [dcfDoc.legs[0], { method: 'pbv', inputs: { r, g: 4 } }] });
@@ -2152,6 +2156,8 @@ const fastPromise = (async () => {
     ok(na([dec, ps('peer')], null) && !na([dec, dec], 15) && !na([dec, ps('median5y')], null) && !na([dec, { method: 'dcf', inputs: {} }], null) && !na([dec, { method: 'ddm', inputs: {} }], null), 'audit: ไม่มีขาที่วัดได้และไม่มีมัธยฐาน P/E → พักก่อนเรียก AI'); }
   { const M = require('../tools/fetch-fundamentals.js').mixedCurrency, w = M({ finCur: 'CAD', cur: 'USD' }), md = (x) => `=== PREP X\n${x}\n=== TAGS`;
     ok(F.parsePack(md(w)).mixedCur && !F.parsePack(md('')).mixedCur && M({ finCur: 'USD', cur: 'USD' }) === null && M({ cur: 'USD' }) === null && M(null) === null, 'fundamentals: งบคนละสกุลกับราคา → พักก่อนใส่ตัวเลขลงใบ'); }
+  { const w = (r, tg, role) => !!A.narrow({ legs: [{ method: 'dcf', role, inputs: { r, tg } }] });
+    ok(w(6.27, 3.5) && !w(8.7, 3) && !w(6.27, 3.5, 'context') && !A.narrow({ legs: [{ method: 'pe', inputs: {} }] }), 'audit: DCF ที่ r ใกล้ g เกินไป → ใบเดิมอยู่ต่อ'); }
   { const leg = (method, role) => ({ method, role, inputs: {} }), two = { legs: [leg('ddm'), leg('pbv')] }, one = { legs: [leg('ddm', 'context'), leg('pbv')] }, t = (n, p, beta, fv) => !!A.thin(n, p, { beta }, fv, 6.26);
     ok(t(one, two, null, 8.51) && !t(one, two, 1.1, 8.51) && !t(one, two, null, 7) && !t(two, two, null, 8.51) && !t(one, one, null, 8.51) && !t({ legs: [leg('pe')] }, two, null, 8.51) && t({ legs: [leg('declared')] }, two, null, 8.51), 'audit: ตัดจนเหลือขาสมมติฐานขาเดียวแล้ว FV ขยับเกิน 25% → ใบเดิมอยู่ต่อ'); }
   { const Q = require('../tools/queue/quarters.js'), at = (ends, v) => ends.map((end, i) => ({ end, value: v[i] * 1e6 })), sep = ['2025-12-31', '2026-03-31', '2026-06-30', '2026-09-30'], jun = ['2025-09-30', '2025-12-31', '2026-03-31', '2026-06-30'], t = '2026-12-28';
