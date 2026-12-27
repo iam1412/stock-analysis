@@ -55,8 +55,8 @@ ok(b.extractMeta(noTag, 'X').desc === '', 'extractMeta: ไม่มี .sub →
 const repl = b.injectModelCredit(withOpus, 'Claude Opus 4.8');
 ok(!/สร้างด้วย\s*stock-analyzer\s*workflow/.test(repl), 'injectModelCredit: ลบข้อความ "stock-analyzer workflow" เดิม');
 ok(/Claude Opus 4\.8/.test(repl) && /Anthropic/.test(repl), 'injectModelCredit: ใส่เครดิตโมเดล + Anthropic แทนที่');
-const gpt = b.injectModelCredit(withOpus, 'GPT-6');
-ok(/<b>GPT-6<\/b> · OpenAI/.test(gpt), 'injectModelCredit: GPT ได้เครดิต OpenAI');
+const gpt = b.injectModelCredit(withOpus, 'gpt-6.2-sol');
+ok(/<b>gpt-6\.2-sol<\/b> · OpenAI/.test(gpt), 'injectModelCredit: GPT ได้เครดิต OpenAI');
 const fb = b.injectModelCredit(doc('Claude Opus 4.8', 'footer ธรรมดาไม่มี workflow text'), 'Claude Sonnet 4.6');
 ok(/Claude Sonnet 4\.6/.test(fb) && /<\/footer>/.test(fb), 'injectModelCredit: fallback ผนวกเครดิตเข้า <footer> เมื่อไม่มีข้อความเดิม');
 

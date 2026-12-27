@@ -75,7 +75,7 @@ function readAiModel(html) { const m = String(html).match(AI_MODEL_RE); return m
  *  รองรับ Claude และ GPT ที่ระบุเวอร์ชัน — ตัวเลือกรุ่นอยู่ในข้อความ ไม่ใช่ใน key
  *  (ใบที่ประทับ "Claude Opus 4.8" ต้องได้ trailer 4.8 ไม่ใช่ 5 ⇒ ผู้ใช้ค่านี้ต้องใช้ `text` ตรงตัว) */
 const AI_MODEL_FMT = /^Claude\s+([A-Za-z]+)\s+\d+(?:\.\d+)?$/;
-const GPT_MODEL_FMT = /^GPT-\d+(?:\.\d+)?(?:-Codex)?$/i;
+const GPT_MODEL_FMT = /^GPT-\d+(?:\.\d+)?(?:-(?:Codex|Sol))?$/i;
 function parseAiModel(aiModel) {
   const t = String(aiModel == null ? '' : aiModel).trim();
   if (GPT_MODEL_FMT.test(t)) return { key: 'gpt', text: t };
