@@ -2008,6 +2008,8 @@ const fastPromise = (async () => {
     [{ path: 'metrics.notes', value: { mcap: 'X' } }], [{ path: 'metrics', value: { notes: { mcap: 'X' } } }], [{ path: 'legs', value: 'X' }]].every((x) => held(edit(...x))), 'lean: อ้อมช่องที่ล็อกด้วย path แบบอื่นไม่ได้');
   const once = L.closing(owned, null, rate)[0].value, again = L.closing(F.applyPatch(owned, [{ path: 'legs[1].note', value: once }]), null, { ...rate, note: rate.note.replace('8.9%', '8.8%') })[0].value;
   ok(once === 'n · ' + rate.note && again === once.replace('8.9%', '8.8%'), 'lean: รันซ้ำแทนที่มาของอัตราคิดลดเดิม ไม่ต่อสะสม', again);
+  const subEdit = edit({ path: 'meta.sub', value: 'ใหม่' }, { path: 'meta.company', value: 'X' });
+  ok(subEdit.meta.sub === 'ใหม่' && subEdit.meta.company !== 'X' && held(subEdit), 'lean: AI แก้รายชื่อธุรกิจใน meta.sub ได้ แต่ช่อง meta อื่นยังล็อก');
   ok(L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0]] }, owned, []).length === 1, 'lean: AI เพิ่มขา DCF เอง → ให้คนตรวจ');
   ok(!L.owned(dcfDoc, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' }).some((x) => /^legs/.test(x.path)), 'lean: ไม่มี FCFF = ไม่ใส่ WACC คู่กับกระแสเงินสดคนละฐาน');
   ok(L.rateShift(dcfDoc, owned, own).length === 1 && !L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0], { ...dcfDoc.legs[1], inputs: { r: 8 } }] }, owned, own).length, 'lean: อัตราคิดลดเปลี่ยน ≥1.5 จุด → ให้คนตรวจ');
