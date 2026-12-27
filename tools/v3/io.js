@@ -41,11 +41,16 @@ function serialize(doc) {
   return JSON.stringify(ordered, null, 2) + '\n';
 }
 function read(file) { return JSON.parse(fs.readFileSync(file, 'utf8')); }
-function write(file, doc) {
+function write(file, doc, { expectedSignature } = {}) {
   const errs = S.validate(doc);
   if (errs.length) throw new Error(`${path.basename(file)}: สคีมาไม่ผ่าน\n` + errs.map((e) => `  ${e.path}: ${e.msg}`).join('\n'));
   const signed = { ...doc, _sig: sign(doc) };
-  LK.withLock(file, () => LK.writeJsonAtomic(file, serialize(signed)));
+  LK.withLock(file, () => {
+    if (expectedSignature !== undefined && sign(read(file)) !== expectedSignature) {
+      throw Object.assign(new Error('รายงานเปลี่ยนระหว่างเตรียมงาน ให้รันใหม่จากฉบับล่าสุด'), { code: 'REPORT_CHANGED' });
+    }
+    LK.writeJsonAtomic(file, serialize(signed));
+  });
   return signed;
 }
 

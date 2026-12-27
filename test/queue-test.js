@@ -1893,6 +1893,41 @@ const fastPromise = (async () => {
   const good = await F.one(sym, { ...o, ask: say({ decision: 'SAVE', patch: [{ path: 'meta.analysisDate', value: '2026-09-24' }, { path: 'meta.aiModel', value: 'Claude Sonnet 5.6' }, { path: 'market.px', value: 1 }] }) });
   const saved = JSON.parse(fs.readFileSync(file, 'utf8'));
   ok(good.status === 'SAVED' && saved.fundamentals.eps === 6.3 && saved.market.px === doc.market.px && !!saved._sig, 'fast: ผ่านเกณฑ์ → บันทึกผ่าน report.js · ราคาไม่ถูกแตะ', JSON.stringify(good));
+  const fields = ['eps', 'revenue', 'netIncome'];
+  const reviewed = structuredClone(doc);
+  reviewed.meta.autoUpdate = { fields, hash: F.reviewHash(reviewed, fields) };
+  const statement = { filed: '2026-09-23', period: '2026-08-31' };
+  const proof = { statement, eps: 6.3, revenue: 9.6e9, netIncome: 2.76e9, events: [] };
+  fs.writeFileSync(newsFile, JSON.stringify({ symbol: sym, searchedAt: o.today,
+    statement: { period: statement.period, announced: statement.filed, url: 'https://example.com/quarter' } }));
+  const stablePack = md('6.30').replace('440,000,000', '443,000,000').replace('2,350', '2,300')
+    .replace('52.5', '52').replace('6,000', '6,100');
+  fs.writeFileSync(prepFile, stablePack);
+  fs.writeFileSync(file, JSON.stringify(reviewed));
+  const auto = await F.one(sym, { ...o, bvps: doc.fundamentals.bvps, sec: proof,
+    ask: async () => { throw Error('mechanical refresh called AI'); } });
+  const autoSaved = JSON.parse(fs.readFileSync(file, 'utf8'));
+  ok(auto.status === 'SAVED' && auto.mechanical && auto.rounds === 0 &&
+    autoSaved.meta.analysisDate === o.today && autoSaved.meta.aiModel === doc.meta.aiModel &&
+    autoSaved.fundamentals.eps === 6.3 && autoSaved.market.px === doc.market.px,
+  'fast: reviewed fields and corroborated quarterly figures save through the report gate without AI', JSON.stringify(auto));
+  reviewed.meta.sub += ' ข้อความที่แก้หลังตรวจ';
+  fs.writeFileSync(file, JSON.stringify(reviewed));
+  const changedProse = await F.one(sym, { ...o, bvps: doc.fundamentals.bvps, sec: proof,
+    ask: say({ decision: 'ESCALATE' }) });
+  ok(changedProse.status === 'FULL' && changedProse.rounds === 1 && !changedProse.mechanical,
+    'fast: changed prose invalidates the automatic-update review', JSON.stringify(changedProse));
+  const IO = require('../tools/v3/io.js');
+  const original = structuredClone(doc);
+  original.meta.autoUpdate = { fields, hash: F.reviewHash(original, fields) };
+  IO.write(file, original);
+  const concurrent = await F.one(sym, { ...o, bvps: undefined, sec: proof,
+    fetchBvps: async () => { IO.write(file, reviewed); return doc.fundamentals.bvps; },
+    ask: async () => { throw Error('a conflicted update must stop before calling AI'); } });
+  const concurrentSaved = IO.read(file);
+  ok(concurrent.status === 'FAIL' && concurrent.rounds === 0 &&
+    concurrentSaved.meta.sub === reviewed.meta.sub && concurrentSaved.fundamentals.eps === doc.fundamentals.eps,
+    'fast: changing the report during input fetch cancels save and preserves the newer report', JSON.stringify(concurrent));
   fs.rmSync(tmp, { recursive: true, force: true });
 
   const b = (d, q) => SH.batchPlan(['AA', 'BB'], d, q || { AA: 'pass', BB: 'pass' }).errors;

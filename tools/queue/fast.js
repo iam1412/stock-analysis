@@ -7,11 +7,14 @@
  * ★ ไม่ commit/push — ต่อด้วย postcheck → ship --batch
  */
 const fs = require('fs'), path = require('path');
+const os = require('os');
+const { createHash } = require('crypto');
 const { run, ROOT } = require('./sh.js');
 const S = require('./state.js');
 const { ask, parseJson, weigh, pool } = require('./llm.js');
 const { todayBangkok } = require('./footer-date.js');
 const C = require('../v3/compute.js');
+const { canonical, sign } = require('../v3/io.js');
 const SC = require('../v3/schema.js');
 const P = require('../v3/prose.js');
 const TK = require('../v3/tokens.js');
@@ -203,6 +206,39 @@ function unchangedSinceAnalysis(doc, sec, news) {
     !news.events?.some((event) => event.material !== false && (!dated(event.date) || event.date >= since));
 }
 
+// Bind the review to the report, its assumptions, and the exact editable fields.
+function reviewHash(doc, fields) {
+  const { market, _sig, ...content } = structuredClone(doc);
+  delete content.meta.autoUpdate;
+  delete content.meta.analysisDate;
+  for (const key of fields) delete content.fundamentals[key];
+  return createHash('sha256').update(canonical([fields, content])).digest('hex');
+}
+
+function mechanicalRefresh(doc, rolled, pack, sec, news, today) {
+  const policy = doc.meta.autoUpdate;
+  const filed = sec?.statement?.filed;
+  const since = doc.meta.analysisDate;
+  if (!Array.isArray(policy?.fields) || !policy.fields.length || doc.v2Display || doc.currency !== 'USD' ||
+      doc.fundamentals.epsBasis !== 'gaap-ttm' || pack.conflict ||
+      !filed || filed <= since || filed > today || sec.events?.length !== 0 ||
+      news?.searchedAt !== today || !news.statement ||
+      news.statement.period !== sec.statement.period ||
+      news.statement.announced < since || news.statement.announced > filed ||
+      !news.statement.announced ||
+      news.guidance.length || news.oneOffs.length || news.notFound.length ||
+      news.events.some(({ date, material }) => material !== false && (!date || date >= since))) return false;
+  if (!['eps', 'revenue', 'netIncome'].every((key) => isNum(sec[key]) &&
+      isNum(pack.ttm[key]) && chg(pack.ttm[key], sec[key]) <= 2 && sec[key] > 0)) return false;
+  const changed = Object.keys(rolled.doc.fundamentals).filter((key) =>
+    rolled.doc.fundamentals[key] !== doc.fundamentals[key] &&
+    (isNum(rolled.doc.fundamentals[key]) || isNum(doc.fundamentals[key])));
+  return changed.length > 0 &&
+    policy.fields.every((key) => ['eps', 'revenue', 'netIncome'].includes(key)) &&
+    changed.every((key) => policy.fields.includes(key)) &&
+    policy.hash === reviewHash(doc, policy.fields);
+}
+
 const viewOf = (doc, seeds) => { try { return C.compute(doc, { seeds }); } catch (_) { return null; } };
 
 async function fetchBvps(sym, th) {
@@ -234,7 +270,26 @@ async function one(sym, o) {
   if (mode === 'fast' && !v1) return end('FULL', 'คำนวณ FV จากงบใหม่ไม่ได้');
   const ref = { old: v0 && v0.fv, mech: v1 && v1.fv };
   const { market, _sig, ...draft } = rolled.doc;
-  const cli = (...a) => run('node', ['tools/report.js', ...a, '--reports-dir', reportsDir, '--work-dir', workDir, '--seeds', seedsFile, '--today', today]);
+  const cli = (dir, ...a) => run('node', ['tools/report.js', ...a, '--reports-dir', reportsDir, '--work-dir', dir, '--seeds', seedsFile, '--today', today]);
+  const save = (next) => {
+    const ex = cli(workDir, 'export', sym, '--force');
+    if (ex.code) return { exportError: (ex.err || ex.out).trim() };
+    fs.writeFileSync(path.join(workDir, sym + '.json'), JSON.stringify(next, null, 2) + '\n');
+    return cli(workDir, 'save', sym, '--expected-signature', sign(doc));
+  };
+  if (mode === 'fast' && !o.force && v0 && mechanicalRefresh(doc, rolled, pack, sec, news, today) &&
+      !basisErrors(draft, pack).length && !postGate({ fv: v1.fv, mos: v1.sm.mos, legs: v1.legs }, ref, mode).length) {
+    const next = { ...draft, meta: { ...draft.meta, analysisDate: today } };
+    const isolated = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-mechanical-'));
+    try {
+      fs.writeFileSync(path.join(isolated, sym + '.json'), JSON.stringify(next, null, 2) + '\n');
+      const saved = cli(isolated, 'save', sym, '--expected-signature', sign(doc));
+      if (!saved.code) return end('SAVED', [], { fv: v1.fv, mos: v1.sm.mos, ...ref, mechanical: true });
+      if (saved.code === 3) return end('FAIL', saved.err.trim());
+    } finally {
+      fs.rmSync(isolated, { recursive: true, force: true });
+    }
+  }
   const context = mode === 'fast' ? fastContext(draft, pack, rolled, v1, ref, market, news, sec) : null;
   const base = context ? `${context.base}\nPROSE (patch paths and current text)\n${JSON.stringify(context.prose)}` : `REPORT\n${JSON.stringify(draft)}\n\nROLLED\n${rolled.changed.join('\n') || '-'}\nFV old ${ref.old ? ref.old.toFixed(2) : '?'} · after roll ${ref.mech ? ref.mech.toFixed(2) : '?'} · price ${market.px} (${market.priceDate})\n\nTOKENS (now)\n${v1 ? tokenList(v1) : '-'}\n\n${mode === 'full' ? `REASONS\n${reasons.join('; ') || o.reason || '-'}\n\n` : ''}NEWS\n${news ? JSON.stringify(news) : 'none collected'}\n\nDATA\n${pack.text}${SEC.line(sec)}`;
   let input = base, badJson = false;
@@ -247,6 +302,11 @@ async function one(sym, o) {
     if (!j) return end('FAIL', a.err || 'คำตอบไม่ใช่ JSON');
     if (j.decision !== 'SAVE') return end(mode === 'fast' ? 'FULL' : 'REVIEW', String(j.why || 'AI ขอส่งต่อ'), { unverified: j.unverified });
     let next = tidy(applyPatch(draft, j.patch)), errs = '';
+    if (next.meta && typeof next.meta === 'object' && next.meta.autoUpdate !== undefined) {
+      const policy = draft.meta.autoUpdate;
+      if (Array.isArray(policy?.fields) && policy.hash === reviewHash(next, policy.fields)) next.meta.autoUpdate = policy;
+      else delete next.meta.autoUpdate;
+    }
     const view = viewOf({ ...next, market }, seeds), basis = basisErrors(next, pack);
     if (view && !basis.length) {
       const bad = postGate({ fv: view.fv, mos: view.sm.mos, legs: view.legs }, ref, mode);
@@ -254,10 +314,9 @@ async function one(sym, o) {
       const t = autoToken({ ...next, market }, view); r.tokenFix = t.n; const { market: _m, ...rest } = t.doc; next = rest;
     }
     if (!basis.length) {
-    // report.js เป็นเจ้าของ draft: export ก่อน (ใบเดิม) แล้วเขียนทับด้วยผล patch → save ตรวจ gate ทั้งชุด
-    const ex = cli('export', sym, '--force'); if (ex.code) return end('FAIL', (ex.err || ex.out).trim());
-    fs.writeFileSync(path.join(workDir, sym + '.json'), JSON.stringify(next, null, 2) + '\n');
-    const sv = cli('save', sym);
+    const sv = save(next);
+    if (sv.exportError) return end('FAIL', sv.exportError);
+    if (sv.code === 3) return end('FAIL', sv.err.trim());
     if (!sv.code) return end('SAVED', [], { fv: view && view.fv, mos: view && view.sm.mos, ...ref, news: !!news, unverified: j.unverified });
     errs = sv.err.trim();
     } else errs = basis.join('\n');
@@ -276,10 +335,15 @@ async function fast(syms, o) {
     if (!o.reportsDir && x.status === 'REVIEW') { const d = path.join(S.DIR, 'review'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, s + '.json'), JSON.stringify(x, null, 1) + '\n'); }
     console.log(`${x.status.padEnd(6)} ${s}${x.fv ? ` FV ${x.fv.toFixed(2)}` : ''} · ${x.cost} หน่วย · ${Math.round(x.sec)} วิ${x.why.length ? ' · ' + x.why.join(' · ') : ''}`); return x; });
   const by = (k) => rows.filter((x) => x.status === k).map((x) => x.sym);
+  const usage = rows.reduce((sum, row) => {
+    for (const key of Object.keys(sum)) sum[key] += row[key] || 0;
+    return sum;
+  }, { in: 0, cw: 0, cr: 0, out: 0 });
+  console.log(`Token · input ${usage.in} · cache write ${usage.cw} · cache read ${usage.cr} · output ${usage.out} · บันทึกด้วยกฎ ${rows.filter((row) => row.mechanical).length}`);
   console.log(`\nบันทึก ${by('SAVED').length} · ต้องใช้โหมดเต็ม ${by('FULL').length} · ไม่มีอะไรใหม่ ${by('SKIP').length} · ให้คนดู ${by('REVIEW').length} · ล้ม ${by('FAIL').length}`);
   if (by('FULL').length) console.log(`ต่อไป: npm run queue -- full "${by('FULL').join(' ')}"`);
   if (by('SAVED').length && !o.reportsDir) console.log(`ต่อไป: npm run queue -- ship --batch "${by('SAVED').join(' ')}"`);
   if (by('REVIEW').length && !o.reportsDir) console.log(`ร่าง + เหตุผลที่รอคนดู: ${path.relative(ROOT, path.join(S.DIR, 'review'))}/<SYM>.json`);
   return rows;
 }
-module.exports = { parsePack, roll, preGate, needsNews, postGate, basisErrors, applyPatch, tidy, autoToken, one, fast, fetchBvps, systemOf, LIM };
+module.exports = { parsePack, roll, preGate, needsNews, postGate, basisErrors, applyPatch, tidy, autoToken, one, fast, fetchBvps, systemOf, reviewHash, LIM };

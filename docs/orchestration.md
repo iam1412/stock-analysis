@@ -42,6 +42,25 @@
 - **กันงานซ้ำ**: งบ SEC เก่ากว่าวันวิเคราะห์ และไม่มีเหตุการณ์ใหม่ใน SEC หรือแฟ้มหลักฐาน = `SKIP` ไม่เรียก AI บันทึกวันตรวจแยกจากวันวิเคราะห์ คิวตามอายุยังตรวจใหม่ได้ในวันเดียวกันเพื่อรับงบหรือหลักฐานที่เพิ่งเข้ามา · แฟ้มข่าวที่ยังสดไม่ค้นซ้ำ · `--force` = ข้ามทั้งสองข้อ
 - ใบใหม่ (NEW) ยังใช้ worker เดิมตาม §3
 
+**อัปเดตงบ 0 Token** เปิดใช้เป็นรายใบสำหรับหุ้น US v3 ที่ผู้ตรวจยืนยันว่า EPS, รายได้ หรือกำไรสุทธิที่อนุญาตให้เปลี่ยนใช้ค่าที่คำนวณจากรายงาน และข้อความกับสมมติฐานเดิมยังใช้ได้ภายในเกณฑ์ fast ทางนี้ใช้งบ SEC งวดใหม่และตัวเลข TTM ที่ตรงกับข้อมูลเตรียมงาน พร้อมแฟ้มหลักฐานของวันรันที่ระบุงวดเดียวกันโดยไม่มีประเด็นต้องตรวจเพิ่ม รหัสตรวจผูกข้อความและสมมติฐานที่ตรวจไว้ และยังต้องผ่านเกณฑ์มูลค่าและ `report.js save` ก่อนบันทึก เครดิตโมเดลเดิมยังอ้างถึงผู้เขียนข้อความ สรุปคิวแสดง Token แยกตามประเภทและจำนวนใบที่บันทึกด้วยกฎ
+
+ตั้งค่าจากร่างของใบที่ตรวจแล้ว ตัวอย่างนี้อนุญาตเฉพาะ EPS
+
+```sh
+node tools/report.js export SYMBOL
+node -e '
+  const fs = require("fs");
+  const { reviewHash } = require("./tools/queue/fast.js");
+  const [file, ...fields] = process.argv.slice(1);
+  const doc = JSON.parse(fs.readFileSync(file, "utf8"));
+  doc.meta.autoUpdate = { fields, hash: reviewHash(doc, fields) };
+  fs.writeFileSync(file, JSON.stringify(doc, null, 2) + "\n");
+' .work/SYMBOL.json eps
+node tools/report.js save SYMBOL
+```
+
+อัปเดตเฉพาะราคาผ่าน [ทางอัปเดตราคาเดิม](price-refresh.md) ซึ่งอัปเดตกราฟและค่าผูกราคาโดยไม่เรียกโมเดล พร้อมเก็บวันวิเคราะห์เดิม
+
 ## 5. Workflow `analyze-wave` — spawn แบบคุม effort ได้ (ทางเลือก)
 
 ใช้เมื่ออยากลด token ของ worker งาน mechanical (effort ต่ำลง = tool calls กระชับ/turn น้อยลง) — `Agent` tool ปกติตั้ง effort เองไม่ได้ · กติกา 1 หุ้น/agent ทุกข้อยังใช้ครบ (skill `stock-controller` §3.2–3.3 · script บังคับ `stocks.length === 1`):

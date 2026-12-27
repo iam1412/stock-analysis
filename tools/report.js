@@ -153,7 +153,7 @@ function getPath(obj, p) {
 }
 
 function parseArgs(argv) {
-  const VAL = { '--reports-dir': 'reportsDir', '--work-dir': 'workDir', '--prep-dir': 'prepDir', '--seeds': 'seeds', '--today': 'today' };
+  const VAL = { '--reports-dir': 'reportsDir', '--work-dir': 'workDir', '--prep-dir': 'prepDir', '--seeds': 'seeds', '--today': 'today', '--expected-signature': 'expectedSignature' };
   const o = { _: [], force: false, light: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -280,7 +280,7 @@ function cmdSave(c) {
   for (const d of r.dropped) c.log(`ℹ stage:save ตัด ${d.id} (${d.label}) — tag ลงตอน ship ด้วย tools/tag-apply.js`);
   for (const w of warns) c.log(w);
   if (lines.length) { for (const l of lines) c.err(l); c.err(`❌ save ไม่ผ่าน — ${lines.length} ข้อ · ไม่ได้เขียน ${c.sym}.json`); return 1; }
-  IO.write(reportFile(c), doc);
+  IO.write(reportFile(c), doc, { expectedSignature: c.expectedSignature });
   const v = r.view;
   c.log(`✓ ${rel(reportFile(c))} — FV ${v.cur}${v.fv.toFixed(2)} · MOS ${signed1(v.sm.mos)}% (ราคา ${v.cur}${doc.market.px} · ${doc.market.priceDate})`);
   c.log('ต่อไป: คืนงาน controller (tag-apply → postcheck) — worker ไม่รัน npm test บนใบใหม่');
@@ -368,16 +368,20 @@ function run(argv, io) {
   const [cmd, rawSym, arg] = o._;
   if (!CMDS[cmd] || !rawSym) { err(USAGE); return 2; }
   if (o.light && cmd !== 'save') { err(`✗ --light ใช้กับ save เท่านั้น\n${USAGE}`); return 2; }
+  if (o.expectedSignature !== undefined && (cmd !== 'save' || !/^sha256:[a-f0-9]{64}$/.test(o.expectedSignature))) {
+    err('✗ --expected-signature ใช้กับ save และต้องเป็นลายเซ็น SHA-256');
+    return 2;
+  }
   const sym = rawSym.toUpperCase();
   if (!SYM_RE.test(sym)) { err(`✗ symbol ไม่ถูกรูป: ${rawSym}`); return 2; }
   const c = {
-    sym, arg, log, err, force: o.force, light: o.light, today: o.today || todayBangkok(),
+    sym, arg, log, err, force: o.force, light: o.light, today: o.today || todayBangkok(), expectedSignature: o.expectedSignature,
     reportsDir: o.reportsDir || RS.REPORTS_DIR, workDir: o.workDir || path.join(ROOT, '.work'),
     prepDir: () => o.prepDir || require('./queue/state.js').PREP_DIR,   // lazy — state.js ถาม git ตอน require
     seedsFile: o.seeds || path.join(ROOT, 'tools', 'seeds.json'),
   };
   try { return CMDS[cmd](c); }
-  catch (e) { err(`✗ ${String(e.message).split('\n')[0]}`); return 1; }
+  catch (e) { err(`✗ ${String(e.message).split('\n')[0]}`); return e.code === 'REPORT_CHANGED' ? 3 : 1; }
 }
 
 module.exports = { run, draftFromSidecar, diffPaths, lightViolations, errorLines };

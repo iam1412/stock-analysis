@@ -160,10 +160,20 @@ function validate(doc) {
   const m = doc.meta;
   if (!isObj(m)) E('meta', 'ต้องมี (object)');
   else {
-    closed(m, 'meta', ['company', 'exchange', 'sub', 'headerTags', 'analysisDate', 'aiModel', 'sources', 'priceNote', 'sectorLine', 'themeLegacy', 'litReasons', 'migratedFrom']);
+    closed(m, 'meta', ['company', 'exchange', 'sub', 'headerTags', 'analysisDate', 'aiModel', 'sources', 'priceNote', 'sectorLine', 'themeLegacy', 'litReasons', 'migratedFrom', 'autoUpdate']);
     str(m.company, 'meta.company'); str(m.exchange, 'meta.exchange'); str(m.sub, 'meta.sub', { minLen: 10 });
     if (m.headerTags != null) strList(m.headerTags, 'meta.headerTags', 0, 3);   // ≤ 3 (Plan 4b Task 1 — ADR/dual listing)
     if (!ISO.test(m.analysisDate || '')) E('meta.analysisDate', 'ต้องเป็น ISO YYYY-MM-DD (ค.ศ.)');
+    if (m.autoUpdate !== undefined) {
+      if (isObj(m.autoUpdate)) closed(m.autoUpdate, 'meta.autoUpdate', ['fields', 'hash']);
+      else E('meta.autoUpdate', 'ต้องเป็น object');
+      const { fields, hash } = m.autoUpdate || {};
+      if (!Array.isArray(fields) || !fields.length || new Set(fields).size !== fields.length ||
+          fields.some((key) => !['eps', 'revenue', 'netIncome'].includes(key))) {
+        E('meta.autoUpdate.fields', 'ระบุเฉพาะ eps, revenue หรือ netIncome โดยไม่ซ้ำ');
+      }
+      if (typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash)) E('meta.autoUpdate.hash', 'ต้องเป็น SHA-256 ของรายงานที่ตรวจแล้ว');
+    }
     if (!parseAiModel(m.aiModel)) E('meta.aiModel', 'ต้องระบุ Claude หรือ GPT พร้อมเวอร์ชัน');
     strList(m.sources, 'meta.sources', isMigrated(doc) ? SOURCES_MIN_MIGRATED : SOURCES_MIN, 8);
     str(m.priceNote, 'meta.priceNote', { req: false });
