@@ -38,6 +38,20 @@ function onBasis(rows, prior, fy) {
   const same = rows.filter((e) => e.start === prior.start && e.end === prior.end);
   return (fy.filed && same.filter((e) => e.filed && e.filed <= fy.filed).sort((a, b) => (a.filed < b.filed ? -1 : a.filed > b.filed ? 1 : 0)).at(-1)) || prior;
 }
+/** ค่าเดิม ÷ ค่าที่แก้แล้วของงวดเดียวกัน เป็นอัตราแตกพาร์/รวมพาร์ (2, 3, 5, 1.5 หรือส่วนกลับ ±3%) → ตัวหาร | 1 (บริสุทธิ์) */
+function splitRatio(before, after) {
+  if (!(Math.abs(after) >= 0.05) || !(Math.abs(before) >= 0.05) || before * after < 0) return 1;
+  const k = before / after, up = k > 1 ? k : 1 / k, whole = Math.abs(up - 1.5) < 0.045 ? 1.5 : Math.round(up);
+  return whole >= 1.5 && whole <= 50 && Math.abs(up / whole - 1) <= 0.03 ? k : 1;
+}
+/** กำไรต่อหุ้น 12 เดือน = งบปี + ปีนี้ − ช่วงเดียวกันปีก่อน บนฐานจำนวนหุ้นเดียวกัน
+ *  แตกพาร์ก่อนยื่นงบปี (NOW: 6.43 → 1.29) = งบปีเป็นฐานใหม่แล้ว ใช้ค่าปีก่อนที่แก้แล้ว · แตกหลังยื่นงบปี = หารงบปีและค่าเดิมด้วยอัตราแตก (บริสุทธิ์) */
+function perShare(fy, y, p, old) {
+  const k = splitRatio(old, p.val);
+  if (k === 1) return fy.val + y.val - old;
+  const pace = (x) => Math.abs(Math.log(Math.abs(fy.val * p.n / (x * fy.n)) || 1e-9));
+  return pace(p.val) <= pace(old) ? fy.val + y.val - p.val : (fy.val - old) / k + y.val;
+}
 /** TTM ของ tag แรกที่งวดล่าสุดตรงกับ period ของงบ (บริสุทธิ์) */
 function ttm(facts, tags, period) {
   for (const tag of tags) {
@@ -48,7 +62,7 @@ function ttm(facts, tags, period) {
     if (fy.end === period) return fy.val;
     const y = v.find((e) => e.end === period && Math.abs(Date.parse(e.start) - Date.parse(fy.end)) < 8 * DAY);
     const p = y && v.find((e) => Math.abs(Date.parse(y.end) - Date.parse(e.end) - 365 * DAY) < 8 * DAY && Math.abs(e.n - y.n) < 8);
-    if (p) return fy.val + y.val - onBasis(u['USD/shares'] || u.USD || [], p, fy).val;
+    if (p) { const old = onBasis(u['USD/shares'] || u.USD || [], p, fy).val; return u['USD/shares'] ? perShare(fy, y, p, old) : fy.val + y.val - old; }
   }
   return null;
 }
@@ -71,7 +85,7 @@ async function official(sym, since, today, o = {}) {
   const dir = o.cacheDir || path.join(S.DIR, 'sec'), file = path.join(dir, `${sym}.json`), get = o.getJson || getJson;
   const useCache = !o.getJson || !!o.cacheDir;
   let c = null; if (useCache) { try { c = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { /* ยังไม่มี cache */ } }
-  if (c?.version !== 3 || c.cik !== String(cik)) c = null;
+  if (c?.version !== 4 || c.cik !== String(cik)) c = null;
   if (o.refreshFilings || !c || c.day !== today || (!c.factsKey && (o.requireFacts ||
       c.statement.filed >= since || c.events.some((e) => e.date >= since)))) {
     const id = String(cik).padStart(10, '0');
@@ -82,7 +96,7 @@ async function official(sym, since, today, o = {}) {
       const revisions = events.filter((e) => e.item === '4.02' || e.item.endsWith('/A'));
       const key = JSON.stringify([statement, revisions]);
       const needFacts = o.requireFacts || statement.filed >= since || events.some((e) => e.date >= since);
-      const next = { version: 3, cik: String(cik), day: today, statement, events,
+      const next = { version: 4, cik: String(cik), day: today, statement, events,
         factsKey: null, eps: null, netIncome: null, revenue: null, recast: false };
       if (c?.factsKey === key) {
         Object.assign(next, { factsKey: key, eps: c.eps, netIncome: c.netIncome, revenue: c.revenue, recast: c.recast });
@@ -104,5 +118,5 @@ async function official(sym, since, today, o = {}) {
   }
   return { ...c, events: c.events.filter((e) => e.date >= since) };
 }
-const line = (x) => (!x ? '' : `\n[SEC official] ${x.statement.form} period ${x.statement.period} filed ${x.statement.filed} · TTM computed from XBRL: GAAP diluted EPS ${x.eps ?? 'n/a'}, net income ${x.netIncome ?? 'n/a'}, revenue ${x.revenue ?? 'n/a'} (EPS before a later split is not restated)${x.events.length ? ` · 8-K events after the last analysis: ${x.events.map((e) => `${e.date} item ${e.item}`).join(', ')}` : ''}`);
+const line = (x) => (!x ? '' : `\n[SEC official] ${x.statement.form} period ${x.statement.period} filed ${x.statement.filed} · TTM computed from XBRL: GAAP diluted EPS ${x.eps ?? 'n/a'}, net income ${x.netIncome ?? 'n/a'}, revenue ${x.revenue ?? 'n/a'} (EPS on the current share basis when the filing restated the prior year)${x.events.length ? ` · 8-K events after the last analysis: ${x.events.map((e) => `${e.date} item ${e.item}`).join(', ')}` : ''}`);
 module.exports = { getJson, official, filings, ttm, onBasis, recast, line, ITEMS };
