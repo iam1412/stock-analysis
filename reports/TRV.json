@@ -12,8 +12,8 @@
       "P&C Insurance",
       "Dow Jones 30 · Dividend Grower 22yr"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-28",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
@@ -41,6 +41,10 @@
     "chart": {
       "data": [
         [
+          "ธ.ค.25",
+          290.06
+        ],
+        [
           "ม.ค.26",
           284.51
         ],
@@ -50,34 +54,38 @@
         ],
         [
           "มี.ค.26",
-          305.14
+          291.68
         ],
         [
           "เม.ย.26",
-          291.89
+          305.14
         ],
         [
           "พ.ค.26",
-          330.12
+          291.89
         ],
         [
           "มิ.ย.26",
-          374.36
+          330.12
         ],
         [
           "ก.ค.26",
-          365.93
+          374.36
         ],
         [
           "ส.ค.26",
-          356.51
+          365.93
         ],
         [
           "ก.ย.26",
-          396.22
+          356.51
         ],
         [
           "ต.ค.26",
+          396.22
+        ],
+        [
+          "พ.ย.26",
           403.64
         ],
         [
@@ -95,37 +103,40 @@
     }
   },
   "fundamentals": {
-    "eps": 37.02,
+    "eps": 38.19,
     "dps": 5,
-    "bvps": 168,
-    "shares": 221000000,
-    "peAvg5y": 12.7,
-    "roe": 20.5,
+    "bvps": 141.51,
+    "shares": 204946347,
+    "peAvg5y": 10.6,
+    "roe": 27.5,
     "roa": 4.9,
     "revenue": 48900000000,
-    "beta": 0.5,
+    "beta": 0.39,
     "fy": {
       "period": "FY2025",
       "netIncome": 6290000000
     },
-    "epsBasis": "adj-ttm"
+    "epsBasis": "gaap-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (Core)",
+      "label": "P/E Valuation (GAAP)",
       "inputs": {
-        "multiple": 11,
-        "multipleSource": "author"
-      }
+        "multiple": 10.6,
+        "multipleSource": "median5y"
+      },
+      "note": "GAAP EPS TTM {{baseEps}} × P/E มัธยฐาน 5 ปี {{leg1.multiple}}x (ฐาน GAAP เดียวกัน)"
     },
     {
       "method": "declared",
       "label": "DDM / Gordon Growth",
       "inputs": {
-        "value": 265,
+        "value": 270,
         "basis": "other"
-      }
+      },
+      "note": "Gordon Growth: ปันผล {{dps}} × 1.08 ÷ (r 10% − g 8%) = {{leg2}} โดย g อิง CAGR ปันผล 8% ระยะ 22 ปี; ค่าไวต่อ r และ g มาก",
+      "role": "context"
     },
     {
       "method": "pbv",
@@ -133,7 +144,8 @@
       "inputs": {
         "g": 5,
         "r": 10
-      }
+      },
+      "role": "context"
     }
   ],
   "fvWeights": null,
@@ -156,28 +168,28 @@
       {
         "label": "Core EPS (TTM)",
         "value": "~{{eps}}",
-        "note": "Q2'26 $10.04 + Q1'26 $7.71 + Q4'25 $11.13 + Q3'25 $8.14"
+        "note": "Q3'26 $9.18 + Q2'26 $10.04 + Q1'26 $7.71 + Q4'25 $11.13"
       },
       {
         "label": "Combined Ratio Q2'26",
         "value": "83.6%",
-        "note": "ดีขึ้นจาก Q1'26 88.6% · FY2025 89.9% · <100% = กำไรจาก underwriting",
+        "note": "ค่า Q2'26 · Q1'26 88.6% · FY2025 89.9% · <100% = กำไรจาก underwriting",
         "tone": "pos"
       }
     ],
     "notes": {
-      "mcap": "221M หุ้น diluted · Dow Jones 30",
-      "pe": "Core EPS TTM ~{{eps}}; ต่ำกว่าเฉลี่ย 5 ปี ~12.7x",
-      "peAvg5y": "ช่วง ~9–18x; ปัจจุบัน discount 21%",
-      "pbv": "BVPS ~$168 (adj., Jun 2026) · เฉลี่ยประวัติ ~2.0x",
-      "netIncomeFy": "+26% YoY · Core income $6.30B ($27.59/share)",
-      "bvps": "Dec 2025: $151.21 (adj) · Jun 2026: $168.20 (adj, +16% YoY)",
-      "roe": "Q2'26 core ROE 24.9%; Q1'26 19.7%; TTM ~20.5%; เป้า >15%",
+      "mcap": "~204.95M หุ้นคงเหลือ × ราคาปิด {{priceDate}}",
+      "pe": "GAAP EPS TTM {{eps}}; P/E มัธยฐาน 5 ปี 10.6x",
+      "peAvg5y": "มัธยฐาน 2021–2025 · ช่วง 9.8–14.7x",
+      "pbv": "BVPS {{bvps}} · P/BV ปัจจุบัน {{pbv}}",
+      "netIncomeFy": "FY2025 +26% YoY · GAAP EPS 27.43 ดอลลาร์ต่อหุ้น",
+      "bvps": "ข้อมูลงบล่าสุด",
+      "roe": "TTM 27.5% · FY2025 20.7% · FY2024 18.9%",
       "revenue": "FY2025 $48.8B · FY2024 $46.4B · FY2023 $41.4B",
       "yield": "($1.25 ไตรมาส) · เพิ่ม 14% Q2'69 · 22 ปีติดต่อกัน",
       "beta": "Defensive insurer · ผันผวนต่ำกว่าตลาดครึ่งหนึ่ง"
     },
-    "hint": "P&C Insurance Leader · ข้อมูล ณ มิ.ย. 2569"
+    "hint": "P&C Insurance Leader · งบ Q3'26 · ราคา ณ {{priceDate}}"
   },
   "scenarios": {
     "years": 3,
@@ -193,10 +205,10 @@
         "desc": "Cat losses พุ่ง + rate softening"
       },
       {
-        "growth": 7,
-        "exitMultiple": 12,
+        "growth": 3,
+        "exitMultiple": 10.6,
         "divCum": 16.5,
-        "desc": "Premium hardening + favorable cats"
+        "desc": "กำไรโตช้าจากฐานสูง cat losses ระดับปกติ"
       },
       {
         "growth": 12,
@@ -206,138 +218,43 @@
       }
     ],
     "exitDp": 0,
-    "note": "สมมติฐาน Base: Core EPS เติบโต 7%/ปี (อิงจากการขึ้นเบี้ยประกันภัย commercial lines +5–8%/ปี + investment income สูงขึ้น) ออกที่ P/E 12x (สู่ค่าเฉลี่ยประวัติ) + ปันผลสะสม ผลตอบแทนรวม ~+52% ใน 3 ปี Bear: หาก cat losses พุ่งสูงซ้ำ (LA wildfires/hurricane) กดราคาลง; Bull: รอบ hardening ยาวกว่าคาด + net investment income พุ่งจาก rate environment สูง"
+    "note": "Base: EPS โต 3%/ปี เพราะฐานกำไรสูงและประมาณการ FY2027 ต่ำกว่า TTM ออกที่ P/E มัธยฐาน 5 ปี ได้ {{scn.base.tgt}} ผลตอบแทนรวมปันผล {{scn.base.ret}}; Bear: cat losses สูงและ de-rating ได้ {{scn.bear.tgt}}; Bull: รอบ hard market ยาวกว่าคาดและรายได้ลงทุนเพิ่ม ได้ {{scn.bull.tgt}}"
   },
   "analyst": {
-    "target": 337,
-    "n": null,
+    "target": 377.58,
+    "n": 24,
     "rating": "Hold",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "TRV ปรับตัวขึ้นสู่ระดับ $308 ในเดือน ส.ค. 2568 จากแรงหนุนผลประกอบการ Q2'25 ที่แข็งแกร่ง ก่อนย่อลงช่วงกันยายน–พฤศจิกายนจากความกังวลเรื่อง catastrophe losses จากนั้นไต่ขึ้นต่อเนื่องและพุ่งแรงสู่ $368.98 ในเดือน ก.ค. 2569 หลัง Q2'26 core EPS ทะยานสู่ $10.04/share (cat losses ต่ำผิดปกติ, combined ratio 83.6%) ผลตอบแทนรอบปี (ก.ค. 2568–ก.ค. 2569) อยู่ที่ประมาณ +35.9% ราคาปัจจุบันเป็นระดับสูงสุดใหม่ในรอบ 52 สัปดาห์ ($251.30–$370.43)",
-    "valuation": "วิธี P/E core ให้ $407 สะท้อนสมมติฐาน reversion สู่ P/E เฉลี่ยระยะยาว (ใช้ multiple ต่ำกว่าเฉลี่ยเพราะ Q2'26 ได้แรงหนุนจาก cat losses ต่ำผิดปกติ); Justified P/BV $521 สูงสุดเพราะ core ROE พุ่งขึ้นแรงหลัง Q2'26 (24.9%); DDM $265 ต่ำสุดเพราะ TRV ยังรักษา payout ratio ต่ำ (~14%) เพื่อสะสมทุน ดังนั้น DDM ให้น้ำหนักน้อยกว่า เฉลี่ยทั้ง 3 วิธี ≈ {{fv}} สะท้อนมูลค่าที่เป็นธรรมหลัง Q2'26 core earnings แข็งแกร่งเกินคาด",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่า Fair Value {{fv}} (MOS {{mos}}) ถือว่า <b>Fairly Valued ถึงเล็กน้อย Undervalued</b> สังเกตว่า consensus analyst target ที่ $360.54 ต่ำกว่าราคาตลาดปัจจุบันเช่นกัน สะท้อนว่านักวิเคราะห์ส่วนใหญ่ยังระมัดระวังแม้ core earnings Q2'26 จะแข็งแกร่งเกินคาด (Hold consensus) แต่ based on P/E และ P/BV valuation ยังมี upside อยู่หากพิจารณาจาก reversion to mean",
-    "mos": "Fairly Valued — ราคาต่ำกว่า Fair Value เล็กน้อย รอย่อตัวสู่โซน MOS 20% ({{mos20}}) จะดีกว่า",
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} ณ {{priceDate}}",
+    "valuation": "Fair Value {{fv}} อิงวิธี P/E วิธีเดียว คือ GAAP EPS TTM คูณ P/E มัธยฐาน 5 ปี ได้ {{leg1}} เทียบราคา {{px}} (MOS {{mos}}) ราคาจึงอยู่ใกล้มูลค่าเหมาะสม DDM ({{leg2}}) และ Justified P/BV ({{leg3}}) แสดงเป็นบริบทเท่านั้น เพราะห่างกันมากและขึ้นกับสมมติฐาน r และ g โดย P/BV ยังใช้ ROE TTM 27.5% ซึ่งสูงกว่าช่วง FY2021–2025 (11–21%) ความไม่แน่นอนหลักคือกำไรปัจจุบันอาจสูงกว่าระดับปกติ หาก EPS ลงสู่ประมาณการ FY2027 ที่ 31.14 ดอลลาร์ ที่ P/E 10.6x มูลค่าจะเหลือราว 330 ดอลลาร์ อีกด้านหนึ่ง หากกำไรทรงตัวที่ระดับ TTM ช่วง P/E ในอดีต 9.8–14.7x ให้มูลค่าราว 374–561 ดอลลาร์",
+    "gauge": "ราคาปัจจุบัน {{px}} อยู่ต่ำกว่ากรอบล่างของมูลค่าเหมาะสม ({{fvLow}})",
+    "mos": "<b>Margin of Safety ยังบาง ({{mos}})</b><br>ราคา {{px}} ไม่เกินมูลค่าเหมาะสม {{fv}} แต่ยังไม่ถึงส่วนเผื่อ 20% ที่ {{mos20}}",
     "verdictHeadline": "Fairly Valued Quality Compounder — รอ Pullback สู่โซน MOS 20%",
-    "verdictBody": "The Travelers Companies เป็น P&C insurer คุณภาพสูงสุดในสหรัฐฯ สมาชิก Dow Jones 30 มีประวัติ underwriting discipline 160+ ปี Core ROE ระดับ ~20% สะท้อน moat ที่แข็งแกร่งจาก data advantage และการบริหาร cat risk ที่เชี่ยวชาญ ปัจจุบันราคา {{px}} ให้ MOS เพียง {{mos}} เทียบ Fair Value {{fv}} (ปรับขึ้นหลัง Q2'26 core earnings แข็งแกร่งเกินคาด) โดยที่ consensus analyst ตั้งเป้าเฉลี่ย $336.50 (ต่ำกว่าราคาตลาด) — เหมาะสำหรับ long-term investor ที่ต้องการ quality insurer ในพอร์ต แต่ควรรอ pullback ลงสู่โซน $318–$337 เพื่อ MOS 15–20%",
-    "strategy": "TRV เป็น quality compounder ระยะยาว (22 ปีปันผลขึ้น + buyback) ราคาปัจจุบัน {{px}} ใกล้ Fair Value — ทยอยสะสมได้เมื่อราคาลงสู่โซน MOS 20% ตามการ์ดจุดซื้อด้านบน; เป้าหมายระยะยาว $544–$676 ใน 3 ปี (Base–Bull scenario) ขึ้นกับ premium pricing cycle และ cat loss environment; หลีกเลี่ยงเพิ่มนัยสำคัญที่ราคาปัจจุบันเพราะ analyst consensus มองว่า fairly valued",
-    "disclaimerSources": "แหล่งข้อมูล: StockAnalysis.com (ราคา/52-wk range/งบการเงิน · TTM มิ.ย. 2569 · 22 ก.ย. 2569), Travelers Investor Relations press releases Q4 2025 + Q1 2026 + Q2 2026 (investor.travelers.com), SEC 8-K/10-Q filings (sec.gov)"
+    "verdictBody": "The Travelers Companies เป็น P&C insurer คุณภาพสูงในสหรัฐฯ สมาชิก Dow Jones 30 มีวินัย underwriting ยาวนาน ROE TTM 27.5% อยู่ในระดับสูง ราคา {{px}} ให้ MOS {{mos}} เทียบ Fair Value {{fv}} ส่วน consensus analyst ตั้งเป้าเฉลี่ย {{analyst.target}} เหมาะกับนักลงทุนระยะยาว แต่ควรรอ pullback สู่ {{mos20}} เพื่อให้ได้ MOS 20%",
+    "strategy": "TRV เป็น quality compounder ระยะยาว (ปันผลขึ้น 22 ปี + buyback) ราคา {{px}} ต่ำกว่า Fair Value ไม่มาก ทยอยสะสมเมื่อลงสู่โซน MOS 20% ตามการ์ดจุดซื้อ; เป้า 3 ปี {{scn.base.tgt}}–{{scn.bull.tgt}} (Base–Bull) ขึ้นกับ pricing cycle และ cat losses; consensus ยังให้ Hold",
+    "disclaimerSources": "ราคา ณ {{priceDate}} จาก Yahoo Finance และ StockAnalysis.com · งบย้อนหลัง 12 เดือนตรวจกับ SEC 10-Q งวด 2026-09-30 ที่ยื่น 2026-10-16"
   },
   "text": {
     "chartHint": "(Yahoo Finance monthly closes)"
   },
   "catalysts": [
-    "<b>Premium Rate Hardening:</b> Commercial lines ยังปรับราคาขึ้น 5–8%/ปี กดดันโดย inflation ค่าซ่อม/สาธารณสุข; TRV มี pricing power สูงจากข้อมูลการรับประกันภัย 160+ ปี",
-    "<b>Net Investment Income สูง:</b> พอร์ตพันธบัตร ~$90B+ ได้ประโยชน์จาก interest rate สูง; investment income เติบโต double-digit ปี 2024–2025",
-    "<b>Underwriting Discipline ยอดเยี่ยม:</b> Combined ratio Q2'26 เพียง 83.6% (Q1'26 88.6%) สะท้อนการคัดเลือกความเสี่ยงที่เข้มงวด; 6 ไตรมาสติดต่อกัน underlying income >$1.5B",
+    "<b>Premium Rate Hardening:</b> การปรับเบี้ย commercial lines ตามต้นทุนสินไหมช่วยหนุนรายได้ โดย TRV มีข้อมูลรับประกันภัยยาวนานช่วยตั้งราคา",
+    "<b>Net Investment Income:</b> พอร์ตพันธบัตรขนาดใหญ่ได้ประโยชน์เมื่อดอกเบี้ยอยู่ระดับสูง",
+    "<b>Underwriting Discipline:</b> Combined ratio Q2'26 อยู่ที่ 83.6% (Q1'26 88.6%) สะท้อนการคัดเลือกความเสี่ยงที่เข้มงวด",
     "<b>Dividend Grower 22 ปีติดต่อกัน:</b> ขึ้นปันผล 14% ใน Q2'69 สู่ $1.25/ไตรมาส (CAGR 8% / 22 ปี); สะท้อนความมั่นใจของผู้บริหาร",
-    "<b>P/E Discount vs ประวัติ:</b> Core P/E ~10.0x เทียบ 5yr avg ~12.7x — โอกาส multiple expansion หาก cat loss environment ปรับตัวดี",
-    "<b>Share Buyback $5B Authorization:</b> TRV อนุมัติ buyback ใหม่ $5B ปี 2025; EPS accretive สนับสนุนการเติบโตต่อหุ้น"
+    "<b>Valuation:</b> P/E {{pe}} เทียบมัธยฐาน 5 ปี 10.6x ส่วนต่างเหลือไม่มาก upside จาก multiple จึงจำกัด",
+    "<b>Share Buyback:</b> การซื้อหุ้นคืนลดจำนวนหุ้นและช่วยหนุนกำไรต่อหุ้น"
   ],
   "risks": [
-    "<b>Catastrophe Loss Volatility:</b> Q1'25 cat losses $2.27B สูงผิดปกติ (LA wildfires); Q2'26 cat losses ต่ำมาก (combined ratio 83.6%) หนุนกำไรระยะสั้น แต่ไม่ sustainable — ปีที่มี hurricane/wildfire รุนแรงจะกดกำไรกลับได้มาก",
+    "<b>Catastrophe Loss Volatility:</b> Q1'25 cat losses $2.27B จาก LA wildfires; Q3'26 อยู่ที่ $538M ก่อนภาษี และเพิ่มสำรอง asbestos $295M ปีที่ภัยรุนแรงกดกำไรได้มาก",
     "<b>Climate Change Tail Risk:</b> ความถี่และความรุนแรงของภัยธรรมชาติสูงขึ้น; Travelers ปรับเบี้ยขึ้นและถอนจากตลาดเสี่ยง (California home) แต่ exposure ยังมี",
     "<b>Rate Softening Cycle:</b> หากคู่แข่งแข่งราคาลงในช่วง soft market กดดัน combined ratio; ปัจจุบัน cycle ยังเป็น hard แต่อาจพลิกในอีก 2–3 ปี",
-    "<b>Analyst Target ต่ำกว่าราคา:</b> Consensus นักวิเคราะห์อยู่ที่ $336.50 (ต่ำกว่าปัจจุบัน 8.8%) → ตลาดอาจมองว่า Q2'26 core EPS จะ normalize ลงหลัง cat losses กลับสู่ระดับปกติ",
+    "<b>Analyst Target:</b> Consensus {{analyst.target}} ({{analyst.pct}} เทียบราคา) เรตติ้ง Hold สะท้อนว่าตลาดอาจมองว่ากำไรจะ normalize ลง",
     "<b>Interest Rate Risk:</b> หาก rate ลงเร็วกว่าคาด investment income จะโต less; bond portfolio ยังมี unrealized gain/loss ตามตลาด",
     "<b>Social Inflation:</b> ค่าสินไหม litigation costs เพิ่มสูงขึ้นในสหรัฐฯ กดดัน loss ratio commercial lines ระยะยาว"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS core adj. $37.02 × P/E เป้าหมาย ~11x — ค่าเฉลี่ย 5 ปีของ TRV ≈ 12.7x; ใช้ conservative 11x (ต่ำกว่าเฉลี่ย) เพราะ Q2'26 core EPS ได้แรงหนุนจาก cat losses ต่ำผิดปกติ (combined ratio 83.6%) ยังไม่ควรถือเป็น run-rate ถาวร",
-      "D₁ = ปันผล $5.00 × (1+g=6%) = $5.30; r = 8.5%, g = 6.5% → $5.30/(0.085−0.065) — TRV เพิ่มปันผล CAGR ~8% / 22 ปี; ใช้ conservative เพราะ payout ratio ต่ำ (~14%)",
-      "P/BV เหมาะสม = (ROE 20.5% − g 5%)/(r 10% − g 5%) ≈ 3.10 × BVPS $168.20 (adj.) — core ROE พุ่งเป็น 24.9% ใน Q2'26 จาก cat losses ต่ำ; ใช้ ROE เฉลี่ย TTM ~20.5% (ไม่ใช่ peak quarter) คำนึงถึง cat risk ระยะยาว"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$336.50 (Hold)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา TRV",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS −5%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$31.75"
-          ],
-          [
-            "P/E ออก",
-            "9x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$15.00"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$45.36"
-          ],
-          [
-            "P/E ออก",
-            "12x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$16.50"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$52.01"
-          ],
-          [
-            "P/E ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$18.00"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      285.66,
-      544.21,
-      676.14
-    ]
-  },
-  "_sig": "sha256:a322f0a48bd871aa63998cc828354e25d10729fe95c122f0ce369660776552b9"
+  "_sig": "sha256:72dc1cd69c0b36e20ab3ec10e067e202c9b31a2db960b8389363ece305a9738d"
 }
