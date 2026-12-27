@@ -7,13 +7,13 @@
   "meta": {
     "company": "3M Company",
     "exchange": "NYSE",
-    "sub": "Pure-play industrial post-Solventum spinoff (เม.ย. 2567) • Safety & Industrial + Transportation & Electronics • สิทธิบัตรจำนวนมาก • PFAS settlement $10.3B + earplug settlement $6B (ตกลงปี 2023) • Post-settlement recovery play • ปันผล ~{{dps}}/ปี",
+    "sub": "Diversified industrial • Safety & Industrial + Transportation & Electronics • สิทธิบัตรจำนวนมาก • PFAS settlement $10.3B + earplug $6B (ตกลงปี 2023) + AFFF personal injury 5.8B (ประกาศ พ.ย. 2026) • ปันผล ~{{dps}}/ปี",
     "headerTags": [
       "Diversified Industrial",
       "Post-Solventum Spinoff"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-28",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
@@ -93,14 +93,14 @@
     }
   },
   "fundamentals": {
-    "eps": 5.62,
+    "eps": 6.68,
     "dps": 3.12,
-    "bvps": 7.1,
-    "shares": 515722417,
-    "epsForward": 8.94,
-    "roe": 81.9,
-    "revenue": 25200000000,
-    "netDebt": 7900000000,
+    "bvps": 7.99,
+    "shares": 516729574,
+    "epsForward": 9.13,
+    "roe": 73,
+    "revenue": 25247000000,
+    "netDebt": 8201000000,
     "fy": {
       "period": "FY2025",
       "netIncome": 3250000000
@@ -110,15 +110,17 @@
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation (forward, มัธยฐานย้อนหลัง)",
+      "label": "P/E Valuation (GAAP TTM, ค่ากลาง peer)",
       "inputs": {
-        "multiple": 15.1,
-        "multipleSource": "median5y",
-        "medianWindow": "4 ปี",
-        "base": "epsForward"
+        "multiple": 24,
+        "multipleSource": "peer",
+        "base": "eps"
       },
-      "baseLabel": "FY2026E",
-      "family": "market"
+      "family": "market",
+      "note": "ตัวคูณที่วัดจากตลาดของ peer อุตสาหกรรม (ITW, DOV, EMR) บนฐาน GAAP",
+      "override": {
+        "why": "ค่ากลางของ P/E GAAP มัธยฐาน 5 ปี (FY2021-25) ของ ITW 24.0x, DOV 19.3x, EMR 30.1x = 24.0x × EPS GAAP diluted TTM 6.68 = 160.32"
+      }
     },
     {
       "method": "ps",
@@ -129,10 +131,11 @@
         "medianWindow": "4 ปี"
       },
       "override": {
-        "revenue": 24342098082.4,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "revenue": 25247000000,
+        "why": "รายได้ TTM ถึง 30 ก.ย. 2026 จาก XBRL (10-Q)"
       },
-      "family": "market"
+      "family": "market",
+      "note": "มัธยฐานย้อนหลังของ MMM เอง ช่วงข้อมูลคาบเกี่ยวการแยก Solventum จึงควรอ่านอย่างระวัง"
     }
   ],
   "fvWeights": null,
@@ -157,24 +160,24 @@
     "custom": [
       {
         "label": "Op. Margin (GAAP TTM)",
-        "value": "~20.3%",
-        "note": "FY2025 18.9%; gross margin TTM 39.4%"
+        "value": "~20.1%",
+        "note": "FY2025 18.9%; gross margin TTM 39.5%"
       }
     ],
     "notes": {
-      "mcap": "~515.7 ล้านหุ้นคงเหลือ (SA)",
+      "mcap": "~516.73M หุ้นคงเหลือ × ราคาปิด {{priceDate}}",
       "pe": "บน EPS GAAP diluted TTM {{eps}}",
-      "peForward": "EPS consensus non-GAAP $8.94 (SA)",
+      "peForward": "EPS consensus FY2026E non-GAAP 9.13 ดอลลาร์ต่อหุ้น (SA)",
       "pbv": "BVPS ~{{bvps}} (ประมาณจาก NI ÷ ROE ของ vendor; equity ต่ำ)",
       "netIncomeFy": "GAAP; EPS diluted $6.00 (−21% YoY)",
-      "eps": "Q3'25 $1.55+Q4'25 $1.07+Q1'26 $1.23+Q2'26 $1.78 ≈ $5.63",
+      "eps": "Q4'25 $1.07+Q1'26 $1.23+Q2'26 $1.78+Q3'26 $2.63 = $6.71 (TTM จาก XBRL {{eps}})",
       "bvps": "Book value ต่ำ — settlement liabilities (ประมาณการ)",
       "roe": "ROE สูงเพราะ equity ต่ำจาก PFAS/buyback",
-      "revenue": "FY2025 $24.9B (+1.5% YoY)",
+      "revenue": "TTM +1.7% YoY",
       "yield": "$0.78/qtr = {{dps}}/ปี",
-      "netDebt": "หนี้ $13.2B หัก cash $5.3B"
+      "netDebt": "หนี้ $15.6B หัก cash $7.4B"
     },
-    "hint": "งวดงบ TTM ถึง Q2 2026 (GAAP) — ตัวเลขต่อหุ้นใช้ EPS GAAP diluted เป็นหลัก"
+    "hint": "งวดงบ TTM ถึง Q3 2026 (GAAP) — ตัวเลขต่อหุ้นใช้ EPS GAAP diluted เป็นหลัก"
   },
   "scenarios": {
     "years": 3,
@@ -185,116 +188,66 @@
     "cases": [
       {
         "growth": -2,
-        "exitMultiple": 11.2,
+        "exitMultiple": 19.3,
         "divCum": 9.36,
-        "desc": "PFAS ผลักภาระเพิ่ม / P/E ลงต่ำสุดย้อนหลัง"
+        "desc": "ภาระ PFAS/AFFF เพิ่ม / P/E ลงสู่ระดับต่ำของกลุ่ม peer"
       },
       {
         "growth": 6,
-        "exitMultiple": 15.1,
+        "exitMultiple": 24,
         "divCum": 9.36,
-        "desc": "EPS โตตามแนว consensus + P/E กลับสู่มัธยฐานย้อนหลัง"
+        "desc": "EPS GAAP โตต่อเนื่อง + P/E เท่าค่ากลาง peer"
       },
       {
         "growth": 10,
-        "exitMultiple": 20,
+        "exitMultiple": 30.1,
         "divCum": 9.36,
         "desc": "re-rating หลัง settlement หมด + ตลาด industrial บูม"
       }
     ],
     "exitDp": 1,
     "baseOverride": {
-      "value": 8.94195,
-      "why": "EPS ฐานฉากถอดกลับจากราคาเป้าที่พิมพ์"
+      "value": 6.68,
+      "why": "EPS GAAP diluted TTM ถึง Q3 2026 ใช้ฐานเดียวกับ P/E ออกของ peer ที่วัดบน GAAP"
     },
-    "note": "Base case: EPS growth ~6% ต่อปีจากฐาน FY2026E $8.94 ที่ P/E ออก 15.1x (มัธยฐานย้อนหลัง) ให้ราคาเป้า $161 รวมปันผล $9.36 = total return +2.7% ใน 3 ปี (~0.9% ต่อปี) — สอดคล้องกับ FV ที่ต่ำกว่าราคาปัจจุบัน; Bear case: EPS ย่อลง 2%/ปี P/E ลงต่ำสุดย้อนหลัง 11.2x → ราคาเป้า $94 รวมปันผล total return -37.7%; Bull case: EPS +10%/ปี P/E 20x (ต่ำกว่า FY2025 ที่ 25.7x) → ราคาเป้า $238 รวมปันผล +49.1% (~14.2% ต่อปี) · ราคาเป้าทุกฉากเป็นสมมติฐาน ปันผล {{dps}}/ปี ($0.78/qtr) ช่วยพยุง total return"
+    "note": "ฐาน EPS GAAP TTM {{baseEps}} · Base: EPS โต 6%/ปี P/E ออก 24x ได้ราคาเป้า {{scn.base.tgt}} total return {{scn.base.ret}} ใน 3 ปี; Bear: EPS ลด 2%/ปี P/E 19.3x ได้ {{scn.bear.tgt}} ({{scn.bear.ret}}); Bull: EPS +10%/ปี P/E 30.1x ได้ {{scn.bull.tgt}} ({{scn.bull.ret}}) · เป็นสมมติฐานทั้งหมด รวมปันผล {{dps}}/ปี"
   },
   "analyst": {
-    "target": 185.57,
-    "n": null,
+    "target": 193.84,
+    "n": 17,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ราคารายเดือนอยู่ในกรอบ $145–$176 ตลอด 12 เดือน: ขึ้นสูงสุด $172.05 ณ สิ้น พ.ย. 2568 ย่อลงเหลือ $145.23 ณ สิ้น มี.ค. 2569 (ต่ำสุด 52 สัปดาห์ intraday $139.34) แล้วฟื้นขึ้น $176.28 ณ สิ้น ก.ค. 2569 (สูงสุด 52 สัปดาห์ intraday $184.90) ปิดปลายกราฟที่ {{px}} ทรงตัวเมื่อเทียบจุดแรก (ต.ค. 2568) ไม่รวมปันผล ที่มา: Yahoo Finance (ราคารายเดือน 12 จุด)",
-    "valuation": "<b>Single-family valuation:</b> ทั้งสองวิธีอิงตัวคูณย้อนหลังของ MMM เอง จึงนับเป็นตระกูลเดียว (ตัดขา EV/EBITDA ที่ใช้ตัวคูณ peer 14x ซึ่งไม่มีค่ามัธยฐานที่วัดได้ และขา forward P/E 18x ที่ไม่มีที่มาจากการวัดออก · เป้านักวิเคราะห์ไม่ถูกใช้เป็นขา FV) ทั้งสองขาห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยได้ = {{fv}} · ความไวต่อสมมติฐาน: ถ้าใช้ P/E ของ FY2025 (25.7x) กับ EPS เดียวกัน ได้ ~$230 ส่วนถ้าใช้ EPS GAAP TTM {{eps}} × 15.1x ได้ ~$85 (ส่วนต่างจากราคาแกว่งตั้งแต่ราว +39% ถึง −95%) ⇒ FV นี้ไวต่อการเลือกฐาน EPS/ตัวคูณมาก ควรอ่านเป็นกรอบ ไม่ใช่จุดเดียว · ตัวคูณ 15.1x ต่ำกว่า P/E ปัจจุบัน (GAAP) มาก เพราะ EPS GAAP ปัจจุบันยังถูกกดด้วยค่าใช้จ่ายที่เกี่ยวข้อง settlement ตลาดจึงให้ราคาตาม EPS ที่ปรับปรุงแล้ว · ราคา 2 แหล่ง (Yahoo Finance, StockAnalysis.com) ณ 18 ก.ย. 2569 ตรงกันที่ {{px}} (ต่าง 0%) ✓",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือ Fair Value {{fv}} — ตลาดให้ราคาสูงกว่าตัวคูณมัธยฐานย้อนหลังของ MMM เอง เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (17 คน; Yahoo Finance / StockAnalysis.com) อยู่ที่ {{analyst.pct}} จากราคาปัจจุบัน ซึ่งอิง EPS non-GAAP ต่อไปข้างหน้า · โซนสะสมที่น่าสนใจ = ใกล้หรือต่ำกว่า {{fv}}; โซน MOS 20% ที่ {{mos20}} ต้องรอ pullback ราว 38% จากราคาปัจจุบัน",
-    "mos": "ราคาตลาดสูงกว่า Fair Value ~30% — ยังไม่มี MOS; รอ pullback สู่โซน {{fv}} หรือต่ำกว่า",
-    "verdictHeadline": "MMM: Quality Industrial ที่ราคาสูงกว่า FV ตามตัวคูณย้อนหลัง — รอโอกาสดีกว่า",
-    "verdictBody": "3M เป็น industrial conglomerate คุณภาพสูงที่ผ่านช่วงหนักที่สุดของ settlement (PFAS $10.3B + earplug $6B) และเปลี่ยนเป็นธุรกิจอุตสาหกรรมที่โฟกัสขึ้นหลัง Solventum spinoff (เม.ย. 2024) margin GAAP ขยายจาก 17.0% (FY2024) เป็น 20.3% (TTM) แต่ EPS GAAP diluted TTM {{eps}} ยังต่ำกว่า FY2024 ($7.56) และ consensus FY2026E (non-GAAP) $8.94 — ช่องว่างระหว่าง GAAP กับ non-GAAP คือความไม่แน่นอนหลักของ valuation · FV {{fv}} ตามตัวคูณมัธยฐานย้อนหลัง (P/E 15.1x, P/S 2.54x) ต่ำกว่าราคา {{px}} — ณ ราคานี้ total return 3 ปี base case ราว +3% เท่านั้น ไม่ใช่ bargain (ตัวเลขทั้งหมดไวต่อสมมติฐานตัวคูณ ดูหมวด 3) ราคายืนยัน 2 แหล่ง: Yahoo Finance และ StockAnalysis.com ตรงกัน ณ 18 ก.ย. 2569",
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} ณ {{priceDate}}",
+    "valuation": "<b>วิธีประเมิน:</b> เฉลี่ย P/E {{leg1.multiple}} (ค่ากลางของ ITW, DOV, EMR) บน EPS GAAP TTM ได้ {{leg1}} กับ P/S {{leg2.multiple}} ของ MMM เองได้ {{leg2}} รวมเป็น FV {{fv}} เทียบราคา {{px}} · ไม่ใช้ P/E ย้อนหลังของ MMM เพราะช่วงข้อมูลมีการแยก Solventum และปีขาดทุน และไม่นำตัวคูณ GAAP ไปคูณ EPS ปรับปรุง · <b>ความไว:</b> ถ้าใช้ P/E 19.3x FV จะอยู่ราว 127 ดอลลาร์ ถ้าใช้ 30.1x จะอยู่ราว 163 ดอลลาร์ · <b>ความไม่แน่นอนหลัก:</b> ตัวคูณที่เหมาะกับธุรกิจหลังแยกกิจการ (P/S ย้อนหลังยังคาบเกี่ยวช่วงก่อนแยก) และค่าใช้จ่าย AFFF 5.8B ก่อนภาษีใน Q4 2026 ซึ่งยังไม่อยู่ใน TTM และไม่ได้หักออกจาก FV",
+    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือกรอบบนของมูลค่าเหมาะสม ({{fvHigh}})",
+    "mos": "<b>ไม่มี Margin of Safety</b><br>ราคา {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} จุดที่มีส่วนเผื่อ 20% คือ {{mos20}}",
+    "verdictHeadline": "MMM: Quality Industrial ที่ราคาสูงกว่า FV — รอโอกาสดีกว่า",
+    "verdictBody": "3M เป็น industrial conglomerate ที่โฟกัสธุรกิจอุตสาหกรรมมากขึ้น margin จากการดำเนินงาน GAAP ขยายจาก 17.0% (FY2024) เป็น 20.1% (TTM) แต่ EPS GAAP TTM {{eps}} ยังต่ำกว่า FY2024 (7.56 ดอลลาร์ต่อหุ้น) และ Q4 2026 จะบันทึกค่าใช้จ่าย AFFF personal injury settlement 5.8B ก่อนภาษี · FV {{fv}} จาก P/E ของ peer และ P/S ย้อนหลัง ต่ำกว่าราคา {{px}} โดย base case 3 ปีให้ total return {{scn.base.ret}} ไม่ใช่ bargain และผลประเมินไวต่อสมมติฐานตัวคูณมาก (ดูหมวด 3)",
     "strategy": "ณ ราคาปัจจุบัน {{px}} MMM เหมาะสำหรับ \"ถือระยะยาว\" มากกว่า \"ซื้อเพิ่ม\" — น่าสนใจขึ้นเมื่อต่ำกว่า {{fv}} (FV) และน่าสะสมจริงที่ {{mos20}} (MOS 20%) ผู้ถือเดิมรับปันผล {{dps}}/ปี — ไม่เร่งขาย แต่ไม่จำเป็นต้องเพิ่มน้ำหนักที่ราคานี้",
-    "disclaimerSources": "แหล่งข้อมูล: Yahoo Finance (ราคาปิด 25 ก.ย. 2569) · StockAnalysis.com (ราคา, financials รายปี/ไตรมาส, analyst forecast) · Wikipedia (เหตุการณ์ spinoff/settlement)"
+    "disclaimerSources": "ราคา ณ {{priceDate}} จาก Yahoo Finance และ StockAnalysis.com · งบย้อนหลัง 12 เดือนตรวจกับ SEC 10-Q งวด 2026-09-30 ที่ยื่น 2026-10-20"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธี · ตัวคูณมัธยฐานย้อนหลังของ MMM เอง",
+    "valHint": "เฉลี่ย 2 วิธี · P/E ของ peer บนฐาน GAAP และ P/S ย้อนหลังของ MMM",
     "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ EPS ในอนาคต"
   },
   "catalysts": [
-    "<b>Settlement ชัดเจน:</b> PFAS ($10.3B) และ earplug ($6B) ตกลง settlement ไว้แล้วตั้งแต่ปี 2023 — ความไม่แน่นอนทางกฎหมายลดลงมาก ตลาดหันมามอง fundamentals",
-    "<b>Margin Expansion:</b> GAAP op. margin 13.2% (FY2022) → 17.0% (FY2024) → 18.9% (FY2025) → 20.3% (TTM) ขยายต่อเนื่อง; gross margin TTM 39.4%",
-    "<b>EPS Growth Visibility:</b> Consensus FY2026E EPS $8.94 (non-GAAP, StockAnalysis); FCF TTM $3,985M (สูงกว่า NI GAAP $2,997M) รองรับ buyback/ปันผล — หุ้นถัวเฉลี่ยลดจาก 585M (FY2021) เหลือ 533M (TTM)",
+    "<b>Settlement ชัดขึ้น:</b> PFAS ($10.3B) และ earplug ($6B) ตกลงตั้งแต่ปี 2023 และประกาศ AFFF personal injury settlement (พ.ย. 2026, ค่าใช้จ่าย 5.8B ก่อนภาษี) — ลดความไม่แน่นอนทางกฎหมาย แต่เพิ่มภาระเงินสด",
+    "<b>Margin Expansion:</b> GAAP op. margin 13.2% (FY2022) → 17.0% (FY2024) → 18.9% (FY2025) → 20.1% (TTM); gross margin TTM 39.5%",
+    "<b>EPS Growth:</b> Consensus EPS non-GAAP FY2026E 9.13 และ FY2027E 9.91 ดอลลาร์ต่อหุ้น; FCF TTM 2,677M ยังต่ำกว่า NI GAAP 3,536M; หุ้นลดจาก 585M (FY2021) เหลือ ~517M",
     "<b>Portfolio โฟกัส:</b> หลัง Solventum spinoff (1 เม.ย. 2024) 3M โฟกัสธุรกิจอุตสาหกรรม/safety/transportation & electronics — ลด complexity ช่วย multiple re-rating",
     "<b>IP Moat:</b> พอร์ตสิทธิบัตรใหญ่และ R&D ต่อเนื่องใน abrasives, adhesives, filtration, auto & aerospace; ตลาด niche ยากถูก disrupt",
-    "<b>ปันผลฟื้นตัว:</b> $0.78/qtr ({{dps}}/ปี) — yield ~1.9% และ FCF TTM ครอบคลุมปันผล (~$1.6B/ปี บนหุ้น ~516M)"
+    "<b>ปันผล:</b> $0.78/qtr ({{dps}}/ปี) yield {{yield}} และ FCF TTM 2,677M ครอบคลุมปันผล (~1.6B/ปี)"
   ],
   "risks": [
-    "<b>PFAS Liability Tail Risk:</b> แม้ settlement หลักตกลงแล้ว การฟ้องใหม่/ข้อเรียกร้องเพิ่มเติมยังเป็นไปได้ และภาระ settlement บน balance sheet ยังกด equity ให้ต่ำ",
-    "<b>Leverage สูง:</b> Net Debt ~$7.9B + settlement obligations รวมกันกด equity ต่ำ P/BV ~23x สูงมาก; ถ้า FCF หยุดชะงักจะกระทบมาก",
+    "<b>PFAS/AFFF Liability Tail Risk:</b> แม้ตกลง settlement หลักและ AFFF personal injury แล้ว ข้อเรียกร้องเพิ่มเติมยังเป็นไปได้ และภาระบน balance sheet ยังกด equity ให้ต่ำ",
+    "<b>Leverage สูง:</b> Net Debt ~8.2B รวมภาระ settlement กด equity ต่ำ P/BV {{pbv}} สูงมาก; ถ้า FCF หยุดชะงักจะกระทบมาก",
     "<b>Industrial Demand Cyclicality:</b> รายได้ผูกกับ auto, aerospace, construction, electronics — ถ้า macro ชะลอ (tariff/recession) รายได้ fragile เพราะ cost base fixed",
-    "<b>Solventum Stake Dilution Risk:</b> 3M รับหุ้น Solventum 19.9% ณ วัน spinoff (สถานะถือครองปัจจุบันยังไม่ได้ตรวจซ้ำ) — การ unwind อาจสร้าง headline risk",
-    "<b>Valuation Premium:</b> ราคาปัจจุบัน {{px}} เหนือ FV {{fv}} — ตลาดให้ราคาสูงกว่าตัวคูณมัธยฐานของ MMM เอง upside จำกัดในระยะสั้น; ผิดหวัง EPS ใด ๆ อาจกดราคาได้",
+    "<b>Solventum Stake:</b> ยังถือราว 15% มูลค่ายุติธรรม 2,254M (30 ก.ย. 2026) — ราคาหุ้นที่ผันผวนและการขายออกอาจสร้าง headline risk",
+    "<b>Valuation Premium:</b> ราคาปัจจุบัน {{px}} เหนือ FV {{fv}} — upside จำกัดในระยะสั้น หาก EPS ต่ำกว่าคาดหรือตลาดลดตัวคูณ ราคาอาจถูกกดดัน",
     "<b>เงินเฟ้อ Input Cost:</b> ต้นทุนวัตถุดิบ (พลาสติก, โลหะ, เคมี) ผันผวนกับ commodity cycle — margin ที่ขยายตัวมาอาจถูกกัดกร่อนถ้า pricing power ไม่เพียงพอ"
   ],
   "extras": [],
-  "v2Display": {
-    "fv": 128,
-    "fvRange": [
-      120,
-      135
-    ],
-    "legValues": [
-      135,
-      120
-    ],
-    "targets": [
-      94,
-      161,
-      238
-    ],
-    "legDescs": [
-      "EPS $8.94 (FY2026E non-GAAP consensus, StockAnalysis) × P/E 15.1x = $135 — 15.1x คือมัธยฐาน P/E ย้อนหลัง 4 ปีงบที่ EPS>0 (FY2021/22/24/25; ช่วง 11.2–25.7x) = ราคาเฉลี่ยปี ÷ EPS GAAP diluted; มาจากประวัติ ไม่ใช่ P/E ปัจจุบัน · ข้อควรระวัง: ตัวคูณวัดบน GAAP แต่ EPS ที่คูณเป็น non-GAAP จึงเป็นการประมาณ",
-      "รายได้ TTM $25,180M ÷ 533M หุ้น (ถัวเฉลี่ยปรับลด) = $47.2/หุ้น × P/S 2.54x = $120 — 2.54x คือมัธยฐาน P/S 4 ปีงบ (2.48–3.35x) คำนวณจากราคาเฉลี่ยปี ÷ รายได้ต่อหุ้นของปีนั้น · ตระกูลเดียวกับข้อ 1 (ตัวคูณย้อนหลังของหุ้นเอง) นับเป็น 1 เสียง · ปี 2021–22 มีรายได้รวม Solventum จึงสเกลต่างจากปัจจุบัน"
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~$8.94 (FY2026E) • รวมปันผล",
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "{{analyst.target}} (Buy)"
-      }
-    ],
-    "legend": [
-      {
-        "text": "ราคา MMM",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ]
-  },
-  "_sig": "sha256:381e16cca935be220d81e87ad5900abc3acdf665ee3032b0a533b90dbc894763"
+  "_sig": "sha256:844b90aadf0834b828bdbcf1444407da41e5f3b94b6fd280812ed3058bb9f3b9"
 }
