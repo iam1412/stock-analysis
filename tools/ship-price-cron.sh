@@ -10,6 +10,7 @@ fi
 export PRICE_SNAPSHOT="$RUNNER_TEMP/price-quotes.json"
 export PRICE_JOB_TIME="$(node -p 'Date.now()')"
 export PRICE_MISSING_MARKETS="$RUNNER_TEMP/price-missing-markets.txt"
+export PRICE_ALARM="$RUNNER_TEMP/price-alarm.txt"
 export PRICE_COMMIT_BODY="$RUNNER_TEMP/price-commit-body.txt"
 export PRICE_MARKET="${PRICE_MARKET:-all}"
 

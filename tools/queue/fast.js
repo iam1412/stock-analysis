@@ -149,8 +149,8 @@ const FORBID = /^(market|_sig|fvWeights|symbol|currency|region|v|dateEra|v2Displ
 function applyPatch(doc, patch) {
   const d = JSON.parse(JSON.stringify(doc));
   for (const q of patch || []) {
-    if (!q || FORBID.test(String(q.path))) continue;
-    const k = keysOf(q.path); if (!k.length) continue;
+    if (!q) continue;
+    const k = keysOf(q.path); if (!k.length || FORBID.test(k.join('.'))) continue;   // ตรวจหลังแยกคีย์ — "[fvWeights]" กับ "fvWeights" คือช่องเดียวกัน
     let x = d;
     for (let i = 0; i < k.length - 1; i++) { if (x[k[i]] == null || typeof x[k[i]] !== 'object') x[k[i]] = /^\d+$/.test(k[i + 1]) ? [] : {}; x = x[k[i]]; }
     if (q.value === undefined) delete x[k[k.length - 1]]; else x[k[k.length - 1]] = q.value;
@@ -272,6 +272,9 @@ function retryText(prose, patch, errors) {
   return JSON.stringify(related);
 }
 
+/** แฟ้มข่าวที่ค้นไว้ก่อนหรือวันเดียวกับวันวิเคราะห์ = รอบที่บันทึกใบนี้ใช้ไปแล้ว ไม่ใช่ข้อเท็จจริงใหม่ (บริสุทธิ์) */
+const weighed = (doc, news) => /^\d{4}-\d{2}-\d{2}$/.test(news?.searchedAt || '') && news.searchedAt <= doc.meta.analysisDate;
+
 function unchangedSinceAnalysis(doc, sec, news) {
   const filed = sec?.statement?.filed;
   const since = doc.meta.analysisDate;
@@ -279,7 +282,7 @@ function unchangedSinceAnalysis(doc, sec, news) {
   if (doc.currency !== 'USD' || !dated(since) || !dated(filed) || filed >= since || sec.events?.length !== 0) return false;
   if (!news) return true;
   if (news.statement && (!dated(news.statement.announced) || news.statement.announced >= since)) return false;
-  return !news.guidance?.length && !news.oneOffs?.length &&
+  return (weighed(doc, news) || (!news.guidance?.length && !news.oneOffs?.length)) &&
     !news.events?.some((event) => event.material !== false && (!dated(event.date) || event.date >= since));
 }
 
@@ -288,7 +291,7 @@ function unchangedSinceAnalysis(doc, sec, news) {
 function sameStatement(doc, pack, sec, news) {
   const f = doc.fundamentals, t = pack.ttm, close = (a, b, lim) => isNum(a) && isNum(b) && b !== 0 && chg(a, b) <= lim;
   if (doc.currency !== 'USD' || !sec || sec.recast || sec.events.length || pack.conflict || !['gaap-ttm', 'ifrs'].includes(f.epsBasis)) return false;
-  if (news && (news.guidance.length || news.oneOffs.length || news.events.some((e) => e.material !== false && (!e.date || e.date >= doc.meta.analysisDate)))) return false;
+  if (news && ((!weighed(doc, news) && (news.guidance.length || news.oneOffs.length)) || news.events.some((e) => e.material !== false && (!e.date || e.date >= doc.meta.analysisDate)))) return false;
   return close(t.eps, f.eps, 0.5) && close(t.revenue, f.revenue, 0.5) && close(t.eps, sec.eps, 2) && close(t.revenue, sec.revenue, 2);
 }
 
@@ -326,7 +329,7 @@ function mechanicalRefresh(doc, rolled, pack, sec, news, today) {
 }
 
 /** ลายนิ้วมือของสิ่งที่ AI เห็นและโค้ดที่ตัดสิน ไม่รวมราคา วันที่ค้น และบันทึกการตรวจ — ตรงกับรอบที่พักไว้ = เรียก AI ซ้ำก็ได้คำถามเดิม */
-const CODE = ['fast.js', 'lean.js', 'audit.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
+const CODE = ['fast.js', 'lean.js', 'audit.js', 'fcff.js', 'sec.js', 'quarters.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
 function holdKey(draft, pack, news, sec, extra) {
   const { searchedAt, ...facts } = news || {}, { netDebt, ...ttm } = pack.ttm;
   return createHash('sha256').update(JSON.stringify([draft, ttm, netDebt, pack.dps, pack.epsRow, pack.epsFwd, pack.peSamples, pack.beta, pack.quarters, facts, SEC.line(sec), extra, CODE])).digest('hex');
@@ -350,7 +353,9 @@ async function one(sym, o) {
   let doc, pack;
   try { doc = JSON.parse(fs.readFileSync(path.join(reportsDir, sym + '.json'), 'utf8')); }
   catch (e) { return end('FAIL', e.message); }
-  const sec = o.sec !== undefined ? o.sec : doc.currency === 'USD' ? await SEC.official(sym, doc.meta.analysisDate, today, { requireFacts: o.force, refreshFilings: true }) : null;
+  let sec;
+  try { sec = o.sec !== undefined ? o.sec : doc.currency === 'USD' ? await (o.official || SEC.official)(sym, doc.meta.analysisDate, today, { requireFacts: o.force, refreshFilings: true, strict: true }) : null; }
+  catch (e) { return end('FAIL', `ดึงงบจาก SEC ไม่ได้ (${e.message}) ลองใหม่ภายหลัง`); }   // ดึงไม่ได้ ≠ ไม่ใช่ผู้ยื่นงบ — ห้ามวิเคราะห์โดยไม่มีตัวตรวจ
   const news = NEWS.load(sym, today, o.newsDir);
   if (!o.force && unchangedSinceAnalysis(doc, sec, news)) {
     return end('SKIP', `ไม่มีงบ/เหตุการณ์ใหม่หลัง ${doc.meta.analysisDate} (งบล่าสุดยื่น ${sec.statement.filed})`,
@@ -358,6 +363,8 @@ async function one(sym, o) {
   }
   try { pack = parsePack(fs.readFileSync(path.join(o.prepDir || S.PREP_DIR, sym + '.md'), 'utf8')); }
   catch (e) { return end('FAIL', e.message); }
+  const priced = pack.text.match(/ราคาอ้างอิง: ราคาปิด (\d{4}-\d{2}-\d{2})/)?.[1];
+  if (priced && Date.parse(doc.market.priceDate) - Date.parse(priced) > 7 * 86400000) return end('FAIL', `ข้อมูลเตรียมเก่า (ราคา ${priced}) รัน prep ใหม่ก่อน`);
   const bvps = o.bvps !== undefined ? o.bvps : await (o.fetchBvps || fetchBvps)(sym, doc.currency === 'THB');
   const reasons = preGate(doc, pack, bvps, news, sec);
   if (mode === 'fast' && reasons.length) return end('FULL', reasons);
@@ -397,12 +404,6 @@ async function one(sym, o) {
     pack.quarters = QUARTERS.line(rows, today);
     if (split) return end('REVIEW', split, ref);
   }
-  if (lean) {
-    r.key = holdKey(rolledDraft, pack, news, sec, [model, o.effort, o.auditModel, o.auditEffort]); r.px = market.px;
-    let prev = null; if (reviewDir) try { prev = JSON.parse(fs.readFileSync(path.join(reviewDir, sym + '.json'), 'utf8')); } catch (_) { /* ไม่เคยพัก */ }
-    const same = heldBefore(prev, r.key, market.px);
-    if (same) return end('REVIEW', `ข้อมูลเดิมกับรอบที่พักไว้ ไม่เรียก AI ซ้ำ: ${same}`, { ...ref, repeat: true });
-  }
   const prepared = prepareUpdate(rolledDraft, pack, v0);
   r.preparedTokens = prepared.converted;
   r.preparedRanges = prepared.ranged;
@@ -417,8 +418,12 @@ async function one(sym, o) {
     const beta = pack.beta ?? NEWS.checked(news, 'beta'), based = beta == null ? draft : { ...draft, fundamentals: { ...draft.fundamentals, beta } };   // เบตาที่มีแหล่งต้องเข้าก่อนคิด r
     const rate = LEAN.discount({ ...based, market }, pack, flow, today, o.rates);
     if (rate && beta != null) rate.note = rate.note.replace('เบตาสมมติ', pack.beta ? 'เบตา 5 ปี (Yahoo, StockAnalysis)' : 'เบตาจากแหล่งที่ค้นยืนยัน');
+    r.key = holdKey(rolledDraft, pack, news, sec, [model, o.effort, o.auditModel, o.auditEffort, flow, rate?.r]); r.px = market.px;
+    let prev = null; if (reviewDir) try { prev = JSON.parse(fs.readFileSync(path.join(reviewDir, sym + '.json'), 'utf8')); } catch (_) { /* ไม่เคยพัก */ }
+    const same = heldBefore(prev, r.key, market.px);
+    if (same) return end('REVIEW', `ข้อมูลเดิมกับรอบที่พักไว้ ไม่เรียก AI ซ้ำ: ${same}`, { ...ref, repeat: true });
     const own = LEAN.owned({ ...based, market }, pack, { sec, flow, rate, today, label: LABEL[model] || model, beta, recast: NEWS.checked(news, 'recast') });
-    own.dealt = dealt;
+    own.dealt = dealt; own.bvps = bvps;
     const start = applyPatch(draft, own), full = { ...start, market };
     const check = (reports, work, ...a) => run('node', ['tools/report.js', ...a, '--reports-dir', reports, '--work-dir', work, '--seeds', seedsFile, '--today', today]);
     const must = [...LEAN.precheck(check, sym, path.join(reportsDir, sym + '.json'), start), ...LEAN.unsupportedDcf(start, pack, own)];
@@ -441,7 +446,7 @@ async function one(sym, o) {
     if (j.decision !== 'SAVE') return end(mode === 'fast' ? 'FULL' : 'REVIEW', String(j.why || 'AI ขอส่งต่อ'), { unverified: j.unverified });
     let next, errs = '';
     if (plan) {
-      next = tidy(LEAN.relock(applyPatch(plan.start, j.patch), plan.start, plan.own));
+      next = tidy(LEAN.relock(applyPatch(plan.start, j.patch), plan.start, plan.own, pack));
       const full = { ...next, market };
       next = applyPatch(next, LEAN.closing(full, viewOf(full, seeds), plan.rate));
     } else next = tidy(applyPatch(draft, j.patch));
@@ -459,14 +464,17 @@ async function one(sym, o) {
         const full = { ...next, market }, must = [...AUDIT.blocked(bad, full, view, pack, news), ...broken]; broken = [];
         if (must.some((x) => /^NEED_WEB/.test(x))) { bad = [...must, ...bad]; break; }   // ข้อเท็จจริงขาด = AI ตัดสินแทนไม่ได้
         const facts = LEAN.firstInput({ ...plan.args, doc: full, view, must: [] }).full;
-        const q = await (o.askAudit || o.ask || ask)({ model: o.auditModel || model, effort: o.auditEffort || 'medium', system: AUDIT.SYSTEM, input: AUDIT.input(bad, must, facts), tools: '' });
-        r.audits = (r.audits || 0) + 1; count(q);
-        const v = AUDIT.read(parseJson(q.text), bad);
+        const call = { model: o.auditModel || model, effort: o.auditEffort || 'medium', system: AUDIT.SYSTEM, input: AUDIT.input(bad, must, facts), tools: '' };
+        r.audits = (r.audits || 0) + 1;
+        let q = await (o.askAudit || o.ask || ask)(call), reply = parseJson(q.text); count(q);
+        if (!reply) { q = await (o.askAudit || o.ask || ask)(call); count(q); reply = parseJson(q.text); }   // เรียกไม่สำเร็จ ≠ ผู้ตรวจไม่ให้ผ่าน
+        if (!reply) return end('FAIL', q.err || 'ผู้ตรวจตอบไม่ใช่ JSON', { ...ref, draft: next });
+        const v = AUDIT.read(reply, bad);
         r.audit = [...(r.audit || []), { flags: bad, ...v }];
         if (v.verdict === 'PASS' && !must.length) { r.passed = AUDIT.basisKey(next, bad); bad = []; break; }
         if (v.verdict !== 'FIX') { bad = [v.verdict === 'PASS' ? must[0] : v.why, ...bad]; break; }
         const wasKey = AUDIT.basisKey(next, bad);
-        const fixed = tidy(LEAN.relock(applyPatch(next, v.patch), plan.start, plan.own)), fixedView = viewOf({ ...fixed, market }, seeds);
+        const fixed = tidy(LEAN.relock(applyPatch(next, v.patch), plan.start, plan.own, pack)), fixedView = viewOf({ ...fixed, market }, seeds);
         if (!fixedView) {   // patch ทำให้คำนวณไม่ได้ → บอกสาเหตุให้แก้ใหม่จากร่างเดิม
           let e = ''; try { C.compute({ ...fixed, market }, { seeds }); } catch (x) { e = x.message; }
           broken = [`your last patch could not be computed (${e.slice(0, 300)}); previous patch: ${JSON.stringify(v.patch).slice(0, 1500)}`]; continue;

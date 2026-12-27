@@ -212,6 +212,17 @@ function saPrimaryPath(symbol, th) {
   }
   return primaryPathCache[symbol];
 }
+// สกุลเงินของงบ (financial) ถ้าไม่มีใช้สกุลที่ quote (main) — มีในหน้างบที่ดึงอยู่แล้ว ไม่ต้องยิงซ้ำ · ไม่พบ = null
+function currencyOf(nodes) {
+  for (const n of nodes || []) {
+    if (!n || !Array.isArray(n.data)) continue;
+    for (const o of n.data) {
+      if (!o || typeof o !== 'object' || Array.isArray(o)) continue;
+      for (const k of ['financial', 'main']) { const v = typeof o[k] === 'number' ? n.data[o[k]] : null; if (typeof v === 'string' && /^[A-Z]{3}$/.test(v)) return v; }
+    }
+  }
+  return null;
+}
 async function finPageFrom(base, sub) {
   const r = await fetch(`https://stockanalysis.com/${base}/financials/${sub}__data.json`, { headers: H });
   if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -223,7 +234,7 @@ async function finPageFrom(base, sub) {
     const fd = node.data[root.financialData];
     if (fd && typeof fd === 'object' && !Array.isArray(fd)) {
       injectRevenueGrowth(node.data, root, fd);
-      return { arr: node.data, fd, src: base };
+      return { arr: node.data, fd, src: base, currency: currencyOf(j.nodes) };
     }
   }
   throw new Error('ไม่พบ financialData ใน payload');
@@ -729,7 +740,7 @@ async function main() {
   printFinancialTable(finPages, finErr);
 }
 
-module.exports = { mixedCurrency, betaLine,
+module.exports = { currencyOf, mixedCurrency, betaLine,
   stockAnalysisClose,
   statsFromPayload, statNum, tableEpsTTM, epsTableLine, epsReconcile, epsBasisNote, statsLines, yieldLine,
   // cookie/crumb ของ Yahoo — tools/earnings-calendar.js ใช้ต่อ (ขอครั้งเดียวต่อรอบ)

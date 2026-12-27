@@ -29,7 +29,7 @@
  *   ⇒ ต้องระบุ `SYM:<yahoo ticker กระดานท้องถิ่น>` ไม่งั้นได้ตัวคูณผสมสองฐาน (เคส UMC 9 ก.ย. 69:
  *   ผสมฐานได้ 20.8x · ฐาน NT$ ที่ถูกคือ 10.5x)
  */
-const { fetchFinPage, finRow, fyEpsCountFromArrays } = require('./fetch-fundamentals.js');
+const { fetchFinPage, finRow, currencyOf, fyEpsCountFromArrays } = require('./fetch-fundamentals.js');
 
 const MIN_POINTS = 3;          // < 3 จุด = ประวัติสั้นเกินสรุปมัธยฐาน (CRDO/GWRE/PATH 9 ก.ย. 69)
 // ★ ตัวคูณสุดขั้วต้อง **ตัดออกจากการคิดมัธยฐาน** ไม่ใช่แค่เตือน (แก้ 9 ก.ย. 69)
@@ -51,17 +51,7 @@ async function statementCurrency(base) {
   try {
     const r = await fetch(`https://stockanalysis.com/${base}/financials/__data.json`, { headers: { 'user-agent': 'Mozilla/5.0' } });
     if (!r.ok) return null;
-    const j = await r.json();
-    for (const n of j.nodes || []) {
-      if (!n || !Array.isArray(n.data)) continue;
-      for (const o of n.data) {
-        if (!o || typeof o !== 'object' || Array.isArray(o)) continue;
-        const pick = (k) => (typeof o[k] === 'number' ? n.data[o[k]] : null);
-        const fin = pick('financial'), main = pick('main');
-        if (typeof fin === 'string' && /^[A-Z]{3}$/.test(fin)) return fin;
-        if (typeof main === 'string' && /^[A-Z]{3}$/.test(main)) return main;
-      }
-    }
+    return currencyOf((await r.json()).nodes);
   } catch (e) { /* ไม่รู้ = ไม่ฟันธง */ }
   return null;
 }
@@ -107,11 +97,17 @@ async function oneSymbol(spec, th, deps) {
   //   หุ้นที่จดข้ามตลาด (CPKC/CNI/แคนาดา · ADR) ทำงบสกุลหนึ่งแต่ราคากระดานที่ดึงมาเป็นอีกสกุล
   //   ⇒ P/E = ราคา USD ÷ EPS CAD เพี้ยนไปเท่าอัตราแลกเปลี่ยน (~1.4x) **เงียบ ๆ**
   //   เจอจริง 9 ก.ย. 69: CP ได้มัธยฐาน 18.3x ทั้งที่ฐานเดียวกันคือ ~25x — worker เอาไปตัด FV ผิด
-  const finCur = await D.statementCurrency(page.src);
+  const finCur = page.currency || await D.statementCurrency(page.src);
   const pxCur = closes.currency;
   if (finCur && pxCur && finCur !== pxCur) {
     return { sym, priceTicker, rows: [], used: [], dropped: [], median: null, fyYears,
       curErr: `งบเป็น ${finCur} แต่ราคา ${priceTicker} เป็น ${pxCur} — ตัวคูณจะเพี้ยนตามอัตราแลกเปลี่ยน` };
+  }
+
+  // ไม่รู้สกุลงบ = ไม่รู้ว่าตัวคูณถูกไหม → ไม่ให้ตัวเลข (เดิมผ่านเงียบ: CNI ราคา USD ÷ กำไร CAD ได้ 16.2x)
+  if (!finCur || !pxCur) {
+    return { sym, priceTicker, rows: [], used: [], dropped: [], median: null, fyYears, unknownCur: true,
+      curErr: `อ่านสกุลเงินของ${finCur ? 'ราคา' : 'งบ'}ไม่ได้ — ยืนยันไม่ได้ว่าราคากับกำไรเป็นสกุลเดียวกัน` };
   }
 
   const rows = [];
@@ -156,7 +152,7 @@ function report(r) {
     L.push(row.outlier ? `${line}   ⛔ ตัดออก: ${row.outlier}` : line);
   }
   if (r.curErr) {
-    L.push(`  ⛔ **ผสมสกุลเงิน — ใช้ไม่ได้**: ${r.curErr}`);
+    L.push(`  ⛔ **${r.unknownCur ? 'ไม่รู้สกุลเงิน' : 'ผสมสกุลเงิน'} — ใช้ไม่ได้**: ${r.curErr}`);
     L.push(`  ⇒ รันใหม่โดยระบุ ticker กระดานที่ใช้สกุลเดียวกับงบ เช่น \`${r.sym}:<ticker กระดานท้องถิ่น>\` (แคนาดา = .TO · ไต้หวัน = .TW)`);
     return L.join('\n');
   }

@@ -49,6 +49,15 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           bash tools/ship-price-cron.sh
 
+      # ราคาที่ได้มาเผยแพร่ไปแล้ว แต่ต้องไม่จบเป็นสีเขียวเมื่อแหล่งราคาล่มทั้งตลาด
+      - name: Fail when a market is missing many quotes
+        if: always() && steps.commit_push.outcome == 'success'
+        run: |
+          if [[ -s "$RUNNER_TEMP/price-alarm.txt" ]]; then
+            echo "::error::Missing more than 5% of closing prices: $(cat "$RUNNER_TEMP/price-alarm.txt")"
+            exit 1
+          fi
+
       - name: อัปเดต issue คิว re-analysis (price-flags)
         # อัปเดตเฉพาะตอน price-flags.json ใหม่ "ไปถึง main" จริง — เช็ค outcome ของ step commit_push
         # (success ครอบทั้งพุชจริงและ "ไม่มีอะไรเปลี่ยน" ที่ exit 0 ตั้งแต่ต้น เพราะ tree ตรง main อยู่แล้ว

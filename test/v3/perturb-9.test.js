@@ -18,7 +18,7 @@ const SEEDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'seeds.json'),
 const REAL = path.join(ROOT, 'reports');
 const realBefore = fs.readdirSync(REAL).length;
 const MF = { updated: '2026-09-01T00:00:00+07:00', v2Hash: 'abcdef012345' };
-const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+const today = '2026-09-25';   // ตรึงคู่กับราคาใน fixture (10 ก.ย. 2569) — ใช้นาฬิกาจริงแล้ว E27 (120 วัน) จะล้ม verify ทั้ง repo ตั้งแต่ 9 ม.ค. 2570
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'perturb9-'));
 const cardV = (html, label) => (new RegExp(`<div class="k">${label.replace(/[()/]/g, '\\$&')}</div><div class="v[^"]*">([^<]*)</div>`).exec(html) || [])[1];
 const idsAt = (doc, k) => RMG.gateRes(doc, k, { seeds: SEEDS, today }).errors.map((e) => e.id);

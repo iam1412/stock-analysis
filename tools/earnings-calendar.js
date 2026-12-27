@@ -258,17 +258,17 @@ function statementAfter(sym, opts) {
   if (!o.footerIso) return { after: null, source: null, last: null, kind: 'footer-unreadable', detail: 'footer-unreadable — อ่านวันที่ footer ไม่ได้' };
   const e = ((o.cal && o.cal.symbols) || {})[sym];
   const calLast = e && e.last ? e.last : null;
-  const calAfter = calLast ? o.footerIso < calLast : null;
+  const calAfter = calLast ? o.footerIso <= calLast : null;
   if (o.th) {
     const dl = thDeadlinesBetween(o.footerIso, o.today, o.table);
     if (calAfter) return { after: true, source: 'calendar', last: calLast, detail: `ปฏิทิน: ประกาศงบ ${calLast} หลัง footer ${o.footerIso}` };
     if (dl.length) return { after: true, source: 'set-deadline', last: dl[dl.length - 1], detail: `เส้นตายส่งงบ SET ${dl.join(',')} ตกหลัง footer ${o.footerIso}` };
     return { after: false, source: calLast ? 'calendar+set-deadline' : 'set-deadline', last: calLast, detail: `ไม่มีเส้นตายส่งงบ SET ระหว่าง ${o.footerIso}..${o.today}${calLast ? ` · ปฏิทิน last ${calLast}` : ''}` };
   }
-  if (calLast) return { after: calAfter, source: 'calendar', last: calLast, detail: `ปฏิทิน: ประกาศงบ ${calLast} ${calAfter ? 'หลัง' : 'ก่อน/ตรงกับ'} footer ${o.footerIso}` };
+  if (calLast) return { after: calAfter, source: 'calendar', last: calLast, detail: `ปฏิทิน: ประกาศงบ ${calLast} ${calAfter ? 'ตั้งแต่วันที่' : 'ก่อน'} footer ${o.footerIso}` };
   const raw = o.sec ? o.sec(sym) : null;   // string (วัน) | { date, kind } | null
   const s = raw && typeof raw === 'object' ? raw.date : raw;
-  if (s) return { after: o.footerIso < s, source: 'sec', last: s, detail: `SEC: 10-K/10-Q ล่าสุดยื่น ${s} ${o.footerIso < s ? 'หลัง' : 'ก่อน/ตรงกับ'} footer ${o.footerIso}` };
+  if (s) return { after: o.footerIso <= s, source: 'sec', last: s, detail: `SEC: 10-K/10-Q ล่าสุดยื่น ${s} ${o.footerIso <= s ? 'ตั้งแต่วันที่' : 'ก่อน'} footer ${o.footerIso}` };
   const kind = !o.sec ? 'no-source' : (raw && typeof raw === 'object' && raw.kind) || 'no-cik';
   return { after: null, source: null, last: null, kind, detail: `${kind} — ไม่รู้วันงบล่าสุด (ไม่มีวันที่ในปฏิทิน${o.sec ? ' · SEC ไม่มีข้อมูล' : ' · ไม่ได้ใช้ SEC'})` };
 }

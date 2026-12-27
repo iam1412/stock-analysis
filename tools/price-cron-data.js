@@ -71,10 +71,20 @@ function finish(job, write, summary) {
   }
   console.log(lines.join('\n'));
   if (summary) fs.appendFileSync(summary, `\n### Closing price coverage\n${lines.join('\n')}\n`);
+  if (process.env.PRICE_ALARM) fs.writeFileSync(process.env.PRICE_ALARM, outages(job.counts).join(', '));
   if (process.env.PRICE_MISSING_MARKETS) {
     const missing = job.markets.filter((m) => job.counts[m].missing.length > 0);
     fs.writeFileSync(process.env.PRICE_MISSING_MARKETS, missing.join(' '));
   }
 }
 
-module.exports = { STATE, start, acquire, closingQuote, finish };
+/** quote ที่ใช้ไม่ได้เพราะตัวข้อมูลเอง (ไม่ใช่แค่ยังไม่ปิดตลาด) → เหตุผลของ flag | null (บริสุทธิ์) */
+function badQuote(observed, currency) {
+  if (observed?.currency && marketOf(observed.currency) !== marketOf(currency)) return 'currency-mismatch';
+  return Number.isFinite(observed?.price) && observed.price <= 0 ? 'bad-price' : null;
+}
+
+/** ตลาดที่ขาดราคาเกิน 5% ของหุ้นทั้งหมด = แหล่งล่ม ไม่ใช่หุ้นรายตัว (บริสุทธิ์) */
+const outages = (counts) => Object.entries(counts).filter(([, c]) => c.missing.length > 0.05 * (c.received + c.missing.length + c.excluded)).map(([m, c]) => `${m} ${c.missing.length}`);
+
+module.exports = { badQuote, outages, STATE, start, acquire, closingQuote, finish };

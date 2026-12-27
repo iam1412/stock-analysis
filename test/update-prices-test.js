@@ -1751,6 +1751,10 @@ ok(U.commitBody([], []) === '', 'commitBody: ว่างเมื่อไม�
   } finally { if (tmp) fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 
+{ const P = require('../tools/price-cron-data.js'), c = (received, missing, excluded = 0) => ({ received, missing: Array(missing).fill('X'), excluded });
+  ok(P.badQuote({ price: 5, currency: 'EUR' }, 'USD') === 'currency-mismatch' && P.badQuote({ price: 0, currency: 'USD' }, 'USD') === 'bad-price' && P.badQuote({ price: 5, currency: 'USD' }, 'USD') === null && P.badQuote(null, 'USD') === null, 'cron: สกุลผิด/ราคา 0 ต้องขึ้น flag');
+  ok(P.outages({ us: c(600, 60), th: c(240, 3) }).join() === 'us 60' && !P.outages({ us: c(0, 0) }).length, 'cron: ราคาขาดเกิน 5% ของตลาด = แหล่งล่ม'); }
+
 Promise.resolve(pending).then(() => {
   console.log(nFail ? `\n✗ update-prices-test: ${nFail} failed / ${nOK} passed` : `\n✓ update-prices-test: ${nOK} passed`);
   process.exit(nFail ? 1 : 0);

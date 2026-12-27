@@ -68,8 +68,8 @@ function combine(p, row = {}) {
   const known = p.years.find((y) => y.interest != null || y.income != null);
   let table = false;
   const one = (x, t) => {
-    const src = x.interest != null || x.income != null ? x : known, all = [x.fcf, t].filter(Number.isFinite);
-    if (!src || !all.length) return null;
+    const src = { interest: x.interest ?? known?.interest, income: x.income ?? known?.income }, all = [x.fcf, t].filter(Number.isFinite);
+    if ((src.interest == null && src.income == null) || !all.length) return null;
     const fcf = Math.min(...all), rate = x.rate ?? known?.rate ?? 0.21;
     if (fcf !== x.fcf) table = true;
     return { end: x.end, fcf, interest: src.interest || 0, rate, fcff: fcf + ((src.interest || 0) - (src.income || 0)) * (1 - rate) };
