@@ -87,4 +87,8 @@ t.eq(MK.priceOnlyChart([['ส.ค.26', 1], ['ก.ย.26', 2]], 3.456, '2026-09-3
     }
   t.eq([diffs.length, diffs.slice(0, 3), JSON.stringify(d12) === frozen], [0, [], true], 'golden: priceOnlyChart = old block over 3 years × 12 months × 5 prices × 3 shapes · input not mutated'); }
 
+{ const { marketFromQuote } = require('../../tools/v3/market.js'); const data = [['ก.ย.25', 90], ['ก.ย.26', 120]];
+  const m = marketFromQuote({ range52w: { lo: 80, hi: 110 }, chart: { data } }, { price: 120, week52Low: 80, week52High: 110, marketTime: 1790366400 }, data);
+  t.eq([m.range52w.lo, m.range52w.hi], [80, 120], '52w range always covers the price being written'); }
+
 t.done();

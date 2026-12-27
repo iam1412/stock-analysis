@@ -99,7 +99,7 @@ const CODE_PROSE = /^(prose\.(chart|gauge|mos|disclaimerSources)|metrics\.notes\
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 /** ใส่ช่องของโค้ดกลับหลังใช้ patch ของ AI (บริสุทธิ์) — ตรวจที่ผลลัพธ์ ไม่ใช่ที่ path จึงอ้อมด้วย "legs"/"prose[chart]" ไม่ได้
  *  DCF ทุกขาในผลลัพธ์ใช้ WACC/FCFF ของโค้ด · ขาต้นทุนส่วนผู้ถือหุ้นไม่ต่ำกว่า CAPM เกิน 1.5 จุด · AI ยังแก้หนี้สุทธิ (ดีล) และการเติบโตได้ */
-function relock(next, start, own) {
+function relock(next, start, own, pack) {
   const d = structuredClone(next), s = structuredClone(start);
   d.meta = { ...s.meta, ...(typeof d.meta?.sub === 'string' && d.meta.sub ? { sub: d.meta.sub } : {}) };   // ธุรกิจที่แยก/ขายไปแล้วต้องแก้ได้
   if (s.analyst === undefined) delete d.analyst; else d.analyst = s.analyst;
@@ -115,6 +115,10 @@ function relock(next, start, own) {
   // เบตา = ที่มาของอัตราคิดลดที่โค้ดคิดไปแล้ว · มาร์จิ้นหลังแก้งบ = ค่าที่ด่านเทียบหลักฐาน → AI แก้ไม่ได้
   if (!isObj(d.fundamentals)) d.fundamentals = s.fundamentals;
   for (const k of ['beta', ...(revenue ? ['opMargin'] : [])]) { if (s.fundamentals[k] === undefined) delete d.fundamentals[k]; else d.fundamentals[k] = s.fundamentals[k]; }
+  // ตัวเลขที่ตรงกับตารางงบ = ของโค้ด · AI ปรับกำไรให้เป็นปกติได้ผ่าน legs[].override เท่านั้น (เลขในการ์ดต้องเป็นเลขจริงในงบ)
+  const facts = { ...pack?.ttm, ...(pack?.dps ? { dps: pack.dps } : {}) };
+  for (const k of Object.keys(facts)) if (isNum(facts[k]) && s.fundamentals[k] === facts[k]) { d.fundamentals[k] = facts[k]; if (k === 'eps') d.fundamentals.epsBasis = s.fundamentals.epsBasis; }
+  if (own.bvps != null && s.fundamentals.bvps === own.bvps) d.fundamentals.bvps = own.bvps;
   if (!Array.isArray(d.legs)) d.legs = s.legs;
   const r = own.find((x) => { const i = x.path.match(/^legs\[(\d+)\]\.inputs\.r$/)?.[1]; return i != null && s.legs[i]?.method === 'dcf'; }), flow = own.find((x) => /^legs\[\d+\]\.override$/.test(x.path));
   for (const l of d.legs) {

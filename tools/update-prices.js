@@ -1248,7 +1248,9 @@ async function main() {
         if (!q) {
           const observed = result.observed;
           coverage.missing.push(symbol);
-          deferred.push(symbol);
+          const bad = CronData.badQuote(observed, currency);
+          if (bad) frozen.push({ symbol, reason: bad, detail: `${observed.currency} ${observed.price}`, reportPrice, marketPrice: null, diffPct: null });
+          else deferred.push(symbol);
           if (Number.isFinite(observed.marketTime) && observed.currency === currency &&
               PSessions.dateAt(market, observed.marketTime) < coverage.expected) {
             quotes.push({ symbol, currency, marketTime: observed.marketTime, gmtoffset: observed.gmtoffset,

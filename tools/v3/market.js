@@ -51,7 +51,8 @@ function marketFromQuote(prev, q, chartData, opts) {
   const chgSuffix = prev && prev.chgSuffix ? prev.chgSuffix : spanDays < IPO_SPAN_DAYS ? 'ตั้งแต่ IPO' : 'รอบปี';
   const out = { px: round2(q.price), priceDate, chart, chgSuffix };
   const range = validRange(q.week52Low, q.week52High) || (prev && prev.range52w) || null;
-  if (range) out.range52w = range;
+  // ราคาปิดย้อนหลัง/กรอบเดิมที่คงไว้ อาจไม่ครอบราคาที่กำลังเขียน → ขยายให้ครอบ
+  if (range) out.range52w = { ...range, lo: Math.min(range.lo, out.px), hi: Math.max(range.hi, out.px) };
   return out;
 }
 

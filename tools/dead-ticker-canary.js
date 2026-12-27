@@ -326,6 +326,8 @@ async function main() {
   const isins = loadIsinCache();
   const succ = dead.length ? await resolveSuccessors(dead, isins, {}) : new Map();
   for (const [sym, s] of succ) console.log(`↪ ${sym.padEnd(10)} ไม่ได้ตาย — ISIN ${s.isin} อยู่ที่ ${s.successor} (เปลี่ยนชื่อ) → flag ticker-renamed · แก้ symbol-map ห้ามลบรายงาน`);
+  // รหัสหลักทรัพย์เปลี่ยน = รวมพาร์/เปลี่ยนชื่อ หรือ ticker ถูกบริษัทอื่นใช้ต่อ → เตือนให้ตรวจ
+  for (const [sym, hit] of alive) { const was = isins[sym.toUpperCase()]; if (hit.isin && was && was !== hit.isin) console.log(`::warning::${sym} ISIN ${was} → ${hit.isin} (${hit.ticker}) ตรวจว่ายังเป็นบริษัทเดิม`); }
   for (const [sym, hit] of alive) if (hit.isin) isins[sym.toUpperCase()] = hit.isin;   // ตัวตายคง ISIN เดิมไว้ (กุญแจของรอบหน้า)
 
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }); // YYYY-MM-DD เวลาไทย

@@ -11,6 +11,7 @@ const E = require('../engine-exec.js');
 const FL = require('../fixture-lint.js');
 const RS = require('../../tools/report-source.js');
 
+process.env.STALE_TODAY = '2026-09-25';   // ตรึงนาฬิกา: fixture มีวันที่ราคาคงที่ ไม่ตรึง = เทสตกเองเมื่อเวลาผ่านไป แล้ว cron กับ deploy หยุด
 const FIX = path.join(__dirname, '..', 'fixtures');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'v3-scan-verify-'));
 fs.copyFileSync(path.join(FIX, 'AAPL-v2.html'), path.join(tmp, 'AAPL.html'));

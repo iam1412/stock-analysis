@@ -70,7 +70,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TITLE="Price-refresh flags — หุ้นรอ re-analysis"
-          num=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number' || echo "")
+          num=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
           count=$(node -e 'try{console.log(require("./price-flags.json").length)}catch(e){console.log(0)}')
           if [ "$count" = "0" ]; then
             if [ -n "$num" ]; then gh issue close "$num" --comment "คิวเคลียร์หมดแล้ว ✅ (ปิดอัตโนมัติโดย dead-ticker-canary)"; fi

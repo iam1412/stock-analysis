@@ -1896,6 +1896,15 @@ const fastPromise = (async () => {
   fs.writeFileSync(prepFile, md('6.30'));
   const full = await F.one(sym, { ...o, mode: 'full', ask: say({ decision: 'ESCALATE', why: 'NEED_WEB: evidence' }) });
   ok(full.status === 'REVIEW' && tools === '' && same(), 'full: missing evidence goes to review without web tools');
+  { // audit 28 ธ.ค. 2569: ความล้มเหลวชั่วคราวต้องเป็น FAIL (ลองใหม่ได้) ไม่ใช่ข้ามด่านหรือพักถาวร
+    const n0 = calls, down = await F.one(sym, { ...o, mode: 'full', sec: undefined, official: async () => { throw new Error('SEC HTTP 503'); }, ask: say({}) });
+    ok(down.status === 'FAIL' && /SEC/.test(down.why.join()) && calls === n0 && same(), 'full: SEC ล่ม → หยุดก่อนเรียก AI', JSON.stringify(down));
+    const moved = JSON.parse(before); moved.market.priceDate = '2027-06-01'; fs.writeFileSync(file, JSON.stringify(moved)); fs.writeFileSync(prepFile, md('6.30').replace('=== PREP ZZ ===\n', '=== PREP ZZ ===\nราคาอ้างอิง: ราคาปิด 2026-09-24\n'));
+    const old = await F.one(sym, { ...o, mode: 'full', ask: say({}) }); fs.writeFileSync(file, before); fs.writeFileSync(prepFile, md('6.30'));
+    ok(old.status === 'FAIL' && /prep/.test(old.why.join()) && calls === n0, 'full: ไฟล์เตรียมเก่ากว่าราคาในใบ → ให้ prep ใหม่', JSON.stringify(old));
+    const start = { meta: {}, fundamentals: { eps: 6.3, epsBasis: 'gaap-ttm', shares: 440, dps: 2 }, legs: [{ method: 'pe' }], metrics: {}, prose: {} }, pack = { ttm: { eps: 6.3, shares: 440 }, dps: 2 };
+    const bent = { ...structuredClone(start), fundamentals: { eps: 99, epsBasis: 'adj-ttm', shares: 1, dps: 9 } }, kept = require('../tools/queue/lean.js').relock(bent, start, [], pack).fundamentals;
+    ok(kept.eps === 6.3 && kept.epsBasis === 'gaap-ttm' && kept.shares === 440 && kept.dps === 2, 'lean: AI ทับ EPS/หุ้น/ปันผลที่ตรงงบไม่ได้', JSON.stringify(kept)); }
   const esc = await F.one(sym, { ...o, ask: say({ decision: 'ESCALATE', why: 'ดีล', patch: [] }) });
   ok(esc.status === 'FULL' && tools === '' && same(), 'fast: AI ขอส่งต่อ → full · ไม่มีเครื่องมือ · ใบเดิมไม่ถูกแตะ', JSON.stringify(esc));
   let k = 0; const junk = await F.one(sym, { ...o, ask: async () => ({ text: k++ ? '{"decision":"ESCALATE","why":"x","patch":[]}' : 'ไม่ใช่ json', usage: {}, sec: 0 }) });
@@ -2182,6 +2191,10 @@ const fastPromise = (async () => {
   ok(A.basisKey(aDoc('pe', 'peer'), ['x']) !== A.basisKey(aDoc('pe', 'median5y'), ['x']) && A.basisKey({ ...aDoc('pe', 'peer'), prose: { a: 1 } }, ['x']) === A.basisKey(aDoc('pe', 'peer'), ['x']), 'audit: แก้แค่ข้อความ = ไม่ตรวจซ้ำ · แก้มูลค่า = ตรวจใหม่');
   const dated = L.owned({ ...dcfDoc, meta: { priceNote: 'ราคาปิด Sep 18' } }, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' }), plain = L.owned({ ...dcfDoc, meta: { priceNote: 'ปิดตลาด 16:00 ET' } }, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' });
   ok(dated.some((x) => x.path === 'meta.priceNote' && !/Sep/.test(x.value)) && !plain.some((x) => x.path === 'meta.priceNote'), 'lean: วันที่เก่าที่พิมพ์ค้างในหมายเหตุราคาถูกล้าง');
+  { const usd = (v) => ({ units: { USD: [{ start: '2025-01-01', end: '2025-12-31', val: v, filed: '2026-02-01' }] } });
+    ok(SEC.revenueOf({ 'us-gaap': { RevenueFromContractWithCustomerExcludingAssessedTax: usd(2716), Revenues: usd(11847) } }, '2025-12-31') === 11847 && SEC.revenueOf({}, '2025-12-31') === null, 'sec: รายได้จากสัญญาเป็นแค่บางส่วน → ใช้รายได้รวม (BG/COF/SUNB)');
+    const { parseArgs } = require('../tools/queue/args.js'), bad = (a) => { try { parseArgs(a); return ''; } catch (e) { return e.message; } };
+    ok(/--nopush/.test(bad(['ship', 'AAPL', '--nopush'])) && !bad(['ship', 'AAPL', '--no-push']) && !bad(['ship', '--batch', 'AA BB']), 'args: ตัวเลือกพิมพ์ผิดต้องหยุด ไม่ใช่เงียบแล้ว push จริง'); }
   fs.rmSync(tmp, { recursive: true, force: true });
 
   const b = (d, q) => SH.batchPlan(['AA', 'BB'], d, q || { AA: 'pass', BB: 'pass' }).errors;

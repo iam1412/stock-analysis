@@ -49,7 +49,7 @@ const CODES = [
 ];
 const CODE = Object.fromEntries(CODES.map((c) => [c.id, c]));
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
-const thaiToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+const thaiToday = () => process.env.STALE_TODAY || new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400e3);
 const MULT_BASE = S.CURRENT_BASE;   // ตัวตั้งต่อหุ้นชุดเดียวกับขา 'current' (Task 5 · R7)
 // W32 — ตระกูลจริงของขา: family ที่เขียน > เดาจาก method (ไม่งั้นขาไม่มี family นับเป็น "ไม่ใช่ rg" เสมอ ⇒ W32 ไม่มีวันยิงบนใบเก่า/migrate)

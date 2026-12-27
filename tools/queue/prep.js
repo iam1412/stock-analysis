@@ -289,7 +289,7 @@ async function medianBlock(spec, th) {
   try {
     r = await MM.oneSymbol(spec, th);
     text = MM.report(r);
-    if (r.curErr) warn.push('ผสมสกุลเงิน — รัน prep ใหม่ด้วย --median-spec SYM:<ticker กระดานท้องถิ่น> (เคส CP/UMC 9 ก.ย. 69)');
+    if (r.unknownCur) warn.push(r.curErr); else if (r.curErr) warn.push('ผสมสกุลเงิน — รัน prep ใหม่ด้วย --median-spec SYM:<ticker กระดานท้องถิ่น> (เคส CP/UMC 9 ก.ย. 69)');
     if (r.median != null && (r.median > 60 || r.median < 3)) warn.push(`มัธยฐาน ${r.median.toFixed(1)}x นอกย่าน 3–60x — อ่านรายปีก่อนวาง (เคส 2,074x 10 ก.ย. 69)`);
     if (r.dropped.length) warn.push(`ตัดปีผิดปกติ ${r.dropped.length} จุด: ${r.dropped.map((d) => `${d.key} ${d.outlier}`).join(' · ')}`);
   } catch (e) {

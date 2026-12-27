@@ -23,6 +23,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { toYahoo, transformChart, OHLC_CACHE_TTL } from './ohlc.js';
 
 const SYM_RE = /^[A-Z0-9.\-]{1,10}$/;
+const NOT_FOUND = '<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ไม่พบหน้านี้</title><body style="font-family:sans-serif;text-align:center;padding:15vh 20px"><h1>ไม่พบหน้านี้</h1><p><a href="/">กลับไปหน้ารวมหุ้น</a></p></body></html>';
 const VOTES = new Set(['none', 'like', 'dislike']);
 let KNOWN = null, KNOWN_AT = 0; // cache รายชื่อ symbol (ต่อ isolate) + เวลาโหลด — refresh ตาม TTL กัน symbol ใหม่ 404 จน isolate รีไซเคิล
 const KNOWN_TTL_MS = 300000;    // 5 นาที
@@ -216,7 +217,14 @@ export default {
     }
 
     // ไม่ใช่ API → เสิร์ฟ static (ไฟล์ส่วนใหญ่ถูก edge cache ตัดไปก่อนไม่ถึง Worker อยู่แล้ว)
-    if (!p.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (!p.startsWith('/api/')) {
+      const res = await env.ASSETS.fetch(request);
+      if (res.status !== 404 || !['GET', 'HEAD'].includes(request.method)) return res;
+      // พิมพ์ชื่อหุ้นตัวเล็ก (/bbl) → หน้าจริง · ไม่พบ = หน้าบอกทางกลับ แทนหน้าว่าง
+      const up = p.slice(1).toUpperCase();
+      if (up !== p.slice(1) && SYM_RE.test(up) && (await knownSymbols(env, url)).has(up)) return Response.redirect(new URL('/' + up, url).toString(), 301);
+      return new Response(NOT_FOUND, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' } });
+    }
 
     // GET /api/ohlc/<SYM>?cur=USD|THB&tf=D|H — proxy Yahoo สำหรับกราฟ TA (docs/ta-chart.md)
     //   tf=D (default) = 3y/1d (warm-up EMA200) · tf=H = 1y/1h (TF 1H/4H — client resample 4H เอง)

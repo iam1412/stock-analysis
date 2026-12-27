@@ -66,6 +66,8 @@ function ttm(facts, tags, period) {
   }
   return null;
 }
+/** แท็กรายได้จากสัญญาอาจเป็นแค่ส่วนหนึ่งของรายได้รวม (ธนาคาร ผู้ให้เช่า ผู้ค้าโภคภัณฑ์) → ใช้ค่าสูงสุดของงวดเดียวกัน (บริสุทธิ์) */
+const revenueOf = (facts, period) => { const x = REVENUE.map((t) => ttm(facts, [t], period)).filter((v) => v != null); return x.length ? Math.max(...x) : null; };
 const REVENUE = ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet'];
 /** บริษัทแก้รายได้ช่วงเดียวกันของปีก่อนเกิน 2% หลังยื่นงบปี = TTM ของตารางภายนอกอาจผสมคนละฐาน (บริสุทธิ์) */
 function recast(facts, period) {
@@ -85,7 +87,7 @@ async function official(sym, since, today, o = {}) {
   const dir = o.cacheDir || path.join(S.DIR, 'sec'), file = path.join(dir, `${sym}.json`), get = o.getJson || getJson;
   const useCache = !o.getJson || !!o.cacheDir;
   let c = null; if (useCache) { try { c = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { /* ยังไม่มี cache */ } }
-  if (c?.version !== 4 || c.cik !== String(cik)) c = null;
+  if (c?.version !== 5 || c.cik !== String(cik)) c = null;
   if (o.refreshFilings || !c || c.day !== today || (!c.factsKey && (o.requireFacts ||
       c.statement.filed >= since || c.events.some((e) => e.date >= since)))) {
     const id = String(cik).padStart(10, '0');
@@ -96,7 +98,7 @@ async function official(sym, since, today, o = {}) {
       const revisions = events.filter((e) => e.item === '4.02' || e.item.endsWith('/A'));
       const key = JSON.stringify([statement, revisions]);
       const needFacts = o.requireFacts || statement.filed >= since || events.some((e) => e.date >= since);
-      const next = { version: 4, cik: String(cik), day: today, statement, events,
+      const next = { version: 5, cik: String(cik), day: today, statement, events,
         factsKey: null, eps: null, netIncome: null, revenue: null, recast: false };
       if (c?.factsKey === key) {
         Object.assign(next, { factsKey: key, eps: c.eps, netIncome: c.netIncome, revenue: c.revenue, recast: c.recast });
@@ -105,10 +107,10 @@ async function official(sym, since, today, o = {}) {
         const p = statement.period;
         Object.assign(next, { factsKey: key, eps: round(ttm(facts, ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted'], p), 2),
           netIncome: ttm(facts, ['NetIncomeLoss', 'ProfitLoss'], p),
-          revenue: ttm(facts, REVENUE, p), recast: recast(facts, p) });
-      } catch (_) { /* metadata is still useful; leave facts eligible for retry */ }
+          revenue: revenueOf(facts, p), recast: recast(facts, p) });
+      } catch (e) { if (o.strict && e.message !== 'SEC HTTP 404') throw e; /* metadata is still useful; leave facts eligible for retry */ }
       c = next;
-    } catch (_) { return null; }
+    } catch (e) { if (o.strict) throw e; return null; }
     if (useCache) {
       fs.mkdirSync(dir, { recursive: true });
       const tmp = `${file}.${process.pid}.${require('node:crypto').randomUUID()}.tmp`;
@@ -119,4 +121,4 @@ async function official(sym, since, today, o = {}) {
   return { ...c, events: c.events.filter((e) => e.date >= since) };
 }
 const line = (x) => (!x ? '' : `\n[SEC official] ${x.statement.form} period ${x.statement.period} filed ${x.statement.filed} · TTM computed from XBRL: GAAP diluted EPS ${x.eps ?? 'n/a'}, net income ${x.netIncome ?? 'n/a'}, revenue ${x.revenue ?? 'n/a'} (EPS on the current share basis when the filing restated the prior year)${x.events.length ? ` · 8-K events after the last analysis: ${x.events.map((e) => `${e.date} item ${e.item}`).join(', ')}` : ''}`);
-module.exports = { getJson, official, filings, ttm, onBasis, recast, line, ITEMS };
+module.exports = { getJson, official, revenueOf, filings, ttm, onBasis, recast, line, ITEMS };

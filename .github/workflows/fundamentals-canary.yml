@@ -42,8 +42,12 @@ jobs:
               # ★ เครื่องหมาย = สำคัญ: บรรทัด ✗ ตอน /statistics/ ล่มก็มีคำว่า "Shares Outstanding" อยู่ในข้อความแนะนำ
               #   ⇒ grep แบบไม่มี = จะผ่านทั้งที่แหล่งตายแล้ว (ตรงกับกรณีที่ canary นี้มีไว้จับพอดี) — test:prep pin ไว้แล้ว
               # (หน้า /statistics/ ย้าย = หายไปทั้งบรรทัด · ไม่มีใครรู้จนไปคิด market cap จากหุ้นถัวเฉลี่ยผิดอีกรอบ)
-              for pat in "price=" "Δ ราคา=" "Revenue" "EPS(dil)" "FCF" "Shares" "Cash" "Debt" "D/E" "ROE%" "Shares Outstanding=" "Δ EPS(quote↔ตาราง[3])=" "[2d]"; do
+              for pat in "price=" "Δ ราคา=" "Shares Outstanding=" "Δ EPS(quote↔ตาราง[3])=" "[2d]"; do
                 grep -qF "$pat" "$out" || missing="$missing '$pat'"
+              done
+              # แถวงบต้องมีตัวเลขจริง — หัวตารางมีคำว่า Revenue/FCF/Shares/Cash/Debt อยู่แล้ว จับแค่คำไม่ได้
+              for row in 'Revenue' 'EPS\(dil\)' 'FCF' 'Shares\(wAvgDil\)' 'Cash' 'Debt' 'D/E' 'ROE%'; do
+                grep -qE "^ +$row +-?[0-9]" "$out" || missing="$missing 'แถว $row'"
               done
               if [ -z "$missing" ]; then echo "✓ $sym ครบทุกแถว"; return 0; fi
               echo "✗ $sym รอบ $attempt ขาด:$missing"

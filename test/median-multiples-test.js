@@ -23,6 +23,11 @@ module.exports = function medianTest(ok) {
     return MM.oneSymbol('CP', false, { ...deps, statementCurrency: async () => 'CAD' });
   }).then((r) => {
     ok(r.median == null && r.curErr && /CAD/.test(r.curErr) && /USD/.test(r.curErr), 'ผสมสกุล (งบ CAD · ราคา USD) → median null + curErr (เคส CP)');
+    return MM.oneSymbol('CNI', false, { ...deps, statementCurrency: async () => null });
+  }).then((r) => {
+    const { currencyOf } = require('../tools/fetch-fundamentals.js');
+    ok(r.median == null && r.unknownCur && /ไม่รู้สกุลเงิน/.test(MM.report(r)), 'ไม่รู้สกุลงบ → ไม่ให้มัธยฐาน (เคส CNI 16.2x)');
+    ok(currencyOf([{ data: [{ main: 1, financial: 2 }, 'USD', 'CAD'] }]) === 'CAD' && currencyOf([{ data: [{ main: 1 }, 'THB'] }]) === 'THB' && currencyOf([]) === null, 'currencyOf: สกุลงบมาก่อนสกุลที่ quote · ไม่พบ = null');
   }).then(() => MM.oneSymbol('Y', false, { ...deps, finRow: (p, keys) => ({ datekey: ['TTM', fy(2025), fy(2024)], epsDiluted: [5, 5, 4] })[keys[0]] })).then((r) => {
     ok(r.median == null && r.used.length === 2, `MIN_POINTS: 2 ปี < ${MM.MIN_POINTS} → median null`);
     // open-item #32: median-multiples.js เคยนับทุกคอลัมน์ FY ที่ datekey parse ได้ (rows.length) ส่วน
