@@ -59,6 +59,10 @@ function flowWhy(flow, debt, cash) {
     : `12 เดือนล่าสุด = ${mil(flow.base)} ล้าน`;
   return `FCFF = CFO − capex + ดอกเบี้ยสุทธิ × (1 − ภาษี) จากงบ SEC${flow.table ? ' และ FCF ตาราง StockAnalysis (ใช้ค่าที่ต่ำกว่า)' : ''} · ${basis} · หนี้สุทธิ = หนี้ ${mil(debt)} − เงินสด ${mil(cash)}${flow.nci ? ` + ส่วนได้เสียที่ไม่มีอำนาจควบคุม ${mil(flow.nci)}` : ''} = ${mil(debt - cash + flow.nci)} ล้าน`;
 }
+/** ขาที่คิดลดด้วยต้นทุนส่วนผู้ถือหุ้น: r ต่ำกว่า CAPM (เบตาที่มีแหล่ง) เกิน 1.5 จุด = มูลค่าสูงเกินจริง → ใช้ CAPM
+ *  ปรับขึ้นอย่างเดียว: เบตาต่ำมากเป็นค่าประมาณที่แกว่ง ไม่ใช้ลดอัตราที่ผู้เขียนตั้งไว้ (บริสุทธิ์) */
+const EQUITY = new Set(['pbv', 'ddm', 'ddm2', 'ri']);
+const equityRate = (l, ke) => (ke != null && EQUITY.has(l?.method) && isNum(l.inputs?.r) && l.inputs.r < ke - 1.5 ? Math.round(ke * 10) / 10 : null);
 /** ช่องที่โค้ดเขียนเอง (บริสุทธิ์) · doc มี market */
 function owned(doc, pack, { sec, flow, rate, today, label, beta, recast }) {
   const out = [{ path: 'meta.analysisDate', value: today }, { path: 'meta.aiModel', value: label }];
@@ -67,7 +71,10 @@ function owned(doc, pack, { sec, flow, rate, today, label, beta, recast }) {
   const n = doc.metrics?.notes || {}, t = pack.ttm, q = pack.text.match(/target=([\d.]+) \(n=(\d+)\)/), yoy = pack.text.match(/YoY%\s+(-?[\d.]+)/);
   if (q && doc.analyst) out.push({ path: 'analyst.target', value: +q[1] }, { path: 'analyst.n', value: +q[2] }, { path: 'analyst.asOf', value: doc.market.priceDate });
   const debt = cell(pack, 'Debt'), cash = cell(pack, 'Cash');
+  out.ke = beta != null && rate ? rate.ke : null;
   doc.legs.forEach((l, i) => {
+    const ke = equityRate(l, out.ke);
+    if (ke != null) out.push({ path: `legs[${i}].inputs.r`, value: ke });
     if (l.method !== 'dcf') return;
     if (!flow || debt == null || cash == null) return;   // WACC ใช้คู่กับ FCFF เท่านั้น
     if (rate) out.push({ path: `legs[${i}].inputs.r`, value: rate.r });
@@ -89,7 +96,7 @@ function owned(doc, pack, { sec, flow, rate, today, label, beta, recast }) {
 const CODE_PROSE = /^(prose\.(chart|gauge|mos|disclaimerSources)|metrics\.notes\.(mcap|revenue|grossMargin))$/;
 const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
 /** ใส่ช่องของโค้ดกลับหลังใช้ patch ของ AI (บริสุทธิ์) — ตรวจที่ผลลัพธ์ ไม่ใช่ที่ path จึงอ้อมด้วย "legs"/"prose[chart]" ไม่ได้
- *  DCF ทุกขาในผลลัพธ์ใช้ WACC/FCFF ของโค้ด · AI ยังแก้หนี้สุทธิ (ดีล) และการเติบโตได้ */
+ *  DCF ทุกขาในผลลัพธ์ใช้ WACC/FCFF ของโค้ด · ขาต้นทุนส่วนผู้ถือหุ้นไม่ต่ำกว่า CAPM เกิน 1.5 จุด · AI ยังแก้หนี้สุทธิ (ดีล) และการเติบโตได้ */
 function relock(next, start, own) {
   const d = structuredClone(next), s = structuredClone(start);
   d.meta = { ...s.meta, ...(typeof d.meta?.sub === 'string' && d.meta.sub ? { sub: d.meta.sub } : {}) };   // ธุรกิจที่แยก/ขายไปแล้วต้องแก้ได้
@@ -107,8 +114,10 @@ function relock(next, start, own) {
   if (!isObj(d.fundamentals)) d.fundamentals = s.fundamentals;
   for (const k of ['beta', ...(revenue ? ['opMargin'] : [])]) { if (s.fundamentals[k] === undefined) delete d.fundamentals[k]; else d.fundamentals[k] = s.fundamentals[k]; }
   if (!Array.isArray(d.legs)) d.legs = s.legs;
-  const r = own.find((x) => /^legs\[\d+\]\.inputs\.r$/.test(x.path)), flow = own.find((x) => /^legs\[\d+\]\.override$/.test(x.path));
+  const r = own.find((x) => { const i = x.path.match(/^legs\[(\d+)\]\.inputs\.r$/)?.[1]; return i != null && s.legs[i]?.method === 'dcf'; }), flow = own.find((x) => /^legs\[\d+\]\.override$/.test(x.path));
   for (const l of d.legs) {
+    const ke = equityRate(l, own.ke);
+    if (ke != null) l.inputs.r = ke;
     if (l?.method !== 'dcf') continue;
     if (r) l.inputs = { ...(isObj(l.inputs) ? l.inputs : {}), r: r.value };
     if (flow) l.override = { ...flow.value, ...(isObj(l.override) ? l.override : {}), fcf: flow.value.fcf };

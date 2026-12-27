@@ -2024,6 +2024,11 @@ const fastPromise = (async () => {
   ok(L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0]] }, owned, []).length === 1, 'lean: AI เพิ่มขา DCF เอง → ให้คนตรวจ');
   ok(!L.owned(dcfDoc, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' }).some((x) => /^legs/.test(x.path)), 'lean: ไม่มี FCFF = ไม่ใส่ WACC คู่กับกระแสเงินสดคนละฐาน');
   ok(L.rateShift(dcfDoc, owned, own).length === 1 && !L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0], { ...dcfDoc.legs[1], inputs: { r: 8 } }] }, owned, own).length, 'lean: อัตราคิดลดเปลี่ยน ≥1.5 จุด → ให้คนตรวจ');
+  { const bank = (r, beta) => ({ ...dcfDoc, meta: {}, prose: {}, fundamentals: { beta, shares: 90e6 }, legs: [dcfDoc.legs[0], { method: 'pbv', inputs: { r, g: 4 } }] });
+    const run2 = (r, beta, sourced = beta) => { const d = bank(r, beta), q = L.owned(d, lp, { sec: null, flow: null, rate: L.discount(d, lp, null, '2026-09-24', rates), today: o.today, label: 'M', beta: sourced }), start = F.applyPatch(d, q);
+      return [start.legs[1].inputs.r, L.relock(F.applyPatch(start, [{ path: 'legs[1].inputs.r', value: 7 }]), start, q).legs[1].inputs.r]; };
+    ok(run2(9, 1.6).join() === '11.4,11.4', 'lean: ขา P/BV·DDM ที่ r ต่ำกว่า CAPM เกิน 1.5 จุด ใช้ CAPM และ AI ลดกลับไม่ได้', run2(9, 1.6).join());
+    ok(run2(9, 1.2)[0] === 9 && run2(9, 0.3)[0] === 9 && run2(9, 1.6, null).join() === '9,7', 'lean: r ใกล้ CAPM · เบตาต่ำ · เบตาไม่มีแหล่ง = คงอัตราของผู้เขียน'); }
   const dealPack = { text: '    Shares(wAvgDil)   481  481\n', ttm: { shares: 583.9e6 } }, closed = { events: [{ type: 'deal', status: 'completed' }] };
   ok(L.postDeal(dealPack, closed) && !L.postDeal(dealPack, { events: [{ type: 'deal', status: 'pending' }] }) && !L.postDeal({ ...dealPack, ttm: { shares: 490e6 } }, closed) && !L.postDeal(dealPack, null), 'lean: ดีลปิดแล้วแต่งบยังก่อนดีล = ไม่ใส่ FCFF เดิมคู่กับหุ้นหลังดีล');
   const recastSec = { recast: true, revenue: 14990, statement: { form: '10-Q', period: '2026-09-30', filed: '2026-10-28' } }, noted = { ...dcfDoc, metrics: { notes: { revenue: 'x' } } };

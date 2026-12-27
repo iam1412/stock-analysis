@@ -40,6 +40,7 @@ const list = () => { const a = [...new Set(positional.join(' ').toUpperCase().sp
 const jobs = () => { const n = val('--jobs') == null ? 6 : +val('--jobs'); if (!Number.isInteger(n) || n < 1 || n > 16) throw new Error('--jobs ต้องเป็น 1–16'); return n; };
 
 (async () => {
+  if (['prep', 'postcheck', 'ship'].includes(cmd) && sym && /\s/.test(sym)) throw new Error(`${cmd}: รับทีละตัว — ได้ "${sym}" (หลายตัวใช้ ship --batch หรือวนทีละตัว)`);
   switch (cmd) {
     case 'preflight': require('./queue/preflight.js').preflight({ noPatch: has('--no-patch'), allowIntraday: has('--allow-intraday'), allowDirty: has('--allow-dirty'), age: val('--age') != null ? +val('--age') : null, noAge: has('--no-age'), lightRule: val('--light-rule') }); break;
     case 'prep': if (!sym) throw new Error(usage); await require('./queue/prep.js').prep(sym, { mode: val('--mode'), brand: val('--brand'), medianSpec: val('--median-spec'), th: has('--th'), lightRule: val('--light-rule') }); break;
