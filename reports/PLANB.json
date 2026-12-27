@@ -12,8 +12,8 @@
       "สื่อ & บันเทิง",
       "Out-of-Home Media"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-28",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance API",
       "StockAnalysis.com",
@@ -40,6 +40,10 @@
     "priceDate": "2026-12-25",
     "chart": {
       "data": [
+        [
+          "ธ.ค.25",
+          3.9
+        ],
         [
           "ม.ค.26",
           3.64
@@ -97,19 +101,20 @@
     }
   },
   "fundamentals": {
-    "eps": 0.25,
-    "dps": 0.21,
-    "bvps": 2.89,
+    "eps": 0.26,
+    "dps": 0.09,
+    "bvps": 2.64,
     "shares": 4600279515,
     "peAvg5y": 36.6,
-    "roe": 12,
-    "revenue": 10144000000,
-    "opMargin": 19.1,
+    "roe": 11.4,
+    "revenue": 10394000000,
+    "opMargin": 19.6,
     "fy": {
       "period": "FY2025",
       "netIncome": 1105000000
     },
-    "epsBasis": "ifrs"
+    "epsBasis": "ifrs",
+    "beta": 0.31
   },
   "legs": [
     {
@@ -119,7 +124,8 @@
         "multiple": 26.3,
         "multipleSource": "author"
       },
-      "family": "market"
+      "family": "market",
+      "note": "P/E 26.3x = ค่ากลาง FY2024–FY2025 (32.4x, 20.2x) ช่วงที่ขนาดธุรกิจใกล้ปัจจุบัน × EPS TTM · เป็นขา FV ตระกูลตลาดเพียงตระกูลเดียว นับเป็นหนึ่งเสียง"
     },
     {
       "method": "ddm",
@@ -128,7 +134,9 @@
         "g": 4,
         "r": 9
       },
-      "family": "rg"
+      "family": "rg",
+      "role": "context",
+      "note": "ใช้ประกอบเท่านั้น: DPS ล่าสุด {{dps}} ต่ำกว่าฐานเดิมมาก และค่าห่างจากวิธี P/E เกิน 2 เท่า"
     }
   ],
   "fvWeights": null,
@@ -151,17 +159,17 @@
       }
     ],
     "notes": {
-      "mcap": "~4,600 ล้านหุ้น",
+      "mcap": "~4,600.28M หุ้นคงเหลือ × ราคาปิด {{priceDate}}",
       "peAvg5y": "FY2022–25 ช่วง 20.2–45.7x (ตัด FY2021)",
       "pbv": "(งบล่าสุด)",
-      "eps": "FY2025 {{eps}} · FY2026E ฿0.27",
+      "eps": "FY2025 0.25 บาทต่อหุ้น · FY2026E 0.27 บาทต่อหุ้น",
       "bvps": "ตามงบล่าสุด",
       "roe": "Net Margin ~11.3% (TTM)",
-      "opMargin": "Gross Margin ~32.4%",
-      "yield": "DPS {{dps}} · Payout ~84%",
-      "analystTarget": "Yahoo ฿6.92 (9 ราย) · Strong Buy (SA)"
+      "opMargin": "Gross Margin ~33.4%",
+      "yield": "DPS {{dps}} · Payout ~35%",
+      "analystTarget": "9 ราย · Strong Buy"
     },
-    "hint": "ข้อมูล TTM / FY2025 · ณ ก.ย. 2569"
+    "hint": "ข้อมูล TTM / FY2025 · ณ {{priceDate}}"
   },
   "scenarios": {
     "years": 3,
@@ -173,185 +181,61 @@
       {
         "growth": 3,
         "exitMultiple": 16,
-        "divCum": 0.63,
+        "divCum": 0.29,
         "desc": "โฆษณาซบ เศรษฐกิจชะลอ"
       },
       {
         "growth": 8,
-        "exitMultiple": 20,
-        "divCum": 0.7,
+        "exitMultiple": 23,
+        "divCum": 0.32,
         "desc": "OOH digital เติบโตต่อเนื่อง"
       },
       {
         "growth": 13,
-        "exitMultiple": 23,
-        "divCum": 0.74,
+        "exitMultiple": 26.3,
+        "divCum": 0.35,
         "desc": "SEA ขยายสำเร็จ + ดิจิทัล OOH บูม"
       }
     ],
     "exitDp": 0,
-    "note": "<b>Base Case</b> คาดกำไรเติบโต 8%/ปี ใกล้เคียงกับ consensus analyst (FY2026E ฿0.27, FY2027E ฿0.31) ราคาเป้า {{scn.base.tgt}} ให้ผลตอบแทนรวม {{scn.base.ret}} ใน 3 ปี (รวมปันผลราว {{scn.base.div}}) จากจุดเข้าที่สูงกว่า Fair Value <b>Bear Case</b> สมมติว่าตลาดโฆษณาชะลอแรงและ P/E หดลงสู่ 16x ราคาเป้า {{scn.bear.tgt}} ผลตอบแทนรวม {{scn.bear.ret}} แม้ปันผล {{scn.bear.div}} ช่วยดูดซับบางส่วน <b>Bull Case</b> หาก PLANB ขยายตลาด SEA (เวียดนาม/อินโดนีเซีย) สำเร็จ + ดิจิทัล OOH ฟื้นแรง อาจเห็น EPS โต 13%+ ราคาเป้า {{scn.bull.tgt}} ให้ผลตอบแทนรวม {{scn.bull.ret}} ใน 3 ปี · ปันผลคาดจ่ายต่อเนื่อง DPS ~{{dps}}+ Payout ratio ~84% ยืนยันฐานธุรกิจมั่นคง"
+    "note": "<b>Base</b> กำไรโต 8%/ปี ต่ำกว่าที่ consensus คาด (FY2026E 0.27, FY2027E 0.38 บาทต่อหุ้น) exit {{scn.base.exit}} ราคาเป้า {{scn.base.tgt}} ผลตอบแทนรวม {{scn.base.ret}} ใน 3 ปี (ปันผลราว {{scn.base.div}}) <b>Bear</b> โฆษณาชะลอแรง P/E หดเหลือ {{scn.bear.exit}} ราคาเป้า {{scn.bear.tgt}} ผลตอบแทนรวม {{scn.bear.ret}} ปันผล {{scn.bear.div}} ช่วยได้จำกัด <b>Bull</b> ขยาย SEA สำเร็จ + ดิจิทัล OOH ฟื้นแรง EPS โต 13% ราคาเป้า {{scn.bull.tgt}} ผลตอบแทนรวม {{scn.bull.ret}} · ปันผลในสมมติฐานเริ่มจาก DPS {{dps}}"
   },
   "analyst": {
-    "target": 6.81,
-    "n": null,
+    "target": 8.91,
+    "n": 9,
     "rating": "Strong Buy",
-    "asOf": null
+    "asOf": "2026-12-25"
   },
   "prose": {
-    "chart": "ราคาปิดสิ้นเดือน PLANB เคลื่อนไหวในกรอบ <b>฿3.64–฿6.55</b> ตลอด 12 เดือนที่ผ่านมา เริ่มต้นที่ ฿4.18 (ต.ค. 2568) และแตะจุดต่ำสุดรอบปีที่ ฿3.64 ในเดือน ม.ค. 2569 จากความกังวลเรื่องเศรษฐกิจไทยชะลอตัวและงบโฆษณาลด ก่อนฟื้นตัวเป็น ฿4.76 ในเดือน ก.พ. 2569 และเร่งตัวชัดเจนในเดือน ก.ค. 2569 ที่ ฿6.10 ก่อนทำจุดสูงสุดรอบปีที่ ฿6.55 ในเดือน ส.ค. 2569 (กรอบ 52 สัปดาห์รายวัน ฿3.00–฿6.80) ราคาล่าสุดสูงกว่ามูลค่าเหมาะสมในกล่อง Valuation ({{mos}} — ราคาแพงกว่า Fair Value)",
-    "valuation": "<b>วิธี P/E</b> ใช้ P/E เป้า 26.3x (เฉลี่ย FY2024–FY2025 ที่วัดจริง 32.4x และ 20.2x — ไม่ใช้ FY2021 391x ที่กำไรเกือบศูนย์) × EPS TTM {{eps}} = <b>{{fvHigh}}</b> <b>วิธี DDM</b> D₁ ฿0.218 ÷ (9.0% − 4.0%) = <b>{{fvLow}}</b> (payout ~84% ทำให้ g ที่ยั่งยืนจำกัด) · สองตระกูลห่างกัน ~1.5 เท่า (ไม่เกิน 2 เท่า) จึงเฉลี่ยกันได้ ได้ FV <b>{{fv}}</b> ความไวต่อสมมติฐาน: ถ้า P/E เป้า 20.2x (FY2025) FV จะลดเหลือราว ฿4.7 ส่วน 32.4x (FY2024) FV จะเพิ่มเป็นราว ฿6.2 · ไม่ใช้เป้าเฉลี่ย analyst {{analyst.target}} เป็นขาของ FV — ใช้เป็นเครื่องตรวจความสอดคล้องเท่านั้น (สูงกว่า FV เพราะ analyst คาด EPS FY2026E ฿0.27 และตีมูลค่าด้วยตัวคูณสูงกว่า)",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} และอยู่เหนือทุกโซน MOS (20%/30%) นักลงทุนที่มองหาส่วนเผื่อความปลอดภัย ควรรอราคาย่อกลับมาที่โซน {{mos20}} (MOS 20%) หรือต่ำกว่า {{mos30}} (MOS 30%) จึงจะถือว่าเป็นจังหวะสะสมที่มีนัยสำคัญ เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} (Strong Buy, ที่มา StockAnalysis) สูงกว่าราคาปัจจุบันราว ~11.6% สะท้อนความคาดหวังต่อการเติบโตของ OOH digital และการขยายตลาด SEA",
-    "mos": "ราคาสูงกว่า Fair Value — ยังไม่ถือเป็นจังหวะเข้าซื้อเพิ่ม",
-    "verdictHeadline": "OOH Media No.1 ไทย — มี upside แต่ยังรอ MOS ที่ดีกว่า",
-    "verdictBody": "PLANB ครองตลาด Out-of-Home Media ไทยด้วย market share สูงสุด ธุรกิจ billboard ดิจิทัล, transit media และ in-mall screens สร้างรายได้ที่ predictable มีปันผลสม่ำเสมอ yield ~3.4% และได้ประโยชน์จาก mega-trend ดิจิทัล OOH ที่เติบโต 15–20%/ปี รายได้ TTM ฿10,144M กำไร ฿1,147M เติบโตต่อเนื่องทุกปีตั้งแต่ COVID recovery นักวิเคราะห์ให้ Strong Buy เป้าเฉลี่ย {{analyst.target}} สะท้อนความเชื่อมั่นต่อ growth story ระยะกลาง ความเสี่ยงหลักคือ cyclicality ของอุตสาหกรรมโฆษณาและ payout ที่สูงราว ~84% MOS ปัจจุบัน {{mos}} (ราคาสูงกว่า Fair Value) — ยังไม่ใช่จังหวะเข้าซื้อเพิ่ม นักลงทุน value ควรรอราคาย่อกลับมาโซน {{mos20}} (MOS 20%) หรือต่ำกว่า",
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} ณ {{priceDate}}",
+    "valuation": "<b>วิธี P/E</b> ใช้ P/E 26.3x (ค่ากลาง FY2024 32.4x และ FY2025 20.2x ช่วงที่ขนาดธุรกิจใกล้ปัจจุบัน) × EPS TTM {{eps}} ได้ FV <b>{{fv}}</b> · <b>DDM</b> ได้ {{leg2}} ใช้ประกอบเท่านั้น เพราะ DPS ลดเหลือ {{dps}} และผลห่างจาก P/E เกิน 2 เท่า FV จึงอิง P/E ตระกูลเดียว · ความไว: ที่ 20.2x มูลค่าราว 5.25 บาทต่อหุ้น ที่ค่ามัธยฐาน 5 ปี 36.6x ราว 9.52 บาทต่อหุ้น · เป้า analyst {{analyst.target}} ใช้ตรวจสอบเท่านั้น ไม่นับใน FV",
+    "gauge": "ราคาปัจจุบัน {{px}} อยู่เหนือกรอบบนของมูลค่าเหมาะสม ({{fvHigh}})",
+    "mos": "<b>ไม่มี Margin of Safety</b><br>ราคา {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} จุดที่มีส่วนเผื่อ 20% คือ {{mos20}}",
+    "verdictHeadline": "OOH Media No.1 ไทย — ราคาสูงกว่า FV รอ MOS ที่ดีกว่า",
+    "verdictBody": "PLANB ครองตลาด Out-of-Home Media ไทยด้วย market share สูงสุด มีธุรกิจ billboard ดิจิทัล, transit media และ in-mall screens รายได้ TTM 10,394 ล้านบาท กำไร 1,176 ล้านบาท โดยรายได้และกำไรรายปีเติบโตต่อเนื่องถึง FY2025 นักวิเคราะห์ให้ Strong Buy เป้าเฉลี่ย {{analyst.target}} ความเสี่ยงหลักคือ cyclicality ของโฆษณา หนี้ที่เพิ่มขึ้นมาก และปันผลที่ลดลง (yield {{yield}}) MOS ปัจจุบัน {{mos}} (ราคาสูงกว่า Fair Value) — ยังไม่ใช่จังหวะเข้าซื้อเพิ่ม นักลงทุน value ควรรอราคาย่อมาโซน {{mos20}} (MOS 20%) หรือต่ำกว่า",
     "strategy": "ราคาปัจจุบัน {{px}} สูงกว่า Fair Value {{fv}} — ยังไม่แนะนำไล่ซื้อเพิ่ม · รอราคาย่อกลับมาโซน <b>{{mos20}}–{{fv}}</b> ก่อนทยอยสะสม สำหรับนักลงทุนระยะ 2–3 ปี · เข้าซื้อเพิ่มหนักขึ้นถ้าราคาลงถึง <b>{{mos30}} (MOS 30%)</b> · ผู้ที่ถืออยู่แล้วยังไม่จำเป็นต้องขาย",
-    "disclaimerSources": "แหล่งอ้างอิง: Yahoo Finance API (chart/ราคา ณ {{priceDate}}), StockAnalysis.com (financials/balance sheet/EPS/analyst forecast), SET.or.th (ข้อมูลบริษัท)"
+    "disclaimerSources": "ราคา ณ {{priceDate}} จาก Yahoo Finance และ StockAnalysis.com · งบย้อนหลัง 12 เดือนจาก StockAnalysis"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 ตระกูล (P/E + DDM)",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569",
+    "valHint": "FV อิง P/E · DDM ใช้ประกอบ",
+    "chartHint": "ราคาย้อนหลัง ถึง {{priceDate}}",
     "disclaimerAssump": " P/E เป้าหมาย (26.3x), อัตราเติบโต (g) และอัตราคิดลด (r) ของ DDM และผลประกอบการในอนาคต"
   },
   "catalysts": [
-    "<b>Digital OOH เติบโตสูง:</b> งบโฆษณา OOH ดิจิทัลในไทยเติบโต 15–20%/ปี ขณะที่ PLANB ครอง market share สูงสุด ถือ LED billboard >2,000 ป้ายทั่วประเทศ",
-    "<b>SEA Expansion:</b> ขยายเข้าเวียดนาม อินโดนีเซีย มาเลเซีย — ตลาด OOH ที่ยังมีผู้เล่นน้อย ศักยภาพรายได้นอกประเทศยังน้อยกว่า 10% (upside มหาศาล)",
+    "<b>Digital OOH เติบโต:</b> PLANB ครอง market share สูงสุด มีเครือข่าย LED billboard ทั่วประเทศ รองรับงบโฆษณาที่ย้ายสู่จอดิจิทัล",
+    "<b>SEA Expansion:</b> ขยายเข้าเวียดนาม อินโดนีเซีย มาเลเซีย เป็นโอกาสเพิ่มรายได้นอกประเทศ",
     "<b>Transit & In-Mall Media:</b> สัญญา Mass Transit ระยะยาว (BTS/MRT) + in-mall screens ในห้างชั้นนำ สร้าง recurring revenue ที่ predictable",
     "<b>Recovery เศรษฐกิจไทย & การท่องเที่ยว:</b> นักท่องเที่ยวต่างชาติฟื้นตัว → สื่อนอกบ้านในทำเลท่องเที่ยวขายได้ราคาดีขึ้น + แบรนด์นานาชาติเพิ่มงบ OOH",
-    "<b>Strong Buy Consensus:</b> Yahoo รวม 9 ราย เป้าเฉลี่ย ฿6.92 · StockAnalysis เป้าเฉลี่ย {{analyst.target}} (Strong Buy) สะท้อนมุมมองบวกต่อ growth trajectory",
-    "<b>Dividend yield ~3.4%:</b> ให้ผลตอบแทนปันผลสม่ำเสมอ (DPS {{dps}}) ดึงดูด income investor"
+    "<b>Strong Buy Consensus:</b> นักวิเคราะห์ 9 ราย เป้าเฉลี่ย {{analyst.target}}",
+    "<b>ปันผล:</b> yield {{yield}} (DPS {{dps}}) หากกลับมาจ่ายสูงขึ้นจะเป็นแรงหนุน"
   ],
   "risks": [
-    "<b>วงจรโฆษณา Cyclical:</b> รายได้ผูกกับงบโฆษณาที่ถูกตัดแรกเมื่อเศรษฐกิจชะลอ — รายได้ TTM โตเพียง ~5.6% YoY ช้ากว่าช่วงฟื้นตัวหลัง COVID มาก",
+    "<b>วงจรโฆษณา Cyclical:</b> รายได้ผูกกับงบโฆษณาที่ถูกตัดก่อนเมื่อเศรษฐกิจชะลอ แม้รายได้ TTM ยังโต 11.2% YoY",
     "<b>Digital Media แทน OOH:</b> Social media + Programmatic advertising แย่งงบโฆษณาจาก traditional OOH โดยเฉพาะกลุ่ม SME",
     "<b>Concentration Risk สัญญา Transit:</b> สัญญา BTS/MRT มีวันหมดอายุ — การต่อสัญญาไม่สำเร็จหรือต้นทุนสูงขึ้นกระทบรายได้ recurring",
-    "<b>Payout สูง:</b> ปันผล ~84% ของกำไร เหลือเงินสำหรับ reinvest น้อย — ROE ~12% ยังไม่สูงพอจะรองรับ g ที่สูงกว่า ~4% อย่างมั่นคง",
-    "<b>ค่าใช้จ่าย capex สูง:</b> ต้องลงทุน LED screen และ infrastructure ต่อเนื่อง — capex อาจกดดัน FCF แม้ว่า FCF TTM ยังเป็นบวก ฿3,580M"
+    "<b>ปันผลลดลง:</b> DPS เหลือ {{dps}} (payout ~35%) นักลงทุนเน้นปันผลอาจลดความสนใจ และ ROE 11.4% ยังไม่สูง",
+    "<b>Capex และหนี้:</b> ต้องลงทุน LED screen ต่อเนื่อง หนี้ TTM 10,677 ล้านบาท จาก 3,486 ล้านบาทใน FY2025 (D/E 0.81) · FCF TTM 3,431 ล้านบาท"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS ฿0.25 (TTM) × P/E เป้าหมาย 26.3x — ค่าเฉลี่ยของ P/E ที่วัดจริง 2 ปีล่าสุด (FY2025 20.2x และ FY2024 32.4x) หลังการเติบโตชะลอจาก +26–48% เหลือ +4–9% จึงไม่ใช้มัธยฐาน 4 ปี 36.6x ที่รวมช่วงฟื้นตัวหลัง COVID · มาจากประวัติ ไม่ใช่จาก P/E ปัจจุบัน",
-      "D₁ = DPS ฿0.21 × 1.04 = ฿0.218 ÷ (r 9.0% − g 4.0%) — r และ g เป็นสมมติฐานของผู้วิเคราะห์เอง (ตระกูลสมมติฐานอิสระจาก P/E)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~฿6.81 (Strong Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +3%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~฿0.27"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~฿0.63"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~฿0.31"
-          ],
-          [
-            "P/E ออก",
-            "20x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~฿0.70"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +13%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~฿0.36"
-          ],
-          [
-            "P/E ออก",
-            "23x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~฿0.74"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      4.37,
-      6.3,
-      8.3
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา PLANB",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 5.48,
-    "footer": "21 กันยายน 2569",
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้าเฉลี่ย Analyst"
-      }
-    ],
-    "cards": {
-      "netIncomeFy": {
-        "v": "฿1,105M",
-        "d": "+5.2% YoY · TTM ฿1,147M"
-      },
-      "revenue": {
-        "v": "฿10,144M",
-        "d": "FY2025 ฿9,587M (+4.0% YoY)"
-      }
-    }
-  },
-  "_sig": "sha256:c167c3e3500200389149bfabd497de5f46366957c10ad3b5b4c2385310a24fbe"
+  "_sig": "sha256:98ffeae61583a6522a65182f700c4b6a193da5d8b19ee6b12098bbe857d90b7e"
 }
