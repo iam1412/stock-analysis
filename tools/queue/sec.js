@@ -32,6 +32,12 @@ function filings(sub, since) {
   });
   return st ? { statement: st, events } : null;
 }
+/** ช่วงเดียวกันของปีก่อนบน "ฐานเดียวกับงบปี" — แยกกิจการแล้วบริษัทแก้ตัวเลขปีก่อนย้อนหลัง (SPGI/Mobility) ถ้าใช้ค่าที่แก้แล้วลบจากงบปีเดิม ธุรกิจที่แยกจะถูกนับซ้ำ
+ *  = ค่าล่าสุดที่ยื่นไม่เกินวันยื่นงบปี · ไม่มีวันยื่น/ไม่มีค่าเก่า = ค่าล่าสุด (บริสุทธิ์) */
+function onBasis(rows, prior, fy) {
+  const same = rows.filter((e) => e.start === prior.start && e.end === prior.end);
+  return (fy.filed && same.filter((e) => e.filed && e.filed <= fy.filed).sort((a, b) => (a.filed < b.filed ? -1 : a.filed > b.filed ? 1 : 0)).at(-1)) || prior;
+}
 /** TTM ของ tag แรกที่งวดล่าสุดตรงกับ period ของงบ (บริสุทธิ์) */
 function ttm(facts, tags, period) {
   for (const tag of tags) {
@@ -42,9 +48,21 @@ function ttm(facts, tags, period) {
     if (fy.end === period) return fy.val;
     const y = v.find((e) => e.end === period && Math.abs(Date.parse(e.start) - Date.parse(fy.end)) < 8 * DAY);
     const p = y && v.find((e) => Math.abs(Date.parse(y.end) - Date.parse(e.end) - 365 * DAY) < 8 * DAY && Math.abs(e.n - y.n) < 8);
-    if (p) return fy.val + y.val - p.val;
+    if (p) return fy.val + y.val - onBasis(u['USD/shares'] || u.USD || [], p, fy).val;
   }
   return null;
+}
+const REVENUE = ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet'];
+/** บริษัทแก้รายได้ช่วงเดียวกันของปีก่อนเกิน 2% หลังยื่นงบปี = TTM ของตารางภายนอกอาจผสมคนละฐาน (บริสุทธิ์) */
+function recast(facts, period) {
+  for (const tag of REVENUE) {
+    const rows = (facts['us-gaap']?.[tag]?.units?.USD || []).filter((e) => e.start), days = (e) => (Date.parse(e.end) - Date.parse(e.start)) / DAY;
+    const fy = rows.filter((e) => days(e) > 349 && days(e) < 380 && e.end < period).sort((a, b) => (a.end < b.end ? -1 : 1)).at(-1);
+    const y = fy && rows.find((e) => e.end === period && Math.abs(Date.parse(e.start) - Date.parse(fy.end)) < 8 * DAY);
+    const p = y && rows.filter((e) => Math.abs(Date.parse(y.end) - Date.parse(e.end) - 365 * DAY) < 8 * DAY && Math.abs(days(e) - days(y)) < 8).at(-1);
+    if (p) return Math.abs(p.val - onBasis(rows, p, fy).val) > 0.02 * Math.abs(p.val);
+  }
+  return false;
 }
 const round = (x, n) => (x == null ? null : Math.round(x * 10 ** n) / 10 ** n);
 /** → { statement, events, eps, netIncome, revenue } | null (ไม่ใช่ผู้ยื่นในสหรัฐฯ/ดึงไม่ได้) · cache รายวัน */
@@ -53,7 +71,7 @@ async function official(sym, since, today, o = {}) {
   const dir = o.cacheDir || path.join(S.DIR, 'sec'), file = path.join(dir, `${sym}.json`), get = o.getJson || getJson;
   const useCache = !o.getJson || !!o.cacheDir;
   let c = null; if (useCache) { try { c = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { /* ยังไม่มี cache */ } }
-  if (c?.version !== 2 || c.cik !== String(cik)) c = null;
+  if (c?.version !== 3 || c.cik !== String(cik)) c = null;
   if (o.refreshFilings || !c || c.day !== today || (!c.factsKey && (o.requireFacts ||
       c.statement.filed >= since || c.events.some((e) => e.date >= since)))) {
     const id = String(cik).padStart(10, '0');
@@ -64,16 +82,16 @@ async function official(sym, since, today, o = {}) {
       const revisions = events.filter((e) => e.item === '4.02' || e.item.endsWith('/A'));
       const key = JSON.stringify([statement, revisions]);
       const needFacts = o.requireFacts || statement.filed >= since || events.some((e) => e.date >= since);
-      const next = { version: 2, cik: String(cik), day: today, statement, events,
-        factsKey: null, eps: null, netIncome: null, revenue: null };
+      const next = { version: 3, cik: String(cik), day: today, statement, events,
+        factsKey: null, eps: null, netIncome: null, revenue: null, recast: false };
       if (c?.factsKey === key) {
-        Object.assign(next, { factsKey: key, eps: c.eps, netIncome: c.netIncome, revenue: c.revenue });
+        Object.assign(next, { factsKey: key, eps: c.eps, netIncome: c.netIncome, revenue: c.revenue, recast: c.recast });
       } else if (needFacts) try {
         const facts = (await get(`https://data.sec.gov/api/xbrl/companyfacts/CIK${id}.json`)).facts || {};
         const p = statement.period;
         Object.assign(next, { factsKey: key, eps: round(ttm(facts, ['EarningsPerShareDiluted', 'EarningsPerShareBasicAndDiluted'], p), 2),
           netIncome: ttm(facts, ['NetIncomeLoss', 'ProfitLoss'], p),
-          revenue: ttm(facts, ['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet'], p) });
+          revenue: ttm(facts, REVENUE, p), recast: recast(facts, p) });
       } catch (_) { /* metadata is still useful; leave facts eligible for retry */ }
       c = next;
     } catch (_) { return null; }
@@ -87,4 +105,4 @@ async function official(sym, since, today, o = {}) {
   return { ...c, events: c.events.filter((e) => e.date >= since) };
 }
 const line = (x) => (!x ? '' : `\n[SEC official] ${x.statement.form} period ${x.statement.period} filed ${x.statement.filed} · TTM computed from XBRL: GAAP diluted EPS ${x.eps ?? 'n/a'}, net income ${x.netIncome ?? 'n/a'}, revenue ${x.revenue ?? 'n/a'} (EPS before a later split is not restated)${x.events.length ? ` · 8-K events after the last analysis: ${x.events.map((e) => `${e.date} item ${e.item}`).join(', ')}` : ''}`);
-module.exports = { getJson, official, filings, ttm, line, ITEMS };
+module.exports = { getJson, official, filings, ttm, onBasis, recast, line, ITEMS };

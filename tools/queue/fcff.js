@@ -3,6 +3,7 @@
  *  ★ ขาดชิ้นที่ต้องใช้ = null ไม่เดา · ฐาน = TTM ยกเว้น TTM ต่ำกว่าครึ่งของค่าเฉลี่ย 3 ปี → ใช้ค่าเฉลี่ย */
 const fs = require('fs'), path = require('path');
 const S = require('./state.js');
+const { onBasis } = require('./sec.js');
 const DAY = 86400000;
 const TAGS = {
   cfo: ['NetCashProvidedByUsedInOperatingActivities', 'NetCashProvidedByUsedInOperatingActivitiesContinuingOperations'],
@@ -37,9 +38,11 @@ function trailing(facts, key, period) {
     if (direct) return { value: sign(tag) * direct.val, tag };
     const fy = v.filter((e) => fiscal(e) && e.end <= period).sort((a, b) => (a.end < b.end ? 1 : -1))[0];
     if (!fy) continue;
-    const y = v.find((e) => e.end === period && Math.abs(Date.parse(e.start) - Date.parse(fy.end)) < 8 * DAY);
+    const ytd = (list) => list.find((e) => e.end === period && Math.abs(Date.parse(e.start) - Date.parse(fy.end)) < 8 * DAY);
+    // แยกกิจการแล้ว CFO งวดใหม่ย้ายไป tag "ธุรกิจที่ยังทำอยู่" — ต่อกับงบปีเดิมได้ เพราะไม่มีเงินสดของธุรกิจที่แยกไปแล้ว
+    const y = ytd(v) || (key === 'cfo' ? TAGS.cfo.filter((t) => t !== tag).map((t) => ytd(series(facts, t))).find(Boolean) : undefined);
     const p = y && v.find((e) => Math.abs(Date.parse(y.end) - Date.parse(e.end) - 365 * DAY) < 8 * DAY && Math.abs(e.n - y.n) < 8);
-    if (p) return { value: sign(tag) * (fy.val + y.val - p.val), tag };
+    if (p) return { value: sign(tag) * (fy.val + y.val - onBasis(facts['us-gaap'][tag].units.USD, p, fy).val), tag };
   }
   return null;
 }
@@ -80,7 +83,7 @@ function combine(p, row = {}) {
 /** ดึง + cache ตามงวดงบใน .queue/fcff · ดึงไม่ได้ = null */
 async function load(sym, sec, o = {}) {
   if (!sec?.cik || !sec.statement) return null;
-  const file = path.join(o.cacheDir || path.join(S.DIR, 'fcff'), sym + '.json'), key = `v3|${sec.statement.period}|${sec.statement.filed}`;
+  const file = path.join(o.cacheDir || path.join(S.DIR, 'fcff'), sym + '.json'), key = `v4|${sec.statement.period}|${sec.statement.filed}`;
   try { const c = JSON.parse(fs.readFileSync(file, 'utf8')); if (c.key === key) return c.parts; } catch (_) { /* ยังไม่มี cache */ }
   try {
     const get = o.getJson || require('./sec.js').getJson;

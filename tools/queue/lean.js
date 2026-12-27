@@ -65,7 +65,10 @@ function owned(doc, pack, { sec, flow, rate, today, label }) {
     out.push({ path: `legs[${i}].override`, value: { ...l.override, fcf: Math.round(flow.base), netDebt: Math.round(debt - cash + flow.nci), why: flowWhy(flow, debt, cash) } });
   });
   if (n.mcap && t.shares) out.push({ path: 'metrics.notes.mcap', value: `~${(t.shares / 1e6).toLocaleString('en-US', { maximumFractionDigits: 2 })}M หุ้นคงเหลือ × ราคาปิด {{priceDate}}` });
-  if (n.revenue && yoy) out.push({ path: 'metrics.notes.revenue', value: `TTM ${+yoy[1] >= 0 ? '+' : ''}${yoy[1]}% YoY` });
+  if (sec?.recast && isNum(sec.revenue)) {
+    out.push({ path: 'fundamentals.revenue', value: sec.revenue });
+    if (n.revenue) out.push({ path: 'metrics.notes.revenue', value: 'TTM จากงบ SEC · บริษัทแก้ฐานปีก่อนหลังแยกกิจการ' });
+  } else if (n.revenue && yoy) out.push({ path: 'metrics.notes.revenue', value: `TTM ${+yoy[1] >= 0 ? '+' : ''}${yoy[1]}% YoY` });
   if (n.grossMargin && t.opMargin != null && t.netMargin != null) out.push({ path: 'metrics.notes.grossMargin', value: `OpM ${t.opMargin}% • NetM ${t.netMargin}%` });
   out.push({ path: 'prose.chart', value: 'กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} ณ {{priceDate}}' },
     { path: 'prose.disclaimerSources', value: `ราคา ณ {{priceDate}} จาก Yahoo Finance และ StockAnalysis.com · ${sec ? `งบย้อนหลัง 12 เดือนตรวจกับ SEC ${sec.statement.form} งวด ${sec.statement.period} ที่ยื่น ${sec.statement.filed}` : 'งบย้อนหลัง 12 เดือนจาก StockAnalysis'}${rate && out.some((x) => /inputs\.r$/.test(x.path)) ? ' · อัตราคิดลดจาก U.S. Treasury และ Damodaran' : ''}` });
@@ -86,6 +89,8 @@ function relock(next, start, own) {
     if (!isObj(d.metrics.notes)) d.metrics.notes = s.metrics.notes;
     for (const q of own) { const k = q.path.match(/^metrics\.notes\.(\w+)$/)?.[1]; if (k) d.metrics.notes[k] = q.value; }
   }
+  const revenue = own.find((x) => x.path === 'fundamentals.revenue');
+  if (revenue) d.fundamentals = { ...(isObj(d.fundamentals) ? d.fundamentals : s.fundamentals), revenue: revenue.value };
   if (!Array.isArray(d.legs)) d.legs = s.legs;
   const r = own.find((x) => /^legs\[\d+\]\.inputs\.r$/.test(x.path)), flow = own.find((x) => /^legs\[\d+\]\.override$/.test(x.path));
   for (const l of d.legs) {
@@ -109,9 +114,10 @@ function closing(doc, view, rate) {
       : '<b>มี Margin of Safety {{mos}}</b><br>ราคา {{px}} อยู่ที่หรือต่ำกว่าจุดส่วนเผื่อ 20% ที่ {{mos20}}' });
   return out;
 }
-/** WACC ใหม่ห่างจากอัตราเดิม ≥1.5 จุด หรือ AI เพิ่มขา DCF เอง = ให้คนตรวจก่อนบันทึก (บริสุทธิ์) */
+/** งบปีก่อนถูกแก้ย้อนหลัง · WACC ใหม่ห่างจากอัตราเดิม ≥1.5 จุด หรือ AI เพิ่มขา DCF เอง = ให้คนตรวจก่อนบันทึก (บริสุทธิ์) */
 function rateShift(before, after, own) {
   const dcf = (d) => d.legs.filter((l) => l.method === 'dcf' && isFv(l)), out = [];
+  if (own.some((x) => x.path === 'fundamentals.revenue')) out.push('บริษัทแก้งบปีก่อนย้อนหลัง (มักเกิดหลังแยกกิจการ) ตรวจรายได้ YoY และมาร์จิ้นของตารางกับงบ SEC ก่อน');
   if (dcf(after).length > before.legs.filter((l) => l.method === 'dcf').length) out.push('AI เพิ่มขา DCF ใหม่ ตรวจฐานกระแสเงินสดก่อน');
   if (dcf(after).length) before.legs.forEach((l, i) => {
     const q = own.find((x) => x.path === `legs[${i}].inputs.r`), was = l.inputs?.r;

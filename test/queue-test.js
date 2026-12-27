@@ -1982,6 +1982,17 @@ const fastPromise = (async () => {
   const rolling = flowFacts(-60e6);
   for (const t of Object.values(rolling['us-gaap'])) t.units.USD.push({ start: '2025-07-01', end: '2026-06-30', val: 999e6, form: '10-Q' }, { start: '2025-04-01', end: '2026-03-31', val: 999e6, form: '10-Q' });
   ok(JSON.stringify(flowOf(rolling)) === JSON.stringify(flowAvg), 'fcff: ช่วง 12 เดือนใน 10-Q ไม่นับเป็นปีบัญชี', JSON.stringify(flowOf(rolling)));
+  // แยกกิจการ (SPGI/Mobility): งบปีรวมธุรกิจที่แยก แต่ 9 เดือนปีก่อนถูกแก้ให้ไม่รวม
+  const at = (e, filed, form) => ({ ...e, filed, form }), spin = flowFacts(0);
+  const RV = 'RevenueFromContractWithCustomerExcludingAssessedTax', CONT = 'NetCashProvidedByUsedInOperatingActivitiesContinuingOperations';
+  spin['us-gaap'][RV] = tag([at(year(2025, 15336), '2026-02-11', '10-K'), at(q(2025, 11420), '2025-10-30', '10-Q'), at(q(2025, 10117), '2026-10-28', '10-Q'), at(q(2026, 11074), '2026-10-28', '10-Q')]);
+  spin['us-gaap'].NetCashProvidedByUsedInOperatingActivities = tag([at(year(2025, 120e6), '2026-02-11', '10-K'), at(q(2025, 80e6), '2025-10-30', '10-Q')]);
+  spin['us-gaap'][CONT] = tag([at(q(2025, 60e6), '2026-10-28', '10-Q'), at(q(2026, 70e6), '2026-10-28', '10-Q')]);
+  spin['us-gaap'].PaymentsToAcquirePropertyPlantAndEquipment = tag([at(year(2025, 20e6), '2026-02-11', '10-K'), at(q(2025, 15e6), '2025-10-30', '10-Q'), at(q(2025, 5e6), '2026-10-28', '10-Q'), at(q(2026, 8e6), '2026-10-28', '10-Q')]);
+  ok(SEC.ttm(spin, [RV], '2026-09-30') === 14990 && SEC.recast(spin, '2026-09-30') === true, 'sec: แยกกิจการแล้ว TTM ใช้ 9 เดือนปีก่อนฐานเดียวกับงบปี ไม่นับธุรกิจที่แยกซ้ำ');
+  ok(FC.parts(spin, '2026-09-30').ttm.fcf === 97e6, 'fcff: CFO/capex หลังแยกกิจการใช้ฐานเดียวกัน', JSON.stringify(FC.parts(spin, '2026-09-30').ttm));
+  const steady = { 'us-gaap': { [RV]: tag([at(year(2025, 100), '2026-02-11', '10-K'), at(q(2025, 70), '2025-10-30', '10-Q'), at(q(2025, 71), '2026-10-28', '10-Q'), at(q(2026, 80), '2026-10-28', '10-Q')]) } };
+  ok(SEC.recast(steady, '2026-09-30') === false && SEC.recast({}, '2026-09-30') === false && SEC.recast(spin, '2025-12-31') === false, 'sec: ปรับตัวเลขเล็กน้อย/ไม่มีข้อมูล = ไม่นับว่าแก้ฐาน');
   const jan = { ttm: { fcf: 50, interest: 0, rate: 0.2 }, years: [{ end: '2026-01-31', fcf: 80, interest: 0, rate: 0.2 }] };
   ok(FC.combine(jan, { TTM: 60, FY2026: 10, FY2025: 20 }).years[0].fcf === 80, 'fcff: ปีบัญชีจบ ม.ค.–ก.พ. ไม่เดาป้าย FY');
   ok(JSON.stringify(L.fcfRow({ text: '        TTM  FY2026  FY2025\n    FCF   5   -   -3\n' })) === '{"TTM":5000000,"FY2026":null,"FY2025":-3000000}' &&
@@ -2013,6 +2024,10 @@ const fastPromise = (async () => {
   ok(L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0]] }, owned, []).length === 1, 'lean: AI เพิ่มขา DCF เอง → ให้คนตรวจ');
   ok(!L.owned(dcfDoc, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' }).some((x) => /^legs/.test(x.path)), 'lean: ไม่มี FCFF = ไม่ใส่ WACC คู่กับกระแสเงินสดคนละฐาน');
   ok(L.rateShift(dcfDoc, owned, own).length === 1 && !L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0], { ...dcfDoc.legs[1], inputs: { r: 8 } }] }, owned, own).length, 'lean: อัตราคิดลดเปลี่ยน ≥1.5 จุด → ให้คนตรวจ');
+  const recastSec = { recast: true, revenue: 14990, statement: { form: '10-Q', period: '2026-09-30', filed: '2026-10-28' } }, noted = { ...dcfDoc, metrics: { notes: { revenue: 'x' } } };
+  const rows = L.owned(noted, { ...lp, text: lp.text + '    YoY%  18.8\n' }, { sec: recastSec, flow: flowTtm, rate, today: o.today, label: 'M' }), fixed = F.applyPatch(noted, rows);
+  ok(fixed.fundamentals.revenue === 14990 && !/18\.8/.test(fixed.metrics.notes.revenue) && L.rateShift(noted, fixed, rows).some((x) => /แก้งบปีก่อน/.test(x)) &&
+    L.relock(F.applyPatch(fixed, [{ path: 'fundamentals.revenue', value: 1 }]), fixed, rows).fundamentals.revenue === 14990, 'lean: งบปีก่อนถูกแก้ย้อนหลัง → รายได้จาก SEC ไม่ใช้ YoY ของตาราง และให้คนตรวจ');
   ok(L.unsupportedDcf(dcfDoc, lp, []).length === 1 && !L.unsupportedDcf(owned, lp, own).length &&
     !L.unsupportedDcf({ ...dcfDoc, legs: [dcfDoc.legs[0], { ...dcfDoc.legs[1], override: { fcf: 85e6 } }] }, lp, []).length, 'lean: ฐาน DCF ที่ตารางไม่รองรับถูกฟ้องก่อนเรียก AI');
 
