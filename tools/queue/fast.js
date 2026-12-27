@@ -20,6 +20,8 @@ const P = require('../v3/prose.js');
 const TK = require('../v3/tokens.js');
 const NEWS = require('./news.js');
 const SEC = require('./sec.js');
+const LEAN = require('./lean.js');
+const FCFF = require('./fcff.js');
 const MODEL = { fast: 'claude-sonnet-5-6', full: 'claude-sonnet-5-6' };
 const LABEL = { 'claude-sonnet-5-6': 'Claude Sonnet 5.6', 'claude-opus-5-6': 'Claude Opus 5.6', 'claude-haiku-5-5': 'Claude Haiku 5.5' };
 const LIM = { epsChg: 25, revChg: 30, shares: 10, fvOld: 20, fvMech: 10, mos: 40, legGap: 2, fwdDrop: 20, fvFull: 25 };
@@ -349,24 +351,40 @@ async function one(sym, o) {
       fs.rmSync(isolated, { recursive: true, force: true });
     }
   }
+  const lean = mode === 'full' && !o.classic, blocked = lean && LEAN.epsConflict(pack, sec);
+  if (blocked) return end('REVIEW', blocked, ref);
   const prepared = prepareUpdate(rolledDraft, pack, v0);
   r.preparedTokens = prepared.converted;
   r.preparedRanges = prepared.ranged;
   const draft = prepared.doc;
   const preparedView = viewOf({ ...draft, market }, seeds);
   if (mode === 'fast' && !preparedView) return end('FULL', 'คำนวณจากร่างที่เตรียมแล้วไม่ได้');
+  let plan = null;
+  if (lean) {
+    const flow = doc.currency === 'USD' && draft.legs.some((l) => l.method === 'dcf') ? FCFF.combine(await (o.loadFlow || FCFF.load)(sym, sec), LEAN.fcfRow(pack)) : null;
+    const rate = LEAN.discount({ ...draft, market }, pack, flow, today, o.rates), own = LEAN.owned({ ...draft, market }, pack, { sec, flow, rate, today, label: LABEL[model] || model });
+    const start = applyPatch(draft, own), full = { ...start, market };
+    const check = (reports, work, ...a) => run('node', ['tools/report.js', ...a, '--reports-dir', reports, '--work-dir', work, '--seeds', seedsFile, '--today', today]);
+    const must = [...LEAN.precheck(check, sym, path.join(reportsDir, sym + '.json'), start), ...LEAN.unsupportedDcf(start, pack, own)];
+    plan = { start, own, rate, ...LEAN.firstInput({ doc: full, pack, view: viewOf(full, seeds), ref, rate, flow, rolled: rolled.changed, reasons: reasons.join('; ') || o.reason, must, news, secLine: SEC.line(sec) }) };
+  }
   const context = mode === 'fast' ? fastContext(draft, pack, rolled, preparedView, ref, market, news, sec) : null;
-  const base = context ? `${context.base}\nPROSE (patch paths and current text)\n${JSON.stringify(context.prose)}` : `REPORT\n${JSON.stringify(draft)}\n\nROLLED\n${rolled.changed.join('\n') || '-'}\nFV old ${ref.old ? ref.old.toFixed(2) : '?'} · after roll ${ref.mech ? ref.mech.toFixed(2) : '?'} · price ${market.px} (${market.priceDate})\n\nTOKENS (now)\n${preparedView ? tokenList(preparedView) : '-'}\n\n${mode === 'full' ? `REASONS\n${reasons.join('; ') || o.reason || '-'}\n\n` : ''}NEWS\n${news ? JSON.stringify(news) : 'none collected'}\n\nDATA\n${pack.text}${SEC.line(sec)}`;
+  const base = plan ? plan.full : context ? `${context.base}\nPROSE (patch paths and current text)\n${JSON.stringify(context.prose)}` : `REPORT\n${JSON.stringify(draft)}\n\nROLLED\n${rolled.changed.join('\n') || '-'}\nFV old ${ref.old ? ref.old.toFixed(2) : '?'} · after roll ${ref.mech ? ref.mech.toFixed(2) : '?'} · price ${market.px} (${market.priceDate})\n\nTOKENS (now)\n${preparedView ? tokenList(preparedView) : '-'}\n\n${mode === 'full' ? `REASONS\n${reasons.join('; ') || o.reason || '-'}\n\n` : ''}NEWS\n${news ? JSON.stringify(news) : 'none collected'}\n\nDATA\n${pack.text}${SEC.line(sec)}`;
   let input = base, badJson = false;
   for (;;) {
-    const a = await (o.ask || ask)({ model, effort: o.effort || (mode === 'full' ? 'low' : 'medium'), system: systemOf(mode, model, today), input, tools: '' });
+    const a = await (o.ask || ask)({ model, effort: o.effort || (mode === 'full' ? 'low' : 'medium'), system: plan ? LEAN.SYSTEM : systemOf(mode, model, today), input, tools: '' });
     r.rounds++; r.cost += weigh(a.usage || {}); r.sec += a.sec || 0; r.turns = (r.turns || 0) + (a.turns || 1); r.inChars = input.length;
     for (const [k, q] of [['in', 'input_tokens'], ['cw', 'cache_creation_input_tokens'], ['cr', 'cache_read_input_tokens'], ['out', 'output_tokens']]) r[k] = (r[k] || 0) + ((a.usage || {})[q] || 0);
     const j = parseJson(a.text);
     if (!j && !a.err && !badJson) { badJson = true; input = `${base}\n\nYour previous reply was not valid JSON. Return the JSON object only.`; continue; }   // ลองใหม่ครั้งเดียว
     if (!j) return end('FAIL', a.err || 'คำตอบไม่ใช่ JSON');
     if (j.decision !== 'SAVE') return end(mode === 'fast' ? 'FULL' : 'REVIEW', String(j.why || 'AI ขอส่งต่อ'), { unverified: j.unverified });
-    let next = tidy(applyPatch(draft, j.patch)), errs = '';
+    let next, errs = '';
+    if (plan) {
+      next = tidy(LEAN.relock(applyPatch(plan.start, j.patch), plan.start, plan.own));
+      const full = { ...next, market };
+      next = applyPatch(next, LEAN.closing(full, viewOf(full, seeds), plan.rate));
+    } else next = tidy(applyPatch(draft, j.patch));
     if (next.meta && typeof next.meta === 'object' && next.meta.autoUpdate !== undefined) {
       const policy = draft.meta.autoUpdate;
       if (Array.isArray(policy?.fields) && policy.hash === reviewHash(next, policy.fields)) next.meta.autoUpdate = policy;
@@ -375,6 +393,7 @@ async function one(sym, o) {
     const view = viewOf({ ...next, market }, seeds), basis = basisErrors(next, pack);
     if (view && !basis.length) {
       const bad = postGate({ fv: view.fv, mos: view.sm.mos, legs: view.legs }, ref, mode);
+      if (plan) bad.push(...LEAN.rateShift(draft, next, plan.own));
       if (bad.length) return end(mode === 'fast' ? 'FULL' : 'REVIEW', bad, { fv: view.fv, mos: view.sm.mos, ...ref, unverified: j.unverified, draft: next });
       const t = autoToken({ ...next, market }, view); r.tokenFix = t.n; const { market: _m, ...rest } = t.doc; next = rest;
     }
@@ -387,6 +406,7 @@ async function one(sym, o) {
     } else errs = basis.join('\n');
     if (r.rounds >= (mode === 'full' ? 3 : 2)) return end(mode === 'fast' ? 'FULL' : 'REVIEW', 'gate ไม่ผ่าน: ' + errs.slice(0, 400));
     const errors = errs.slice(0, 4000);
+    if (plan) { input = LEAN.retryInput(plan.core, j, errors); continue; }
     const retryContext = context ? `${context.base}\nCURRENT TEXT RELATED TO PATCH OR ERRORS\n${retryText(context.prose, j.patch, errors)}` : base;
     input = `${retryContext}\n\nYOUR PREVIOUS PATCH\n${JSON.stringify(j)}\n\nVALIDATOR ERRORS (return the full corrected JSON, including valid prior edits; escalate if context is insufficient)\n${errors}`;
   }

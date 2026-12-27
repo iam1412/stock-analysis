@@ -1943,7 +1943,7 @@ const fastPromise = (async () => {
   IO.write(file, candidate);
   fs.writeFileSync(prepFile, histText);
   let fullInput;
-  const fullRanged = await F.one(sym, { ...o, mode: 'full', ask: async ({ input }) => {
+  const fullRanged = await F.one(sym, { ...o, mode: 'full', classic: true, ask: async ({ input }) => {
     fullInput = input;
     return { text: '{"decision":"ESCALATE"}' };
   } });
@@ -1953,6 +1953,80 @@ const fastPromise = (async () => {
   ok(fullRanged.preparedRanges === 1 && ['fvLow', 'fvHigh'].every((key) =>
     fullInput.includes(`{{${key}}}=${rangeTokens[key](sentView)}`)),
   'full: displayed FV range is calculated from the exact draft sent to the model');
+
+  // ── lean (ค่าเริ่มต้นของ full) ──
+  const L = require('../tools/queue/lean.js'), FC = require('../tools/queue/fcff.js');
+  const year = (y, v) => E(`${y}-01-01`, `${y}-12-31`, v);
+  const tag = (rows) => ({ units: { USD: rows.map((e) => ({ form: e.start && e.end.endsWith('12-31') ? '10-K' : '10-Q', ...e })) } });
+  const q = (y, v) => E(`${y}-01-01`, `${y}-09-30`, v);
+  const flowFacts = (cfo26) => ({ 'us-gaap': {
+    NetCashProvidedByUsedInOperatingActivities: tag([year(2023, 100e6), year(2024, 110e6), year(2025, 120e6), q(2025, 80e6), q(2026, cfo26)]),
+    PaymentsToAcquirePropertyPlantAndEquipment: tag([year(2023, 20e6), year(2024, 20e6), year(2025, 20e6), q(2025, 15e6), q(2026, 15e6)]),
+    InterestExpense: tag([year(2023, 10e6), year(2024, 10e6), year(2025, 10e6), q(2025, 7e6), q(2026, 7e6)]),
+    IncomeTaxExpenseBenefit: tag([year(2023, 20e6), year(2024, 20e6), year(2025, 20e6), q(2025, 15e6), q(2026, 15e6)]),
+    IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest: tag([year(2023, 100e6), year(2024, 100e6), year(2025, 100e6), q(2025, 75e6), q(2026, 75e6)]),
+  } });
+  const near = (x, y) => Math.abs(x - y) < 1;
+  const flowOf = (facts, row) => FC.combine(FC.parts(facts, '2026-09-30'), row), flowTtm = flowOf(flowFacts(90e6)), flowAvg = flowOf(flowFacts(-60e6));
+  ok(flowTtm.basis === 'ttm' && near(flowTtm.base, 118e6), 'fcff: TTM = CFO − capex + ดอกเบี้ยหลังภาษี', JSON.stringify(flowTtm));
+  ok(flowAvg.basis === 'avg3' && near(flowAvg.base, 98e6), 'fcff: TTM ต่ำกว่าครึ่งของค่าเฉลี่ย → ใช้ค่าเฉลี่ย 3 ปี', JSON.stringify(flowAvg));
+  const noInterest = flowFacts(90e6); delete noInterest['us-gaap'].InterestExpense;
+  ok(flowOf(noInterest) === null && FC.combine(FC.parts(flowFacts(90e6), '2026-06-30'), []) === null, 'fcff: ขาดดอกเบี้ย/งวดไม่ตรง = null ไม่เดา');
+  const other = flowFacts(90e6)['us-gaap']; delete other.NetCashProvidedByUsedInOperatingActivities;
+  other.MinorityInterest = tag([{ end: '2026-09-30', val: 5e6 }]);
+  const fromTable = flowOf({ 'us-gaap': other }, { TTM: 70e6, FY2025: 60e6, FY2024: 60e6, FY2023: 60e6 }), lower = flowOf(flowFacts(90e6), { TTM: 100e6 });
+  ok(near(fromTable.base, 78e6) && fromTable.table && fromTable.nci === 5e6 && near(lower.base, 108e6), 'fcff: ใช้ FCF ตารางเมื่อ SEC ไม่ครบหรือเมื่อต่ำกว่า + เก็บส่วนได้เสียที่ไม่มีอำนาจควบคุม', JSON.stringify([fromTable, lower]));
+
+  const shifted = flowOf(flowFacts(-60e6), { TTM: 1e6, FY2026: 1e6, FY2025: 70e6 });
+  ok(near(shifted.years[0].fcf, 70e6) && near(shifted.years[1].fcf, 90e6) && near(shifted.years[2].fcf, 80e6), 'fcff: จับคู่ตารางกับงบ SEC ตามปีบัญชี ไม่ใช่ตามลำดับคอลัมน์', JSON.stringify(shifted));
+  const rolling = flowFacts(-60e6);
+  for (const t of Object.values(rolling['us-gaap'])) t.units.USD.push({ start: '2025-07-01', end: '2026-06-30', val: 999e6, form: '10-Q' }, { start: '2025-04-01', end: '2026-03-31', val: 999e6, form: '10-Q' });
+  ok(JSON.stringify(flowOf(rolling)) === JSON.stringify(flowAvg), 'fcff: ช่วง 12 เดือนใน 10-Q ไม่นับเป็นปีบัญชี', JSON.stringify(flowOf(rolling)));
+  const jan = { ttm: { fcf: 50, interest: 0, rate: 0.2 }, years: [{ end: '2026-01-31', fcf: 80, interest: 0, rate: 0.2 }] };
+  ok(FC.combine(jan, { TTM: 60, FY2026: 10, FY2025: 20 }).years[0].fcf === 80, 'fcff: ปีบัญชีจบ ม.ค.–ก.พ. ไม่เดาป้าย FY');
+  ok(JSON.stringify(L.fcfRow({ text: '        TTM  FY2026  FY2025\n    FCF   5   -   -3\n' })) === '{"TTM":5000000,"FY2026":null,"FY2025":-3000000}' &&
+    !Object.keys(L.fcfRow({ text: '        TTM  FY2026\n    FCF   5\n' })).length, 'lean: แถว FCF จับตามหัวตาราง · จำนวนช่องไม่ตรง = ไม่ใช้');
+
+  const rates = { USD: { riskFree: { percent: 5, date: '2026-09-01', source: 'T' }, erp: { percent: 4, date: '2026-09-01', source: 'D' } } };
+  const dcfDoc = { currency: 'USD', market: { px: 10, priceDate: '2026-09-24' }, fundamentals: { beta: 1, shares: 90e6 }, metrics: { notes: {} },
+    legs: [{ method: 'pe', inputs: {} }, { method: 'dcf', inputs: { r: 7, tg: 3 }, override: { fcf: 1, why: 'v2' }, note: 'n' }] };
+  const lp = { text: '         TTM  FY2025  FY2024  FY2023  FY2022\n    Cash   40\n    Debt   100\n    FCF   98  100  90  80  70\n', ttm: { eps: 5 }, peSamples: [] };
+  const rate = L.discount(dcfDoc, lp, flowTtm, '2026-09-24', rates);
+  ok(rate.r === 8.9 && rate.ke === 9, 'lean: WACC ถ่วงหุ้นกับหนี้หลังภาษี', JSON.stringify(rate));
+  ok(!L.discount(dcfDoc, lp, null, '2027-03-01', rates) && !L.discount({ ...dcfDoc, currency: 'THB' }, lp, null, '2026-09-24', rates) &&
+    !L.discount({ ...dcfDoc, fundamentals: { shares: 1 } }, lp, null, '2026-09-24', rates), 'lean: อัตราหมดอายุ / สกุลไม่มีข้อมูล / ไม่มีเบตา = ไม่ตั้งอัตราเอง');
+  const own = L.owned(dcfDoc, lp, { sec: null, flow: flowTtm, rate, today: o.today, label: 'M' }), owned = F.applyPatch(dcfDoc, own);
+  ok(near(owned.legs[1].override.fcf, 118e6) && owned.legs[1].override.netDebt === 60e6 && owned.legs[1].inputs.r === 8.9, 'lean: โค้ดใส่ FCFF หนี้สุทธิ และ WACC');
+  const lockBase = F.applyPatch(owned, [{ path: 'metrics.notes.mcap', value: 'code' }]), lockOwn = [...own, { path: 'metrics.notes.mcap', value: 'code' }];
+  const edit = (...patch) => L.relock(F.applyPatch(lockBase, patch), lockBase, lockOwn);
+  const held = (d) => d.legs[1].inputs.r === 8.9 && near(d.legs[1].override.fcf, 118e6) && d.meta.aiModel === 'M' && d.prose.chart === lockBase.prose.chart && !d.prose.mos && d.metrics.notes.mcap === 'code';
+  const evil = { method: 'dcf', inputs: { r: 5, tg: 2 }, override: { fcf: 999e6, netDebt: 7, why: 'deal' } };
+  const byLeg = edit({ path: 'legs[1]', value: evil });
+  ok(held(byLeg) && byLeg.legs[1].inputs.tg === 2 && byLeg.legs[1].override.netDebt === 7, 'lean: AI แทนทั้งขา → WACC/FCFF ยังเป็นของโค้ด แต่ปรับหนี้จากดีลและสมมติฐานได้', JSON.stringify(byLeg.legs));
+  ok([[{ path: 'legs', value: [dcfDoc.legs[0], evil] }], [{ path: 'legs[1].inputs.r', value: 5 }, { path: 'legs.1.override.fcf', value: 9 }], [{ path: 'legs[1].override', value: null }],
+    [{ path: 'prose', value: { chart: 'X', mos: 'X' } }], [{ path: 'prose[chart]', value: 'X' }, { path: 'prose[mos]', value: 'X' }], [{ path: 'prose', value: 'X' }], [{ path: 'meta', value: { aiModel: 'X' } }],
+    [{ path: 'metrics.notes', value: { mcap: 'X' } }], [{ path: 'metrics', value: { notes: { mcap: 'X' } } }], [{ path: 'legs', value: 'X' }]].every((x) => held(edit(...x))), 'lean: อ้อมช่องที่ล็อกด้วย path แบบอื่นไม่ได้');
+  const once = L.closing(owned, null, rate)[0].value, again = L.closing(F.applyPatch(owned, [{ path: 'legs[1].note', value: once }]), null, { ...rate, note: rate.note.replace('8.9%', '8.8%') })[0].value;
+  ok(once === 'n · ' + rate.note && again === once.replace('8.9%', '8.8%'), 'lean: รันซ้ำแทนที่มาของอัตราคิดลดเดิม ไม่ต่อสะสม', again);
+  ok(L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0]] }, owned, []).length === 1, 'lean: AI เพิ่มขา DCF เอง → ให้คนตรวจ');
+  ok(!L.owned(dcfDoc, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' }).some((x) => /^legs/.test(x.path)), 'lean: ไม่มี FCFF = ไม่ใส่ WACC คู่กับกระแสเงินสดคนละฐาน');
+  ok(L.rateShift(dcfDoc, owned, own).length === 1 && !L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0], { ...dcfDoc.legs[1], inputs: { r: 8 } }] }, owned, own).length, 'lean: อัตราคิดลดเปลี่ยน ≥1.5 จุด → ให้คนตรวจ');
+  ok(L.unsupportedDcf(dcfDoc, lp, []).length === 1 && !L.unsupportedDcf(owned, lp, own).length &&
+    !L.unsupportedDcf({ ...dcfDoc, legs: [dcfDoc.legs[0], { ...dcfDoc.legs[1], override: { fcf: 85e6 } }] }, lp, []).length, 'lean: ฐาน DCF ที่ตารางไม่รองรับถูกฟ้องก่อนเรียก AI');
+
+  calls = 0;
+  const fullOpts = { ...o, mode: 'full', rates, loadFlow: async () => null };
+  const clash = await F.one(sym, { ...fullOpts, sec: { statement: { form: '10-Q', filed: '2026-09-23', period: '2026-06-30' }, eps: 3, events: [] }, ask: say({}) });
+  ok(clash.status === 'REVIEW' && calls === 0 && /NEED_WEB/.test(clash.why[0]), 'lean: EPS ขัดกับงบ SEC → REVIEW โดยไม่เรียก AI', JSON.stringify(clash));
+  const seen = [];
+  const leanRun = await F.one(sym, { ...fullOpts, ask: async (x) => { seen.push(x); return { text: seen.length === 1
+    ? '{"decision":"SAVE","patch":[{"path":"legs[0].inputs.multipleSource","value":"bogus"}]}' : '{"decision":"ESCALATE","why":"stop"}' }; } });
+  ok(leanRun.status === 'REVIEW' && seen.length === 2 && seen[0].system === L.SYSTEM && seen[0].input.includes('TEXT (path: current)') &&
+    seen[1].input.includes('VALIDATOR ERRORS') && !seen[1].input.includes('TEXT (path: current)') && seen[1].input.length < seen[0].input.length && !seen[1].input.includes('undefined'),
+  'lean: รอบแก้ส่งเฉพาะข้อเท็จจริงและจุดที่ผิด', JSON.stringify(leanRun));
+  const savedLean = await F.one(sym, { ...fullOpts, ask: async () => ({ text: '{"decision":"SAVE","patch":[]}' }) }), after = JSON.parse(fs.readFileSync(file, 'utf8'));
+  ok(savedLean.status === 'SAVED' && after.meta.analysisDate === o.today && after.meta.aiModel === 'Claude Sonnet 5.6' && /Margin of Safety/.test(after.prose.mos),
+    'lean: บันทึกผ่านทางเดิมพร้อมวันที่ เครดิต และข้อความ MOS จากโค้ด', JSON.stringify(savedLean));
   fs.rmSync(tmp, { recursive: true, force: true });
 
   const b = (d, q) => SH.batchPlan(['AA', 'BB'], d, q || { AA: 'pass', BB: 'pass' }).errors;

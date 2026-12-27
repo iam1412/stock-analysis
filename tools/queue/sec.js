@@ -87,4 +87,4 @@ async function official(sym, since, today, o = {}) {
   return { ...c, events: c.events.filter((e) => e.date >= since) };
 }
 const line = (x) => (!x ? '' : `\n[SEC official] ${x.statement.form} period ${x.statement.period} filed ${x.statement.filed} · TTM computed from XBRL: GAAP diluted EPS ${x.eps ?? 'n/a'}, net income ${x.netIncome ?? 'n/a'}, revenue ${x.revenue ?? 'n/a'} (EPS before a later split is not restated)${x.events.length ? ` · 8-K events after the last analysis: ${x.events.map((e) => `${e.date} item ${e.item}`).join(', ')}` : ''}`);
-module.exports = { official, filings, ttm, line, ITEMS };
+module.exports = { getJson, official, filings, ttm, line, ITEMS };

@@ -11,7 +11,7 @@
  *   npm run queue -- ship --migrate "SYM…"   ใบที่ migrate-v3 convert แล้ว → verify → commit "migrate: v3 …" (−.html +.json) → push
  *   npm run queue -- news "SYM…"            ค้นข่าว/งบด้วย Haiku → .queue/news/<SYM>.json (--print = ข้อความมอบงานให้ Bot Search)
  *   npm run queue -- fast "SYM…"            อัปเดตแบบเร็ว (โค้ดคำนวณ · AI ไม่มีเครื่องมือ) · ตัวเสี่ยง → รายชื่อสำหรับ full
- *   npm run queue -- full "SYM…"            โหมดเต็มแบบเบา (ค้นเว็บได้) · ผิดเกณฑ์ = REVIEW ไม่บันทึก
+ *   npm run queue -- full "SYM…"            โหมดเต็มแบบประหยัด Token (โค้ดเตรียมร่าง · AI แก้เฉพาะจุด) · --classic = prompt เดิม · ผิดเกณฑ์ = REVIEW ไม่บันทึก
  *   npm run queue -- ship --batch "SYM…"    postcheck → verify ครั้งเดียว → commit รายหุ้น → push ครั้งเดียว
  *   npm run queue -- status                 X/Y push แล้ว / รอ push / ยังไม่เริ่ม
  * สิ่งที่ยังต้องทำเอง (script พิมพ์บอกทุกครั้ง): แนวทางหุ้นยาก · spawn worker · ยืนยันเพิกถอน · ชั้น 0 valuation · publish/skip
@@ -27,7 +27,7 @@ const usage = `ใช้: npm run queue -- <คำสั่ง> [ตัวเล
   ship --batch "SYM SYM…" [--no-push]
   news "SYM SYM…" [--since YYYY-MM-DD] [--jobs N] [--force] [--print --dir <โฟลเดอร์>]
   fast "SYM SYM…" [--jobs N] [--no-news] [--force] [--model id]
-  full "SYM SYM…" [--jobs N] [--reason "…"] [--force] [--model id]
+  full "SYM SYM…" [--jobs N] [--reason "…"] [--force] [--classic] [--model id]
   ship --migrate "SYM SYM…" [--no-push]
   prep <SYM> [--mode NEW|UPDATE|UPDATE-LIGHT] [--brand "#hex"] [--median-spec SYM:TICKER] [--th] [--light-rule new|legacy]
   postcheck <SYM>
@@ -102,7 +102,7 @@ const jobs = () => { const n = val('--jobs') == null ? 6 : +val('--jobs'); if (!
       break;
     }
     case 'fast': case 'full': {
-      const rows = await require('./queue/fast.js').fast(list(), { mode: cmd, jobs: jobs(), noNews: has('--no-news'), force: has('--force'), model: val('--model') || undefined, reason: val('--reason') });
+      const rows = await require('./queue/fast.js').fast(list(), { mode: cmd, jobs: jobs(), noNews: has('--no-news'), force: has('--force'), classic: has('--classic'), model: val('--model') || undefined, reason: val('--reason') });
       if (rows.some((r) => r.status === 'FAIL')) process.exitCode = 1;
       break;
     }
