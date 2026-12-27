@@ -44,9 +44,12 @@ function weak(doc, old, pack) {
     const testable = l.method === 'pe' && gaap && (!l.inputs.base || l.inputs.base === 'eps') && pack?.peMedian;
     return testable ? !near(l.inputs.multiple, measured(pack, l.inputs.medianWindow), 0.05) : !kept(l);
   };
-  return doc.legs.flatMap((l, i) => !isFv(l) ? [] : l.method === 'declared' ? [`legs[${i}] เป็นค่าพิมพ์เอง ต้องคำนวณซ้ำได้จาก DATA หรือย้ายเป็นบริบท`]
+  // มัธยฐานวัดจากกำไรที่เกิดแล้ว · คูณกับกำไรคาดที่สูงกว่า TTM มาก = นับการเติบโตซ้ำ ต้องมีผู้ตรวจ
+  const ahead = (l) => { const e = l.inputs?.base === 'epsForward' ? l.override?.epsForward ?? f.epsForward : l.override?.eps; return l.method === 'pe' && l.inputs?.multipleSource === 'median5y' && f.eps > 0 && e > f.eps * 1.25 ? Math.round((e / f.eps - 1) * 100) : null; };
+  const early = doc.legs.flatMap((l, i) => (isFv(l) && ahead(l) != null ? [`legs[${i}] ใช้มัธยฐาน P/E จากกำไรจริงคูณ EPS ที่สูงกว่า TTM ${ahead(l)}% ต้องมีเหตุผลว่ากำไรระดับนั้นยั่งยืน ไม่เช่นนั้นใช้ TTM หรือย้ายเป็นบริบท`] : []));
+  return early.concat(doc.legs.flatMap((l, i) => !isFv(l) ? [] : l.method === 'declared' ? [`legs[${i}] เป็นค่าพิมพ์เอง ต้องคำนวณซ้ำได้จาก DATA หรือย้ายเป็นบริบท`]
     : MARKET.test(l.method) && /^(author|peer|sector)$/.test(l.inputs?.multipleSource || '') ? [`legs[${i}] ใช้ตัวคูณ ${l.inputs.multiple}x (${l.inputs.multipleSource}) ที่โค้ดตรวจไม่ได้ ต้องมีค่าที่วัดได้รองรับและไม่ลอกตัวคูณปัจจุบัน`]
-    : MARKET.test(l.method) && unproved(l) ? [`legs[${i}] อ้างมัธยฐาน ${l.inputs.multiple}x ที่โค้ดยืนยันไม่ได้${l.inputs.medianWindow ? ` (${l.inputs.medianWindow})` : ''} ต้องคำนวณซ้ำได้จาก DATA หรือ NEWS`] : []);
+    : MARKET.test(l.method) && unproved(l) ? [`legs[${i}] อ้างมัธยฐาน ${l.inputs.multiple}x ที่โค้ดยืนยันไม่ได้${l.inputs.medianWindow ? ` (${l.inputs.medianWindow})` : ''} ต้องคำนวณซ้ำได้จาก DATA หรือ NEWS`] : []));
 }
 /** ธงที่ PASS ไม่ได้ ไม่ว่า AI ตอบอะไร (บริสุทธิ์) */
 function blocked(flags, doc, view, pack, news) {

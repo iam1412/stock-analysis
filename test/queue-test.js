@@ -2140,8 +2140,14 @@ const fastPromise = (async () => {
     return L.relock(F.applyPatch(start, [{ path: 'fundamentals.opMargin', value: 44 }]), start, q).fundamentals.opMargin;
   };
   ok(marginOf(null) === 30 && marginOf(42) === 42, 'lean: มาร์จิ้นหลังบริษัทแก้งบมาจากหลักฐานเท่านั้น');
+  { const nd = fs.mkdtempSync(path.join(require('os').tmpdir(), 'news-')), put = (facts) => fs.writeFileSync(path.join(nd, 'AAA.json'), JSON.stringify({ symbol: 'AAA', searchedAt: o.today, facts }));
+    put([{ what: 'TBVPS', value: '102.72', period: 'Q3 2026', url: 'https://a.co' }, { what: 'ไม่มีแหล่ง', value: '1' }]);
+    ok(N.load('AAA', o.today, nd).facts.map((x) => x.value).join() === '102.72' && /"facts":/.test(N.FORMAT), 'news: ข้อเท็จจริงที่ตอบ NEED_WEB ส่งถึงขั้นวิเคราะห์ เฉพาะข้อที่มีแหล่ง');
+    put([]); ok(!('facts' in N.load('AAA', o.today, nd)), 'news: ไม่มีข้อเท็จจริงเพิ่ม = ไม่เพิ่มช่องว่างให้เปลือง Token'); fs.rmSync(nd, { recursive: true, force: true }); }
   ok(/"checks":/.test(N.FORMAT) && /needs/.test(N.RULES) && N.needs(dcfDoc, { recast: true }).join() === 'beta,recast' && !N.needs({ ...dcfDoc, currency: 'THB' }, null).length &&
     N.checked({ checks: [{ type: 'beta', value: 25, url: 'https://a.co' }] }, 'beta') === null, 'news: ขอหลักฐานเบตา/งบแก้ย้อนหลังเฉพาะหุ้นที่ต้องใช้ · ค่าเป็นไปไม่ได้ไม่รับ');
+  { const fw = (epsForward, extra = {}) => A.weak({ fundamentals: { eps: 10, epsForward, epsBasis: 'gaap-ttm' }, legs: [{ method: 'pe', inputs: { multiple: 20, multipleSource: 'median5y', base: 'epsForward' }, ...extra }] }, null, { peMedian: 20 }).filter((x) => /สูงกว่า TTM/.test(x)).length;
+    ok(fw(20) === 1 && fw(12) === 0 && fw(20, { role: 'context' }) === 0, 'audit: มัธยฐานจากกำไรจริงคูณกำไรคาดที่พุ่งเกิน 25% → ต้องมีผู้ตรวจ'); }
   ok(A.basisKey(aDoc('pe', 'peer'), ['x']) !== A.basisKey(aDoc('pe', 'median5y'), ['x']) && A.basisKey({ ...aDoc('pe', 'peer'), prose: { a: 1 } }, ['x']) === A.basisKey(aDoc('pe', 'peer'), ['x']), 'audit: แก้แค่ข้อความ = ไม่ตรวจซ้ำ · แก้มูลค่า = ตรวจใหม่');
   const dated = L.owned({ ...dcfDoc, meta: { priceNote: 'ราคาปิด Sep 18' } }, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' }), plain = L.owned({ ...dcfDoc, meta: { priceNote: 'ปิดตลาด 16:00 ET' } }, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' });
   ok(dated.some((x) => x.path === 'meta.priceNote' && !/Sep/.test(x.value)) && !plain.some((x) => x.path === 'meta.priceNote'), 'lean: วันที่เก่าที่พิมพ์ค้างในหมายเหตุราคาถูกล้าง');
