@@ -40,11 +40,14 @@ function parsePack(md) {
   const mil = (k) => { const v = col(k); return v == null ? null : v * 1e6; };
   const so = text.match(/Shares Outstanding=([\d,]+)/);
   const debt = mil('Debt'), cash = mil('Cash'), fw = text.match(/epsFwd=(-?[\d.]+)/), md5 = text.match(/— P\/E \([^\n]*\n[\s\S]*?★ มัธยฐาน ([\d.]+)x/);
+  const peBlock = text.match(/— P\/E \([^\n]*\n([\s\S]*?)★ มัธยฐาน [\d.]+x/);
+  const peSamples = Array.from((peBlock?.[1] || '').matchAll(/^\s*(\d{4}-\d{2}-\d{2})\s+EPS[^\n]*→\s*P\/E\s+([\d.]+)x\s*$/gm),
+    ([, date, multiple]) => ({ date, multiple: Number(multiple) }));
   return { text, hasTTM, conflict: /🛑|ขัดกัน (?!=)|⚠ (?:EPS\(TTM\)|EPS quote|ราคา 2 แหล่ง|entity mismatch)/.test(text),
     priceConflict: /🛑 ราคา|⚠ ราคา 2 แหล่ง/.test(text), mixedCur: /ผสมสกุลเงิน/.test(text),
     ttm: { eps: col('EPS(dil)'), revenue: mil('Revenue'), netIncome: mil('NetIncome'), fcf: mil('FCF'), roe: col('ROE%'), grossMargin: col('GrossM%'), opMargin: col('OpM%'), netMargin: col('NetM%'), debtToEquity: col('D/E'),
       netDebt: debt != null && cash != null ? debt - cash : null, shares: so ? +so[1].replace(/,/g, '') : null },
-    revFY: hasTTM ? row('Revenue')[1] : null, epsRow: row('EPS(dil)'), epsFwd: fw ? +fw[1] : null, peMedian: md5 ? +md5[1] : null };
+    revFY: hasTTM ? row('Revenue')[1] : null, epsRow: row('EPS(dil)'), epsFwd: fw ? +fw[1] : null, peMedian: md5 ? +md5[1] : null, peSamples };
 }
 /** ใส่ตัวเลขงบล่าสุดลงช่องที่ใบมีอยู่แล้ว (บริสุทธิ์) — EPS เฉพาะฐาน gaap-ttm/ifrs · วิธี/สมมติฐานไม่แตะ */
 function roll(doc, pack, bvps) {
@@ -163,9 +166,65 @@ Set meta.analysisDate to ${today} and meta.aiModel to "${LABEL[model] || model}"
 ESCALATE with an empty patch if: the company agreed to be acquired or is delisted; EPS cannot be reconciled; legs stay more than 2x apart on aligned bases; or |MOS|>40% with no leg outside the (r,g) family.\nMETHOD INPUTS\n${JSON.stringify(SC.LEG_INPUTS)}\nleg.override = {<fundamentals key>: number, why: text}; scenarios.baseOverride = {value: number, why: text}\nRULES\n${skillRules()}`;
 }
 const tokenList = (view) => Object.entries(TK.TOKENS_V3).map(([k, fn]) => { try { return `{{${k}}}=${fn(view)}`; } catch (_) { return null; } }).filter(Boolean).join(' ');
-// Keep every prose field visible on the first pass: a stale factual claim may have no token.
+
+// Only rewrite a whole, explicitly labeled value. A coincidental number inside prose can be historical.
+function prepareUpdate(draft, pack, oldView) {
+  const edits = [];
+  const labels = {
+    px: /^(ราคาปัจจุบัน|ราคาล่าสุด|ราคาตลาด)\s*[:=]?\s*/u,
+    eps: /^(?:EPS\s*\(TTM\)|EPS\s+TTM|กำไรต่อหุ้นย้อนหลัง 12 เดือน)\s*[:=]?\s*/iu,
+    fv: /^(มูลค่าเหมาะสม|Fair Value)\s*[:=]?\s*/iu,
+    mos: /^(MOS|Margin of Safety)\s*[:=]?\s*/iu,
+  };
+  if (oldView) for (const { path, text } of P.proseFields(draft)) {
+    for (const [key, prefix] of Object.entries(labels)) {
+      const label = text.match(prefix)?.[0];
+      if (key === 'eps' && (!['gaap-ttm', 'ifrs'].includes(draft.fundamentals.epsBasis) || !isNum(oldView.doc.fundamentals.eps))) continue;
+      if (label && text.slice(label.length).trim() === TK.TOKENS_V3[key](oldView)) {
+        edits.push({ path, value: `${label}{{${key}}}` });
+        break;
+      }
+    }
+  }
+  const next = applyPatch(draft, edits);
+  const values = (pack.peSamples || []).map(({ multiple }) => multiple).sort((a, b) => a - b);
+  let ranged = 0;
+  if (values.length >= 3 && new Set(pack.peSamples.map(({ date }) => date)).size === values.length &&
+      values.every((value) => isNum(value) && value > 0) && isNum(pack.peMedian) &&
+      ['gaap-ttm', 'ifrs'].includes(next.fundamentals.epsBasis) && !pack.conflict && !pack.mixedCur) {
+    const quantile = (p) => {
+      const i = (values.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
+      return Math.round((values[lo] + (values[hi] - values[lo]) * (i - lo)) * 100) / 100;
+    };
+    const [low, mid, high] = [0.25, 0.5, 0.75].map(quantile);
+    for (const leg of next.legs) {
+      const input = leg.inputs;
+      if (isFv(leg) && leg.method === 'pe' && !leg.override && input.multipleSource === 'median5y' &&
+          (!input.base || input.base === 'eps') && !input.multipleRange && !input.medianWindow &&
+          Math.abs(mid - pack.peMedian) <= 0.05 && Math.abs(input.multiple - pack.peMedian) <= 0.05 &&
+          low < input.multiple && high > input.multiple) {
+        input.multipleRange = [low, high];
+        ranged++;
+      }
+    }
+  }
+  const fv = next.legs.filter(isFv);
+  const singleFamily = fv.length >= 2 && fv.every((leg) => leg.family && leg.family === fv[0].family);
+  if (singleFamily) {
+    const note = 'วิธีในตระกูลเดียวกันนับรวมเป็นหนึ่งเสียง';
+    for (const leg of fv) if (!/หนึ่งเสียง|1 เสียง/.test(leg.note || '')) leg.note = [leg.note, note].filter(Boolean).join(' · ');
+  }
+  if (ranged && typeof next.prose?.valuation === 'string' &&
+      !next.prose.valuation.includes('{{fvLow}}') && !next.prose.valuation.includes('{{fvHigh}}')) {
+    next.prose.valuation += '<br><b>ความไวต่อ P/E:</b> ใช้ควอไทล์ที่ 1 และ 3 ของช่วงย้อนหลังที่วัดได้ แล้วคงสมมติฐานอื่นเดิม ได้กรอบ {{fvLow}}–{{fvHigh}}';
+  }
+  return { doc: next, converted: edits.length, ranged };
+}
+
+// Only omit canonical labels followed by a single derived value. Keep free-form claims visible.
+const derivedLine = /^(?:(?:ราคาปัจจุบัน|ราคาล่าสุด|ราคาตลาด)\s*[:=]?\s*\{\{px\}\}|(?:มูลค่าเหมาะสม|Fair Value)\s*[:=]?\s*\{\{fv\}\}|(?:MOS|Margin of Safety)\s*[:=]?\s*\{\{mos\}\}|(?:EPS\s*\(TTM\)|EPS\s+TTM|กำไรต่อหุ้นย้อนหลัง 12 เดือน)\s*[:=]?\s*\{\{eps\}\}|\{\{(?:px|eps|fv|mos)\}\})$/iu;
 function fastContext(draft, pack, rolled, view, ref, market, news, sec) {
-  const prose = P.proseFields(draft);
+  const prose = P.proseFields(draft).filter(({ text }) => !derivedLine.test(text.trim()));
   const tokens = tokenList(view);
   const { symbol, currency, meta, fundamentals, legs, scenarios, analyst } = draft;
   const facts = { symbol, currency, company: meta.company, sources: meta.sources, fundamentals,
@@ -269,7 +328,7 @@ async function one(sym, o) {
   const rolled = roll(doc, pack, bvps), v0 = viewOf(doc, seeds), v1 = viewOf(rolled.doc, seeds);
   if (mode === 'fast' && !v1) return end('FULL', 'คำนวณ FV จากงบใหม่ไม่ได้');
   const ref = { old: v0 && v0.fv, mech: v1 && v1.fv };
-  const { market, _sig, ...draft } = rolled.doc;
+  const { market, _sig, ...rolledDraft } = rolled.doc;
   const cli = (dir, ...a) => run('node', ['tools/report.js', ...a, '--reports-dir', reportsDir, '--work-dir', dir, '--seeds', seedsFile, '--today', today]);
   const save = (next) => {
     const ex = cli(workDir, 'export', sym, '--force');
@@ -278,8 +337,8 @@ async function one(sym, o) {
     return cli(workDir, 'save', sym, '--expected-signature', sign(doc));
   };
   if (mode === 'fast' && !o.force && v0 && mechanicalRefresh(doc, rolled, pack, sec, news, today) &&
-      !basisErrors(draft, pack).length && !postGate({ fv: v1.fv, mos: v1.sm.mos, legs: v1.legs }, ref, mode).length) {
-    const next = { ...draft, meta: { ...draft.meta, analysisDate: today } };
+      !basisErrors(rolledDraft, pack).length && !postGate({ fv: v1.fv, mos: v1.sm.mos, legs: v1.legs }, ref, mode).length) {
+    const next = { ...rolledDraft, meta: { ...rolledDraft.meta, analysisDate: today } };
     const isolated = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-mechanical-'));
     try {
       fs.writeFileSync(path.join(isolated, sym + '.json'), JSON.stringify(next, null, 2) + '\n');
@@ -290,8 +349,14 @@ async function one(sym, o) {
       fs.rmSync(isolated, { recursive: true, force: true });
     }
   }
-  const context = mode === 'fast' ? fastContext(draft, pack, rolled, v1, ref, market, news, sec) : null;
-  const base = context ? `${context.base}\nPROSE (patch paths and current text)\n${JSON.stringify(context.prose)}` : `REPORT\n${JSON.stringify(draft)}\n\nROLLED\n${rolled.changed.join('\n') || '-'}\nFV old ${ref.old ? ref.old.toFixed(2) : '?'} · after roll ${ref.mech ? ref.mech.toFixed(2) : '?'} · price ${market.px} (${market.priceDate})\n\nTOKENS (now)\n${v1 ? tokenList(v1) : '-'}\n\n${mode === 'full' ? `REASONS\n${reasons.join('; ') || o.reason || '-'}\n\n` : ''}NEWS\n${news ? JSON.stringify(news) : 'none collected'}\n\nDATA\n${pack.text}${SEC.line(sec)}`;
+  const prepared = prepareUpdate(rolledDraft, pack, v0);
+  r.preparedTokens = prepared.converted;
+  r.preparedRanges = prepared.ranged;
+  const draft = prepared.doc;
+  const preparedView = viewOf({ ...draft, market }, seeds);
+  if (mode === 'fast' && !preparedView) return end('FULL', 'คำนวณจากร่างที่เตรียมแล้วไม่ได้');
+  const context = mode === 'fast' ? fastContext(draft, pack, rolled, preparedView, ref, market, news, sec) : null;
+  const base = context ? `${context.base}\nPROSE (patch paths and current text)\n${JSON.stringify(context.prose)}` : `REPORT\n${JSON.stringify(draft)}\n\nROLLED\n${rolled.changed.join('\n') || '-'}\nFV old ${ref.old ? ref.old.toFixed(2) : '?'} · after roll ${ref.mech ? ref.mech.toFixed(2) : '?'} · price ${market.px} (${market.priceDate})\n\nTOKENS (now)\n${preparedView ? tokenList(preparedView) : '-'}\n\n${mode === 'full' ? `REASONS\n${reasons.join('; ') || o.reason || '-'}\n\n` : ''}NEWS\n${news ? JSON.stringify(news) : 'none collected'}\n\nDATA\n${pack.text}${SEC.line(sec)}`;
   let input = base, badJson = false;
   for (;;) {
     const a = await (o.ask || ask)({ model, effort: o.effort || (mode === 'full' ? 'low' : 'medium'), system: systemOf(mode, model, today), input, tools: '' });
@@ -346,4 +411,4 @@ async function fast(syms, o) {
   if (by('REVIEW').length && !o.reportsDir) console.log(`ร่าง + เหตุผลที่รอคนดู: ${path.relative(ROOT, path.join(S.DIR, 'review'))}/<SYM>.json`);
   return rows;
 }
-module.exports = { parsePack, roll, preGate, needsNews, postGate, basisErrors, applyPatch, tidy, autoToken, one, fast, fetchBvps, systemOf, reviewHash, LIM };
+module.exports = { parsePack, roll, preGate, needsNews, postGate, basisErrors, applyPatch, tidy, autoToken, prepareUpdate, one, fast, fetchBvps, systemOf, reviewHash, LIM };

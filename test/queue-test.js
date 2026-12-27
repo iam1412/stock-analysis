@@ -1796,6 +1796,18 @@ const fastPromise = (async () => {
   const pack = F.parsePack(md('6.30'));
   ok(pack.hasTTM && pack.ttm.eps === 6.3 && pack.ttm.revenue === 9.6e9 && pack.ttm.netDebt === 5e9 && pack.ttm.shares === 440000000 && !pack.text.includes('ลับ'), 'fast: parsePack อ่านคอลัมน์ TTM + ตัดส่วนนอกข้อมูล', JSON.stringify(pack.ttm));
   const r = F.roll(doc, pack, 12.5);
+  const histText = md('6.30', '— P/E (5Y)\n2023-12-31 EPS 5 → P/E 20x\n2024-12-31 EPS 6 → P/E 27x\n2025-12-31 EPS 7 → P/E 32x\n★ มัธยฐาน 27x');
+  const hist = F.parsePack(histText);
+  const candidate = structuredClone(doc);
+  candidate.legs[0].inputs = { multiple: 27, multipleSource: 'median5y' };
+  candidate.prose.chart = 'EPS TTM $6.13';
+  candidate.prose.strategy = 'EPS TTM $6.13 ในงวดก่อน';
+  const candidateView = require('../tools/v3/compute.js').compute(doc, { seeds: require('../tools/seeds.json') });
+  const prepared = F.prepareUpdate(candidate, hist, candidateView);
+  ok(prepared.converted === 1 && prepared.doc.prose.chart === 'EPS TTM {{eps}}' &&
+    prepared.doc.prose.strategy === candidate.prose.strategy && prepared.ranged === 1 &&
+    prepared.doc.legs[0].inputs.multipleRange.join() === '23.5,29.5' &&
+    !candidate.legs[0].inputs.multipleRange, 'fast: prepare only labeled values and derive sensitivity from measured annual multiples');
   ok(r.doc.fundamentals.eps === 6.3 && r.doc.fundamentals.bvps === 12.5 && doc.fundamentals.eps === 6.13, 'fast: roll ใส่งบใหม่ + BVPS และไม่แตะใบเดิม');
   ok(F.roll({ ...doc, fundamentals: { ...doc.fundamentals, epsBasis: 'adjusted' } }, pack, null).doc.fundamentals.eps === 6.13, 'fast: roll ไม่เขียน EPS GAAP ทับฐาน adjusted');
   ok(F.preGate(doc, pack, 12.5, null).length === 0, 'fast: preGate ใบปกติผ่าน', F.preGate(doc, pack, 12.5, null).join());
@@ -1928,6 +1940,19 @@ const fastPromise = (async () => {
   ok(concurrent.status === 'FAIL' && concurrent.rounds === 0 &&
     concurrentSaved.meta.sub === reviewed.meta.sub && concurrentSaved.fundamentals.eps === doc.fundamentals.eps,
     'fast: changing the report during input fetch cancels save and preserves the newer report', JSON.stringify(concurrent));
+  IO.write(file, candidate);
+  fs.writeFileSync(prepFile, histText);
+  let fullInput;
+  const fullRanged = await F.one(sym, { ...o, mode: 'full', ask: async ({ input }) => {
+    fullInput = input;
+    return { text: '{"decision":"ESCALATE"}' };
+  } });
+  const sent = JSON.parse(fullInput.split('\n')[1]);
+  const sentView = require('../tools/v3/compute.js').compute({ ...sent, market: candidate.market }, { seeds: require('../tools/seeds.json') });
+  const rangeTokens = require('../tools/v3/tokens.js').TOKENS_V3;
+  ok(fullRanged.preparedRanges === 1 && ['fvLow', 'fvHigh'].every((key) =>
+    fullInput.includes(`{{${key}}}=${rangeTokens[key](sentView)}`)),
+  'full: displayed FV range is calculated from the exact draft sent to the model');
   fs.rmSync(tmp, { recursive: true, force: true });
 
   const b = (d, q) => SH.batchPlan(['AA', 'BB'], d, q || { AA: 'pass', BB: 'pass' }).errors;
