@@ -11,7 +11,7 @@
  *   npm run queue -- ship --migrate "SYM…"   ใบที่ migrate-v3 convert แล้ว → verify → commit "migrate: v3 …" (−.html +.json) → push
  *   npm run queue -- news "SYM…"            ค้นข่าว/งบด้วย Haiku → .queue/news/<SYM>.json (--print = ข้อความมอบงานให้ Bot Search)
  *   npm run queue -- fast "SYM…"            อัปเดตแบบเร็ว (โค้ดคำนวณ · AI ไม่มีเครื่องมือ) · ตัวเสี่ยง → รายชื่อสำหรับ full
- *   npm run queue -- full "SYM…"            โหมดเต็มแบบประหยัด Token (โค้ดเตรียมร่าง · AI แก้เฉพาะจุด) · --classic = prompt เดิม · ผิดเกณฑ์ = REVIEW ไม่บันทึก
+ *   npm run queue -- full "SYM…"            โหมดเต็มแบบประหยัด Token (โค้ดเตรียมร่าง · AI แก้เฉพาะจุด) · --classic = prompt เดิม · ผิดเกณฑ์ = ผู้ตรวจ AI ตรวจ/แก้เอง · ไม่ผ่าน = พักไว้ ไม่บันทึก
  *   npm run queue -- ship --batch "SYM…"    postcheck → verify ครั้งเดียว → commit รายหุ้น → push ครั้งเดียว
  *   npm run queue -- status                 X/Y push แล้ว / รอ push / ยังไม่เริ่ม
  * สิ่งที่ยังต้องทำเอง (script พิมพ์บอกทุกครั้ง): แนวทางหุ้นยาก · spawn worker · ยืนยันเพิกถอน · ชั้น 0 valuation · publish/skip
@@ -82,9 +82,10 @@ const jobs = () => { const n = val('--jobs') == null ? 6 : +val('--jobs'); if (!
           return null;
         }
         const stock = { sym: d.symbol, name: d.meta.company, exchange: d.meta.exchange,
-          since: explicitSince ? since : d.meta.analysisDate, previous };
+          since: explicitSince ? since : d.meta.analysisDate, previous, needs: N.needs(d, null) };
         if (d.currency !== 'USD' || (force && !print)) return stock;
         const sec = await official(d.symbol, print ? stock.since : d.meta.analysisDate, today);
+        stock.needs = N.needs(d, sec);
         if (force || (print && explicitSince)) return { ...stock, sec };
         let pack = null;
         try { pack = parsePack(fs.readFileSync(path.join(PREP_DIR, d.symbol + '.md'), 'utf8')); }

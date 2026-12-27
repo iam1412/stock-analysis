@@ -2024,6 +2024,8 @@ const fastPromise = (async () => {
   ok(L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0]] }, owned, []).length === 1, 'lean: AI เพิ่มขา DCF เอง → ให้คนตรวจ');
   ok(!L.owned(dcfDoc, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' }).some((x) => /^legs/.test(x.path)), 'lean: ไม่มี FCFF = ไม่ใส่ WACC คู่กับกระแสเงินสดคนละฐาน');
   ok(L.rateShift(dcfDoc, owned, own).length === 1 && !L.rateShift({ ...dcfDoc, legs: [dcfDoc.legs[0], { ...dcfDoc.legs[1], inputs: { r: 8 } }] }, owned, own).length, 'lean: อัตราคิดลดเปลี่ยน ≥1.5 จุด → ให้คนตรวจ');
+  const dealPack = { text: '    Shares(wAvgDil)   481  481\n', ttm: { shares: 583.9e6 } }, closed = { events: [{ type: 'deal', status: 'completed' }] };
+  ok(L.postDeal(dealPack, closed) && !L.postDeal(dealPack, { events: [{ type: 'deal', status: 'pending' }] }) && !L.postDeal({ ...dealPack, ttm: { shares: 490e6 } }, closed) && !L.postDeal(dealPack, null), 'lean: ดีลปิดแล้วแต่งบยังก่อนดีล = ไม่ใส่ FCFF เดิมคู่กับหุ้นหลังดีล');
   const recastSec = { recast: true, revenue: 14990, statement: { form: '10-Q', period: '2026-09-30', filed: '2026-10-28' } }, noted = { ...dcfDoc, metrics: { notes: { revenue: 'x' } } };
   const rows = L.owned(noted, { ...lp, text: lp.text + '    YoY%  18.8\n' }, { sec: recastSec, flow: flowTtm, rate, today: o.today, label: 'M' }), fixed = F.applyPatch(noted, rows);
   ok(fixed.fundamentals.revenue === 14990 && !/18\.8/.test(fixed.metrics.notes.revenue) && L.rateShift(noted, fixed, rows).some((x) => /แก้งบปีก่อน/.test(x)) &&
@@ -2044,6 +2046,74 @@ const fastPromise = (async () => {
   const savedLean = await F.one(sym, { ...fullOpts, ask: async () => ({ text: '{"decision":"SAVE","patch":[]}' }) }), after = JSON.parse(fs.readFileSync(file, 'utf8'));
   ok(savedLean.status === 'SAVED' && after.meta.analysisDate === o.today && after.meta.aiModel === 'Claude Sonnet 5.6' && /Margin of Safety/.test(after.prose.mos),
     'lean: บันทึกผ่านทางเดิมพร้อมวันที่ เครดิต และข้อความ MOS จากโค้ด', JSON.stringify(savedLean));
+
+  // ── audit (ผู้ตรวจอิสระแทนการรอคน) ──
+  const A = require('../tools/queue/audit.js');
+  const aPack = { peMedian: 15, ttm: { eps: 5 }, peSamples: [['2025', 20], ['2024', 15], ['2023', 12], ['2022', 18], ['2021', 14]].map(([y, multiple]) => ({ date: y + '-12-31', multiple })) };
+  const aDoc = (m, src, inputs, extra) => ({ market: { px: 100 }, fundamentals: { eps: 5, epsBasis: 'gaap-ttm', beta: 1, opMargin: 44 }, legs: [{ method: m, inputs: { multiple: 15, multipleSource: src, ...inputs }, ...extra }, { method: 'dcf', inputs: { r: 9 } }] });
+  const aView = (x, y) => ({ fv: (x + y) / 2, legs: [{ value: x }, { value: y }] }), sees = (doc, v = aView(50, 60), p = aPack) => A.witness(doc, v, p);
+  ok(sees(aDoc('pe', 'median5y')) && !sees(aDoc('pe', 'median5y'), aView(110, 20)) && !sees(aDoc('ddm', 'median5y')) && !A.witness(aDoc('pe', 'median5y'), aView(50, 60)),
+    'audit: |MOS| >40% ต้องมีตัวคูณตลาดที่วัดจริงชี้ทางเดียวกัน');
+  ok([aDoc('pe', 'peer', { multiple: 60 }), aDoc('pe', 'peer'.concat(''), {}, { override: { eps: 40 } }), aDoc('pe', 'median5y', { multiple: 60 }), aDoc('pe', 'median5y', { multiple: 60, medianWindow: '4 ปี' }),
+    aDoc('pbv', 'median5y'), aDoc('ps', 'median5y'), aDoc('pe', 'median5y', { base: 'epsForward' }), aDoc('pe', 'median5y', { multiple: 20, medianWindow: '1 ปี' }),
+    aDoc('pe', 'median5y', { medianWindow: '3 ปี (2021–2023)' })].every((d) => !sees(d)) && !sees({ ...aDoc('pe', 'median5y'), fundamentals: { eps: 8, epsBasis: 'gaap-ttm' } }),
+  'audit: ป้ายที่มาของตัวคูณหลบด่านไม่ได้ (peer · 60x · หน้าต่างสั้น/เก่า · pbv/ps · ฐาน EPS อื่น)');
+  ok(A.measured(aPack, '3 ปี (2023–2025)') === 15 && A.measured(aPack, '4 ปี') === 16.5 && sees(aDoc('pe', 'median5y', { multiple: 16.5, medianWindow: '4 ปี' })), 'audit: โค้ดคำนวณมัธยฐานตามหน้าต่างเอง');
+  ok(A.measured(aPack, 'FY2021–FY2025') === 15 && A.measured(aPack, 'FY2564–FY2568') === 15 && A.measured(aPack, 'FY2021–FY2030') === null && A.measured(aPack, '9 ปี') === null, 'audit: หน้าต่างเลยข้อมูลที่มี = วัดไม่ได้ · รับปี พ.ศ.');
+  ok(!sees(aDoc('pe', 'median5y'), aView(105, 195)) && sees(aDoc('pe', 'median5y'), aView(130, 160)), 'audit: ขา P/E ที่แทบเท่าราคาเป็นพยานให้ขาอื่นไม่ได้');
+  const wk = (d, old) => A.weak(d, old, aPack).length;
+  ok(wk(aDoc('pe', 'median5y', { multiple: 60, medianWindow: '4 ปี' }), aDoc('pe', 'median5y', { multiple: 60 })) === 1 && !wk(aDoc('pe', 'median5y')) && !wk(aDoc('pe', 'median5y', { multiple: 16.5, medianWindow: '4 ปี' })) &&
+    wk(aDoc('ps', 'median5y'), aDoc('ps', 'median5y', { multiple: 9 })) === 1 && !wk(aDoc('ps', 'median5y'), aDoc('ps', 'median5y')) && wk(aDoc('pe', 'median5y', { base: 'epsForward' }), aDoc('pe', 'median5y', { multiple: 9 })) === 1,
+  'audit: ป้ายมัธยฐานที่โค้ดยืนยันไม่ได้ต้องถูกตรวจ · ตัวคูณเดิมที่ไม่ได้แก้ไม่เปลือง Token');
+  ok(A.weak(aDoc('pe', 'peer')).length === 1 && A.weak(aDoc('pbv', 'sector')).length === 1, 'audit: peer/sector ต้องถูกตรวจ');
+  const M = '|MOS| >40%', S2 = 'อัตราคิดลด DCF เปลี่ยน 9% → 7% ตรวจที่มาของเบตาก่อน', R = 'บริษัทแก้งบปีก่อนย้อนหลัง';
+  ok(A.blocked([M], aDoc('pe', 'author', { multiple: 60 }), aView(50, 60), aPack).length === 1 && !A.blocked([M, 'FV ต่างจากใบเดิม >25%'], aDoc('pe', 'median5y'), aView(50, 60), aPack).length &&
+    A.blocked(['ขา FV ห่างกัน >2 เท่า'], aDoc('pe', 'median5y'), aView(50, 60), aPack).length === 1 && /^NEED_WEB/.test(A.blocked([S2], aDoc('pe', 'median5y'), aView(50, 60), aPack)[0]), 'audit: ธงที่โค้ดไม่ยอมให้ AI ปล่อยผ่านเอง');
+  const checks = (c) => ({ checks: c });
+  ok(!A.blocked([S2, R], aDoc('pe', 'median5y'), aView(50, 60), aPack, checks([{ type: 'beta', value: 1, url: 'https://a.co' }, { type: 'recast', value: 44.2, url: 'https://a.co' }])).length &&
+    A.blocked([S2, R], aDoc('pe', 'median5y'), aView(50, 60), aPack, checks([{ type: 'beta', value: 1.6, url: 'https://a.co' }, { type: 'recast', value: 30, url: 'https://a.co' }])).length === 2, 'audit: มีหลักฐานค่าตรงกับใบ = ธงเบตา/งบแก้ย้อนหลังไม่ค้างถาวร');
+  const kept = N.clean({ symbol: 'ZZ', checks: [{ type: 'beta', value: 1.02, url: 'https://a.co/1' }, { type: 'recast', value: 5 }] }, 'ZZ').checks;
+  ok(kept.length === 1 && kept[0].value === 1.02 && kept[0].type === 'beta', 'news: เก็บ checks เฉพาะที่มี URL', JSON.stringify(kept));
+  ok(L.owned({ ...dcfDoc, meta: { priceNote: 'ปิด 18 มี.ค.' } }, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' }).some((x) => x.path === 'meta.priceNote'), 'lean: วันที่ย่อไทยในหมายเหตุราคาถูกล้าง');
+  ok(A.weak(aDoc('pe', 'author')).length === 1 && !A.weak(aDoc('pe', 'median5y'), null, aPack).length && A.weak({ legs: [{ method: 'declared', inputs: { value: 1 } }, { method: 'declared', role: 'context', inputs: { value: 1 } }] }).length === 1, 'audit: ค่าพิมพ์เองหรือตัวคูณผู้เขียนกำหนดต้องถูกตรวจ แม้ตัวเลขไม่ติดเกณฑ์');
+  const ev = 'EPS TTM 6.68 × 15.1 = 100.9';
+  ok(A.read({ verdict: 'PASS', checks: [{ flag: 1, evidence: ev }] }, ['a']).verdict === 'PASS' && A.read({ verdict: 'PASS', checks: [{ flag: 1, evidence: ev }] }, ['a', 'b']).verdict === 'HOLD' &&
+    A.read({ verdict: 'PASS', checks: [{ flag: 1, evidence: 'ok' }] }, ['a']).verdict === 'HOLD' && A.read({ verdict: 'FIX', patch: [] }, ['a']).verdict === 'HOLD' && A.read(null, ['a']).verdict === 'HOLD', 'audit: PASS ต้องมีหลักฐานครบทุกธง · ตอบเสีย = HOLD');
+  const measured = F.parsePack(fs.readFileSync(path.join(o.prepDir, sym + '.md'), 'utf8')).peMedian;
+  const auditRun = async (reply, multiple) => {
+    IO.write(file, candidate); const asked = [];
+    const res = await F.one(sym, { ...fullOpts, ask: async () => ({ text: JSON.stringify({ decision: 'SAVE', patch: multiple }) }), askAudit: async (x) => { asked.push(x); return { text: JSON.stringify(reply(asked.length)) }; } });
+    return { res, asked, doc: IO.read(file) };
+  };
+  const wide = [{ path: 'legs[1].inputs.g1', value: 45 }];
+  const held1 = await auditRun(() => ({ verdict: 'PASS', checks: [1, 2, 3].map((flag) => ({ flag, evidence: ev })) }), wide);
+  ok(measured > 0 && held1.res.status === 'REVIEW' && held1.asked.length === 1 && held1.asked[0].system === A.SYSTEM && /FLAGS/.test(held1.asked[0].input) && /CANNOT PASS/.test(held1.asked[0].input) && held1.doc.meta.analysisDate === candidate.meta.analysisDate,
+    'audit: AI ตอบ PASS แต่ขา FV ห่างเกิน 2 เท่า → ไม่บันทึก ใบเดิมอยู่ต่อ', JSON.stringify([held1.res.why, held1.asked.length]));
+  const repaired = await auditRun(() => ({ verdict: 'FIX', why: 'x', patch: [{ path: 'legs[1].inputs.g1', value: candidate.legs[1].inputs.g1 }, { path: 'market.px', value: 1 }] }), wide);
+  ok(repaired.res.status === 'SAVED' && repaired.res.audited === 1 && repaired.doc.market.px === candidate.market.px && repaired.doc.legs[1].inputs.g1 === candidate.legs[1].inputs.g1, 'audit: แก้แล้วผ่านเกณฑ์ → บันทึกเอง ราคาไม่ถูกแตะ', JSON.stringify(repaired.res));
+  // เบตา: r คิดจากเบตาในใบ/หลักฐานเท่านั้น AI แก้เบตาให้ตรงหลักฐานแล้วคง r เดิมไม่ได้
+  const betaRun = async (value) => {
+    const nd = path.join(tmp, 'beta-news'); fs.mkdirSync(nd, { recursive: true });
+    fs.writeFileSync(path.join(nd, sym + '.json'), JSON.stringify({ symbol: sym, searchedAt: o.today, checks: value == null ? [] : [{ type: 'beta', value, url: 'https://a.co/b' }] }));
+    const d0 = structuredClone(candidate); d0.fundamentals.beta = 1.7; IO.write(file, d0); let shown = '';
+    const res = await F.one(sym, { ...fullOpts, newsDir: nd, loadFlow: async () => ({ ttm: { fcf: 2.5e9, interest: 2e8, rate: 0.2 }, years: [] }),
+      ask: async (x) => { shown = x.input; return { text: JSON.stringify({ decision: 'SAVE', patch: [{ path: 'legs[1].inputs.g1', value: 20 }, { path: 'fundamentals.beta', value: 1 }] }) }; },
+      askAudit: async () => ({ text: JSON.stringify({ verdict: 'PASS', checks: [1, 2, 3, 4, 5].map((flag) => ({ flag, evidence: ev })) }) }) });
+    return { res, shown, r: +(shown.match(/WACC ([\d.]+)%/) || [])[1], doc: res.draft || IO.read(file) };
+  };
+  const noProof = await betaRun(null), proved = await betaRun(1);
+  ok(noProof.res.status === 'REVIEW' && noProof.res.why.some((x) => /^NEED_WEB/.test(x)) && noProof.doc.fundamentals.beta === 1.7, 'audit: ไม่มีหลักฐานเบตา AI แก้เบตาเองไม่ได้ และยังติด NEED_WEB', JSON.stringify([noProof.res.status, noProof.res.why, noProof.doc.fundamentals.beta]));
+  ok(proved.r < noProof.r - 2 && proved.doc.fundamentals.beta === 1 && proved.doc.legs[1].inputs.r === proved.r && !/1\.7(?!\d)/.test(proved.doc.legs[1].note || ''), 'audit: มีหลักฐานเบตา → โค้ดใช้คิด r ใหม่ เบตา อัตรา และหมายเหตุตรงกัน', JSON.stringify([proved.r, noProof.r, proved.res.status, proved.res.why, proved.doc.legs[1]]));
+  const reSec = { recast: true, revenue: 14990, statement: { form: '10-Q', period: '2026-09-30', filed: '2026-10-28' } }, marginOf = (recast) => {
+    const base = { ...dcfDoc, meta: {}, prose: {}, fundamentals: { ...dcfDoc.fundamentals, opMargin: 30 } }, q = L.owned(base, lp, { sec: reSec, flow: null, rate: null, today: o.today, label: 'M', recast }), start = F.applyPatch(base, q);
+    return L.relock(F.applyPatch(start, [{ path: 'fundamentals.opMargin', value: 44 }]), start, q).fundamentals.opMargin;
+  };
+  ok(marginOf(null) === 30 && marginOf(42) === 42, 'lean: มาร์จิ้นหลังบริษัทแก้งบมาจากหลักฐานเท่านั้น');
+  ok(/"checks":/.test(N.FORMAT) && /needs/.test(N.RULES) && N.needs(dcfDoc, { recast: true }).join() === 'beta,recast' && !N.needs({ ...dcfDoc, currency: 'THB' }, null).length &&
+    N.checked({ checks: [{ type: 'beta', value: 25, url: 'https://a.co' }] }, 'beta') === null, 'news: ขอหลักฐานเบตา/งบแก้ย้อนหลังเฉพาะหุ้นที่ต้องใช้ · ค่าเป็นไปไม่ได้ไม่รับ');
+  ok(A.basisKey(aDoc('pe', 'peer'), ['x']) !== A.basisKey(aDoc('pe', 'median5y'), ['x']) && A.basisKey({ ...aDoc('pe', 'peer'), prose: { a: 1 } }, ['x']) === A.basisKey(aDoc('pe', 'peer'), ['x']), 'audit: แก้แค่ข้อความ = ไม่ตรวจซ้ำ · แก้มูลค่า = ตรวจใหม่');
+  const dated = L.owned({ ...dcfDoc, meta: { priceNote: 'ราคาปิด Sep 18' } }, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' }), plain = L.owned({ ...dcfDoc, meta: { priceNote: 'ปิดตลาด 16:00 ET' } }, lp, { sec: null, flow: null, rate, today: o.today, label: 'M' });
+  ok(dated.some((x) => x.path === 'meta.priceNote' && !/Sep/.test(x.value)) && !plain.some((x) => x.path === 'meta.priceNote'), 'lean: วันที่เก่าที่พิมพ์ค้างในหมายเหตุราคาถูกล้าง');
   fs.rmSync(tmp, { recursive: true, force: true });
 
   const b = (d, q) => SH.batchPlan(['AA', 'BB'], d, q || { AA: 'pass', BB: 'pass' }).errors;

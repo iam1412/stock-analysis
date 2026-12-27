@@ -2,7 +2,7 @@
 /**
  * fast — อัปเดตใบ v3 แบบ "โค้ดเตรียมและคำนวณ · AI ตอบเป็น patch" (แทน worker ที่วน ~18 turn)
  *   โหมด fast: ไม่มีเครื่องมือ · หุ้นเสี่ยงถูกคัดออกก่อน (preGate) และหลัง (postGate) → ส่งต่อ full
- *   โหมด full: ใช้แฟ้มหลักฐานจาก Bot Search + กติกา STEP 3–4 ของ SKILL · ผลที่ผิดเกณฑ์ชั้น 0 = REVIEW (ไม่บันทึก ให้คนดู)
+ *   โหมด full: ใช้แฟ้มหลักฐานจาก Bot Search + กติกา STEP 3–4 ของ SKILL · ผลที่ผิดเกณฑ์ชั้น 0 → ผู้ตรวจอิสระ (audit.js) ตรวจ/แก้เอง · ยังไม่ผ่าน = REVIEW (ใบเดิมอยู่ต่อ เอเจนต์ตามต่อ)
  * อินพุต: .queue/prep/<SYM>.md (prep) + แฟ้มข่าว (news.js) + BVPS จากงบดุล · ทางเขียนเดียว = report.js export/save
  * ★ ไม่ commit/push — ต่อด้วย postcheck → ship --batch
  */
@@ -21,6 +21,7 @@ const TK = require('../v3/tokens.js');
 const NEWS = require('./news.js');
 const SEC = require('./sec.js');
 const LEAN = require('./lean.js');
+const AUDIT = require('./audit.js');
 const FCFF = require('./fcff.js');
 const MODEL = { fast: 'claude-sonnet-5-6', full: 'claude-sonnet-5-6' };
 const LABEL = { 'claude-sonnet-5-6': 'Claude Sonnet 5.6', 'claude-opus-5-6': 'Claude Opus 5.6', 'claude-haiku-5-5': 'Claude Haiku 5.5' };
@@ -124,6 +125,7 @@ function basisErrors(doc, pack) {
 /** ช่องที่โครงสร้างบังคับค่าเดียว — โค้ดเติมให้ ไม่เสีย AI อีกรอบ */
 function tidy(d) {
   for (const l of Array.isArray(d.legs) ? d.legs : []) { if (l && l.inputs && isFv(l)) { const f = SC.requiredFamily(l); if (f && l.family !== f && (l.family || d.legs.some((x) => x && x.family))) l.family = f; } }
+  for (const l of Array.isArray(d.legs) ? d.legs : []) if (l && l.baseLabel !== undefined && !/^eps(Forward|Fy)$/.test((l.inputs || {}).base || '')) delete l.baseLabel;   // ป้ายฐานใช้ได้เฉพาะ EPS คาดการณ์/ปีบัญชี
   const b = d.scenarios && d.scenarios.baseOverride;
   if (b && !isNum(b.value)) delete d.scenarios.baseOverride;
   return d;
@@ -361,20 +363,29 @@ async function one(sym, o) {
   if (mode === 'fast' && !preparedView) return end('FULL', 'คำนวณจากร่างที่เตรียมแล้วไม่ได้');
   let plan = null;
   if (lean) {
-    const flow = doc.currency === 'USD' && draft.legs.some((l) => l.method === 'dcf') ? FCFF.combine(await (o.loadFlow || FCFF.load)(sym, sec), LEAN.fcfRow(pack)) : null;
-    const rate = LEAN.discount({ ...draft, market }, pack, flow, today, o.rates), own = LEAN.owned({ ...draft, market }, pack, { sec, flow, rate, today, label: LABEL[model] || model });
+    const dealt = LEAN.postDeal(pack, news);
+    const flow = !dealt && doc.currency === 'USD' && draft.legs.some((l) => l.method === 'dcf') ? FCFF.combine(await (o.loadFlow || FCFF.load)(sym, sec), LEAN.fcfRow(pack)) : null;
+    const beta = NEWS.checked(news, 'beta'), based = beta == null ? draft : { ...draft, fundamentals: { ...draft.fundamentals, beta } };   // เบตาที่มีแหล่งต้องเข้าก่อนคิด r
+    const rate = LEAN.discount({ ...based, market }, pack, flow, today, o.rates);
+    if (rate && beta != null) rate.note = rate.note.replace('เบตาสมมติ', 'เบตาจากแหล่งที่ค้นยืนยัน');
+    const own = LEAN.owned({ ...based, market }, pack, { sec, flow, rate, today, label: LABEL[model] || model, beta, recast: NEWS.checked(news, 'recast') });
+    own.dealt = dealt;
     const start = applyPatch(draft, own), full = { ...start, market };
     const check = (reports, work, ...a) => run('node', ['tools/report.js', ...a, '--reports-dir', reports, '--work-dir', work, '--seeds', seedsFile, '--today', today]);
     const must = [...LEAN.precheck(check, sym, path.join(reportsDir, sym + '.json'), start), ...LEAN.unsupportedDcf(start, pack, own)];
-    plan = { start, own, rate, ...LEAN.firstInput({ doc: full, pack, view: viewOf(full, seeds), ref, rate, flow, rolled: rolled.changed, reasons: reasons.join('; ') || o.reason, must, news, secLine: SEC.line(sec) }) };
+    const args = { dealt, pack, ref, rate, flow, rolled: rolled.changed, reasons: reasons.join('; ') || o.reason, news, secLine: SEC.line(sec) };
+    plan = { start, own, rate, args, ...LEAN.firstInput({ ...args, doc: full, view: viewOf(full, seeds), must }) };
   }
   const context = mode === 'fast' ? fastContext(draft, pack, rolled, preparedView, ref, market, news, sec) : null;
   const base = plan ? plan.full : context ? `${context.base}\nPROSE (patch paths and current text)\n${JSON.stringify(context.prose)}` : `REPORT\n${JSON.stringify(draft)}\n\nROLLED\n${rolled.changed.join('\n') || '-'}\nFV old ${ref.old ? ref.old.toFixed(2) : '?'} · after roll ${ref.mech ? ref.mech.toFixed(2) : '?'} · price ${market.px} (${market.priceDate})\n\nTOKENS (now)\n${preparedView ? tokenList(preparedView) : '-'}\n\n${mode === 'full' ? `REASONS\n${reasons.join('; ') || o.reason || '-'}\n\n` : ''}NEWS\n${news ? JSON.stringify(news) : 'none collected'}\n\nDATA\n${pack.text}${SEC.line(sec)}`;
+  const count = (a) => {
+    r.cost += weigh(a.usage || {}); r.sec += a.sec || 0; r.turns = (r.turns || 0) + (a.turns || 1);
+    for (const [k, q] of [['in', 'input_tokens'], ['cw', 'cache_creation_input_tokens'], ['cr', 'cache_read_input_tokens'], ['out', 'output_tokens']]) r[k] = (r[k] || 0) + ((a.usage || {})[q] || 0);
+  };
   let input = base, badJson = false;
   for (;;) {
     const a = await (o.ask || ask)({ model, effort: o.effort || (mode === 'full' ? 'low' : 'medium'), system: plan ? LEAN.SYSTEM : systemOf(mode, model, today), input, tools: '' });
-    r.rounds++; r.cost += weigh(a.usage || {}); r.sec += a.sec || 0; r.turns = (r.turns || 0) + (a.turns || 1); r.inChars = input.length;
-    for (const [k, q] of [['in', 'input_tokens'], ['cw', 'cache_creation_input_tokens'], ['cr', 'cache_read_input_tokens'], ['out', 'output_tokens']]) r[k] = (r[k] || 0) + ((a.usage || {})[q] || 0);
+    r.rounds++; count(a); r.inChars = input.length;
     const j = parseJson(a.text);
     if (!j && !a.err && !badJson) { badJson = true; input = `${base}\n\nYour previous reply was not valid JSON. Return the JSON object only.`; continue; }   // ลองใหม่ครั้งเดียว
     if (!j) return end('FAIL', a.err || 'คำตอบไม่ใช่ JSON');
@@ -390,18 +401,44 @@ async function one(sym, o) {
       if (Array.isArray(policy?.fields) && policy.hash === reviewHash(next, policy.fields)) next.meta.autoUpdate = policy;
       else delete next.meta.autoUpdate;
     }
-    const view = viewOf({ ...next, market }, seeds), basis = basisErrors(next, pack);
+    let view = viewOf({ ...next, market }, seeds), basis = basisErrors(next, pack);
     if (view && !basis.length) {
-      const bad = postGate({ fv: view.fv, mos: view.sm.mos, legs: view.legs }, ref, mode);
-      if (plan) bad.push(...LEAN.rateShift(draft, next, plan.own));
+      const flagsOf = () => { const b = postGate({ fv: view.fv, mos: view.sm.mos, legs: view.legs }, ref, mode); if (plan) b.push(...LEAN.rateShift(draft, next, plan.own), ...(o.audit !== false ? AUDIT.weak(next, draft, pack) : []), ...(plan.own.dealt ? ['ดีลปิดแล้วแต่งบในตารางเป็นของก่อนดีล ทุกขา FV ต้องใช้งบรวมหลังดีลจากหลักฐาน'] : [])); return b; };
+      let bad = flagsOf(), broken = [];
+      if (bad.length && r.passed === AUDIT.basisKey(next, bad)) bad = [];   // ตรวจผ่านแล้ว รอบนี้แก้แค่รูปแบบตาม validator
+      while (plan && o.audit !== false && bad.length && (r.audits || 0) < AUDIT.MAX_ROUNDS) {
+        const full = { ...next, market }, must = [...AUDIT.blocked(bad, full, view, pack, news), ...broken]; broken = [];
+        if (must.some((x) => /^NEED_WEB/.test(x))) { bad = [...must, ...bad]; break; }   // ข้อเท็จจริงขาด = AI ตัดสินแทนไม่ได้
+        const facts = LEAN.firstInput({ ...plan.args, doc: full, view, must: [] }).full;
+        const q = await (o.askAudit || o.ask || ask)({ model: o.auditModel || model, effort: 'medium', system: AUDIT.SYSTEM, input: AUDIT.input(bad, must, facts), tools: '' });
+        r.audits = (r.audits || 0) + 1; count(q);
+        const v = AUDIT.read(parseJson(q.text), bad);
+        r.audit = [...(r.audit || []), { flags: bad, ...v }];
+        if (v.verdict === 'PASS' && !must.length) { r.passed = AUDIT.basisKey(next, bad); bad = []; break; }
+        if (v.verdict !== 'FIX') { bad = [v.verdict === 'PASS' ? must[0] : v.why, ...bad]; break; }
+        const wasKey = AUDIT.basisKey(next, bad);
+        const fixed = tidy(LEAN.relock(applyPatch(next, v.patch), plan.start, plan.own)), fixedView = viewOf({ ...fixed, market }, seeds);
+        if (!fixedView) {   // patch ทำให้คำนวณไม่ได้ → บอกสาเหตุให้แก้ใหม่จากร่างเดิม
+          let e = ''; try { C.compute({ ...fixed, market }, { seeds }); } catch (x) { e = x.message; }
+          broken = [`your last patch could not be computed (${e.slice(0, 300)}); previous patch: ${JSON.stringify(v.patch).slice(0, 1500)}`]; continue;
+        }
+        if (next.meta?.autoUpdate === undefined && fixed.meta) delete fixed.meta.autoUpdate;
+        next = applyPatch(fixed, LEAN.closing({ ...fixed, market }, fixedView, plan.rate)); view = fixedView; basis = basisErrors(next, pack);
+        j.patch = [...(j.patch || []), ...v.patch];
+        if (basis.length) break;
+        const same = AUDIT.basisKey(next, bad), flags = bad;
+        bad = flagsOf();
+        if (!must.length && AUDIT.answered(v, flags) && same === wasKey && bad.length === flags.length) { r.passed = AUDIT.basisKey(next, bad); bad = []; }   // แก้แค่ข้อความ มูลค่าเดิมมีหลักฐานครบทุกธงแล้ว
+      }
+      if (basis.length) bad = [];   // ฐานตัวคูณผิด → ส่งกลับให้แก้ในรอบปกติด้านล่าง
       if (bad.length) return end(mode === 'fast' ? 'FULL' : 'REVIEW', bad, { fv: view.fv, mos: view.sm.mos, ...ref, unverified: j.unverified, draft: next });
-      const t = autoToken({ ...next, market }, view); r.tokenFix = t.n; const { market: _m, ...rest } = t.doc; next = rest;
+      if (!basis.length) { const t = autoToken({ ...next, market }, view); r.tokenFix = t.n; const { market: _m, ...rest } = t.doc; next = rest; }
     }
     if (!basis.length) {
     const sv = save(next);
     if (sv.exportError) return end('FAIL', sv.exportError);
     if (sv.code === 3) return end('FAIL', sv.err.trim());
-    if (!sv.code) return end('SAVED', [], { fv: view && view.fv, mos: view && view.sm.mos, ...ref, news: !!news, unverified: j.unverified });
+    if (!sv.code) return end('SAVED', [], { fv: view && view.fv, mos: view && view.sm.mos, ...ref, news: !!news, unverified: j.unverified, audited: r.audits || 0 });
     errs = sv.err.trim();
     } else errs = basis.join('\n');
     if (r.rounds >= (mode === 'full' ? 3 : 2)) return end(mode === 'fast' ? 'FULL' : 'REVIEW', 'gate ไม่ผ่าน: ' + errs.slice(0, 400));
@@ -425,10 +462,10 @@ async function fast(syms, o) {
     return sum;
   }, { in: 0, cw: 0, cr: 0, out: 0 });
   console.log(`Token · input ${usage.in} · cache write ${usage.cw} · cache read ${usage.cr} · output ${usage.out} · บันทึกด้วยกฎ ${rows.filter((row) => row.mechanical).length}`);
-  console.log(`\nบันทึก ${by('SAVED').length} · ต้องใช้โหมดเต็ม ${by('FULL').length} · ไม่มีอะไรใหม่ ${by('SKIP').length} · ให้คนดู ${by('REVIEW').length} · ล้ม ${by('FAIL').length}`);
+  console.log(`\nบันทึก ${by('SAVED').length} · ต้องใช้โหมดเต็ม ${by('FULL').length} · ไม่มีอะไรใหม่ ${by('SKIP').length} · พักไว้ (ใบเดิมอยู่ต่อ) ${by('REVIEW').length} · ล้ม ${by('FAIL').length}`);
   if (by('FULL').length) console.log(`ต่อไป: npm run queue -- full "${by('FULL').join(' ')}"`);
   if (by('SAVED').length && !o.reportsDir) console.log(`ต่อไป: npm run queue -- ship --batch "${by('SAVED').join(' ')}"`);
-  if (by('REVIEW').length && !o.reportsDir) console.log(`ร่าง + เหตุผลที่รอคนดู: ${path.relative(ROOT, path.join(S.DIR, 'review'))}/<SYM>.json`);
+  if (by('REVIEW').length && !o.reportsDir) console.log(`งานต่อของเอเจนต์ (NEED_WEB → Bot Search แล้วรันใหม่ · DEAL → deals.json · อื่น ๆ อ่านร่างแล้วแก้เอง): ${path.relative(ROOT, path.join(S.DIR, 'review'))}/<SYM>.json`);
   return rows;
 }
 module.exports = { parsePack, roll, preGate, needsNews, postGate, basisErrors, applyPatch, tidy, autoToken, prepareUpdate, one, fast, fetchBvps, systemOf, reviewHash, LIM };
