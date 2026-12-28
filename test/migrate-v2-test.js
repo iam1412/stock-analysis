@@ -912,7 +912,11 @@ const cmp = (r, f) => r.compare.find((c) => c.field === f);
     ok(/\| residue \(คง v1\) \| \*\*2\*\* = migrator 1 \+ cron-diff 1 \|/.test(md), 'A10: แยก residue migrator vs cron-diff', md.split('\n').find((l) => /residue \(คง v1\)/.test(l)));
     ok(/\| psCard \| 2 \|/.test(md), 'A10: site literal นับเฉพาะใบที่ย้าย');
     ok(/\| MXL \| site summary match ≠ 1 \(0\) \|/.test(md), 'A10: ตารางเหตุผลเต็มรายใบ');
-    ok(MG.renderCensusMd([e('AAPL', true)]) === MG.renderCensusMd([e('AAPL', true)]).replace(/$^/, ''), 'A10: render ซ้ำได้ผลเดิม (deterministic ยกเว้นบรรทัดเวลา)');
+    // บรรทัด "อัปเดต:" มีเวลาจริงถึงวินาที — ตัดออกก่อนเทียบ ไม่งั้นเทสตกเป็นครั้งคราวเมื่อสองครั้งคร่อมวินาที
+    const noTime = (s) => s.replace(/^อัปเดต: .*$/m, 'อัปเดต:');
+    const r1 = MG.renderCensusMd([e('AAPL', true)]);
+    ok(/^อัปเดต: .+$/m.test(r1), 'A10: มีบรรทัดเวลา');
+    ok(noTime(r1) === noTime(r1.replace(/^อัปเดต: .*$/m, 'อัปเดต: 1/1/2570 00:00:00 (Asia/Bangkok)')) && noTime(r1) === noTime(MG.renderCensusMd([e('AAPL', true)])), 'A10: render ซ้ำได้ผลเดิม (deterministic ยกเว้นบรรทัดเวลา)');
   }
   // ── ระยะ 3 Task 2 · ตัวค้นหา site ต้อง match ครั้งเดียวพอดีในรูปที่คลังใช้จริง ──────────────────
   //   ทุกเคสเป็นสตริงในบรรทัด (fixture-lint ห้ามอ่าน reports/) ที่ **คัดลอกรูปจากใบจริง** ที่ census ฟ้อง
