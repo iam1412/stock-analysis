@@ -54,6 +54,7 @@ const path = require('path');
 // ยืนยัน "ticker ตายจริงไหม" ด้วยแหล่งอิสระ — ใช้ helper ร่วมกับ canary รายสัปดาห์ (ไม่มี require วน:
 // dead-ticker-canary ไม่ได้ require ไฟล์นี้ · main() ของมันรันเฉพาะเมื่อถูกเรียกเป็น entry point)
 const { tvCandidates, scan: scanTickers, scan52w, classify: classifyTickers, loadTickerCache, loadIsinCache, renameResolved, resolveSuccessors, deadFlag } = require('./dead-ticker-canary.js');
+const { confirmTrading } = require('./still-trading.js');
 const { DEAD_REASONS, NOT_ON_EXCHANGE } = require('./flag-reasons.js');
 const { entryFor } = require('./symbol-map.js');
 const RM = require('./report-meta.js');   // เจ้าของเดียวของ regex stock-meta/report-data/.px
@@ -1444,6 +1445,10 @@ async function main() {
         deadConfirmed = deadConfirmed.map((d) => (succ.has(d.symbol)
           ? deadFlag({ symbol: d.symbol, reportPrice: d.reportPrice }, succ.get(d.symbol), { missedSessions: d.missedSessions })
           : d));
+        // พยานที่สอง (กฎเดียวกับ canary): TradingView ไม่มีข้อมูล แต่ StockAnalysis ยังมีราคาซื้อขายล่าสุด = ไม่ใช่หุ้นตาย
+        const trading = await confirmTrading(deadConfirmed.filter((d) => d.reason === NOT_ON_EXCHANGE).map((d) => ({ symbol: d.symbol, currency: cohortOf.get(d.symbol) })));
+        for (const d of deadConfirmed) if (trading.has(d.symbol)) res.quiet.push({ ...d, ticker: `StockAnalysis (ซื้อขาย ${trading.get(d.symbol).date})` });
+        deadConfirmed = deadConfirmed.filter((d) => !trading.has(d.symbol));
       }
       quietSyms = new Set(res.quiet.map((q) => q.symbol));
       for (const q of res.quiet)
