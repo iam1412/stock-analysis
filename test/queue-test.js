@@ -2057,6 +2057,12 @@ const fastPromise = (async () => {
   const fullOpts = { ...o, mode: 'full', rates, loadFlow: async () => null };
   const clash = await F.one(sym, { ...fullOpts, sec: { statement: { form: '10-Q', filed: '2026-09-23', period: '2026-06-30' }, eps: 3, events: [] }, ask: say({}) });
   ok(clash.status === 'REVIEW' && calls === 0 && /NEED_WEB/.test(clash.why[0]), 'lean: EPS ขัดกับงบ SEC → REVIEW โดยไม่เรียก AI', JSON.stringify(clash));
+  calls = 0;
+  const looked = await F.one(sym, { ...fullOpts, check: true, ask: say({}) });
+  ok(looked.status === 'READY' && calls === 0 && looked.old > 0, 'full --check: ผ่านด่านก่อน AI แล้วหยุด ไม่เรียก AI', JSON.stringify(looked));
+  { const B = require('../tools/queue/brief.js'), d = JSON.parse(fs.readFileSync(path.join(o.reportsDir, sym + '.json'), 'utf8')), n = structuredClone(d); n.prose.verdictBody = 'ข้อความใหม่ทดสอบ'; n.fundamentals.eps *= 2;
+    const txt = B.render(sym, { old: d, next: n, pack: null, news: { oneOffs: [{ item: 'ค่าใช้จ่ายพิเศษ', url: 'https://x.y' }] }, held: null, seeds: JSON.parse(fs.readFileSync(o.seedsFile || path.join(ROOT, 'tools/seeds.json'), 'utf8')) });
+    ok(/FV เปลี่ยน/.test(txt) && /verdictBody: ข้อความใหม่ทดสอบ/.test(txt) && /หลักฐาน oneOffs: ค่าใช้จ่ายพิเศษ$/m.test(txt) && !/verdictHeadline/.test(txt) && /eps [\d.]+→/.test(txt), 'brief: แสดงเฉพาะสิ่งที่เปลี่ยน พร้อมหลักฐาน', txt.slice(0, 400)); }
   const seen = [];
   const leanRun = await F.one(sym, { ...fullOpts, ask: async (x) => { seen.push(x); return { text: seen.length === 1
     ? '{"decision":"SAVE","patch":[{"path":"legs[0].inputs.multipleSource","value":"bogus"}]}' : '{"decision":"ESCALATE","why":"stop"}' }; } });
@@ -2203,6 +2209,14 @@ const fastPromise = (async () => {
     ok(!A.weak(d, null, p).length && !A.noAnchor(doc([dec('a')]), p) && A.weak({ ...d, legs: [{ ...d.legs[1], inputs: { ...d.legs[1].inputs, multiple: 3 } }] }, null, p).length === 1, 'audit: P/BV ที่ตรงมัธยฐานจาก SET ผ่านโดยโค้ด · ค่าอื่นยังต้องตรวจ');
     const cl = (f, news, px, q = p) => H.clash(doc([], f), q, news, px);
     ok(/ขัดกัน/.test(cl({ eps: 0.1 }, null, 3)) && !cl({ eps: 0.1 }, { oneOffs: [{ material: true }] }, 3) && !cl({ eps: 0.1 }, null, 7) && !cl({}, null, 6.58) && !cl({ eps: -1 }, null, 3), 'history: ตัวคูณที่วัดได้ห่างเกิน 2 เท่าคนละฝั่งราคา → พักก่อนเรียก AI · มีรายการพิเศษ = ให้ AI ปรับฐานก่อน');
+    { const tbl = (l) => `\n  2025-12-31  EPS 1.87  ราคาเฉลี่ย 24.14 (12 เดือน)  →  P/E 12.9x\n${l.join('\n')}\n`, gap = '  2023-12-31  — ข้าม: ราคาไม่ครอบคลุมงวด', y24 = (m) => `  2024-12-31  EPS 3.60  ราคาเฉลี่ย 45.50 (${m} เดือน)  →  P/E 12.6x`;
+      const neo = { text: tbl([y24(8), gap]), ttm: {} }, sav = { text: tbl([y24(11), gap]), ttm: {} }, full = { text: tbl([y24(11)]), ttm: {} };
+      ok(H.yearEnds(neo) === 2 && H.yearEnds(sav) === 3 && H.yearEnds(full) === null && H.yearEnds({}) === null, 'history: นับสิ้นปีที่มีได้จากตารางราคา (NEO 2 · SAV 3)');
+      ok(/ไม่ถึง 3 สิ้นปี/.test(H.unmeasured(neo, null, 44)) && !H.unmeasured(neo, null, 30) && !H.unmeasured(sav, null, 44) && /จาก SET/.test(H.unmeasured(sav, eastw, -44)) && !H.unmeasured({ ...sav, pbvMedian: 1 }, eastw, 44) && !H.unmeasured({ ...neo, peMedian: 9 }, null, 44) && !H.unmeasured(neo, null, undefined),
+        'history: วัดตัวคูณไม่ได้เลยและห่างราคาเกิน 35% → พักก่อนเรียก AI · ยังไม่ค้น SET ≠ วัดไม่ได้');
+      const old = (text = '') => ({ peMedian: 21.4, peSamples: [{ date: '2025-12-31', multiple: 21.4 }], text, ttm: {} }), swing = rows([[2022, 1, 39.86, 1, 1], [2023, 1, 27.11, 1, 1], [2024, 1, 18.21, 1, 1], [2025, 1, 11.07, 1, 1]]);
+      const a1 = H.apply(old(), swing, t), a2 = H.apply(old('\n  2022-12-31  EPS 0.32  ราคาเฉลี่ย 68.94 (12 เดือน)  →  P/E 218.0x   ⛔ ตัดออก: x\n'), swing, t), a3 = H.apply(old(), rows([[2024, 1, 9, 1, 1], [2025, 1, 9, 1, 1]]), t);
+      ok(a1.peMedian === 22.66 && a1.peWindow === 'FY2022–FY2025' && a2.peMedian === 18.21 && a3.peMedian === 21.4 && !a3.peWindow && H.measure(swing, 'pe', t) === null, 'history: หุ้นไทยใช้ P/E สิ้นปีจาก SET แทนราคาเฉลี่ยรายปี · ตัดปีกำไรเกือบศูนย์ · ไม่ครบ 3 ปี = ค่าเดิม'); }
     ok(/P\/BV history/.test(H.line(p)) && H.line({}) === '', 'history: หุ้นที่ไม่มีประวัติจาก SET prompt เท่าเดิม'); }
   { const d = { legs: [1] }, pk = { ttm: { eps: 1 }, peSamples: [] }, key = (n, x = d, q = pk) => F.holdKey(x, q, n, null, ['m']), k = key({ searchedAt: '2026-12-01', facts: [] }), was = (x) => ({ status: 'REVIEW', out: 900, key: k, px: 10, why: ['ขาดหลักฐาน'], ...x });
     ok(k === key({ searchedAt: '2026-12-28', facts: [] }) && k !== key({ facts: [1] }) && k !== key({ facts: [] }, { legs: [2] }) && k !== key({ facts: [] }, d, { ...pk, ttm: { eps: 2 } }), 'full: ลายนิ้วมือเปลี่ยนเมื่องบ หลักฐาน หรือใบเปลี่ยน ไม่ใช่เมื่อวันค้นเปลี่ยน');

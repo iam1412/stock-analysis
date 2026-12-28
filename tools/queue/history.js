@@ -1,6 +1,6 @@
 'use strict';
 /** ตัวคูณสิ้นปีจากหน้า company-highlights ของ SET (แฟ้มข่าว `history[]`) → มัธยฐาน P/E · P/BV ที่โค้ดคำนวณเอง ก่อนเรียก AI
- *  ผู้ค้นคัดแค่ตัวเลขรายปี ไม่คิดมัธยฐาน · ค่าที่ prep วัดได้แล้วไม่ถูกแทน (บริสุทธิ์ทั้งไฟล์) */
+ *  ผู้ค้นคัดแค่ตัวเลขรายปี ไม่คิดมัธยฐาน · P/E ของหุ้นไทยใช้ราคาสิ้นปีจาก SET ทุกตัวเมื่อมีครบ แทนมัธยฐานจากราคาเฉลี่ยรายปีของ prep (บริสุทธิ์ทั้งไฟล์) */
 const MIN = 3, PE_CAP = 100, STABLE = 3, GAP = 2;   // PE_CAP = เกณฑ์ปีกำไรเกือบศูนย์ของ median-multiples.js
 const TYPED = /^(author|peer|sector)$/;
 const isFv = (l) => l.role !== 'context';
@@ -18,14 +18,18 @@ function samples(news, kind, today) {
     .map((x) => ({ date: x.date, multiple: x[kind] })).sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 /** { value, window, samples } | null · ไม่ถึง 3 ปี หรือค่าสูงสุดเกิน 3 เท่าของต่ำสุด = ไม่มีระดับปกติให้ใช้ */
-function measure(news, kind, today) {
+function measure(news, kind, today, spread = STABLE) {
   const s = samples(news, kind, today), v = s.map((x) => x.multiple);
-  if (v.length < MIN || Math.max(...v) / Math.min(...v) > STABLE) return null;
+  if (v.length < MIN || Math.max(...v) / Math.min(...v) > spread) return null;
   return { value: round(median(v)), window: `FY${s[s.length - 1].date.slice(0, 4)}–FY${s[0].date.slice(0, 4)}`, samples: s };
 }
-/** ใส่ค่าที่วัดได้ลง pack ให้ด่านและ prompt ใช้ชุดเดียวกัน */
+/** ปีที่ prep ตัดออกเพราะขาดทุนหรือกำไรเกือบศูนย์ · P/E สิ้นปีของ SET ใช้กำไร 12 เดือนก่อนหน้า จึงยังโชว์ค่าที่พองได้ (GPSC 2565: prep 218x ตัดออก · SET 82.5x) */
+const badYears = (pack) => new Set([...(pack?.text || '').matchAll(/^\s+(\d{4})-\d{2}-\d{2}\s+(?:EPS [^\n]*⛔ ตัดออก|— ข้าม: EPS ≤ 0)/gm)].map((x) => x[1]));
+/** ใส่ค่าที่วัดได้ลง pack ให้ด่านและ prompt ใช้ชุดเดียวกัน
+ *  prep มีมัธยฐาน P/E อยู่แล้ว = แทนด้วยสิ้นปีของ SET ได้แม้แกว่งเกิน 3 เท่า (ชุดของ prep ก็แกว่งแบบเดียวกัน เปลี่ยนแค่ฐานราคา) · BAM เฉลี่ยรายปี 21.4x สิ้นปี 13.2x */
 function apply(pack, news, today) {
-  const pe = pack.peMedian ? null : measure(news, 'pe', today), pbv = measure(news, 'pbv', today);
+  const bad = badYears(pack), clean = news?.history ? { ...news, history: news.history.filter((x) => !bad.has(String(x.date).slice(0, 4))) } : news;
+  const pe = measure(clean, 'pe', today, pack.peMedian ? Infinity : STABLE), pbv = measure(news, 'pbv', today);
   if (pe) { pack.peMedian = pe.value; pack.peSamples = pe.samples; pack.peWindow = pe.window; }
   if (pbv) { pack.pbvMedian = pbv.value; pack.pbvSamples = pbv.samples; pack.pbvWindow = pbv.window; }
   return pack;
@@ -63,7 +67,22 @@ function clash(doc, pack, news, px) {
   if (Math.max(pe, pbv) / Math.min(pe, pbv) <= GAP || (pe - px) * (pbv - px) >= 0) return null;
   return `ตัวคูณที่วัดได้ขัดกัน: P/E ${pack.peMedian}x ให้ ${pe.toFixed(2)} แต่ P/BV ${pack.pbvMedian}x ให้ ${pbv.toFixed(2)} อยู่คนละฝั่งของราคา ${px} ใบเดิมอยู่ต่อ (ไม่เรียก AI)`;
 }
+/** จำนวนสิ้นปีที่หุ้นมีได้มากที่สุดตามตารางราคาของ prep · ปีที่ราคาไม่ครบ = ยังไม่เข้าตลาดหรือเพิ่งเข้า (SAV เข้า ก.ย. 2566 มีสิ้นปี 2566 · NEO ปี 2567 มีราคา 8 เดือน จึงไม่มีสิ้นปี 2566) | null = ไม่รู้ */
+function yearEnds(pack) {
+  const all = [...(pack?.text || '').matchAll(/^\s+(\d{4})-\d{2}-\d{2}\s+(EPS [^\n]*|— ข้าม[^\n]*)$/gm)], cut = all.findIndex((x) => /ราคาไม่ครอบคลุมงวด/.test(x[2]));
+  if (cut < 0) return null;
+  const months = cut ? +(all[cut - 1][2].match(/\((\d+) เดือน\)/) || [])[1] : NaN;
+  return cut + (months <= 9 ? 0 : 1);
+}
+const FAR = 35;
+/** วัดตัวคูณของตัวเองไม่ได้เลยทั้ง P/E และ P/BV และร่างห่างราคาเกิน 35% แล้ว = ส่วนเผื่อเกิน 40% ไม่มีทางมีพยาน → พักก่อนเรียก AI (NEO +44% · WORK +38%) | null
+ *  รู้ว่าวัดไม่ได้เมื่อค้นประวัติจาก SET แล้ว หรือหุ้นเข้าตลาดไม่ถึง 3 สิ้นปี (ตัดได้ก่อนส่งค้น) */
+function unmeasured(pack, news, mos) {
+  const years = yearEnds(pack), young = years != null && years < MIN;
+  if (pack.peMedian || pack.pbvMedian || !(news?.history?.length || young) || !(Math.abs(mos) > FAR)) return null;
+  return `${young ? `เข้าตลาดมาไม่ถึง ${MIN} สิ้นปี` : 'ประวัติ P/E และ P/BV จาก SET วัดมัธยฐานไม่ได้'} และร่างจากงบใหม่ห่างราคา ${Math.round(mos)}% ไม่มีตัวคูณที่วัดได้มายืนยัน ใบเดิมอยู่ต่อ (ไม่เรียก AI)`;
+}
 /** บรรทัดใน DATA ของ prompt */
 const line = (pack) => [pack.peWindow && `P/E above = SET year-end; medianWindow "${pack.peWindow}"`,
   pack.pbvWindow && `P/BV history (SET year-end) ${pack.pbvSamples.map((x) => `${x.date.slice(0, 4)} ${x.multiple}x`).join(' · ')} · median ${pack.pbvMedian}x · medianWindow "${pack.pbvWindow}"`].filter(Boolean).join('\n');
-module.exports = { measure, apply, anchor, clash, line };
+module.exports = { measure, apply, anchor, clash, unmeasured, yearEnds, line };

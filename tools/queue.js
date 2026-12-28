@@ -12,6 +12,8 @@
  *   npm run queue -- news "SYM…"            ค้นข่าว/งบด้วย Haiku → .queue/news/<SYM>.json (--print = ข้อความมอบงานให้ Bot Search)
  *   npm run queue -- fast "SYM…"            อัปเดตแบบเร็ว (โค้ดคำนวณ · AI ไม่มีเครื่องมือ) · ตัวเสี่ยง → รายชื่อสำหรับ full
  *   npm run queue -- full "SYM…"            โหมดเต็มแบบประหยัด Token (โค้ดเตรียมร่าง · AI แก้เฉพาะจุด) · --classic = prompt เดิม · ผิดเกณฑ์ = ผู้ตรวจ AI ตรวจ/แก้เอง · ไม่ผ่าน = พักไว้ ไม่บันทึก
+ *   npm run queue -- full "SYM…" --check    คัดหุ้นที่ผ่านด่านก่อน AI (ไม่เรียก AI ไม่บันทึก) · ใช้ก่อนส่งค้นและก่อนวิเคราะห์
+ *   npm run queue -- brief "SYM…"           เทียบใบใหม่กับ HEAD ในหน้าเดียว: ขา มูลค่า ประวัติ SET ธง ข้อความ หลักฐาน (ใช้แทนการเปิดใบ JSON)
  *   npm run queue -- ship --batch "SYM…"    postcheck → verify ครั้งเดียว → commit รายหุ้น → push ครั้งเดียว
  *   npm run queue -- status                 X/Y push แล้ว / รอ push / ยังไม่เริ่ม
  * สิ่งที่ยังต้องทำเอง (script พิมพ์บอกทุกครั้ง): แนวทางหุ้นยาก · spawn worker · ยืนยันเพิกถอน · ชั้น 0 valuation · publish/skip
@@ -27,7 +29,8 @@ const usage = `ใช้: npm run queue -- <คำสั่ง> [ตัวเล
   ship --batch "SYM SYM…" [--no-push]
   news "SYM SYM…" [--since YYYY-MM-DD] [--jobs N] [--force] [--print --dir <โฟลเดอร์>]
   fast "SYM SYM…" [--jobs N] [--no-news] [--force] [--model id]
-  full "SYM SYM…" [--jobs N] [--reason "…"] [--force] [--classic] [--model id]
+  full "SYM SYM…" [--jobs N] [--reason "…"] [--force] [--classic] [--check] [--model id]
+  brief "SYM SYM…"
   ship --migrate "SYM SYM…" [--no-push]
   prep <SYM> [--mode NEW|UPDATE|UPDATE-LIGHT] [--brand "#hex"] [--median-spec SYM:TICKER] [--th] [--light-rule new|legacy]
   postcheck <SYM>
@@ -103,8 +106,10 @@ const jobs = () => { const n = val('--jobs') == null ? 6 : +val('--jobs'); if (!
       if (rows.some((r) => !r.ok)) process.exitCode = 1;
       break;
     }
+    case 'brief': for (const s of list()) console.log(require('./queue/brief.js').brief(s)); break;
     case 'fast': case 'full': {
-      const rows = await require('./queue/fast.js').fast(list(), { mode: cmd, jobs: jobs(), noNews: has('--no-news'), force: has('--force'), classic: has('--classic'), model: val('--model') || undefined, reason: val('--reason') });
+      if (has('--check') && (cmd !== 'full' || has('--classic'))) throw new Error('--check ใช้กับ full แบบปกติเท่านั้น');
+      const rows = await require('./queue/fast.js').fast(list(), { mode: cmd, jobs: jobs(), noNews: has('--no-news'), force: has('--force'), classic: has('--classic'), check: has('--check'), model: val('--model') || undefined, reason: val('--reason') });
       if (rows.some((r) => r.status === 'FAIL')) process.exitCode = 1;
       break;
     }

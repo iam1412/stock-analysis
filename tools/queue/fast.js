@@ -402,7 +402,8 @@ async function one(sym, o) {
     HISTORY.apply(pack, news, today);
     if (pack.pbvWindow && !isNum(rolledDraft.fundamentals.bvps) && isNum(bvps)) { rolledDraft.fundamentals.bvps = bvps; rolled.changed.push(`bvps: - → ${bvps}`); }
   }
-  const noAnchor = lean && AUDIT.noAnchor(rolledDraft, pack);
+  const bare = o.check && doc.region === 'TH' && !news?.history?.length;   // คัดหุ้นก่อนค้น: ยังไม่มีประวัติจาก SET ≠ วัดไม่ได้
+  const noAnchor = lean && !bare && AUDIT.noAnchor(rolledDraft, pack);
   if (noAnchor) return end('REVIEW', noAnchor, ref);
   if (lean && doc.region === 'TH') {
     const rows = await (o.loadQuarters || QUARTERS.load)(sym).catch(() => null), split = QUARTERS.conflict(rows, pack.ttm.netIncome, today);
@@ -419,7 +420,11 @@ async function one(sym, o) {
   const draft = prepared.doc;
   const preparedView = viewOf({ ...draft, market }, seeds);
   if (mode === 'fast' && !preparedView) return end('FULL', 'คำนวณจากร่างที่เตรียมแล้วไม่ได้');
-  let plan = null;
+  let plan = null, prior = null;
+  if (lean && doc.region === 'TH' && preparedView) {
+    const far = HISTORY.unmeasured(pack, news, preparedView.sm.mos);
+    if (far) return end('REVIEW', far, ref);
+  }
   if (lean) {
     const dealt = LEAN.postDeal(pack, news);
     const flow = !dealt && doc.currency === 'USD' && draft.legs.some((l) => l.method === 'dcf') ? FCFF.combine(await (o.loadFlow || FCFF.load)(sym, sec), LEAN.fcfRow(pack)) : null;
@@ -429,6 +434,7 @@ async function one(sym, o) {
     if (rate && beta != null) rate.note = rate.note.replace('เบตาสมมติ', pack.beta ? 'เบตา 5 ปี (Yahoo, StockAnalysis)' : 'เบตาจากแหล่งที่ค้นยืนยัน');
     r.key = holdKey(rolledDraft, pack, news, sec, [model, o.effort, o.auditModel, o.auditEffort, flow, rate?.r]); r.px = market.px;
     let prev = null; if (reviewDir) try { prev = JSON.parse(fs.readFileSync(path.join(reviewDir, sym + '.json'), 'utf8')); } catch (_) { /* ไม่เคยพัก */ }
+    prior = prev?.status === 'REVIEW' ? prev.why?.[0] : null;
     const same = heldBefore(prev, r.key, market.px);
     if (same) return end('REVIEW', `ข้อมูลเดิมกับรอบที่พักไว้ ไม่เรียก AI ซ้ำ: ${same}`, { ...ref, repeat: true });
     const own = LEAN.owned({ ...based, market }, pack, { sec, flow, rate, today, label: LABEL[model] || model, beta, recast: NEWS.checked(news, 'recast') });
@@ -439,6 +445,7 @@ async function one(sym, o) {
     const args = { dealt, pack, ref, rate, flow, rolled: [...rolled.changed, ...anchored.changed, ...own.filter((x) => own.ke != null && x.value === Math.round(own.ke * 10) / 10 && /inputs\.r$/.test(x.path)).map((x) => `${x.path} = ${x.value} set by code: old rate was over 1.5 points below CAPM cost of equity`)], reasons: reasons.join('; ') || o.reason, news, secLine: SEC.line(sec) };
     plan = { start, own, rate, args, ...LEAN.firstInput({ ...args, doc: full, view: viewOf(full, seeds), must }) };
   }
+  if (o.check) return end('READY', [...(bare ? ['รอประวัติสิ้นปีจาก SET'] : []), ...(prior ? [`รอบก่อนพัก: ${prior}`] : [])], { ...ref, mos: preparedView?.sm.mos });
   const context = mode === 'fast' ? fastContext(draft, pack, rolled, preparedView, ref, market, news, sec) : null;
   const base = plan ? plan.full : context ? `${context.base}\nPROSE (patch paths and current text)\n${JSON.stringify(context.prose)}` : `REPORT\n${JSON.stringify(draft)}\n\nROLLED\n${rolled.changed.join('\n') || '-'}\nFV old ${ref.old ? ref.old.toFixed(2) : '?'} · after roll ${ref.mech ? ref.mech.toFixed(2) : '?'} · price ${market.px} (${market.priceDate})\n\nTOKENS (now)\n${preparedView ? tokenList(preparedView) : '-'}\n\n${mode === 'full' ? `REASONS\n${reasons.join('; ') || o.reason || '-'}\n\n` : ''}NEWS\n${news ? JSON.stringify(news) : 'none collected'}\n\nDATA\n${pack.text}${SEC.line(sec)}`;
   const count = (a) => {
@@ -523,7 +530,7 @@ async function fast(syms, o) {
       S.update(s, { checkedAt: x.checkedAt, checkedAnalysisDate: x.checkedAnalysisDate });
     }
     if (!o.reportsDir && x.status === 'SAVED') fs.rmSync(path.join(S.DIR, 'review', s + '.json'), { force: true });   // บันทึกแล้ว ร่างที่เคยพักไว้หมดความหมาย
-    if (!o.reportsDir && x.status === 'REVIEW' && !x.repeat) { const d = path.join(S.DIR, 'review'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, s + '.json'), JSON.stringify(x, null, 1) + '\n'); }
+    if (!o.reportsDir && !o.check && x.status === 'REVIEW' && !x.repeat) { const d = path.join(S.DIR, 'review'); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, s + '.json'), JSON.stringify(x, null, 1) + '\n'); }
     console.log(`${x.status.padEnd(6)} ${s}${x.fv ? ` FV ${x.fv.toFixed(2)}` : ''} · ${x.cost} หน่วย · ${Math.round(x.sec)} วิ${x.why.length ? ' · ' + x.why.join(' · ') : ''}`); return x; });
   const by = (k) => rows.filter((x) => x.status === k).map((x) => x.sym);
   const usage = rows.reduce((sum, row) => {
@@ -532,6 +539,7 @@ async function fast(syms, o) {
   }, { in: 0, cw: 0, cr: 0, out: 0 });
   console.log(`Token · input ${usage.in} · cache write ${usage.cw} · cache read ${usage.cr} · output ${usage.out} · บันทึกด้วยกฎ ${rows.filter((row) => row.mechanical).length}`);
   console.log(`\nบันทึก ${by('SAVED').length} · ต้องใช้โหมดเต็ม ${by('FULL').length} · ไม่มีอะไรใหม่ ${by('SKIP').length} · พักไว้ (ใบเดิมอยู่ต่อ) ${by('REVIEW').length} · ล้ม ${by('FAIL').length}`);
+  if (o.check) { console.log(`คัดก่อนเรียก AI (ไม่บันทึกอะไร) · พร้อม ${by('READY').length}: ${by('READY').join(' ') || '-'}`); return rows; }
   if (by('FULL').length) console.log(`ต่อไป: npm run queue -- full "${by('FULL').join(' ')}"`);
   if (by('SAVED').length && !o.reportsDir) console.log(`ต่อไป: npm run queue -- ship --batch "${by('SAVED').join(' ')}"`);
   if (by('REVIEW').length && !o.reportsDir) console.log(`งานต่อของเอเจนต์ (NEED_WEB → Bot Search แล้วรันใหม่ · DEAL → deals.json · อื่น ๆ อ่านร่างแล้วแก้เอง): ${path.relative(ROOT, path.join(S.DIR, 'review'))}/<SYM>.json`);

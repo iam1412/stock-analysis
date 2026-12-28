@@ -4,7 +4,7 @@ const VALUE_FLAGS = new Set(['--mode', '--brand', '--median-spec', '--tags', '--
  *  ★ แตก `--flag=value` **เฉพาะ flag ใน VALUE_FLAGS** — boolean flag ที่พิมพ์ `--force=true` เคยถูกแตกเป็น
  *    ['--force','true'] แล้ว 'true' กลายเป็น positional ตัวแรก ⇒ `ship --force=true AAPL` ไป ship หุ้นชื่อ "TRUE"
  *    (AAPL ตกไปเป็น positional ที่สอง) · ตอนนี้ล้มทันทีพร้อมบอกว่า flag นี้ไม่รับค่า */
-const BOOL_FLAGS = new Set(['--allow-dirty', '--allow-intraday', '--classic', '--force', '--no-age', '--no-news', '--no-patch', '--no-push', '--prepatch', '--print', '--th']);
+const BOOL_FLAGS = new Set(['--allow-dirty', '--allow-intraday', '--check', '--classic', '--force', '--no-age', '--no-news', '--no-patch', '--no-push', '--prepatch', '--print', '--th']);
 function parseArgs(argv) {
   const a = argv.flatMap((x) => {
     const m = /^(--[a-z-]+)=/.exec(x);
