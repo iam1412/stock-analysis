@@ -1000,6 +1000,20 @@ ok(U.commitBody([], []) === '', 'commitBody: ว่างเมื่อไม�
   const seeds = JSON.parse(fs.readFileSync(tmpSeeds, 'utf8'));
   ok(seeds.ZZTESTA && seeds.ZZTESTB, 'pick-brand ขนาน: ได้ทั้ง 2 entry (ไม่มี entry ทับหาย)', (r.stdout || '').slice(-400));
   ok(seeds.ZZTESTA && seeds.ZZTESTB && seeds.ZZTESTA !== seeds.ZZTESTB, 'pick-brand ขนาน: --auto สลับเฉดให้ตัวที่มาทีหลัง (เห็นสีของอีกตัวเพราะอ่านใต้ lock)', (r.stdout || '').slice(-400));
+  // วงสีเต็ม: ทุกเฉดถูกใช้แล้ว --auto ต้องได้สีโทนแบรนด์ ไม่ exit 1 (หุ้นใหม่ค้างที่ขั้นสี) · ไม่มี --auto ยัง exit 1 เหมือนเดิม
+  {
+    const { hslToHex, hexToHsl } = require('../tools/brandtheme.js');
+    const full = {};
+    for (let h = 0; h < 360; h += 2) for (let s = 55; s <= 85; s += 5) full[`F${h}X${s}`] = hslToHex(h, s, 45);
+    fs.writeFileSync(tmpSeeds, JSON.stringify(full));
+    const run = (...a) => cp.spawnSync(process.execPath, [script, 'ZZFULL', '#c8102e', ...a], { cwd: path.join(__dirname, '..'), env, encoding: 'utf8' });
+    const strict = run();
+    ok(strict.status === 1 && !JSON.parse(fs.readFileSync(tmpSeeds, 'utf8')).ZZFULL, 'pick-brand วงสีเต็ม: ไม่มี --auto → exit 1 ไม่เขียน');
+    const a = run('--auto');
+    const got = JSON.parse(fs.readFileSync(tmpSeeds, 'utf8')).ZZFULL;
+    const dh = got ? Math.abs(((hexToHsl(got)[0] - hexToHsl('#c8102e')[0] + 540) % 360) - 180) : 999;
+    ok(a.status === 0 && dh <= 13 && !Object.values(full).includes(got), 'pick-brand วงสีเต็ม: --auto → เฉดใกล้แบรนด์ ไม่ซ้ำเป๊ะ', `${got} dh=${dh} ${a.stderr}`);
+  }
   ok(fs.readFileSync(realSeeds, 'utf8') === before, 'pick-brand ขนาน: seeds.json จริงไม่ถูกแตะ');
 }
 

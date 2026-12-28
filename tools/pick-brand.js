@@ -9,6 +9,7 @@
  *
  * ใช้:  node tools/pick-brand.js <SYMBOL> "#rrggbb" [--auto] [--force]
  *   --auto  = ถ้าชน ให้รับเฉดว่างที่ใกล้แบรนด์สุดแทนอัตโนมัติ (จบใน call เดียว — default สำหรับ worker)
+ *             ไม่เหลือเฉดว่างเลย → ใช้เฉดใกล้แบรนด์ (hue ±12°) ที่ห่างจากสีเดิมมากสุด แล้วจบปกติ (หุ้นใหม่ต้องไม่ค้างที่ขั้นสี)
  *   --force = ยอมสีชน (เฉพาะแบรนด์ร่วมจริง เช่น TSM/STM แดงเดียวกัน) หรือเปลี่ยน seed เดิมของหุ้นที่มีอยู่แล้ว
  */
 const fs = require('fs');
@@ -55,7 +56,7 @@ const collide = (h) => {
 // (lightness accent ตายตัว 52 ใน makeTheme) → ปรับ lightness ของ seed ไม่ช่วยคลายชนเลย
 // จึงไล่ sat ± ก่อน (คง hue แบรนด์เป๊ะ) แล้วค่อย hue ±ทีละ 3° · เก็บเฉพาะตัวที่ไม่ชนใคร
 // และไม่ชนกันเองในลิสต์ข้อเสนอ
-function freeShades(baseHex, wanted) {
+function shadeCands(baseHex) {
   const [h0, s0, l0] = hexToHsl(baseHex);
   const cands = [];
   const seen = new Set();
@@ -71,8 +72,11 @@ function freeShades(baseHex, wanted) {
     }
   }
   cands.sort((a, b) => Math.abs(a.dh) - Math.abs(b.dh) || Math.abs(a.ds) - Math.abs(b.ds));
+  return cands;
+}
+function freeShades(baseHex, wanted) {
   const out = [];
-  for (const c of cands) {
+  for (const c of shadeCands(baseHex)) {
     if (collide(c.hex)) continue;
     const acc = makeTheme(c.hex).accent;
     if (out.some((o) => rgbDist(acc, o.acc) <= 12)) continue;
@@ -80,6 +84,19 @@ function freeShades(baseHex, wanted) {
     if (out.length >= wanted) break;
   }
   return out;
+}
+
+// วงสีเต็ม (วัด 29 ธ.ค. 69: 264 seed → ไม่เหลือ accent ที่ห่างเกิน 12 เลย) → ยอมใกล้กัน แต่คงโทนแบรนด์ hue ±12°
+// และเลือกตัวที่ห่างจากเพื่อนบ้านใกล้สุดมากที่สุด · เท่ากัน = ตัวที่ใกล้แบรนด์กว่า (cands เรียงไว้แล้ว)
+function leastCrowded(baseHex) {
+  let best = null;
+  for (const c of [{ hex: baseHex, dh: 0, ds: 0 }, ...shadeCands(baseHex)]) {
+    if (Math.abs(c.dh) > 12 || usedHex.has(c.hex)) continue;
+    const acc = makeTheme(c.hex).accent;
+    const gap = Math.min(...usedAccents.map((a) => rgbDist(acc, a)));
+    if (!best || gap > best.gap) best = { ...c, gap };
+  }
+  return best;
 }
 
 const near = [];
@@ -93,6 +110,10 @@ if (near.length && !force) {
   if (auto && sugg.length) {
     autoNote = ` (--auto: ${hex} ชน ${near.join(', ')} → ใช้เฉดว่างใกล้สุด ${fmt(sugg[0])} แทน)`;
     hex = sugg[0].hex;
+  } else if (auto && leastCrowded(hex)) {
+    const c = leastCrowded(hex);
+    autoNote = ` (--auto: ไม่เหลือเฉดว่าง → ใช้เฉดใกล้แบรนด์ที่ซ้ำน้อยสุด ${fmt(c)} · ห่างสีใกล้สุด ${c.gap.toFixed(1)})`;
+    hex = c.hex;
   } else {
     console.error(`✗ ${hex} ชน/ใกล้เคียง seed เดิม: ${near.join(', ')}`);
     if (sugg.length) {
