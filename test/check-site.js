@@ -38,17 +38,14 @@ const CONTAINER_TAGS = ['html', 'head', 'body', 'script', 'style', 'footer', 'sv
 // ---- รายชื่อไฟล์ .html ทั้งหมดใน dist/ ระดับราก + dist/tag/ (ใช้เฉพาะสแกนที่ต้องมองทั้งเว็บ เช่น dead-link/security/structure) ----
 // ★ ไม่ใช่ตัวเดียวกับ coverage check (main ข้อ 1) ซึ่งต้องมองเฉพาะไฟล์ระดับรากเป็น "รายงาน" เท่านั้น —
 //   ห้ามเอาไปแทนที่ fs.readdirSync(DIST) ตรงนั้น ไม่งั้นหน้า tag จะถูกนับเป็นรายงานค้าง (คนละชั้นกับ scan นี้)
+const SUB_DIRS = ['tag', 'all', 'rank', 'info'];   // หน้าที่ไม่ใช่รายงาน (ไม่อยู่รากของ dist)
 function listDistHtmlFiles(distDir) {
   const root = fs.readdirSync(distDir).filter((f) => /\.html$/i.test(f)).map((f) => ({ rel: f, abs: path.join(distDir, f) }));
-  const tagDir = path.join(distDir, 'tag');
-  const tag = fs.existsSync(tagDir)
-    ? fs.readdirSync(tagDir).filter((f) => /\.html$/i.test(f)).map((f) => ({ rel: 'tag/' + f, abs: path.join(tagDir, f) }))
-    : [];
-  const allDir = path.join(distDir, 'all');
-  const all = fs.existsSync(allDir)
-    ? fs.readdirSync(allDir).filter((f) => /\.html$/i.test(f)).map((f) => ({ rel: 'all/' + f, abs: path.join(allDir, f) }))
-    : [];
-  return [...root, ...tag, ...all];
+  const sub = SUB_DIRS.flatMap((d) => {
+    const dir = path.join(distDir, d);
+    return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.html$/i.test(f)).map((f) => ({ rel: d + '/' + f, abs: path.join(dir, f) })) : [];
+  });
+  return [...root, ...sub];
 }
 
 // ---- security + structure (รันกับทุกไฟล์ใน dist รวม index.html) ----
@@ -315,7 +312,6 @@ function checkTagPages(DIST) {
     const html = fs.readFileSync(path.join(tagDir, s + '.html'), 'utf8');
     if (!new RegExp(`<link rel="canonical" href="https://[^"]+/tag/${s}">`).test(html)) r.errors.push(`tag/${s}: canonical ไม่ถูกต้อง`);
     if (!/property="og:title"/.test(html)) r.errors.push(`tag/${s}: ไม่มี og:title`);
-    if (!inMap.has(s)) r.errors.push(`tag/${s}: ไม่อยู่ใน sitemap.xml`);
   }
   const dupMap = [...sitemap.matchAll(/<loc>[^<]*\/tag\/([a-z0-9-]+)<\/loc>/g)].map((m) => m[1]);
   if (dupMap.length !== new Set(dupMap).size) r.errors.push('sitemap.xml: URL หน้า tag ซ้ำ');
@@ -454,6 +450,50 @@ function checkSharedCssScope(DIST) {
   return r;
 }
 
+// ---- ข้อมูลที่ Google อ่าน (29 ธ.ค. 2569): title/description/canonical ไม่ซ้ำ · JSON-LD ใช้ได้ · sitemap ตรงกับ noindex · ลิงก์ไม่ตาย ----
+function checkSeo(DIST) {
+  const r = { errors: [], warnings: [] };
+  const O = 'https://gaohoon.com', files = listDistHtmlFiles(DIST);
+  const urlOf = (rel) => (rel === 'index.html' ? '/' : '/' + sym(rel).split('/').map(encodeURIComponent).join('/'));
+  const pages = new Set(files.map((f) => urlOf(f.rel)));
+  const sm = path.join(DIST, 'sitemap.xml');
+  const locs = fs.existsSync(sm) ? [...fs.readFileSync(sm, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]) : [];
+  const inMap = new Set(locs);
+  if (inMap.size !== locs.length) r.errors.push('sitemap.xml: มี URL ซ้ำ');
+  for (const u of inMap) if (!u.startsWith(O + '/') || !pages.has(u.slice(O.length))) r.errors.push(`sitemap.xml: ${u} ไม่มีหน้าจริง`);
+  for (const f of ['favicon.ico', 'static/icon.svg', 'static/icon-192.png', 'static/icon-512.png', 'static/apple-touch-icon.png']) if (!fs.existsSync(path.join(DIST, f))) r.errors.push(`ไม่มีไอคอน dist/${f}`);
+  const seen = { title: new Map(), description: new Map() };
+  for (const file of files) {
+    const html = fs.readFileSync(file.abs, 'utf8'), url = urlOf(file.rel), err = (m) => r.errors.push(`${file.rel}: ${m}`);
+    const got = { title: grab(/<title>([^<]*)<\/title>/i, html), description: grab(/<meta name="description" content="([^"]*)"/, html) };
+    for (const k of Object.keys(got)) {
+      if (!got[k] || !got[k].trim()) { err(`ไม่มี ${k}`); continue; }
+      if (seen[k].has(got[k])) err(`${k} ซ้ำกับ ${seen[k].get(got[k])}`);
+      seen[k].set(got[k], file.rel);
+    }
+    if (/Dashboard/.test(got.title || '')) err('title ยังเป็นแบบเดิม (Dashboard)');
+    if (/undefined|NaN|\{\{/.test(`${got.title}${got.description}`)) err('title/description มีค่าที่แทนไม่สำเร็จ');
+    const canon = [...html.matchAll(/<link rel="canonical" href="([^"]*)"/g)].map((m) => m[1]);
+    if (canon.length !== 1 || canon[0] !== O + url) err(`canonical ต้องเป็น ${O + url} อันเดียว`);
+    if (!html.includes('rel="icon"')) err('ไม่มี <link rel="icon">');
+    const noindex = /<meta name="robots" content="noindex/.test(html);
+    if (noindex === inMap.has(O + url)) err(noindex ? 'เป็น noindex แต่อยู่ใน sitemap.xml' : 'ไม่อยู่ใน sitemap.xml');
+    const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    if (ld.length !== 1) err(`ต้องมี JSON-LD 1 ก้อน (พบ ${ld.length})`);
+    for (const m of ld) {
+      try {
+        const g = JSON.parse(m[1])['@graph'];
+        const bc = g.find((x) => x['@type'] === 'BreadcrumbList');
+        if (url !== '/' && (!bc || bc.itemListElement[bc.itemListElement.length - 1].item !== O + url)) err('BreadcrumbList ไม่จบที่หน้าตัวเอง');
+        for (const c of bc ? bc.itemListElement : []) if (!pages.has(c.item.slice(O.length))) err(`BreadcrumbList ชี้หน้าที่ไม่มี: ${c.item}`);
+      } catch (e) { err(`JSON-LD ใช้ไม่ได้: ${e.message}`); }
+    }
+    const body = html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+    for (const m of body.matchAll(/<a\b[^>]*href="(\/[^"?#]*)["?#]/g)) if (!pages.has(m[1])) err(`ลิงก์ ${m[1]} ไม่มีหน้าปลายทาง`);
+  }
+  return r;
+}
+
 function main() {
   if (!fs.existsSync(DIST)) { console.error('❌ ไม่พบ dist/ — รัน `node build.js` ก่อน'); process.exit(1); }
 
@@ -504,6 +544,7 @@ function main() {
   add('site (tag pages)', checkTagPages(DIST));
   if (indexHtml) add('site (internal links)', checkInternalLinks(DIST, distSyms));
   add('site (shared css scope)', checkSharedCssScope(DIST));
+  if (indexHtml) add('site (seo)', checkSeo(DIST));
 
   // 1.5) metric บนการ์ด index = stock-meta ของ report (build wiring ถูกต้อง)
   if (indexHtml) add('site (metric cards)', checkMetricsCards(indexHtml, DIST, distSyms));
@@ -516,8 +557,7 @@ function main() {
   for (const file of listDistHtmlFiles(DIST).sort((a, b) => a.rel.localeCompare(b.rel))) {
     const html = fs.readFileSync(file.abs, 'utf8');
     const isIndex = file.rel.toLowerCase() === 'index.html';
-    const isTag = file.rel.toLowerCase().startsWith('tag/');
-    const isReport = !isIndex && !isTag && !file.rel.startsWith('all/');
+    const isReport = !isIndex && !file.rel.includes('/');
     const ss = checkSecurityStructure(html, file.rel, isReport);
     let rr = { errors: [], warnings: [] };
     if (isReport) {
@@ -545,4 +585,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { checkSecurityStructure, checkRender, checkModelCredit, checkMetricsCards, checkTaBundle, checkTagPages, checkInternalLinks };
+module.exports = { checkSecurityStructure, checkRender, checkModelCredit, checkMetricsCards, checkTaBundle, checkTagPages, checkInternalLinks, checkSeo };

@@ -413,7 +413,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(h.includes('<a href="/BBB"><b>BBB</b> B &amp; Co</a>') && h.includes('href="/all/us"') && h.indexOf('relstk"') < h.indexOf('<footer>'), 'injectRelatedStocks: ลิงก์ /<SYM> escape ชื่อ วางก่อน footer');
   ok(b.injectRelatedStocks(h, [{ symbol: 'BBB', name: 'B' }], all) === h, 'injectRelatedStocks: เรียกซ้ำไม่เพิ่ม');
   const sm = b.injectShareMeta(page, { symbol: 'BBB', name: 'B Co (BBB)', title: 't', updated: '2026-01-01' });
-  ok(!sm.includes('(BBB) (BBB)') && sm.includes('B Co (BBB)'), 'injectShareMeta: description ไม่ใส่ชื่อย่อซ้ำ');
+  ok(sm.includes('<title>หุ้น BBB B Co: มูลค่าเหมาะสม จุดเข้าซื้อ | กาวหุ้น</title>') && (sm.match(/<title>/g) || []).length === 1, 'injectShareMeta: แทน title เดิม ชื่อย่อไม่ซ้ำ');
 
   const CS = require('./check-site.js'), F = require('fs'), P = require('path');
   const tmp = F.mkdtempSync(P.join(require('os').tmpdir(), 'links-'));
@@ -544,6 +544,30 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const src = fsx.readFileSync(px.join(__dirname, '..', 'build.js'), 'utf8');
   ok(/const\s*\{[^}]*\bmigratedFrom\b[^}]*\}\s*=\s*loadReportSource\(REPORTS_DIR/.test(src), 'build loop destructures migratedFrom from loadReportSource');
   ok(/const updated = updatedFor\(old,\s*h,\s*migratedFrom,\s*nowISO\)/.test(src), 'build loop computes updated via updatedFor(old, h, migratedFrom, nowISO)');
+}
+
+// ── site-pages: title/description/JSON-LD/หน้ารวม (29 ธ.ค. 2569) ──
+{
+  const S = require('../tools/site-pages.js');
+  const mk = (symbol, name, metrics, extra) => ({ symbol, name, desc: 'ธุรกิจตัวอย่าง', updated: '2026-01-01', metrics, quote: { price: 80, fairValue: 100, currency: 'THB' }, ...extra });
+  ok(S.shortName('ปตท. — PTT Public Company Limited (PTT)', 'PTT') === 'ปตท.', 'shortName: เอาส่วนหน้า —');
+  ok(S.shortName('วิเคราะห์หุ้น MTC — เมืองไทย แคปปิตอล (MTC)', 'MTC') === 'เมืองไทย แคปปิตอล', 'shortName: ส่วนหน้าเป็นชื่อย่อ → เอาส่วนหลัง');
+  ok(S.stockLabel({ symbol: 'MFEC', name: 'MFEC PCL (MFEC)' }) === 'MFEC PCL', 'stockLabel: ชื่อย่อไม่ซ้ำ');
+  const a = mk('AAA', 'A Co (AAA)', { market: 'TH', mos: 20, pe: 10, dividendYield: 5 });
+  ok(/฿100\.00 เทียบราคา ฿80\.00 \(MOS 20%\)/.test(S.reportDesc(a)), 'reportDesc: มูลค่า ราคา MOS');
+  const d = mk('DDD', 'D Co (DDD)', { market: 'TH', mos: null, dividendYield: 50 }, { deal: true });
+  ok(!/MOS|จุดเข้าซื้อ/.test(S.reportTitle(d) + S.reportDesc(d)), 'หุ้นมีดีล: title/description ไม่พูดถึง MOS/จุดเข้าซื้อ');
+  ok(!/undefined|NaN/.test(S.reportDesc({ symbol: 'X', name: 'X' })), 'reportDesc: ข้อมูลไม่ครบไม่หลุด undefined');
+  ok(S.clip('ก ข • ค ง • จ', 8) === 'ก ข' || S.clip('abc def • ghi jkl', 12) === 'abc def', 'clip: ตัดที่ •');
+  ok(!S.ldScript([{ name: '</script><b>' }]).slice(0, -9).includes('</script>'), 'ldScript: ปิด </script> ก่อนเวลาไม่ได้');
+  const rs = [1, 2, 3, 4, 5, 6].map((i) => mk('T' + i, 'T' + i + ' Co', { market: 'TH', mos: i * 5, dividendYield: i, pe: i === 1 ? -3 : i }));
+  const rp = S.rankPages([...rs, d]);
+  ok(rp.length === 2 && rp[0].items[0].symbol === 'T6' && !rp.some((p) => p.items.includes(d)), 'rankPages: เรียงมากไปน้อย ไม่รวมหุ้นมีดีล ข้ามตลาดที่มีไม่ถึง 5 ตัว');
+  const ts = S.tagSummary([...rs, d]);
+  ok(ts.n === 7 && ts.mosN === 6 && ts.under === 6 && ts.peN === 5 && ts.pe === 4 && ts.top[0].symbol === 'T6', 'tagSummary: ค่ากลาง P/E นับเฉพาะตัวที่มีกำไร');
+  const pg = '<html><head><title>t</title></head><body><header>x</header></body></html>';
+  const tr = b.injectTrail(pg, a, { href: '/all/th', label: 'หุ้นไทยทั้งหมด' });
+  ok(tr.indexOf('class="trail"') < tr.indexOf('<header>') && /application\/ld\+json/.test(tr) && b.injectTrail(tr, a, { href: '/', label: '' }) === tr, 'injectTrail: อยู่เหนือ header มี JSON-LD เรียกซ้ำไม่เพิ่ม');
 }
 
 console.log('\n' + '─'.repeat(50));
