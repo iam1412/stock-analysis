@@ -291,7 +291,7 @@ function checkTagPages(DIST) {
     const inGroup = new Map();
     for (const f of pages) {
       const html = fs.readFileSync(path.join(dir, f), 'utf8');
-      const lists = [...html.matchAll(/<ul class="stk">([\s\S]*?)<\/ul>/g)].map((m) => m[1]).join('');
+      const lists = [...html.matchAll(/<div class="rwrap slist">([\s\S]*?)<\/div>/g)].map((m) => m[1]).join('');
       for (const m of lists.matchAll(/href="\/([^"\/?#]+)"/g)) { const s = decodeURIComponent(m[1]); if (!inGroup.has(s)) inGroup.set(s, []); inGroup.get(s).push(sym(f)); }
     }
     for (const f of rootFiles) {

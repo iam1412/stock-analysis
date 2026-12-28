@@ -226,6 +226,104 @@ function rankTable(p) {
     }).join('\n') + '\n</tbody></table></div>';
 }
 
+// ตารางรายชื่อหุ้น (หน้า /all/<ตลาด> และหน้าหมวด) · หุ้นมีดีลค้างไม่แสดงมูลค่า/MOS เหมือนในรายงาน
+function listTable(rs) {
+  const td = (v, f) => `<td class="num">${v == null ? '—' : f(v)}</td>`;
+  return `<div class="rwrap slist"><table class="rtab"><thead><tr><th>หุ้น</th><th class="num">ราคา</th><th class="num">มูลค่าเหมาะสม</th><th class="num">MOS</th><th class="num">P/E</th><th class="num">ปันผล</th></tr></thead><tbody>\n` +
+    rs.map((r) => {
+      const m = r.metrics || {}, q = r.quote || {}, pe = num(m.pe), M = (v) => esc(money(v, q.currency));
+      return `<tr><td><a href="${symHref(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r.name, r.symbol))}</a></td>` +
+        td(num(q.price), M) + td(r.deal ? null : num(q.fairValue), M) + td(r.deal ? null : num(m.mos), pct) + td(pe > 0 ? pe : null, r2) + td(num(m.dividendYield), pct) + '</tr>';
+    }).join('\n') + '\n</tbody></table></div>';
+}
+
+// ── หน้าอธิบายพื้นฐาน 4 เรื่อง ───────────────────────────────────────
+// ความรู้ทั่วไป + ค่ากลางจริงจากรายงานในเว็บ (คำนวณตอน build) — ตัวอย่างสมมติเขียนกำกับว่า "สมมติ" ทุกที่
+function learnPages(reports) {
+  const mid = (k, mk, all) => { const a = reports.filter((r) => !r.deal && r.metrics && r.metrics.market === mk).map((r) => num(r.metrics[k])).filter((v) => v != null && (all || v > 0)); return a.length >= 5 ? { v: median(a), n: a.length } : null; };
+  const now = (k, f, what, all) => {
+    const t = mid(k, 'TH', all), u = mid(k, 'US', all), bits = [t && `หุ้นไทย <b>${f(t.v)}</b> (${t.n} ตัว)`, u && `หุ้นสหรัฐ <b>${f(u.v)}</b> (${u.n} ตัว)`].filter(Boolean);
+    return bits.length ? `<h2>ค่ากลางในเว็บตอนนี้</h2>\n<p>${what}: ${bits.join(' และ')} นับเฉพาะหุ้นที่มีรายงานในเว็บ จึงไม่ใช่ค่ากลางของทั้งตลาด</p>` : '';
+  };
+  const x = (v) => r2(v) + ' เท่า';
+  const pages = [
+    {
+      slug: 'pe', rank: 'low-pe', label: 'P/E คืออะไร', title: 'P/E คืออะไร ดูอย่างไรว่าหุ้นถูกหรือแพง',
+      desc: 'P/E คือราคาหุ้นเทียบกำไรต่อหุ้น อธิบายวิธีคิด วิธีเทียบ และกรณีที่ P/E ต่ำหลอกตา พร้อมค่ากลางของหุ้นไทยและหุ้นสหรัฐในเว็บ',
+      lead: 'P/E บอกว่าเราจ่ายกี่บาทเพื่อกำไร 1 บาทต่อปีของบริษัท',
+      body: `<h2>วิธีคิด</h2>
+<p><b>P/E = ราคาหุ้น ÷ กำไรต่อหุ้น (EPS)</b> สมมติราคา 50 บาท กำไรต่อหุ้น 5 บาท จะได้ P/E 10 เท่า</p>
+${now('pe', x, 'ค่ากลาง P/E ของบริษัทที่มีกำไร')}
+<h2>เทียบกับอะไรดี</h2>
+<ul>
+<li><b>อดีตของบริษัทเอง</b> เทียบกับค่ากลางหลายปี ช่วยบอกว่าตลาดให้ราคาสูงกว่าปกติหรือไม่</li>
+<li><b>บริษัทในธุรกิจเดียวกัน</b> ธุรกิจที่โตเร็วมักมี P/E สูงกว่าธุรกิจที่โตช้า จึงไม่ควรเทียบข้ามธุรกิจ</li>
+</ul>
+<h2>เมื่อไรที่ P/E หลอกตา</h2>
+<ul>
+<li>กำไรปีนั้นมีรายการพิเศษ เช่น ขายสินทรัพย์ ทำให้ P/E ต่ำชั่วคราว</li>
+<li>ธุรกิจขึ้นลงตามรอบ P/E มักต่ำตอนกำไรสูงสุด ซึ่งอาจเป็นช่วงที่กำไรกำลังจะลดลง</li>
+<li>บริษัทขาดทุนไม่มี P/E ให้ใช้ ต้องดูตัวเลขอื่น เช่น ยอดขายหรือมูลค่าทางบัญชี</li>
+</ul>`,
+    },
+    {
+      slug: 'mos', rank: 'undervalued', label: 'MOS คืออะไร', title: 'MOS (Margin of Safety) คืออะไร คิดอย่างไร',
+      desc: 'MOS หรือส่วนเผื่อความปลอดภัย คือส่วนที่ราคาต่ำกว่ามูลค่าเหมาะสม อธิบายวิธีคิด วิธีอ่านค่าบวกและลบ และข้อจำกัด',
+      lead: 'MOS บอกว่าราคาต่ำกว่ามูลค่าที่ประเมินไว้กี่เปอร์เซ็นต์ เผื่อไว้ในกรณีที่เราประเมินผิด',
+      body: `<h2>วิธีคิด</h2>
+<p><b>MOS = 1 − (ราคา ÷ มูลค่าเหมาะสม)</b> สมมติมูลค่าเหมาะสม 100 บาท ราคา 75 บาท จะได้ MOS 25%</p>
+<h2>อ่านค่าอย่างไร</h2>
+<ul>
+<li><b>ค่าบวก</b> ราคาต่ำกว่ามูลค่าที่ประเมิน ยิ่งมากยิ่งเผื่อความผิดพลาดได้มาก</li>
+<li><b>ใกล้ 0%</b> ราคาใกล้เคียงมูลค่า แทบไม่มีส่วนเผื่อ</li>
+<li><b>ค่าลบ</b> ราคาสูงกว่ามูลค่าที่ประเมิน</li>
+</ul>
+${now('mos', pct, 'ค่ากลาง MOS ของหุ้นที่มีมูลค่าเหมาะสม', true)}
+<h2>หาราคาที่ให้ส่วนเผื่อที่ต้องการ</h2>
+<p>คูณมูลค่าเหมาะสมด้วย (1 − ส่วนเผื่อ) สมมติมูลค่า 100 บาท ต้องการส่วนเผื่อ 30% คือราคาไม่เกิน 70 บาท ในรายงานแต่ละหน้ามีเครื่องคิดเลขให้ลองใส่ราคาเอง</p>
+<h2>ข้อจำกัด</h2>
+<p>MOS แม่นเท่ากับมูลค่าเหมาะสมที่ใช้คำนวณ ถ้าสมมติฐานเรื่องกำไรหรือการเติบโตผิด MOS ก็ผิดตาม ค่าบวกสูงจึงไม่ได้แปลว่าราคาจะขึ้น อ่านที่มาของมูลค่าได้ที่ <a href="/info/method">วิธีประเมินมูลค่า</a></p>`,
+    },
+    {
+      slug: 'dividend-yield', rank: 'dividend', label: 'อัตราปันผลคืออะไร', title: 'อัตราปันผล (Dividend Yield) คืออะไร สูงแค่ไหนจึงน่าระวัง',
+      desc: 'อัตราปันผลคือเงินปันผลต่อหุ้นเทียบราคา อธิบายวิธีคิด วิธีดูว่าปันผลจ่ายต่อได้ไหม และเหตุที่ปันผลสูงอาจเป็นสัญญาณเตือน',
+      lead: 'อัตราปันผลบอกว่าเงินปันผลใน 1 ปีคิดเป็นกี่เปอร์เซ็นต์ของราคาหุ้น',
+      body: `<h2>วิธีคิด</h2>
+<p><b>อัตราปันผล = เงินปันผลต่อหุ้นใน 1 ปี ÷ ราคาหุ้น × 100</b> สมมติปันผล 2 บาท ราคา 40 บาท จะได้ 5%</p>
+${now('dividendYield', pct, 'ค่ากลางของหุ้นที่จ่ายปันผล')}
+<h2>ทำไมปันผลสูงต้องระวัง</h2>
+<ul>
+<li>ราคาที่ลดลงแรงทำให้อัตราปันผลดูสูงขึ้นเอง ทั้งที่ธุรกิจอาจแย่ลง</li>
+<li>ปันผลพิเศษครั้งเดียวไม่ได้เกิดซ้ำทุกปี</li>
+<li>อัตราที่เห็นมาจากปันผลที่จ่ายไปแล้ว ไม่ใช่คำสัญญาของปีหน้า</li>
+</ul>
+<h2>ดูอะไรประกอบ</h2>
+<ul>
+<li><b>ปันผลเทียบกำไร</b> ถ้าจ่ายมากกว่ากำไรต่อเนื่อง มักจ่ายระดับเดิมต่อได้ยาก</li>
+<li><b>กระแสเงินสด</b> ปันผลจ่ายด้วยเงินสด ไม่ใช่กำไรทางบัญชี</li>
+<li><b>ประวัติการจ่าย</b> จ่ายสม่ำเสมอผ่านปีที่ธุรกิจไม่ดีหรือไม่</li>
+</ul>`,
+    },
+    {
+      slug: 'roe', rank: 'high-roe', label: 'ROE คืออะไร', title: 'ROE คืออะไร สูงแล้วดีเสมอไหม',
+      desc: 'ROE คือกำไรสุทธิเทียบส่วนของผู้ถือหุ้น อธิบายวิธีคิด ที่มาของ ROE สูง และกรณีที่หนี้หรือการซื้อหุ้นคืนทำให้ตัวเลขดูดีเกินจริง',
+      lead: 'ROE บอกว่าบริษัทสร้างกำไรได้กี่บาทต่อปีจากเงินทุนของผู้ถือหุ้น 100 บาท',
+      body: `<h2>วิธีคิด</h2>
+<p><b>ROE = กำไรสุทธิ ÷ ส่วนของผู้ถือหุ้น × 100</b> สมมติกำไร 15 ล้านบาท ส่วนของผู้ถือหุ้น 100 ล้านบาท จะได้ 15%</p>
+${now('roe', pct, 'ค่ากลาง ROE ของหุ้นที่มีค่าเป็นบวก')}
+<h2>ROE สูงมาจากไหนได้บ้าง</h2>
+<ul>
+<li><b>กำไรต่อยอดขายสูง</b> เช่น มีแบรนด์หรือต้นทุนที่ได้เปรียบ</li>
+<li><b>ใช้สินทรัพย์คุ้ม</b> ขายได้มากโดยไม่ต้องลงทุนเพิ่มมาก</li>
+<li><b>ใช้หนี้มาก</b> ส่วนทุนเล็กลงเมื่อเทียบกับธุรกิจ ROE จึงสูงขึ้นพร้อมกับความเสี่ยง</li>
+</ul>
+<h2>เมื่อไรที่ ROE หลอกตา</h2>
+<p>บริษัทที่ซื้อหุ้นคืนต่อเนื่องหรือเคยขาดทุนสะสมอาจเหลือส่วนทุนน้อยมาก ROE จึงสูงเกิน 100% ได้ ควรดูหนี้และเทียบกับบริษัทในธุรกิจเดียวกัน</p>`,
+    },
+  ];
+  return pages.map((p) => ({ ...p, dir: 'info', href: '/info/' + p.slug }));
+}
+
 // ── หน้าเกี่ยวกับเรา / วิธีประเมิน ────────────────────────────────
 // ★ เขียนเฉพาะสิ่งที่ระบบทำจริง (README · CLAUDE.md §2 §8 §9) — เปลี่ยนกติกาเมื่อไรต้องแก้ที่นี่ด้วย
 function infoPages({ total, th, us, email }) {
@@ -313,11 +411,7 @@ ${p.body}
 `;
 }
 const PAGE_CSS = `
-  .stk{list-style:none;columns:3 280px;column-gap:28px;margin-top:22px;background:var(--card);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow)}
-  .stk li{break-inside:avoid}
-  .stk a{display:block;padding:8px 4px;color:var(--ink-2);text-decoration:none;font-size:14px;line-height:1.45;border-bottom:1px solid var(--line)}
-  .stk a:hover,.tlist a:hover,.rtab a:hover{color:#1557b0}
-  .stk b{color:var(--ink);margin-right:3px}
+  .tlist a:hover,.rtab a:hover{color:#1557b0}
   .tlist{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:22px}
   .tlist a{display:block;height:100%;background:var(--card);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);color:var(--ink-2);text-decoration:none;font-size:13.5px;line-height:1.55}
   .tlist b{display:block;color:var(--ink);font-size:15px}
@@ -327,7 +421,7 @@ const PAGE_CSS = `
   .gsec h2 a:hover{color:#1557b0}
   .gsec h2 small{font-size:13px;font-weight:500;color:var(--muted);margin-left:6px}
   .gsec>p{margin:4px 4px 0;font-size:14px;line-height:1.6;color:var(--ink-2);max-width:80ch}
-  .gsec .stk,.gsec .tlist{margin-top:12px}
+  .gsec .tlist{margin-top:12px}
   .rnote{margin:18px 4px 0;font-size:14px;line-height:1.7;color:var(--ink-2);max-width:80ch}
   .rwrap{margin-top:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow-x:auto}
   .rtab{width:100%;border-collapse:collapse;font-size:14px}
@@ -336,6 +430,9 @@ const PAGE_CSS = `
   .rtab .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .rtab th.on{color:var(--ink)}
   .rtab td:nth-child(2){min-width:170px}
+  .slist td:nth-child(2){min-width:0}
+  .slist td:first-child{min-width:170px}
+  .gsec .slist{margin-top:12px}
   .rtab a{color:var(--ink-2);text-decoration:none}
   .rtab a b{color:var(--ink)}
   .doc{margin-top:22px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:10px 30px 26px;font-size:16px;line-height:1.8;color:var(--ink-2)}
@@ -346,4 +443,4 @@ const PAGE_CSS = `
   @media(max-width:480px){.doc{padding:6px 20px 20px}}
 `;
 
-module.exports = { pageHtml, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, quickAnswers, qaHtml, rankPages, rankTable, infoPages };
+module.exports = { pageHtml, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, quickAnswers, qaHtml, rankPages, rankTable, infoPages, listTable, learnPages };
