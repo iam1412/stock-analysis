@@ -56,6 +56,7 @@ async function statementCurrency(base) {
   return null;
 }
 
+const MINOR_UNITS = { GBp: 'GBP', GBX: 'GBP', ZAc: 'ZAR', ILA: 'ILS' };   // 100 หน่วยย่อย = 1 หน่วยหลัก
 async function monthlyCloses(ticker) {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=8y&interval=1mo`;
   const r = await fetch(url, { headers: YH });
@@ -65,9 +66,12 @@ async function monthlyCloses(ticker) {
   if (!res) throw new Error(`Yahoo ไม่คืนข้อมูลราคา (${ticker})`);
   const ts = res.timestamp || [], cl = res.indicators?.quote?.[0]?.close || [];
   const out = [];
-  for (let i = 0; i < ts.length; i++) if (typeof cl[i] === 'number' && isFinite(cl[i])) out.push({ t: ts[i] * 1000, c: cl[i] });
+  // ลอนดอน/โจฮันเนสเบิร์ก/เทลอาวีฟ: Yahoo ให้ราคาเป็นหน่วยย่อย (GBp = เพนนี) แต่งบเป็นหน่วยหลัก
+  //   เจอจริง 29 ธ.ค. 69: BTI:BATS.L ได้ P/E 1,056x ทุกปีแล้วถูกตัดหมด เพราะ toUpperCase() ทำให้ GBp = GBP
+  const rawCur = res.meta && res.meta.currency ? String(res.meta.currency) : null, minor = MINOR_UNITS[rawCur];
+  for (let i = 0; i < ts.length; i++) if (typeof cl[i] === 'number' && isFinite(cl[i])) out.push({ t: ts[i] * 1000, c: minor ? cl[i] / 100 : cl[i] });
   if (out.length < 12) throw new Error(`ราคารายเดือนสั้นเกินไป (${out.length} จุด · ${ticker})`);
-  out.currency = res.meta && res.meta.currency ? String(res.meta.currency).toUpperCase() : null;
+  out.currency = minor || (rawCur ? rawCur.toUpperCase() : null);
   return out;
 }
 
@@ -153,7 +157,7 @@ function report(r) {
   }
   if (r.curErr) {
     L.push(`  ⛔ **${r.unknownCur ? 'ไม่รู้สกุลเงิน' : 'ผสมสกุลเงิน'} — ใช้ไม่ได้**: ${r.curErr}`);
-    L.push(`  ⇒ รันใหม่โดยระบุ ticker กระดานที่ใช้สกุลเดียวกับงบ เช่น \`${r.sym}:<ticker กระดานท้องถิ่น>\` (แคนาดา = .TO · ไต้หวัน = .TW)`);
+    L.push(`  ⇒ รันใหม่โดยระบุ ticker กระดานที่ใช้สกุลเดียวกับงบ เช่น \`${r.sym}:<ticker กระดานท้องถิ่น>\` (แคนาดา = .TO · ไต้หวัน = .TW · ลอนดอน = .L)`);
     return L.join('\n');
   }
   if (r.median == null) {
