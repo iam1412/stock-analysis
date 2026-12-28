@@ -8,7 +8,8 @@ const path = require('node:path');
 const { latestClosed } = require('../../tools/price-sessions.js');
 const { acquire } = require('../../tools/price-cron-data.js');
 const { stockAnalysisClose } = require('../../tools/fetch-fundamentals.js');
-const { official } = require('../../tools/queue/sec.js');
+const { official, ttm, revenueOf } = require('../../tools/queue/sec.js');
+const { parts } = require('../../tools/queue/fcff.js');
 
 test('exchange calendars handle holidays, early close, DST, and market hours', () => {
   const close = (market, iso) => latestClosed(market, Date.parse(iso));
@@ -74,4 +75,25 @@ test('SEC refreshes metadata daily and fetches full facts only for new or revise
   assert.equal(result.statement.form, '10-Q/A');
   assert.equal(result.events[0].item, '10-Q/A');
   assert.deepEqual(hits.slice(-2), ['submissions', 'facts']);
+});
+
+test('figures from an 8-K or proxy never replace the 10-K/10-Q figures of the same period (WTRG)', () => {
+  const Y24 = ['2024-01-01', '2024-12-31'], Y25 = ['2025-01-01', '2025-12-31'], P = ['2025-01-01', '2025-09-30'], N = ['2026-01-01', '2026-09-30'];
+  const row = ([start, end], val, form, filed) => ({ start, end, val, form, filed });
+  const usd = (...rows) => ({ units: { USD: rows } });
+  const eps = [row(P, 1.73, '10-Q', '2025-11-05'), row(Y25, 2.2, '10-K', '2026-02-26'), row(Y25, 5.69, '8-K', '2026-03-25'),
+    row(P, 1.73, '10-Q', '2026-11-04'), row(N, 1.53, '10-Q', '2026-11-04')];
+  const facts = { 'us-gaap': {
+    EarningsPerShareDiluted: { units: { 'USD/shares': eps } },
+    Revenues: usd(row(Y25, 2474615000, '10-K', '2026-02-26')),
+    RevenueFromContractWithCustomerExcludingAssessedTax: usd(row(Y25, 5121000000, '8-K', '2026-03-25')),
+    // งบปีมีเฉพาะในหนังสือเชิญประชุม (FCX) = ยังใช้ได้
+    NetIncomeLoss: usd(row(Y25, 2204, 'DEF 14A', '2026-04-23'), row(P, 1798, '10-Q', '2026-11-06'), row(N, 3039, '10-Q', '2026-11-06')),
+    NetCashProvidedByUsedInOperatingActivities: usd(row(Y24, 700, '10-K', '2025-02-27'), row(Y25, 900, '10-K', '2026-02-26'), row(Y25, 2000, '8-K', '2026-03-25')),
+    PaymentsToAcquirePropertyPlantAndEquipment: usd(row(Y25, 400, '10-K', '2026-02-26'), row(Y25, 3000, '8-K', '2026-03-25')),
+  } };
+  assert.equal(Math.round(ttm(facts, ['EarningsPerShareDiluted'], '2026-09-30') * 100) / 100, 2);
+  assert.equal(revenueOf(facts, '2025-12-31'), 2474615000);
+  assert.equal(ttm(facts, ['NetIncomeLoss'], '2026-09-30'), 2204 + 3039 - 1798);
+  assert.equal(parts(facts, '2025-12-31').ttm.fcf, 500);
 });

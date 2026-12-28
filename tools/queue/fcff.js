@@ -4,7 +4,7 @@
  *  ★ ขาดชิ้นที่ต้องใช้ = null ไม่เดา · ฐาน = TTM ยกเว้น TTM ต่ำกว่าครึ่งของค่าเฉลี่ย 3 ปี → ใช้ค่าเฉลี่ย */
 const fs = require('fs'), path = require('path');
 const S = require('./state.js');
-const { onBasis } = require('./sec.js');
+const { onBasis, reported } = require('./sec.js');
 const DAY = 86400000;
 const TAGS = {
   cfo: ['NetCashProvidedByUsedInOperatingActivities', 'NetCashProvidedByUsedInOperatingActivitiesContinuingOperations'],
@@ -21,7 +21,7 @@ const fiscal = (e) => annual(e) && e.k;   // ปีบัญชีจริง �
 
 function series(facts, tag) {
   const m = new Map();
-  for (const e of facts['us-gaap']?.[tag]?.units?.USD || []) {
+  for (const e of reported(facts['us-gaap']?.[tag]?.units?.USD)) {
     if (e.start) m.set(e.start + e.end, { ...e, k: /^10-K/.test(e.form || '') || !!m.get(e.start + e.end)?.k, n: Math.round((Date.parse(e.end) - Date.parse(e.start)) / DAY) });
   }
   return [...m.values()];
@@ -43,7 +43,7 @@ function trailing(facts, key, period) {
     // แยกกิจการแล้ว CFO งวดใหม่ย้ายไป tag "ธุรกิจที่ยังทำอยู่" — ต่อกับงบปีเดิมได้ เพราะไม่มีเงินสดของธุรกิจที่แยกไปแล้ว
     const y = ytd(v) || (key === 'cfo' ? TAGS.cfo.filter((t) => t !== tag).map((t) => ytd(series(facts, t))).find(Boolean) : undefined);
     const p = y && v.find((e) => Math.abs(Date.parse(y.end) - Date.parse(e.end) - 365 * DAY) < 8 * DAY && Math.abs(e.n - y.n) < 8);
-    if (p) return { value: sign(tag) * (fy.val + y.val - onBasis(facts['us-gaap'][tag].units.USD, p, fy).val), tag };
+    if (p) return { value: sign(tag) * (fy.val + y.val - onBasis(reported(facts['us-gaap'][tag].units.USD), p, fy).val), tag };
   }
   return null;
 }
@@ -53,7 +53,7 @@ const pick = (get) => {
   return { fcf: cfo && capex ? cfo.value - capex.value : null, interest: interest ? interest.value : null, income: income ? income.value : null,
     rate: tax && pretax && pretax.value > 0 ? Math.min(0.35, Math.max(0, tax.value / pretax.value)) : null };
 };
-const instant = (facts, tag, end) => (facts['us-gaap']?.[tag]?.units?.USD || []).filter((e) => !e.start && e.end === end).at(-1)?.val || 0;
+const instant = (facts, tag, end) => reported(facts['us-gaap']?.[tag]?.units?.USD).filter((e) => !e.start && e.end === end).at(-1)?.val || 0;
 /** (บริสุทธิ์) companyfacts.facts → ชิ้นส่วนที่ SEC รายงานจริง { ttm, years (ใหม่→เก่า), nci } · ช่องที่ไม่มี = null */
 function parts(facts, period) {
   const ends = [...new Set([...TAGS.cfo, ...TAGS.interest].flatMap((t) => series(facts, t)).filter((e) => fiscal(e) && e.end <= period).map((e) => e.end))].sort().reverse().slice(0, 3);
@@ -85,7 +85,7 @@ function combine(p, row = {}) {
 /** ดึง + cache ตามงวดงบใน .queue/fcff · ดึงไม่ได้ = null */
 async function load(sym, sec, o = {}) {
   if (!sec?.cik || !sec.statement) return null;
-  const file = path.join(o.cacheDir || path.join(S.DIR, 'fcff'), sym + '.json'), key = `v5|${sec.statement.period}|${sec.statement.filed}`;
+  const file = path.join(o.cacheDir || path.join(S.DIR, 'fcff'), sym + '.json'), key = `v6|${sec.statement.period}|${sec.statement.filed}`;
   try { const c = JSON.parse(fs.readFileSync(file, 'utf8')); if (c.key === key) return c.parts; } catch (_) { /* ยังไม่มี cache */ }
   try {
     const get = o.getJson || require('./sec.js').getJson;
