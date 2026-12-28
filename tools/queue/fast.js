@@ -24,6 +24,7 @@ const LEAN = require('./lean.js');
 const AUDIT = require('./audit.js');
 const FCFF = require('./fcff.js');
 const QUARTERS = require('./quarters.js');
+const HISTORY = require('./history.js');
 const MODEL = { fast: 'claude-sonnet-5-6', full: 'claude-sonnet-5-6' };
 const LABEL = { 'claude-sonnet-5-6': 'Claude Sonnet 5.6', 'claude-opus-5-6': 'Claude Opus 5.6', 'claude-haiku-5-5': 'Claude Haiku 5.5' };
 const LIM = { epsChg: 25, revChg: 30, shares: 10, fvOld: 20, fvMech: 10, mos: 40, legGap: 2, fwdDrop: 20, fvFull: 25 };
@@ -329,10 +330,10 @@ function mechanicalRefresh(doc, rolled, pack, sec, news, today) {
 }
 
 /** ลายนิ้วมือของสิ่งที่ AI เห็นและโค้ดที่ตัดสิน ไม่รวมราคา วันที่ค้น และบันทึกการตรวจ — ตรงกับรอบที่พักไว้ = เรียก AI ซ้ำก็ได้คำถามเดิม */
-const CODE = ['fast.js', 'lean.js', 'audit.js', 'fcff.js', 'sec.js', 'quarters.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
+const CODE = ['fast.js', 'lean.js', 'audit.js', 'fcff.js', 'sec.js', 'quarters.js', 'history.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
 function holdKey(draft, pack, news, sec, extra) {
   const { searchedAt, ...facts } = news || {}, { netDebt, ...ttm } = pack.ttm;
-  return createHash('sha256').update(JSON.stringify([draft, ttm, netDebt, pack.dps, pack.epsRow, pack.epsFwd, pack.peSamples, pack.beta, pack.quarters, facts, SEC.line(sec), extra, CODE])).digest('hex');
+  return createHash('sha256').update(JSON.stringify([draft, ttm, netDebt, pack.dps, pack.epsRow, pack.epsFwd, pack.peSamples, pack.pbvSamples, pack.beta, pack.quarters, facts, SEC.line(sec), extra, CODE])).digest('hex');
 }
 /** รอบก่อนพักไว้หลังเรียก AI ด้วยข้อมูลชุดเดียวกัน และราคาขยับไม่เกิน 10% → เหตุผลเดิม | null (บริสุทธิ์) */
 const heldBefore = (prev, key, px) => (prev?.status === 'REVIEW' && prev.out > 0 && prev.key === key && Math.abs(px / prev.px - 1) <= 0.1 ? prev.why?.[0] || '-' : null);
@@ -397,14 +398,22 @@ async function one(sym, o) {
   const lean = mode === 'full' && !o.classic, blocked = lean && LEAN.epsConflict(pack, sec);
   if (blocked) return end('REVIEW', blocked, ref);
   if (lean && pack.mixedCur) return end('REVIEW', 'งบคนละสกุลกับราคา: ตัวเลขในตารางต้องแปลงสกุลก่อน ใบเดิมอยู่ต่อ (ไม่เรียก AI)', ref);
+  if (lean && doc.region === 'TH') {
+    HISTORY.apply(pack, news, today);
+    if (pack.pbvWindow && !isNum(rolledDraft.fundamentals.bvps) && isNum(bvps)) { rolledDraft.fundamentals.bvps = bvps; rolled.changed.push(`bvps: - → ${bvps}`); }
+  }
   const noAnchor = lean && AUDIT.noAnchor(rolledDraft, pack);
   if (noAnchor) return end('REVIEW', noAnchor, ref);
   if (lean && doc.region === 'TH') {
     const rows = await (o.loadQuarters || QUARTERS.load)(sym).catch(() => null), split = QUARTERS.conflict(rows, pack.ttm.netIncome, today);
     pack.quarters = QUARTERS.line(rows, today);
     if (split) return end('REVIEW', split, ref);
+    const clash = HISTORY.clash(rolledDraft, pack, news, market.px);
+    if (clash) return end('REVIEW', clash, ref);
   }
-  const prepared = prepareUpdate(rolledDraft, pack, v0);
+  const anchored = lean ? HISTORY.anchor(rolledDraft, pack, (l) => !AUDIT.confirms(l, pack)) : { doc: rolledDraft, changed: [] };
+  r.anchored = anchored.changed.length;
+  const prepared = prepareUpdate(anchored.doc, pack, v0);
   r.preparedTokens = prepared.converted;
   r.preparedRanges = prepared.ranged;
   const draft = prepared.doc;
@@ -427,7 +436,7 @@ async function one(sym, o) {
     const start = applyPatch(draft, own), full = { ...start, market };
     const check = (reports, work, ...a) => run('node', ['tools/report.js', ...a, '--reports-dir', reports, '--work-dir', work, '--seeds', seedsFile, '--today', today]);
     const must = [...LEAN.precheck(check, sym, path.join(reportsDir, sym + '.json'), start), ...LEAN.unsupportedDcf(start, pack, own)];
-    const args = { dealt, pack, ref, rate, flow, rolled: [...rolled.changed, ...own.filter((x) => own.ke != null && x.value === Math.round(own.ke * 10) / 10 && /inputs\.r$/.test(x.path)).map((x) => `${x.path} = ${x.value} set by code: old rate was over 1.5 points below CAPM cost of equity`)], reasons: reasons.join('; ') || o.reason, news, secLine: SEC.line(sec) };
+    const args = { dealt, pack, ref, rate, flow, rolled: [...rolled.changed, ...anchored.changed, ...own.filter((x) => own.ke != null && x.value === Math.round(own.ke * 10) / 10 && /inputs\.r$/.test(x.path)).map((x) => `${x.path} = ${x.value} set by code: old rate was over 1.5 points below CAPM cost of equity`)], reasons: reasons.join('; ') || o.reason, news, secLine: SEC.line(sec) };
     plan = { start, own, rate, args, ...LEAN.firstInput({ ...args, doc: full, view: viewOf(full, seeds), must }) };
   }
   const context = mode === 'fast' ? fastContext(draft, pack, rolled, preparedView, ref, market, news, sec) : null;

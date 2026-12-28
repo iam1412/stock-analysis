@@ -37,7 +37,7 @@ const priceBoundOrThrow = (key, v) => { if (v == null) throw new Error(`metrics.
 // peForwardCalc/evEbitdaCalc — เจ้าของเดียวของเลข+ข้อความ 2 ตัวนี้ (การ์ด section 1 + prose.js priceBound()
 // กติกา B ใช้ตัวเดียวกัน ไม่ก๊อปสูตร format ซ้ำ — เห็น .text ตรงกับที่การ์ดพิมพ์เป๊ะ)
 function medianYears(view) {
-  const leg = (view.doc.legs || []).find((l) => (l.role || 'fv') === 'fv' && l.inputs && typeof l.inputs.medianWindow === 'string');
+  const leg = (view.doc.legs || []).find((l) => l.method !== 'pbv' && (l.role || 'fv') === 'fv' && l.inputs && typeof l.inputs.medianWindow === 'string');
   const m = leg && /FY(\d{4})\D+FY(\d{4})/.exec(leg.inputs.medianWindow);
   return m ? Math.max(1, +m[2] - +m[1] + 1) : 5;
 }
