@@ -60,13 +60,13 @@ open dist/index.html
 `push → main` คือสิ่งที่ trigger ให้ Cloudflare deploy · บน Cloudflare `npm run build` จะรัน `npm run verify` ก่อน ไม่ผ่าน = ไม่ deploy → **ตรวจในเครื่องให้ผ่านก่อนเสมอ**:
 
 ```bash
-npm run verify     # รายการขั้นทั้งหมดอยู่ใน README หัวข้อ Quality gate
+npm run verify     # รายการขั้นทั้งหมดอยู่ใน docs/quality-gate.md
 ```
 
 เปิด git pre-push hook (ครั้งเดียวต่อ clone) ให้บล็อก `git push` อัตโนมัติถ้า gate ไม่ผ่าน:
 
 ```bash
-git config core.hooksPath .githooks   # .githooks/pre-push รัน 11 ขั้นเดียวกัน
+git config core.hooksPath .githooks   # .githooks/pre-push รันชุดเดียวกับ npm run verify
 ```
 
 > มี error = ห้าม push · รายละเอียด gate ดู `CLAUDE.md` ข้อ 8 · gate ตรวจเฉพาะ static — Worker/DO ต้องทดสอบผ่าน `wrangler dev`
