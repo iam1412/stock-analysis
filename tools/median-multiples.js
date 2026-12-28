@@ -28,8 +28,10 @@
  * ★ ADR/หุ้นสองกระดาน: งบของ SA เป็นสกุลท้องถิ่น (UMC = NT$) แต่ราคา ADR เป็น USD และ 1 ADR = N หุ้น
  *   ⇒ ต้องระบุ `SYM:<yahoo ticker กระดานท้องถิ่น>` ไม่งั้นได้ตัวคูณผสมสองฐาน (เคส UMC 9 ก.ย. 69:
  *   ผสมฐานได้ 20.8x · ฐาน NT$ ที่ถูกคือ 10.5x)
+ * ★ ADR ที่งบเป็น USD อยู่แล้ว (SHEL: 1 ADR = 2 หุ้น) สกุลตรงกันจึงไม่ถูกปฏิเสธ แต่ราคาเป็นต่อ ADR และ EPS เป็นต่อหุ้นสามัญ
+ *   ⇒ เครื่องมือหาอัตรา ADR เองแล้วคูณ EPS ให้ (`adrRatio`)
  */
-const { fetchFinPage, finRow, currencyOf, fyEpsCountFromArrays } = require('./fetch-fundamentals.js');
+const { fetchFinPage, finRow, currencyOf, fyEpsCountFromArrays, tableEpsTTM, fromStockAnalysis, fromStatistics } = require('./fetch-fundamentals.js');
 
 const MIN_POINTS = 3;          // < 3 จุด = ประวัติสั้นเกินสรุปมัธยฐาน (CRDO/GWRE/PATH 9 ก.ย. 69)
 // ★ ตัวคูณสุดขั้วต้อง **ตัดออกจากการคิดมัธยฐาน** ไม่ใช่แค่เตือน (แก้ 9 ก.ย. 69)
@@ -75,6 +77,29 @@ async function monthlyCloses(ticker) {
   return out;
 }
 
+/**
+ * 1 ADR = กี่หุ้นสามัญ — เจอจริง 29 ธ.ค. 69: SHEL ได้ 21.6x ทั้งที่ฐานเดียวกันคือ 10.8x
+ * ต้องมีหลักฐานอิสระ 2 ทางที่ได้จำนวนเต็มเดียวกัน: EPS ต่อ ADR ÷ EPS ในตาราง · หุ้นในตาราง ÷ หุ้นเทียบเท่า ADR
+ *   ratio = จำนวนเต็ม (1 = ไม่ต้องปรับ) · null = สองทางชี้ว่าฐานต่างกันแต่สรุปไม่ได้
+ */
+function adrRatio({ quoteEps, tableEps, tableShares, sharesOut }) {
+  const near = (x) => { const n = Math.round(x); return n >= 2 && Math.abs(x / n - 1) <= 0.1 ? n : null; };
+  const e = quoteEps > 0 && tableEps > 0 ? quoteEps / tableEps : null;
+  const s = tableShares > 0 && sharesOut > 0 ? tableShares / sharesOut : null;
+  if (s >= 1.5 && e == null) return { ratio: 1, e, s, unchecked: `จำนวนหุ้นต่างกัน ${s.toFixed(1)} เท่า แต่ไม่มี EPS บวกให้เทียบ` };
+  if (e == null || s == null || e < 1.5 || s < 1.5) return { ratio: 1, e, s };
+  return { ratio: near(e) && near(e) === near(s) ? near(e) : null, e, s };
+}
+
+// หุ้น US ที่ใช้ราคากระดานตัวเองเท่านั้น · ดึงไม่ได้ = ไม่ปรับ (เท่าพฤติกรรมเดิม) แต่บอกว่ายังไม่ได้ตรวจ
+async function fetchAdrRatio(sym, page) {
+  const t = tableEpsTTM(page);
+  try {
+    const [q, st] = await Promise.all([fromStockAnalysis(sym, false), fromStatistics(sym, false)]);
+    return adrRatio({ quoteEps: parseFloat(String(q.info.eps).replace(/,/g, '')), tableEps: t.eps, tableShares: t.shares, sharesOut: st.sharesOut.num });
+  } catch (e) { return { ratio: 1, unchecked: e.message }; }
+}
+
 // ราคาเฉลี่ยของหน้าต่าง 12 เดือนที่จบที่ end (ms)
 function avgWindow(closes, end) {
   const start = end - 365 * 24 * 3600 * 1000;
@@ -84,7 +109,7 @@ function avgWindow(closes, end) {
 
 async function oneSymbol(spec, th, deps) {
   // ฉีด fetcher ได้ (open-item #4) — default = ของจริง · เทสฉีด fixture แทน (offline)
-  const D = { fetchFinPage, monthlyCloses, statementCurrency, finRow, ...(deps || {}) };
+  const D = { fetchFinPage, monthlyCloses, statementCurrency, finRow, fetchAdrRatio, ...(deps || {}) };
   const [sym, priceTickerRaw] = spec.split(':');
   // หุ้นไทย: Yahoo ใช้ `SYMBOL.BK` (เหมือน fetch-facts/update-prices) · ระบุกระดานเองแล้วใช้ตามนั้น
   const priceTicker = priceTickerRaw || (th ? `${sym}.BK` : sym);
@@ -114,13 +139,19 @@ async function oneSymbol(spec, th, deps) {
       curErr: `อ่านสกุลเงินของ${finCur ? 'ราคา' : 'งบ'}ไม่ได้ — ยืนยันไม่ได้ว่าราคากับกำไรเป็นสกุลเดียวกัน` };
   }
 
+  const adr = !th && priceTicker === sym ? await D.fetchAdrRatio(sym, page) : { ratio: 1 };
+  if (adr.ratio == null) {
+    return { sym, priceTicker, rows: [], used: [], dropped: [], median: null, fyYears, adr,
+      curErr: `กำไรต่อหุ้นในงบกับราคาอาจเป็นคนละหน่วยหุ้น (EPS ต่างกัน ${adr.e.toFixed(2)} เท่า · จำนวนหุ้นต่างกัน ${adr.s.toFixed(2)} เท่า) — หาอัตรา ADR ไม่ได้` };
+  }
+
   const rows = [];
   for (let i = 0; i < dk.length; i++) {
     const key = String(dk[i] || '');
     if (!key || key === 'TTM') continue;                       // TTM = งวดวิ่ง ไม่ใช่ FY ปิดงบ
     const end = Date.parse(key);
     if (!isFinite(end)) continue;
-    const e = asNum(eps[i]);
+    const e0 = asNum(eps[i]), e = e0 == null ? null : e0 * adr.ratio;
     const w = avgWindow(closes, end);
     const skip = e == null ? 'ไม่มี EPS' : (e <= 0 ? 'EPS ≤ 0 (ปีขาดทุน — P/E ไร้ความหมาย)' : (!w ? 'ราคาไม่ครอบคลุมงวด' : null));
     rows.push({ key, eps: e, avg: w ? w.avg : null, months: w ? w.n : 0, pe: skip ? null : w.avg / e, skip });
@@ -138,7 +169,7 @@ async function oneSymbol(spec, th, deps) {
   }
   const used = raw.filter((r) => !r.outlier).map((r) => r.pe);
   const dropped = raw.filter((r) => r.outlier);
-  return { sym, priceTicker, rows, used, dropped, fyYears, median: used.length >= MIN_POINTS ? med(used) : null };
+  return { sym, priceTicker, rows, used, dropped, fyYears, adr, median: used.length >= MIN_POINTS ? med(used) : null };
 }
 
 function report(r) {
@@ -150,14 +181,16 @@ function report(r) {
   // ★ ต้องตรงกับบรรทัด "FY ที่มี EPS(dil) จริง: N" ที่ fetch-fundamentals.js printFinancialTable พิมพ์ (open-item #32
   //   — สองเครื่องมือใช้ fyEpsCountFromArrays ตัวเดียวกันแล้ว เลขนี้จึงต้องตรงกันเป๊ะบนหุ้นเดียวกันเสมอ)
   if (r.fyYears != null) L.push(`  FY ที่มี EPS(dil) จริง: ${r.fyYears}`);
+  if (r.adr && r.adr.ratio > 1) L.push(`  ⚠️ 1 ADR = ${r.adr.ratio} หุ้นสามัญ — EPS ข้างล่างคูณ ${r.adr.ratio} แล้ว (ต่อ ADR) · EPS ในตารางงบ [3] ยังเป็นต่อหุ้นสามัญ ห้ามเอามูลค่าต่อหุ้นสามัญไปเทียบราคา ADR`);
+  if (r.adr && r.adr.unchecked) L.push(`  ⚠️ ตรวจอัตรา ADR ไม่ได้ (${r.adr.unchecked}) — ถ้าเป็น ADR ให้ยืนยันเองก่อนใช้`);
   for (const row of r.rows) {
     if (row.pe == null) { L.push(`  ${row.key}  — ข้าม: ${row.skip}`); continue; }
     const line = `  ${row.key}  EPS ${row.eps.toFixed(2)}  ราคาเฉลี่ย ${row.avg.toFixed(2)} (${row.months} เดือน)  →  P/E ${row.pe.toFixed(1)}x`;
     L.push(row.outlier ? `${line}   ⛔ ตัดออก: ${row.outlier}` : line);
   }
   if (r.curErr) {
-    L.push(`  ⛔ **${r.unknownCur ? 'ไม่รู้สกุลเงิน' : 'ผสมสกุลเงิน'} — ใช้ไม่ได้**: ${r.curErr}`);
-    L.push(`  ⇒ รันใหม่โดยระบุ ticker กระดานที่ใช้สกุลเดียวกับงบ เช่น \`${r.sym}:<ticker กระดานท้องถิ่น>\` (แคนาดา = .TO · ไต้หวัน = .TW · ลอนดอน = .L)`);
+    L.push(`  ⛔ **${r.adr ? 'คนละหน่วยหุ้น' : r.unknownCur ? 'ไม่รู้สกุลเงิน' : 'ผสมสกุลเงิน'} — ใช้ไม่ได้**: ${r.curErr}`);
+    L.push(r.adr ? '  ⇒ ยืนยันอัตรา ADR จากเอกสารบริษัท (20-F) แล้วคิดมัธยฐานเองบนฐานเดียวกัน หรือใช้ขาอื่นแทน' : `  ⇒ รันใหม่โดยระบุ ticker กระดานที่ใช้สกุลเดียวกับงบ เช่น \`${r.sym}:<ticker กระดานท้องถิ่น>\` (แคนาดา = .TO · ไต้หวัน = .TW · ลอนดอน = .L)`);
     return L.join('\n');
   }
   if (r.median == null) {
@@ -186,5 +219,5 @@ async function main() {
   process.exit(bad === specs.length ? 1 : 0);
 }
 
-module.exports = { oneSymbol, avgWindow, monthlyCloses, report, MIN_POINTS };
+module.exports = { oneSymbol, adrRatio, avgWindow, monthlyCloses, report, MIN_POINTS };
 if (require.main === module) main().catch((e) => { console.error('✗', e.message); process.exit(1); });

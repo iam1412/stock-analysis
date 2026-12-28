@@ -740,7 +740,7 @@ async function main() {
   printFinancialTable(finPages, finErr);
 }
 
-module.exports = { saBases, currencyOf, mixedCurrency, betaLine,
+module.exports = { saBases, currencyOf, fromStockAnalysis, fromStatistics, mixedCurrency, betaLine,
   stockAnalysisClose,
   statsFromPayload, statNum, tableEpsTTM, epsTableLine, epsReconcile, epsBasisNote, statsLines, yieldLine,
   // cookie/crumb ของ Yahoo — tools/earnings-calendar.js ใช้ต่อ (ขอครั้งเดียวต่อรอบ)
