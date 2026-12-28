@@ -128,6 +128,9 @@ function priceBound(view) {
   if (d.values.analystTgt != null) { add('analyst.target', 'money', d.values.analystTgt); add('analyst.pct', 'pct', d.analystPct); }
   add('mos', 'pct', d.mos); add('upside', 'pct', d.upside);
   if (d.yield != null) add('yield', 'pct', d.yield);
+  // กรอบ 52 สัปดาห์เลื่อนทุกวัน — พิมพ์เองแล้วค้าง (29 ธ.ค. 69: 13 ใบบอกกรอบเก่า) · near = ต้องมี "52" นำหน้า กันราคาในอดีตที่บังเอิญเท่ากัน
+  const r52 = view.doc && view.doc.market && view.doc.market.range52w;
+  if (r52) for (const k of ['lo', 'hi']) { add(`range52w.${k}`, 'money', r52[k]); out[out.length - 1].near = /52\s*(?:สัปดาห์|wk|week|-week|w\b)(?:[^.·;]|\.\d){0,45}$/i; }
   if (d.pe != null && d.pe > 0) add('pe', 'mult', d.pe);
   if (d.pbv != null) add('pbv', 'mult', d.pbv);
   if (d.ps != null) add('ps', 'mult', d.ps);
@@ -184,6 +187,7 @@ function checkRuleB(doc, view) {
         const literal = m[0].trim();
         const n = kind === 'pct' ? numOf(m[2]) * (m[1] === '-' || m[1] === '−' ? -1 : 1) : numOf(m[1]);
         for (const b of pb.filter((x) => x.kind === kind)) {
+          if (b.near && !b.near.test(plain.slice(Math.max(0, m.index - 70), m.index))) continue;
           const exact = bare(literal) === bare(b.shown);
           const cmp = kind === 'pct' ? n : Math.abs(n);
           // spec §4 ข้อ 1–2: error = เป๊ะ "รวมทศนิยม" เท่านั้น · จำนวนเต็มล้วนเป็นอย่างมาก warn

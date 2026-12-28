@@ -14,7 +14,17 @@ module.exports = function medianTest(ok) {
   for (let y = 2018; y <= 2026; y++) for (let m = 1; m <= 12; m++) closes.push({ t: Date.UTC(y, m - 1, 15), c: 100 });
   closes.currency = 'USD';
   const deps = { fetchFinPage: async () => page, monthlyCloses: async () => closes, statementCurrency: async () => 'USD', finRow: (p, keys) => finRowStub[keys[0]] || null };
-  return MM.oneSymbol('X', false, deps).then((r) => {
+  // ราคาเพนนี (BATS.L) ต้องกลายเป็นปอนด์ก่อนหารกำไร — 29 ธ.ค. 69 ได้ P/E 1,056x แล้วถูกตัดทุกปี
+  const realFetch = global.fetch, chart = (currency) => async () => ({ ok: true, json: async () => ({ chart: { result: [{ meta: { currency }, timestamp: closes.map((x) => x.t / 1000), indicators: { quote: [{ close: closes.map(() => 3685) }] } }] } }) });
+  const pence = async () => {
+    try {
+      global.fetch = chart('GBp'); const a = await MM.monthlyCloses('BATS.L');
+      ok(a.currency === 'GBP' && Math.abs(a[0].c - 36.85) < 1e-9, 'ราคาหน่วยเพนนี (GBp) → ปอนด์ ÷100');
+      global.fetch = chart('GBP'); const b = await MM.monthlyCloses('X.L');
+      ok(b.currency === 'GBP' && b[0].c === 3685, 'ราคาหน่วยปอนด์ (GBP) ไม่ถูกหาร');
+    } finally { global.fetch = realFetch; }
+  };
+  return pence().then(() => MM.oneSymbol('X', false, deps)).then((r) => {
     ok(r.rows.length === 5 && r.rows.every((x) => x.key !== 'TTM'), 'oneSymbol: ข้าม TTM · 5 FY');
     ok(r.rows.find((x) => x.key === fy(2022)).skip && /EPS ≤ 0/.test(r.rows.find((x) => x.key === fy(2022)).skip), 'ปี EPS ≤ 0 ถูกข้าม (ไม่เข้ามัธยฐาน)');
     ok(r.dropped.some((d) => d.key === fy(2023) && /สุดขั้ว/.test(d.outlier)), 'P/E 10,000x ถูกตัดเป็น outlier (เคส AU 2,074x)');

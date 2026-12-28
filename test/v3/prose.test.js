@@ -27,6 +27,11 @@ t.throws(() => P.renderProse('{{nope}}', view, { mode: 'text' }), /\{\{nope\}\}/
   t(r.errors.length === 0, 'statement number that is not a rendered price-bound value passes'); }
 { const d = load(); d.risks[0] = 'มูลค่าเหมาะสม ' + TKfv(view); const r = P.checkRuleB(d, view);
   t(r.errors.some((e) => e.path === 'risks[0]' && e.token === 'fv'), 'lists are scanned too'); }
+// rule B — 52-week range: moves every day, so a typed copy next to "52" must be a token; the same price as history is fine
+{ const r52 = view.doc.market.range52w, hi = '$' + r52.hi.toFixed(2);
+  const bound = (s) => { const d = load(); d.prose.chart = s; return P.checkRuleB(d, view).errors.filter((e) => e.token === 'range52w.hi').length; };
+  t.eq(bound('กรอบ 52 สัปดาห์ $1.00–' + hi), 1, 'typed 52-week high is an error');
+  t.eq(bound('เคยทำจุดสูงสุดที่ ' + hi + ' (มิ.ย. 2026)'), 0, 'dated historical price is not'); }
 // rule B — peForward/evEbitda: no v2 token twin, but the card prints them — priceBound() must still catch copies
 { const d = load(); d.fundamentals.epsForward = 6.8; const v2 = C.compute(d, { seeds: { ZTS: '#e8731a' } });
   const text = K.peForwardCalc(v2).text;   // exact string the card renders, e.g. "17.6x"
