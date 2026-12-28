@@ -145,11 +145,14 @@ function tagSummaryHtml(rs) {
 
 // ── ท้ายรายงาน: เทียบกับหุ้นธีมเดียวกัน + ตอบสั้น ─────────────────────
 // ตัวเลขทุกตัวมาจากข้อมูลชุดเดียวกับรายงานและการ์ด (metrics/quote) ไม่มีเลขที่พิมพ์เอง ⇒ ราคาอัปเดตเมื่อไรก็ขยับตาม
-const PEER_COLS = [['pe', 'P/E', r2], ['dividendYield', 'ปันผล', pct], ['roe', 'ROE', pct], ['mos', 'MOS', pct]];
+const peerVal = (x, k) => { const v = num((x.metrics || {})[k]); return v == null && k === 'roe' ? num(x.roeFin) : k === 'pe' && v <= 0 ? null : v; };
+const PEER_COLS = [['pe', 'P/E', r2], ['dividendYield', 'ปันผล', pct], ['roe', 'ROE', (v) => pct(Math.round(v * 10) / 10)], ['mos', 'MOS', pct]];
 function peerTable(r, peers) {
+  // ช่องที่ว่างเกินครึ่งตารางไม่ช่วยเทียบ — ซ่อนทั้งคอลัมน์
+  const all = [r, ...peers], cols = PEER_COLS.filter(([k]) => all.filter((x) => peerVal(x, k) != null).length * 2 >= all.length);
   const row = (x, self) => `<tr${self ? ' class="me"' : ''}><td>${self ? `<b>${esc(x.symbol)}</b> ${esc(shortName(x.name, x.symbol))}` : `<a href="${symHref(x.symbol)}"><b>${esc(x.symbol)}</b> ${esc(shortName(x.name, x.symbol))}</a>`}</td>` +
-    PEER_COLS.map(([k, , f]) => { const v = num((x.metrics || {})[k]); return `<td>${v == null || (k === 'pe' && v <= 0) ? '—' : f(v)}</td>`; }).join('') + '</tr>';
-  return `<div class="ptw"><table class="ptab"><thead><tr><th>หุ้น</th>${PEER_COLS.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${row(r, true)}${peers.map((p) => row(p)).join('')}</tbody></table></div>`;
+    cols.map(([k, , f]) => { const v = peerVal(x, k); return `<td>${v == null ? '—' : f(v)}</td>`; }).join('') + '</tr>';
+  return `<div class="ptw"><table class="ptab"><thead><tr><th>หุ้น</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${row(r, true)}${peers.map((p) => row(p)).join('')}</tbody></table></div>`;
 }
 // theme = { label, href, members:[r] } ธีมหลักของหุ้น · ต้องมีหุ้นอื่นที่มีกำไรอย่างน้อย 3 ตัว ค่ากลางจึงมีความหมาย (ไม่นับตัวเอง)
 function peerLine(r, theme) {
@@ -443,4 +446,4 @@ const PAGE_CSS = `
   @media(max-width:480px){.doc{padding:6px 20px 20px}}
 `;
 
-module.exports = { pageHtml, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, quickAnswers, qaHtml, rankPages, rankTable, infoPages, listTable, learnPages };
+module.exports = { pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, quickAnswers, qaHtml, rankPages, rankTable, infoPages, listTable, learnPages };

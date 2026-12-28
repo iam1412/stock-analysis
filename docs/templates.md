@@ -392,6 +392,8 @@ node tools/tag-suggest.js --eval               # วัดความแม่�
 - `pick-brand.js <SYM> "#hex" [--auto] [--force]` — one-shot สีแบรนด์หุ้นใหม่: ตรวจชน (เทียบใน accent space หลัง makeTheme) → ชน+`--auto` = สลับเฉดว่างใกล้สุดให้เอง / ไม่ `--auto` = exit 1 พร้อมข้อเสนอเฉดว่าง → เพิ่ม `seeds.json` → พิมพ์ theme 8 คีย์ + บรรทัด GDOTS
 - `brandtheme.js` — `makeTheme(seed)` → ธีมเต็มชุด · `preserve-dates.js` — คงวันที่ `updated` หลัง migrate (source เปลี่ยน → freshHash ขยับ → ดึงวันเดิมจาก git HEAD)
 - `tag-lib.js` — schema/validate ระบบ tag ที่เดียว (ใช้ร่วมโดย build.js/check-reports.js/tag-apply.js/tags-test.js) · `tag-apply.js` — CLI ทางเข้าเดียวที่เขียน `tags.json` (ดู "ระบบ tag" ด้านบน)
+- `report-view.js` — ชั้นอ่านง่ายของหน้ารายงานตอน build: กล่องสรุปบนสุด · ตารางงบย้อนหลัง · แตก/พับย่อหน้ายาว · ป้ายไทยและคำอธิบายศัพท์ · ข้อความเตือนเมื่อบทวิเคราะห์ขัดกับราคาปัจจุบัน — แก้หน้าตาส่วนนี้ที่นี่ ไม่แก้ `reports/`
+- `fetch-financials.js` — เขียน `financials.json` (รายได้ กำไรสุทธิ กระแสเงินสดอิสระ ROE สูงสุด 5 ปี) ที่ `build` เอาไปทำตาราง: หุ้นใหม่ใช้ `--missing` · งบปีใหม่ใช้ `--older 90` · ไม่ใช้คิดมูลค่าเหมาะสม · ไม่มีข้อมูล = หน้าไม่มีตาราง ไม่ error
 - gate ครอบคลุม template: `check-reports.js` ตรวจ **หลัง** expand · `build-test.js` ทดสอบ `expandReport`/validate · `engine-exec.js` รัน engine จริง · `skeleton-test.js` กำกับโครงต้นแบบ
 
 ## ป้ายดีลซื้อกิจการแทน MOS (`deals.json`)
