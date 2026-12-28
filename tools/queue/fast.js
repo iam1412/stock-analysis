@@ -141,6 +141,8 @@ function tidy(d) {
   // ขา (r,g) ตั้งแต่ 2 ขา = หนึ่งเสียง — ไม่ระบุ family แล้วน้ำหนักเท่ากันทุกขา ทำให้สมมติฐานชุดเดียวนับซ้ำ
   const fvLegs = (Array.isArray(d.legs) ? d.legs : []).filter((l) => l && l.inputs && isFv(l));
   if (!d.fvWeights && !fvLegs.some((l) => l.family) && fvLegs.filter((l) => SC.requiredFamily(l) === 'rg').length >= 2) for (const l of fvLegs) l.family = SC.requiredFamily(l) || 'market';
+  const lits = d.meta && d.meta.litReasons;   // เหตุผลที่ไม่มี {{lit:…}} ใช้แล้ว (AI ลบข้อความแต่ลืมลบเหตุผล) ด่านตีตก = เสีย AI อีกรอบ
+  if (lits && typeof lits === 'object' && !Array.isArray(lits)) { const used = new Set(P.litsOf(d).map((l) => l.text)); for (const k of Object.keys(lits)) if (!used.has(k)) delete lits[k]; if (!Object.keys(lits).length) delete d.meta.litReasons; }
   const b = d.scenarios && d.scenarios.baseOverride;
   if (b && !isNum(b.value)) delete d.scenarios.baseOverride;
   return d;
@@ -437,12 +439,13 @@ async function one(sym, o) {
     prior = prev?.status === 'REVIEW' ? prev.why?.[0] : null;
     const same = heldBefore(prev, r.key, market.px);
     if (same) return end('REVIEW', `ข้อมูลเดิมกับรอบที่พักไว้ ไม่เรียก AI ซ้ำ: ${same}`, { ...ref, repeat: true });
+    const split = doc.region === 'TH' ? HISTORY.conflict(rolledDraft, pack, market.px, rolledDraft) : null;   // ถึงตรงนี้ได้ = มีรายการพิเศษ
     const own = LEAN.owned({ ...based, market }, pack, { sec, flow, rate, today, label: LABEL[model] || model, beta, recast: NEWS.checked(news, 'recast') });
     own.dealt = dealt; own.bvps = bvps;
     const start = applyPatch(draft, own), full = { ...start, market };
     const check = (reports, work, ...a) => run('node', ['tools/report.js', ...a, '--reports-dir', reports, '--work-dir', work, '--seeds', seedsFile, '--today', today]);
     const must = [...LEAN.precheck(check, sym, path.join(reportsDir, sym + '.json'), start), ...LEAN.unsupportedDcf(start, pack, own)];
-    const args = { dealt, pack, ref, rate, flow, rolled: [...rolled.changed, ...anchored.changed, ...own.filter((x) => own.ke != null && x.value === Math.round(own.ke * 10) / 10 && /inputs\.r$/.test(x.path)).map((x) => `${x.path} = ${x.value} set by code: old rate was over 1.5 points below CAPM cost of equity`)], reasons: reasons.join('; ') || o.reason, news, secLine: SEC.line(sec) };
+    const args = { dealt, pack, ref, rate, flow, rolled: [...rolled.changed, ...anchored.changed, ...own.filter((x) => own.ke != null && x.value === Math.round(own.ke * 10) / 10 && /inputs\.r$/.test(x.path)).map((x) => `${x.path} = ${x.value} set by code: old rate was over 1.5 points below CAPM cost of equity`)], reasons: [...(reasons.length ? reasons : [o.reason]), split && `${split}. NEWS lists one-off items: remove them from EPS in the pe leg (override.eps with the formula in override.why), or ESCALATE. A draft that still conflicts is held`].filter(Boolean).join('; '), news, secLine: SEC.line(sec) };
     plan = { start, own, rate, args, ...LEAN.firstInput({ ...args, doc: full, view: viewOf(full, seeds), must }) };
   }
   if (o.check) return end('READY', [...(bare ? ['รอประวัติสิ้นปีจาก SET'] : []), ...(prior ? [`รอบก่อนพัก: ${prior}`] : [])], { ...ref, mos: preparedView?.sm.mos });
@@ -472,7 +475,9 @@ async function one(sym, o) {
       else delete next.meta.autoUpdate;
     }
     let view = viewOf({ ...next, market }, seeds), basis = basisErrors(next, pack);
+    const split = () => (plan && doc.region === 'TH' ? HISTORY.conflict(next, pack, market.px, rolledDraft) : null);
     if (view && !basis.length) {
+      if (split()) return end('REVIEW', split(), { fv: view.fv, mos: view.sm.mos, ...ref, unverified: j.unverified, draft: next });   // ก่อนผู้ตรวจ: ไม่เสีย AI เพิ่ม
       const flagsOf = () => { const b = postGate({ fv: view.fv, mos: view.sm.mos, legs: view.legs }, ref, mode); if (plan) b.push(...LEAN.rateShift(draft, next, plan.own), ...(o.audit !== false ? AUDIT.weak(next, draft, pack) : []), ...(plan.own.dealt ? ['ดีลปิดแล้วแต่งบในตารางเป็นของก่อนดีล ทุกขา FV ต้องใช้งบรวมหลังดีลจากหลักฐาน'] : [])); return b; };
       let bad = flagsOf(), broken = [];
       if (bad.length && r.passed === AUDIT.basisKey(next, bad)) bad = [];   // ตรวจผ่านแล้ว รอบนี้แก้แค่รูปแบบตาม validator
@@ -505,7 +510,7 @@ async function one(sym, o) {
       }
       if (basis.length) bad = [];   // ฐานตัวคูณผิด → ส่งกลับให้แก้ในรอบปกติด้านล่าง
       if (bad.length) return end(mode === 'fast' ? 'FULL' : 'REVIEW', bad, { fv: view.fv, mos: view.sm.mos, ...ref, unverified: j.unverified, draft: next });
-      const thin = plan && !basis.length && (AUDIT.thin(next, doc, pack, view.fv, ref.old) || AUDIT.narrow(next));
+      const thin = plan && !basis.length && (split() || AUDIT.thin(next, doc, pack, view.fv, ref.old) || AUDIT.narrow(next));
       if (thin) return end('REVIEW', thin, { fv: view.fv, mos: view.sm.mos, ...ref, unverified: j.unverified, draft: next });
       if (!basis.length) { const t = autoToken({ ...next, market }, view); r.tokenFix = t.n; const { market: _m, ...rest } = t.doc; next = rest; }
     }
@@ -526,7 +531,7 @@ async function one(sym, o) {
 async function fast(syms, o) {
   const rows = await pool(syms, o.jobs || 6, async (s) => { let x; try { x = await one(s, o); } catch (e) { x = { sym: s, status: 'FAIL', why: [e.message], cost: 0, sec: 0 }; }
     if (!o.reportsDir && x.status === 'SAVED') S.update(s, { mode: o.mode === 'full' ? 'UPDATE' : 'UPDATE-FAST', prepAt: todayBangkok(), lane: o.mode || 'fast' });
-    if (!o.reportsDir && x.status === 'SKIP') {
+    if (!o.reportsDir && !o.check && x.status === 'SKIP') {
       S.update(s, { checkedAt: x.checkedAt, checkedAnalysisDate: x.checkedAnalysisDate });
     }
     if (!o.reportsDir && x.status === 'SAVED') fs.rmSync(path.join(S.DIR, 'review', s + '.json'), { force: true });   // บันทึกแล้ว ร่างที่เคยพักไว้หมดความหมาย
