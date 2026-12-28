@@ -42,6 +42,7 @@ const { entryFor } = require('./symbol-map.js');
 const RS = require('./report-source.js');   // ใบ v2 + v3 (Plan 2b)
 const { withLock, writeJsonAtomic } = require('./lockfile.js');   // WS4: price-flags.json มีหลาย writer
 const { DEAD_REASONS, TICKER_RENAMED, NOT_ON_EXCHANGE } = require('./flag-reasons.js');
+const { confirmTrading } = require('./still-trading.js');
 
 // ไฟล์ไม่มี = รอบแรก → fallback · **มีไฟล์แต่ parse ไม่ผ่าน ต้องแยกตามว่าไฟล์นั้นสร้างใหม่ได้ไหม**
 // (ตัวอ่านนี้ใช้กับสองไฟล์ที่ราคาของการเดาผิดต่างกันคนละชั้น จึงไม่มีนโยบายเดียวที่ถูกทั้งคู่):
@@ -313,8 +314,8 @@ async function main() {
   const retry = round1.dead.flatMap((p) => p.candidates.slice(1));
   if (retry.length) await ask([...new Set(retry)], 'รอบ 2 (ยิงทุกกระดาน)');
 
-  const { alive, dead } = classify(probes, rows);
-  for (const p of dead) console.log(`☠ ${p.symbol.padEnd(10)} ไม่พบบนกระดานใดเลย (ถาม ${p.candidates.length}: ${p.candidates.join(', ')})`);
+  const { alive, dead: missing } = classify(probes, rows);
+  for (const p of missing) console.log(`☠ ${p.symbol.padEnd(10)} ไม่พบบนกระดานใดเลย (ถาม ${p.candidates.length}: ${p.candidates.join(', ')})`);
 
   // ยาม: "เป็น" น้อยผิดปกติใน sweep เต็ม = โดนบล็อก/โครงเปลี่ยน ไม่ใช่หุ้นตายพร้อมกันทั้งรีโป
   if (shouldAbort({ onlyMode: ONLY.size > 0, probed: probes.length, aliveCount: alive.size })) {
@@ -324,7 +325,11 @@ async function main() {
 
   for (const [sym, hit] of alive) cache[sym.toUpperCase()] = hit.ticker;
   const isins = loadIsinCache();
-  const succ = dead.length ? await resolveSuccessors(dead, isins, {}) : new Map();
+  const succ = missing.length ? await resolveSuccessors(missing, isins, {}) : new Map();
+  // TradingView ไม่มีข้อมูล ≠ เพิกถอนเสมอ (DUSIT) — ตัวที่ StockAnalysis ยืนยันว่ายังซื้อขาย ไม่ติดธง + ถอนธงเดิม
+  const trading = await confirmTrading(missing.filter((p) => !succ.has(p.symbol)));
+  const dead = missing.filter((p) => !trading.has(p.symbol));
+  for (const [sym, t] of trading) console.log(`✓ ${sym.padEnd(10)} TradingView ไม่พบ แต่ StockAnalysis ยังมีราคาซื้อขาย ${t.price} ณ ${t.date} → ไม่ติดธง`);
   for (const [sym, s] of succ) console.log(`↪ ${sym.padEnd(10)} ไม่ได้ตาย — ISIN ${s.isin} อยู่ที่ ${s.successor} (เปลี่ยนชื่อ) → flag ticker-renamed · แก้ symbol-map ห้ามลบรายงาน`);
   // รหัสหลักทรัพย์เปลี่ยน = รวมพาร์/เปลี่ยนชื่อ หรือ ticker ถูกบริษัทอื่นใช้ต่อ → เตือนให้ตรวจ
   for (const [sym, hit] of alive) { const was = isins[sym.toUpperCase()]; if (hit.isin && was && was !== hit.isin) console.log(`::warning::${sym} ISIN ${was} → ${hit.isin} (${hit.ticker}) ตรวจว่ายังเป็นบริษัทเดิม`); }
@@ -337,7 +342,7 @@ async function main() {
   // canary หลังลบรายงานแต่ก่อน cron รอบถัดไป flag ที่เคลียร์ไปแล้วจะถูก commit กลับเข้าคิว
   const reportExists = RS.symbols(REPORTS);
   const flags = withLock(FLAGS, () => {   // WS4: อ่านล่าสุดใต้ lock — cron รายวัน/รันมืออาจเขียนคั่นระหว่าง scan
-    const merged = mergeDeadFlags(loadJson(FLAGS, []), newFlags, [...alive.keys()], today)
+    const merged = mergeDeadFlags(loadJson(FLAGS, []), newFlags, [...alive.keys(), ...trading.keys()], today)
       .filter((f) => reportExists.has(String(f.symbol).toUpperCase()));
     if (WRITE) writeJsonAtomic(FLAGS, JSON.stringify(merged, null, 2) + '\n');
     return merged;
@@ -349,7 +354,7 @@ async function main() {
     writeJsonAtomic(ISIN_CACHE, JSON.stringify({ _readme: 'ISIN ต่อ symbol ที่ TradingView รายงาน — dead-ticker-canary.js เขียนเอง (กุญแจหา ticker ผู้สืบทอดเมื่อเปลี่ยนชื่อ) ห้ามแก้มือ', ...sorted }, null, 2) + '\n');
   }
 
-  const line = `${WRITE ? 'เขียนแล้ว' : '[dry-run]'} ตรวจ ${probes.length} · อยู่บนกระดาน ${alive.size} · ต้องสงสัย ${dead.length}${succ.size ? ` (ในนั้นเปลี่ยนชื่อ ${succ.size})` : ''}`;
+  const line = `${WRITE ? 'เขียนแล้ว' : '[dry-run]'} ตรวจ ${probes.length} · อยู่บนกระดาน ${alive.size}${trading.size ? ` · ยังซื้อขายตาม StockAnalysis ${trading.size} (${[...trading.keys()].join(', ')})` : ''} · ต้องสงสัย ${dead.length}${succ.size ? ` (ในนั้นเปลี่ยนชื่อ ${succ.size})` : ''}`;
   console.log('\n' + line);
   if (process.env.GITHUB_STEP_SUMMARY) {
     let md = `## Dead-ticker canary\n${line}\n`;

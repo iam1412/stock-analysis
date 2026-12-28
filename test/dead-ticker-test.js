@@ -242,6 +242,33 @@ const quiet = async (fn) => {                       // กลบ log "ลอง�
   ok(rows3.get('SET:GST').isin === 'TH0380010Y07' && rows3.get('SET:PTT').isin === null, 'parseRows: คอลัมน์ isin (ไม่มี = null)');
   ok(C.SCAN_COLUMNS.join() === 'close,currency,isin', 'SCAN_COLUMNS: ลำดับตรงกับ parseRows');
 
+  // ---------- พยานที่สองก่อนติดธง (เคสจริง DUSIT 28 ธ.ค. 69: TradingView ไม่มี SET:DUSIT ทั้งที่เทรดทุกวัน) ----------
+  const T = require('../tools/still-trading.js');
+  const NOW = Date.parse('2026-12-28T12:00:00Z');   // จันทร์ 19:00 น. ไทย · รอบปิดล่าสุด TH = 28 ธ.ค. · US = 24 ธ.ค.
+  const page = (o = {}) => { const v = { p: 10.05, td: '2026-12-28', state: 'normal', archived: false, ...o };
+    return { type: 'data', nodes: [null, { type: 'data', data: [{ state: 1, archived: 2 }, v.state, v.archived] }, { type: 'data', data: [{ p: 1, td: 2, h52: 3 }, v.p, v.td, 12] }] }; };
+  const askSA = async (list, body) => { const urls = []; const got = await quiet(() => T.confirmTrading(list, { ...noWait, now: NOW, fetch: async (u) => { urls.push(String(u)); const b = typeof body === 'function' ? body(String(u)) : body; return typeof b === 'number' ? { ok: false, status: b } : res(typeof b === 'string' ? b : JSON.stringify(b)); } })); return { got, urls }; };
+  const DUSIT = [{ symbol: 'DUSIT', currency: 'THB' }];
+  const s1 = await askSA(DUSIT, page());
+  ok(s1.got.get('DUSIT') && s1.got.get('DUSIT').date === '2026-12-28' && /quote\/bkk\/DUSIT\//.test(s1.urls[0]), 'พยานที่สอง: DUSIT ซื้อขายล่าสุดวันนี้ → ยังเทรด', JSON.stringify(s1.urls));
+  ok((await askSA(DUSIT, page({ td: '2026-12-21' }))).got.size === 1, 'พยานที่สอง: ห่าง 5 รอบ (สภาพคล่องต่ำ) → ยังเทรด');
+  ok((await askSA(DUSIT, page({ td: '2026-12-18' }))).got.size === 0, 'พยานที่สอง: ห่าง 6 รอบ → ติดธงตามเดิม');
+  ok((await askSA(DUSIT, page({ td: '2026-07-16', state: 'delisted', archived: true }))).got.size === 0, 'พยานที่สอง: BPP (เพิกถอน 16 ก.ค.) → ติดธง');
+  ok((await askSA(DUSIT, page({ state: 'delisted', archived: true }))).got.size === 0, 'พยานที่สอง: เพิ่งเพิกถอนวันนี้ วันที่ยังใหม่ → ติดธง');
+  ok((await askSA(DUSIT, page({ p: null }))).got.size === 0, 'พยานที่สอง: ไม่มีราคา → ติดธง');
+  ok((await askSA(DUSIT, page({ td: '2027-02-01' }))).got.size === 0, 'พยานที่สอง: วันที่ในอนาคต → ติดธง');
+  ok((await askSA(DUSIT, { type: 'redirect', location: '/quote/bkk/GST/' })).got.size === 0, 'พยานที่สอง: THCOM→GST ตอบ redirect → ไม่ใช่หลักฐานของ ticker เดิม');
+  ok((await askSA(DUSIT, 503)).got.size === 0 && (await askSA(DUSIT, '<html>')).got.size === 0, 'พยานที่สอง: ถามไม่สำเร็จ / payload เสีย → ติดธงตามเดิม ไม่โยน error');
+  const s2 = await askSA([{ symbol: 'FANUY', currency: 'USD' }], (u) => (/\/stocks\//.test(u) ? 404 : page({ td: '2026-12-24' })));
+  ok(s2.got.has('FANUY') && s2.urls.length === 2, 'พยานที่สอง: US ลอง stocks/ แล้วต่อ quote/otc/', JSON.stringify(s2.urls));
+  let hiccup = 0;
+  const s4 = await askSA(DUSIT, () => (hiccup++ ? page() : 503));
+  ok(s4.got.has('DUSIT') && s4.urls.length === 2, 'พยานที่สอง: สะดุดครั้งเดียว → ลองซ้ำแล้วผ่าน', JSON.stringify(s4.urls));
+  const s3 = await askSA(Array.from({ length: T.MAX_ASK + 1 }, (_, i) => ({ symbol: `X${i}`, currency: 'USD' })), page());
+  ok(!s3.got.size && !s3.urls.length, 'พยานที่สอง: เกินเพดาน → ไม่ยิงเลย');
+  const cleared = C.mergeDeadFlags([{ symbol: 'DUSIT', reason: 'not-on-exchange', flaggedAt: '2026-12-21' }, { symbol: 'EA', reason: 'not-on-exchange', flaggedAt: '2026-12-21' }], [{ symbol: 'EA', reason: 'not-on-exchange' }], [...s1.got.keys()], '2026-12-28');
+  ok(cleared.length === 1 && cleared[0].symbol === 'EA', 'พยานที่สอง: ถอนธงเดิมของ DUSIT · EA ยังติด', JSON.stringify(cleared));
+
   console.log(nFail ? `\n✗ dead-ticker-test: ${nFail} failed / ${nOK} passed` : `\n✓ dead-ticker-test: ${nOK} passed`);
   process.exit(nFail ? 1 : 0);
 })();
