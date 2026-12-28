@@ -11,6 +11,8 @@ const S = require('./state.js');
 const { todayBangkok } = require('./footer-date.js');
 const RS = require('../report-source.js');   // ใบ v2 + v3 (Plan 2b)
 const P3 = require('../v3/prose.js');
+const fs = require('fs'), C = require('../v3/compute.js'), HISTORY = require('./history.js'), NEWS = require('./news.js');
+const { LIM, parsePack } = require('./fast.js');
 
 const REPORTS = path.join(ROOT, 'reports');
 
@@ -76,6 +78,26 @@ function oldPriceHits(src, oldPrice) {
   return out;
 }
 
+/** ด่านมูลค่าที่ต้องผ่านแม้แก้ร่างด้วยมือ (quality-gate 0.4c · ด่านเดียวกับ full) → ข้อความ (บริสุทธิ์) · values = ค่าของขา FV */
+function checkValuation(doc, values, pack) {
+  const out = [], lo = Math.min(...values), hi = Math.max(...values);
+  if (values.length && lo <= 0) out.push('ขา FV ติดลบหรือเป็นศูนย์');
+  else if (values.length > 1 && hi / lo > LIM.legGap) out.push(`ขา FV ห่างกัน ${(hi / lo).toFixed(2)} เท่า (เกิน ${LIM.legGap}) ห้ามเฉลี่ย ย้ายขาที่ใช้สมมติฐานเป็นบริบท`);
+  const split = doc.region === 'TH' && pack ? HISTORY.conflict(doc, pack, doc.market.px) : null;
+  return split ? [...out, split] : out;
+}
+function valuation(sym, doc) {
+  const seeds = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/seeds.json'), 'utf8')), notes = [];
+  const values = C.compute(doc, { seeds }).legs.filter((l) => l.role === 'fv').map((l) => l.value);
+  let pack = null;
+  if (doc.region === 'TH') {
+    const today = todayBangkok(), news = NEWS.load(sym, today);
+    try { pack = HISTORY.apply(parsePack(fs.readFileSync(path.join(S.PREP_DIR, sym + '.md'), 'utf8')), news, today); } catch (_) { /* ไม่มี prep */ }
+    if (!pack?.pbvCheck) notes.push('ไม่ได้ตรวจ P/E ขัดกับ P/BV: ไม่มี prep หรือประวัติ P/BV จาก SET ที่ใช้ได้ (ตั้ง NEWS_DIR ให้ตรงแฟ้มหลักฐานหรือยัง)');
+  }
+  return { issues: checkValuation(doc, values, pack), notes };
+}
+
 function postcheck(sym, opts) {
   const o = opts || {};
   const src = RS.load(sym, REPORTS);
@@ -104,6 +126,8 @@ function postcheck(sym, opts) {
   if (ctx.mf && ctx.mf.missing.length)
     issues.push(`manifest: ช่อง required อ่านไม่ได้ ${ctx.mf.missing.join(' ')} (W21 — worker เขียนโครงไม่ครบ)`);
 
+  if (src.v3) { const v = valuation(sym, src.doc); issues.push(...v.issues); notes.push(...v.notes); }
+
   const verdict = issues.length ? 'review' : 'pass';
   S.update(sym, { postcheck: verdict, postcheckAt: todayBangkok() });
   console.log(`\n=== postcheck ${sym}: ${verdict === 'pass' ? '✅ ผ่าน' : `⚠ ต้องดู ${issues.length} ข้อ`} ===`);
@@ -115,4 +139,4 @@ function postcheck(sym, opts) {
   return { issues, notes };
 }
 
-module.exports = { postcheck, findOldPrice, oldPriceFields, oldPriceHaystack, oldPriceHits, checkMeta, checkFyYears };
+module.exports = { postcheck, findOldPrice, oldPriceFields, oldPriceHaystack, oldPriceHits, checkMeta, checkFyYears, checkValuation };

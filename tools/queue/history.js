@@ -31,6 +31,7 @@ function apply(pack, news, today) {
   const bad = badYears(pack), clean = news?.history ? { ...news, history: news.history.filter((x) => !bad.has(String(x.date).slice(0, 4))) } : news;
   const pe = measure(clean, 'pe', today, pack.peMedian ? Infinity : STABLE), pbv = measure(news, 'pbv', today);
   if (pe) { pack.peMedian = pe.value; pack.peSamples = pe.samples; pack.peWindow = pe.window; }
+  pack.pbvCheck = measure(news, 'pbv', today, Infinity)?.value ?? null;   // ใช้เทียบกับ P/E เท่านั้น ห้ามใช้เป็นขา FV (BGC แกว่ง 3.1 เท่าแล้วหลุดด่าน)
   if (pbv) { pack.pbvMedian = pbv.value; pack.pbvSamples = pbv.samples; pack.pbvWindow = pbv.window; }
   return pack;
 }
@@ -58,14 +59,22 @@ function anchor(draft, pack, unproved) {
   });
   return { doc, changed };
 }
-/** P/E กับ P/BV ที่วัดได้ชี้คนละฝั่งของราคาและห่างกันเกิน 2 เท่า = ใบใหม่จะเป็นผลของการเลือกวิธี → พักก่อนเรียก AI | null
- *  มีรายการพิเศษในกำไร = P/E อาจเพี้ยนเพราะฐานกำไร ให้ AI ปรับฐานก่อน */
-function clash(doc, pack, news, px) {
-  const f = doc.fundamentals, cur = /^(gaap-ttm|ifrs)$/.test(f.epsBasis || '');
-  if (!pack.pbvWindow || !pack.peMedian || !cur || !(f.eps > 0) || !(f.bvps > 0) || (news?.oneOffs || []).some((x) => x.material !== false)) return null;
-  const pe = pack.peMedian * f.eps, pbv = pack.pbvMedian * f.bvps;
+/** EPS ที่ขา P/E ปรับฐานแล้วพร้อมเหตุผล (รวมขาบริบท) | null */
+const normalEps = (doc) => { const l = (doc.legs || []).find((x) => x?.method === 'pe' && x.override?.eps > 0 && String(x.override.why || '').trim().length >= 10); return l ? l.override.eps : null; };
+/** P/E กับ P/BV ที่วัดได้ชี้คนละฝั่งของราคาและห่างกันเกิน 2 เท่า = มูลค่าจะเป็นผลของการเลือกวิธี → ข้อความ | null (บริสุทธิ์)
+ *  before = ร่างก่อนเข้า AI: ใช้ป้ายฐาน EPS ของร่างนั้น (เปลี่ยนป้ายเพื่อหลบด่านไม่ได้) และ override.eps ที่ค้างมาจากใบเดิมไม่นับว่าปรับฐานแล้ว */
+function conflict(doc, pack, px, before) {
+  const f = doc.fundamentals, basis = (before || doc).fundamentals.epsBasis, fixed = normalEps(doc), eps = fixed != null && !(before && normalEps(before) === fixed) ? fixed : f.eps;
+  if (!pack?.pbvCheck || !pack.peMedian || !/^(gaap-ttm|ifrs)$/.test(basis || '') || !(eps > 0) || !(f.bvps > 0)) return null;
+  const pe = pack.peMedian * eps, pbv = pack.pbvCheck * f.bvps;
   if (Math.max(pe, pbv) / Math.min(pe, pbv) <= GAP || (pe - px) * (pbv - px) >= 0) return null;
-  return `ตัวคูณที่วัดได้ขัดกัน: P/E ${pack.peMedian}x ให้ ${pe.toFixed(2)} แต่ P/BV ${pack.pbvMedian}x ให้ ${pbv.toFixed(2)} อยู่คนละฝั่งของราคา ${px} ใบเดิมอยู่ต่อ (ไม่เรียก AI)`;
+  return `ตัวคูณที่วัดได้ขัดกัน: P/E ${pack.peMedian}x ให้ ${pe.toFixed(2)} แต่ P/BV ${pack.pbvCheck}x ให้ ${pbv.toFixed(2)} อยู่คนละฝั่งของราคา ${px} ใบเดิมอยู่ต่อ`;
+}
+/** ด่านก่อนเรียก AI · มีรายการพิเศษในกำไร = ให้ AI ปรับฐาน EPS ก่อน แล้ว conflict() ตรวจซ้ำหลัง AI ตอบ (BAM · BGC เคยหลุดเพราะไม่มีรอบหลัง) */
+function clash(doc, pack, news, px) {
+  if ((news?.oneOffs || []).some((x) => x.material !== false)) return null;
+  const why = conflict(doc, pack, px, doc);
+  return why && `${why} (ไม่เรียก AI)`;
 }
 /** จำนวนสิ้นปีที่หุ้นมีได้มากที่สุดตามตารางราคาของ prep · ปีที่ราคาไม่ครบ = ยังไม่เข้าตลาดหรือเพิ่งเข้า (SAV เข้า ก.ย. 2566 มีสิ้นปี 2566 · NEO ปี 2567 มีราคา 8 เดือน จึงไม่มีสิ้นปี 2566) | null = ไม่รู้ */
 function yearEnds(pack) {
@@ -85,4 +94,4 @@ function unmeasured(pack, news, mos) {
 /** บรรทัดใน DATA ของ prompt */
 const line = (pack) => [pack.peWindow && `P/E above = SET year-end; medianWindow "${pack.peWindow}"`,
   pack.pbvWindow && `P/BV history (SET year-end) ${pack.pbvSamples.map((x) => `${x.date.slice(0, 4)} ${x.multiple}x`).join(' · ')} · median ${pack.pbvMedian}x · medianWindow "${pack.pbvWindow}"`].filter(Boolean).join('\n');
-module.exports = { measure, apply, anchor, clash, unmeasured, yearEnds, line };
+module.exports = { measure, apply, anchor, conflict, clash, unmeasured, yearEnds, line };
