@@ -12,8 +12,8 @@
       "Consumer Staples",
       "Specialty Grocery"
     ],
-    "analysisDate": "2026-11-02",
-    "aiModel": "Claude Sonnet 5.5",
+    "analysisDate": "2026-12-28",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
@@ -101,18 +101,19 @@
     }
   },
   "fundamentals": {
-    "eps": 4.64,
-    "bvps": 16.58,
+    "eps": 5.23,
+    "bvps": 16.5,
     "shares": 92232635,
-    "roe": 32.4,
+    "roe": 33.5,
     "revenue": 9108000000,
     "grossMargin": 38.8,
     "fy": {
       "period": "FY2025",
       "netIncome": 523700000
     },
-    "epsBasis": "fy",
-    "epsForward": 4.8
+    "epsBasis": "gaap-ttm",
+    "epsForward": 4.8,
+    "beta": 0.79
   },
   "legs": [
     {
@@ -121,7 +122,7 @@
       "role": "fv",
       "family": "market",
       "inputs": {
-        "multiple": 15.3,
+        "multiple": 14.99,
         "multipleSource": "median5y",
         "medianWindow": "FY2021–FY2025",
         "multipleRange": [
@@ -129,23 +130,7 @@
           17
         ]
       },
-      "note": "EPS ฐาน 4.64 = ไกด์ FY2026 ($4.80) หักผลสัปดาห์ที่ 53 (~$0.16) · P/E 15.3x = มัธยฐาน 5 ปีที่วัดจริง (ช่วง 12.0–25.3x; สองจุดบนคือยุค comps บวก) ไม่ใช่ตัวคูณปัจจุบัน · ความไว: 12.0x–17.0x"
-    },
-    {
-      "method": "evebitda",
-      "label": "EV/EBITDA",
-      "role": "fv",
-      "family": "market",
-      "inputs": {
-        "multiple": 9,
-        "multipleSource": "author"
-      },
-      "override": {
-        "ebitda": 775000000,
-        "netDebt": -110000000,
-        "why": "EBITDA ประมาณการ = EBIT ไกด์ FY2026 ~$605M + D&A ~$170M (ประมาณจาก FY2025: EBITDA $843.9M − EBIT ~$687M = ~$157M แล้วบวกการเติบโตของสาขา) · net cash = เงินสด $228.7M − หนี้ระยะยาว $118.6M (Q3 FY2026)"
-      },
-      "note": "9x = กลุ่มค้าปลีกอาหารที่โตช้า (ผู้เขียนเลือก ไม่ได้วัดมัธยฐานของ SFM) · ขาที่ไม่พึ่ง (r,g) ใช้ยืนยันขา P/BV"
+      "note": "P/E มัธยฐาน 5 ปี 14.99x (ราคาปิดสิ้นปีงบ ÷ EPS GAAP diluted, FY2021–FY2025 · ราคาจากเว็บรอง) × EPS GAAP diluted TTM {{baseEps}} (ฐานเดียวกัน · TTM ไม่มีรายการพิเศษ) · ไกด์ FY2026 ~$4.80 ต่ำกว่า TTM ขานี้จึงอาจสูงเกินไป · ความไว 12x–17x"
     },
     {
       "method": "pbv",
@@ -156,7 +141,7 @@
         "g": 3.5,
         "r": 10.5
       },
-      "note": "ROE 32.4% (NI TTM $496M ÷ Equity $1,529M) · BVPS $16.58 = Equity ÷ หุ้นคงเหลือ 92.23M · g ต่ำลงเพราะ comps ติดลบ · ROE สูงจาก buyback ลด equity จึงไม่ใช่ขายึดหลัก"
+      "note": "ROE 33.5% · BVPS {{bvps}} = Equity $1,529M ÷ หุ้นคงเหลือ · g ต่ำลงเพราะ comps ติดลบ · ROE สูงจาก buyback ลด equity จึงไม่ใช่ขายึดหลัก"
     }
   ],
   "fvWeights": null,
@@ -178,8 +163,8 @@
     "custom": [
       {
         "label": "P/E มัธยฐาน 5 ปี",
-        "value": "15.3x",
-        "note": "ช่วง 12.0–25.3x · ปัจจุบัน {{pe}}x"
+        "value": "14.99x",
+        "note": "ราคาปิดสิ้นปีงบ · ปัจจุบัน {{pe}}x"
       },
       {
         "label": "เงินปันผล",
@@ -194,15 +179,15 @@
     ],
     "notes": {
       "mcap": "92.2M หุ้นคงเหลือ (diluted Q3 93.7M)",
-      "pe": "EPS ฐาน normalized · P/E จริง TTM GAAP ~9.5x",
+      "pe": "EPS ฐาน GAAP diluted TTM · ไม่มีรายการพิเศษ",
       "pbv": "Equity Q3 FY2026 $1,529M",
       "eps": "ไกด์ FY2026 $4.80 (รวมสัปดาห์ที่ 53 ~$0.16) · Q4 $0.47–0.51",
-      "bvps": "Equity Q3 FY2026 $1,529M ÷ 92.23M หุ้น",
+      "bvps": "Equity Q3 FY2026 $1,529M ÷ หุ้นคงเหลือ",
       "roe": "ROE สูงจาก buyback ลด equity",
       "revenue": "TTM (Q3 FY2026) · Q3 +5% YoY",
       "grossMargin": "TTM · Q3 FY2026 38.2% (−50bp YoY)"
     },
-    "hint": "ข้อมูล ณ 2 พ.ย. 2569 · แหล่ง: Yahoo Finance, StockAnalysis, SEC 8-K Q3 FY2026"
+    "hint": "ข้อมูล ณ {{priceDate}} · แหล่ง: Yahoo Finance, StockAnalysis, SEC 10-Q และ 8-K Q3 FY2026"
   },
   "scenarios": {
     "years": 3,
@@ -221,7 +206,7 @@
         "growth": 3,
         "exitMultiple": 14,
         "divCum": 0,
-        "desc": "Comps ทรงตัว, เปิดสาขา 40+/ปี, buyback ช่วย EPS — P/E ฟื้นสู่ราว 14x ต่ำกว่ามัธยฐาน 15.3x"
+        "desc": "Comps ทรงตัว, เปิดสาขา 40+/ปี, buyback ช่วย EPS — P/E ฟื้นสู่ราว 14x ต่ำกว่ามัธยฐาน 14.99x"
       },
       {
         "growth": 9,
@@ -231,7 +216,7 @@
       }
     ],
     "exitDp": 0,
-    "note": "ฐาน EPS 4.64 (ไกด์ FY2026 หักสัปดาห์ที่ 53) · ผลตอบแทนขึ้นกับ (1) traffic/comps ที่ยังติดลบ (Q3 −0.9% · ไกด์ Q4 −2% ถึง −4%) และ (2) P/E re-rate · ไม่มีปันผล ผลตอบแทน = capital gain ล้วน (รวมแรงหนุนจาก buyback ในตัว EPS)"
+    "note": "ฐาน EPS GAAP TTM {{baseEps}} ซึ่งสูงกว่าไกด์ FY2026 (~$4.80) และประมาณการ FY2027E ($4.27) กรณีฐานจึงอาจมองบวกเกินไป · ผลตอบแทนขึ้นกับ traffic/comps (Q3 −0.9% · ไกด์ Q4 −2% ถึง −4%) และ P/E re-rate · ไม่มีปันผล"
   },
   "analyst": {
     "target": 63.29,
@@ -240,14 +225,14 @@
     "asOf": null
   },
   "prose": {
-    "chart": "SFM ร่วงหนักในรอบปี: จากจุดสูงสุด 52 สัปดาห์ {{range52w.hi}} มาอยู่ที่ {{px}} ({{chg}}) ใกล้ต่ำสุด {{range52w.lo}} หลังรายงานงบ Q3 FY2026 (28 ต.ค. 2569) — comps −0.9%, traffic −3.3%, gross margin 38.2% ลดลง 50bp และไกด์ Q4 comps −2% ถึง −4% ทำให้ตลาดปรับ P/E ลงต่อ · ราคาปัจจุบันต่ำกว่า Fair Value {{fv}} ราว {{mos}}",
-    "valuation": "ทั้ง 3 ขาให้ค่าในกรอบแคบ ($68–$77) · P/E ใช้มัธยฐาน 5 ปีที่วัดจริง 15.3x × EPS ฐาน {{baseEps}} (ไกด์ FY2026 หักสัปดาห์ที่ 53) = {{leg1}} · EV/EBITDA 9x (ผู้เขียนเลือก ไม่พึ่ง r,g) = {{leg2}} ยืนยันว่า FV ไม่ได้เกิดจากสมมติฐาน (r,g) ขาเดียว · Justified P/BV (r,g) = {{leg3}} นับเป็นหนึ่งเสียงตระกูล (r,g) · ความเสี่ยง: ถ้า comps ติดลบลึกกว่าไกด์ EPS ฐานต่ำกว่า 4.64 FV จะลดตาม — ความไว P/E 12x–17x ให้ FV ช่วง {{fvLow}}–{{fvHigh}}",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่าโซน Deep Value (MOS 30% = {{mos30}}) — ตลาดตีราคาเผื่อ EPS ที่ยังลดลงต่อ (FY2027E ของนักวิเคราะห์ ~$4.62 และ traffic ติดลบ) · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}}) สูงกว่าราคาปัจจุบัน แต่ถูกปรับลงมาจาก $95 ก่อนรายงานงบ",
-    "mos": "ส่วนต่างกว้างแต่ต้องแยกว่า traffic ติดลบเป็นชั่วคราวหรือโครงสร้าง — FV ใช้ EPS ที่ลดลงแล้ว ไม่ใช่ EPS TTM",
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} ณ {{priceDate}} · หลังงบ Q3 FY2026 (28 ต.ค. 2569) ตลาดกังวลเรื่อง comps −0.9%, traffic −3.3% และไกด์ Q4 comps −2% ถึง −4%",
+    "valuation": "P/E ใช้มัธยฐาน 5 ปี 14.99x (ราคาสิ้นปีงบ) × EPS GAAP TTM {{baseEps}} = {{leg1}} (ฐานเดียวกันทั้งตัวคูณและกำไร) · Justified P/BV (r,g) = {{leg2}} · ไม่ใช้ EV/EBITDA เป็นขามูลค่า เพราะไม่พบตัวคูณย้อนหลังที่มีที่มา · ความไม่แน่นอนหลัก: ประมาณการ FY2027E $4.27 ต่ำกว่าฐาน TTM ถ้าเกิดจริง FV จะลดลง · ความไว P/E 12x–17x ให้ FV ช่วง {{fvLow}}–{{fvHigh}}",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบโซน MOS 30% ที่ {{mos30}} — ตลาดตีราคาเผื่อ EPS ที่อาจลดลง (FY2027E $4.27 และ traffic ติดลบ) · เป้านักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}})",
+    "mos": "ส่วนต่างกว้างแต่ต้องแยกว่า traffic ติดลบเป็นชั่วคราวหรือโครงสร้าง — FV ใช้ EPS TTM ซึ่งสูงกว่าประมาณการข้างหน้า",
     "verdictHeadline": "SFM: ธุรกิจคุณภาพสูงที่ถูกตีราคาลงแรงจาก traffic ติดลบ — ถูกกว่า FV แต่ momentum ยังอ่อน",
-    "verdictBody": "Sprouts ยังเป็นธุรกิจกำไรสูงกว่ากลุ่ม (gross margin 38.2% ใน Q3, ROE ~32%, net cash, ซื้อหุ้นคืน $299M ใน 9 เดือน) แต่ Q3 FY2026 เผยจุดอ่อน: comps −0.9%, comparable transactions −3.3%, EPS $1.21 ต่ำกว่าปีก่อน และไกด์ Q4 comps −2% ถึง −4% (EPS $0.47–0.51) ฉุด EPS FY2026 เหลือราว $4.80 (รวมสัปดาห์ที่ 53) · ณ ราคา {{px}} ซื้อขายที่ P/E เพียง {{pe}}x เทียบมัธยฐานย้อนหลัง 15.3x และต่ำกว่า Fair Value {{fv}} ราว {{mos}} — ส่วนต่างความปลอดภัยกว้าง แต่ตลาดกำลังตั้งคำถามกับโมเดลการเติบโต (traffic) ไม่ใช่แค่รอบเศรษฐกิจ · catalyst คือ traffic หยุดลดและ margin คงที่ · ความเสี่ยงหลักคือ Walmart/Amazon/Kroger แย่งลูกค้า organic และ comps ลบต่อเนื่อง",
-    "strategy": "ราคาปัจจุบัน {{px}} ต่ำกว่าโซน MOS 30% ({{mos30}}) แต่ข่าวล่าสุดยังลบ — ทยอยสะสมเป็นงวดและรอสัญญาณ traffic หยุดลด (ไตรมาสหน้า) ก่อนเพิ่มน้ำหนัก · ผลตอบแทน Base Case 3 ปี {{scn.base.ret}} ที่ EPS +3%/ปีและ P/E 14x · ไม่มีปันผล — พึ่ง capital gain ล้วน",
-    "disclaimerSources": "ที่มา: Yahoo Finance และ StockAnalysis.com (ราคา {{px}} ณ 30 ต.ค. 2569 · EPS TTM $5.21 · analyst target {{analyst.target}} n=14), SEC 8-K Ex-99.2 (Q3 FY2026 สิ้นสุด 27 ก.ย. 2569 · ไกด์ FY2026), StockAnalysis (งบย้อนหลัง · balance sheet)"
+    "verdictBody": "Sprouts ยังเป็นธุรกิจกำไรสูงกว่ากลุ่ม (gross margin 38.2% ใน Q3, ROE 33.5%, net cash ไม่รวมสัญญาเช่าดำเนินงาน, ซื้อหุ้นคืน $299M ใน 9 เดือน) แต่ Q3 FY2026 เผยจุดอ่อน: comps −0.9%, comparable transactions −3.3%, EPS $1.21 ต่ำกว่าปีก่อน และไกด์ Q4 comps −2% ถึง −4% (EPS $0.47–0.51) ฉุด EPS FY2026 เหลือราว $4.80 (รวมสัปดาห์ที่ 53) · ณ ราคา {{px}} ซื้อขายที่ P/E เพียง {{pe}}x เทียบมัธยฐานย้อนหลัง 14.99x และต่ำกว่า Fair Value {{fv}} ราว {{mos}} — ส่วนต่างความปลอดภัยกว้าง แต่ตลาดกำลังตั้งคำถามกับโมเดลการเติบโต (traffic) ไม่ใช่แค่รอบเศรษฐกิจ · catalyst คือ traffic หยุดลดและ margin คงที่ · ความเสี่ยงหลักคือ Walmart/Amazon/Kroger แย่งลูกค้า organic และ comps ลบต่อเนื่อง",
+    "strategy": "ราคาปัจจุบัน {{px}} เทียบโซน MOS 30% ที่ {{mos30}} แต่ข่าวล่าสุดยังลบ — ทยอยสะสมเป็นงวดและรอสัญญาณ traffic หยุดลดก่อนเพิ่มน้ำหนัก · ผลตอบแทน Base Case 3 ปี {{scn.base.ret}} ที่ EPS +3%/ปีและ P/E 14x · ไม่มีปันผล — พึ่ง capital gain ล้วน",
+    "disclaimerSources": "ที่มา: ราคา {{px}} ณ {{priceDate}} จาก Yahoo Finance และ StockAnalysis.com · analyst target {{analyst.target}} n=14 · EPS GAAP TTM {{baseEps}} และงบดุลจาก SEC 10-Q/8-K Q3 FY2026 (สิ้นสุด 27 ก.ย. 2569) · StockAnalysis (งบย้อนหลัง)"
   },
   "text": {
     "chartHint": "รายเดือน"
@@ -256,18 +241,18 @@
     "<b>Traffic หยุดลด:</b> Q3 comparable transactions −3.3% (รวมผลกระทบ cyclospora ~60bp ต่อ comps) — ถ้า traffic ทรงตัว Q1 FY2027 ตลาดอาจ re-rate กลับสู่ P/E 14–15x",
     "<b>เปิดสาขาใหม่:</b> เปิดสุทธิ 42 ร้านใน FY2026 (28 ร้านใน 9 เดือน) ปัจจุบัน 504 ร้าน 25 รัฐ — ยอดขายรวมโต ~5% แม้ comps ลบ",
     "<b>ซื้อหุ้นคืน:</b> $299M ใน 9 เดือนแรก (Q3 $89M) ลดหุ้น diluted เหลือ 93.7M — หนุน EPS และ ROE",
-    "<b>Balance sheet:</b> เงินสด $228.7M เทียบหนี้ระยะยาว $118.6M (net cash) · operating cash flow YTD $555M",
-    "<b>Valuation reset:</b> P/E {{pe}}x ต่ำกว่ามัธยฐาน 5 ปี 15.3x มาก — ให้ margin of safety หาก EPS ไม่ลดต่อ",
+    "<b>Balance sheet:</b> เงินสด $228.7M ไม่มีเงินกู้ (มีภาระสัญญาเช่าการเงินและภาระการเงินอื่น $133.1M) · operating cash flow YTD $555M",
+    "<b>Valuation reset:</b> P/E {{pe}}x ต่ำกว่ามัธยฐาน 5 ปี 14.99x มาก — ให้ margin of safety หาก EPS ไม่ลดต่อ",
     "<b>สัปดาห์ที่ 53 ใน FY2026:</b> เพิ่มยอดขาย ~$190M และ EPS ~$0.16 (ครั้งเดียว) — ฐานเปรียบเทียบ FY2027 จึงต่ำลงตามจริง"
   ],
   "risks": [
     "<b>Traffic ติดลบ:</b> comparable transactions −3.3% ใน Q3 และไกด์ Q4 comps −2% ถึง −4% — ถ้าลบต่อเนื่องแปลว่า concept อิ่มตัวหรือลูกค้าไปที่อื่น",
     "<b>การแข่งขัน Big Box:</b> Walmart, Target, Kroger, Amazon ขยาย organic/natural แข่งราคา — กดดัน traffic และ basket",
     "<b>Gross margin ลด:</b> 38.2% ใน Q3 (−50bp YoY) — เริ่มสูญเสียส่วนต่างเหนือกลุ่ม อาจต้องเพิ่มโปรโมชัน",
-    "<b>EPS ลดลงต่อ:</b> ไกด์ FY2026 ~$4.80 ต่ำกว่า TTM $5.21 และ FY2027E ~$4.62 — ถ้าต่ำกว่านี้ FV ลดตาม",
+    "<b>EPS ลดลงต่อ:</b> ไกด์ FY2026 ~$4.80 ต่ำกว่า TTM $5.23 และ FY2027E $4.27 — ถ้าเกิดจริง FV ลดตาม",
     "<b>Execution การขยายสาขา:</b> เปิดสถิติ 15 ร้านใน Q3 และปิดร้านด้อยผลงาน 1 ร้าน — cannibalization อาจฉุด comps",
-    "<b>Sentiment/Momentum:</b> หุ้นร่วง ~40% รอบปีและหลุดต่ำสุด 52 สัปดาห์ — แรงขายอาจต่อเนื่องก่อนมีหลักฐานว่า traffic ฟื้น"
+    "<b>Sentiment/Momentum:</b> แรงขายอาจต่อเนื่องก่อนมีหลักฐานว่า traffic ฟื้น"
   ],
   "extras": [],
-  "_sig": "sha256:8ca3fd63e14ece7534e7290b80e855d8fbea2b5e1d827298e92dfa7516d8909c"
+  "_sig": "sha256:19478ab8f8d516aa0b2052bc7c6dc7ee7f3bd7bc98bfd029e284f11d653613ec"
 }

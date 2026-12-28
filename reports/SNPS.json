@@ -12,9 +12,10 @@
       "Information Technology • EDA",
       "Large-cap • AI"
     ],
-    "analysisDate": "2026-10-06",
-    "aiModel": "Claude Sonnet 5.5",
+    "analysisDate": "2026-12-28",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "SEC 10-K / 8-K",
       "StockAnalysis",
       "MarketBeat",
       "Yahoo Finance"
@@ -92,27 +93,30 @@
     }
   },
   "fundamentals": {
-    "eps": 5.64,
-    "shares": 191500000,
-    "revenue": 9420000000,
-    "netIncome": 1080000000,
+    "eps": 4.11,
+    "shares": 190288762,
+    "revenue": 9774000000,
+    "netIncome": 790000000,
     "backlog": 11000000000,
     "dps": 0,
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "gaap-ttm",
+    "beta": 1.2
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E Non-GAAP (ค่ากลาง FY2022–2026)",
       "inputs": {
-        "multiple": 32,
-        "multipleSource": "author"
+        "multiple": 35.15,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–2026"
       },
       "override": {
-        "eps": 15.07,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "eps": 15.43,
+        "why": "EPS Non-GAAP diluted FY2026 (สิ้นสุด 31 ต.ค. 2026) = 15.43 ตามประกาศบริษัท"
       },
-      "family": "market"
+      "family": "market",
+      "note": "ค่ากลาง P/E {{leg1.multiple}} = ราคาปิดวันซื้อขายสุดท้ายของปีงบ ÷ EPS Non-GAAP ของปีนั้น: FY22 33.2x (295.84/8.90) · FY23 40.8x (457.00/11.19) · FY24 39.3x (518.40/13.20) · FY25 35.2x (453.82/12.91) · FY26 30.3x (467.61/15.43) • ใช้ EPS FY23 ฐานปรับใหม่ 10.54 ค่ากลางไม่เปลี่ยน • ราคา FY22–24 ยืนยันจากแหล่งเดียว • คูณ EPS Non-GAAP FY26"
     },
     {
       "method": "declared",
@@ -121,7 +125,9 @@
         "value": 498,
         "basis": "other"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "ค่าประเมินเดิมของผู้เขียน ไม่มีตาราง DCF รองรับ จึงแสดงเพื่ออ้างอิงเท่านั้น ไม่นำไปเฉลี่ยใน FV • FCF TTM 3.04 พันล้านดอลลาร์ อัตราคิดลด 10.58% โตระยะยาว 4% ต้องให้ FCF โตราว 23% ต่อปี 5 ปี",
+      "role": "context"
     },
     {
       "method": "declared",
@@ -130,7 +136,9 @@
         "value": 500,
         "basis": "other"
       },
-      "family": "rg"
+      "family": "rg",
+      "role": "context",
+      "note": "ค่าเดิมของผู้เขียน ไม่มีตารางหรือหลักฐานรองรับ จึงแสดงเพื่ออ้างอิงเท่านั้น ไม่นำไปเฉลี่ยใน FV"
     }
   ],
   "fvWeights": null,
@@ -158,41 +166,41 @@
     "custom": [
       {
         "label": "P/E (TTM, Non-GAAP)",
-        "value": "~34x",
-        "note": "EPS Non-GAAP ~$14.25",
+        "value": "27.6x",
+        "note": "EPS Non-GAAP FY26 $15.43",
         "tone": "neu"
       },
       {
-        "label": "P/E ล่วงหน้า (FY26)",
-        "value": "~32x",
-        "note": "EPS Non-GAAP คาด $15.07 (FY26 ไกด์)"
+        "label": "P/E ล่วงหน้า (FY27)",
+        "value": "22.3x",
+        "note": "EPS Non-GAAP ไกด์ FY27 $19.04–19.12"
       },
       {
         "label": "Non-GAAP Op. Margin",
         "value": "41.6%",
-        "note": "(Q3'26) ROE (GAAP) ~3.7% บิดเบือน"
+        "note": "(Q3'26) • ROE (GAAP) FY26 2.7% บิดเบือน"
       },
       {
-        "label": "EPS Non-GAAP (Q3'26)",
-        "value": "$3.91",
-        "note": "เกินไกด์สูงสุด • ปรับไกด์ขึ้น"
+        "label": "EPS Non-GAAP Q4 FY26",
+        "value": "$4.42",
+        "note": "EPS GAAP Q4 $0.84 ต่อหุ้น"
       },
       {
-        "label": "Free Cash Flow (9M FY26)",
-        "value": "$2.14B",
-        "note": "ลดหนี้แล้ว $3.5B (หนี้ระยะยาว $9.0B)"
+        "label": "หนี้สินรวม (FY26)",
+        "value": "$10.8B",
+        "note": "ลดจาก $14.3B ใน FY25 • เงินสด $3.6B"
       }
     ],
     "notes": {
-      "mcap": "191.5 ล้านหุ้น",
+      "mcap": "~190.29M หุ้นคงเหลือ × ราคาปิด {{priceDate}}",
       "pe": "EPS GAAP {{eps}} บิดเบือนจาก Ansys",
-      "revenue": "▲ Q3 +42% YoY (รวม Ansys)",
+      "revenue": "TTM +38.6% YoY",
       "netIncome": "กดจากค่าตัดจำหน่าย Ansys",
       "backlog": "รายได้ที่ผูกมัดล่วงหน้า",
       "yield": "ไม่จ่ายปันผล (โต+ลดหนี้)",
       "range52w": "ราคาฟื้นขึ้นมาแล้วเกือบ {{chg}} รอบปี"
     },
-    "hint": "งบ TTM + Q3 FY2026 (8-K, 26 ส.ค. 2026)"
+    "hint": "งบ FY2026 สิ้นสุด 31 ต.ค. 2026 (ประกาศ 8 ธ.ค. 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -219,126 +227,47 @@
     ],
     "exitDp": 0,
     "baseOverride": {
-      "value": 14.25,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
+      "value": 15.43,
+      "why": "EPS Non-GAAP diluted FY2026 ตามประกาศบริษัท"
     },
     "note": "ความเสี่ยง–ผลตอบแทน <b>เอียงบวก</b> — downside ใน bear จำกัด (ราคาเป้าใกล้จุดเข้า เพราะ de-rate เหลือ 22x) ขณะที่ base/bull ให้ผลตอบแทนน่าสนใจ จุดชี้ขาดคือ <b>การ integrate Ansys ให้ได้ synergy</b> และโมเมนตัมดีมานด์เครื่องมือออกแบบชิป AI ว่าจะรักษาการเติบโตเลขสองหลักได้ต่อเนื่องหรือไม่"
   },
   "analyst": {
-    "target": 545.93,
-    "n": null,
+    "target": 595.07,
+    "n": 25,
     "rating": null,
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "ช่วง 52 สัปดาห์ราคาแกว่งระหว่าง <b>{{range52w.lo}}</b> ถึง <b>{{range52w.hi}}</b> — ราคาฟื้นแรงจากแถวจุดต่ำเดือนก่อน ({{chg}}) หลังงบ <b>Q3 FY2026 เกินคาดและปรับไกด์ทั้งปีขึ้น</b> (รายได้ $2.48B, EPS Non-GAAP $3.91) ตลาดเริ่มคลายกังวลเรื่อง <b>การ integrate Ansys + หนี้ก้อนใหญ่</b> แต่ยังมีความเสี่ยงจากกฎคุมส่งออกจีน ขณะที่ความต้องการเครื่องมือออกแบบชิป AI ยังแข็งแกร่ง",
-    "valuation": "<b>หมายเหตุ:</b> ข้าม DDM เพราะบริษัท <b>ไม่จ่ายปันผล</b> • ใช้ <b>EPS Non-GAAP</b> ตลอดเพราะ GAAP EPS {{eps}} บิดเบือนจากดีล Ansys (ค่าตัดจำหน่ายสินทรัพย์ไม่มีตัวตน + ต้นทุนควบรวม) • มูลค่าเหมาะสมต่ำกว่าเป้านักวิเคราะห์เฉลี่ย ({{analyst.target}}) เพราะใช้กรอบ <b>Margin of Safety</b> ที่อนุรักษ์นิยมกว่า",
-    "gauge": "ราคา {{px}} เข้าใกล้ <b>มูลค่าเหมาะสม</b> ({{fv}}) แล้ว (ส่วนต่าง {{mos}}) และยังต่ำกว่า <b>เป้าหมาย 12 เดือน</b> ของนักวิเคราะห์ (เฉลี่ย {{analyst.target}}, 26 ราย, Strong Buy ตาม StockAnalysis) สะท้อนว่าตลาดให้พรีเมียมกับ <b>moat duopoly EDA</b> และดีมานด์ชิป AI แต่ส่วนเผื่อความปลอดภัยแทบหมดไปหลังราคาฟื้น",
-    "mos": "<b>Margin of Safety บางมาก</b><br>ราคาปัจจุบันใกล้เคียงมูลค่าเหมาะสม {{fv}} → ยังไม่ผ่านเกณฑ์ MOS 20% ของสาย value (ต้องรอราคาลงถึง {{mos20}}) และห่างจาก deep value (MOS 30% = {{mos30}}) — ผลตอบแทนจากนี้พึ่งการพิสูจน์ synergy Ansys และการเติบโตของกำไรเป็นหลัก",
-    "verdictHeadline": "ธุรกิจ \"ขุดทอง\" ของยุค AI และราคา ณ ตอนนี้ \"ใกล้มูลค่าเหมาะสม\"",
-    "verdictBody": "Synopsys คือโครงสร้างพื้นฐานที่ขาดไม่ได้ของอุตสาหกรรมชิป — ทุกชิป AI ขั้นสูงต้องผ่านเครื่องมือ EDA + IP ของบริษัท พร้อม moat duopoly แข็งแกร่งและมาร์จินสูง การผนวก Ansys เปิดทางสู่แพลตฟอร์ม silicon-to-systems ที่ใหญ่ขึ้น แต่หลังราคาฟื้นมาที่ {{px}} P/E Non-GAAP อยู่แถว ~34x ใกล้เคียงสมมติฐานที่ใช้ประเมิน ส่วนเผื่อความปลอดภัยเหลือเพียง {{mos}} และยังพึ่งการพิสูจน์ synergy Ansys",
-    "strategy": "สาย value — รอทยอยสะสมเมื่อราคาลงมาใกล้โซน MOS 20% ที่ {{mos20}} • สาย growth — ถือ/เข้าแบบ DCA ได้โดยยอมรับความผันผวนและมูลค่าที่ไม่ถูกแล้ว โดยติดตาม <b>ความคืบหน้า synergy Ansys + การลดหนี้</b> และ <b>โมเมนตัม EDA/Design IP</b> เป็นตัวชี้วัดหลัก",
-    "disclaimerSources": "อ้างอิงงบจริง (8-K Q3 FY2026) และข้อมูลราคา ณ {{priceDate}}"
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} ณ {{priceDate}}",
+    "valuation": "<b>หมายเหตุ:</b> ข้าม DDM เพราะบริษัท <b>ไม่จ่ายปันผล</b> • ใช้ <b>EPS Non-GAAP</b> เพราะ GAAP EPS {{eps}} บิดเบือนจากดีล Ansys • มูลค่าเหมาะสมมาจากวิธีเดียวคือค่ากลาง P/E ย้อนหลัง 5 ปีงบ ซึ่งเป็นช่วงก่อนมีหนี้และหุ้นเพิ่มจาก Ansys เต็มปี หากตลาดให้ตัวคูณต่ำลงถาวร มูลค่าจะต่ำกว่านี้",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}}",
+    "mos": "<b>Margin of Safety {{mos}}</b><br>ราคา {{px}} ต่ำกว่ามูลค่าเหมาะสม {{fv}} โดยอาศัยการที่ตลาดกลับไปให้ตัวคูณใกล้ค่าเดิม",
+    "verdictHeadline": "ธุรกิจ \"ขุดทอง\" ของยุค AI ราคาต่ำกว่ามูลค่าจากตัวคูณย้อนหลัง",
+    "verdictBody": "Synopsys คือโครงสร้างพื้นฐานสำคัญของอุตสาหกรรมชิป มีเครื่องมือ EDA + IP และผนวก Ansys เป็นแพลตฟอร์ม silicon-to-systems ที่ราคา {{px}} P/E Non-GAAP อยู่ราว 27.6x ต่ำกว่าค่ากลางย้อนหลัง {{leg1.multiple}} ส่วนเผื่อความปลอดภัยอยู่ที่ {{mos}} ความไม่แน่นอนหลักคือตัวคูณอาจไม่กลับไประดับเดิมหลังมีหนี้จากดีลและต้องพิสูจน์ synergy Ansys",
+    "strategy": "สาย value — ทยอยสะสมได้เป็นไม้ โดยเผื่อว่าตัวคูณอาจถูกลดระดับ • สาย growth — ถือ/เข้าแบบ DCA ได้โดยยอมรับความผันผวน ติดตาม <b>synergy Ansys + การลดหนี้</b> และ <b>โมเมนตัม EDA/Design IP</b>",
+    "disclaimerSources": "ราคา ณ {{priceDate}} จาก Yahoo Finance และ StockAnalysis.com · งบย้อนหลัง 12 เดือนตรวจกับ SEC 10-K งวด 2026-10-31 ที่ยื่น 2026-12-17"
   },
   "text": {
-    "valHint": "3 วิธี เฉลี่ยถ่วงน้ำหนัก",
+    "valHint": "P/E ย้อนหลัง 1 วิธี + 2 ค่าอ้างอิง",
     "disclaimerAssump": " การใช้ \"EPS Non-GAAP\" (เพราะ GAAP ถูกบิดเบือนจากดีล Ansys) และสมมติฐาน synergy ในอนาคต ซึ่งเป็นจุดถกเถียงหลัก"
   },
   "catalysts": [
     "<b>Moat duopoly EDA:</b> Synopsys + Cadence ครองตลาดเครื่องมือออกแบบชิปเกือบทั้งหมด — switching cost สูงมาก ลูกค้าผูกติดทั้ง flow การออกแบบ",
     "<b>ดีมานด์ชิป AI:</b> ชิป AI/HPC ขั้นสูงทุกตัว (Nvidia, AMD, hyperscaler ASIC) ต้องใช้ EDA + IP ของ Synopsys — โครงสร้างพื้นฐานที่ขาดไม่ได้",
-    "<b>AI-in-EDA (DSO.ai):</b> ใช้ AI ออกแบบชิปเอง เพิ่ม productivity ลูกค้า + เป็น upsell margin สูง — โมเมนตัม Q2'26 EDA โต 8%+ YoY",
+    "<b>AI-in-EDA (DSO.ai):</b> ใช้ AI ออกแบบชิปเอง เพิ่ม productivity ลูกค้า + เป็น upsell margin สูง",
     "<b>Ansys synergy:</b> ผนวก simulation/multiphysics เข้ากับ EDA = แพลตฟอร์ม \"silicon-to-systems\" ครบวงจร, cross-sell TAM ขยายใหญ่",
-    "<b>Backlog $11B + ปรับไกด์ขึ้น:</b> รายได้ผูกมัดล่วงหน้าสูง มองเห็นรายได้ชัด, ผู้บริหารปรับไกด์ทั้งปี (รายได้/มาร์จิน/EPS/FCF) ขึ้นหลัง Q2",
-    "<b>โมเดลรายได้คุณภาพสูง:</b> ส่วนใหญ่เป็น recurring (subscription/time-based license), Non-GAAP op margin 39.5% — กระแสเงินสดสม่ำเสมอ"
+    "<b>Backlog $11B + ไกด์ FY27:</b> รายได้ผูกมัดล่วงหน้าสูง และบริษัทตั้งเป้ารายได้ FY27 ที่ $11.1–11.2B",
+    "<b>โมเดลรายได้คุณภาพสูง:</b> ส่วนใหญ่เป็น recurring (subscription/time-based license) — กระแสเงินสดสม่ำเสมอ"
   ],
   "risks": [
-    "<b>Valuation เริ่มตึง:</b> P/E Non-GAAP ~34x (forward ~32x) หลังราคาฟื้น — MOS ({{mos}}) แทบไม่เหลือ ถ้าโตช้ากว่าคาดมีโอกาส de-rate",
-    "<b>หนี้จากดีล Ansys:</b> ควบรวม Ansys (มูลค่า ~$35B) ก่อหนี้ก้อนใหญ่ + กด GAAP กำไร (EPS GAAP TTM เหลือ {{eps}}) — ต้องลดหนี้/พิสูจน์ synergy",
+    "<b>Valuation ยังพึ่งการเติบโต:</b> P/E Non-GAAP ~27.6x (forward ~22.3x) MOS {{mos}} ถ้าโตช้ากว่าคาดมีโอกาส de-rate",
+    "<b>หนี้จากดีล Ansys:</b> การควบรวมก่อหนี้ก้อนใหญ่ + กด GAAP กำไร (EPS GAAP TTM เหลือ {{eps}}) — ต้องลดหนี้/พิสูจน์ synergy",
     "<b>ความเสี่ยง integration:</b> รวม 2 องค์กรขนาดใหญ่ มีความเสี่ยงด้านการดำเนินงาน/วัฒนธรรม/ระบบบัญชี (เช่น การเปลี่ยนวิธีรับรู้รายได้ช่อง Ansys)",
     "<b>คุมส่งออกจีน:</b> มาตรการ export control สหรัฐ–จีน อาจกระทบยอดขายในจีน (ตลาดสำคัญ) เป็นช่วง ๆ — ความไม่แน่นอนเชิงนโยบาย",
     "<b>Design IP อ่อนตัว:</b> เซกเมนต์ IP Q3'26 +10.8% YoY ($474M) แต่โตช้ากว่า Design Automation (+52.7% รวม Ansys) — สะท้อนความผันผวนของรอบสินค้า, ต้องจับตา",
     "<b>ผูกกับวัฏจักรเซมิคอนดักเตอร์:</b> แม้รายได้ recurring สูง แต่ดีมานด์ระยะยาวยังอิงการลงทุน R&D ชิปของลูกค้า — ถ้า capex AI ชะลอจะกระทบ"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS Non-GAAP ~$15.07 (FY26 ไกด์กลาง) × P/E ~32x — ใช้กำไรหลัก (Non-GAAP) เพราะ GAAP ถูกบิดเบือนจากค่าตัดจำหน่าย Ansys",
-      "FCF เติบโตสูงช่วงแรกจาก backlog $11B + synergy Ansys, WACC ~9%, Terminal 4%",
-      "ค่าเฉลี่ยจากโมเดล fair value ของนักวิเคราะห์ (ปรับลดส่วน momentum ออก) — กรอบ $450–$650"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "{{analyst.target}} ({{analyst.pct}})"
-      }
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (Non-GAAP)",
-    "legend": [
-      {
-        "text": "ราคา SNPS",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 493,
-    "fvRange": [
-      482,
-      500
-    ],
-    "targets": [
-      395,
-      633,
-      796
-    ],
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้า Analyst"
-      },
-      {
-        "text": "$600",
-        "label": "Bull ~ฉากบวก"
-      }
-    ],
-    "custom": {
-      "0": {
-        "op": "pxOverBase",
-        "base": 14.25
-      },
-      "1": {
-        "op": "pxOverBase",
-        "base": 15.07
-      }
-    }
-  },
-  "_sig": "sha256:6f7015ff6d1e63ff48296944690e4cc2b652ff6a80de3fd52b6d716d2a7e8a4f"
+  "_sig": "sha256:16f2156402e8d9424bf2fbabe9871b66ddd8c94e8cacdbb1f2821fb42c2ab4e8"
 }

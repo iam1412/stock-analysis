@@ -12,12 +12,12 @@
       "Semiconductors • Metrology & Inspection",
       "Mid-cap • Advanced Packaging / AI"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-28",
+    "aiModel": "Claude Opus 5.6",
     "sources": [
+      "SEC EDGAR",
       "StockAnalysis.com",
-      "Yahoo Finance",
-      "MarketBeat"
+      "Yahoo Finance"
     ],
     "priceNote": "ราคาปิด · ต่ำกว่าจุดสูงสุดตลอดกาล $386.46 52 สัปดาห์",
     "migratedFrom": {
@@ -92,27 +92,28 @@
     }
   },
   "fundamentals": {
-    "shares": 49070000,
-    "epsForward": 8.11,
-    "revenue": 1120000000,
-    "netIncome": 133000000,
-    "roe": 6.8,
+    "shares": 49084327,
+    "epsForward": 8.48,
+    "revenue": 1312000000,
+    "netIncome": 151000000,
+    "roe": 7.6,
     "dps": 0,
     "fy": {
       "period": "FY2025",
       "eps": 4.94
-    }
+    },
+    "beta": 1.69,
+    "eps": 7.05,
+    "epsBasis": "adj-ttm"
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation ระมัดระวัง",
+      "label": "P/E (กำไรปรับแล้ว 12 เดือน)",
       "inputs": {
-        "multiple": 25.8,
-        "multipleSource": "median5y",
-        "base": "epsForward"
+        "multiple": 26.1,
+        "multipleSource": "median5y"
       },
-      "baseLabel": "FY2026e",
       "family": "market"
     },
     {
@@ -130,15 +131,16 @@
           }
         ],
         "tg": 3,
-        "r": 10,
+        "r": 11.69,
         "rfCurrency": "USD"
       },
       "override": {
-        "fcf": 252000000,
-        "netDebt": -410000000,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "fcf": 224054247,
+        "netDebt": 222000000,
+        "why": "FCFF = CFO − capex + ดอกเบี้ยสุทธิ × (1 − ภาษี) จากงบ SEC และ FCF ตาราง StockAnalysis (ใช้ค่าที่ต่ำกว่า) · 12 เดือนล่าสุด = 224 ล้าน · หนี้สุทธิ = หนี้ 1,473 − เงินสด 1,251 = 222 ล้าน"
       },
-      "family": "rg"
+      "family": "rg",
+      "note": "อัตราคิดลด (WACC) 11.69% จากพันธบัตรรัฐบาลสหรัฐ 10 ปี 5.04% (U.S. Treasury 10 ปี, 24 ธ.ค. 2569) · ERP 4.62% (Damodaran implied ERP, 1 ธ.ค. 2569) · เบตา 5 ปี (Yahoo, StockAnalysis) 1.69 · ต้นทุนหนี้ก่อนภาษี 6.54% (สมมติ) ภาษี 20.8% หนี้ $1.47B"
     }
   ],
   "fvWeights": null,
@@ -146,6 +148,7 @@
     "cards": [
       "mcap",
       "peForward",
+      "pe",
       "custom:0",
       "epsFy",
       {
@@ -158,44 +161,46 @@
         "tone": "none"
       },
       "custom:1",
-      "custom:2",
+      "eps",
       "custom:3",
       "yield",
       "range52w"
     ],
     "custom": [
       {
-        "label": "P/E (TTM, GAAP)",
-        "value": "~107x",
-        "note": "EPS TTM GAAP $2.68 (มีค่าใช้จ่ายตัดจำหน่าย/SBC จาก M&A)"
+        "label": "EPS TTM (GAAP)",
+        "value": "$3.04",
+        "note": "ต่ำกว่าฐานปรับแล้วจากค่าตัดจำหน่ายและค่าใช้จ่าย M&A"
       },
       {
         "label": "เงินสด + ลงทุน",
-        "value": "~$1.88B",
-        "note": "หนี้ ~$1.47B (D/E 0.77) → net cash ~$0.41B"
+        "value": "~$1.25B",
+        "note": "หนี้ ~$1.47B (D/E 0.74) → หนี้สุทธิ ~$222M"
       },
       {
-        "label": "รายได้ Q1 2026",
-        "value": "$292M",
-        "note": "▲ +9.4% QoQ (สถิติใหม่)"
+        "label": "EPS TTM (non-GAAP)",
+        "value": "$7.05",
+        "note": "Q4 2025 ถึง Q3 2026: 1.26 + 1.42 + 1.93 + 2.44"
       },
       {
-        "label": "EPS Q1 2026 (non-GAAP)",
-        "value": "$1.42",
-        "note": "beat ($1.37 คาด) • GM 55.7%"
+        "label": "EPS Q3 2026 (non-GAAP)",
+        "value": "$2.44",
+        "note": "GAAP 0.95 ดอลลาร์ต่อหุ้น"
       }
     ],
     "notes": {
-      "mcap": "~49.07 ล้านหุ้น",
-      "peForward": "EPS forward FY2026e $8.11 (FY2027e $11.69→22.5x) พรีเมียมสูง",
+      "mcap": "~49.08M หุ้นคงเหลือ × ราคาปิด {{priceDate}}",
+      "peForward": "EPS forward FY2026e 8.48 ดอลลาร์ต่อหุ้น (FY2027e 12.91 ดอลลาร์ต่อหุ้น → ~13.1x)",
       "epsFy": "GAAP $2.78",
-      "revenue": "▲ +8.1% YoY",
-      "netIncome": "Net margin ~11.8% (GAAP)",
-      "roe": "Gross margin ~55.5% (TTM)",
+      "revenue": "TTM +30.9% YoY",
+      "netIncome": "Net margin ~11.5% (GAAP)",
+      "roe": "Gross margin ~56.4% (TTM)",
       "yield": "ไม่จ่ายปันผล • สะสมเงินสด/M&A",
-      "range52w": "TTM ถึงงบ Q2 2026 (ประกาศ 6 ส.ค. 2026)"
+      "range52w": "TTM ถึงงบ Q3 2026 (ประกาศ 9 พ.ย. 2026)",
+      "pe": "ฐาน EPS adjusted TTM 7.05 ดอลลาร์ต่อหุ้น",
+      "eps": "non-GAAP Q4 2025 ถึง Q3 2026: 1.26 + 1.42 + 1.93 + 2.44"
     },
-    "hint": "TTM ถึง Q2 2026 (ประกาศ 6 ส.ค. 2026) + FY2025 (ปิด 3 ม.ค. 2026)"
+    "hint": "TTM ถึง Q3 2026 (ประกาศ 9 พ.ย. 2026) + FY2025 (ปิด 3 ม.ค. 2026)"
   },
   "scenarios": {
     "years": 3,
@@ -206,12 +211,13 @@
     "cases": [
       {
         "growth": 4,
-        "exitMultiple": 18,
-        "desc": "FY2026-27 โตต่ำกว่า consensus / capex AI ชะลอ / de-rating"
+        "exitMultiple": 15,
+        "desc": "กำไรโตต่ำกว่า consensus มาก / capex AI ชะลอ / de-rating"
       },
       {
         "exitMultiple": 26,
-        "desc": "โตตาม consensus (FY26 $8.11→FY27 $11.69) แล้วชะลอ"
+        "desc": "FY2027 ฟื้นแรงจากฐาน FY2026e แล้วชะลอ เฉลี่ยโตต่ำกว่าอัตราปีแรกมาก",
+        "growth": 18
       },
       {
         "growth": 24,
@@ -220,23 +226,27 @@
       }
     ],
     "exitDp": 0,
-    "note": "* EPS +18%/ปี ของ Base สูงเพราะ consensus เองคาด FY2027 กระโดดจาก FY2026e $8.11 → $11.69 (+44% ปีเดียว) — ราคาปัจจุบันสูงกว่ามูลค่าเหมาะสม ไม่มี <b>Margin of Safety</b> ผลตอบแทน Base ต้องพึ่ง EPS โตตาม consensus ต่อเนื่องและ P/E ออก ~26x (มัธยฐานย้อนหลังปรับเป็นฐาน non-GAAP) upside ที่แท้จริงขึ้นกับว่าวงจร <b>advanced packaging/HBM และ co-packaged optics (CPO)</b> จะขยายต่อเนื่องเกิน consensus และ Onto รักษาความเป็นผู้นำ metrology/inspection ได้แค่ไหน — ส่วน downside มาจากความเสี่ยงที่การฟื้นตัวไม่เป็นไปตามคาด"
+    "note": "* Base ให้ EPS โตเฉลี่ย 18%/ปี จาก FY2026e 8.48 ดอลลาร์ต่อหุ้น โดย consensus FY2027e อยู่ที่ 12.91 ดอลลาร์ต่อหุ้น (+52%) จึงเผื่อการชะลอหลังจากนั้น • P/E ออก Base {{scn.base.exit}} ใกล้มัธยฐาน P/E ฐาน adjusted 26.1x ได้เป้า {{scn.base.tgt}} ซึ่งต้องพึ่งการเติบโตตามคาด • upside ขึ้นกับวงจร <b>advanced packaging/HBM และ CPO</b> ส่วน downside คือการฟื้นตัวไม่มาตามคาด",
+    "baseOverride": {
+      "value": 8.48,
+      "why": "EPS adjusted FY2026e ตาม consensus (StockAnalysis forecast) ใช้เป็นฐานของ scenario"
+    }
   },
   "analyst": {
-    "target": 386,
-    "n": null,
+    "target": 319,
+    "n": 12,
     "rating": null,
-    "asOf": null
+    "asOf": "2026-12-24"
   },
   "prose": {
-    "chart": "หุ้นวิ่งขึ้นแรง <b>กว่า 3 เท่าในรอบปี</b> จากจุดต่ำ 52 สัปดาห์ ~$119 สู่จุดสูงสุดตลอดกาล $386.46 แรงหนุนจากดีมานด์ <b>metrology/inspection สำหรับ advanced packaging & HBM</b> ที่ป้อน AI accelerator — แต่ <b>23 มิ.ย. 2026 ราคาร่วง ~11% ในวันเดียว</b> จากแรงขายทำกำไรหลังวิ่งร้อนแรงและ valuation ที่ตึงมาก",
-    "valuation": "<b>หมายเหตุ:</b> ข้าม DDM เพราะ <b>ไม่จ่ายปันผล</b> (0%) • <b>แก้โครงสร้าง FV รอบนี้</b>: ตัดขา \"Analyst Intrinsic\" (เป้านักวิเคราะห์ลดหย่อน) ออกจาก FV — เป้านักวิเคราะห์เหลือเป็นบริบทเทียบเท่านั้น และแทนที่ P/E 27x ที่กำหนดเองด้วยมัธยฐานย้อนหลังที่วัดจริง · P/E (ตัวคูณ) กับ DCF (กระแสเงินสด) เป็น 2 ตระกูลอิสระ ห่างกันไม่ถึง 2 เท่า จึงเฉลี่ยตรง ๆ ได้ • ใช้ EPS <b>forward consensus ปีถัดไปจริง (FY2026e $8.11)</b> — ระวัง: vendor แสดง \"forward EPS\" $11.76 ซึ่งตรงกับ FY2027e ($11.69) ไกลไป 1 ปีบัญชี ทำให้ P/E ดูถูกเกินจริง (22.5x แทนที่จะเป็น ~32x จริง) • EPS GAAP TTM ($2.68) ถูกกดจากค่าใช้จ่ายตัดจำหน่าย/SBC หลังดีล M&A (non-GAAP FY2025 {{epsFy}}) ส่วน operating margin GAAP ทรงตัวสูงกว่าเดิม (21.3% FY2024 → 21.2% FY2025 → 20.1% TTM) • sensitivity: FV สองขาต่างกัน $209 vs $198 — ถ้าใช้ขาที่สูงกว่าราคายังสูงกว่ามูลค่าเหมาะสมอยู่มาก จึงสรุปไม่เปลี่ยนตามขาที่เลือก",
-    "gauge": "ราคาปัจจุบันอยู่ <b>สูงกว่ามูลค่าเหมาะสม</b> ที่คำนวณจาก P/E ประวัติและ DCF — แต่ยัง <b>ต่ำกว่าเป้าหมาย 12 เดือน</b> ของนักวิเคราะห์ (เฉลี่ย {{analyst.target}}, Strong Buy, n=11) อยู่มาก (เป้านักวิเคราะห์ไม่ใช่ขาของ FV) สะท้อน 2 มุมมอง: สาย value มองว่ายังแพงเมื่อเทียบ P/E TTM (GAAP ~98x) และ forward P/E ปีนี้ (~32x), สาย growth มองว่าวงจร advanced packaging/AI ยังให้ upside ถ้า FY2027 โตตาม consensus จริง",
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} ณ {{priceDate}}",
+    "valuation": "<b>หมายเหตุ:</b> ข้าม DDM เพราะไม่จ่ายปันผล • P/E ({{leg1}}) ใช้ {{leg1.multiple}} บนกำไรปรับแล้ว (non-GAAP) 12 เดือนล่าสุด 7.05 ดอลลาร์ต่อหุ้น ตัวคูณคือมัธยฐาน 5 ปีบัญชี (FY2021–FY2025) ของราคาเฉลี่ยรายปีหารด้วยกำไรปรับแล้วของปีนั้น จึงเป็นฐานเดียวกัน • กำไรตามมาตรฐานบัญชี (GAAP) 12 เดือนมีเพียง 3.04 ดอลลาร์ต่อหุ้น ต่างกันมากจากรายการที่บริษัทตัดออก เช่น ค่าตัดจำหน่ายและค่าใช้จ่ายซื้อกิจการ ซึ่งเป็นความไม่แน่นอนหลักของขานี้ • DCF ({{leg2}}) อิงกระแสเงินสด เฉลี่ยสองวิธีได้ {{fv}} • ช่วงสองขาคือ {{fvLow}} ถึง {{fvHigh}} เทียบราคา {{px}}",
+    "gauge": "ราคาปัจจุบันเทียบมูลค่าเหมาะสมจาก P/E ประวัติและ DCF ได้ MOS {{mos}} และยัง <b>ต่ำกว่าเป้าหมาย 12 เดือน</b> ของนักวิเคราะห์ (เฉลี่ย {{analyst.target}}) อยู่มาก (เป้านักวิเคราะห์ไม่ใช่ขาของ FV) สาย value เห็นว่ายังแพงเมื่อดูกระแสเงินสดและกำไร GAAP ส่วนสาย growth มองว่าวงจร advanced packaging/AI ยังให้ upside ถ้ากำไร FY2027 โตตาม consensus",
     "mos": "<b>ไม่มี Margin of Safety — ราคาสูงกว่ามูลค่าเหมาะสม</b><br>ราคาปัจจุบัน {{px}} <b>สูงกว่า</b>มูลค่าเหมาะสม {{fv}} (MOS {{mos}}) → <b>ไม่ใช่จุดซื้อเชิง value</b> ผู้ที่รอจังหวะเข้าซื้อควรรอราคาย่อลงใกล้โซน MOS 20-30% ({{mos30}}–{{mos20}}) หรือรอให้ EPS โตตาม consensus จนมูลค่าเหมาะสมขยับขึ้น",
-    "verdictHeadline": "chokepoint ของ advanced packaging AI — แต่ราคาฝัง FY2027 recovery ไว้แล้ว",
-    "verdictBody": "Onto เป็นผู้นำ metrology & inspection สำหรับ advanced packaging/HBM ที่ขาดไม่ได้ในซัพพลายเชน AI accelerator และ co-packaged optics (CPO) งบดุลยัง net cash แม้เริ่มมีหนี้จาก M&A มาร์จิ้นขยายตัว และโมเมนตัมรายได้เร่งตัวแรงในปี 2026 — หลังราคาย่อตัวลงมาต่ำกว่าจุดสูงสุดตลอดกาล $386.46 พอสมควร ตลาดยังให้พรีเมียมอยู่ (forward P/E ~32x บน FY2026e $8.11) ฝังการฟื้นตัว FY2027 (+44% consensus) ไว้ในราคาบางส่วน สำหรับสาย value ราคายังสูงกว่ามูลค่าเหมาะสมจึงไม่มี margin of safety ส่วนสาย growth ที่เชื่อวงจร advanced packaging ยังเห็น upside ตามเป้านักวิเคราะห์ (เฉลี่ย {{analyst.target}}) แต่ต้องรับความผันผวนสูง (เคยร่วง ~11% ในวันเดียวช่วง มิ.ย. 2026)",
-    "strategy": "สาย value — รอย่อลงใกล้โซน MOS 20% ({{mos20}}) • สาย growth — เข้าได้แบบ DCA และยอมรับความผันผวน โดยติดตาม <b>FY2027 EPS ว่าจะโตตาม consensus (+44%) จริงไหม</b>, <b>guidance รายไตรมาส</b> และ <b>gross margin</b> เป็นตัวชี้วัดหลัก",
-    "disclaimerSources": "อ้างอิงงบจริงจาก SEC/IR (FY2025 ปิด 3 ม.ค. 2026, Q1 2026 10-Q) — หมายเหตุ: ราคาวันที่ 23 มิ.ย. เป็นราคาระหว่างวัน (ตลาดยังไม่ปิด) แหล่งต่างกันเล็กน้อย ($310.12 StockAnalysis / $310.13 Yahoo / $311.69 MarketBeat) ใช้ค่ากลาง ~$310"
+    "verdictHeadline": "chokepoint ของ advanced packaging AI แต่ราคายังสูงกว่ามูลค่าเหมาะสม",
+    "verdictBody": "Onto เป็นผู้นำ metrology & inspection สำหรับ advanced packaging/HBM ในซัพพลายเชน AI accelerator และ co-packaged optics (CPO) รายได้ TTM โตแรง มีการซื้อกิจการ Semilab USA (เสร็จ พ.ย. 2025) และลงทุนใน Rigaku ที่ {{px}} คิดเป็น forward P/E {{peForward}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) ความไม่แน่นอนหลักคือช่องว่างระหว่างกำไรปรับแล้วกับกำไร GAAP และกับกระแสเงินสด",
+    "strategy": "สาย value — รอย่อลงใกล้โซน MOS 20% ({{mos20}}) • สาย growth — เข้าได้แบบ DCA และยอมรับความผันผวน โดยติดตาม <b>FY2027 EPS ว่าจะโตตาม consensus (+52%) จริงไหม</b>, <b>guidance รายไตรมาส</b> และ <b>gross margin</b> เป็นตัวชี้วัดหลัก",
+    "disclaimerSources": "ราคา ณ {{priceDate}} จาก Yahoo Finance และ StockAnalysis.com · งบย้อนหลัง 12 เดือนตรวจกับ SEC 10-Q งวด 2026-09-30 ที่ยื่น 2026-11-09 · อัตราคิดลดจาก U.S. Treasury และ Damodaran"
   },
   "text": {
     "valHint": "2 วิธี (P/E + DCF) เฉลี่ย",
@@ -245,136 +255,20 @@
   "catalysts": [
     "<b>HBM & advanced packaging metrology:</b> Dragonfly (inspection) และ Iris (film/process metrology) ตรวจ stack ของ HBM และ 2.5D/3D packaging ที่จำเป็นต่อ AI accelerator — เป็น <b>chokepoint</b> เชิงคุณภาพในซัพพลายเชน AI",
     "<b>Panel-level & CPO heterogeneous integration:</b> การย้ายไป panel-level packaging และการประกอบ co-packaged optics (CPO) เพิ่มจำนวนจุดที่ต้อง inspect/metrology ต่อชิป — ขยาย TAM ของ Onto โดยตรง",
-    "<b>โมเมนตัมเร่งตัว:</b> รายได้ Q1 2026 ทำสถิติ $292M (+9.4% QoQ), guidance Q2 $320–330M (สูงกว่าตลาดคาด), ทั้งปี 2026 ตั้งเป้า <b>รายได้ >$1.3B (เติบโต >30%)</b>",
+    "<b>โมเมนตัมกำไร:</b> Q3 2026 EPS non-GAAP 2.44 ดอลลาร์ต่อหุ้น และ guidance Q4 2026 อยู่ที่ 2.59–2.79 ดอลลาร์ต่อหุ้น",
     "<b>Dragonfly G5 ใหม่:</b> แพลตฟอร์ม inspection รุ่นใหม่หนุนยอดในกลุ่ม advanced packaging & leading-edge nodes — เพิ่มความสามารถตรวจ defect ที่ความละเอียดสูงขึ้น",
-    "<b>งบดุลยัง net cash:</b> เงินสด+ลงทุน ~$1.88B แม้หนี้เพิ่มเป็น ~$1.47B (D/E 0.77) จากระดมทุนทำ M&A ยังเหลือ net cash ~$0.41B — กระสุนที่ใช้ไปแล้วรวมถือหุ้น Rigaku ~27% (~$710M) เสริมพอร์ต X-ray metrology",
+    "<b>สภาพคล่องรองรับการลงทุน:</b> เงินสด ~$1.25B เทียบหนี้ ~$1.47B (หนี้สุทธิ ~$222M) มีการลงทุนใน Rigaku เสริมพอร์ต X-ray metrology และบอร์ดอนุมัติวงเงินซื้อหุ้นคืนสูงสุด $400M",
     "<b>มาร์จิ้นขยายตัว:</b> gross margin (non-GAAP) Q1 2026 ขึ้นเป็น ~55.7%, operating margin ~26.7% — mix สินค้า advanced packaging ที่มาร์จิ้นสูงช่วยหนุน"
   ],
   "risks": [
     "<b>วัฏจักรอุปกรณ์เซมิ:</b> ยอดขายผูกกับรอบลงทุน (capex) ของลูกค้าผลิตชิป/แพ็กเกจ — หากวงจร AI/memory ชะลอหรือ overbuild รายได้แกว่งแรง (FY2025 โตเพียง +1.8% หลังรอบ down-cycle)",
     "<b>ลูกค้ากระจุกตัว:</b> รายได้พึ่งลูกค้ารายใหญ่ไม่กี่ราย (foundry/OSAT/IDM/memory) — ถ้ารายใดเลื่อน/ตัด order หรือเปลี่ยน roadmap กระทบไตรมาสได้มาก",
     "<b>ออเดอร์เป็นก้อนใหญ่ (lumpy):</b> เครื่อง metrology/inspection ราคาสูง รับรู้รายได้เป็นก้อนตามโปรเจกต์ — timing ทำให้ผลประกอบการรายไตรมาสผันผวน",
-    "<b>Valuation ยังตึง:</b> forward P/E ~32x (FY2026e $8.11), GAAP P/E TTM ~98x, ไม่มีปันผล — ราคาฝัง FY2027 recovery ไว้บางส่วน (+44% YoY consensus), อ่อนไหวต่อ EPS/guidance miss (เห็นได้จากร่วง ~11% ใน 1 วัน)",
-    "<b>หนี้เพิ่มขึ้นจาก M&A:</b> จากไร้หนี้กลายเป็น debt ~$1.47B (D/E 0.77) หลังระดมทุนทำดีลลงทุน — เพิ่มความเสี่ยงทางการเงินหากวงจร advanced packaging ชะลอ",
+    "<b>Valuation พึ่งการเติบโต:</b> forward P/E {{peForward}} แต่ P/E TTM ฐานปรับแล้ว {{pe}} ไม่มีปันผล — อ่อนไหวต่อการพลาด EPS/guidance โดยเฉพาะการฟื้นตัว FY2027",
+    "<b>หนี้เพิ่มขึ้น:</b> จากแทบไร้หนี้กลายเป็นหนี้ ~$1.47B (D/E 0.74) — เพิ่มความเสี่ยงทางการเงินหากวงจร advanced packaging ชะลอ",
     "<b>การแข่งขัน:</b> KLA (ผู้นำ inspection/metrology), Camtek, Nova, Applied Materials กดดันส่วนแบ่ง โดยเฉพาะใน advanced packaging ที่หลายเจ้ากำลังเร่งลงทุน",
     "<b>ภูมิรัฐศาสตร์/ส่งออก:</b> ข้อจำกัดส่งออกอุปกรณ์เซมิไปจีนและความเสี่ยงห่วงโซ่อุปทาน อาจกระทบทั้งดีมานด์และต้นทุน"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS $8.11 (FY2026e ปีบัญชีถัดไปจากที่ปิดแล้ว, consensus StockAnalysis) × P/E 25.8x = $209 — ตัวคูณมาจากมัธยฐานย้อนหลัง 5 ปีของ ONTO เอง 45.8x (ราคาเฉลี่ยงวด ÷ EPS GAAP, ช่วง 17.1–47.0x) ซึ่งเป็นฐาน GAAP จึงไม่เอาไปคูณ EPS consensus (ฐาน non-GAAP) ตรง ๆ: ปรับด้วยสัดส่วน GAAP/non-GAAP FY2025 = $2.78/$4.94 (0.563) → 45.8x × 0.563 = 25.8x (สัดส่วน non-GAAP ยกมาจากรายงานรอบก่อน ไม่ได้ตรวจซ้ำรอบนี้) — มาจากประวัติ ไม่ได้อิงจาก P/E ปัจจุบัน (~32x)",
-      "สมมติฐานของเราเอง: FCF TTM $252M โต 20%/ปี ปี 1–5 แล้ว 10%/ปี ปี 6–10, r 10%, g ปลาย 3% · FCF ($M) ปี 1–10 = 302 / 363 / 435 / 523 / 627 / 690 / 759 / 835 / 918 / 1,010 → PV รวม $3,595M · TV = 1,010 × 1.03 ÷ 0.07 = $14,860M → PV $5,729M (TV = 61% ของ EV) · EV $9,324M + net cash $410M (เงินสด $1,882M − หนี้ $1,472M) = $9,734M ÷ 49.07M หุ้น = $198"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "{{analyst.target}} ({{analyst.pct}})"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +4%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "$9.1"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +18%/ปี*",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "$13.3"
-          ],
-          [
-            "P/E ออก",
-            "26x"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +24%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "$15.5"
-          ],
-          [
-            "P/E ออก",
-            "30x"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      164,
-      346,
-      465
-    ],
-    "noBase": true,
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน FY2026e $8.11 → FY2027e $11.69 (StockAnalysis forecast)",
-    "legend": [
-      {
-        "text": "ราคา ONTO",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 204,
-    "fvRange": [
-      198,
-      209
-    ],
-    "gauge": [
-      {
-        "ref": "mos30",
-        "label": "MOS 30%"
-      },
-      {
-        "ref": "mos20",
-        "label": "MOS 20%"
-      },
-      {
-        "ref": "fv",
-        "label": "Fair Value"
-      },
-      {
-        "ref": "hi52w",
-        "label": "52wk High"
-      },
-      {
-        "ref": "analystTgt",
-        "label": "เป้า Analyst"
-      }
-    ],
-    "custom": {
-      "0": {
-        "op": "pxOverBase",
-        "base": 2.68
-      }
-    }
-  },
-  "_sig": "sha256:565946ca115e9b87e7a4a8fcb7e62b639aed5716c61f8052f58705bd24a6d3a8"
+  "_sig": "sha256:c0bd95d12948f47ac44542f3f6b0e4c092ac8896b263e3e163173a6d02f7e934"
 }
