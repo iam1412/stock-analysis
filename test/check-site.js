@@ -44,7 +44,11 @@ function listDistHtmlFiles(distDir) {
   const tag = fs.existsSync(tagDir)
     ? fs.readdirSync(tagDir).filter((f) => /\.html$/i.test(f)).map((f) => ({ rel: 'tag/' + f, abs: path.join(tagDir, f) }))
     : [];
-  return [...root, ...tag];
+  const allDir = path.join(distDir, 'all');
+  const all = fs.existsSync(allDir)
+    ? fs.readdirSync(allDir).filter((f) => /\.html$/i.test(f)).map((f) => ({ rel: 'all/' + f, abs: path.join(allDir, f) }))
+    : [];
+  return [...root, ...tag, ...all];
 }
 
 // ---- security + structure (รันกับทุกไฟล์ใน dist รวม index.html) ----
@@ -145,7 +149,7 @@ function checkMetricsCards(indexHtml, distDir, distSyms) {
     if (!sm.present) { errors.push(`${s}: dist ไม่มีบล็อก stock-meta`); continue; }
     if (!sm.ok) { errors.push(`${s}: stock-meta ใน dist parse ไม่ได้: ${sm.err}`); continue; }
     const data = sm.data;
-    const tagM = indexHtml.match(new RegExp(`<a class="card"[^>]*href="\\./${s}\\.html"[^>]*>`));
+    const tagM = indexHtml.match(new RegExp(`<a class="card"[^>]*href="/${s}"[^>]*>`));
     if (!tagM) { errors.push(`${s}: ไม่พบการ์ดในหน้า index`); continue; }
     const tag = tagM[0];
     for (const [attr, jkey] of SM_CARD_MAP) {
@@ -289,7 +293,7 @@ function checkTagPages(DIST) {
   //  ไว้บนหน้าแรกด้วย — แต่ไม่เคยเปิดไฟล์ dist/tag/*.html มาอ่านเลย ⇒ ลิงก์ที่อยู่ *ภายใน* หน้า tag เอง
   //  (related nav ท้ายหน้า, breadcrumb, การ์ดแต่ละใบที่ชี้กลับไปหารายงาน) ไม่เคยถูกตรวจ)
   // ตรวจ 2 รูปแบบ: (1) href="/tag/<slug>" ต้องมีหน้า dist/tag/<slug>.html จริง
-  //                (2) href="/<SYM>.html" (การ์ดในหน้า tag ถูกแปลงเป็น absolute path ตอน build — ดู build.js "href="\.\/"→"/"")
+  //                (2) href="/<SYM>" (การ์ด · หุ้นที่เกี่ยวข้อง · หน้ารายชื่อ — URL เดียวกับ canonical/sitemap)
   //                    ต้องมีไฟล์รายงานจริงที่ราก dist/ — เทียบด้วย Set ชื่อไฟล์ตรง ๆ ไม่ใช้ fs.existsSync
   //                    (macOS ไม่สนตัวพิมพ์เล็ก-ใหญ่ของชื่อไฟล์ ⇒ ลิงก์ผิดตัวพิมพ์จะหลุดผ่านในเครื่อง แต่ 404 จริงบน prod)
   //                    — rootFiles ประกาศไว้ต้นฟังก์ชันแล้ว (liveCount ใช้ตัวเดียวกัน) ไม่ต้องสร้างซ้ำ
@@ -298,8 +302,8 @@ function checkTagPages(DIST) {
     for (const m of html.matchAll(/href="\/tag\/([a-z0-9-]+)"/g)) {
       if (!have.includes(m[1])) r.errors.push(`${file.rel}: ลิงก์ /tag/${m[1]} ไม่มีหน้าปลายทาง`);
     }
-    for (const m of html.matchAll(/href="\/([A-Za-z][\w.-]*)\.html"/g)) {
-      if (!rootFiles.has(m[1] + '.html')) r.errors.push(`${file.rel}: ลิงก์การ์ด /${m[1]}.html ไม่มีรายงานปลายทางที่ราก dist/`);
+    for (const m of html.matchAll(/<a\b[^>]*href="\/([A-Za-z0-9][\w.%-]*)"/g)) {
+      if (!rootFiles.has(decodeURIComponent(m[1]) + '.html')) r.errors.push(`${file.rel}: ลิงก์ /${m[1]} ไม่มีรายงานปลายทางที่ราก dist/`);
     }
   }
 
@@ -326,6 +330,41 @@ function checkTagPages(DIST) {
   const srcCount = fs.readdirSync(path.join(ROOT, 'reports')).filter((f) => /\.(html|json)$/i.test(f)).length;
   if (rootHtml !== srcCount) r.errors.push(`ไฟล์ .html ในราก dist มี ${rootHtml} ไม่เท่ากับรายงาน ${srcCount} — มีไฟล์หลุดมาที่ราก?`);
 
+  return r;
+}
+
+// ---- ลิงก์ภายในให้ Google เดินถึงทุกรายงาน (29 ธ.ค. 2569) ----
+//   1) ห้ามลิงก์ไป .html — Cloudflare ส่งต่อแบบ 307 ไป URL ไม่มีนามสกุล (คนละตัวกับ canonical/sitemap)
+//   2) ทุกรายงานอยู่ในหน้ารายชื่อ /all/<ตลาด> + มีแถบหุ้นที่เกี่ยวข้อง + มีลิงก์เข้าจากรายงานอื่น ≥1
+//   3) หน้าแรกต้องไม่ใกล้เพดาน 2 MB ที่ Googlebot อ่านต่อหน้า
+const HOME_WARN_BYTES = 1700000, HOME_MAX_BYTES = 2000000;
+function checkInternalLinks(DIST, syms) {
+  const r = { errors: [], warnings: [] };
+  const listed = new Set(), inbound = new Map(syms.map((s) => [s, 0]));
+  const sitemap = fs.existsSync(path.join(DIST, 'sitemap.xml')) ? fs.readFileSync(path.join(DIST, 'sitemap.xml'), 'utf8') : '';
+  for (const file of listDistHtmlFiles(DIST)) {
+    // ตัด <template>/<script> ออกก่อน — ลิงก์ในนั้นไม่นับว่ามองเห็นโดยไม่รัน JS
+    const raw = fs.readFileSync(file.abs, 'utf8');
+    if (/<a\b[^>]*href="(?!https?:)[^"]*\.html(?:[?#][^"]*)?"/i.test(raw)) r.errors.push(`${file.rel}: มีลิงก์ภายในลงท้าย .html (ต้องเป็น /<SYM>)`);
+    const html = raw.replace(/<(template|script)\b[\s\S]*?<\/\1>/gi, '');
+    const isAll = file.rel.startsWith('all/'), self = sym(file.rel);
+    const links = [...html.matchAll(/<a\b[^>]*href="\/([^"\/?#]+)"/g)].map((m) => decodeURIComponent(m[1]));
+    if (isAll) {
+      links.forEach((s) => listed.add(s));
+      if (!sitemap.includes(`<loc>https://gaohoon.com/all/${self.slice(4)}</loc>`)) r.errors.push(`${file.rel}: ไม่อยู่ใน sitemap.xml`);
+    } else if (inbound.has(self)) {
+      const out = new Set(links.filter((s) => s !== self && inbound.has(s)));
+      if (syms.length > 1 && !out.size) r.errors.push(`${self}: ไม่มีลิงก์ไปหุ้นที่เกี่ยวข้อง`);
+      out.forEach((s) => inbound.set(s, inbound.get(s) + 1));
+    }
+  }
+  for (const s of syms) {
+    if (!listed.has(s)) r.errors.push(`${s}: ไม่อยู่ในหน้ารายชื่อ dist/all/`);
+    if (syms.length > 1 && !inbound.get(s)) r.errors.push(`${s}: ไม่มีรายงานอื่นลิงก์มาหา`);
+  }
+  const size = fs.statSync(path.join(DIST, 'index.html')).size;
+  if (size > HOME_MAX_BYTES) r.errors.push(`index.html ${size} bytes เกิน ${HOME_MAX_BYTES} — Googlebot อ่านแค่ 2 MB แรก`);
+  else if (size > HOME_WARN_BYTES) r.warnings.push(`index.html ${size} bytes ใกล้เพดาน 2 MB ที่ Googlebot อ่าน — ลดข้อมูลต่อการ์ด`);
   return r;
 }
 
@@ -454,7 +493,7 @@ function main() {
   for (const s of srcSyms) {
     if (!B.has(s)) cov.errors.push(`${s}: มีใน reports/ แต่ไม่มีใน dist/ (build ไม่ครบ?)`);
     if (!C.has(s)) cov.errors.push(`${s}: ไม่อยู่ใน reports.json`);
-    if (indexHtml && !new RegExp(`href="\\./${s}\\.html"`).test(indexHtml)) cov.errors.push(`${s}: ไม่มีการ์ดใน index.html`);
+    if (indexHtml && !new RegExp(`<a class="card"[^>]*href="/${s}"`).test(indexHtml)) cov.errors.push(`${s}: ไม่มีการ์ดใน index.html`);
   }
   for (const s of distSyms) if (!A.has(s)) cov.errors.push(`${s}: อยู่ใน dist/ แต่ไม่มีต้นฉบับใน reports/ (ไฟล์ค้าง)`);
   add('site (coverage)', cov);
@@ -463,6 +502,7 @@ function main() {
   add('site (ta chart)', checkTaBundle(DIST, REPORTS_DIR, srcSyms));
 
   add('site (tag pages)', checkTagPages(DIST));
+  if (indexHtml) add('site (internal links)', checkInternalLinks(DIST, distSyms));
   add('site (shared css scope)', checkSharedCssScope(DIST));
 
   // 1.5) metric บนการ์ด index = stock-meta ของ report (build wiring ถูกต้อง)
@@ -477,7 +517,7 @@ function main() {
     const html = fs.readFileSync(file.abs, 'utf8');
     const isIndex = file.rel.toLowerCase() === 'index.html';
     const isTag = file.rel.toLowerCase().startsWith('tag/');
-    const isReport = !isIndex && !isTag;
+    const isReport = !isIndex && !isTag && !file.rel.startsWith('all/');
     const ss = checkSecurityStructure(html, file.rel, isReport);
     let rr = { errors: [], warnings: [] };
     if (isReport) {
@@ -505,4 +545,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { checkSecurityStructure, checkRender, checkModelCredit, checkMetricsCards, checkTaBundle, checkTagPages };
+module.exports = { checkSecurityStructure, checkRender, checkModelCredit, checkMetricsCards, checkTaBundle, checkTagPages, checkInternalLinks };

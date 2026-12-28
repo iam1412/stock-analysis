@@ -22,6 +22,7 @@ const path = require('path');
 const crypto = require('crypto');
 const bt = require('./tools/brandtheme.js');
 const tagLib = require('./tools/tag-lib.js');
+const SL = require('./tools/site-links.js');
 const RM = require('./tools/report-meta.js');   // เจ้าของเดียวของ regex stock-meta/report-data/.px
 const RV = require('./tools/report-values.js');  // ระยะ 2: schema/validator/derive/render ของ report-data.values (v2)
 const V3C = require('./tools/v3/compute.js');
@@ -58,6 +59,10 @@ const CONTACT_EMAIL = 'talk@gaohoon.com';
 // (ผ่าน injectFooterCopyright ตอน build) — ห้ามพิมพ์ข้อความซ้ำเอง กันสองที่ดริฟต์กัน
 const COPYRIGHT = 'Copyright © กาวหุ้น (gaohoon.com)';
 const SITE_ORIGIN = 'https://gaohoon.com'; // ใช้สร้าง absolute URL ให้ og:url / og:image (social scraper ต้องการ URL เต็ม)
+// ที่อยู่เดิมก่อนมีโดเมน ยังเปิดไว้ให้ลิงก์เก่าใช้ได้ — ส่งต่อมาโดเมนหลักด้วยสคริปต์ในหน้า (ไฟล์ static เสิร์ฟก่อนถึง
+// Worker จึง 301 ใน Worker ไม่ได้ถ้าไม่เปิด run_worker_first ซึ่งจะกินโควตาทุกคลิก · _redirects แยกตาม host ไม่ได้)
+const OLD_HOST = 'stock-ai.dotent.workers.dev';
+const OLD_HOST_JS = `<script>if(location.hostname==='${OLD_HOST}')location.replace('${SITE_ORIGIN}'+location.pathname+location.search+location.hash)</script>`;
 const OG_IMAGE = SITE_ORIGIN + '/static/og.png'; // banner 1200×630 สำหรับการ์ดแชร์
 // regenerate og.png: og.svg เป็น 1200×1200 — PNG คือ crop แถบ y∈[300,930] (ไม่ใช่ทั้งใบ)
 //   วิธี (ไม่มี rsvg-convert/magick บนเครื่อง): เขียน HTML ครอบ <img src="og.svg"> width/height 1200×1200
@@ -472,10 +477,12 @@ function injectSectionNav(html) {
 //   canonical = URL เต็มของโดเมนหลัก — แบบ relative ทำให้ www/workers.dev อ้างตัวเองเป็นต้นฉบับ (check-site อนุญาตโดเมนนี้แล้ว)
 function injectShareMeta(html, r) {
   const cleanUrl = SITE_ORIGIN + '/' + encodeURIComponent(r.symbol); // /<SYM> (clean URL)
+  const who = r.name.includes(`(${r.symbol})`) ? r.name : `${r.name} (${r.symbol})`; // ชื่อส่วนใหญ่มี (SYM) อยู่แล้ว
   const desc =
-    `วิเคราะห์หุ้น ${r.name} (${r.symbol}) — มูลค่าที่เหมาะสม (Fair Value), Margin of Safety, ` +
+    `วิเคราะห์หุ้น ${who} — มูลค่าที่เหมาะสม (Fair Value), Margin of Safety, ` +
     `จุดเข้าซื้อ และผลตอบแทนคาดการณ์ · ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำการลงทุน`;
   const tags = [
+    OLD_HOST_JS,
     `<link rel="canonical" href="${escAttr(cleanUrl)}">`,
     `<meta name="description" content="${escAttr(desc)}">`,
     `<meta property="og:type" content="article">`,
@@ -560,6 +567,19 @@ function decorateReport(html, r) {
   if (!hs.done) h = injectVoteStyle(h);         // สไตล์ปุ่มโหวตแบบเก่า ใช้เฉพาะ legacy (กันชนกับ .hstats)
   h = injectViewVoteScript(h, r.symbol);
   return h;
+}
+
+// แถบ "หุ้นที่เกี่ยวข้อง" ก่อน footer ของรายงาน — ลิงก์ <a> ธรรมดาไปรายงานอื่น (เลือกโดย tools/site-links.js)
+const RELATED_STYLE = `<style>.relstk{margin-top:24px;font-size:13px;color:var(--muted)}.relstk p{font-weight:700;margin-bottom:8px}.relstk a{display:inline-block;margin:0 6px 8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.4}.relstk a:hover{border-color:var(--muted)}@media print{.relstk{display:none}}</style>`;
+const shortName = (r) => r.name.replace(` (${r.symbol})`, '').trim();
+function injectRelatedStocks(html, list, all) {
+  if (!list.length || html.includes('class="relstk"')) return html;
+  const nav = `<nav class="relstk" aria-label="หุ้นที่เกี่ยวข้อง"><p>หุ้นที่เกี่ยวข้อง</p>` +
+    list.map((r) => `<a href="/${encodeURIComponent(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r))}</a>`).join('') +
+    `<a href="${all.href}">${esc(all.label)} →</a></nav>\n  `;
+  const fi = html.lastIndexOf('<footer'), hi = html.indexOf('</head>');
+  if (fi === -1 || hi === -1) return html;
+  return html.slice(0, hi) + RELATED_STYLE + '\n' + html.slice(hi, fi) + nav + html.slice(fi);
 }
 
 // ── จุดเด่น (standout metric) สำหรับไฮไลต์บนการ์ดหน้า index ──────────────────────
@@ -661,7 +681,7 @@ function loadReportSource(dir, name, seeds) {
 const SEEDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'seeds.json'), 'utf8'));
 
 // export ฟังก์ชันให้ unit-test (test/build-test.js) — ต้องอยู่ก่อนโค้ดที่รัน build จริง
-module.exports = { THEME_DEFAULTS, extractMeta, extractMetrics, freshHash, injectModelCredit, injectContactFooter, injectFooterCopyright, COPYRIGHT, injectTA, parseJsonScript, decorateReport, renderTagRow, pickHighlight, computeLeaders, HL_DEFS, AI_MODEL, AI_MAKER, expandReport, renderHead, renderEngine, validateReportData, THEME_DEFAULTS, deriveTheme, stripDecorEmoji, injectSectionNav, reportEntries, loadReportSource, updatedFor };
+module.exports = { THEME_DEFAULTS, extractMeta, extractMetrics, freshHash, injectModelCredit, injectContactFooter, injectFooterCopyright, COPYRIGHT, injectTA, parseJsonScript, decorateReport, renderTagRow, pickHighlight, computeLeaders, HL_DEFS, AI_MODEL, AI_MAKER, expandReport, renderHead, renderEngine, validateReportData, THEME_DEFAULTS, deriveTheme, stripDecorEmoji, injectSectionNav, reportEntries, loadReportSource, updatedFor, injectRelatedStocks, injectShareMeta };
 // ถูก require เข้ามาเพื่อเทส → ส่งออกฟังก์ชันแล้วหยุด ไม่รัน build (top-level return ใช้ได้ใน CommonJS module)
 if (require.main !== module) return;
 
@@ -739,7 +759,7 @@ fs.writeFileSync(
 // ตัว public ใน dist (เสิร์ฟที่ /reports.json) — ไม่ใส่ hash, เพิ่ม url + metrics (สำหรับเรียงฝั่ง client)
 fs.writeFileSync(
   path.join(OUT, 'reports.json'),
-  JSON.stringify(reports.map(({ symbol, file, name, title, desc, updated, metrics, tags }) => ({ symbol, file, name, title, desc, updated, url: '/' + file, metrics, tags })), null, 2) + '\n'
+  JSON.stringify(reports.map(({ symbol, file, name, title, desc, updated, metrics, tags }) => ({ symbol, file, name, title, desc, updated, url: '/' + encodeURIComponent(symbol), metrics, tags })), null, 2) + '\n'
 );
 
 // รายชื่อ tag ที่จะมีหน้าจริง — คำนวณตรงนี้เพราะ sitemap (ข้อ 4.5) ต้องใช้
@@ -753,6 +773,20 @@ const tagMembers = tagLib.membersOf(TAG_DATA);
 const liveMembersOf = (slug) => (tagMembers.get(slug) || []).filter((s) => bySymbol.has(s));
 const tagPageSlugs = [...tagMembers.keys()].filter((s) => TAG_VOCAB.bySlug.has(s) && liveMembersOf(s).length > 0).sort();
 
+// ---- 4.4) ลิงก์ระหว่างรายงาน + หน้ารายชื่อหุ้นแยกตลาด (/all/th, /all/us) ----
+// ทำหลังอ่านครบทุกใบ เพราะต้องรู้ชื่อ/แท็กของหุ้นอื่นก่อน · หน้ารายชื่ออยู่ dist/all/ ไม่ใช่ราก (check-site มองรากเป็น "รายงาน")
+const LISTS = [
+  { slug: 'th', market: 'TH', label: 'หุ้นไทยทั้งหมด' },
+  { slug: 'us', market: 'US', label: 'หุ้นสหรัฐทั้งหมด' },
+].map((l) => ({ ...l, href: '/all/' + l.slug, items: reports.filter((r) => r.metrics && r.metrics.market === l.market).sort((a, b) => a.symbol.localeCompare(b.symbol)) }))
+  .filter((l) => l.items.length);
+const related = SL.relatedStocks(reports.map((r) => ({ symbol: r.symbol, market: (r.metrics && r.metrics.market) || null, tags: r.tags })));
+for (const r of reports) {
+  const p = path.join(OUT, r.file);
+  const all = LISTS.find((l) => r.metrics && l.market === r.metrics.market) || { href: '/', label: 'หุ้นทั้งหมด' };
+  fs.writeFileSync(p, injectRelatedStocks(fs.readFileSync(p, 'utf8'), related.get(r.symbol).map((s) => bySymbol.get(s)), all));
+}
+
 // ---- 4.5) sitemap.xml + robots.txt (ส่ง Google Search Console — auto จากรายการหุ้น) ----
 // URL หุ้นใช้ clean URL /<SYM> (เดียวกับ og:url) · lastmod = วันที่อัปเดตของรายงานนั้น
 const sitemapEntries = [
@@ -762,6 +796,7 @@ const sitemapEntries = [
     `<lastmod>${(r.updated || '').slice(0, 10)}</lastmod>` +
     `<changefreq>weekly</changefreq><priority>0.8</priority></url>`
   ),
+  ...LISTS.map((l) => `  <url><loc>${SITE_ORIGIN}${l.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
   ...tagPageSlugs.map((s) =>
     `  <url><loc>${SITE_ORIGIN}/tag/${s}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`
   ),
@@ -836,18 +871,19 @@ const cardHtml = reports.map((r) => {
   const c = escAttr(r.accent || THEME_DEFAULTS.accent), cd = escAttr(r.accentDark || THEME_DEFAULTS.accentDark);
   const tagAttr = (r.tags && r.tags.length) ? ` data-tags="${escAttr(r.tags.join(' '))}"` : '';
   return `
-      <a class="card" style="--c:${c};--cd:${cd}" data-search="${escAttr((r.symbol + ' ' + r.name + ' ' + r.title + ' ' + (r.desc || '')).toLowerCase())}"${metricAttrs(r.metrics)}${marketAttr(r.metrics)}${tagAttr} href="./${encodeURIComponent(r.file)}">
+      <a class="card" style="--c:${c};--cd:${cd}"${metricAttrs(r.metrics)}${marketAttr(r.metrics)}${tagAttr} href="/${encodeURIComponent(r.symbol)}">
         <div class="ctop"><div class="badge">${esc(r.symbol)}</div>${highlightChip(r.metrics, r.symbol)}${marketFlag(r.metrics)}</div>
         <div class="cbody">
           <div class="cname">${esc(r.name)}</div>
-          <div class="ctitle" title="${escAttr(blurb)}">${esc(blurb)}</div>${metricStrip(r.metrics)}
+          <div class="ctitle">${esc(blurb)}</div>${metricStrip(r.metrics)}
           <div class="cmeta"><span class="go">รายงาน →</span><span class="cviews" data-sym="${escAttr(r.symbol)}" hidden>👁 <b class="v">0</b> · 👍 <b class="l">0</b></span><span class="cdate" data-updated="${escAttr(fmtDate(r.updated))}" title="อัปเดต ${escAttr(fmtDate(r.updated))}">${fmtDate(r.updated)}</span></div>
         </div>
       </a>`;
 });
 // PageSpeed: การ์ดเกินหน้าแรกเก็บใน <template> (inert — ไม่สร้าง layout/style ตอนโหลด · DOM แรกเหลือ ${PAGE_SIZE}
 // การ์ดแทน 908) แล้วสคริปต์ค้นหา hydrate กลับเข้า .grid ก่อน querySelectorAll — ลำดับการ์ดคงเดิมทุกประการ
-// no-JS เห็นเฉพาะหน้าแรก (ยอมรับได้ — pager เองก็เป็น JS อยู่แล้ว และ sitemap ครอบทุกรายงาน)
+// no-JS เห็นเฉพาะหน้าแรก — ลิงก์ <a> ครบทุกตัวอยู่ที่ /all/th และ /all/us (ลิงก์ใต้ pager)
+// ★ Googlebot อ่าน HTML แค่ 2 MB แรกต่อหน้า (ก่อนบีบอัด) ⇒ อย่าใส่ข้อความซ้ำลงการ์ด: คำค้นกับ tooltip สร้างฝั่ง client
 const cards = cardHtml.slice(0, PAGE_SIZE).join('\n') +
   (cardHtml.length > PAGE_SIZE ? `\n<template id="cardstore">${cardHtml.slice(PAGE_SIZE).join('\n')}\n</template>` : '');
 
@@ -946,6 +982,8 @@ const CARD_HYDRATE_JS = `
           if (!isFinite(d) || d < 0) return;
           s.textContent = d === 0 ? 'today' : d + 'd ago';
         });
+        // คำโปรยเต็มเมื่อชี้เมาส์ (บนการ์ดตัดเหลือ 2 บรรทัด)
+        [].slice.call(document.querySelectorAll('.ctitle')).forEach(function (t) { t.title = t.textContent; });
       }`;
 
 // สคริปต์หน้า index: ค้นหา + แบ่งหน้า (PAGE ตัว/หน้า) + เติมยอดวิวต่อการ์ด (batch ครั้งเดียว)
@@ -978,7 +1016,7 @@ const searchScript = reports.length ? `
       var TAG_VOCAB = ${tagVocabJson};
       ${matchTagQuerySrc}
       // ผลค้นหา = ชื่อ/คำโปรยที่มีคำค้น ∪ สมาชิกของแท็กที่คำค้นแมตช์
-      // (แยก data-tags ออกจาก data-search โดยตั้งใจ — ถ้ายัด tag ลง data-search
+      // (แยก data-tags ออกจากข้อความค้นหา c._q โดยตั้งใจ — ถ้ายัด tag ลง c._q
       //  ซึ่งเป็น indexOf substring พิมพ์ "ai" จะแมตช์ Thailand/retail/chain ทั้งหมด)
       var qTags = [];
       function suggestTags() {
@@ -1025,7 +1063,11 @@ const searchScript = reports.length ? `
       });
 
       // ลำดับเดิมจาก server = อัปเดตล่าสุดก่อน (ดัชนีน้อย = ใหม่กว่า) + ค่ายอดเริ่มต้น 0 จนกว่า /api/views จะตอบ
-      cards.forEach(function (c, i) { c._ord = i; c._views = 0; c._likes = 0; });
+      // _q = ข้อความค้นหา (ชื่อย่อ ชื่อบริษัท คำโปรย) อ่านจากการ์ดเอง ไม่ฝังซ้ำใน HTML
+      cards.forEach(function (c, i) {
+        c._ord = i; c._views = 0; c._likes = 0;
+        c._q = ['.badge', '.cname', '.ctitle'].map(function (k) { var e = c.querySelector(k); return e ? e.textContent : ''; }).join(' ').toLowerCase();
+      });
       var filtered = cards.slice();
 
       var METRIC_KEYS = ['mos', 'upside', 'pe', 'yield', 'roe']; // ปุ่ม metric (multi-select) · GOOD_LO = ค่าน้อยยิ่งดี (P/E)
@@ -1063,7 +1105,7 @@ const searchScript = reports.length ? `
       function searchOK(c) {
         var v = q.value.toLowerCase().trim();
         if (!v) return true;
-        if (c.getAttribute('data-search').indexOf(v) !== -1) return true;
+        if (c._q.indexOf(v) !== -1) return true;
         if (!qTags.length) return false;
         var ct = c.getAttribute('data-tags');
         for (var i = 0; i < qTags.length; i++) if (hasTag(ct, qTags[i])) return true;
@@ -1237,6 +1279,8 @@ ${CARD_HYDRATE_JS}
 
 // แถบเลขหน้า (เฉพาะเมื่อมีรายงาน) — สคริปต์ด้านบนเติมปุ่มให้
 const pagerEl = reports.length ? `\n    <div class="pager" id="pager"></div>` : '';
+// ลิงก์ไปหน้ารายชื่อเต็ม — แยกจาก footer ซึ่งเจ้าของกำหนดข้อความไว้ ห้ามแต่งเพิ่ม
+const listLinks = LISTS.length ? `\n    <nav class="alllist" aria-label="รายชื่อหุ้นทั้งหมด">รายชื่อเต็ม: ${LISTS.map((l) => `<a href="${l.href}">${l.label} ${l.items.length} ตัว</a>`).join(' · ')}</nav>` : '';
 
 // footer หน้า index: ข้อความ 2 บรรทัดตามที่เจ้าของกำหนดเอง verbatim (12 ส.ค. 69 · เติม Copyright
 // นำหน้าแถวแรกตามคำสั่งเจ้าของ 14 ส.ค. 69) — ห้ามแต่งเพิ่ม
@@ -1320,6 +1364,8 @@ const INDEX_STYLE = `<style>
   .noresult{text-align:center;color:var(--muted);padding:40px;font-size:14px}
   .tt-lab{font-size:12.5px;font-weight:700;color:var(--muted)} /* ป้ายนำหน้าแถวชิป — เหลือที่เดียวคือ .related ท้ายหน้า tag */
   .tagbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .alllist{text-align:center;margin-top:18px;font-size:13.5px;color:var(--muted)}
+  .alllist a{color:#1557b0;text-decoration:none;display:inline-block;padding:8px 4px}
   .related{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px} /* แท็กที่เกี่ยวข้องท้ายหน้า tag — เลย์เอาต์+ระยะห่างแบบเดียวกับ .tagbar (14px) */
   /* ★ ชิปแท็ก — scope ใต้ที่ห่อทั้ง 2 ที่ที่ใช้จริง: .tagbar (ชิปตัวกรองบนหน้าแรก สร้างด้วย JS) และ
      .related (แท็กที่เกี่ยวข้องท้ายหน้า tag) · เดิมเป็นกฎเปล่าไม่ scope ซึ่งปลอดภัยแค่เพราะทั้งสองหน้า
@@ -1449,6 +1495,7 @@ const indexHtml = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stock Analysis — รวมรายงานวิเคราะห์หุ้น</title>
 <meta name="description" content="รวมรายงานวิเคราะห์หุ้น (Fair Value, Margin of Safety, จุดเข้าซื้อ)">
+${OLD_HOST_JS}
 <link rel="canonical" href="${SITE_ORIGIN}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stock Analysis">
@@ -1480,7 +1527,7 @@ ${INDEX_STYLE}
     <div class="grid">
       <div id="thead" aria-hidden="true"><span></span><span>บริษัท</span><span class="num" data-sort="mos">MOS</span><span class="num" data-sort="upside">Upside</span><span class="num" data-sort="pe">P/E</span><span class="num" data-sort="yield">Yield</span><span class="num" data-sort="roe">ROE</span><span class="num" data-sort="updated">อัปเดต</span></div>
 ${reports.length ? cards : emptyState}
-    </div>${noResult}${pagerEl}
+    </div>${noResult}${pagerEl}${listLinks}
     ${FOOTER_HTML}
   </div>${searchScript}
 </body>
@@ -1491,8 +1538,8 @@ fs.writeFileSync(path.join(OUT, 'index.html'), indexHtml, 'utf8');
 
 // ---- 7) หน้า /tag/<slug> — ทางเข้าจาก Google + หน้ารวมหุ้นในธีมเดียวกัน ----
 // ★ ต้องอยู่ dist/tag/ ไม่ใช่รากของ dist — check-site มองไฟล์ .html ในรากว่าเป็น "รายงาน"
-// ★ การ์ดหน้าแรกใช้ href="./<SYM>.html" (relative) — บนหน้าที่ลึก 1 ชั้นจะกลายเป็น
-//   /tag/<SYM>.html = 404 ทุกใบ ⇒ ต้องแปลงเป็น absolute ก่อนฝัง
+// ★ ลิงก์ทุกที่ใช้ /<SYM> (absolute, ไม่มี .html) ให้ตรงกับ canonical + sitemap — /<SYM>.html ถูก Cloudflare
+//   ส่งต่อแบบ 307 (ชั่วคราว) ทำให้ Google ต้องเปิดสองครั้งและได้สัญญาณไม่ตรงกัน
 // bySymbol ย้ายขึ้นไปประกาศพร้อม tagPageSlugs แล้ว (ข้อ 4) — ใช้ตัวเดียวกันทั้งไฟล์
 const idxOf = new Map(reports.map((r, i) => [r.symbol, i])); // hoisted ออกจาก loop ข้างล่าง — ค่าเดิมทุก slug ไม่ต้องสร้างใหม่ทุกรอบ
 // ★ `ent.desc` = ประโยคอธิบายธีมสำหรับผู้อ่านเท่านั้น — กติกาการติดแท็ก (ถึงคนทำงาน) อยู่ในฟิลด์ `note`
@@ -1514,9 +1561,8 @@ if (tagPageSlugs.length) {
   for (const slug of tagPageSlugs) {
     const ent = TAG_VOCAB.bySlug.get(slug);
     const syms = liveMembersOf(slug);
-    // href="./X.html" → href="/X.html" — หน้า tag ลึก 1 ชั้น relative link จะพังทุกใบ
     const cardsHtml = syms.slice().sort((a, b) => idxOf.get(a) - idxOf.get(b))
-      .map((s) => cardHtml[idxOf.get(s)].replace(/href="\.\//g, 'href="/')).join('\n');
+      .map((s) => cardHtml[idxOf.get(s)]).join('\n');
     const url = `${SITE_ORIGIN}/tag/${slug}`;
     const desc = ent.desc;
     const pageTitle = `หุ้นกลุ่ม ${ent.label} — รวม ${syms.length} ตัว | วิเคราะห์หุ้น`;
@@ -1528,6 +1574,7 @@ if (tagPageSlugs.length) {
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(pageTitle)}</title>
 <meta name="description" content="${escAttr(desc + ' — รวมรายงานวิเคราะห์ ' + syms.length + ' ตัว')}">
+${OLD_HOST_JS}
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${url}">
@@ -1562,5 +1609,54 @@ ${cardsHtml}
   }
   log('tag pages:', tagPageSlugs.length + ' หน้า → dist/tag/');
 }
+
+// ---- 8) หน้า /all/<ตลาด> — รายชื่อหุ้นครบทุกตัวเป็นลิงก์ <a> ล้วน (เบา ไม่มีการ์ด ไม่ต้องใช้ JS) ----
+if (LISTS.length) fs.mkdirSync(path.join(OUT, 'all'), { recursive: true });
+for (const l of LISTS) {
+  const url = SITE_ORIGIN + l.href;
+  const title = `รายชื่อ${l.label} ${l.items.length} ตัว | วิเคราะห์หุ้น`;
+  const desc = `รายชื่อ${l.label} ${l.items.length} ตัวที่มีรายงานวิเคราะห์ Fair Value, Margin of Safety และจุดเข้าซื้อ เรียงตามชื่อย่อ`;
+  fs.writeFileSync(path.join(OUT, 'all', l.slug + '.html'), `<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)}</title>
+<meta name="description" content="${escAttr(desc)}">
+${OLD_HOST_JS}
+<link rel="canonical" href="${url}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${escAttr(title)}">
+<meta property="og:description" content="${escAttr(desc)}">
+<meta property="og:image" content="${OG_IMAGE}">
+${FONT_LINKS}
+${INDEX_STYLE}
+<style>
+  .stk{list-style:none;columns:3 280px;column-gap:28px;margin-top:22px;background:var(--card);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow)}
+  .stk li{break-inside:avoid}
+  .stk a{display:block;padding:8px 4px;color:var(--ink-2);text-decoration:none;font-size:14px;line-height:1.45;border-bottom:1px solid var(--line)}
+  .stk a:hover{color:#1557b0}
+  .stk b{color:var(--ink);margin-right:3px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hd">
+      <p class="crumb"><a href="/">← หน้าแรก</a></p>
+      <h1>รายชื่อ${esc(l.label)}</h1>
+      <p class="lead">เรียงตามชื่อย่อ · <b>${l.items.length}</b>&nbsp;รายงาน</p>
+    </header>
+    <ul class="stk">
+${l.items.map((r) => `<li><a href="/${encodeURIComponent(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r))}</a></li>`).join('\n')}
+    </ul>
+    <nav class="related"><span class="tt-lab">ดูต่อ:</span> ${LISTS.filter((o) => o !== l).map((o) => `<a class="tchip" href="${o.href}">${esc(o.label)}</a>`).join(' ')} ${tagPageSlugs.map((s) => `<a class="tchip" href="/tag/${s}">${esc(TAG_VOCAB.bySlug.get(s).label)}</a>`).join(' ')}</nav>
+    ${FOOTER_HTML}
+  </div>
+</body>
+</html>
+`);
+}
+log('list pages:', LISTS.map((l) => l.href + ' (' + l.items.length + ')').join(' '));
 
 log(`✅ สร้าง dist/ เสร็จ — ${reports.length} รายงาน + index.html + reports.json`);
