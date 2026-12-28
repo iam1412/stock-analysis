@@ -35,9 +35,22 @@ function stockLabel(r) {
   return n.toUpperCase() === r.symbol || n.toUpperCase().startsWith(r.symbol + ' ') ? n : `${r.symbol} ${n}`;
 }
 
+// ความกว้างที่ตาเห็น: สระบน/ล่างและวรรณยุกต์ไทยไม่กินที่ — ใช้ .length จะตัดข้อความไทยสั้นเกินจริง
+const width = (t) => String(t).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, '').length;
+const TITLE_MAX = 60, DESC_MAX = 155;
+const LEGAL_PRE = /^(\S+ )(?:บมจ\.\s*|บริษัท\s+)/;
+const LEGAL_SUF = /(?:\s+จำกัด(?:\s*\(มหาชน\))?|,?\s+(?:Public Company Limited|PCL|Incorporated|Inc\.?|Corporation|Corp\.?|Limited|Ltd\.?|plc|N\.V\.|S\.A\.))$/i;
+
 // ── title / description ของรายงาน ─────────────────────────────────
 // หุ้นที่มีดีลค้าง หน้ารายงานไม่แสดง MOS/จุดซื้อ ⇒ title ห้ามสัญญาไว้
-function reportTitle(r) { return `หุ้น ${stockLabel(r)}: ${r.deal ? 'ดีลซื้อกิจการและข้อมูลล่าสุด' : 'มูลค่าเหมาะสม จุดเข้าซื้อ'} | ${BRAND}`; }
+// ชื่อยาวเกินที่ Google แสดง → ลองตัดวงเล็บ แล้วตัดคำนิติบุคคล ก่อนที่ "มูลค่าเหมาะสม" จะโดนตัดทิ้งแทน
+function reportTitle(r) {
+  const tail = `: ${r.deal ? 'ดีลซื้อกิจการและข้อมูลล่าสุด' : 'มูลค่าเหมาะสม จุดเข้าซื้อ'} | ${BRAND}`;
+  const full = stockLabel(r), noParen = full.replace(/\s*\([^()]*\)\s*$/, '');
+  const noLegal = noParen.replace(LEGAL_PRE, '$1').replace(LEGAL_SUF, '').trim();
+  const pick = [full, noParen, noLegal].find((l) => width(l) <= TITLE_MAX - width('หุ้น ' + tail));
+  return `หุ้น ${pick || (noLegal.length > r.symbol.length ? noLegal : full)}${tail}`;
+}
 
 // ตัดคำโปรยที่ตัวคั่น • หรือช่องว่าง ไม่ตัดกลางคำ
 function clip(s, max) {
@@ -49,18 +62,30 @@ function clip(s, max) {
   return (sp > max * 0.4 ? cut.slice(0, sp) : s.slice(0, max)).replace(/[\s,•·—-]+$/, '') + '…';
 }
 // q = { price, fairValue, currency } จาก stock-meta · deal = มีดีลซื้อกิจการค้างอยู่ (รายงานไม่แสดง MOS)
+// ตัวเลขมาก่อนคำโปรยธุรกิจ — Google ตัดท้ายที่ราว 155 ตัวอักษร ของเดิมมูลค่าไปอยู่ตรงที่ถูกตัด
 function reportDesc(r) {
-  const q = r.quote || {}, mos = r.metrics ? num(r.metrics.mos) : null, blurb = clip(r.desc, 90);
-  const head = `${stockLabel(r)}${blurb ? ' · ' + blurb : ''}. `;
-  if (r.deal) return head + 'หุ้นมีดีลซื้อกิจการค้างอยู่ อ่านเงื่อนไขดีล ความเสี่ยง และข้อมูลงบล่าสุด';
-  if (num(q.price) == null || num(q.fairValue) == null || mos == null) return head + 'มูลค่าเหมาะสม จุดเข้าซื้อ ความเสี่ยง และผลตอบแทนคาดการณ์ 3 ปี';
-  return head + `มูลค่าเหมาะสม ${money(q.fairValue, q.currency)} เทียบราคา ${money(q.price, q.currency)} (MOS ${pct(mos)}) พร้อมจุดเข้าซื้อ ความเสี่ยง และผลตอบแทนคาดการณ์ 3 ปี`;
+  const q = r.quote || {}, mos = r.metrics ? num(r.metrics.mos) : null;
+  const say = r.deal ? 'หุ้นมีดีลซื้อกิจการค้างอยู่ อ่านเงื่อนไขดีล ความเสี่ยง และข้อมูลงบล่าสุด'
+    : num(q.price) == null || num(q.fairValue) == null || mos == null ? 'มูลค่าเหมาะสม จุดเข้าซื้อ ความเสี่ยง และผลตอบแทนคาดการณ์ 3 ปี'
+    : `มูลค่าเหมาะสม ${money(q.fairValue, q.currency)} เทียบราคา ${money(q.price, q.currency)} (MOS ${pct(mos)}) พร้อมจุดเข้าซื้อและความเสี่ยง`;
+  const head = `หุ้น ${stockLabel(r)} ${say}`, room = DESC_MAX - width(head) - 3;
+  const blurb = room >= 25 ? clip(r.desc, room) : '';
+  return head + (blurb ? ' · ' + blurb : '');
 }
 
 // ── JSON-LD ───────────────────────────────────────────────────────
 // < → \u003c กันข้อความปิด </script> ก่อนเวลา
 const ldScript = (graph) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>`;
 const orgLd = (origin) => ({ '@type': 'Organization', '@id': origin + '/#org', name: BRAND, url: origin + '/', logo: origin + '/static/icon-512.png' });
+// รายการหุ้นในหน้า ตามลำดับที่คนเห็น
+const listLd = (origin, rs) => ({ '@type': 'ItemList', numberOfItems: rs.length, itemListElement: rs.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: origin + symHref(r.symbol), name: stockLabel(r) })) });
+// การ์ดแชร์ของหน้ารวมทุกแบบ (หน้ารายงานมีชุดของตัวเองใน build.js)
+const shareTags = ({ url, title, desc, image }) => [
+  '<meta property="og:type" content="website">', `<meta property="og:site_name" content="${BRAND}">`, '<meta property="og:locale" content="th_TH">',
+  `<meta property="og:url" content="${escAttr(url)}">`, `<meta property="og:title" content="${escAttr(title)}">`, `<meta property="og:description" content="${escAttr(desc)}">`,
+  `<meta property="og:image" content="${escAttr(image)}">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+  '<meta name="twitter:card" content="summary_large_image">',
+].join('\n');
 // trail: [{ label, href }] ตัวสุดท้าย = หน้านี้ (href ของตัวเองด้วย)
 const crumbLd = (origin, trail) => ({
   '@type': 'BreadcrumbList',
@@ -95,6 +120,19 @@ function tagSummary(rs) {
     mosN: withMos.length, under: under.length, top: under.slice(0, 3).map((x) => ({ symbol: x.r.symbol, mos: x.mos })),
   };
 }
+function tagTitle(label, n) {
+  const t = [`หุ้นกลุ่ม ${label} ${n} ตัว เทียบมูลค่าเหมาะสมและปันผล`, `หุ้นกลุ่ม ${label} ${n} ตัว เทียบมูลค่า`, `หุ้นกลุ่ม ${label} ${n} ตัว`].map((x) => `${x} | ${BRAND}`);
+  return t.find((x) => width(x) <= TITLE_MAX) || t[2];
+}
+function tagDesc(desc, rs) {
+  const s = tagSummary(rs), bits = [`รวมรายงานวิเคราะห์ ${s.n} ตัว`];
+  if (s.pe != null) bits.push(`P/E ค่ากลาง ${r2(s.pe)} เท่า`);
+  if (s.yield != null) bits.push(`ปันผลค่ากลาง ${pct(s.yield)}`);
+  if (s.mosN) bits.push(`ราคาต่ำกว่ามูลค่า ${s.under} จาก ${s.mosN} ตัว`);
+  let out = desc;
+  bits.forEach((b, i) => { const n = out + (i ? ' ' : ' — ') + b; if (!i || width(n) <= DESC_MAX) out = n; });
+  return out;
+}
 function tagSummaryHtml(rs) {
   const s = tagSummary(rs), li = [];
   li.push(`รายงาน ${s.n} ตัว` + (s.th && s.us ? ` เป็นหุ้นไทย ${s.th} ตัว หุ้นสหรัฐ ${s.us} ตัว` : s.th ? ' เป็นหุ้นไทยทั้งหมด' : s.us ? ' เป็นหุ้นสหรัฐทั้งหมด' : ''));
@@ -104,6 +142,39 @@ function tagSummaryHtml(rs) {
     (s.top.length ? ` ส่วนเผื่อ (MOS) สูงสุด: ${s.top.map((t) => `<a href="${symHref(t.symbol)}">${esc(t.symbol)}</a> ${pct(t.mos)}`).join(', ')}` : ''));
   return `<section class="tsum" aria-label="ภาพรวมกลุ่ม"><h2>ภาพรวมกลุ่ม</h2><ul>${li.map((x) => `<li>${x}</li>`).join('')}</ul></section>`;
 }
+
+// ── ท้ายรายงาน: เทียบกับหุ้นธีมเดียวกัน + ตอบสั้น ─────────────────────
+// ตัวเลขทุกตัวมาจากข้อมูลชุดเดียวกับรายงานและการ์ด (metrics/quote) ไม่มีเลขที่พิมพ์เอง ⇒ ราคาอัปเดตเมื่อไรก็ขยับตาม
+const PEER_COLS = [['pe', 'P/E', r2], ['dividendYield', 'ปันผล', pct], ['roe', 'ROE', pct], ['mos', 'MOS', pct]];
+function peerTable(r, peers) {
+  const row = (x, self) => `<tr${self ? ' class="me"' : ''}><td>${self ? `<b>${esc(x.symbol)}</b> ${esc(shortName(x.name, x.symbol))}` : `<a href="${symHref(x.symbol)}"><b>${esc(x.symbol)}</b> ${esc(shortName(x.name, x.symbol))}</a>`}</td>` +
+    PEER_COLS.map(([k, , f]) => { const v = num((x.metrics || {})[k]); return `<td>${v == null || (k === 'pe' && v <= 0) ? '—' : f(v)}</td>`; }).join('') + '</tr>';
+  return `<div class="ptw"><table class="ptab"><thead><tr><th>หุ้น</th>${PEER_COLS.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${row(r, true)}${peers.map((p) => row(p)).join('')}</tbody></table></div>`;
+}
+// theme = { label, href, members:[r] } ธีมหลักของหุ้น · ต้องมีหุ้นอื่นที่มีกำไรอย่างน้อย 3 ตัว ค่ากลางจึงมีความหมาย (ไม่นับตัวเอง)
+function peerLine(r, theme) {
+  const pe = num((r.metrics || {}).pe), pes = theme ? theme.members.filter((x) => x.symbol !== r.symbol).map((x) => num((x.metrics || {}).pe)).filter((v) => v != null && v > 0) : [];
+  if (pes.length < 3) return '';
+  const mid = median(pes), of = `ค่ากลางของหุ้นอื่นในธีม<a href="${escAttr(theme.href)}">${esc(theme.label)}</a> ที่ ${r2(mid)} เท่า (${pes.length} ตัวที่มีกำไร)`;
+  if (pe == null || pe <= 0) return `${esc(r.symbol)} ไม่มีค่า P/E ที่ใช้เทียบได้ ส่วน${of}`;
+  const d = pe / mid - 1;
+  return `P/E ของ ${esc(r.symbol)} อยู่ที่ ${r2(pe)} เท่า ${Math.abs(d) < 0.05 ? 'ใกล้เคียง' : d < 0 ? 'ต่ำกว่า' : 'สูงกว่า'}${of}`;
+}
+// zones = { m20, m30 } ข้อความราคาจากหน้ารายงานเอง (มูลค่าก่อนปัดเศษ) — คูณจากค่าที่ปัดแล้วต่างกันได้ 0.01
+function quickAnswers(r, zones) {
+  const q = r.quote || {}, m = r.metrics || {}, p = num(q.price), fv = num(q.fairValue), mos = num(m.mos), y = num(m.dividendYield), out = [], S = r.symbol;
+  if (r.deal) return out; // มีดีลค้าง: ราคาขึ้นกับเงื่อนไขดีล รายงานซ่อนมูลค่าไว้ ห้ามพูดแทน
+  const M = (v) => money(v, q.currency);
+  if (p != null && fv > 0 && mos != null) {
+    out.push([`หุ้น ${S} มูลค่าเหมาะสมเท่าไร`, `รายงานนี้ประเมินไว้ที่ ${M(fv)} ต่อหุ้น เทียบกับราคาล่าสุดในรายงาน ${M(p)} ราคาจึง${mos === 0 ? 'ใกล้เคียงมูลค่า' : `${mos > 0 ? 'ต่ำกว่า' : 'สูงกว่า'}มูลค่า ${r2(Math.abs(mos))}%`}`]);
+    const a = fv * 0.8, b = fv * 0.7, z = zones || { m20: M(a), m30: M(b) };
+    out.push([`หุ้น ${S} ราคาเท่าไรจึงมีส่วนเผื่อความปลอดภัย`, `ส่วนเผื่อ (MOS) 20% คือราคาไม่เกิน ${z.m20} และ 30% คือไม่เกิน ${z.m30} ราคาตอนนี้${p <= b ? 'อยู่ในระดับ 30% แล้ว' : p <= a ? 'อยู่ในระดับ 20% แล้ว' : 'ยังสูงกว่าทั้งสองระดับ'} ตัวเลขนี้เป็นระดับอ้างอิงจากสูตร ไม่ใช่คำแนะนำให้ซื้อ`]);
+  }
+  // 0% แยกไม่ออกว่า "ไม่จ่าย" หรือ "รายงานไม่ได้ระบุ" ⇒ ไม่ตอบ
+  if (y > 0) out.push([`หุ้น ${S} ปันผลเท่าไร`, `อัตราปันผลย้อนหลัง ${pct(y)} เทียบราคาล่าสุดในรายงาน ปันผลในอนาคตอาจเปลี่ยนตามกำไรและมติบริษัท`]);
+  return out;
+}
+const qaHtml = (r, zones) => { const l = quickAnswers(r, zones); return l.length ? `<h2>ตอบสั้น ๆ เรื่องหุ้น ${esc(r.symbol)}</h2>${l.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}` : ''; };
 
 // ── หน้าจัดอันดับ ─────────────────────────────────────────────────
 const MK = { TH: { slug: 'th', name: 'หุ้นไทย' }, US: { slug: 'us', name: 'หุ้นสหรัฐ' } };
@@ -120,12 +191,24 @@ const RANKS = [
     lead: 'เรียงตามส่วนเผื่อความปลอดภัย (MOS) ที่คำนวณจากมูลค่าเหมาะสมในรายงาน',
     note: 'MOS สูงแปลว่าราคาต่ำกว่ามูลค่าที่เราประเมินมาก ไม่ได้แปลว่าราคาจะขึ้น ตัวเลขขึ้นกับสมมติฐาน และหุ้นที่ถูกมากมักมีความเสี่ยงเฉพาะตัว',
   },
+  {
+    key: 'low-pe', metric: 'pe', min: 0, asc: true,
+    title: (mk, n) => `${mk} P/E ต่ำ ${n} ตัว`, short: (mk) => `${mk} P/E ต่ำ`,
+    lead: 'เรียงจากราคาต่อกำไร (P/E) น้อยไปมาก เฉพาะบริษัทที่มีกำไร',
+    note: 'P/E ต่ำอาจมาจากกำไรพิเศษครั้งเดียวหรือกำไรช่วงบนของรอบธุรกิจ ซึ่งอาจลดลงในปีถัดไป ควรดูที่มาของกำไรและ MOS ในรายงานควบคู่กัน',
+  },
+  {
+    key: 'high-roe', metric: 'roe', min: 0,
+    title: (mk, n) => `${mk} ROE สูง ${n} ตัว`, short: (mk) => `${mk} ROE สูง`,
+    lead: 'เรียงตามผลตอบแทนต่อส่วนผู้ถือหุ้น (ROE) จากมากไปน้อย',
+    note: 'ROE สูงมากอาจเกิดจากส่วนทุนที่เหลือน้อย เพราะซื้อหุ้นคืนหรือมีหนี้มาก ไม่ได้มาจากธุรกิจที่ดีเสมอไป ควรดูระดับหนี้ในรายงานด้วย',
+  },
 ];
 function rankPages(reports) {
   const out = [];
   for (const d of RANKS) for (const mk of Object.keys(MK)) {
     const items = reports.filter((r) => !r.deal && r.metrics && r.metrics.market === mk && num(r.metrics[d.metric]) != null && r.metrics[d.metric] > d.min)
-      .sort((a, b) => (b.metrics[d.metric] - a.metrics[d.metric]) || (a.symbol < b.symbol ? -1 : 1)).slice(0, RANK_SIZE);
+      .sort((a, b) => ((d.asc ? -1 : 1) * (b.metrics[d.metric] - a.metrics[d.metric])) || (a.symbol < b.symbol ? -1 : 1)).slice(0, RANK_SIZE);
     if (items.length < 5) continue;
     out.push({ dir: 'rank', slug: `${MK[mk].slug}-${d.key}`, href: `/rank/${MK[mk].slug}-${d.key}`, label: d.short(MK[mk].name), title: d.title(MK[mk].name, items.length), lead: d.lead, note: d.note, metric: d.metric, items });
   }
@@ -134,11 +217,11 @@ function rankPages(reports) {
 function rankTable(p) {
   const cell = (v, f) => `<td class="num">${v == null ? '—' : f(v)}</td>`;
   const on = (k) => (p.metric === k ? ' class="num on"' : ' class="num"');
-  return `<div class="rwrap"><table class="rtab"><thead><tr><th>#</th><th>หุ้น</th><th${on('dividendYield')}>ปันผล</th><th${on('mos')}>MOS</th><th class="num">P/E</th><th class="num">ราคา</th><th class="num">มูลค่าเหมาะสม</th></tr></thead><tbody>\n` +
+  return `<div class="rwrap"><table class="rtab"><thead><tr><th>#</th><th>หุ้น</th><th${on('dividendYield')}>ปันผล</th><th${on('mos')}>MOS</th><th${on('pe')}>P/E</th><th${on('roe')}>ROE</th><th class="num">ราคา</th><th class="num">มูลค่าเหมาะสม</th></tr></thead><tbody>\n` +
     p.items.map((r, i) => {
       const m = r.metrics, q = r.quote || {};
       return `<tr><td>${i + 1}</td><td><a href="${symHref(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r.name, r.symbol))}</a></td>` +
-        cell(num(m.dividendYield), pct) + cell(num(m.mos), pct) + cell(num(m.pe), r2) +
+        cell(num(m.dividendYield), pct) + cell(num(m.mos), pct) + cell(num(m.pe), r2) + cell(num(m.roe), pct) +
         cell(num(q.price), (v) => esc(money(v, q.currency))) + cell(num(q.fairValue), (v) => esc(money(v, q.currency))) + '</tr>';
     }).join('\n') + '\n</tbody></table></div>';
 }
@@ -210,13 +293,8 @@ function pageHtml(p, sh) {
 <title>${esc(title)}</title>
 <meta name="description" content="${escAttr(p.desc)}">
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="${BRAND}">
-<meta property="og:url" content="${url}">
-<meta property="og:title" content="${escAttr(title)}">
-<meta property="og:description" content="${escAttr(p.desc)}">
-<meta property="og:image" content="${sh.ogImage}">
-${ldScript([orgLd(sh.origin), crumbLd(sh.origin, p.trail), { '@type': type, '@id': url, url, name: p.title, description: p.desc, inLanguage: 'th', publisher: { '@id': sh.origin + '/#org' } }])}
+${shareTags({ url, title, desc: p.desc, image: sh.ogImage })}
+${ldScript([orgLd(sh.origin), crumbLd(sh.origin, p.trail), { '@type': type, '@id': url, url, name: p.title, description: p.desc, inLanguage: 'th', publisher: { '@id': sh.origin + '/#org' }, ...(p.items && p.dir === 'rank' ? { mainEntity: listLd(sh.origin, p.items) } : {}) }])}
 ${sh.head}
 <style>${PAGE_CSS}</style>
 </head>
@@ -268,4 +346,4 @@ const PAGE_CSS = `
   @media(max-width:480px){.doc{padding:6px 20px 20px}}
 `;
 
-module.exports = { pageHtml, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, rankPages, rankTable, infoPages };
+module.exports = { pageHtml, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, quickAnswers, qaHtml, rankPages, rankTable, infoPages };

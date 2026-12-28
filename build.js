@@ -567,6 +567,7 @@ function decorateReport(html, r) {
   h = injectSectionNav(h);
   h = renderTagRow(h, { symbol: r.symbol, market: (r.metrics && r.metrics.market) || null, tagData: TAG_DATA, vocab: TAG_VOCAB });
   h = injectShareMeta(h, r);
+  h = h.replace(/<h1>(?!หุ้น)/, '<h1>หุ้น '); // ให้หัวเรื่องตรงกับคำที่คนค้น (เฉพาะ dist — แก้ใน reports/ วันที่อัปเดตจะเด้งทั้งเว็บ)
   h = injectModelCredit(h, model);
   const hs = injectHeaderStats(h, r);           // การ์ดสถิติบน header (template เท่านั้น)
   h = injectContactFooter(hs.html, hs.done);    // done → footer ไม่ใส่ views/vote ซ้ำ
@@ -577,14 +578,25 @@ function decorateReport(html, r) {
 }
 
 // แถบ "หุ้นที่เกี่ยวข้อง" ก่อน footer ของรายงาน — ลิงก์ <a> ธรรมดาไปรายงานอื่น (เลือกโดย tools/site-links.js)
-const RELATED_STYLE = `<style>.relstk{margin-top:24px;font-size:13px;color:var(--muted)}.relstk p{font-weight:700;margin-bottom:8px}.relstk .how{font-weight:400;margin:6px 0 0}.relstk a{display:inline-block;margin:0 6px 8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.4}.relstk a:hover{border-color:var(--muted)}@media print{.relstk{display:none}}</style>`;
+const RELATED_STYLE = `<style>.relstk{margin-top:36px;font-size:14px;line-height:1.7;color:var(--ink)}.relstk h2{font-family:var(--display);font-size:20px;font-weight:700;margin:28px 6px 10px}.relstk h3{font-size:15px;font-weight:700;margin:14px 6px 2px}.relstk p{margin:0 6px 10px;max-width:80ch}.relstk p>a{color:#1557b0}.relstk .lab{font-weight:700;margin-top:18px}.relstk .how{color:var(--muted);font-size:13px;margin-top:6px}.relstk .chips a,.relstk .how a{display:inline-block;margin:0 6px 8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.4;font-size:13px}.relstk a:hover{border-color:var(--muted)}.ptw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.ptab{width:100%;border-collapse:collapse;font-size:14px}.ptab th,.ptab td{padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.ptab th{font-size:12.5px;color:var(--muted)}.ptab th:first-child,.ptab td:first-child{text-align:left;white-space:normal;min-width:130px}.ptab tr:last-child td{border-bottom:0}.ptab .me td{background:var(--card-2)}.ptab a{color:var(--ink);text-decoration:none}.ptab a b{color:#1557b0}@media(max-width:480px){.ptab th,.ptab td{padding:9px 7px;font-size:13px}}@media print{.relstk{display:none}}</style>`;
 const shortName = (r) => r.name.replace(` (${r.symbol})`, '').replace(/^วิเคราะห์หุ้น\s+/, '').trim();
-function injectRelatedStocks(html, list, all) {
+// ราคา MOS 20/30% ที่หน้ารายงานแสดง → ใช้ข้อความเดียวกันในคำตอบสั้น
+const zonesOf = (html) => {
+  const [m20, m30] = ['20', '30'].map((n) => (html.match(new RegExp(`จุดซื้อ MOS ${n}%</div><div class="v[^"]*">([^<]+)<`)) || [])[1]);
+  return m20 && m30 ? { m20: cleanText(m20), m30: cleanText(m30) } : null;
+};
+// ctx = { self, theme } — มี self: หุ้นที่ใช้แท็กร่วมกันขึ้นเป็นตารางเทียบ ที่เหลือเป็นปุ่มลิงก์ · ไม่มี: ปุ่มลิงก์ทั้งหมด
+function injectRelatedStocks(html, list, all, ctx = {}) {
   if (!list.length || html.includes('class="relstk"')) return html;
-  const nav = `<nav class="relstk" aria-label="หุ้นที่เกี่ยวข้อง"><p>หุ้นที่เกี่ยวข้อง</p>` +
-    list.map((r) => `<a href="/${encodeURIComponent(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r))}</a>`).join('') +
-    `<a href="${all.href}">${esc(all.label)} →</a>` +
-    `<p class="how">ตัวเลขมาจากไหน: <a href="/info/method">วิธีประเมินมูลค่า</a> <a href="/info/about">เกี่ยวกับ${SP.BRAND}</a></p></nav>\n  `;
+  const { self, theme } = ctx, mine = new Set((self && self.tags) || []);
+  const peers = self ? list.filter((r) => (r.tags || []).some((t) => mine.has(t))) : [];
+  const rest = list.filter((r) => !peers.includes(r)), line = self && SP.peerLine(self, theme);
+  const nav = '<div class="relstk">' + (self ? SP.qaHtml(self, zonesOf(html)) : '') +
+    (peers.length ? `<h2>เทียบ ${esc(self.symbol)} กับหุ้นธุรกิจใกล้เคียง</h2>${line ? `<p>${line}</p>` : ''}${SP.peerTable(self, peers)}` : '') +
+    `<nav class="chips" aria-label="หุ้นที่เกี่ยวข้อง"><p class="lab">${peers.length ? 'ดูหุ้นอื่น' : 'หุ้นที่เกี่ยวข้อง'}</p>` +
+    rest.map((r) => `<a href="/${encodeURIComponent(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r))}</a>`).join('') +
+    `<a href="${all.href}">${esc(all.label)} →</a></nav>` +
+    `<p class="how">ตัวเลขมาจากไหน: <a href="/info/method">วิธีประเมินมูลค่า</a> <a href="/info/about">เกี่ยวกับ${SP.BRAND}</a></p></div>\n  `;
   const fi = html.lastIndexOf('<footer'), hi = html.indexOf('</head>');
   if (fi === -1 || hi === -1) return html;
   return html.slice(0, hi) + RELATED_STYLE + '\n' + html.slice(hi, fi) + nav + html.slice(fi);
@@ -802,10 +814,11 @@ const LISTS = [
 ].map((l) => ({ ...l, href: '/all/' + l.slug, items: reports.filter((r) => r.metrics && r.metrics.market === l.market).sort((a, b) => a.symbol.localeCompare(b.symbol)) }))
   .filter((l) => l.items.length);
 const related = SL.relatedStocks(reports.map((r) => ({ symbol: r.symbol, market: (r.metrics && r.metrics.market) || null, tags: r.tags })));
+const mainThemeOf = (r) => { const e = TAG_VOCAB.bySlug.get((TAG_DATA.tags[r.symbol] || [])[0]); return e ? { label: e.label, href: '/tag/' + e.slug, members: liveMembersOf(e.slug).map((s) => bySymbol.get(s)) } : null; };
 for (const r of reports) {
   const p = path.join(OUT, r.file);
   const all = LISTS.find((l) => r.metrics && l.market === r.metrics.market) || { href: '/', label: 'หุ้นทั้งหมด' };
-  const h = injectRelatedStocks(fs.readFileSync(p, 'utf8'), related.get(r.symbol).map((s) => bySymbol.get(s)), all);
+  const h = injectRelatedStocks(fs.readFileSync(p, 'utf8'), related.get(r.symbol).map((s) => bySymbol.get(s)), all, { self: r, theme: mainThemeOf(r) });
   fs.writeFileSync(p, injectTrail(h, r, all));
 }
 // แท็กที่รายงานน้อย (หน้าบาง) ยังเปิดดูได้ แต่ไม่ชวน Google เก็บ — ครบ TAG_INDEX_MIN เมื่อไรกลับเข้า sitemap เอง
@@ -1626,7 +1639,7 @@ if (tagPageSlugs.length) {
       .map((s) => cardHtml[idxOf.get(s)]).join('\n');
     const url = `${SITE_ORIGIN}/tag/${slug}`;
     const desc = ent.desc;
-    const pageTitle = `หุ้นกลุ่ม ${ent.label} ${syms.length} ตัว เทียบมูลค่าเหมาะสมและปันผล | ${SP.BRAND}`;
+    const members = syms.map((x) => bySymbol.get(x)), pageTitle = SP.tagTitle(ent.label, syms.length), metaDesc = SP.tagDesc(desc, members);
     const trail = [{ label: 'หน้าแรก', href: '/' }, { label: 'ธีมหุ้นทั้งหมด', href: TAGS_HREF }, ...(groupOfTag(slug) ? [groupOfTag(slug)].map(({ label, href }) => ({ label, href })) : []), { label: ent.label, href: '/tag/' + slug }];
     const related = relatedOf(slug);
     fs.writeFileSync(path.join(OUT, 'tag', slug + '.html'), `<!DOCTYPE html>
@@ -1635,15 +1648,11 @@ if (tagPageSlugs.length) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(pageTitle)}</title>
-<meta name="description" content="${escAttr(desc + ' — รวมรายงานวิเคราะห์ ' + syms.length + ' ตัว')}">
+<meta name="description" content="${escAttr(metaDesc)}">
 ${OLD_HOST_JS}${tagIndexable(slug) ? '' : '\n<meta name="robots" content="noindex,follow">'}
 <link rel="canonical" href="${url}">
-<meta property="og:type" content="website">
-<meta property="og:url" content="${url}">
-<meta property="og:title" content="${escAttr(pageTitle)}">
-<meta property="og:description" content="${escAttr(desc)}">
-<meta property="og:image" content="${OG_IMAGE}">
-${SP.ldScript([SP.orgLd(SITE_ORIGIN), SP.crumbLd(SITE_ORIGIN, trail), { '@type': 'CollectionPage', '@id': url, url, name: `หุ้นกลุ่ม ${ent.label}`, description: desc, inLanguage: 'th', publisher: { '@id': SITE_ORIGIN + '/#org' } }])}
+${SP.shareTags({ url, title: pageTitle, desc: metaDesc, image: OG_IMAGE })}
+${SP.ldScript([SP.orgLd(SITE_ORIGIN), SP.crumbLd(SITE_ORIGIN, trail), { '@type': 'CollectionPage', '@id': url, url, name: `หุ้นกลุ่ม ${ent.label}`, description: metaDesc, inLanguage: 'th', publisher: { '@id': SITE_ORIGIN + '/#org' }, mainEntity: SP.listLd(SITE_ORIGIN, syms.slice().sort((a, b) => idxOf.get(a) - idxOf.get(b)).map((x) => bySymbol.get(x))) }])}
 ${FONT_LINKS}
 ${INDEX_STYLE}
 </head>
@@ -1651,10 +1660,10 @@ ${INDEX_STYLE}
   <div class="wrap">
     <header class="hd">
       <nav class="crumb" aria-label="เส้นทาง">${SP.crumbInner(trail)}</nav>
-      <h1>🏷 ${esc(ent.label)}</h1>
+      <h1>หุ้นกลุ่ม ${esc(ent.label)}</h1>
       <p class="lead">${esc(desc)} · <b>${syms.length}</b>&nbsp;รายงาน</p>
     </header>
-    ${SP.tagSummaryHtml(syms.map((x) => bySymbol.get(x)))}
+    ${SP.tagSummaryHtml(members)}
     <div class="grid">
 ${cardsHtml}
     </div>
