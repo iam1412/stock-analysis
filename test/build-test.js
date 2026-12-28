@@ -610,4 +610,52 @@ if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด
   ok(cm && cm.mos === null && cm.upside === null && cm.pe === 15, 'clearMeta: mos/upside = null · metric อื่นคงเดิม');
 }
 
+// ── report-view.js: กล่องสรุป ตารางงบ ข้อความอ่านง่าย ──
+{
+  const V = require('../tools/report-view.js'), FF = require('../tools/fetch-financials.js'), SPg = require('../tools/site-pages.js');
+  const money = SPg.money, long = 'ก'.repeat(200);
+  const page = (o = {}) => '<html><head></head><body><nav id="secnav"></nav><section id="sec1"><div class="k">P/BV</div><p>ค่า EPS และ EPS อีกครั้ง</p></section>' +
+    `<section id="sec5"><div class="txt">${o.tech || 'แนวโน้มขึ้น'}</div></section>` +
+    '<section id="sec7"><div class="box cat"><h3>Catalysts — ปัจจัยหนุน</h3><ul><li><b>คลาวด์</b> A &amp; B โต</li></ul></div><div class="box risk"><ul><li>หนี้สูง</li></ul></div></section>' +
+    `<section id="sec8"><div class="verdict"><h2>สรุป</h2><p>${o.verdict || 'ธุรกิจแข็งแรง'}</p><div class="vgrid"></div></div></section></body></html>`;
+  const R = (price, mos, x) => ({ symbol: 'X', quote: { price, fairValue: 100, currency: 'USD' }, metrics: { mos }, analysisDate: '2026-12-01', ...x });
+  const go = (o, r, fin) => V.enhance(page(o), { r, zones: { m20: '$80' }, fin, category: 'software', money });
+
+  const a = go({}, R(70, 30));
+  ok(/class="sumbox good" id="summary"/.test(a) && /\$70/.test(a) && /\$100/.test(a) && /≤ \$80/.test(a) && /1 ธ\.ค\. 2569/.test(a), 'report-view: กล่องสรุปมีราคา มูลค่า จุดที่มีส่วนเผื่อ และวันที่วิเคราะห์');
+  ok(/คลาวด์ A &amp; B โต/.test(a) && !/&amp;amp;/.test(a), 'report-view: ข้อความในกล่องไม่ escape ซ้ำ');
+  ok(/sumbox bad/.test(go({}, R(130, -30))) && /sumbox ok/.test(go({}, R(98, 2))), 'report-view: สีและคำตัดสินตาม MOS');
+  ok(!/id="summary"/.test(go({}, R(70, 30, { deal: true }))), 'report-view: หุ้นมีดีลค้างไม่มีกล่องสรุป');
+  ok(V.enhance(a, { r: R(70, 30), money }) === a, 'report-view: เรียกซ้ำไม่แทรกซ้ำ');
+  ok(/ราคาต่อมูลค่าบัญชี \((?:<[^>]+>)?P\/BV/.test(a) && (a.match(/class="gl"[^>]*>EPS</g) || []).length === 1, 'report-view: ป้ายไทยนำ + อธิบายศัพท์ครั้งเดียวต่อหน้า');
+
+  ok(V.contradicts('ราคาแพงกว่า Fair Value อยู่', 25) === 'rich' && V.contradicts('ราคาต่ำกว่ามูลค่าอยู่มาก', -25) === 'cheap', 'contradicts: ข้อความอยู่คนละฝั่งกับ MOS');
+  ok(V.contradicts('ราคาแพงกว่า Fair Value อยู่', -25) === null && V.contradicts('รอจนกว่าราคาต่ำกว่ามูลค่า', -25) === null && V.contradicts('ราคาแพงกว่า Fair Value', 5) === null, 'contradicts: ฝั่งเดียวกัน/มีเงื่อนไข/ใกล้มูลค่า = ไม่เตือน');
+  ok(V.contradicts('ราคา $228.99 อยู่ <b>สูงกว่ามูลค่าเหมาะสม $300.00</b>', 24) === 'rich' && V.contradicts('ราคาต่ำกว่ามูลค่าทางบัญชี', -30) === null, 'contradicts: จุดทศนิยมไม่ตัดประโยค · มูลค่าบัญชีไม่ใช่มูลค่าเหมาะสม');
+  ok(/class="stale low"/.test(go({ verdict: 'ราคา $70.50 สูงกว่ามูลค่าเหมาะสม' }, R(70.5, 29.5))) && !/class="stale low"/.test(a), 'กล่องสรุป: บอกเมื่อเนื้อหาด้านล่างขัดราคาปัจจุบัน');
+  ok(/class="stale"/.test(go({ verdict: 'หุ้นยังไม่มีส่วนเผื่อ' }, R(70, 30))) && !/class="stale"/.test(a), 'markStale: เตือนเฉพาะบทสรุปที่ขัดราคาปัจจุบัน');
+
+  const pts = V.splitPoints(`${long} (ก · ข) · <b>x · y</b> ${long}`);
+  ok(pts.length === 2 && /\(ก · ข\)/.test(pts[0]) && /<b>x · y<\/b>/.test(pts[1]), 'splitPoints: ไม่ตัดกลางวงเล็บหรือกลางแท็ก');
+  const nt = V.noteHtml([long, long, long].join(' · '), { show: 1, label: 'เพิ่ม' });
+  ok(/<details class="more"><summary>เพิ่ม</.test(nt) && (nt.match(/ก{200}/g) || []).length === 3, 'noteHtml: พับรายละเอียดแต่ข้อความครบ');
+
+  const fy = (...a) => a.map(([y, rev, ni, fcf]) => ({ end: y + '-12-31', rev, ni, fcf, roe: 10 }));
+  const fin = { cur: 'USD', at: '2026-12-29', ttm: { rev: 130e6, ni: 5e6, fcf: 1e6, roe: 9 }, fy: fy(['2025', 121e6, -4e6, 2e6], ['2024', 110e6, 3e6, 2e6], ['2023', 100e6, 3e6, 2e6]) };
+  const ft = V.finTable(fin, { symbol: 'X', category: 'software' });
+  ok(/รายได้เพิ่มเฉลี่ยปีละ 10\.0% ใน 2 ปี/.test(ft) && /ขาดทุน 1 จาก 3 ปี/.test(ft) && /\+10\.0%/.test(ft) && /12 เดือนล่าสุด/.test(ft) && /class="neg">−4\.0/.test(ft), 'finTable: อัตราเติบโต ปีขาดทุน และแถว 12 เดือน');
+  const short = V.finTable({ ...fin, ttm: null, fy: [fin.fy[0], { ...fin.fy[1], end: '2025-07-31' }, fin.fy[2]] }, {});
+  ok(!/%<\/small>/.test(short) && !/เฉลี่ยปีละ/.test(short), 'finTable: รอบบัญชีไม่ครบปี = ไม่คิดอัตราเติบโต');
+  ok(!/เงินสดอิสระ/.test(V.finTable(fin, { category: 'insurance' })), 'finTable: กลุ่มการเงินไม่มีช่องกระแสเงินสดอิสระ');
+  ok(V.finTable({ ...fin, fy: fin.fy.slice(0, 2) }) === '' && V.finTable(undefined) === '', 'finTable: น้อยกว่า 3 ปีหรือไม่มีข้อมูล = ไม่แสดง');
+
+  // รูปหน้าเดียวกับที่ fetchFinPage คืน: fd ชี้ index เข้า arr
+  const pg = (currency, rows) => { const arr = [], fd = {}; for (const [k, v] of Object.entries(rows)) { const ix = v.map((x) => arr.push(x) - 1); fd[k] = arr.push(ix) - 1; } return { currency, fd, arr }; };
+  const inc = pg('USD', { datekey: ['TTM', '2025-12-31', '2024-12-31'], revenue: [3, 2, 1], netIncome: [0.3, 0.2, 0.1] });
+  const cash = pg('USD', { datekey: ['2025-12-31', '2024-12-31'], fcf: [20, 10] });
+  const rec = FF.toRecord(inc, cash, null, '2026-12-29');
+  ok(rec.ttm.rev === 3 && rec.fy[0].fcf === 20 && rec.fy[1].fcf === 10, 'fetch-financials: จับคู่ตามวันปิดงบ ไม่ใช่ตำแหน่งคอลัมน์');
+  ok(FF.toRecord(inc, { ...cash, currency: 'CNY' }, null, 'x').fy[0].fcf === null, 'fetch-financials: คนละสกุลเงิน = ไม่ใช้หน้านั้น');
+}
+
 console.log('\n✅ build.js เครดิตโมเดล + freshHash ถูกต้อง\n'); process.exit(0);

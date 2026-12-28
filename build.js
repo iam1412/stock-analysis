@@ -24,6 +24,7 @@ const bt = require('./tools/brandtheme.js');
 const tagLib = require('./tools/tag-lib.js');
 const SL = require('./tools/site-links.js');
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
+const RVW = require('./tools/report-view.js');   // กล่องสรุป ตารางงบ ข้อความอ่านง่าย
 const RM = require('./tools/report-meta.js');   // เจ้าของเดียวของ regex stock-meta/report-data/.px
 const RV = require('./tools/report-values.js');  // ระยะ 2: schema/validator/derive/render ของ report-data.values (v2)
 const V3C = require('./tools/v3/compute.js');
@@ -295,7 +296,7 @@ function parseJsonScript(html, id) {
   return s.ok ? s.data : null;
 }
 
-// การ์ดสถิติมุมขวาบน header รายงาน (feedback 12 ส.ค. 69): 👁 วิว · 👍/👎 (กดโหวตได้) · อัปเดตแบบ "1d ago"
+// การ์ดสถิติมุมขวาบน header รายงาน (feedback 12 ส.ค. 69): 👁 วิว · 👍/👎 (กดโหวตได้) · อัปเดตแบบ "1 วันก่อน"
 // ใช้ id ชุดเดิม (viewCount/voteBar/likeBtn/…) ให้ injectViewVoteScript ทำงานได้โดยไม่แก้ลอจิก
 // แทรกเฉพาะรายงานแบบ template (มี report-data) — legacy ใช้ votebar ใน footer แบบเดิม
 function injectHeaderStats(html, r) {
@@ -419,11 +420,11 @@ function injectViewVoteScript(html, symbol) {
     `.catch(function(){}).then(function(){busy=false;});}` +
     `if(lb)lb.addEventListener("click",function(){send(vote==="like"?"none":"like")});` +
     `if(db)db.addEventListener("click",function(){send(vote==="dislike"?"none":"dislike")});` +
-    // วันที่อัปเดตบนการ์ด header → "1d ago" (นับวันปฏิทินฝั่งผู้ชม · no-JS เห็นวันจริง · title มีวันเต็ม)
+    // วันที่อัปเดตบนการ์ด header → "1 วันก่อน" (นับวันปฏิทินฝั่งผู้ชม · no-JS เห็นวันจริง · title มีวันเต็ม)
     `var du=gid("updRel");if(du){var p=(du.getAttribute("data-updated")||"").split("-");` +
     `if(p.length===3){var nw=new Date(),t0=new Date(nw.getFullYear(),nw.getMonth(),nw.getDate()).getTime(),` +
     `df=Math.round((t0-new Date(+p[0],+p[1]-1,+p[2]).getTime())/864e5);` +
-    `if(isFinite(df)&&df>=0)du.textContent=df===0?"today":df+"d ago";}}` +
+    `if(isFinite(df)&&df>=0)du.textContent=df===0?"วันนี้":df+" วันก่อน";}}` +
     `})();</script>\n`;
   const bi = html.lastIndexOf('</body>');
   return bi === -1 ? html + script : html.slice(0, bi) + script + html.slice(bi);
@@ -705,7 +706,7 @@ function loadReportSource(dir, name, seeds) {
     const doc = JSON.parse(raw);
     if (doc.symbol !== symbol) throw new Error(`${name}: symbol "${doc.symbol}" ไม่ตรงชื่อไฟล์`);
     const view = V3C.compute(doc, { seeds });
-    return { symbol, file: symbol + '.html', content: V3R.toV2Source(doc, view), hash: V3IO.freshHash(doc), v3: true, migratedFrom: (doc.meta && doc.meta.migratedFrom) || null };
+    return { symbol, file: symbol + '.html', content: V3R.toV2Source(doc, view), hash: V3IO.freshHash(doc), v3: true, migratedFrom: (doc.meta && doc.meta.migratedFrom) || null, analysisDate: (doc.meta && doc.meta.analysisDate) || null };
   }
   return { symbol, file: name, content: raw, hash: freshHash(raw), v3: false, migratedFrom: null };
 }
@@ -748,10 +749,12 @@ log('assets:', TA_ASSET);
 
 // ---- 3) อ่านรายงานจาก reports/ → flatten ลง dist/ ----
 const DEALS = DN.loadDeals();
+const FIN_FILE = path.join(ROOT, 'financials.json');   // งบย้อนหลังรายปี — tools/fetch-financials.js เขียน
+const FINANCIALS = fs.existsSync(FIN_FILE) ? JSON.parse(fs.readFileSync(FIN_FILE, 'utf8')) : {};
 const reports = [];
 if (fs.existsSync(REPORTS_DIR)) {
   for (const name of reportEntries(REPORTS_DIR)) {
-    const { symbol, file, content, hash: h, migratedFrom } = loadReportSource(REPORTS_DIR, name, SEEDS);   // v2: hash = freshHash(content) เดิม
+    const { symbol, file, content, hash: h, migratedFrom, analysisDate } = loadReportSource(REPORTS_DIR, name, SEEDS);   // v2: hash = freshHash(content) เดิม
     const old = prev[symbol];
     const updated = updatedFor(old, h, migratedFrom, nowISO); // เปลี่ยน → ประทับเวลาใหม่ (ใบ migrate คง updated v2 — D1)
 
@@ -759,6 +762,10 @@ if (fs.existsSync(REPORTS_DIR)) {
     rec.tags = tagLib.tagsOf(symbol, TAG_DATA);
     const deal = DEALS[symbol];
     if (deal) rec.metrics = DN.clearMetrics(rec.metrics);
+    rec.analysisDate = analysisDate || null;   // in-memory — กล่องสรุปบนหน้ารายงาน
+    // รายงานไม่ได้ระบุ ROE → ตารางเทียบใช้ ROE 12 เดือนจากงบ (ไม่แตะ metrics: การ์ดต้องตรง stock-meta · ค่าเกิน ±100% มักมาจากทุนใกล้ศูนย์ ⇒ ไม่ใช้)
+    const fin = FINANCIALS[symbol], fRoe = fin ? (fin.ttm || fin.fy[0]).roe : null;
+    rec.roeFin = typeof fRoe === 'number' && Math.abs(fRoe) <= 100 ? fRoe : null;
     rec.deal = !!deal;   // in-memory เท่านั้น (เหมือน accent) — ใช้ทำ title/description และคัดออกจากหน้าจัดอันดับ
     reports.push(rec);
     // report-data/stock-meta ดิบ (จาก source ต้นฉบับ) → ให้ injectTA ประกอบ __TA_CFG__ ; รายงาน legacy (ไม่มี report-data) → rd=null → injectTA ข้าม
@@ -818,7 +825,11 @@ const mainThemeOf = (r) => { const e = TAG_VOCAB.bySlug.get((TAG_DATA.tags[r.sym
 for (const r of reports) {
   const p = path.join(OUT, r.file);
   const all = LISTS.find((l) => r.metrics && l.market === r.metrics.market) || { href: '/', label: 'หุ้นทั้งหมด' };
-  const h = injectRelatedStocks(fs.readFileSync(p, 'utf8'), related.get(r.symbol).map((s) => bySymbol.get(s)), all, { self: r, theme: mainThemeOf(r) });
+  const src = fs.readFileSync(p, 'utf8');
+  const h0 = injectRelatedStocks(src, related.get(r.symbol).map((s) => bySymbol.get(s)), all, { self: r, theme: mainThemeOf(r) });
+  const cat = tagLib.categoryOf(TAG_DATA.tags[r.symbol], TAG_VOCAB);
+  // zonesOf อ่านป้ายเดิมของ template ⇒ ใช้ src ก่อน enhance เปลี่ยนป้ายเป็นไทย
+  const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money });
   fs.writeFileSync(p, injectTrail(h, r, all));
 }
 // แท็กที่รายงานน้อย (หน้าบาง) ยังเปิดดูได้ แต่ไม่ชวน Google เก็บ — ครบ TAG_INDEX_MIN เมื่อไรกลับเข้า sitemap เอง
@@ -1011,7 +1022,7 @@ const filterQueryStringSrc = String(tagLib.filterQueryString);
 // ---- เติมข้อมูลสดลงการ์ด (ES5 ล้วน — ฝังทั้งหน้าแรกและหน้า /tag/<slug>) ----
 // ★ ต้องเป็นก้อนเดียวใช้ร่วมกัน เหตุผลเดียวกับ FOOTER_HTML: การ์ดทั้งสองหน้ามาจาก cardHtml ตัวเดียวกัน
 //   ⇒ ถ้าโค้ด hydrate อยู่แค่ในสคริปต์หน้าแรก หน้า tag จะเงียบ ๆ ล้าหลังทุกครั้งที่แก้ (เกิดขึ้นจริง:
-//   หน้า tag ไม่ขึ้นยอด 👁/👍 เลย และโชว์วันที่ดิบ "2026-08-12" แทน "1d ago" ต่างจากหน้าแรก)
+//   หน้า tag ไม่ขึ้นยอด 👁/👍 เลย และโชว์วันที่ดิบ "2026-08-12" แทน "1 วันก่อน" ต่างจากหน้าแรก)
 // ★ hydrateViews รับ "รายการการ์ด" เข้ามา ห้าม query เอง — หน้าแรกแบ่งหน้าโดยถอดการ์ดออกจาก DOM
 //   ระหว่างรอ fetch ⇒ query ตอน callback จะได้การ์ดไม่ครบ (หน้า tag ไม่แบ่งหน้า ส่ง querySelectorAll ตรง ๆ ได้)
 // ★ ห้ามมีสตริง class="card" ในก้อนนี้ — checkTagPages นับจำนวนการ์ดจากสตริงนั้นตรง ๆ ในไฟล์ HTML
@@ -1035,7 +1046,7 @@ const CARD_HYDRATE_JS = `
           if (done) done();
         }).catch(function () {});
       }
-      // วันที่บนการ์ด/ตาราง → แบบสัมพัทธ์ "1d ago" (นับวันปฏิทินฝั่งผู้ชม · no-JS เห็นวันที่จริง · hover ดูวันเต็มจาก title)
+      // วันที่บนการ์ด/ตาราง → แบบสัมพัทธ์ "1 วันก่อน" (นับวันปฏิทินฝั่งผู้ชม · no-JS เห็นวันที่จริง · hover ดูวันเต็มจาก title)
       function hydrateDates() {
         var n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
         [].slice.call(document.querySelectorAll('.cdate[data-updated]')).forEach(function (s) {
@@ -1043,7 +1054,7 @@ const CARD_HYDRATE_JS = `
           if (p.length !== 3) return;
           var d = Math.round((t0 - new Date(+p[0], +p[1] - 1, +p[2]).getTime()) / 864e5);
           if (!isFinite(d) || d < 0) return;
-          s.textContent = d === 0 ? 'today' : d + 'd ago';
+          s.textContent = d === 0 ? 'วันนี้' : d + ' วันก่อน';
         });
         // คำโปรยเต็มเมื่อชี้เมาส์ (บนการ์ดตัดเหลือ 2 บรรทัด)
         [].slice.call(document.querySelectorAll('.ctitle')).forEach(function (t) { t.title = t.textContent; });
@@ -1399,7 +1410,7 @@ const INDEX_STYLE = `<style>
   .hd-in{padding:30px 34px 32px;display:flex;align-items:center;justify-content:space-between;gap:30px;background:radial-gradient(560px 320px at 92% -10%,rgba(96,141,255,.20),transparent 65%),radial-gradient(430px 280px at 2% 115%,rgba(255,158,74,.13),transparent 62%)}
   header.hd{padding:30px 34px 32px} /* หน้า tag (.crumb/.lead) ไม่มี .hd-in ห่อ ให้ padding เท่ากันตรงนี้แทน */
   .hd-left{flex:1 1 auto;min-width:0}
-  .tag{display:inline-block;font-family:var(--monoff);font-size:10.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:12px}
+  .tag{display:inline-block;font-family:var(--monoff);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:12px}
   h1{font-family:var(--display);font-size:38px;font-weight:800;letter-spacing:-.6px;line-height:1.15}
   .sub{color:rgba(255,255,255,.78);font-size:14.5px;margin-top:8px;font-weight:300;max-width:64ch}
   /* ★ ต้อง scope ใต้ .hd — คลาส "lead" ถูกใช้บนหน้าแรกด้วย (ป้ายจุดเด่น class="hl hl-* lead"
@@ -1419,7 +1430,7 @@ const INDEX_STYLE = `<style>
   button.hstat:hover:not(.on){background:rgba(255,255,255,.06)}
   button.hstat.on{background:rgba(255,255,255,.14)}
   .hstat .n{font-family:var(--display);font-size:25px;font-weight:700;letter-spacing:-.4px;line-height:1;font-variant-numeric:tabular-nums}
-  .hstat .l{font-family:var(--monoff);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);white-space:nowrap}
+  .hstat .l{font-family:var(--monoff);font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);white-space:nowrap}
   button.hstat.on .l{color:rgba(255,255,255,.8)}
   /* toolbar = sortbar (ซ้าย) + search (ชิดขวา) แถวเดียวกัน — จอแคบ search ตกบรรทัดใหม่ชิดขวา */
   .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
@@ -1481,12 +1492,12 @@ const INDEX_STYLE = `<style>
   .hl-inc{background:#fdf3e2;color:#9a5500;border-color:#f6dfb4}
   .hl-cheap{background:#e4f3f7;color:#0a6579;border-color:#bfe3ec}
   .hl.lead{box-shadow:0 0 0 2px rgba(230,179,21,.24)}
-  .cmetrics{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:11px;font-family:var(--monoff);font-size:10.5px;color:var(--muted);line-height:1.6}
+  .cmetrics{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:11px;font-family:var(--monoff);font-size:12px;color:var(--muted);line-height:1.6}
   .cmetrics .cm b{font-weight:600;color:var(--ink-2)}
   .cmetrics .cm.on{color:var(--cd)} .cmetrics .cm.on b{color:var(--cd)}
   .cmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);white-space:nowrap}
   .go{font-family:var(--display);font-size:13px;font-weight:600;color:var(--cd);flex:none}
-  .cdate,.cviews{font-family:var(--monoff);font-size:10.5px;color:var(--muted)}
+  .cdate,.cviews{font-family:var(--monoff);font-size:12px;color:var(--muted)}
   .cdate{flex:none}
   .cviews{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .cviews b{font-weight:600;color:var(--ink-2)}
@@ -1496,7 +1507,7 @@ const INDEX_STYLE = `<style>
   .grid.is-table::-webkit-scrollbar{height:9px}
   .grid.is-table::-webkit-scrollbar-track{background:transparent}
   .grid.is-table::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px}
-  .grid.is-table #thead{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;padding:13px 18px;background:linear-gradient(180deg,#232e47,#161c2a);min-width:856px;font-family:var(--monoff);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.68)}
+  .grid.is-table #thead{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;padding:13px 18px;background:linear-gradient(180deg,#232e47,#161c2a);min-width:856px;font-family:var(--monoff);font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.68)}
   .grid.is-table #thead .num{text-align:right}
   #thead span[data-sort]{cursor:pointer;transition:color .14s}
   #thead span[data-sort]:hover{color:#fff}
@@ -1515,11 +1526,11 @@ const INDEX_STYLE = `<style>
   .grid.is-table .ctitle,.grid.is-table .hl,.grid.is-table .go,.grid.is-table .cviews{display:none}
   .grid.is-table .cmetrics{display:contents}
   .grid.is-table .cmetrics .cm{font-size:0;text-align:right;white-space:nowrap;overflow:hidden}
-  .grid.is-table .cmetrics .cm b{font-size:11.5px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .grid.is-table .cmetrics .cm b{font-size:12px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
   .grid.is-table .cm.pos b{color:#067647}
   .grid.is-table .cm.neg b{color:#b42318}
   .grid.is-table .cmeta{display:flex;justify-content:flex-end;margin:0;padding:0;border:0;white-space:nowrap}
-  .grid.is-table .cdate{font-size:11px}
+  .grid.is-table .cdate{font-size:12px}
   .empty{grid-column:1/-1;text-align:center;padding:56px;background:var(--card);border-radius:20px;color:var(--muted);box-shadow:var(--shadow)}
   .empty .hint{font-size:13px;margin-top:6px}
   .empty code{font-family:var(--monoff);background:var(--bg);padding:2px 7px;border-radius:6px}
