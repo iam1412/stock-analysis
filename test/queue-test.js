@@ -2248,6 +2248,14 @@ const fastPromise = (async () => {
   ok(SH.batchPlan(Array.from({ length: 26 }, (_, i) => 'S' + i), Array.from({ length: 26 }, (_, i) => `reports/S${i}.json`), Object.fromEntries(Array.from({ length: 26 }, (_, i) => ['S' + i, 'pass']))).errors.length === 1, 'ship --batch: เกิน 25 ใบ = ปฏิเสธ');
 })();
 
+// ธีมใน prompt ของ prep: หุ้นใหม่ได้รายการธีมแยกหมวด · หุ้นเดิมได้ธีม + หมวดปัจจุบัน (29 ธ.ค. 2569)
+{
+  const { tagBlock } = require('../tools/queue/prep.js');
+  const a = tagBlock('ZZNEW', 'NEW'), b = tagBlock('ANT', 'UPDATE');
+  ok(/ai-model-developer=/.test(a) && /ธีมแรก = ธุรกิจหลัก/.test(a), 'prep: ใบ NEW มีรายการธีมให้เลือกใน prompt');
+  ok(b.startsWith('ai-model-developer') && /หมวด: /.test(b) && !/thai-bank=/.test(b), 'prep: ใบ UPDATE แสดงธีม + หมวดเดิม ไม่ยัดรายการทั้งคลัง');
+}
+
 // ─────────────────────────── (Task 10–14 แทรกเทสเหนือบรรทัดนี้) ───────────────────────────
 Promise.all([Promise.resolve(pending), applyEditsRacePromise, Promise.resolve(v3PrepatchPromise), fastPromise])
   .catch((e) => { nFail++; console.error('✗ earnings-calendar-test/apply-edits-race ระเบิด (async) — ' + (e && e.message)); })

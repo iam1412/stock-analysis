@@ -209,6 +209,18 @@ const fresh = () => ({ vocabVersion: 1, tags: { AAA: ['ai-datacenter'] }, reques
   assertRejects([symZ, 'ai-datacenter', 'power-grid', 'nuclear-smr', 'glp-1'], 'เกิน 3 slug');
   assertRejects([symZ, 'ai-datacenter', 'ai-datacenter'], 'slug ซ้ำกันเอง');
   assertRejects([symMiss1, 'ai-datacenter'], `symbol ไม่มีไฟล์ reports/${symMiss1}.html`);
+  assertRejects([symA, 'ai-datacenter', 'nuclear-smr'], 'ธีมแรกเป็นตัวขับเคลื่อน (กำหนดหมวดไม่ได้)');
+  assertRejects([symA, 'tobacco-nicotine'], 'ธีมที่เลิกใช้แล้ว');
+  {
+    const f = path.join(cliTmp, 'bulk.json');
+    fs.writeFileSync(f, JSON.stringify({ tags: { [symA]: ['nuclear-smr'], [symZ]: ['ไม่มีจริง'] } }));
+    assertRejects(['--bulk', f], '--bulk ผิดตัวเดียว = ไม่เขียนเลย');
+    fs.writeFileSync(f, JSON.stringify({ vocabVersion: 999, tags: { [symA]: ['nuclear-smr'] } }));
+    assertRejects(['--bulk', f], '--bulk คนละรุ่นกับคลัง');
+    seedTags(); fs.writeFileSync(f, JSON.stringify({ tags: { [symA]: ['nuclear-smr'], [symZ]: ['power-grid'] } }));
+    const r = runCLI(['--bulk', f]), d = JSON.parse(fs.readFileSync(cliTagsFile, 'utf8'));
+    ok(r.status === 0 && d.tags[symA][0] === 'nuclear-smr' && d.tags[symZ][0] === 'power-grid', '[CLI] --bulk ถูกทุกตัว → เขียนครบ');
+  }
   assertRejects(['--rename', symZ, symA], `--rename ${symZ} → ${symA} (NEW มี entry อยู่แล้ว)`);
   assertRejects(['--rename', symMiss1, symMiss2], `--rename ${symMiss1} → ${symMiss2} (OLD ไม่มี entry)`);
   // งานพ่วง: ปิดช่องข้อมูลหายสองจังหวะ — OLD มีจริง (symZ) แต่ NEW (symMiss1) ไม่มีไฟล์ reports/ เลย
@@ -220,11 +232,11 @@ const fresh = () => ({ vocabVersion: 1, tags: { AAA: ['ai-datacenter'] }, reques
   // ตอนนี้มี sandbox แยกแล้ว จึงยืนยัน "เส้นทางสำเร็จ" ของ CLI เป็น process จริงได้ครั้งแรก ──
   {
     seedTags();
-    const res = runCLI([symA, 'ai-datacenter', 'nuclear-smr']);
+    const res = runCLI([symA, 'nuclear-smr', 'ai-datacenter']);
     ok(res.status === 0, '[CLI] assign สำเร็จ → exit code 0');
     const txt = fs.readFileSync(cliTagsFile, 'utf8');
     const parsed = JSON.parse(txt);
-    ok(JSON.stringify(parsed.tags[symA]) === JSON.stringify(['ai-datacenter', 'nuclear-smr']),
+    ok(JSON.stringify(parsed.tags[symA]) === JSON.stringify(['nuclear-smr', 'ai-datacenter']),
        '[CLI] assign สำเร็จ → sandbox tags.json มี entry ใหม่ (คงลำดับที่สั่ง)');
     ok(txt.indexOf('"' + symA + '"') < txt.indexOf('"' + symZ + '"'), '[CLI] assign สำเร็จ → key เรียงตามตัวอักษร (A ก่อน Z)');
     ok(txt.endsWith('\n'), '[CLI] assign สำเร็จ → ไฟล์ปิดท้ายด้วย newline');

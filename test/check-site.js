@@ -38,7 +38,7 @@ const CONTAINER_TAGS = ['html', 'head', 'body', 'script', 'style', 'footer', 'sv
 // ---- รายชื่อไฟล์ .html ทั้งหมดใน dist/ ระดับราก + dist/tag/ (ใช้เฉพาะสแกนที่ต้องมองทั้งเว็บ เช่น dead-link/security/structure) ----
 // ★ ไม่ใช่ตัวเดียวกับ coverage check (main ข้อ 1) ซึ่งต้องมองเฉพาะไฟล์ระดับรากเป็น "รายงาน" เท่านั้น —
 //   ห้ามเอาไปแทนที่ fs.readdirSync(DIST) ตรงนั้น ไม่งั้นหน้า tag จะถูกนับเป็นรายงานค้าง (คนละชั้นกับ scan นี้)
-const SUB_DIRS = ['tag', 'all', 'rank', 'info'];   // หน้าที่ไม่ใช่รายงาน (ไม่อยู่รากของ dist)
+const SUB_DIRS = ['tag', 'group', 'all', 'rank', 'info'];   // หน้าที่ไม่ใช่รายงาน (ไม่อยู่รากของ dist)
 function listDistHtmlFiles(distDir) {
   const root = fs.readdirSync(distDir).filter((f) => /\.html$/i.test(f)).map((f) => ({ rel: f, abs: path.join(distDir, f) }));
   const sub = SUB_DIRS.flatMap((d) => {
@@ -282,6 +282,37 @@ function checkTagPages(DIST) {
       if (!vdesc.trim()) r.errors.push(`tag/${s}: desc ในคลังว่าง — validateVocab ควรฟ้องก่อนถึงตรงนี้`);
       else if (!text.includes(escFn(vdesc))) r.errors.push(`tag/${s}: ${where} ไม่ตรงกับ desc ในคลัง (ว่าง/ถูกตัด/ถูกแทน?) — ได้ ${JSON.stringify(text.slice(0, 80))}`);
       if (text.includes('★')) r.errors.push(`tag/${s}: ${where} มีบันทึกภายใน (★) หลุดออกหน้าเว็บ — ต้องอยู่ในฟิลด์ note`);
+    }
+  }
+
+  // ---- หมวด: ทุกรายงานอยู่ในหน้าหมวดของตัวเองพอดีหน้าเดียว + ชิปหมวดบนรายงานชี้หน้าเดียวกัน ----
+  if (T.hasCategories(vocab)) {
+    const dir = path.join(DIST, 'group'), pages = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.html$/i.test(f)) : [];
+    const inGroup = new Map();
+    for (const f of pages) {
+      const html = fs.readFileSync(path.join(dir, f), 'utf8');
+      const lists = [...html.matchAll(/<ul class="stk">([\s\S]*?)<\/ul>/g)].map((m) => m[1]).join('');
+      for (const m of lists.matchAll(/href="\/([^"\/?#]+)"/g)) { const s = decodeURIComponent(m[1]); if (!inGroup.has(s)) inGroup.set(s, []); inGroup.get(s).push(sym(f)); }
+    }
+    for (const f of rootFiles) {
+      const s = sym(f); if (s.toLowerCase() === 'index') continue;
+      const c = T.categoryOf(data.tags[s], vocab), got = inGroup.get(s) || [];
+      if (!c) { r.errors.push(`${s}: ไม่มีหมวด (ธีมแรกต้องเป็นธีมธุรกิจ)`); continue; }
+      if (got.length !== 1 || got[0] !== c.slug) r.errors.push(`${s}: ต้องอยู่หน้า group/${c.slug} หน้าเดียว (พบ ${got.join(', ') || 'ไม่มี'})`);
+      if (!fs.readFileSync(path.join(DIST, f), 'utf8').includes(`<a class="tag" href="/group/${c.slug}">`)) r.errors.push(`${s}: ไม่มีชิปหมวด /group/${c.slug} บนรายงาน`);
+    }
+  }
+  // ---- ธีมที่เลิกใช้: ส่งต่อครบ ปลายทางมีจริง และไม่ทับหน้าที่ยังอยู่ ----
+  {
+    const rf = path.join(DIST, '_redirects');
+    const rules = new Map((fs.existsSync(rf) ? fs.readFileSync(rf, 'utf8') : '').split('\n').map((l) => l.trim().split(/\s+/)).filter((p) => /^\/tag\//.test(p[0])).map((p) => [p[0].slice(5), p]));
+    for (const old of Object.keys(vocab.retired || {})) {
+      const p = rules.get(old);
+      if (!p || p[1] !== '/tag/' + vocab.retired[old] || p[2] !== '301') r.errors.push(`_redirects: ธีมเก่า ${old} ต้องส่งต่อไป /tag/${vocab.retired[old]} แบบ 301`);
+    }
+    for (const [old, p] of rules) {
+      if (have.includes(old)) r.errors.push(`_redirects: /tag/${old} ยังมีหน้าจริงอยู่`);
+      if (!have.includes(String(p[1]).slice(5))) r.errors.push(`_redirects: /tag/${old} ชี้ ${p[1]} ที่ไม่มีหน้า`);
     }
   }
 

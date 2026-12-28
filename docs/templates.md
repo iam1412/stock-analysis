@@ -320,31 +320,37 @@ token ที่ renderer รู้จัก (`tools/report-values.js` `TOKENS`) 
 
 ป้ายธีมของหุ้น (เช่น "AI Data Center", "ห่วงโซ่การบินพาณิชย์") **ไม่ได้เขียนในไฟล์รายงาน** — เก็บแยกเป็น sidecar 2 ไฟล์ที่รากรีโป แล้ว inject เป็นชิปลิงก์ `/tag/<slug>` ต่อท้ายป้ายตลาดตอน build (ดูข้อ 6 ด้านบน) เหตุผลเดียวกับที่ TA config ไม่อยู่ใน source: เขียนลงไฟล์รายงานจะทำให้ `freshHash` ของทั้ง 908 ไฟล์เปลี่ยนพร้อมกัน → `updated` เด้งยกชุด พังการเรียงหน้าแรก/dedup 7 วัน/staleness
 
-**`tags-vocab.json`** — คลังคำศัพท์ที่อนุมัติแล้ว (108 ธีม) แก้ได้เฉพาะผ่านรีวิวเจ้าของ:
+**`tags-vocab.json`** — คลังคำศัพท์ที่อนุมัติแล้ว (18 หมวดธุรกิจ + กลุ่มปัจจัยขับเคลื่อน · 144 ธีม) แก้ได้เฉพาะผ่านรีวิวเจ้าของ:
 ```json
 {
-  "version": 1,
+  "version": 2,
   "_readme": "...", "_how_to_assign": "...",
+  "categories": [
+    { "slug": "software-internet", "label": "AI ซอฟต์แวร์ และอินเทอร์เน็ต", "desc": "ผู้พัฒนาโมเดล AI ผู้ให้บริการคลาวด์ ซอฟต์แวร์องค์กร และแพลตฟอร์มออนไลน์" }
+  ],
+  "retired": { "tobacco-nicotine": "alcohol-tobacco" },
   "tags": [
-    { "slug": "ai-datacenter", "label": "AI Data Center", "aliases": ["ai", "เอไอ", "data center"],
-      "desc": "ผู้ได้ประโยชน์จากการสร้างคลัสเตอร์ AI และศูนย์ข้อมูล — ★ ติดได้เฉพาะเมื่อ AI/ดาต้าเซ็นเตอร์เป็นตัวขับเคลื่อนหลักที่ระบุชัด",
-      "kind": "driver" }
+    { "slug": "ai-model-developer", "label": "ผู้พัฒนาโมเดล AI", "aliases": ["LLM", "โมเดล AI"],
+      "desc": "ประโยคอธิบายธีมถึงผู้อ่านเว็บ", "note": "กติกาการติดถึงคนทำงาน (ไม่บังคับ ไม่เผยแพร่)",
+      "kind": "business", "category": "software-internet" }
   ]
 }
 ```
-- `slug` ASCII kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`) · `desc` บางอันมี **★ กติกาขอบเขต** กำกับว่าเมื่อไรติดได้/ติดไม่ได้ — อ่านก่อนเลือก slug ที่ desc มี ★
-- `kind`: **`business`** = "บริษัททำอะไร" (ธีมส่วนใหญ่ในคลัง — เกือบทุกหุ้นต้องมีอย่างน้อย 1 อัน, gate **W13** เตือนถ้าไม่มี) vs **`driver`** = "อะไรทำให้ราคาขยับ" (มีแค่ 3 slug ทั้งคลัง: `ai-datacenter`, `thai-consumption`, `thai-tourism` — ติดเมื่อใช้จริงเท่านั้น ไม่ใช่ทุกหุ้นต้องมี)
+- **หมวด (`categories`)** = ชั้นกว้าง หน้า `/group/<slug>` · **หมวดของหุ้นไม่ต้องกรอกที่ไหน** ระบบอ่านจาก **ธีมแรก** ของหุ้น (`categoryOf` ใน `tools/tag-lib.js`) ⇒ ธีมแรกต้องเป็น `kind: "business"` เสมอ (E40)
+- **`retired`** = ธีมที่เลิกใช้ → ธีมที่ใช้แทน · build เขียนการส่งต่อ 301 ลง `dist/_redirects` และแปลง `?tag=` เก่าบนหน้าแรก · **ห้ามลบรายการทิ้ง ห้ามใช้ slug เดิมซ้ำ** และห้ามชี้ต่อทอด (validateVocab ตรวจ)
+- `slug` ASCII kebab-case (`^[a-z0-9]+(-[a-z0-9]+)*$`) · `desc` = ข้อความถึงผู้อ่าน ห้ามมี ★ · กติกาขอบเขตอยู่ใน `note` — อ่านก่อนเลือก slug ที่มี `note`
+- `kind`: **`business`** = "บริษัททำอะไร" (ทุกหุ้นต้องมีอย่างน้อย 1 และต้องอยู่ตำแหน่งแรก) vs **`driver`** = "อะไรทำให้ผลประกอบการขยับ" (หมวด `price-drivers`: `ai-datacenter`, `ai-power-demand`, `thai-consumption`, `thai-tourism`, `medical-tourism`, `glp-1`, `lng-export` — ติดเมื่อเป็นปัจจัยหลักจริงเท่านั้น)
 - `_how_to_assign` อธิบายวิธีเลือกแบบเต็ม — อ่านก่อนติด tag ให้หุ้นตัวแรก
 
 **`tags.json`** — ข้อมูลต่อหุ้น เขียนผ่าน `tools/tag-apply.js` เท่านั้น:
 ```json
 {
-  "vocabVersion": 1,
+  "vocabVersion": 2,
   "tags": { "AAOI": ["optical-photonics", "ai-datacenter"] },
   "requests": [{ "symbol": "BAM", "theme": "distressed-debt/AMC ...", "at": "2026-08-13", "mode": "NEW" }]
 }
 ```
-- `tags[SYM]` = 1–3 slug ไม่ซ้ำกัน ทุกตัวต้องอยู่ในคลัง (`validateAssignment` ใน `tools/tag-lib.js` — บังคับด้วย gate **E40**)
+- `tags[SYM]` = 1–3 slug (**ตัวแรก = ธุรกิจหลัก กำหนดหมวด**) ไม่ซ้ำกัน ทุกตัวต้องอยู่ในคลัง (`validateAssignment` ใน `tools/tag-lib.js` — บังคับด้วย gate **E40**)
 - `requests[]` = คิวรอทบทวนของเจ้าของ (worker/controller เปิดผ่าน `--request` เมื่อไม่มี slug ไหนเข้ากันจริง ๆ) — **ไม่ใช่ช่องทางเลี่ยงการเลือก slug ที่มีอยู่**
 
 **`tools/tag-apply.js`** — ทางเข้าเดียวที่เขียน `tags.json` (เขียนใต้ `tools/lockfile.js` แล้วเหมือน `pick-brand.js` — read-modify-write ของสองไฟล์นี้ปลอดภัยกับการรันขนานแล้ว) validate ก่อนเขียนเสมอ, input เสีย = ไฟล์เดิมไม่ถูกแตะเลย, เขียนแบบ atomic (`.tmp` → rename):
@@ -354,17 +360,29 @@ node tools/tag-apply.js <SYM> --keep           # ยืนยันคงเด�
 node tools/tag-apply.js <SYM> --request "ธีม"  # เข้าคิว requests[] ขอคำศัพท์ใหม่
 node tools/tag-apply.js --rename <OLD> <NEW>   # ย้าย key ตาม tools/symbol-map.json (ปฏิเสธถ้า NEW ไม่มี reports/<NEW>.html จริง)
 node tools/tag-apply.js --prune                # ลบ entry ที่ไม่มีไฟล์ reports/ แล้ว (ใช้หลังลบรายงานหุ้นเพิกถอน)
+node tools/tag-apply.js --bulk <file.json>     # จัดใหม่หลายตัวพร้อมกัน {vocabVersion, tags:{SYM:[…]}} — ผิดตัวเดียว = ไม่เขียนเลย
+node tools/tag-apply.js --review               # ภาพรวมที่ควรทบทวน: ธีมเล็ก/ใหญ่เกินไป · คำขอที่ค้าง · หุ้นที่ธีมไม่เหมือนหุ้นคล้ายกัน
+node tools/tag-suggest.js <SYM>                # เสนอธีม + หมวดจากหุ้นที่ธุรกิจคล้ายกัน (อ่านอย่างเดียว)
+node tools/tag-suggest.js --eval               # วัดความแม่นของตัวเสนอ (ซ่อนทีละตัวแล้วทาย) — รันหลังแก้คลังครั้งใหญ่
 ```
 **ห้ามแก้ `tags.json`/`tags-vocab.json` มือ ห้าม worker agent เขียนเอง** — worker คืนบรรทัด `TAGS: <slug…>` ให้ controller รันคำสั่งข้างต้นเอง — เหตุผลคือ **ให้ controller รีวิว slug ก่อนเขียน** ไม่ใช่เรื่อง race (ไฟล์มี lock แล้ว) ⇒ รันพร้อมกันหลาย worker ได้
 
-**กติกาแกนธีม (ไม่ใช่ category/ขนาด):** slug ใหม่ต้องตอบ "หุ้นตัวนี้เล่นเรื่องอะไร" — **ห้าม** เป็นหมวด GICS (Technology/Healthcare/Financials), ขนาดตลาด (Large-cap), หรือสไตล์การลงทุน (Dividend Aristocrat/Deep Value) เพราะข้อมูลพวกนี้มีอยู่แล้วในตัวรายงาน/screener ไม่ต้องการ tag ซ้ำ
+**หุ้นใหม่ติดธีมอย่างไร (ระบบบังคับทุกขั้น):**
+1. `prep` ของใบ NEW วางรายการธีมทั้งหมดแยกหมวดใน prompt ให้ worker เลือก → worker คืน `TAGS: <ธีมหลัก> [ธีมรอง…]`
+2. `tag-apply` พิมพ์หมวดที่ได้ หุ้นในธีมเดียวกัน และเตือนถ้าธีมไม่เหมือนหุ้นที่ธุรกิจคล้ายกัน
+3. `postcheck` ไม่ผ่านถ้ายังไม่มีธีม พร้อมพิมพ์ธีมที่น่าจะตรง · `ship` หยุดก่อน verify ถ้าหุ้นไม่มีธีมและไม่ได้ส่ง `--tags`
+4. ใบ UPDATE: prompt แสดงธีม + หมวดปัจจุบัน และคำเตือนเดียวกัน (ค่าตั้งต้นยังคงเดิม)
 
-**ขั้นต่ำ 3 สมาชิก:** `MIN_MEMBERS = 3` ใน `tag-lib.js` เป็น **warning ระดับคลัง ไม่ใช่ error** — `npm run test:tags` พิมพ์แจ้งเฉย ๆ เมื่อ slug ไหนมีสมาชิก <3 (สัญญาณว่าอาจแคบเกินไป ควรยุบรวมธีมใกล้เคียง) ไม่บล็อก push · หน้าธีม `dist/tag/<slug>.html` ยังสร้างให้ **ทุก slug ที่มีสมาชิกที่ยังมีรายงานจริง (live) ≥1** โดยไม่รอถึง 3 — บาง slug ยอมรับ <3 สมาชิกโดยตั้งใจเมื่อไม่มีธีมใกล้เคียงให้ยุบ (ดู `desc` ของ `casino-gaming`/`tobacco-nicotine` ใน `tags-vocab.json`)
+★ ตัวเสนอเป็นตัวช่วย ไม่ใช่คำตัดสิน: วัด 29 ธ.ค. 69 ธีมหลักถูกอันดับแรกราว 65% อยู่ใน 5 อันดับแรกราว 89% — ธุรกิจใหม่จริง ๆ (เช่นผู้พัฒนาโมเดล AI) คลังอาจยังไม่มีธีม ให้เข้าคิว `--request`
+
+**กติกาแกนธีม (ไม่ใช่ขนาด/สไตล์):** ธีมใหม่ต้องสังกัดหมวดใน `categories` 1 หมวด และตอบ "หุ้นตัวนี้เล่นเรื่องอะไร" — **ห้าม** เป็นหมวดกว้าง (Technology/Healthcare/Financials ใช้ `categories`), ขนาดตลาด (Large-cap), หรือสไตล์การลงทุน (Dividend Aristocrat/Deep Value) เพราะข้อมูลพวกนี้มีอยู่แล้วในตัวรายงาน/screener ไม่ต้องการ tag ซ้ำ
+
+**ขั้นต่ำ 3 สมาชิก:** `MIN_MEMBERS = 3` ใน `tag-lib.js` เป็น **warning ระดับคลัง ไม่ใช่ error** — `npm run test:tags` พิมพ์แจ้งเฉย ๆ เมื่อ slug ไหนมีสมาชิก <3 (สัญญาณว่าอาจแคบเกินไป ควรยุบรวมธีมใกล้เคียง) ไม่บล็อก push · หน้าธีม `dist/tag/<slug>.html` ยังสร้างให้ **ทุก slug ที่มีสมาชิกที่ยังมีรายงานจริง (live) ≥1** โดยไม่รอถึง 3
 
 ### เพิ่มธีมใหม่เข้าคลัง (backfill)
-1. เพิ่ม entry ใน `tags-vocab.json` แล้ว bump `version`
+1. เพิ่ม entry (ใส่ `kind` + `category`) ใน `tags-vocab.json` แล้ว bump `version` · ถ้ายุบ/เปลี่ยนชื่อธีมเดิม ใส่ `retired` ด้วย
 2. `npm run test:tags` จะขึ้น warning ว่า `vocabVersion` ตามหลัง = ยังไม่ backfill
-3. หา "หุ้นที่ควรได้ธีมใหม่" จากคำโปรยใน `reports.json` แล้วรัน `tag-apply.js` ทีละตัว
+3. หา "หุ้นที่ควรได้ธีมใหม่" จากคำโปรยใน `reports.json` แล้วรัน `tag-apply.js` ทีละตัว หรือ `--bulk` ทั้งชุด (ประทับ `vocabVersion` ให้เอง)
    (ไม่ต้องรอให้หุ้นถูก re-analyze ทีละตัวข้ามปี)
 4. bump `vocabVersion` ใน `tags.json` ให้เท่ากับ `version` ของคลัง → warning หาย
 

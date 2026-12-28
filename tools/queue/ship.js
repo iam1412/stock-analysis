@@ -21,6 +21,7 @@ const { todayBangkok, footerDate } = require('./footer-date.js');
 const { parseAiModel } = require('../report-meta.js');
 const RS = require('../report-source.js');   // ใบ v2 (.html) + ใบ v3 (.json) — "ไฟล์ไหนคือรายงาน" จุดเดียว (Plan 2b)
 const IO = require('../v3/io.js');            // freshHash ของใบ v3 (Plan 4b) — ship --prepatch แยก "pre-patch ราคา" ออกจาก "worker เขียน"
+const T = require('../tag-lib.js');
 
 const FLAGS = path.join(ROOT, 'price-flags.json');
 const TITLE = 'Price-refresh flags — หุ้นรอ re-analysis';   // ต้องตรงกับ update-prices.yml / dead-ticker-canary.yml
@@ -214,6 +215,8 @@ function shipStock(sym, opts) {
   if (guardErr && !o.force) throw new Error(guardErr);
   // trailer ต้องตัดสินก่อน verify/keepDates เสมอ — ล้มตรงนี้ราคาถูกที่สุด (C1)
   const tr = resolveTrailer(sym, reportAiModel(sym));
+  // หุ้นใหม่ที่ลืมติดธีม: หยุดก่อน verify (นาที ๆ) — E40 จะตกอยู่แล้ว
+  if (!o.tags && !T.tagsOf(sym, T.loadTags()).length) throw new Error(`${sym}: ยังไม่มีธีมใน tags.json — ดูตัวเลือก: node tools/tag-suggest.js ${sym} แล้วเติม --tags "ธีมหลัก ธีมรอง"`);
   if (o.tags) must('node', ['tools/tag-apply.js', sym, ...o.tags.split(/\s+/).filter(Boolean)], 'tag-apply');
   verify();
   keepDates();

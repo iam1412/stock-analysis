@@ -15,6 +15,9 @@
  *   node tools/tag-apply.js --rename <OLD> <NEW>   ย้าย key ตาม symbol-map
  *   node tools/tag-apply.js --resolve <SYM…>       ปิดคำขอคำศัพท์ที่ทำเสร็จแล้ว (ต้องมีธีมธุรกิจแล้ว)
  *   node tools/tag-apply.js --prune                ลบ entry ที่ไม่มีไฟล์รายงานแล้ว
+ *   node tools/tag-apply.js --bulk <file.json>     จัดธีมใหม่หลายตัวพร้อมกัน {vocabVersion, tags:{SYM:[slug…]}} — ผิดตัวเดียว = ไม่เขียนเลย
+ *   node tools/tag-apply.js --review               ภาพรวมที่ควรทบทวน (อ่านอย่างเดียว)
+ * ★ ธีมแรก = ธุรกิจหลัก และเป็นตัวกำหนดหมวดของหุ้น
  * exit 0 = สำเร็จ, 1 = ปฏิเสธ (ไม่เขียนไฟล์เลย)
  */
 const fs = require('fs');
@@ -36,6 +39,24 @@ function applyTags({ symbol, slugs, vocab, data, reportsDir }) {
   if (errors.length) return { ok: false, errors, data };
   const next = { ...data, tags: { ...data.tags, [symbol]: slugs.slice() } };
   return { ok: true, errors: [], data: next };
+}
+
+/** ติด tag หลายตัวพร้อมกัน — pure · ผิดตัวเดียว = ไม่เปลี่ยนอะไรเลย
+ *  bulk.vocabVersion ต้องเท่ากับคลัง (ถ้าระบุ) และจะประทับลง data ก็ต่อเมื่อไม่เหลือหุ้นที่ tag ไม่ผ่านคลังนี้ */
+function applyBulk({ bulk, vocab, data, reportsDir }) {
+  const errors = [], tags = { ...data.tags };
+  if (!bulk || !bulk.tags || typeof bulk.tags !== 'object' || !Object.keys(bulk.tags).length) return { ok: false, errors: ['ไฟล์ bulk ไม่มี tags'], data, changed: [] };
+  if (bulk.vocabVersion != null && bulk.vocabVersion !== vocab.version) errors.push(`vocabVersion ของไฟล์ (${bulk.vocabVersion}) ไม่ตรงกับคลัง (${vocab.version})`);
+  const changed = [];
+  for (const symbol of Object.keys(bulk.tags)) {
+    const slugs = bulk.tags[symbol], r = applyTags({ symbol, slugs, vocab, data, reportsDir });
+    if (!r.ok) { errors.push(...r.errors); continue; }
+    if (JSON.stringify(tags[symbol]) !== JSON.stringify(slugs)) changed.push(symbol);
+    tags[symbol] = slugs.slice();
+  }
+  if (bulk.vocabVersion != null) for (const s of Object.keys(tags)) if (!Object.hasOwn(bulk.tags, s)) errors.push(...T.validateAssignment(s, tags[s], vocab));
+  if (errors.length) return { ok: false, errors, data, changed: [] };
+  return { ok: true, errors: [], changed, data: { ...data, tags, vocabVersion: bulk.vocabVersion != null ? bulk.vocabVersion : data.vocabVersion } };
 }
 
 /** ย้าย key — pure: คืน {ok,errors,data} เหมือน applyTags · input เสีย = data เดิมไม่ถูกแตะเลย
@@ -104,7 +125,7 @@ function writeTags(data, file) {
   }
 }
 
-module.exports = { applyTags, renameSymbol, pruneMissing, addRequest, resolveRequests, writeTags };
+module.exports = { applyTags, applyBulk, renameSymbol, pruneMissing, addRequest, resolveRequests, writeTags };
 
 // ---------- CLI ----------
 function main() {
@@ -121,6 +142,17 @@ function main() {
     console.log(`✅ ลบ ${r.removed.length} entry: ${r.removed.join(', ')}`);
     return;
   }
+  if (argv[0] === '--bulk') {
+    if (argv.length !== 2) die(['ใช้: --bulk <file.json>']);
+    let bulk;
+    try { bulk = JSON.parse(fs.readFileSync(argv[1], 'utf8')); } catch (e) { die([`อ่าน ${argv[1]} ไม่ได้: ${e.message}`]); }
+    const r = applyBulk({ bulk, vocab, data, reportsDir: REPORTS_DIR });
+    if (!r.ok) die(r.errors.slice(0, 40));
+    writeTags(r.data, T.TAGS_FILE);
+    console.log(`✅ ตรวจ ${Object.keys(bulk.tags).length} ตัว เปลี่ยน ${r.changed.length} ตัว · คลังรุ่น ${r.data.vocabVersion}`);
+    return;
+  }
+  if (argv[0] === '--review') { console.log(require('./tag-suggest.js').reviewText()); return; }
   if (argv[0] === '--resolve') {
     if (argv.length < 2) die(['ใช้: --resolve <SYM…>  (ปิดคำขอที่ทำเสร็จแล้ว)']);
     const r = resolveRequests(data, argv.slice(1), vocab);
@@ -150,6 +182,8 @@ function main() {
   if (!r.ok) die(r.errors);
   writeTags(r.data, T.TAGS_FILE);
   console.log(`✅ ${symbol}: ${argv.slice(1).join(' · ')}`);
+  // ข้อความช่วยตรวจเท่านั้น — เขียนไฟล์สำเร็จแล้ว ตัวช่วยพังห้ามทำให้คำสั่งล้ม
+  try { console.log(require('./tag-suggest.js').checkText(symbol, r.data.tags[symbol])); } catch (e) { console.log(`  · ตัวช่วยตรวจธีมไม่ทำงาน: ${e.message}`); }
 }
 
 if (require.main === module) require('./lockfile.js').withLock(T.TAGS_FILE, main);   // WS4: 2 controller ship พร้อมกันได้
