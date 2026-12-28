@@ -545,6 +545,9 @@ function renderTagRow(html, { symbol, market, tagData, vocab }) {
     .filter((s) => vocab.bySlug.has(s))
     .map((s) => `<a class="tag" href="/tag/${s}">${esc(vocab.bySlug.get(s).label)}</a>`);
   if (!chips.length) return html;
+  // หมวดมาก่อนธีม (กว้าง → แคบ) — คลังที่ไม่มีชั้นหมวดได้แถวเดิมทุก byte
+  const cat = tagLib.categoryOf(slugs, vocab);
+  if (cat) chips.unshift(`<a class="tag" href="/group/${cat.slug}">${esc(cat.label)}</a>`);
   const href = MARKET_HREF[market];
   // spans[0] เป็น HTML ที่ valid อยู่แล้ว (capture ด้วย [^<]* ตรงจาก source เดิม กัน '<' อยู่แล้ว) —
   // ห้าม esc() ซ้ำ ไม่งั้น entity เดิม (เช่น &amp;) จะกลายเป็น &amp;amp; (double-escape เหมือนที่ decodeEntities
@@ -807,6 +810,15 @@ for (const r of reports) {
 }
 // แท็กที่รายงานน้อย (หน้าบาง) ยังเปิดดูได้ แต่ไม่ชวน Google เก็บ — ครบ TAG_INDEX_MIN เมื่อไรกลับเข้า sitemap เอง
 const tagIndexable = (s) => liveMembersOf(s).length >= SP.TAG_INDEX_MIN;
+// หมวด = หุ้นที่ธีมแรกอยู่ในหมวดนั้น (หุ้นหนึ่งตัวอยู่หมวดเดียว) · หมวดปัจจัยขับเคลื่อนไม่มีหุ้นตรง ๆ จึงไม่มีหน้าของตัวเอง
+const categoryOfSym = (s) => tagLib.categoryOf(TAG_DATA.tags[s], TAG_VOCAB);
+const GROUPS = (TAG_VOCAB.categories || []).map((c) => ({
+  ...c, href: '/group/' + c.slug,
+  syms: reports.map((r) => r.symbol).filter((s) => (categoryOfSym(s) || {}).slug === c.slug).sort(),
+  themes: tagPageSlugs.filter((s) => TAG_VOCAB.bySlug.get(s).category === c.slug),
+}));
+const GROUP_PAGES = GROUPS.filter((g) => g.syms.length);
+const groupOfTag = (slug) => GROUP_PAGES.find((g) => g.slug === TAG_VOCAB.bySlug.get(slug).category);
 const RANK_PAGES = SP.rankPages(reports);
 const INFO_PAGES = SP.infoPages({ total: reports.length, th: (LISTS.find((l) => l.slug === 'th') || { items: [] }).items.length, us: (LISTS.find((l) => l.slug === 'us') || { items: [] }).items.length, email: CONTACT_EMAIL });
 const TAGS_HREF = '/all/tags';
@@ -826,6 +838,7 @@ const sitemapEntries = [
     `<changefreq>weekly</changefreq><priority>0.8</priority></url>`
   ),
   ...HUB_LINKS.map((l) => `  <url><loc>${SITE_ORIGIN}${l.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
+  ...GROUP_PAGES.map((g) => `  <url><loc>${SITE_ORIGIN}${g.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
   ...tagPageSlugs.filter(tagIndexable).map((s) =>
     `  <url><loc>${SITE_ORIGIN}/tag/${s}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`
   ),
@@ -857,6 +870,12 @@ for (const special of ['_headers', '_redirects']) {
     fs.copyFileSync(src, path.join(OUT, special));
     log('special:', special);
   }
+}
+// ธีมที่เลิกใช้ → หน้าธีมใหม่ (301) — Google และลิงก์ที่คนแชร์ไว้ยังเข้าถึงได้ · ต่อท้าย _redirects ของรากถ้ามี
+{
+  const lines = Object.entries(TAG_VOCAB.retired || {}).filter(([, to]) => tagPageSlugs.includes(to)).map(([from, to]) => `/tag/${from} /tag/${to} 301`);
+  const f = path.join(OUT, '_redirects');
+  if (lines.length) { fs.writeFileSync(f, (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\n*$/, '\n') : '') + lines.join('\n') + '\n'); log('redirects:', lines.length + ' ธีมเก่า'); }
 }
 
 if (reports.length === 0) log('⚠️  ไม่มีรายงานให้ build');
@@ -1039,7 +1058,8 @@ const searchScript = reports.length ? `
       // ตัวกรองเริ่มต้นจาก URL — ลิงก์ ?tag=/?market= จากหน้ารายงานและหน้า tag ต้องมาถึงพร้อมกรองแล้ว
       (function () {
         var p = new URLSearchParams(location.search);
-        var t = p.get('tag'); if (t && /^[a-z0-9-]+$/.test(t)) tag = t;
+        var t = p.get('tag'), old = ${JSON.stringify(TAG_VOCAB.retired || {})};
+        if (t && /^[a-z0-9-]+$/.test(t)) tag = old.hasOwnProperty(t) ? old[t] : t;  // ลิงก์ ?tag= ของธีมที่เลิกใช้
         var mk = p.get('market'); if (mk === 'TH' || mk === 'US') market = mk;
       })();
 
@@ -1607,7 +1627,7 @@ if (tagPageSlugs.length) {
     const url = `${SITE_ORIGIN}/tag/${slug}`;
     const desc = ent.desc;
     const pageTitle = `หุ้นกลุ่ม ${ent.label} ${syms.length} ตัว เทียบมูลค่าเหมาะสมและปันผล | ${SP.BRAND}`;
-    const trail = [{ label: 'หน้าแรก', href: '/' }, { label: 'ธีมหุ้นทั้งหมด', href: TAGS_HREF }, { label: ent.label, href: '/tag/' + slug }];
+    const trail = [{ label: 'หน้าแรก', href: '/' }, { label: 'ธีมหุ้นทั้งหมด', href: TAGS_HREF }, ...(groupOfTag(slug) ? [groupOfTag(slug)].map(({ label, href }) => ({ label, href })) : []), { label: ent.label, href: '/tag/' + slug }];
     const related = relatedOf(slug);
     fs.writeFileSync(path.join(OUT, 'tag', slug + '.html'), `<!DOCTYPE html>
 <html lang="th">
@@ -1661,7 +1681,7 @@ const hubNav = (self) => `    <nav class="related"><span class="tt-lab">ดู�
 const writePage = (p) => {
   const abs = path.join(OUT, ...p.href.slice(1).split('/')) + '.html';
   fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, SP.pageHtml({ ...p, trail: [{ label: 'หน้าแรก', href: '/' }, { label: p.label, href: p.href }], body: p.body + '\n' + hubNav(p.href) }, SHELL));
+  fs.writeFileSync(abs, SP.pageHtml({ ...p, trail: [{ label: 'หน้าแรก', href: '/' }, ...(p.parents || []), { label: p.label, href: p.href }], body: p.body + '\n' + hubNav(p.href) }, SHELL));
 };
 for (const l of LISTS) writePage({
   href: l.href, label: l.label, title: `รายชื่อ${l.label} ${l.items.length} ตัว พร้อมมูลค่าเหมาะสม`, h1: `รายชื่อ${l.label}`,
@@ -1669,18 +1689,35 @@ for (const l of LISTS) writePage({
   lead: `เรียงตามชื่อย่อ · <b>${l.items.length}</b>&nbsp;รายงาน`,
   body: `    <ul class="stk">\n${l.items.map((r) => `<li><a href="/${encodeURIComponent(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r))}</a></li>`).join('\n')}\n    </ul>`,
 });
+// รายการธีม — ในหน้าหมวดและหน้าธีมทั้งหมด · เรียงจากกลุ่มใหญ่ไปเล็ก
+const themeList = (slugs) => `    <ul class="tlist">\n${slugs.slice().sort((a, b) => (liveMembersOf(b).length - liveMembersOf(a).length) || (a < b ? -1 : 1))
+  .map((s) => { const e = TAG_VOCAB.bySlug.get(s); return `<li><a href="/tag/${s}"><b>${esc(e.label)} (${liveMembersOf(s).length})</b>${esc(e.desc)}</a></li>`; }).join('\n')}\n    </ul>`;
+const TAGS_CRUMB = { label: 'ธีมหุ้นทั้งหมด', href: TAGS_HREF };
 if (tagPageSlugs.length) writePage({
-  href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด', title: `ธีมหุ้นทั้งหมด ${tagPageSlugs.length} กลุ่ม แยกตามธุรกิจ`, h1: 'ธีมหุ้นทั้งหมด',
+  href: TAGS_HREF, label: TAGS_CRUMB.label, title: GROUP_PAGES.length ? `ธีมหุ้นทั้งหมด ${tagPageSlugs.length} กลุ่ม ใน ${GROUP_PAGES.length} หมวดธุรกิจ` : `ธีมหุ้นทั้งหมด ${tagPageSlugs.length} กลุ่ม แยกตามธุรกิจ`, h1: 'ธีมหุ้นทั้งหมด',
   desc: `รวมธีมหุ้น ${tagPageSlugs.length} กลุ่ม แยกตามธุรกิจ ทั้งหุ้นไทยและหุ้นสหรัฐ เลือกกลุ่มที่สนใจเพื่อเทียบ P/E ปันผล และ MOS ของหุ้นในกลุ่ม`,
-  lead: `<b>${tagPageSlugs.length}</b>&nbsp;กลุ่ม เรียงตามจำนวนรายงาน`,
-  body: `    <ul class="tlist">\n${tagPageSlugs.slice().sort((a, b) => (liveMembersOf(b).length - liveMembersOf(a).length) || (a < b ? -1 : 1))
-    .map((s) => { const e = TAG_VOCAB.bySlug.get(s); return `<li><a href="/tag/${s}"><b>${esc(e.label)} (${liveMembersOf(s).length})</b>${esc(e.desc)}</a></li>`; }).join('\n')}\n    </ul>`,
+  lead: `<b>${tagPageSlugs.length}</b>&nbsp;กลุ่ม` + (GROUP_PAGES.length ? ` ใน <b>${GROUP_PAGES.length}</b>&nbsp;หมวดธุรกิจ` : ' เรียงตามจำนวนรายงาน'),
+  body: GROUPS.length ? GROUPS.filter((g) => g.themes.length).map((g) => `    <section class="gsec"><h2>${g.syms.length ? `<a href="${g.href}">${esc(g.label)}</a> <small>${g.syms.length} ตัว</small>` : esc(g.label)}</h2><p>${esc(g.desc)}</p>\n${themeList(g.themes)}</section>`).join('\n') : themeList(tagPageSlugs),
 });
+// หน้าหมวด: ภาพรวม → ธีมในหมวด → หุ้นทุกตัวแยกตามธีมหลัก
+for (const g of GROUP_PAGES) {
+  const byTheme = g.themes.map((s) => ({ s, items: g.syms.filter((x) => TAG_DATA.tags[x][0] === s) })).filter((x) => x.items.length).sort((a, b) => b.items.length - a.items.length || (a.s < b.s ? -1 : 1));
+  writePage({
+    href: g.href, label: g.label, parents: [TAGS_CRUMB], h1: `หุ้นหมวด ${g.label}`,
+    title: `หุ้นหมวด ${g.label} ${g.syms.length} ตัว แยกตามธีม`,
+    desc: `${g.desc} รวม ${g.syms.length} รายงาน เทียบ P/E ปันผล และ MOS แยกตามธีมธุรกิจ`,
+    lead: `${esc(g.desc)} · <b>${g.syms.length}</b>&nbsp;รายงาน`,
+    body: `    ${SP.tagSummaryHtml(g.syms.map((s) => bySymbol.get(s)))}
+    <section class="gsec"><h2>ธีมในหมวดนี้</h2>\n${themeList(g.themes)}</section>
+${byTheme.map(({ s, items }) => `    <section class="gsec"><h2><a href="/tag/${s}">${esc(TAG_VOCAB.bySlug.get(s).label)}</a> <small>${items.length} ตัว</small></h2>
+    <ul class="stk">\n${items.map((x) => `<li><a href="/${encodeURIComponent(x)}"><b>${esc(x)}</b> ${esc(shortName(bySymbol.get(x)))}</a></li>`).join('\n')}\n    </ul></section>`).join('\n')}`,
+  });
+}
 for (const p of RANK_PAGES) writePage({
   ...p, h1: p.title, desc: `${p.title} ${p.lead} พร้อม P/E และมูลค่าเหมาะสม อัปเดตตามราคาปิดล่าสุดในรายงาน`,
   lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rnote"><b>อ่านก่อนใช้:</b> ${esc(p.note)}</p>\n${SP.rankTable(p)}`,
 });
 for (const p of INFO_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc">\n${p.body}\n    </article>` });
-log('hub pages:', HUB_LINKS.map((l) => l.href).join(' '));
+log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${GROUP_PAGES.length} หน้า`);
 
 log(`✅ สร้าง dist/ เสร็จ — ${reports.length} รายงาน + index.html + reports.json`);

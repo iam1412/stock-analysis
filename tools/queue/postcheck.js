@@ -13,6 +13,7 @@ const RS = require('../report-source.js');   // ใบ v2 + v3 (Plan 2b)
 const P3 = require('../v3/prose.js');
 const fs = require('fs'), C = require('../v3/compute.js'), HISTORY = require('./history.js'), NEWS = require('./news.js');
 const { LIM, parsePack } = require('./fast.js');
+const T = require('../tag-lib.js'), SG = require('../tag-suggest.js');
 
 const REPORTS = path.join(ROOT, 'reports');
 
@@ -127,6 +128,13 @@ function postcheck(sym, opts) {
     issues.push(`manifest: ช่อง required อ่านไม่ได้ ${ctx.mf.missing.join(' ')} (W21 — worker เขียนโครงไม่ครบ)`);
 
   if (src.v3) { const v = valuation(sym, src.doc); issues.push(...v.issues); notes.push(...v.notes); }
+
+  // ธีมและหมวด — ไม่มี = issue (E40 ข้างบนฟ้องแล้ว ตรงนี้บอกตัวเลือก) · มีแล้ว = แสดงหมวด + ทักถ้าไม่เหมือนหุ้นคล้ายกัน
+  const slugs = T.tagsOf(sym, T.loadTags());
+  let theme = '';
+  try { theme = slugs.length ? SG.checkText(sym, slugs) : SG.suggestText(sym); } catch (e) { notes.push(`ตัวช่วยธีมไม่ทำงาน: ${e.message}`); }
+  if (!slugs.length) issues.push(`ยังไม่ติดธีม — node tools/tag-apply.js ${sym} <ธีมหลัก> [ธีมรอง…] แล้ว postcheck ซ้ำ\n${theme}`);
+  else if (theme) notes.push(`ธีม: ${slugs.join(' · ')}\n${theme}`);
 
   const verdict = issues.length ? 'review' : 'pass';
   S.update(sym, { postcheck: verdict, postcheckAt: todayBangkok() });

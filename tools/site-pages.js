@@ -4,7 +4,7 @@
  * site-pages.js — ข้อความและโครงของหน้าที่ไม่ใช่รายงาน + ข้อมูลที่ Google อ่าน (title/description/JSON-LD)
  *
  * pure function ทั้งไฟล์ (ไม่อ่าน/เขียนไฟล์) — build.js เป็นคนส่งข้อมูลเข้าและเขียนลง dist/
- * หน้าทั้งหมดอยู่ในโฟลเดอร์ย่อย (all/ rank/ info/ tag/) ห้ามวางราก dist เพราะ check-site มองรากเป็น "รายงาน"
+ * หน้าทั้งหมดอยู่ในโฟลเดอร์ย่อย (all/ group/ rank/ info/ tag/) ห้ามวางราก dist เพราะ check-site มองรากเป็น "รายงาน"
  */
 
 const BRAND = 'กาวหุ้น';
@@ -243,6 +243,13 @@ const PAGE_CSS = `
   .tlist{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:22px}
   .tlist a{display:block;height:100%;background:var(--card);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);color:var(--ink-2);text-decoration:none;font-size:13.5px;line-height:1.55}
   .tlist b{display:block;color:var(--ink);font-size:15px}
+  .gsec{margin-top:30px}
+  .gsec h2{font-size:19px;line-height:1.4;color:var(--ink);margin:0 4px}
+  .gsec h2 a{color:inherit;text-decoration:none}
+  .gsec h2 a:hover{color:#1557b0}
+  .gsec h2 small{font-size:13px;font-weight:500;color:var(--muted);margin-left:6px}
+  .gsec>p{margin:4px 4px 0;font-size:14px;line-height:1.6;color:var(--ink-2);max-width:80ch}
+  .gsec .stk,.gsec .tlist{margin-top:12px}
   .rnote{margin:18px 4px 0;font-size:14px;line-height:1.7;color:var(--ink-2);max-width:80ch}
   .rwrap{margin-top:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow-x:auto}
   .rtab{width:100%;border-collapse:collapse;font-size:14px}

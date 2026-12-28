@@ -27,6 +27,16 @@ const PS = require('../prep-stock.js');   // parseDeltas — Δ ราคา/EPS
 
 const REPORTS = path.join(ROOT, 'reports');
 const TEMPLATE = path.join(ROOT, '_template', 'agent-prompt.md');
+/** บล็อก TAGS ใน prompt — หุ้นใหม่: รายการธีมย่อแยกหมวดให้เลือก · หุ้นเดิม: ธีม + หมวดปัจจุบัน และคำทักถ้าไม่เหมือนหุ้นคล้ายกัน
+ *  ตัวช่วยพัง (เช่นรายงานอื่นเสีย) ห้ามทำให้ prep ล้ม — เหลือแค่ slug แบบเดิม */
+function tagBlock(sym, mode) {
+  const cur = T.tagsOf(sym, T.loadTags());
+  try {
+    const SG = require('../tag-suggest.js');
+    if (mode === 'NEW' || !cur.length) return [cur.join(' '), 'เลือกจากรายการนี้ (slug=ชื่อธีม) ธีมแรก = ธุรกิจหลักและกำหนดหมวด · กลุ่ม "ปัจจัยขับเคลื่อนราคา" ห้ามอยู่ตำแหน่งแรก:', SG.menuText()].filter(Boolean).join('\n');
+    return cur.join(' ') + '\n' + SG.checkText(sym, cur);
+  } catch (e) { return cur.join(' '); }
+}
 const TOKENS = ['SYMBOL', 'MARKET', 'MODE', 'WORKTREE', 'CURRENT_TAGS', 'MEDIANS', 'FUNDAMENTALS'];
 const VERBATIM = new Set(['AI_MODEL']);   // token ที่ template ตั้งใจส่งต่อให้ worker เติมเอง (ป้าย ai-model) — ห้ามแทน ห้ามฟ้อง
 const EPS_SCREEN_PCT = 2;   // SKILL 5C ข้อ 2 — กฎใหม่ (22 ก.ย. 69): เป็นแค่คำเตือน ไม่เปลี่ยนโหมด · `--light-rule legacy` ยังยกเป็น UPDATE เหมือนเดิม
@@ -407,7 +417,7 @@ async function prep(sym, opts) {
   }
 
   // 5. tags · 6. ยาก/effort
-  const tags = T.tagsOf(sym, T.loadTags()).join(' ');
+  const tags = tagBlock(sym, mode);
   const hs = hardStock(rec, ctx, vend);
   const priceIso = ctx && ctx.priceAge && ctx.priceAge.iso, lastSession = lastSessionISO(th);
   const priceFresh = priceIso ? priceIso === lastSession : null;
@@ -442,4 +452,4 @@ async function prep(sym, opts) {
   return { file, mode, effort, hard: hs.hard };
 }
 
-module.exports = { liveRow, prep, decideMode, lastSessionISO, parseVendor, snapshotDiff, assemblePrompt, extraBlock, hardStock, checkNotPrepatch, reportSource, snapshotDiffV3, medianBlock, TOKENS, EPS_SCREEN_PCT };
+module.exports = { liveRow, prep, decideMode, lastSessionISO, parseVendor, snapshotDiff, assemblePrompt, extraBlock, hardStock, checkNotPrepatch, reportSource, snapshotDiffV3, medianBlock, tagBlock, TOKENS, EPS_SCREEN_PCT };

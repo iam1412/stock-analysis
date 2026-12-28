@@ -58,6 +58,28 @@ ok(T.validateAssignment('LITE', ['ai-datacenter', 'power-grid', 'ai-datacenter',
    .some((m) => /เกิน 3/.test(m)), 'จับเกิน 3 slug');
 ok(T.validateAssignment('LITE', ['ai-datacenter', 'ai-datacenter'], V).some((m) => /ซ้ำ/.test(m)), 'จับ slug ซ้ำกันเอง');
 
+// ── B.2) ชั้นหมวด + ธีมที่เลิกใช้ ──
+{
+  const cv = (over) => { const list = [{ ...E('model', 'M'), kind: 'business', category: 'soft' }, { ...E('demand', 'D'), kind: 'driver', category: 'drv' }];
+    return { ...mkVocab(list), categories: [{ slug: 'soft', label: 'S', desc: 'd' }, { slug: 'drv', label: 'X', desc: 'd' }], byCategory: new Map([['soft', { slug: 'soft' }], ['drv', { slug: 'drv' }]]), retired: { old: 'model' }, ...over }; };
+  const v = cv();
+  ok(T.validateVocab(v).length === 0, 'คลังที่มีหมวดครบ → ผ่าน');
+  ok(T.validateVocab(cv({ categories: [v.categories[0]] })).some((m) => /demand.*categories/.test(m)), 'จับธีมที่หมวดไม่มีจริง');
+  ok(T.validateVocab(cv({ retired: { model: 'demand' } })).some((m) => /ยังอยู่ในคลัง/.test(m)), 'จับธีมที่เลิกใช้แต่ยังอยู่ในคลัง');
+  ok(T.validateVocab(cv({ retired: { old: 'gone' } })).some((m) => /ไม่อยู่ในคลัง/.test(m)), 'จับการส่งต่อไปธีมที่ไม่มี');
+  ok(T.validateAssignment('X', ['demand', 'model'], v).some((m) => /ธีมแรก/.test(m)), 'ธีมแรกเป็นตัวขับเคลื่อน → error');
+  ok(T.validateAssignment('X', ['old'], v).some((m) => /ใช้ model แทน/.test(m)), 'ธีมที่เลิกใช้ → บอกตัวแทน');
+  ok(T.categoryOf(['model', 'demand'], v).slug === 'soft' && T.categoryOf([], v) === null && T.categoryOf(['demand'], v) === null, 'categoryOf: อ่านจากธีมแรก · ไม่มี/เป็นตัวขับเคลื่อน → null');
+  ok(eq(T.matchAliases('Claude AI model ผู้ช่วย', [E('m', 'M1', ['ai model']), E('r', 'R1', ['ai mode']), E('y', 'Y1', ['ยา'])]), ['m']), 'matchAliases: ละตินต้องคำเต็ม · ไทยสั้นไม่นับ');
+  // ตัวเสนอธีม
+  const S = require('../tools/tag-suggest.js');
+  const idx = S.buildIndex([{ symbol: 'A', text: 'large language model platform', market: 'US', tags: ['model', 'demand'] }, { symbol: 'B', text: 'ธนาคารพาณิชย์ในประเทศ', market: 'TH', tags: ['model'] }]);
+  const g = S.suggest({ symbol: 'N', text: 'language model developer', market: 'US' }, idx, v);
+  ok(g.near[0].symbol === 'A' && g.themes[0].slug === 'model' && g.category === 'soft' && !g.low, 'suggest: หาหุ้นคล้าย + ธีม + หมวด');
+  ok(S.suggest({ symbol: 'N', text: 'zzz qqq', market: 'US' }, idx, v).low, 'suggest: ไม่คล้ายใคร → บอกว่าไม่มั่นใจ');
+  ok(vocab.list.every((e) => S.menuText(vocab).includes(e.slug + '=')), 'menuText: มีครบทุกธีม');
+}
+
 // ── C) matchTagQuery — fixture สังเคราะห์ (กัน test พังตอน vocab จริงถูกเขียนใหม่) ──
 const FIX = [
   E('ai-datacenter', 'AI Data Center', ['ai', 'เอไอ', 'data center']),
@@ -177,6 +199,10 @@ ok(orphans.length === 0, `ไม่มี entry ค้างของหุ้�
 const dangling = [];
 for (const s of Object.keys(data.tags)) for (const g of data.tags[s]) if (!vocab.bySlug.has(g)) dangling.push(`${s}→${g}`);
 ok(dangling.length === 0, `ไม่มี slug ที่หลุดจากคลัง (พบ ${dangling.length}: ${dangling.slice(0, 5).join(', ')})`);
+
+const noCat = Object.keys(data.tags).filter((s) => !T.categoryOf(data.tags[s], vocab));
+ok(noCat.length === 0, `ทุกหุ้นมีหมวดจากธีมแรก (พบ ${noCat.length}: ${noCat.slice(0, 5).join(', ')})`);
+ok(data.tags.ANT && data.tags.ANT[0] === 'ai-model-developer', 'ANT ธีมหลัก = ผู้พัฒนาโมเดล AI');
 
 const assignErrs = [];
 for (const s of Object.keys(data.tags)) assignErrs.push(...T.validateAssignment(s, data.tags[s], vocab));
