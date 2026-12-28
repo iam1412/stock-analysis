@@ -151,7 +151,9 @@ npm run queue -- ship --prepatch               # push ราคาที่อ�
 npm run queue -- prep AAPL                     # ทีละตัว
 npm run queue -- news "AAPL MSFT" --print --dir <โฟลเดอร์>   # พิมพ์โจทย์ค้นข้อมูลที่ยังขาด
 NEWS_DIR=<โฟลเดอร์> npm run queue -- fast "AAPL MSFT"
+npm run queue -- full "MSFT" --check --force                  # คัดก่อน ไม่เรียก AI ไม่บันทึก
 NEWS_DIR=<โฟลเดอร์> npm run queue -- full "MSFT"             # เฉพาะตัวที่ fast ส่งต่อ
+NEWS_DIR=<โฟลเดอร์> npm run queue -- brief "MSFT"            # สรุปใบใหม่เทียบใบเดิมในหน้าเดียว
 npm run queue -- ship --batch "AAPL MSFT"
 npm run queue -- status
 ```
