@@ -63,11 +63,12 @@ function noAnchor(doc, pack) {
   const legs = doc.legs.filter(isFv), typedLeg = (l) => l.method === 'declared' || (MARKET.test(l.method) && /^(author|peer|sector)$/.test(l.inputs?.multipleSource || ''));
   return !pack?.peMedian && !pack?.pbvMedian && legs.length && legs.every(typedLeg) ? 'ไม่มีขาที่วัดได้: ทุกขา FV เป็นค่าที่ผู้เขียนตั้ง และประวัติ P/E กับ P/BV วัดมัธยฐานไม่ได้ พักไว้จนมีงบหรือวิธีที่วัดได้ (ไม่เรียก AI)' : null;
 }
-/** ตัดขาจนเหลือขาเดียวที่อิง r,g หรือค่าพิมพ์เอง ไม่มีเบตารองรับ แล้ว FV ขยับแรง = ผลมาจากการเลือกขา ไม่ใช่จากงบ → ใบเดิมอยู่ต่อ (PSP −5% → +23%) (บริสุทธิ์) */
+/** ตัดขาจนเหลือขาเดียวที่อิง r,g หรือค่าพิมพ์เอง ไม่มีเบตารองรับ แล้ว FV ขยับแรง = ผลมาจากการเลือกขา ไม่ใช่จากงบ → ใบเดิมอยู่ต่อ (PSP −5% → +23%)
+ *  เบตารองรับได้เฉพาะขาที่ใช้อัตราคิดลด r · P/BV จากมัธยฐานหรือค่าพิมพ์เองไม่เกี่ยวกับเบตา (SHR 1.34 → 2.07) (บริสุทธิ์) */
 function thin(next, prev, pack, fv, old) {
   const legs = next.legs.filter(isFv), moved = old > 0 && Number.isFinite(fv) ? Math.abs(fv / old - 1) * 100 : 0;
-  return legs.length === 1 && prev.legs.filter(isFv).length > 1 && EQUITY_RG.has(legs[0].method) && pack?.beta == null && moved > 25
-    ? `เหลือขา ${legs[0].method} ขาเดียวที่ไม่มีเบตารองรับ และ FV ขยับ ${Math.round(moved)}% จากใบเดิม` : null;
+  return legs.length === 1 && prev.legs.filter(isFv).length > 1 && EQUITY_RG.has(legs[0].method) && !(pack?.beta != null && legs[0].inputs?.r != null) && moved > 25
+    ? `เหลือขา ${legs[0].method} ขาเดียวที่ไม่มีเบตาหรือวิธีอื่นรองรับ และ FV ขยับ ${Math.round(moved)}% จากใบเดิม` : null;
 }
 /** ขา DCF ที่ r ห่างจาก g ระยะยาวไม่ถึง 3 จุด = มูลค่าเกือบทั้งหมดมาจากปีหลังพยากรณ์ และขยับแรงเมื่อ r เปลี่ยนนิดเดียว (WCN เบตา 0.42 → r 6.27 g 3.5 · MOS −16% → +26%) (บริสุทธิ์) */
 const SPREAD = 3;
