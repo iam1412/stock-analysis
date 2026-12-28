@@ -12,9 +12,10 @@
       "Consumer Staples",
       "Beverages – Beer & Wine"
     ],
-    "analysisDate": "2026-09-22",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-28",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
+      "SEC EDGAR",
       "StockAnalysis.com",
       "Yahoo Finance",
       "Google Finance"
@@ -105,24 +106,29 @@
   "fundamentals": {
     "dps": 4.12,
     "bvps": 46.04,
-    "shares": 170750000,
-    "epsForward": 11.79,
-    "revenue": 9060000000,
-    "eps": 10.48,
-    "opMargin": 33.6,
-    "grossMargin": 52.7,
-    "fcf": 1830000000,
+    "shares": 169198487,
+    "epsForward": 11.81,
+    "revenue": 9209000000,
+    "eps": 11.13,
+    "opMargin": 32.8,
+    "grossMargin": 52.8,
+    "fcf": 1839000000,
     "epsBasis": "gaap-ttm"
   },
   "legs": [
     {
-      "method": "ddm",
-      "label": "DDM / Gordon Growth Model",
+      "method": "pe",
+      "label": "P/E มัธยฐาน 3 ปี (Comparable EPS)",
       "inputs": {
-        "g": 4,
-        "r": 8.5
+        "multiple": 17.1,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2024–FY2026"
       },
-      "family": "rg"
+      "family": "market",
+      "override": {
+        "eps": 12.13,
+        "why": "Comparable EPS TTM ตัดค่า Canopy/ด้อยค่า: 3.06+1.90+3.43+3.74 = 12.13 (SEC 8-K Q3 FY26–Q2 FY27)"
+      }
     },
     {
       "method": "dcf",
@@ -139,6 +145,16 @@
         "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
       },
       "family": "rg"
+    },
+    {
+      "method": "ddm",
+      "label": "DDM / Gordon Growth Model",
+      "inputs": {
+        "g": 4,
+        "r": 8.5
+      },
+      "family": "rg",
+      "role": "context"
     }
   ],
   "fvWeights": null,
@@ -166,29 +182,29 @@
     "custom": [
       {
         "label": "ROE / D/E",
-        "value": "~23.7% / 1.23x",
-        "note": "ROE สูงสะท้อน leverage + Brand moat · หนี้ $10.5B เทียบเงินสด $97M",
+        "value": "~24.0% / 1.16x",
+        "note": "ROE สูงสะท้อน leverage + แบรนด์แข็ง · หนี้ ~$10.3B เทียบเงินสด ~$98M",
         "tone": "pos"
       },
       {
         "label": "Shares (diluted wtd-avg)",
-        "value": "174M",
+        "value": "173M",
         "note": "FY2026 176M · FY2025 181M · ลดลงต่อเนื่องจาก buyback"
       }
     ],
     "notes": {
-      "mcap": "170.75M shares outstanding (174M diluted wtd-avg TTM)",
-      "pe": "GAAP EPS {{eps}} (TTM · Yahoo $10.51) · FY2026 diluted $9.61 → P/E ~12.4x",
-      "peForward": "EPS FY2027e ~$11.79 (StockAnalysis consensus) · Yahoo forward $12.36 เป็นค่า FY2028e จึงไม่ใช้",
-      "pbv": "BVPS ~{{bvps}} · TBV/share ~$1.80 (goodwill มาก)",
-      "revenue": "−10.0% YoY (FY2026 $9.14B, −10.5% YoY)",
+      "mcap": "169.2M shares outstanding (173M diluted wtd-avg TTM)",
+      "pe": "GAAP EPS {{eps}} (TTM) · Comparable EPS (TTM) ~$12.13",
+      "peForward": "EPS FY2027e ~$11.81 (consensus) · บริษัทให้กรอบ comparable $11.20–$11.90",
+      "pbv": "BVPS ~{{bvps}} (ค่าจากรอบ 22 ก.ย. 2569) · TBV/share ต่ำมาก (goodwill มาก)",
+      "revenue": "TTM −4.3% YoY · FY2026 $9.14B (−10.5% YoY)",
       "eps": "FY2026 $9.61 · FY2025 −$0.45 · FY2024 $9.39 (ปีขาดทุนมาจากการตัดมูลค่า non-cash)",
-      "opMargin": "FY2026 32.4% · FY2025 34.4% · Net margin TTM 20.1%",
+      "opMargin": "TTM · FY2026 32.4% · Net margin TTM 20.9%",
       "grossMargin": "TTM · Beer segment มีกำไรสูงกว่า Wine",
-      "fcf": "FCF/share ~$10.54 · รองรับปันผล + ลดหนี้",
-      "yield": "Payout ~39% ของ GAAP EPS(TTM)"
+      "fcf": "FCF/share ~$10.87 · รองรับปันผล + ลดหนี้",
+      "yield": "Payout ~34% ของ Comparable EPS"
     },
-    "hint": "ข้อมูล ณ 22 ก.ย. 2569 · EPS = GAAP diluted (StockAnalysis + Yahoo) · งวด TTM/FY2026 (ปีงบสิ้นก.พ.)"
+    "hint": "ข้อมูล ณ 28 ธ.ค. 2569 · GAAP EPS = diluted TTM · Comparable EPS = ตัวเลขปรับปรุงของบริษัท · ปีงบสิ้นก.พ."
   },
   "scenarios": {
     "years": 3,
@@ -217,27 +233,27 @@
       }
     ],
     "exitDp": 0,
-    "note": "การคาดการณ์อิง GAAP diluted EPS ฐาน ~{{baseEps}} · P/E ออกเป็นสมมติฐานของเรา (Bear 10x ต่ำกว่าปัจจุบัน · Base 13x · Bull 16x ใกล้ 16.4x ของ FY2026) ไม่ได้ลอกจากตัวคูณปัจจุบัน · ผลตอบแทนรวมปันผล: Bear {{scn.bear.ret}} · Base {{scn.base.ret}} · Bull {{scn.bull.ret}} · Bear ยังเป็นลบเพราะ de-rating จริงจัง · ความเสี่ยงหลักคือ Tariff ถาวรที่ทำให้ต้นทุนนำเข้าจากเม็กซิโกพุ่ง · ตัวเลขเหล่านี้เป็นการประมาณการเท่านั้น ไม่ใช่การรับประกันผลตอบแทน"
+    "note": "การคาดการณ์อิง GAAP diluted EPS ฐาน ~{{baseEps}} · P/E ออกเป็นสมมติฐานของเรา (Bear 10x · Base 13x · Bull 16x) ไม่ได้ลอกจากตัวคูณปัจจุบัน · ผลตอบแทนรวมปันผล: Bear {{scn.bear.ret}} · Base {{scn.base.ret}} · Bull {{scn.bull.ret}} · ความเสี่ยงหลักคือภาษีนำเข้าจากเม็กซิโกและการลดมูลค่า P/E ต่อเนื่อง · เป็นการประมาณการ ไม่รับประกันผลตอบแทน"
   },
   "analyst": {
-    "target": 169.7,
-    "n": null,
+    "target": 156.17,
+    "n": 23,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
     "chart": "หุ้น STZ เคลื่อนไหวในกรอบราว <b>$118–$158</b> ในรอบปี แตะจุดสูงสุดต้นปี 2569 (ม.ค.–ก.พ.) ก่อนร่วงต่อเนื่องจนราคาล่าสุดใกล้ต่ำสุดของกราฟ ใกล้ขอบล่างกรอบ 52 สัปดาห์ ($116.93) ความกังวลที่ตลาดให้น้ำหนักคือ <b>การชะลอตัวของ Beer segment</b> · ผลขาดทุน non-cash จาก Canopy Growth ก่อนหน้า · และ <b>ภาษีนำเข้า (tariff)</b> ต่อเบียร์นำเข้าจากเม็กซิโก (ความเสี่ยงเชิงกรอบ ไม่ได้ตรวจแหล่งข่าวรอบนี้) ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}})",
-    "valuation": "DDM ให้ค่าต่ำสุด ($95) และ DCF ให้ค่าสูงสุด ($176) ห่างกัน ~1.85 เท่า (ไม่เกิน 2 เท่าตามกฎเฉลี่ย) จึงเฉลี่ยตรง ๆ ได้ แต่ควรอ่านเป็นกรอบ {{fvLow}}–{{fvHigh}} มากกว่าจุดเดียว · <b>ข้อจำกัด:</b> P/E, EV/EBITDA และ multiple อื่นถูกถอดออก เพราะไม่มีตัวคูณมัธยฐานที่วัดได้ (P/E ย้อนหลังใช้ได้แค่ 2 จุด: 16.4x FY2026, 26.1x FY2024 — ต่ำกว่า 3 จุดขั้นต่ำ) และห้ามใช้ตัวคูณปัจจุบันเป็นสมอ · ทั้ง 2 วิธีขึ้นกับ r/g ที่เป็นสมมติฐานของเราเอง (ไม่ใช่ multiple ของตลาด) จึงเป็นการประเมินที่พึ่งสมมติฐานสูง — MOS อ่อนไหวต่อ r/g มาก · เป้านักวิเคราะห์ (~{{analyst.target}}) อยู่ใกล้ปลายบนของกรอบ ใช้เป็นบริบทเปรียบเทียบเท่านั้น ไม่ใช่ขาของ FV",
-    "gauge": "ราคาปัจจุบัน {{px}} ต่ำกว่า Fair Value {{fv}} ({{mos}}) อยู่เหนือโซน MOS 20% ({{mos20}}) — ยังไม่ถึงโซนที่ให้ margin of safety หนา · deep value (MOS 30%) อยู่ที่ {{mos30}} · เป้า analyst consensus ~{{analyst.target}} (Yahoo $168.65, n=23) สูงกว่า FV ของเรา สะท้อนว่าตลาดคาดการฟื้นตัวมากกว่าสมมติฐานอนุรักษ์ของเรา",
-    "mos": "MOS ปานกลาง — มีส่วนต่างความปลอดภัยพอสมควร เหมาะสะสมทยอย",
-    "verdictHeadline": "เบียร์ที่ดีที่สุดสหรัฐฯ ราคา Discount — Accumulate",
-    "verdictBody": "STZ เป็นเจ้าของแบรนด์เบียร์นำเข้ารายใหญ่ของสหรัฐฯ (Modelo · Corona) พร้อม moat ทางแบรนด์ยาวนาน ราคาปัจจุบัน {{px}} ใกล้ขอบล่างกรอบ 52 สัปดาห์ ($116.93) จากความกังวลเรื่อง Tariff + Canopy Growth drag ก่อนหน้า + การชะลอ growth · รอบนี้เราถอด P/E/EV-EBITDA ออกจาก FV (ไม่มีตัวคูณมัธยฐานที่วัดได้) เหลือ DDM + DCF ที่พึ่งสมมติฐาน r/g ของเราเอง ได้ Fair Value {{fv}} ({{mos}}) เป็นระดับ margin of safety ปานกลาง — กลยุทธ์เหมาะสมคือ <b>ทยอยสะสม</b> โดยเพิ่มน้ำหนักเมื่อราคาลงถึงโซน MOS 20% ({{mos20}})",
-    "strategy": "ทยอยสะสมที่ราคาปัจจุบัน {{px}} — จุดเพิ่มน้ำหนักที่ {{mos20}} (MOS 20%) และ {{mos30}} (MOS 30%) หากลงถึง · ถือยาว 3 ปีขึ้นไปด้วย FCF แข็งแกร่ง + ปันผลต่อเนื่อง · Monitor: ผลประกอบการ 6 ต.ค. 2569 · ความคืบหน้า Tariff เม็กซิโก + Beer volume growth QoQ",
+    "valuation": "FV เฉลี่ย 2 วิธีต่างตระกูล: P/E มัธยฐาน 17.1x × Comparable EPS $12.13 (ตลาด) และ DCF (สมมติฐาน r/g ของเรา) · P/E รายปีบนฐาน comparable (ราคาเฉลี่ยของปีงบ ÷ EPS) = FY2024 20.4x · FY2025 17.1x · FY2026 13.4x · <b>ความไม่แน่นอนหลัก:</b> ตัวคูณลดลงต่อเนื่องและมีข้อมูลแค่ 3 ปี · หากตลาดให้แค่ 13.4x ขา P/E จะเหลือราว $163 · บริษัทให้กรอบ FY2027 ($11.20–$11.90) ต่ำกว่า TTM เล็กน้อย · DDM ให้ค่าต่ำกว่าวิธีอื่นมาก (ปันผลจ่ายเพียง ~34% ของกำไรและมีการซื้อหุ้นคืน) จึงแสดงเป็นข้อมูลประกอบ ไม่นับใน FV",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value {{fv}} ({{mos}}) · โซน MOS 20% อยู่ที่ {{mos20}} และ MOS 30% ที่ {{mos30}} · เป้านักวิเคราะห์ ~{{analyst.target}} (n=23) ต่ำกว่า FV ของเรา แปลว่าตลาดยังไม่เชื่อว่า P/E จะกลับไปที่ค่ากลางเดิม",
+    "mos": "ส่วนต่างความปลอดภัยสูง แต่พึ่งการกลับตัวของ P/E — เหมาะทยอยสะสม",
+    "verdictHeadline": "เบียร์นำเข้าอันดับ 1 สหรัฐฯ ราคาต่ำกว่าค่ากลางในอดีต — ทยอยสะสม",
+    "verdictBody": "STZ เป็นเจ้าของสิทธิ์เบียร์ Modelo และ Corona ในสหรัฐฯ ราคา {{px}} ให้ Fair Value {{fv}} ({{mos}}) จากขา P/E บนกำไร comparable และ DCF · ส่วนต่างนี้พึ่งการที่ตลาดกลับมาให้ตัวคูณสูงขึ้น ซึ่งยังไม่แน่นอนเพราะ P/E ลดลงต่อเนื่อง 3 ปีและรายได้หดตัว จึงควร<b>ทยอยสะสม</b> ไม่ทุ่มครั้งเดียว",
+    "strategy": "ทยอยสะสมที่ราคาปัจจุบัน {{px}} · เพิ่มน้ำหนักเมื่อลงถึง {{mos30}} · Monitor: งบ Q3 FY2027 (6 ม.ค. 2570) · ภาษีนำเข้าเม็กซิโก · ปริมาณขายเบียร์",
     "disclaimerSources": "ราคา ณ {{priceDate}} อ้างอิง: StockAnalysis.com (https://stockanalysis.com/stocks/stz/) · Yahoo Finance (https://finance.yahoo.com/quote/STZ/) · Google Finance (https://www.google.com/finance/quote/STZ:NYSE) · Constellation Brands Investor Relations · ข้อมูลกราฟ: Yahoo Finance Chart API"
   },
   "text": {
-    "valHint": "เฉลี่ย 2 วิธีต่างตระกูล · ไม่ใช้เป้านักวิเคราะห์เป็นขา",
-    "metricsNote": "⚠️ <b>หมายเหตุสำคัญ:</b> GAAP EPS ของ STZ บิดเบือนจากการตัดมูลค่าเงินลงทุนใน <b>Canopy Growth</b> (กัญชา) ใน FY2023 และ FY2025 จนทำให้ GAAP net income ติดลบ (FY2025 EPS GAAP −$0.45) — ปัจจุบัน GAAP EPS(TTM) ฟื้นเป็นบวกที่ {{eps}} รอบนี้ (UPDATE 22 ก.ย. 2569) <b>ตัดค่า Adjusted EPS ~$11.74 ของรอบก่อนออกจากฐาน valuation</b> เพราะ vendor ที่เปิดตรวจไม่มีค่านี้ให้ cross-verify · ฐานที่ใช้ = GAAP diluted ที่ตรวจได้ 3 ทาง (Yahoo · StockAnalysis · ตารางงบ) ผลคือ FV ไม่พึ่ง multiple ที่วัดไม่ได้ (ประวัติ P/E มีจุดที่ใช้ได้แค่ 2 จุด)",
+    "valHint": "เฉลี่ย P/E + DCF · DDM เป็นข้อมูลประกอบ",
+    "metricsNote": "⚠️ <b>หมายเหตุ:</b> GAAP EPS ของ STZ เคยบิดเบือนจากการตัดมูลค่าเงินลงทุน Canopy Growth (FY2025 = −$0.45) จึงใช้ <b>Comparable EPS</b> ที่บริษัทรายงานสำหรับขา P/E (TTM $12.13 · FY2026 $11.82) · การปฏิบัติต่อกำไรจาก Canopy ในแต่ละปียังไม่ได้ตรวจยืนยัน",
     "chartHint": "ต.ค. 2568 – ปัจจุบัน · รายเดือน",
     "disclaimerAssump": " P/E เป้าหมาย, อัตราเติบโต (g), ผลตอบแทนที่ต้องการ (r) และ EPS adjusted ในอนาคต การใช้ Adjusted EPS แทน GAAP อาจไม่สะท้อนผลขาดทุนจริง ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
   },
@@ -246,22 +262,24 @@
     "<b>การปรับโครงสร้างพอร์ต:</b> รายได้ลด −10.5% ใน FY2026 สอดคล้องกับการลดขนาด/โฟกัสธุรกิจ (ไม่ได้ตรวจเอกสารบริษัทรอบนี้) ขณะที่ Operating margin TTM ~33.6% ยังสูง",
     "<b>Free Cash Flow แข็งแกร่ง:</b> FCF ~$1.83B/ปี รองรับการลดหนี้ + ปันผล + buyback (หุ้นเฉลี่ยลด 181M→174M ใน 2 ปี) — dividend yield ~3.5% เป็น floor ให้กับผู้ถือหุ้น",
     "<b>Canopy Growth — ลด Drag:</b> การตัดมูลค่า Canopy Growth ออกส่วนใหญ่แล้ว หากตัดสัมพันธ์ได้สมบูรณ์จะทำให้ GAAP EPS กลับมาตรงกับ Adjusted EPS ส่ง P/E re-rating",
-    "<b>Valuation ที่ถูกลงมาก:</b> P/E TTM (GAAP) ~11.4x เทียบ 16.4x (FY2026) และ 26.1x (FY2024) จากราคาเฉลี่ยปี ÷ EPS — วัดได้เพียง 2 จุด จึงเป็นบริบทไม่ใช่สมอ — ราคาอาจ discount ความเสี่ยงมากเกินจริง",
-    "<b>Analyst Consensus Buy:</b> 23 นักวิเคราะห์ (Yahoo) เป้าเฉลี่ย ~{{analyst.target}} (StockAnalysis: Buy) สูงกว่าราคาปัจจุบันมาก"
+    "<b>Valuation:</b> P/E บนกำไร comparable ต่ำกว่าค่ากลาง 3 ปี (17.1x) · เป็นโอกาสหากกำไรทรงตัว",
+    "<b>Analyst Consensus Buy:</b> 23 นักวิเคราะห์ เป้าเฉลี่ย ~{{analyst.target}}",
+    "<b>ดีลพอร์ต:</b> ซื้อ SpikedAde ($75M + จ่ายตามผลงานสูงสุด $278M) และขาย Nelson’s Green Brier / ไวน์นิวซีแลนด์"
   ],
   "risks": [
     "<b>ความเสี่ยง Tariff เม็กซิโก:</b> เบียร์ Modelo/Corona ผลิตและนำเข้าจากเม็กซิโก ภาษีนำเข้าที่สูงขึ้นจะกระทบ margin โดยตรง — ความเสี่ยงที่ใหญ่ที่สุดในปัจจุบัน",
     "<b>การชะลอตัวของ Beer Segment:</b> หลังเติบโตสูงหลายปี ยอดขายเบียร์ premium เริ่มชะลอ competition จาก hard seltzer, RTD cocktails, และเครื่องดื่มไม่มีแอลกอฮอล์",
-    "<b>ภาระหนี้สูง:</b> Total debt ~$10.5B เทียบเงินสด ~$97M (D/E 1.23x) จำกัด flexibility ในการลงทุน/buyback และเพิ่ม interest expense เมื่ออัตราดอกเบี้ยสูง",
+    "<b>ภาระหนี้สูง:</b> Total debt ~$10.3B เทียบเงินสด ~$98M (D/E 1.16x) จำกัด flexibility ในการลงทุน/buyback และเพิ่ม interest expense เมื่ออัตราดอกเบี้ยสูง",
     "<b>Canopy Growth — ความไม่แน่นอนต่อเนื่อง:</b> การลงทุนใน Canopy ยังคงเป็นแหล่ง non-cash charges ที่ไม่สามารถคาดเดาได้แน่นอน จนกว่าจะตัดออกสมบูรณ์",
-    "<b>Revenue Decline:</b> รายได้ลด −10.5% YoY ใน FY2026 และ −10.0% TTM — สร้าง top-line pressure และความไม่แน่นอนในการประเมิน",
+    "<b>Revenue Decline:</b> รายได้ลด −10.5% YoY ใน FY2026 และ −4.3% TTM — สร้าง top-line pressure และความไม่แน่นอนในการประเมิน",
     "<b>Consumer Spending ชะลอ:</b> ในภาวะเศรษฐกิจชะลอ ผู้บริโภคอาจ trade-down จาก premium brands ไป value brands กดดัน volume + pricing power"
   ],
   "extras": [],
   "v2Display": {
     "legDescs": [
-      "D₁ = $4.12 × 1.04 = $4.285; g = 4.0%, r = 8.5% (สมมติฐานของเราเอง — ปันผล $4.12/ปี จาก StockAnalysis, payout ~39% ของ GAAP EPS จึงมีที่ว่างโตแต่เราใช้ g อนุรักษ์) → V = $4.285 / (0.085−0.04) · ค่านี้ต่ำเพราะ r−g แคบและเป็นวิธีที่อ่อนไหวต่อสมมติฐาน",
-      "FCF TTM $1,834M (StockAnalysis · เป็น FCF หลังดอกเบี้ย จึงคิดเป็นมูลค่า equity โดยตรง ไม่หักหนี้ซ้ำ) โต 3%/ปี 5 ปี: Y1 1,889 · Y2 1,946 · Y3 2,004 · Y4 2,064 · Y5 2,126 ($M) · r = 8.5%, g ปลาย = 2.0% (สมมติฐานของเราเอง) → TV = 2,126×1.02/(0.085−0.02) = $33,364M · PV(FCF 5 ปี) $7,866M + PV(TV) $22,188M = $30,055M (TV = 74% ของรวม) ÷ 170.75M หุ้น"
+      "มัธยฐาน P/E FY2024–FY2026 = 17.1x (20.4x · 17.1x · 13.4x) × Comparable EPS TTM $12.13",
+      "FCF TTM ~$1.84B โต 3%/ปี 5 ปี · r = 8.5%, g ปลาย = 2.0% (สมมติฐานของเราเอง) · FCF หลังดอกเบี้ยจึงไม่หักหนี้ซ้ำ",
+      "ปันผล $4.12/ปี · g = 4%, r = 8.5% · แสดงประกอบ ไม่นับใน FV"
     ],
     "vcells": [
       {
@@ -275,7 +293,7 @@
       },
       {
         "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$169.70 (Buy)"
+        "v": "~$156.17 (Buy)"
       }
     ],
     "s6": [
@@ -284,7 +302,7 @@
         "rows": [
           [
             "EPS ปี 3",
-            "~$9.86"
+            "~$10.48"
           ],
           [
             "P/E ออก",
@@ -301,7 +319,7 @@
         "rows": [
           [
             "EPS ปี 3",
-            "~$11.79"
+            "~$12.52"
           ],
           [
             "P/E ออก",
@@ -318,7 +336,7 @@
         "rows": [
           [
             "EPS ปี 3",
-            "~$13.20"
+            "~$14.02"
           ],
           [
             "P/E ออก",
@@ -332,9 +350,9 @@
       }
     ],
     "targets": [
-      98.64,
-      153.26,
-      211.23
+      104.76,
+      162.76,
+      224.33
     ],
     "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (GAAP diluted TTM) • รวมปันผล",
     "legend": [
@@ -351,16 +369,7 @@
         "swatch": "point"
       }
     ],
-    "fv": 135.6,
-    "fvRange": [
-      95.2,
-      176
-    ],
-    "legValues": [
-      null,
-      176.01
-    ],
-    "footer": "22 กันยายน 2569"
+    "footer": "28 ธันวาคม 2569"
   },
-  "_sig": "sha256:242201de6e537a9d8a7305c16b873bfbfa7c236fc5234037f8d47b3d07c91466"
+  "_sig": "sha256:f747debd55d315acf70f0952e572e3d86c782803422545ed48971e5e5ea7c9e6"
 }
