@@ -12,12 +12,12 @@
       "Media & Entertainment",
       "Theme Parks"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-28",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "Disney Investor Relations"
+      "SEC EDGAR (Disney 8-K)"
     ],
     "themeLegacy": {
       "accent": "#113CCF",
@@ -101,44 +101,70 @@
     }
   },
   "fundamentals": {
-    "dps": 1.5,
-    "bvps": 62.2,
-    "shares": 1726686902,
-    "peAvg5y": 73,
-    "eps": 4.84,
-    "roe": 8,
+    "dps": 2,
+    "bvps": 64.32,
+    "shares": 1708029668,
+    "peAvg5y": 36.4,
+    "eps": 5.63,
+    "roe": 9.1,
     "beta": 1.35,
     "fy": {
-      "period": "FY2025",
-      "netIncome": 12400000000
+      "period": "FY2026",
+      "netIncome": 9899000000
     },
-    "epsForward": 6.92,
-    "epsBasis": "gaap-ttm"
+    "epsForward": 7.63,
+    "epsBasis": "gaap-ttm",
+    "fcf": 10572000000,
+    "netDebt": 41207000000
   },
   "legs": [
     {
       "method": "pe",
-      "label": "P/E Valuation",
+      "label": "P/E มัธยฐานที่วัดได้ (กำไรปรับปรุง)",
+      "family": "market",
       "inputs": {
-        "multiple": 16.2,
-        "multipleSource": "author",
-        "base": "epsForward"
+        "multiple": 19.9,
+        "multipleSource": "median5y",
+        "medianWindow": "FY2022–FY2026",
+        "multipleRange": [
+          18.7,
+          25.1
+        ],
+        "base": "eps"
       },
-      "baseLabel": "FY2026E consensus",
-      "family": "market"
+      "override": {
+        "eps": 6.85,
+        "why": "adj. EPS FY2026 7.02 − ผลสัปดาห์ที่ 53 0.17 = 6.85 (8-K Q4 FY2026)"
+      },
+      "note": "ราคาเฉลี่ยรายปีงบ ÷ adj. EPS: 36.0 / 25.1 / 19.9 / 18.7 / 14.9 เท่า (FY2022–FY2026) มัธยฐาน 19.9"
+    },
+    {
+      "method": "fcfyield",
+      "label": "FCF Yield (กระแสเงินสดอิสระปีหน้า)",
+      "family": "rg",
+      "inputs": {
+        "yield": 7.3
+      },
+      "override": {
+        "fcf": 11000000000,
+        "why": "FCF คาด FY2027 $11B ตาม 8-K Q4 FY2026"
+      },
+      "note": "yield ที่ต้องการ 7.3% = r 11.3% − g 4% · FCF หลังดอกเบี้ย จึงเป็นของผู้ถือหุ้นโดยตรง"
     },
     {
       "method": "pbv",
-      "label": "Justified P/BV",
+      "label": "Justified P/BV (บริบท ไม่นับใน FV)",
+      "role": "context",
+      "family": "rg",
       "inputs": {
         "g": 4,
-        "r": 9
+        "r": 11.3
       },
       "override": {
         "roe": 10,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "why": "ระหว่าง FY2026 (9.1%) และ FY2025 (12.2%)"
       },
-      "family": "rg"
+      "note": "มูลค่าตามบัญชีรวมค่าความนิยมจากการซื้อกิจการ และ ROE GAAP ถูกกดด้วยค่าตัดจำหน่าย จึงใช้เป็นบริบทเท่านั้น"
     }
   ],
   "fvWeights": null,
@@ -162,31 +188,31 @@
     ],
     "custom": [
       {
-        "label": "Disney+ & Hulu Op. Margin",
-        "value": "10.6%",
-        "note": "Q2 FY26 op. income $582M (+88% YoY) — ครั้งแรกทะลุ 2 หลัก",
+        "label": "Adj. EPS FY2026",
+        "value": "$7.02",
+        "note": "ไม่รวมสัปดาห์ที่ 53 = $6.85",
         "tone": "pos"
       },
       {
-        "label": "Experiences Revenue (Q2 FY26)",
-        "value": "$9.49B",
-        "note": "+7% YoY, op. income $2.62B (+5%), margin ~27.6%",
+        "label": "FCF คาด FY2027",
+        "value": "$11B",
+        "note": "ตั้งเป้าซื้อหุ้นคืน $9B",
         "tone": "neu"
       }
     ],
     "notes": {
       "mcap": "คงเหลือ",
-      "pe": "GAAP TTM EPS {{eps}} · fwd FY2026E ~14.8x",
-      "peAvg5y": "มัธยฐาน FY21–25: 160/74/73/36/16x (EPS ปีแรกๆ ต่ำผิดปกติ)",
+      "pe": "GAAP TTM EPS {{eps}} · adj. FY2026 $7.02",
+      "peAvg5y": "มัธยฐาน FY22–26 ฐาน GAAP (บิดจากปีที่กำไรต่ำ) · ฐาน adj. = 19.9x",
       "pbv": "BVPS ~$62.2",
-      "netIncomeFy": "EPS diluted $6.85 (มีรายการพิเศษ) · TTM NI ~$8.6B",
-      "eps": "diluted TTM (Yahoo $4.85 / StockAnalysis {{eps}})",
+      "netIncomeFy": "EPS diluted GAAP $5.63",
+      "eps": "diluted GAAP FY2026",
       "bvps": "= ราคา/P/BV",
-      "roe": "TTM · FY2025 ~12.2% · ROE ผันผวนตามรายการพิเศษ",
-      "yield": "$0.75×2 = {{dps}}/ปี (semi-annual)",
+      "roe": "FY2026 · FY2025 12.2%",
+      "yield": "ประกาศ FY2027 $1×2 = {{dps}}/ปี",
       "beta": "ผันผวนกว่าตลาดเฉลี่ย"
     },
-    "hint": "งบ TTM ล่าสุด (StockAnalysis) · FY2025 ปิด ก.ย. 2568"
+    "hint": "งบ FY2026 ปิด 3 ต.ค. 2569 (StockAnalysis · SEC)"
   },
   "scenarios": {
     "years": 3,
@@ -198,143 +224,66 @@
       {
         "growth": 0,
         "exitMultiple": 13,
-        "divCum": 3.75,
+        "divCum": 6,
         "desc": "ESPN/linear TV ฉุด กำไรทรงตัว, multiple บีบแคบ"
       },
       {
         "growth": 8,
         "exitMultiple": 16,
-        "divCum": 4.73,
+        "divCum": 6.3,
         "desc": "Streaming margin ขยายต่อเนื่อง, Parks เติบโตมั่นคง"
       },
       {
         "growth": 14,
         "exitMultiple": 18,
-        "divCum": 5.18,
-        "desc": "ESPN DTC ประสบความสำเร็จ, Epic Universe/parks ขยายตัวแรง, re-rating"
+        "divCum": 6.62,
+        "desc": "ESPN DTC ประสบความสำเร็จ, สวนสนุกและเรือสำราญขยายตัวแรง, ตลาดให้ตัวคูณสูงขึ้น"
       }
     ],
     "exitDp": 0,
     "baseOverride": {
-      "value": 6.92,
-      "why": "EPS ฐานฉากที่ผู้เขียนใช้"
+      "value": 6.85,
+      "why": "adj. EPS FY2026 ไม่รวมสัปดาห์ที่ 53"
     },
-    "note": "Bear case สะท้อนความเสี่ยง linear TV decline เร่งตัวและ ESPN DTC ไม่ทำกำไรตามคาด • Base case ยึดแนวโน้ม streaming margin ที่เพิ่งทะลุ 10% ให้ขยายต่อแบบค่อยเป็นค่อยไป • Bull case อิงว่า Parks ขยายกำลังผลิต (Epic Universe JV, cruise ships ใหม่) บวกกับ ESPN DTC scale ได้จริงหนุน re-rating P/E กลับสู่ระดับก่อน COVID"
+    "note": "Bear: linear TV ถดถอยเร่งตัวและ ESPN DTC ไม่ทำกำไรตามคาด • Base: กำไรปรับปรุงโต 8%/ปี ต่ำกว่าที่บริษัทคาดสำหรับ FY2027 (โตสองหลัก) • Bull: สวนสนุก เรือสำราญ และ streaming โตพร้อมกัน"
   },
   "analyst": {
-    "target": 127.22,
-    "n": null,
-    "rating": "Strong Buy",
+    "target": 139.9,
+    "n": 32,
+    "rating": "Buy",
     "asOf": null
   },
   "prose": {
-    "chart": "กรอบ 52 สัปดาห์อยู่ที่ $92.19 – $117.09 ราคาถูกกดดันจากความกังวลเรื่อง linear TV decline, ต้นทุนลงทุน ESPN DTC และแรงกดดันจาก cord-cutting ก่อนฟื้นตัวช่วงหลัง โดยราคาปัจจุบัน {{px}} อยู่ต่ำกว่าจุดเริ่มต้นกราฟรอบปี ผลประกอบการ Q2 FY2026 (พ.ค. 2569) แสดงให้เห็นว่าธุรกิจ streaming เริ่มทำกำไรจริงจัง (op. margin ทะลุ 10% ครั้งแรก) และ Experiences ยังเติบโตต่อเนื่อง",
-    "valuation": "FV = เฉลี่ยของ 2 ตระกูลอิสระ (P/E บนกำไรคาดการณ์ · Justified P/BV) — ตัดขา EV/EBITDA เดิมออกเพราะตรวจ EBITDA/ตัวคูณย้อนกลับไม่ได้ และไม่ใช้เป้านักวิเคราะห์ ({{analyst.target}}) เป็นขา (ใช้เป็นบริบทเท่านั้น) · P/E ให้ค่าสูงกว่าเพราะสะท้อนการฟื้นตัวของกำไร ขณะที่ Justified P/BV ต่ำกว่าเพราะ ROE ปัจจุบันยังต่ำ — FV เฉลี่ย {{fv}} จึงเป็นค่ากลางที่ระมัดระวังเผื่อความไม่แน่นอนของ ESPN และ linear TV",
-    "gauge": "ราคาปัจจุบัน {{px}} อยู่สูงกว่ามูลค่าเหมาะสมเล็กน้อย (MOS {{mos}}) แต่ต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ ({{analyst.target}}, Strong Buy จาก 31 สำนัก) พอสมควร สะท้อนว่านักวิเคราะห์มองกำไรอนาคตสูงกว่า FV ที่ยึดตัวคูณวัดจริงและ ROE ปานกลาง ยังไม่ถึงโซน deep value (MOS 20–30%)",
-    "mos": "MOS ติดลบเล็กน้อย — ราคาสูงกว่ามูลค่าเหมาะสมเล็กน้อย ยังไม่มีส่วนเผื่อความปลอดภัย แนะนำรอจังหวะย่อ",
-    "verdictHeadline": "DIS: Turnaround กำลังเป็นรูปเป็นร่าง แต่ยังไม่ใช่ deep value",
-    "verdictBody": "Disney ผ่านจุดเปลี่ยนสำคัญในปี 2569 — ธุรกิจ streaming (Disney+/Hulu) ทำกำไรจริงจังเป็นครั้งแรกด้วย op. margin ทะลุ 10% ขณะที่ Experiences (Parks, Cruise, Resorts) ยังคงเป็นเครื่องจักรทำเงินหลักที่แข็งแกร่งต่อเนื่อง อย่างไรก็ตาม ราคาหุ้นอ่อนตัวในรอบปี จากความกังวลเรื่อง linear TV decline และความไม่แน่นอนของ ESPN (spinoff ถูกพับไปแต่ยังไม่นิ่ง) ที่ระดับราคาปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}} ส่วนต่างจากราคาคือ {{mos}} ซึ่งยังไม่ใช่จุดเข้าที่มี safety margin แต่นักวิเคราะห์ยังตั้งเป้าเฉลี่ยสูงกว่าราคาปัจจุบัน",
-    "strategy": "เหมาะกับการทยอยสะสม (DCA) มากกว่าซื้อทีเดียวที่ราคานี้ — รอราคาย่อลงมาโซน {{mos20}} (MOS 20%+) จะให้ margin of safety ที่น่าสนใจกว่า ติดตามผลประกอบการ streaming margin ต่อเนื่องและความชัดเจนของกลยุทธ์ ESPN เป็นตัวชี้วัดสำคัญ",
-    "disclaimerSources": "ข้อมูลจาก Yahoo Finance, StockAnalysis.com (งบ TTM/FY2025, เป้านักวิเคราะห์), Disney Investor Relations (Q2 FY2026 earnings), Variety, Cord Cutters News"
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} ณ {{priceDate}} อยู่ใกล้กรอบบน ปีงบ FY2026 บริษัทรายงานกำไรปรับปรุง $7.02 ต่อหุ้น และคาดว่า FY2027 จะโตเป็นสองหลัก (ไม่รวมสัปดาห์ที่ 53)",
+    "valuation": "FV {{fv}} = เฉลี่ย 2 วิธี: P/E มัธยฐาน 5 ปีฐานกำไรปรับปรุง {{leg1.multiple}} ({{leg1}}) และ FCF คาด FY2027 ที่ yield 7.3% ({{leg2}}) • Justified P/BV ให้เพียง {{leg3}} จึงแสดงเป็นบริบทเท่านั้น เพราะมูลค่าตามบัญชีบิดจากการซื้อกิจการ • สองวิธีห่างกันมาก FV จึงไวต่อการเลือกวิธี • ตัวคูณ P/E มีประวัติเพียง 5 ปี (ช่วง 14.9–36.0 เท่า) • ไม่ใช้เป้านักวิเคราะห์ ({{analyst.target}}) เป็นขา",
+    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสมเฉลี่ย {{fv}} แต่ใกล้เคียงขา P/E ({{leg1}}) ความต่างมาจากขากระแสเงินสดที่ให้ค่าต่ำกว่า",
+    "mos": "MOS {{mos}} ยังไม่มีส่วนเผื่อความปลอดภัย จุดที่มีส่วนเผื่อ 20% คือ {{mos20}}",
+    "verdictHeadline": "DIS: กำไรฟื้นชัด แต่ราคารับข่าวดีไปมากแล้ว",
+    "verdictBody": "Disney ปิด FY2026 ด้วยกำไรปรับปรุง $7.02 ต่อหุ้น และตั้งเป้าโตสองหลักใน FY2027 พร้อม FCF $11B และซื้อหุ้นคืน $9B จุดที่ยังไม่แน่นอนคือ linear TV ที่ถดถอยและกลยุทธ์ ESPN ราคา {{px}} เทียบมูลค่าเหมาะสม {{fv}} ส่วนต่างคือ {{mos}} จึงยังไม่มี safety margin ความไม่แน่นอนหลักคือวิธีประเมินต่างกันให้ค่าห่างกันมาก",
+    "strategy": "ยังไม่ใช่จุดเข้าที่มีส่วนเผื่อ รอโซน {{mos20}} (MOS 20%) ติดตามกำไร streaming, FCF จริงเทียบกับที่คาด และความชัดเจนของ ESPN",
+    "disclaimerSources": "ราคา ณ {{priceDate}} จาก Yahoo Finance และ StockAnalysis.com · กำไรปรับปรุง FY2022–FY2026, FCF คาดการณ์ และปันผลจาก Disney 8-K (SEC EDGAR)"
   },
   "text": {
     "valHint": "เฉลี่ย 2 ตระกูลสมมติฐาน",
-    "chartHint": "ต.ค. 2568 – ก.ย. 2569 (รายเดือน)"
+    "chartHint": "รายเดือน ย้อนหลังราว 1 ปี"
   },
   "catalysts": [
     "<b>Streaming กำไรครั้งแรก:</b> Disney+/Hulu op. margin ทะลุ 10.6% ใน Q2 FY26 (op. income +88% YoY) หลังขึ้นราคาสมาชิกและลด content spend ที่ไม่จำเป็น",
     "<b>Parks & Experiences แข็งแกร่งต่อเนื่อง:</b> revenue/op. income ทำสถิติใหม่ต่อเนื่องหลายไตรมาส หนุนจาก guest spending และ cruise ships ใหม่",
     "<b>ESPN DTC สร้างรายได้ใหม่:</b> เปิดตัว Aug 2025 พร้อมแพ็กราคา $29.99–$299.99/ปี, ร่วมมือ NFL — โอกาสสร้าง ARPU สูงขึ้นแทน cable bundle เดิม",
     "<b>IP franchise แข็งแกร่งระดับโลก:</b> Marvel, Star Wars, Pixar, Disney Princess ยังเป็น moat หลักสำหรับ content + merchandise + parks synergy",
-    "<b>คืนเงินผู้ถือหุ้น:</b> ปันผลเพิ่มเป็น {{dps}}/ปี (2569) + buyback program ต่อเนื่องหลังลดหนี้ลงมาก"
+    "<b>คืนเงินผู้ถือหุ้น:</b> ปันผล {{dps}}/ปี (FY2027) และตั้งเป้าซื้อหุ้นคืน $9B",
+    "<b>ขายสินทรัพย์นอกแกน:</b> ประกาศขายหุ้น A+E Global Media 50% ให้ Hearst มูลค่ามากกว่า $1B ตามรายงานข่าว"
   ],
   "risks": [
     "<b>Linear TV ยังลดลงต่อเนื่อง:</b> cord-cutting กดดัน ABC/cable networks รายได้และกำไรลดลงเรื่อยๆ ชดเชยด้วย streaming ได้ไม่เต็มที่",
-    "<b>ESPN ความไม่แน่นอนสูง:</b> spinoff ถูกพับไปแล้ว (เม.ย. 2569) แต่ผู้บริหารใหม่อาจ \"revisit\" ได้ทุกเมื่อ — กลยุทธ์ระยะยาวยังไม่นิ่ง",
+    "<b>ESPN ความไม่แน่นอนสูง:</b> กลยุทธ์ระยะยาวของ ESPN และรายได้จากบริการ streaming ตรงยังต้องพิสูจน์",
     "<b>แข่งขัน streaming รุนแรง:</b> Netflix, Amazon, Warner Bros. Discovery แย่งชิง content cost และผู้ชม กดดัน margin ระยะยาว",
     "<b>Regulatory scrutiny:</b> FCC ตรวจสอบใบอนุญาต ABC broadcast อาจกระทบต้นทุน/ใบอนุญาตออกอากาศ",
-    "<b>Leverage และ capex สูง:</b> การลงทุน Parks ขยายตัว (Epic Universe JV, cruise) + เนื้อหาใหม่ต้องใช้เงินทุนมาก อาจกดดัน FCF ระยะสั้น"
+    "<b>Leverage และ capex สูง:</b> การลงทุนสวนสนุก เรือสำราญ และเนื้อหาใหม่ใช้เงินทุนมาก อาจทำให้ FCF ต่ำกว่าที่คาด"
   ],
   "extras": [],
   "v2Display": {
-    "legDescs": [
-      "EPS $6.92 (FY2026E, consensus StockAnalysis) × P/E 16.2x (วัดจริง FY2025: ราคาเฉลี่ย 12 เดือน $110.88 ÷ EPS $6.85; ไม่ใช้มัธยฐาน 73x เพราะมาจากปีที่กำไรต่ำผิดปกติ)",
-      "P/BV เหมาะสม = (ROE 10.0% − g 4.0%)/(r 9.0% − g 4.0%) ≈ 1.20 × BVPS $62.2 (ROE 10% = กลางระหว่าง TTM 8.0% กับ FY2025 12.2%)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$127.22 (Strong Buy)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$6.92"
-          ],
-          [
-            "P/E ออก",
-            "13x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$3.75"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +8%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$8.72"
-          ],
-          [
-            "P/E ออก",
-            "16x"
-          ],
-          [
-            "ปันผลรวมสามปี",
-            "~$4.73"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +14%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$10.25"
-          ],
-          [
-            "P/E ออก",
-            "18x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$5.18"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      89.96,
-      139.48,
-      184.53
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} • รวมปันผล",
     "legend": [
       {
         "text": "ราคา DIS",
@@ -350,5 +299,5 @@
       }
     ]
   },
-  "_sig": "sha256:b7e254077a5e5e366a9466c43e82377e6ded35f460f0d56df76a41962bab3f15"
+  "_sig": "sha256:77776a2f40099e7d0e7659a898ff6e30f94a964bfeb7a8fe57e1f592478400e8"
 }
