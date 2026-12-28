@@ -13,7 +13,7 @@ module.exports = function medianTest(ok) {
   const closes = [];
   for (let y = 2018; y <= 2026; y++) for (let m = 1; m <= 12; m++) closes.push({ t: Date.UTC(y, m - 1, 15), c: 100 });
   closes.currency = 'USD';
-  const deps = { fetchFinPage: async () => page, monthlyCloses: async () => closes, statementCurrency: async () => 'USD', finRow: (p, keys) => finRowStub[keys[0]] || null };
+  const deps = { fetchFinPage: async () => page, monthlyCloses: async () => closes, statementCurrency: async () => 'USD', finRow: (p, keys) => finRowStub[keys[0]] || null, fetchAdrRatio: async () => ({ ratio: 1 }) };
   // ราคาเพนนี (BATS.L) ต้องกลายเป็นปอนด์ก่อนหารกำไร — 29 ธ.ค. 69 ได้ P/E 1,056x แล้วถูกตัดทุกปี
   const realFetch = global.fetch, chart = (currency) => async () => ({ ok: true, json: async () => ({ chart: { result: [{ meta: { currency }, timestamp: closes.map((x) => x.t / 1000), indicators: { quote: [{ close: closes.map(() => 3685) }] } }] } }) });
   const pence = async () => {
@@ -50,5 +50,20 @@ module.exports = function medianTest(ok) {
     const FF = require('../tools/fetch-fundamentals.js');
     ok(r.fyYears === FF.fyEpsCountFromArrays(['TTM', fy(2025), fy(2024), fy(2023), fy(2022)], [5, 5, 4, '-', 3]),
       'open-item #32: median-multiples.js ใช้ fyEpsCountFromArrays ตัวเดียวกับ fetch-fundamentals.js เป๊ะ — กันสองเครื่องมือดริฟท์กันอีก');
+    // SHEL 29 ธ.ค. 69: ราคาต่อ ADR ÷ EPS ต่อหุ้นสามัญ ได้ P/E สองเท่าของจริง
+    const A = MM.adrRatio, shel = { quoteEps: 11.04, tableEps: 5.74, tableShares: 5697e6, sharesOut: 2864748765 };
+    ok(A(shel).ratio === 2, 'adrRatio: SHEL 1 ADR = 2 หุ้น');
+    ok(A({ ...shel, quoteEps: 5.74, sharesOut: 5600e6 }).ratio === 1 && A({ ...shel, sharesOut: 5600e6 }).ratio === 1 && A({ ...shel, quoteEps: -1 }).ratio === 1, 'adrRatio: หุ้นปกติ · หลักฐานทางเดียว · ขาดทุน → ไม่ปรับ');
+    ok(/ไม่มี EPS บวก/.test(A({ ...shel, quoteEps: -1 }).unchecked), 'adrRatio: หุ้นต่างกันแต่ขาดทุน → เตือน ไม่เงียบ');
+    ok(A({ ...shel, quoteEps: 5.74 * 3 }).ratio === null, 'adrRatio: สองทางขัดกัน → null');
+    return MM.oneSymbol('SHEL', false, { ...deps, fetchAdrRatio: async () => A(shel) });
+  }).then((r) => {
+    ok(Math.abs(r.median - 12.5) < 1e-9 && /1 ADR = 2/.test(MM.report(r)), 'oneSymbol: EPS คูณอัตรา ADR → มัธยฐาน 25x เหลือ 12.5x');
+    return MM.oneSymbol('SHEL', false, { ...deps, fetchAdrRatio: async () => ({ ratio: null, e: 3, s: 2 }) });
+  }).then((r) => {
+    ok(r.median == null && /คนละหน่วยหุ้น/.test(MM.report(r)) && !/★ มัธยฐาน/.test(MM.report(r)), 'oneSymbol: หาอัตรา ADR ไม่ได้ → ไม่ให้มัธยฐาน');
+    return MM.oneSymbol('SHEL:SHEL.L', false, { ...deps, fetchAdrRatio: async () => { throw new Error('ห้ามเรียก'); } });
+  }).then((r) => {
+    ok(Math.abs(r.median - 25) < 1e-9, 'oneSymbol: ระบุกระดานท้องถิ่นเอง → ไม่ปรับ ADR');
   });
 };
