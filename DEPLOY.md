@@ -50,7 +50,7 @@ https://gaohoon.com/GOOGL       → ได้เหมือนกัน (clean 
 
 ```bash
 npm run build      # หรือ: node build.js
-open dist/index.html
+npm run dev        # เปิดดูในเครื่อง (ลิงก์เป็น /<SYM> จึงต้องมีเซิร์ฟเวอร์)
 ```
 
 ไม่ต้องติดตั้ง dependency ใด ๆ (ใช้แค่ Node.js ≥ 20.19)

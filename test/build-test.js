@@ -391,6 +391,47 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(!lite || lite.tags.length >= 1, 'reports.json: LITE มี tag อย่างน้อย 1 ตัว');
 }
 
+// ── ลิงก์ภายใน (29 ธ.ค. 2569): หุ้นที่เกี่ยวข้อง + description + gate checkInternalLinks ──
+{
+  const SL = require('../tools/site-links.js');
+  const L = [
+    { symbol: 'AAA', market: 'US', tags: ['small', 'big'] }, { symbol: 'BBB', market: 'US', tags: ['small'] },
+    { symbol: 'CCC', market: 'TH', tags: ['big'] }, { symbol: 'DDD', market: 'US', tags: ['big'] }, { symbol: 'EEE', market: 'US', tags: ['big'] },
+    { symbol: 'FFF', market: 'TH', tags: [] },
+  ];
+  const m = SL.relatedStocks(L);
+  ok(m.get('AAA')[0] === 'BBB', 'relatedStocks: แท็กกลุ่มเล็กมาก่อนแท็กกลุ่มใหญ่');
+  ok(m.get('AAA').indexOf('DDD') < m.get('AAA').indexOf('CCC'), 'relatedStocks: คะแนนเท่ากัน ตลาดเดียวกันมาก่อน');
+  ok(m.get('FFF').join() === 'CCC', 'relatedStocks: ไม่มีแท็กก็ยังได้ตัวถัดไปในตลาดเดียวกัน (วนรอบ)');
+  ok(L.every((r) => !m.get(r.symbol).includes(r.symbol) && new Set(m.get(r.symbol)).size === m.get(r.symbol).length), 'relatedStocks: ไม่ลิงก์หาตัวเอง ไม่ซ้ำ');
+  ok(L.every((r) => L.some((o) => m.get(o.symbol).includes(r.symbol))), 'relatedStocks: ทุกตัวมีลิงก์เข้าอย่างน้อย 1');
+  ok(SL.relatedStocks([L[0]]).get('AAA').length === 0, 'relatedStocks: มีหุ้นเดียว → ว่าง ไม่พัง');
+
+  const page = '<html><head><title>t</title></head><body><footer>x</footer></body></html>';
+  const all = { href: '/all/us', label: 'หุ้นสหรัฐทั้งหมด' };
+  const h = b.injectRelatedStocks(page, [{ symbol: 'BBB', name: 'B & Co (BBB)' }], all);
+  ok(h.includes('<a href="/BBB"><b>BBB</b> B &amp; Co</a>') && h.includes('href="/all/us"') && h.indexOf('relstk"') < h.indexOf('<footer>'), 'injectRelatedStocks: ลิงก์ /<SYM> escape ชื่อ วางก่อน footer');
+  ok(b.injectRelatedStocks(h, [{ symbol: 'BBB', name: 'B' }], all) === h, 'injectRelatedStocks: เรียกซ้ำไม่เพิ่ม');
+  const sm = b.injectShareMeta(page, { symbol: 'BBB', name: 'B Co (BBB)', title: 't', updated: '2026-01-01' });
+  ok(!sm.includes('(BBB) (BBB)') && sm.includes('B Co (BBB)'), 'injectShareMeta: description ไม่ใส่ชื่อย่อซ้ำ');
+
+  const CS = require('./check-site.js'), F = require('fs'), P = require('path');
+  const tmp = F.mkdtempSync(P.join(require('os').tmpdir(), 'links-'));
+  const put = (f, s) => { F.mkdirSync(P.dirname(P.join(tmp, f)), { recursive: true }); F.writeFileSync(P.join(tmp, f), s); };
+  const good = () => {
+    put('index.html', '<a href="/AAA">a</a>'); put('sitemap.xml', '<loc>https://gaohoon.com/all/us</loc>');
+    put('all/us.html', '<a href="/AAA">a</a><a href="/BBB">b</a>'); put('AAA.html', '<a href="/BBB">b</a>'); put('BBB.html', '<a href="/AAA">a</a>');
+  };
+  const errs = () => CS.checkInternalLinks(tmp, ['AAA', 'BBB']).errors.join('\n');
+  good(); ok(errs() === '', 'checkInternalLinks: โครงถูก → ผ่าน');
+  put('index.html', '<a class="card" href="./AAA.html">a</a>'); ok(/ลงท้าย \.html/.test(errs()), 'checkInternalLinks: จับลิงก์ .html');
+  good(); put('all/us.html', '<a href="/AAA">a</a><template><a href="/BBB">b</a></template>'); ok(/BBB: ไม่อยู่ในหน้ารายชื่อ/.test(errs()), 'checkInternalLinks: ลิงก์ใน <template> ไม่นับ');
+  good(); put('AAA.html', '<p>x</p>'); ok(/AAA: ไม่มีลิงก์ไป/.test(errs()) && /BBB: ไม่มีรายงานอื่นลิงก์มา/.test(errs()), 'checkInternalLinks: จับรายงานที่ขาดลิงก์');
+  good(); put('sitemap.xml', ''); ok(/ไม่อยู่ใน sitemap/.test(errs()), 'checkInternalLinks: หน้ารายชื่อต้องอยู่ใน sitemap');
+  good(); put('index.html', 'x'.repeat(2000001)); ok(/Googlebot/.test(errs()), 'checkInternalLinks: หน้าแรกเกิน 2 MB → error');
+  F.rmSync(tmp, { recursive: true, force: true });
+}
+
 // ── filterQueryString ต้องถูกฝัง (String(fn)) ลง dist/index.html จริง ไม่ใช่แค่มีอยู่ใน tag-lib.js ──
 {
   const fs = require('fs'), path = require('path');

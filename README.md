@@ -44,10 +44,10 @@ git clone https://github.com/iam1412/stock-analysis.git
 cd stock-analysis
 git config core.hooksPath .githooks   # ตรวจอัตโนมัติก่อน push ตั้งครั้งเดียว
 npm run build                         # สร้างเว็บลง dist/
-open dist/index.html                  # macOS · ระบบอื่นเปิดไฟล์นี้ในเบราว์เซอร์
+npm install && npm run dev            # เปิดดูในเครื่อง พร้อมตัวนับ โหวต และกราฟ
 ```
 
-ถ้าต้องทดสอบตัวนับ โหวต หรือกราฟแท่งเทียน ให้ใช้ `npm install && npm run dev`
+เปิด `dist/index.html` ตรงๆ ดูหน้าแรกได้ แต่กดลิงก์ไปรายงานไม่ได้ เพราะลิงก์เป็นแบบ `/AAPL` เหมือนบนเว็บจริง
 
 ## เพิ่มหุ้นใหม่
 
