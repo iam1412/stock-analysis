@@ -413,7 +413,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(h.includes('<a href="/BBB"><b>BBB</b> B &amp; Co</a>') && h.includes('href="/all/us"') && h.indexOf('relstk"') < h.indexOf('<footer>'), 'injectRelatedStocks: ลิงก์ /<SYM> escape ชื่อ วางก่อน footer');
   ok(b.injectRelatedStocks(h, [{ symbol: 'BBB', name: 'B' }], all) === h, 'injectRelatedStocks: เรียกซ้ำไม่เพิ่ม');
   const sm = b.injectShareMeta(page, { symbol: 'BBB', name: 'B Co (BBB)', title: 't', updated: '2026-01-01' });
-  ok(sm.includes('<title>หุ้น BBB B Co: มูลค่าเหมาะสม จุดเข้าซื้อ | กาวหุ้น</title>') && (sm.match(/<title>/g) || []).length === 1, 'injectShareMeta: แทน title เดิม ชื่อย่อไม่ซ้ำ');
+  ok(sm.includes('<title>วิเคราะห์หุ้น BBB B Co: มูลค่าเหมาะสม จุดเข้าซื้อ | กาวหุ้น</title>') && (sm.match(/<title>/g) || []).length === 1, 'injectShareMeta: แทน title เดิม ชื่อย่อไม่ซ้ำ');
 
   const CS = require('./check-site.js'), F = require('fs'), P = require('path');
   const tmp = F.mkdtempSync(P.join(require('os').tmpdir(), 'links-'));
@@ -570,6 +570,16 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(S.reportDesc(a).indexOf('฿100.00') < S.reportDesc(a).indexOf('ธุรกิจตัวอย่าง'), 'reportDesc: ตัวเลขมาก่อนคำโปรย');
   const qa = S.quickAnswers(a).map((x) => x.join(' ')).join('\n');
   ok(/ต่ำกว่ามูลค่า 20%/.test(qa) && /฿80\.00 และ 30% คือไม่เกิน ฿70\.00/.test(qa) && /อยู่ในระดับ 20% แล้ว/.test(qa) && S.quickAnswers(d).length === 0, 'quickAnswers: เลขตรงสูตร MOS · หุ้นมีดีลไม่ตอบแทน');
+  ok(S.reportTitle({ symbol: 'META', name: 'Meta Platforms, Inc. (META)' }) === 'วิเคราะห์หุ้น META Platforms: มูลค่าเหมาะสม จุดเข้าซื้อ | กาวหุ้น' && S.reportTitle({ symbol: 'EBAY', name: 'eBay Inc. (EBAY)' }).startsWith('วิเคราะห์หุ้น EBAY:'), 'reportTitle: ชื่อย่อตัวใหญ่เสมอ ตัดคำนิติบุคคล');
+  ok(S.width(S.reportTitle({ symbol: 'EXPD', name: 'Expeditors International of Washington, Inc. (EXPD)' })) <= S.TITLE_MAX && !/ of:/.test(S.reportTitle({ symbol: 'EXPD', name: 'Expeditors International of Washington, Inc. (EXPD)' })), 'reportTitle: ชื่อยาวไม่เกินที่ Google แสดง ไม่ค้างคำเชื่อม');
+  const more = { fin: 'มีรายได้ 1 ล้านบาท', risks: ['ก', 'ข'], ranks: [{ href: '/rank/x', label: 'อันดับ X', at: 2 }] }, qh = S.qaHtml(a, null, more);
+  ok(/ทำธุรกิจอะไร/.test(qh) && /มีรายได้ 1 ล้านบาท/.test(qh) && /2 เรื่องหลัก: ก · ข/.test(qh) && /<a href="\/rank\/x">อันดับ X<\/a> อันดับ 2/.test(qh) && S.qaHtml(d, null, { ...more, ranks: [] }) === '', 'qaHtml: ธุรกิจ งบ ความเสี่ยง อันดับ · หุ้นมีดีลไม่มีคำตอบ');
+  const fy = (revs, ni = 1) => ({ cur: 'THB', at: '2026-01-01', fy: revs.map((rev, i) => ({ end: `${2025 - i}-12-31`, rev: rev * 1e6, ni: ni * 1e6 })) });
+  ok(S.growthOf(fy([800, 400, 200, 100])) === 100 && S.growthOf(fy([800, 400, 200])) === null && S.growthOf(fy([800, 400, 200, 100], -1)) === null, 'growthOf: ค่าเฉลี่ยทบต้น ต้องมี 4 งวดและมีกำไรปีล่าสุด');
+  const fl = require('../tools/report-view.js').finLine;
+  ok(/ธ\.ค\. 2025 มีรายได้ 800\.0 ล้านบาท เพิ่มขึ้น 100\.0% จากปีก่อน/.test(fl(fy([800, 400, 200]))) && /ขาดทุนสุทธิ 1\.0 ล้านบาท/.test(fl(fy([800, 400, 200], -1))) && fl(null) === '', 'finLine: เลขเทียบปีก่อน ขาดทุน ไม่มีงบ');
+  const combo = [1, 2, 3, 4, 5, 6].map((i) => mk('V' + i, 'V' + i + ' Co', { market: 'TH', mos: i === 1 ? 5 : 20 + i, dividendYield: 3 + i, roe: 20 })), cp = S.rankPages(combo);
+  ok(cp.find((p) => p.slug === 'th-value-dividend').items.length === 5 && cp.find((p) => p.slug === 'th-value-high-roe').items[0].symbol === 'V6' && !cp.some((p) => p.slug.endsWith('growth')), 'rankPages: รายชื่อสองเงื่อนไขต้องผ่านทั้งคู่');
   const th = { label: 'ธีม', href: '/tag/x', members: rs };
   ok(/สูงกว่าค่ากลาง.*ที่ 4 เท่า \(5 ตัว/.test(S.peerLine(a, th)) && S.peerLine(rs[1], { ...th, members: rs.slice(0, 4) }) === '', 'peerLine: ไม่นับตัวเอง/ตัวขาดทุน น้อยกว่า 3 ตัวไม่สรุป');
   const rel = b.injectRelatedStocks('<html><head></head><body><footer>x</footer></body></html>', [{ ...rs[1], tags: ['x'] }, { ...rs[2], tags: [] }], { href: '/all/th', label: 'ไทย' }, { self: { ...a, tags: ['x'] }, theme: th });

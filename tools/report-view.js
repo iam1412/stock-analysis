@@ -178,6 +178,19 @@ function finTable(fin, { symbol, category } = {}) {
     `<p class="src">หน่วย: ${unit}${CUR_TH[fin.cur] || ' ' + esc(fin.cur)} · ตัวเลขเล็กคือการเติบโตจากปีก่อน · ตามงบที่รายงานจาก StockAnalysis (ดึง ${thDate(fin.at)}) อาจต่างจากตัวเลขปรับปรุงที่ใช้ในบทวิเคราะห์</p></div>`;
 }
 
+/** ประโยคสรุปงบปีล่าสุดสำหรับ "ตอบสั้น" — ชุดตัวเลขและเงื่อนไขเทียบปีเดียวกับ finTable */
+function finLine(fin) {
+  if (!fin || !Array.isArray(fin.fy) || fin.fy.length < 3 || !fin.cur) return '';
+  const [x, p, q] = fin.fy, gap = (a, b) => { const d = (Date.parse(a.end) - Date.parse(b.end)) / 864e5; return d > 330 && d < 400; };
+  if (x.ni == null) return ''; // รายได้ว่างได้ (ประกัน REIT) ⇒ พูดเฉพาะกำไร
+  const same = gap(x, p) && gap(p, q), cur = CUR_TH[fin.cur] || ' ' + fin.cur;
+  const max = Math.max(...fin.fy.map((y) => Math.max(Math.abs(y.rev || 0), Math.abs(y.ni || 0)))), [div, unit] = max >= 1e11 ? [1e9, 'พันล้าน'] : [1e6, 'ล้าน'], dec = max / div >= 1000 ? 0 : 1; // หน่วยเดียวกับตาราง
+  const f = (v) => (Math.abs(v) / div).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + ' ' + unit + cur;
+  const g = (a, b) => { if (!same || !(a > 0) || !(b > 0)) return ''; const c = (a / b - 1) * 100; return c > 300 ? ' เพิ่มขึ้นหลายเท่าจากปีก่อน' : Math.abs(c) < 0.05 ? ' เท่ากับปีก่อน' : ` ${c > 0 ? 'เพิ่มขึ้น' : 'ลดลง'} ${Math.abs(c).toFixed(1)}% จากปีก่อน`; };
+  const turn = same && p.ni != null && x.ni > 0 && p.ni < 0 ? ' พลิกจากที่ขาดทุนในปีก่อน' : same && x.ni < 0 && p.ni > 0 ? ' จากที่มีกำไรในปีก่อน' : '';
+  return `รอบปีที่สิ้นสุด ${thMonth(x.end)} ${x.rev > 0 ? `มีรายได้ ${f(x.rev)}${g(x.rev, p.rev)} และ` : 'มี'}${x.ni < 0 ? 'ขาดทุนสุทธิ' : 'กำไรสุทธิ'} ${f(x.ni)}${g(x.ni, p.ni)}${turn}`;
+}
+
 // ── คำไทยนำศัพท์ ───────────────────────────────────────────────────
 const LABELS = {
   'Market Cap': 'มูลค่าบริษัท (Market Cap)', 'P/E (TTM)': 'ราคาต่อกำไร (P/E)', 'EPS (TTM)': 'กำไรต่อหุ้น 12 เดือน (EPS)', 'รายได้ TTM': 'รายได้ 12 เดือนล่าสุด', 'กำไรสุทธิ TTM': 'กำไรสุทธิ 12 เดือนล่าสุด',
@@ -251,4 +264,4 @@ function enhance(html, ctx) {
   return bi < 0 ? html : html.slice(0, bi) + TIP_JS + '\n' + html.slice(bi);
 }
 
-module.exports = { enhance, splitPoints, noteHtml, finTable, summaryBox, contradicts, glossary, thaiLabels, brief, LABELS, TERMS, thDate };
+module.exports = { finLine, enhance, splitPoints, noteHtml, finTable, summaryBox, contradicts, glossary, thaiLabels, brief, LABELS, TERMS, thDate };
