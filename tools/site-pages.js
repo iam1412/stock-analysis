@@ -705,7 +705,31 @@ const PAGE_CSS = `
   .slist td:nth-child(2){min-width:0}
   .slist td:first-child{min-width:170px}
   .gsec .slist{margin-top:12px}
-  @media(max-width:560px){.rwrap .rtab{font-size:13px}.rtab th,.rtab td{padding:10px 4px}.rtab th{font-size:12px}.rtab tr>:first-child{padding-left:12px}.rtab tr>:last-child{padding-right:10px}.rtab .num,.rtab th.num button{white-space:normal}.rtab td.num{white-space:nowrap}.rtab th.num{min-width:36px}.slist td:first-child{min-width:86px;overflow-wrap:anywhere}.slist tr>:first-child{position:sticky;left:0;background:var(--card)}.rtab td:nth-child(2){min-width:104px}.slist td:nth-child(2){min-width:0}}
+  /* จอมือถือ: หนึ่งหุ้นต่อหนึ่งบล็อก ชื่อเต็มแถว ตัวเลขพร้อมป้ายอยู่ข้างล่าง ไม่ต้องเลื่อนข้าง */
+  @media(max-width:640px){
+    .rtab,.rtab tbody{display:block}
+    .rtab tr{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;padding:11px 16px;border-bottom:1px solid var(--line)}
+    .rtab td{display:block;padding:0;border:0;min-width:0!important}
+    .rtab .num{text-align:left;font-size:14px;line-height:1.4}
+    .rtab td.num::before{display:block;font-size:12px;color:var(--muted)}
+    .rwrap:not(.slist) td.num:nth-last-child(1)::before{content:"มูลค่า"}.rwrap:not(.slist) td.num:nth-last-child(2)::before{content:"ราคา"}.rwrap:not(.slist) td.num:nth-last-child(3)::before{content:"ROE"}.rwrap:not(.slist) td.num:nth-last-child(4)::before{content:"P/E"}.rwrap:not(.slist) td.num:nth-last-child(5)::before{content:"MOS"}.rwrap:not(.slist) td.num:nth-last-child(6)::before{content:"ปันผล"}.rwrap:not(.slist) td.num:nth-last-child(7)::before{content:"โต/ปี"}
+    .rwrap:not(.slist) thead{display:none}
+    .rtab tr:has(td:nth-child(9)){grid-template-columns:repeat(4,1fr)}
+    .rwrap:not(.slist) td:first-child{grid-row:1;grid-column:1;position:absolute;font-size:15px;line-height:1.5;color:var(--muted)}
+    .rwrap:not(.slist) td:nth-child(2){grid-column:1/-1;padding-left:28px}
+    .rtab td a{display:block;font-size:15px;line-height:1.5;padding:2px 0}
+    .slist tbody tr{grid-template-columns:1.25fr 1.25fr 1.1fr .9fr .9fr;gap:4px 6px}
+    .slist td:first-child{grid-column:1/-1}
+    .slist td:nth-child(2)::before{content:"ราคา"}.slist td:nth-child(3)::before{content:"มูลค่า"}.slist td:nth-child(4)::before{content:"MOS"}.slist td:nth-child(5)::before{content:"P/E"}.slist td:nth-child(6)::before{content:"ปันผล"}
+    .slist thead{display:block}
+    .slist thead tr{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
+    .slist thead tr::before{content:"เรียงตาม";width:100%;font-size:13px;color:var(--muted)}
+    .slist th{display:block;padding:0;border:0}
+    .slist th button{display:block;padding:9px 13px;border:1px solid var(--line-2);border-radius:99px;font-size:14px;line-height:1.4;color:var(--ink-2)}
+    .slist th[aria-sort] button{background:var(--ink);color:#fff;border-color:var(--ink)}
+  }
+  @media(max-width:360px){.rtab tr{padding:11px 12px}.rtab .num{font-size:13px}}
+  @media(max-width:760px){.hubn a{padding:10px 0}.jump{gap:0 18px}.jump a{padding:10px 0}.gsec h2 a{display:inline-block;padding:6px 0}.doc li>a:only-child{display:inline-block;padding:6px 0}}
   .rtab a{color:var(--ink-2);text-decoration:none}
   .rtab a b{color:var(--ink)}
   .doc{margin-top:22px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:10px max(30px,calc(50% - 350px)) 26px;font-size:16px;line-height:1.8;color:var(--ink-2)}
