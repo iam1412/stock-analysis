@@ -104,7 +104,7 @@ function reportLd(origin, r, trail, image) {
     orgLd(origin), crumbLd(origin, trail),
     {
       '@type': 'Article', '@id': url + '#article', headline: reportTitle(r).replace(` | ${BRAND}`, ''), description: reportDesc(r), inLanguage: 'th',
-      mainEntityOfPage: url, image, dateModified: r.updated, author: { '@id': origin + '/#org' }, publisher: { '@id': origin + '/#org' },
+      mainEntityOfPage: url, image, ...(r.published ? { datePublished: r.published } : {}), dateModified: r.updated, author: { '@id': origin + '/#org' }, publisher: { '@id': origin + '/#org' },
       about: { '@type': 'Corporation', name: shortName(r.name, r.symbol), tickerSymbol: r.symbol },
     },
   ]);

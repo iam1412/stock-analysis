@@ -24,6 +24,7 @@ const bt = require('./tools/brandtheme.js');
 const tagLib = require('./tools/tag-lib.js');
 const SL = require('./tools/site-links.js');
 const KN = require('./tools/knowledge.js');     // คลังความรู้การเงิน (knowledge/*.txt)
+const OGI = require('./tools/og-image.js');
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const RVW = require('./tools/report-view.js');   // กล่องสรุป ตารางงบ ข้อความอ่านง่าย
 const RM = require('./tools/report-meta.js');   // เจ้าของเดียวของ regex stock-meta/report-data/.px
@@ -66,6 +67,7 @@ const SITE_ORIGIN = 'https://gaohoon.com'; // ใช้สร้าง absolute 
 // Worker จึง 301 ใน Worker ไม่ได้ถ้าไม่เปิด run_worker_first ซึ่งจะกินโควตาทุกคลิก · _redirects แยกตาม host ไม่ได้)
 const OLD_HOST = 'stock-ai.dotent.workers.dev';
 const OLD_HOST_JS = `<script>if(location.hostname==='${OLD_HOST}')location.replace('${SITE_ORIGIN}'+location.pathname+location.search+location.hash)</script>`;
+const ogOf = (r) => (r.og ? SITE_ORIGIN + r.og : OG_IMAGE); // รูปแชร์ของหุ้น (tools/og-image.js) · ไม่มี = รูปกลาง
 const OG_IMAGE = SITE_ORIGIN + '/static/og.png'; // banner 1200×630 สำหรับการ์ดแชร์
 // regenerate og.png: og.svg เป็น 1200×1200 — PNG คือ crop แถบ y∈[300,930] (ไม่ใช่ทั้งใบ)
 //   วิธี (ไม่มี rsvg-convert/magick บนเครื่อง): เขียน HTML ครอบ <img src="og.svg"> width/height 1200×1200
@@ -496,15 +498,17 @@ function injectShareMeta(html, r) {
     `<meta property="og:title" content="${escAttr(title)}">`,
     `<meta property="og:description" content="${escAttr(desc)}">`,
     `<meta property="og:url" content="${escAttr(cleanUrl)}">`,
-    `<meta property="og:image" content="${escAttr(OG_IMAGE)}">`,
+    `<meta property="og:image" content="${escAttr(ogOf(r))}">`,
     `<meta property="og:image:width" content="1200">`,
     `<meta property="og:image:height" content="630">`,
     `<meta property="og:image:alt" content="${escAttr(r.symbol)} — ${SP.BRAND}">`,
+    ...(r.published ? [`<meta property="article:published_time" content="${escAttr(r.published)}">`] : []),
     `<meta property="article:modified_time" content="${escAttr(r.updated)}">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     `<meta name="twitter:title" content="${escAttr(title)}">`,
     `<meta name="twitter:description" content="${escAttr(desc)}">`,
-    `<meta name="twitter:image" content="${escAttr(OG_IMAGE)}">`,
+    `<meta name="twitter:image" content="${escAttr(ogOf(r))}">`,
+    '<meta name="robots" content="max-image-preview:large">',
   ].join('\n');
   html = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${esc(title)}</title>`);
   const at = html.indexOf('</title>');
@@ -614,7 +618,7 @@ function injectTrail(html, r, all) {
   const trail = [{ label: 'หน้าแรก', href: '/' }, ...(all.href === '/' ? [] : [all]), { label: r.symbol, href: '/' + encodeURIComponent(r.symbol) }];
   const hi = html.indexOf('</head>'), at = html.search(/<header[\s>]/);
   if (hi === -1 || at === -1) return html;
-  return html.slice(0, hi) + SP.reportLd(SITE_ORIGIN, r, trail, OG_IMAGE) + '\n' + TRAIL_STYLE + '\n' + html.slice(hi, at) +
+  return html.slice(0, hi) + SP.reportLd(SITE_ORIGIN, r, trail, ogOf(r)) + '\n' + TRAIL_STYLE + '\n' + html.slice(hi, at) +
     `<nav class="trail" aria-label="เส้นทาง">${SP.crumbInner(trail)}</nav>\n  ` + html.slice(at);
 }
 
@@ -697,6 +701,8 @@ function reportEntries(dir) {
 // updated ที่ migrator ลอกมาจาก HEAD:reports.json · นอกนั้น = ประทับ now (รวมไม่มีแถวเดิม — ไม่มีอะไรให้คง)
 // + display-fix: ใบที่ remigrate แทนใบ migrate เดิม (meta.migratedFrom.prevHash = hash ของใบเดิมในแถว committed) = คง updated ของ v2 เหมือนกัน
 //   (ถอดใหม่จากหน้า v2 เดิม ไม่ใช่งานวิเคราะห์ใหม่) · แก้ใบหลัง build ครั้งแรก = แถวถือ hash ใหม่แล้ว ⇒ ประทับ now ตามปกติ
+// วันที่รายงานขึ้นเว็บครั้งแรก — เก็บใน reports.json แล้วไม่ขยับอีก · หุ้นใหม่ = เวลา build ครั้งแรก
+const publishedFor = (old, updated) => (old && old.published && old.published < updated ? old.published : old && old.published ? updated : old ? null : updated);
 function updatedFor(old, h, mf, nowISO) {
   if (old && old.hash === h && old.updated) return old.updated;
   if (mf && old && old.hash === mf.v2Hash && mf.updated) return mf.updated;
@@ -717,7 +723,7 @@ function loadReportSource(dir, name, seeds) {
 const SEEDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'seeds.json'), 'utf8'));
 
 // export ฟังก์ชันให้ unit-test (test/build-test.js) — ต้องอยู่ก่อนโค้ดที่รัน build จริง
-module.exports = { THEME_DEFAULTS, extractMeta, extractMetrics, freshHash, injectModelCredit, injectContactFooter, injectFooterCopyright, COPYRIGHT, injectTA, parseJsonScript, decorateReport, renderTagRow, pickHighlight, computeLeaders, HL_DEFS, AI_MODEL, AI_MAKER, expandReport, renderHead, renderEngine, validateReportData, THEME_DEFAULTS, deriveTheme, stripDecorEmoji, injectSectionNav, reportEntries, loadReportSource, updatedFor, injectRelatedStocks, injectShareMeta, injectTrail };
+module.exports = { publishedFor, THEME_DEFAULTS, extractMeta, extractMetrics, freshHash, injectModelCredit, injectContactFooter, injectFooterCopyright, COPYRIGHT, injectTA, parseJsonScript, decorateReport, renderTagRow, pickHighlight, computeLeaders, HL_DEFS, AI_MODEL, AI_MAKER, expandReport, renderHead, renderEngine, validateReportData, THEME_DEFAULTS, deriveTheme, stripDecorEmoji, injectSectionNav, reportEntries, loadReportSource, updatedFor, injectRelatedStocks, injectShareMeta, injectTrail };
 // ถูก require เข้ามาเพื่อเทส → ส่งออกฟังก์ชันแล้วหยุด ไม่รัน build (top-level return ใช้ได้ใน CommonJS module)
 if (require.main !== module) return;
 
@@ -747,7 +753,7 @@ const taSrc = ['vendor/lightweight-charts.standalone.production.js', 'ta-engine.
   .map((f) => fs.readFileSync(path.join(ROOT, '_template', f), 'utf8')).join('\n;\n');
 const taHash = crypto.createHash('sha256').update(taSrc).digest('hex').slice(0, 8);
 const TA_ASSET = `assets/ta-${taHash}.js`;
-fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
+for (const d of ['assets', 'og', 'data']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'assets', `ta-${taHash}.js`), taSrc);
 log('assets:', TA_ASSET);
 
@@ -763,6 +769,7 @@ if (fs.existsSync(REPORTS_DIR)) {
     const updated = updatedFor(old, h, migratedFrom, nowISO); // เปลี่ยน → ประทับเวลาใหม่ (ใบ migrate คง updated v2 — D1)
 
     const rec = { symbol, file, ...extractMeta(content, symbol), metrics: extractMetrics(content), updated, hash: h };
+    rec.published = publishedFor(old, updated);
     rec.tags = tagLib.tagsOf(symbol, TAG_DATA);
     const deal = DEALS[symbol];
     if (deal) rec.metrics = DN.clearMetrics(rec.metrics);
@@ -781,6 +788,9 @@ if (fs.existsSync(REPORTS_DIR)) {
     const _th = { ...THEME_DEFAULTS, ...((rd && rd.theme) || {}) };
     rec.accent = bt.effectiveHex(_th.accent, '#ffffff');
     rec.accentDark = bt.effectiveHex(_th.accentDark, '#ffffff');
+    const ogCat = tagLib.categoryOf(TAG_DATA.tags[symbol], TAG_VOCAB);
+    const png = OGI.ogImage({ symbol, market: rec.metrics && rec.metrics.market, category: ogCat && ogCat.slug, color: rec.accentDark });
+    if (png) { rec.og = '/og/' + encodeURIComponent(symbol) + '.png'; fs.writeFileSync(path.join(OUT, 'og', symbol + '.png'), png); }
     // expandReport: source แบบ template (content-only) → inject โครงที่ใช้ร่วม ; source เก่า → identity (ไม่เปลี่ยน)
     // injectTA ครอบผลลัพธ์สุดท้าย เพิ่ม __TA_CFG__ + <script src="/assets/ta-*.js"> เฉพาะใน dist (เหมือน decorateReport)
     fs.writeFileSync(path.join(OUT, file), injectTA(decorateReport(deal ? DN.clearMeta(expandReport(DN.applyDeal(content, deal, symbol)), symbol) : expandReport(content), rec), symbol, rd, meta, TA_ASSET, !!deal)); // hash อิงต้นฉบับ, share meta+footer+ตัวนับ+TA ใส่เฉพาะใน dist
@@ -799,7 +809,7 @@ reports.sort((a, b) =>
 // ตัวที่ root (committed): มี hash ไว้ตรวจการเปลี่ยนแปลงรอบหน้า
 fs.writeFileSync(
   MANIFEST,
-  JSON.stringify(reports.map(({ symbol, file, name, title, desc, updated, hash, metrics, tags }) => ({ symbol, file, name, title, desc, updated, hash, metrics, tags })), null, 2) + '\n'
+  JSON.stringify(reports.map(({ symbol, file, name, title, desc, published, updated, hash, metrics, tags }) => ({ symbol, file, name, title, desc, ...(published ? { published } : {}), updated, hash, metrics, tags })), null, 2) + '\n'
 );
 // ตัว public ใน dist (เสิร์ฟที่ /reports.json) — ไม่ใส่ hash, เพิ่ม url + metrics (สำหรับเรียงฝั่ง client)
 fs.writeFileSync(
@@ -965,12 +975,12 @@ const cardHtml = reports.map((r) => {
         </div>
       </a>`;
 });
-// PageSpeed: การ์ดเกินหน้าแรกเก็บใน <template> (inert — ไม่สร้าง layout/style ตอนโหลด · DOM แรกเหลือ ${PAGE_SIZE}
-// การ์ดแทน 908) แล้วสคริปต์ค้นหา hydrate กลับเข้า .grid ก่อน querySelectorAll — ลำดับการ์ดคงเดิมทุกประการ
-// no-JS เห็นเฉพาะหน้าแรก — ลิงก์ <a> ครบทุกตัวอยู่ที่ /all/th และ /all/us (ลิงก์ใต้ pager)
-// ★ Googlebot อ่าน HTML แค่ 2 MB แรกต่อหน้า (ก่อนบีบอัด) ⇒ อย่าใส่ข้อความซ้ำลงการ์ด: คำค้นกับ tooltip สร้างฝั่ง client
-const cards = cardHtml.slice(0, PAGE_SIZE).join('\n') +
-  (cardHtml.length > PAGE_SIZE ? `\n<template id="cardstore">${cardHtml.slice(PAGE_SIZE).join('\n')}\n</template>` : '');
+// การ์ดหน้า 2 เป็นต้นไปอยู่ในไฟล์แยก /data/cards.txt — หน้าแรกจึงเบา (เดิม 1.5 MB) แล้วสคริปต์โหลดมาต่อท้าย .grid
+// ก่อนเริ่มค้นหา/เรียง/แบ่งหน้า ลำดับการ์ดคงเดิมทุกประการ · ชื่อไฟล์คงที่ + revalidate เสมอ (hash ในชื่อ = หน้าเก่าที่ค้างแคชหาไฟล์ไม่เจอ)
+// no-JS หรือโหลดไม่ได้ เห็นเฉพาะหน้าแรก — ลิงก์ <a> ครบทุกตัวอยู่ที่ /all/th และ /all/us (ลิงก์ใต้ pager)
+const CARDS_URL = '/data/cards.txt', moreCards = cardHtml.slice(PAGE_SIZE);
+const cards = cardHtml.slice(0, PAGE_SIZE).join('\n');
+if (moreCards.length) fs.writeFileSync(path.join(OUT, CARDS_URL), moreCards.join('').replace(/\n\s*/g, ''));
 
 // ช่องค้นหา + ข้อความ "ไม่พบ" + สคริปต์กรอง (เฉพาะเมื่อมีรายงาน)
 // อยู่แถวเดียวกับ sortbar ชิดขวา (toolbar) — มือถือเด้งขึ้นเป็นแถวเต็มความกว้างด้วย order:-1
@@ -1077,9 +1087,16 @@ const searchScript = reports.length ? `
     (function () {
       var q = document.getElementById('q');
       var grid = document.querySelector('.grid');
-      // hydrate การ์ดที่พักไว้ใน <template id="cardstore"> (การ์ดหน้า 2 เป็นต้นไป) กลับเข้า grid ก่อนอ่านรายการการ์ด
-      var store = document.getElementById('cardstore');
-      if (store) { grid.appendChild(store.content); store.remove(); }
+      // โหมดตารางที่ผู้ชมเคยเลือก ใส่ก่อนโหลดการ์ดที่เหลือ หน้าจะได้ไม่กระโดด
+      try { if (localStorage.getItem('idxview') === 'table') grid.classList.add('is-table'); } catch (e) {}
+      function load(n) {
+        return fetch(${JSON.stringify(CARDS_URL)}).then(function (r) { if (!r.ok) throw r.status; return r.text(); })
+          .catch(function (e) { if (n) return load(n - 1); throw e; });
+      }
+      ${moreCards.length ? `load(1).then(function (h) { grid.insertAdjacentHTML('beforeend', h); }, function () {
+        if (q) q.placeholder = 'โหลดรายชื่อไม่ครบ ลองเปิดหน้านี้ใหม่';
+      }).then(start);` : 'start();'}
+      function start() {
       var cards = [].slice.call(document.querySelectorAll('.card'));
       var nr = document.getElementById('noresult');
       var term = document.getElementById('qterm');
@@ -1355,11 +1372,13 @@ ${CARD_HYDRATE_JS}
         if (saved === 'table') setView('table');
       }
 
+      suggestTags();                                        // พิมพ์ค้นหาไว้ก่อนการ์ดมาครบ
       syncThead();
       syncMarketButtons();                                  // ?market= จาก URL ต้องสะท้อนบนปุ่ม header ตั้งแต่เฟรมแรก
       recompute();
       render();                                              // render() วาด tagbar เอง
       syncHint();
+      }
     })();
   </script>` : '';
 
@@ -1607,7 +1626,7 @@ ${OLD_HOST_JS}
 <meta name="twitter:description" content="${escAttr(HOME_DESC)}">
 <meta name="twitter:image" content="${OG_IMAGE}">
 ${HOME_LD}
-${FONT_LINKS}
+${moreCards.length ? `<link rel="preload" href="${CARDS_URL}" as="fetch" crossorigin="anonymous">\n` : ''}${FONT_LINKS}
 ${INDEX_STYLE}
 </head>
 <body>
