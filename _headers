@@ -19,3 +19,12 @@
 # ฟอนต์ self-host — ชื่อไฟล์มีเวอร์ชัน (เช่น sarabun-v17-*) เปลี่ยนไฟล์ = เปลี่ยนชื่อ → immutable ได้
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# รูปแชร์ต่อหุ้น — เนื้อหาเปลี่ยนเฉพาะเมื่อเปลี่ยนสีหรือหมวด
+/og/*
+  Cache-Control: public, max-age=86400
+
+# การ์ดหน้า 2 เป็นต้นไปของหน้าแรก — ชิ้นส่วนของหน้าแรก ไม่ใช่หน้าให้ค้นเจอ
+/data/*
+  Cache-Control: public, max-age=0, must-revalidate
+  X-Robots-Tag: noindex

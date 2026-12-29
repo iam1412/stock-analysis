@@ -109,7 +109,7 @@ function summaryBox(html, { r, zones, money }) {
     cell('ราคาล่าสุด', M(p)) + cell('มูลค่าเหมาะสม', M(fv)) + cell('ส่วนเผื่อ (MOS)', shown.trim(), cls) + cell('ราคาที่มีส่วนเผื่อ 20%', zones ? '≤ ' + esc(zones.m20) : '—') + '</div>' +
     (good ? `<p class="sb-l"><i class="g">จุดแข็ง</i><span>${good}</span></p>` : '') + (risk ? `<p class="sb-l"><i class="r">ความเสี่ยง</i><span>${risk}</span></p>` : '') +
     (anyStale(html, mos) ? '<p class="stale low"><b>ราคาเปลี่ยนไปมากหลังวันวิเคราะห์</b> บางข้อความด้านล่างเขียนตอนราคายังอยู่อีกฝั่งของมูลค่า ให้ยึดตัวเลขในกล่องนี้</p>' : '') +
-    `<p class="sb-d">${r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''}ราคาและส่วนเผื่ออัปเดตตามราคาปิด · มูลค่าเป็นการประเมิน ไม่ใช่คำแนะนำซื้อขาย</p></div>`;
+    `<p class="sb-d">${r.published ? `เผยแพร่ครั้งแรก ${thDate(r.published)} · ` : ''}${r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''}ราคาและส่วนเผื่ออัปเดตตามราคาปิด · มูลค่าเป็นการประเมิน ไม่ใช่คำแนะนำซื้อขาย</p></div>`;
 }
 
 // ── เตือนข้อความที่ราคาแซงไปแล้ว ─────────────────────────────────────

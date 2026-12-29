@@ -433,11 +433,13 @@ function elementSignatures(html) {
 // ไปสร้าง element ด้วย createElement/textContent แทน homeUsed จะกลายเป็น 0 แล้วเช็คจะ `continue` ข้าม
 // `.tchip` เงียบ ๆ ทั้งที่หน้าแรกยังเรนเดอร์มันจริง ⇒ pin ไว้ + ให้คลาสที่ pin ข้ามเงื่อนไข homeUsed
 const SHARED_CLASS_PIN = ['lead', 'tchip'];
+// การ์ดหน้าแรก = 12 ใบใน index.html + ที่เหลือใน data/cards.txt ที่หน้าแรกโหลดมาต่อ
+function moreCardsOf(DIST) { const f = path.join(DIST, 'data', 'cards.txt'); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; }
 function checkSharedCssScope(DIST) {
   const r = { errors: [], warnings: [] };
   const idx = path.join(DIST, 'index.html');
   if (!fs.existsSync(idx)) return r;
-  const homeHtml = fs.readFileSync(idx, 'utf8');
+  const homeHtml = fs.readFileSync(idx, 'utf8') + moreCardsOf(DIST);
   const tagDir = path.join(DIST, 'tag');
   const tagHtmls = fs.existsSync(tagDir)
     ? fs.readdirSync(tagDir).filter((f) => /\.html$/i.test(f)).map((f) => fs.readFileSync(path.join(tagDir, f), 'utf8'))
@@ -519,6 +521,8 @@ function checkSeo(DIST) {
         for (const c of bc ? bc.itemListElement : []) if (!pages.has(c.item.slice(O.length))) err(`BreadcrumbList ชี้หน้าที่ไม่มี: ${c.item}`);
       } catch (e) { err(`JSON-LD ใช้ไม่ได้: ${e.message}`); }
     }
+    const og = grab(/<meta property="og:image" content="([^"]*)"/, html);
+    if (!og || !og.startsWith(O + '/') || !fs.existsSync(path.join(DIST, decodeURIComponent(og.slice(O.length))))) err('og:image ไม่มีไฟล์จริง');
     const body = html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
     for (const m of body.matchAll(/<a\b[^>]*href="(\/[^"?#]*)["?#]/g)) if (!pages.has(m[1])) err(`ลิงก์ ${m[1]} ไม่มีหน้าปลายทาง`);
   }
@@ -560,11 +564,13 @@ function main() {
   } catch (e) { cov.errors.push(`อ่าน/parse dist/reports.json ไม่ได้: ${e.message}`); }
 
   const indexHtml = fs.existsSync(path.join(DIST, 'index.html')) ? fs.readFileSync(path.join(DIST, 'index.html'), 'utf8') : '';
+  const cardsHtml = indexHtml + moreCardsOf(DIST);
+  if (/<script\b|\son\w+\s*=|(?:href|src)\s*=\s*["']https?:/i.test(cardsHtml.slice(indexHtml.length))) cov.errors.push('data/cards.txt: มีสคริปต์หรือลิงก์นอกเว็บ');
   const A = new Set(srcSyms), B = new Set(distSyms), C = new Set(manSyms);
   for (const s of srcSyms) {
     if (!B.has(s)) cov.errors.push(`${s}: มีใน reports/ แต่ไม่มีใน dist/ (build ไม่ครบ?)`);
     if (!C.has(s)) cov.errors.push(`${s}: ไม่อยู่ใน reports.json`);
-    if (indexHtml && !new RegExp(`<a class="card"[^>]*href="/${s}"`).test(indexHtml)) cov.errors.push(`${s}: ไม่มีการ์ดใน index.html`);
+    if (indexHtml && !new RegExp(`<a class="card"[^>]*href="/${s}"`).test(cardsHtml)) cov.errors.push(`${s}: ไม่มีการ์ดใน index.html`);
   }
   for (const s of distSyms) if (!A.has(s)) cov.errors.push(`${s}: อยู่ใน dist/ แต่ไม่มีต้นฉบับใน reports/ (ไฟล์ค้าง)`);
   add('site (coverage)', cov);
@@ -578,7 +584,7 @@ function main() {
   if (indexHtml) add('site (seo)', checkSeo(DIST));
 
   // 1.5) metric บนการ์ด index = stock-meta ของ report (build wiring ถูกต้อง)
-  if (indexHtml) add('site (metric cards)', checkMetricsCards(indexHtml, DIST, distSyms));
+  if (indexHtml) add('site (metric cards)', checkMetricsCards(cardsHtml, DIST, distSyms));
 
   // 2) ต่อไฟล์ใน dist — รวมหน้า tag/ ด้วย (เดิมสแกนแค่ราก dist/ ⇒ หน้า tag ไม่เคยผ่าน security/structure check เลย)
   // หน้า tag ไม่ใช่รายงาน (ไม่มี stock-meta/เครดิตโมเดล AI/กราฟ-gauge) ⇒ ให้ isReport=false เหมือน index.html —

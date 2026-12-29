@@ -593,6 +593,18 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(tr.indexOf('class="trail"') < tr.indexOf('<header>') && /application\/ld\+json/.test(tr) && b.injectTrail(tr, a, { href: '/', label: '' }) === tr, 'injectTrail: อยู่เหนือ header มี JSON-LD เรียกซ้ำไม่เพิ่ม');
 }
 
+// ── รูปแชร์ต่อหุ้น + วันที่เผยแพร่ครั้งแรก ──
+{
+  const { ogImage, hasCategory } = require('../tools/og-image.js'), zlib = require('zlib');
+  const p = ogImage({ symbol: 'Q-CON', market: 'TH', category: 'ai-chips', color: '#112233' });
+  const at = p.indexOf('IDAT'), raw = zlib.inflateSync(p.subarray(at + 4, at + 4 + p.readUInt32BE(at - 4)));
+  ok(p.readUInt32BE(16) === 1200 && p.readUInt32BE(20) === 630 && raw.length === 601 * 630 && p.subarray(p.indexOf('PLTE') + 4).readUIntBE(0, 3) === 0x112233, 'ogImage: PNG 1200×630 ครบทุกแถว สีพื้นตามหุ้น');
+  ok(ogImage({ symbol: 'ก', market: 'TH' }) === null && ogImage({ symbol: 'ABCDEFGHIJ', market: null }) !== null, 'ogImage: อักษรที่ไม่มีแบบ = null · ชื่อยาวย่อให้พอดี');
+  const miss = require('../tags-vocab.json').categories.filter((c) => !hasCategory(c.slug)).map((c) => c.slug);
+  ok(!miss.length, `ogImage: มีป้ายครบทุกหมวด${miss.length ? ' — ขาด ' + miss.join(', ') + ' รัน node tools/make-og-atlas.js' : ''}`);
+  ok(b.publishedFor(undefined, '2026-02-01') === '2026-02-01' && b.publishedFor({ published: '2026-01-01' }, '2026-02-01') === '2026-01-01' && b.publishedFor({ published: '2026-03-01' }, '2026-02-01') === '2026-02-01' && b.publishedFor({}, '2026-02-01') === null, 'publishedFor: ไม่ขยับ ไม่เกินวันอัปเดต ไม่เดาเมื่อไม่มีข้อมูล');
+}
+
 // ── knowledge: คลังความรู้การเงิน (29 ธ.ค. 2569) ──
 {
   const K = require('../tools/knowledge.js'), kn = K.load(require('path').join(__dirname, '..', 'knowledge'));
