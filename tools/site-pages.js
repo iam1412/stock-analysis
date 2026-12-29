@@ -286,7 +286,7 @@ function listTable(rs) {
 // ── หน้าอธิบายพื้นฐาน 4 เรื่อง ───────────────────────────────────────
 // ความรู้ทั่วไป + ค่ากลางจริงจากรายงานในเว็บ (คำนวณตอน build) — ตัวอย่างสมมติเขียนกำกับว่า "สมมติ" ทุกที่
 function learnPages(reports) {
-  const mid = (k, mk, all) => { const a = reports.filter((r) => !r.deal && r.metrics && r.metrics.market === mk).map((r) => num(r.metrics[k])).filter((v) => v != null && (all || v > 0)); return a.length >= 5 ? { v: median(a), n: a.length } : null; };
+  const mid = (k, mk, all) => { const a = reports.filter((r) => !r.deal && r.metrics && r.metrics.market === mk).map((r) => num(r.metrics[k]) ?? (k === 'roe' ? num(r.roeFin) : null)).filter((v) => v != null && (all || v > 0)); return a.length >= 5 ? { v: median(a), n: a.length } : null; };
   const now = (k, f, what, all) => {
     const t = mid(k, 'TH', all), u = mid(k, 'US', all), bits = [t && `หุ้นไทย <b>${f(t.v)}</b> (${t.n} ตัว)`, u && `หุ้นสหรัฐ <b>${f(u.v)}</b> (${u.n} ตัว)`].filter(Boolean);
     return bits.length ? `<h2>ค่ากลางในเว็บตอนนี้</h2>\n<p>${what}: ${bits.join(' และ')} นับเฉพาะหุ้นที่มีรายงานในเว็บ จึงไม่ใช่ค่ากลางของทั้งตลาด</p>` : '';

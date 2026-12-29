@@ -23,6 +23,7 @@ const crypto = require('crypto');
 const bt = require('./tools/brandtheme.js');
 const tagLib = require('./tools/tag-lib.js');
 const SL = require('./tools/site-links.js');
+const KP = require('./tools/knowledge-parts.js');
 const KN = require('./tools/knowledge.js');     // คลังความรู้การเงิน (knowledge/*.txt)
 const OGI = require('./tools/og-image.js');
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
@@ -863,10 +864,13 @@ const GROUPS = (TAG_VOCAB.categories || []).map((c) => ({
 const GROUP_PAGES = GROUPS.filter((g) => g.syms.length);
 const groupOfTag = (slug) => GROUP_PAGES.find((g) => g.slug === TAG_VOCAB.bySlug.get(slug).category);
 const INFO_PAGES = [...SP.infoPages({ total: reports.length, th: (LISTS.find((l) => l.slug === 'th') || { items: [] }).items.length, us: (LISTS.find((l) => l.slug === 'us') || { items: [] }).items.length, email: CONTACT_EMAIL, cats: GROUP_PAGES.length, themes: tagPageSlugs.length }), MP.methodPage(reports)];
-const LEARN_PAGES = SP.learnPages(reports); // ไม่อยู่ใน HUB_LINKS — แถวเมนูรวมยาวพอแล้ว เข้าถึงจากหน้าวิธีประเมิน หน้าอันดับ และท้ายรายงาน
+const LEARN_BASE = SP.learnPages(reports); // ไม่อยู่ใน HUB_LINKS — แถวเมนูรวมยาวพอแล้ว เข้าถึงจากหน้าวิธีประเมิน หน้าอันดับ และท้ายรายงาน
 const KNOW = KN.load(path.join(ROOT, 'knowledge'));
+// ค่ากลางและตัวอย่างหุ้นจริงในคลังความรู้ — คิดใหม่ทุก build
+const KNOW_REAL = KP.facts(reports.map((r) => { const c = categoryOfSym(r.symbol), v = r.val || {}, m = r.metrics || {}; return { symbol: r.symbol, market: m.market, cat: c && c.slug, catLabel: c && c.label, deal: r.deal, pe: m.pe, roe: typeof m.roe === 'number' ? m.roe : r.roeFin, yield: m.dividendYield, px: v.px, eps: v.eps, dps: v.dps, bvps: v.bvps, beta: v.beta, fx: v.fx, fin: FINANCIALS[r.symbol] }; }));
 // หน้าบทความรู้ไม่อยู่ใน HUB_LINKS เช่นกัน เข้าถึงจากหน้ารวม /info/knowledge
-const KNOW_PAGES = KN.catPages(KNOW, Object.fromEntries(LEARN_PAGES.map((l) => [l.slug, [{ href: l.href, label: 'อ่านฉบับเต็ม' }, ...RANK_PAGES.filter((r) => r.slug.endsWith('-' + l.rank)).map((r) => ({ href: r.href, label: r.label }))]])));
+const LEARN_PAGES = LEARN_BASE.map((p) => ({ ...KP.enrichLearn(p, KNOW_REAL), style: p.style + MP.CSS + KN.CSS }));
+const KNOW_PAGES = KN.catPages(KNOW, Object.fromEntries(LEARN_PAGES.map((l) => [l.slug, [{ href: l.href, label: 'อ่านฉบับเต็ม' }, ...RANK_PAGES.filter((r) => r.slug.endsWith('-' + l.rank)).map((r) => ({ href: r.href, label: r.label }))]])), KNOW_REAL);
 const INFO_LINKS = [KN.HUB, ...INFO_PAGES];
 const TAGS_HREF = '/all/tags';
 // เมนูหน้ารวม — ใช้ใต้ pager หน้าแรกและท้ายหน้ารวมทุกหน้า (ห้ามย้ายเข้า footer: เจ้าของกำหนดข้อความไว้)
@@ -1774,7 +1778,7 @@ for (const p of RANK_PAGES) writePage({
 });
 for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: 'WebPage', parents: [{ label: 'วิธีประเมินมูลค่า', href: '/info/method' }], body: `    <article class="doc">\n${p.body}\n${learnNav(p)}\n<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>\n    </article>` });
 for (const p of INFO_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc">\n${p.body}${p.slug === 'method' ? '\n' + learnNav() : ''}\n    </article>` });
-for (const p of [KN.hubPage(KNOW), ...KNOW_PAGES]) writePage(p);
+for (const p of [KN.hubPage(KNOW, KNOW_REAL), ...KNOW_PAGES]) writePage(p);
 log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${GROUP_PAGES.length} หน้า`);
 
 log(`✅ สร้าง dist/ เสร็จ — ${reports.length} รายงาน + index.html + reports.json`);

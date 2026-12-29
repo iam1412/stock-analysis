@@ -641,11 +641,25 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(kn.terms.every((t) => all.includes(`id="${t.id}"`) && hub.body.includes(`href="${t.best}"`)), 'knowledge: ทุกคำอยู่ท้ายบทและอยู่ในดัชนี');
   ok(pages.every((p) => { const ids = [...p.body.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]); return new Set(ids).size === ids.length; }) && [...all.matchAll(/href="(\/knowledge\/[a-z-]+)#([^"]+)"/g)].every(([, h, id]) => pages.find((p) => p.href === h).body.includes(` id="${id}"`)), 'knowledge: id ในหน้าไม่ซ้ำ และลิงก์ข้ามบทมีปลายทาง');
   ok(K.redirects(kn).length === kn.cats.length && K.redirects(kn).every((l) => { const [from, to] = l.split(' '); return pages.some((p) => p.href === to) && !pages.some((p) => p.href === from); }), 'knowledge: หมวดเดิมทุกหน้าส่งต่อไปบทที่มีจริง');
-  ok(!all.includes(' || ') && !/<p>~|\[\[|\*\*/.test(all), 'knowledge: นิพจน์ตรวจเลขไม่ขึ้นหน้าเว็บ');
+  const text = all.replace(/<script[\s\S]*?<\/script>/g, '');
+  ok(!text.includes(' || ') && !/<p>~|\[\[|\*\*/.test(text), 'knowledge: นิพจน์ตรวจเลขไม่ขึ้นหน้าเว็บ');
   const x = K.parse('slug: x\nlabel: x\ntitle: x\ndesc: x\nlead: x\n## ก\n@ a | ก | A *\n: ม\n~ ได้ 3 || 1+1=3\n> a');
   const v = K.validate({ cats: [x], terms: x.terms, byId: new Map([['a', x.terms[0]]]) });
   ok(v.some((m) => /ได้ 2 ไม่ใช่ 3/.test(m)) && v.some((m) => /ลิงก์ไป a/.test(m)), 'knowledge: เลขผิดและลิงก์หาตัวเองต้องถูกจับ');
   ok(K.norm('P/E') === 'pe' && /data-k="[^"|]*\bpe\b[^"]*"[^>]*><a href="\/knowledge\/value#g-pe"/.test(hub.body), 'knowledge: ค้น "pe" เจอ P/E');
+
+  // เครื่องคิดเลขและตัวเลขจากหุ้นจริง
+  const P = require('../tools/knowledge-parts.js'), run = (n, o) => P.CALCS[n].fn({ ...P.calcDefaults(n), ...o }), near = (a, b, d = 0.05) => Math.abs(a - b) <= d;
+  ok(Object.entries(P.CALCS).every(([n, c]) => { const r = c.fn(P.calcDefaults(n)); return r.o && r.n && r.o.length === c.out.length && r.o.every(Number.isFinite); }), 'calc: ค่าเริ่มต้นทุกชุดให้ผลครบทุกช่อง');
+  const D = Object.fromEntries(Object.keys(P.CALCS).map((n) => [n, run(n).o]));
+  ok(near(D.profit[1], 1.2) && near(D.dupont[0], 25.26) && near(D.debt[0], 1.95) && near(D.debt[1], 3.13) && near(D.dcf[0], 17.61) && near(D.pe[0], 15) && near(D.pe[1], 4.95) && near(D.mos[0], 25) && near(D.mos[1], 80) && near(D.dividend[1], 58.33) && near(D.lease[1], 6.4) && D.size[0] === 3333 && near(D.compound[0], 352365, 1) && near(D.bond[0], 95.55), 'calc: ผลตรงกับที่คิดมือ');
+  ok([['profit', { r: 0 }], ['dupont', { e: -1 }], ['debt', { x: 100 }], ['dcf', { g: 9 }], ['pe', { e: -1 }], ['mos', { f: 0 }], ['dividend', { e: 0 }], ['lease', { n: 0 }], ['size', { s: 18 }], ['compound', { y: 0 }], ['bond', { n: 0 }]].every(([n, o]) => { const r = run(n, o); return r.e && !r.o; }), 'calc: ตัวเลขที่คิดไม่ได้ต้องบอกสาเหตุ');
+  ok(Object.keys(P.CALCS).every((n) => new Function(`return (${P.CALCS[n].fn.toString()})`)()(P.calcDefaults(n)).o[0] === D[n][0]) && Object.keys(P.CALCS).every((n) => all.split(`data-c="${n}"`).length === 2 && hub.body.includes(`#c-${n}"`)), 'calc: ฟังก์ชันรันนอกไฟล์ได้ (ไม่อ้างตัวแปรนอก) และทุกชุดอยู่ในบทเดียว มีลิงก์จากหน้ารวม');
+  ok(P.fmtCalc(-0.001, 'n') === '0.00' && P.fmtCalc(-4.45, 'p').startsWith('−4.') && P.fmtCalc(1234.5, 'i') === '1,235', 'calc: รูปแบบตัวเลข');
+  const mk = (c, i, o) => ({ symbol: `${c}${i}`, market: i % 2 ? 'TH' : 'US', cat: c, catLabel: `กลุ่ม ${c}`, pe: 10 + i, roe: 12, yield: 3, px: 20, eps: 2, dps: 1, bvps: 10, beta: 1, ...o });
+  const xs = 'abcdefg'.split('').flatMap((c) => Array.from({ length: 24 }, (_, i) => mk(c, i))), F = P.facts([...xs, mk('a', 99, { pe: 9999, deal: {} })]);
+  ok(F.mid(F.xs, 'pe').v === 21.5 && F.mid(F.xs, 'pe').n === 168 && F.mid(xs.slice(0, 11), 'pe') === null && F.mid(xs.map((x) => ({ ...x, roe: -5 })), 'roe') === null, 'real: ค่ากลางไม่นับหุ้นมีดีล กลุ่มเล็กไม่แสดง');
+  ok(/21\.5 เท่า/.test(P.realHtml('pe', F)) && P.realHtml('statement', F) === '' && P.realHtml('pe', P.facts([])) === '' && P.pair(P.facts([]), 'pe') === '' && !/undefined|NaN/.test(Object.keys(P.REAL).map((k) => P.realHtml(k, F)).join('')), 'real: ข้อมูลไม่พอ = ไม่แสดง ไม่มี NaN');
 }
 
 console.log('\n' + '─'.repeat(50));
