@@ -643,6 +643,48 @@ function snapshotJson({ y, s, stats, pages, yErr, sErr, statsErr, finErr }) {
   };
 }
 
+/**
+ * 1 ADR = กี่หุ้นสามัญ — เจอจริง 29 ธ.ค. 69: SHEL ได้ 21.6x ทั้งที่ฐานเดียวกันคือ 10.8x
+ * ต้องมีหลักฐานอิสระ 2 ทางที่ได้จำนวนเต็มเดียวกัน: EPS ต่อ ADR ÷ EPS ในตาราง · หุ้นในตาราง ÷ หุ้นเทียบเท่า ADR
+ *   ratio = จำนวนเต็ม (1 = ไม่ต้องปรับ) · null = สองทางชี้ว่าฐานต่างกันแต่สรุปไม่ได้
+ */
+function adrRatio({ quoteEps, tableEps, tableShares, sharesOut }) {
+  const near = (x) => { const n = Math.round(x); return n >= 2 && Math.abs(x / n - 1) <= 0.1 ? n : null; };
+  const e = quoteEps > 0 && tableEps > 0 ? quoteEps / tableEps : null;
+  const s = tableShares > 0 && sharesOut > 0 ? tableShares / sharesOut : null;
+  if (s >= 1.5 && e == null) return { ratio: 1, e, s, unchecked: `จำนวนหุ้นต่างกัน ${s.toFixed(1)} เท่า แต่ไม่มี EPS บวกให้เทียบ` };
+  if (e == null || s == null || e < 1.5 || s < 1.5) return { ratio: 1, e, s };
+  return { ratio: near(e) && near(e) === near(s) ? near(e) : null, e, s };
+}
+
+// หุ้น US ที่ใช้ราคากระดานตัวเองเท่านั้น · ดึงไม่ได้ = ไม่ปรับ (เท่าพฤติกรรมเดิม) แต่บอกว่ายังไม่ได้ตรวจ
+async function fetchAdrRatio(sym, page) {
+  const t = tableEpsTTM(page);
+  try {
+    const [q, st] = await Promise.all([fromStockAnalysis(sym, false), fromStatistics(sym, false)]);
+    return adrRatio({ quoteEps: parseFloat(String(q.info.eps).replace(/,/g, '')), tableEps: t.eps, tableShares: t.shares, sharesOut: st.sharesOut.num });
+  } catch (e) { return { ratio: 1, unchecked: e.message }; }
+}
+
+// ตาราง SA ของ ADR บางตัวเป็นต่อหุ้นสามัญ ขณะที่ราคา/ปันผล/หุ้นคงเหลือเป็นต่อ ADR (DEO: EPS 0.78 → 3.12) — แปลงแถวต่อหุ้นให้เป็นต่อ ADR
+// เติมค่าใหม่ท้าย arr แทนแก้ของเดิม: devalue ใช้ index เดียวร่วมกันหลายช่องได้
+const PER_SHARE_ROWS = ['epsDiluted', 'epsdil', 'epsBasic', 'epsbasic', 'bvps', 'tangibleBookValuePerShare', 'tbvps'];
+const SHARE_ROWS = ['sharesDiluted', 'sharesBasic'];
+function toAdrBasis(page, ratio) {
+  if (!page || !(ratio > 1)) return page;
+  const arr = page.arr.slice(), fd = { ...page.fd };
+  const scale = (keys, factor) => keys.forEach((k) => {
+    const list = typeof fd[k] === 'number' && fd[k] >= 0 ? arr[fd[k]] : null;
+    if (!Array.isArray(list)) return;
+    fd[k] = arr.push(list.map((i) => {
+      const v = i >= 0 ? page.arr[i] : null, n = typeof v === 'number' ? v : typeof v === 'string' ? Number(v) : NaN;
+      return Number.isFinite(n) ? arr.push(Math.round(n * factor * 1e6) / 1e6) - 1 : i;
+    })) - 1;
+  });
+  scale(PER_SHARE_ROWS, ratio); scale(SHARE_ROWS, 1 / ratio);
+  return { ...page, arr, fd };
+}
+
 // ---------- main ----------
 async function main() {
   const args = process.argv.slice(2);
@@ -670,6 +712,10 @@ async function main() {
   if (closed && yahooClose) y = { ...y, price: yahooClose.price };
   else if (closed && y) y.price = null;
   if (closed && s) s.quote = { ...s.quote, p: stockAnalysisClose(s.quote, market, session), u: `ปิด ${session}` };
+  const adr = !th && s && stats && finPages[0] && stats.sharesOut
+    ? adrRatio({ quoteEps: asNum(s.info.eps), tableEps: tableEpsTTM(finPages[0]).eps, tableShares: tableEpsTTM(finPages[0]).shares, sharesOut: asNum(stats.sharesOut.num ?? stats.sharesOut) })
+    : { ratio: 1 };
+  if (adr.ratio > 1) finPages.forEach((p, i) => { finPages[i] = toAdrBasis(p, adr.ratio); });
   if (args.includes('--json')) {   // sidecar ของ prep (Plan 2b · spec §6.4) — JSON บรรทัดเดียว ไม่พิมพ์ตาราง/บรรทัดเทียบ
     const snap = snapshotJson({ y, s, stats, pages: finPages, yErr, sErr, statsErr, finErr });
     for (const [k, e] of Object.entries(snap.errors)) if (e) console.error(`✗ ${k}: ${e}`);   // stderr — stdout คง JSON ล้วน
@@ -737,6 +783,8 @@ async function main() {
   const cmpEps = Number.isFinite(sEps) ? sEps : (y ? y.epsTTM : null);
   console.log(epsTableLine(cmpEps, Number.isFinite(sEps) ? 'SA' : 'Yahoo', table));
 
+  if (adr.ratio > 1) console.log(`    ★ ADR: 1 ADR = ${adr.ratio} หุ้นสามัญ — EPS/BVPS/จำนวนหุ้นในตาราง [3] แปลงเป็นต่อ ADR แล้ว`);
+  if (adr.ratio === null) console.log('    ⚠ ตาราง [3] กับราคาอาจเป็นคนละหน่วยหุ้น และหาอัตรา ADR ไม่ได้ — ห้ามใช้ EPS/BVPS จากตาราง');
   printFinancialTable(finPages, finErr);
 }
 
@@ -744,7 +792,7 @@ module.exports = { saBases, currencyOf, fromStockAnalysis, fromStatistics, mixed
   stockAnalysisClose,
   statsFromPayload, statNum, tableEpsTTM, epsTableLine, epsReconcile, epsBasisNote, statsLines, yieldLine,
   // cookie/crumb ของ Yahoo — tools/earnings-calendar.js ใช้ต่อ (ขอครั้งเดียวต่อรอบ)
-  yahooSession,
+  yahooSession, adrRatio, fetchAdrRatio, toAdrBasis,
   // ตัวดึงงบรายปี — ใช้ร่วมกับ tools/median-multiples.js (ตัวคูณมัธยฐานย้อนหลัง · CLAUDE.md §8 ชั้น 0.4b)
   fetchFinPage, finRow,
   // จำนวน FY ที่มี EPS(dil) จริง — เจ้าของเดียวของกติกานับ (open-item #7/#32): fyEpsCount ใช้กับ printFinancialTable
