@@ -583,6 +583,20 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(tr.indexOf('class="trail"') < tr.indexOf('<header>') && /application\/ld\+json/.test(tr) && b.injectTrail(tr, a, { href: '/', label: '' }) === tr, 'injectTrail: อยู่เหนือ header มี JSON-LD เรียกซ้ำไม่เพิ่ม');
 }
 
+// ── knowledge: คลังความรู้การเงิน (29 ธ.ค. 2569) ──
+{
+  const K = require('../tools/knowledge.js'), kn = K.load(require('path').join(__dirname, '..', 'knowledge'));
+  const bad = K.validate(kn);
+  ok(!bad.length, `knowledge: ครบช่อง id ไม่ซ้ำ ลิงก์มีจริง ตัวอย่างคิดเลขถูก${bad.length ? ' — ' + bad.slice(0, 8).join(' | ') : ''}`);
+  const pages = K.catPages(kn), hub = K.hubPage(kn), all = [...pages, hub].map((p) => p.body).join('');
+  ok(kn.terms.every((t) => all.includes(`id="${t.id}"`) && hub.body.includes(`href="${t.href}"`)), 'knowledge: ทุกค่ามีการ์ดในหน้าหมวดและอยู่ในดัชนี');
+  ok(!all.includes(' || '), 'knowledge: นิพจน์ตรวจเลขไม่ขึ้นหน้าเว็บ');
+  const x = K.parse('slug: x\nlabel: x\ntitle: x\ndesc: x\nlead: x\n## ก\n@ a | ก | A *\n: ม\n~ ได้ 3 || 1+1=3\n> a');
+  const v = K.validate({ cats: [x], terms: x.terms, byId: new Map([['a', x.terms[0]]]) });
+  ok(v.some((m) => /ได้ 2 ไม่ใช่ 3/.test(m)) && v.some((m) => /ลิงก์ไป a/.test(m)), 'knowledge: เลขผิดและลิงก์หาตัวเองต้องถูกจับ');
+  ok(K.norm('P/E') === 'pe' && /data-k="[^"|]*\bpe\b[^"]*"[^>]*><a href="\/knowledge\/multiples#pe"/.test(hub.body), 'knowledge: ค้น "pe" เจอ P/E');
+}
+
 console.log('\n' + '─'.repeat(50));
 console.log(`build-test: ${n - fails}/${n} ผ่าน`);
 if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด — แก้ build.js ก่อน push\n'); process.exit(1); }

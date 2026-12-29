@@ -23,6 +23,7 @@ const crypto = require('crypto');
 const bt = require('./tools/brandtheme.js');
 const tagLib = require('./tools/tag-lib.js');
 const SL = require('./tools/site-links.js');
+const KN = require('./tools/knowledge.js');     // คลังความรู้การเงิน (knowledge/*.txt)
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const RVW = require('./tools/report-view.js');   // กล่องสรุป ตารางงบ ข้อความอ่านง่าย
 const RM = require('./tools/report-meta.js');   // เจ้าของเดียวของ regex stock-meta/report-data/.px
@@ -597,7 +598,7 @@ function injectRelatedStocks(html, list, all, ctx = {}) {
     `<nav class="chips" aria-label="หุ้นที่เกี่ยวข้อง"><p class="lab">${peers.length ? 'ดูหุ้นอื่น' : 'หุ้นที่เกี่ยวข้อง'}</p>` +
     rest.map((r) => `<a href="/${encodeURIComponent(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r))}</a>`).join('') +
     `<a href="${all.href}">${esc(all.label)} →</a></nav>` +
-    `<p class="how">ตัวเลขมาจากไหน: <a href="/info/method">วิธีประเมินมูลค่า</a> <a href="/info/about">เกี่ยวกับ${SP.BRAND}</a> <a href="/info/pe">P/E คืออะไร</a> <a href="/info/mos">MOS คืออะไร</a></p></div>\n  `;
+    `<p class="how">ตัวเลขมาจากไหน: <a href="/info/method">วิธีประเมินมูลค่า</a> <a href="/info/about">เกี่ยวกับ${SP.BRAND}</a> <a href="/info/pe">P/E คืออะไร</a> <a href="/info/mos">MOS คืออะไร</a> <a href="${KN.HUB.href}">${KN.HUB.label}</a></p></div>\n  `;
   const fi = html.lastIndexOf('<footer'), hi = html.indexOf('</head>');
   if (fi === -1 || hi === -1) return html;
   return html.slice(0, hi) + RELATED_STYLE + '\n' + html.slice(hi, fi) + nav + html.slice(fi);
@@ -846,11 +847,15 @@ const groupOfTag = (slug) => GROUP_PAGES.find((g) => g.slug === TAG_VOCAB.bySlug
 const RANK_PAGES = SP.rankPages(reports);
 const INFO_PAGES = SP.infoPages({ total: reports.length, th: (LISTS.find((l) => l.slug === 'th') || { items: [] }).items.length, us: (LISTS.find((l) => l.slug === 'us') || { items: [] }).items.length, email: CONTACT_EMAIL });
 const LEARN_PAGES = SP.learnPages(reports); // ไม่อยู่ใน HUB_LINKS — แถวเมนูรวมยาวพอแล้ว เข้าถึงจากหน้าวิธีประเมิน หน้าอันดับ และท้ายรายงาน
+const KNOW = KN.load(path.join(ROOT, 'knowledge'));
+// หน้าหมวดความรู้ไม่อยู่ใน HUB_LINKS เช่นกัน เข้าถึงจากหน้ารวม /info/knowledge
+const KNOW_PAGES = KN.catPages(KNOW, Object.fromEntries(LEARN_PAGES.map((l) => [l.slug, [{ href: l.href, label: 'อ่านฉบับเต็ม' }, ...RANK_PAGES.filter((r) => r.slug.endsWith('-' + l.rank)).map((r) => ({ href: r.href, label: r.label }))]])));
+const INFO_LINKS = [KN.HUB, ...INFO_PAGES];
 const TAGS_HREF = '/all/tags';
 // เมนูหน้ารวม — ใช้ใต้ pager หน้าแรกและท้ายหน้ารวมทุกหน้า (ห้ามย้ายเข้า footer: เจ้าของกำหนดข้อความไว้)
 const HUB_LINKS = [
   ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
-  ...RANK_PAGES, ...INFO_PAGES,
+  ...RANK_PAGES, ...INFO_LINKS,
 ].map(({ href, label }) => ({ href, label }));
 
 // ---- 4.5) sitemap.xml + robots.txt (ส่ง Google Search Console — auto จากรายการหุ้น) ----
@@ -862,7 +867,7 @@ const sitemapEntries = [
     `<lastmod>${(r.updated || '').slice(0, 10)}</lastmod>` +
     `<changefreq>weekly</changefreq><priority>0.8</priority></url>`
   ),
-  ...[...HUB_LINKS, ...LEARN_PAGES].map((l) => `  <url><loc>${SITE_ORIGIN}${l.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
+  ...[...HUB_LINKS, ...LEARN_PAGES, ...KNOW_PAGES].map((l) => `  <url><loc>${SITE_ORIGIN}${l.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
   ...GROUP_PAGES.map((g) => `  <url><loc>${SITE_ORIGIN}${g.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
   ...tagPageSlugs.filter(tagIndexable).map((s) =>
     `  <url><loc>${SITE_ORIGIN}/tag/${s}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`
@@ -1358,7 +1363,7 @@ const pagerEl = reports.length ? `\n    <div class="pager" id="pager"></div>` : 
 const linkRow = (lab, ls) => (ls.length ? `<p>${lab} ${ls.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join(' · ')}</p>` : '');
 const listLinks = LISTS.length ? `\n    <nav class="alllist" aria-label="หน้ารวม">` +
   linkRow('รายชื่อเต็ม:', [...LISTS.map((l) => ({ href: l.href, label: `${l.label} ${l.items.length} ตัว` })), ...HUB_LINKS.filter((l) => l.href === TAGS_HREF)]) +
-  linkRow('จัดอันดับ:', RANK_PAGES) + linkRow('ข้อมูลเว็บ:', INFO_PAGES) + '</nav>' : '';
+  linkRow('จัดอันดับ:', RANK_PAGES) + linkRow('ข้อมูลเว็บ:', INFO_LINKS) + '</nav>' : '';
 
 // footer หน้า index: ข้อความ 2 บรรทัดตามที่เจ้าของกำหนดเอง verbatim (12 ส.ค. 69 · เติม Copyright
 // นำหน้าแถวแรกตามคำสั่งเจ้าของ 14 ส.ค. 69) — ห้ามแต่งเพิ่ม
@@ -1735,13 +1740,14 @@ ${byTheme.map(({ s, items }) => `    <section class="gsec"><h2><a href="/tag/${s
   });
 }
 const learnOf = (p) => LEARN_PAGES.find((l) => p.slug.endsWith('-' + l.rank));
-const learnNav = (self) => `<h2>อ่านต่อ</h2>\n<ul>${LEARN_PAGES.filter((l) => l !== self).map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}${self ? RANK_PAGES.filter((r) => learnOf(r) === self).map((r) => `<li>ดูรายชื่อ: <a href="${r.href}">${esc(r.label)}</a></li>`).join('') : ''}</ul>`;
+const learnNav = (self) => `<h2>อ่านต่อ</h2>\n<ul>${LEARN_PAGES.filter((l) => l !== self).map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}${self ? RANK_PAGES.filter((r) => learnOf(r) === self).map((r) => `<li>ดูรายชื่อ: <a href="${r.href}">${esc(r.label)}</a></li>`).join('') : ''}<li><a href="${KN.HUB.href}">${KN.HUB.label} ${KNOW.terms.length} ค่า</a></li></ul>`;
 for (const p of RANK_PAGES) writePage({
   ...p, h1: p.title, desc: `${p.title} ${p.lead} พร้อม P/E และมูลค่าเหมาะสม อัปเดตตามราคาปิดล่าสุดในรายงาน`,
   lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rnote"><b>อ่านก่อนใช้:</b> ${esc(p.note)}${learnOf(p) ? ` อ่านเพิ่ม: <a href="${learnOf(p).href}">${esc(learnOf(p).label)}</a>` : ''}</p>\n${SP.rankTable(p)}`,
 });
 for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: 'WebPage', parents: [{ label: 'วิธีประเมินมูลค่า', href: '/info/method' }], body: `    <article class="doc">\n${p.body}\n${learnNav(p)}\n<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>\n    </article>` });
 for (const p of INFO_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc">\n${p.body}${p.slug === 'method' ? '\n' + learnNav() : ''}\n    </article>` });
+for (const p of [KN.hubPage(KNOW), ...KNOW_PAGES]) writePage(p);
 log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${GROUP_PAGES.length} หน้า`);
 
 log(`✅ สร้าง dist/ เสร็จ — ${reports.length} รายงาน + index.html + reports.json`);
