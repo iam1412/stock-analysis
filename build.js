@@ -587,18 +587,21 @@ const zonesOf = (html) => {
   const [m20, m30] = ['20', '30'].map((n) => (html.match(new RegExp(`จุดซื้อ MOS ${n}%</div><div class="v[^"]*">([^<]+)<`)) || [])[1]);
   return m20 && m30 ? { m20: cleanText(m20), m30: cleanText(m30) } : null;
 };
-// ctx = { self, theme } — มี self: หุ้นที่ใช้แท็กร่วมกันขึ้นเป็นตารางเทียบ ที่เหลือเป็นปุ่มลิงก์ · ไม่มี: ปุ่มลิงก์ทั้งหมด
+// หัวข้อความเสี่ยงตัวหนาในรายงาน (สูงสุด 3) → คำตอบสั้น · ข้ามเรื่องถูก/แพง เพราะราคาอัปเดตทุกวันแต่ข้อความไม่ขยับตาม
+const risksOf = (html) => [...((html.match(/<div class="box risk">[\s\S]*?<\/ul>/) || [''])[0]).matchAll(/<li>\s*<b>([\s\S]*?)<\/b>/g)]
+  .map((m) => cleanText(m[1]).replace(/[\s:：]+$/, '')).filter((x) => x && x.length <= 90 && !/MOS|Margin of Safety|วาลูเอชัน|valuation|แพง|มูลค่าเหมาะสม|upside|อัพไซด์/i.test(x)).slice(0, 3);
+// ctx = { self, theme, more } — มี self: หุ้นที่ใช้แท็กร่วมกันขึ้นเป็นตารางเทียบ ที่เหลือเป็นปุ่มลิงก์ · ไม่มี: ปุ่มลิงก์ทั้งหมด
 function injectRelatedStocks(html, list, all, ctx = {}) {
   if (!list.length || html.includes('class="relstk"')) return html;
-  const { self, theme } = ctx, mine = new Set((self && self.tags) || []);
+  const { self, theme, more } = ctx, mine = new Set((self && self.tags) || []);
   const peers = self ? list.filter((r) => (r.tags || []).some((t) => mine.has(t))) : [];
   const rest = list.filter((r) => !peers.includes(r)), line = self && SP.peerLine(self, theme);
-  const nav = '<div class="relstk">' + (self ? SP.qaHtml(self, zonesOf(html)) : '') +
+  const nav = '<div class="relstk">' + (self ? SP.qaHtml(self, zonesOf(html), more) : '') +
     (peers.length ? `<h2>เทียบ ${esc(self.symbol)} กับหุ้นธุรกิจใกล้เคียง</h2>${line ? `<p>${line}</p>` : ''}${SP.peerTable(self, peers)}` : '') +
     `<nav class="chips" aria-label="หุ้นที่เกี่ยวข้อง"><p class="lab">${peers.length ? 'ดูหุ้นอื่น' : 'หุ้นที่เกี่ยวข้อง'}</p>` +
     rest.map((r) => `<a href="/${encodeURIComponent(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r))}</a>`).join('') +
     `<a href="${all.href}">${esc(all.label)} →</a></nav>` +
-    `<p class="how">ตัวเลขมาจากไหน: <a href="/info/method">วิธีประเมินมูลค่า</a> <a href="/info/about">เกี่ยวกับ${SP.BRAND}</a> <a href="/info/pe">P/E คืออะไร</a> <a href="/info/mos">MOS คืออะไร</a> <a href="${KN.HUB.href}">${KN.HUB.label}</a></p></div>\n  `;
+    `<p class="how">ตัวเลขมาจากไหน: <a href="/info/method">วิธีประเมินมูลค่า</a> <a href="/info/about">เกี่ยวกับ${SP.BRAND}</a> <a href="/info/pe">P/E คืออะไร</a> <a href="/info/mos">MOS คืออะไร</a> <a href="/info/dividend-yield">อัตราปันผลคืออะไร</a> <a href="/info/roe">ROE คืออะไร</a> <a href="${KN.HUB.href}">${KN.HUB.label}</a></p></div>\n  `;
   const fi = html.lastIndexOf('<footer'), hi = html.indexOf('</head>');
   if (fi === -1 || hi === -1) return html;
   return html.slice(0, hi) + RELATED_STYLE + '\n' + html.slice(hi, fi) + nav + html.slice(fi);
@@ -767,6 +770,7 @@ if (fs.existsSync(REPORTS_DIR)) {
     // รายงานไม่ได้ระบุ ROE → ตารางเทียบใช้ ROE 12 เดือนจากงบ (ไม่แตะ metrics: การ์ดต้องตรง stock-meta · ค่าเกิน ±100% มักมาจากทุนใกล้ศูนย์ ⇒ ไม่ใช้)
     const fin = FINANCIALS[symbol], fRoe = fin ? (fin.ttm || fin.fy[0]).roe : null;
     rec.roeFin = typeof fRoe === 'number' && Math.abs(fRoe) <= 100 ? fRoe : null;
+    rec.growth = SP.growthOf(fin); // in-memory — หน้าจัดอันดับรายได้โต
     rec.deal = !!deal;   // in-memory เท่านั้น (เหมือน accent) — ใช้ทำ title/description และคัดออกจากหน้าจัดอันดับ
     reports.push(rec);
     // report-data/stock-meta ดิบ (จาก source ต้นฉบับ) → ให้ injectTA ประกอบ __TA_CFG__ ; รายงาน legacy (ไม่มี report-data) → rd=null → injectTA ข้าม
@@ -823,11 +827,13 @@ const LISTS = [
   .filter((l) => l.items.length);
 const related = SL.relatedStocks(reports.map((r) => ({ symbol: r.symbol, market: (r.metrics && r.metrics.market) || null, tags: r.tags })));
 const mainThemeOf = (r) => { const e = TAG_VOCAB.bySlug.get((TAG_DATA.tags[r.symbol] || [])[0]); return e ? { label: e.label, href: '/tag/' + e.slug, members: liveMembersOf(e.slug).map((s) => bySymbol.get(s)) } : null; };
+const RANK_PAGES = SP.rankPages(reports);
+const ranksOf = (r) => RANK_PAGES.map((p) => ({ href: p.href, label: p.label, at: p.items.indexOf(r) + 1 })).filter((x) => x.at);
 for (const r of reports) {
   const p = path.join(OUT, r.file);
   const all = LISTS.find((l) => r.metrics && l.market === r.metrics.market) || { href: '/', label: 'หุ้นทั้งหมด' };
   const src = fs.readFileSync(p, 'utf8');
-  const h0 = injectRelatedStocks(src, related.get(r.symbol).map((s) => bySymbol.get(s)), all, { self: r, theme: mainThemeOf(r) });
+  const h0 = injectRelatedStocks(src, related.get(r.symbol).map((s) => bySymbol.get(s)), all, { self: r, theme: mainThemeOf(r), more: { fin: RVW.finLine(FINANCIALS[r.symbol]), risks: risksOf(src), ranks: ranksOf(r) } });
   const cat = tagLib.categoryOf(TAG_DATA.tags[r.symbol], TAG_VOCAB);
   // zonesOf อ่านป้ายเดิมของ template ⇒ ใช้ src ก่อน enhance เปลี่ยนป้ายเป็นไทย
   const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money });
@@ -844,7 +850,6 @@ const GROUPS = (TAG_VOCAB.categories || []).map((c) => ({
 }));
 const GROUP_PAGES = GROUPS.filter((g) => g.syms.length);
 const groupOfTag = (slug) => GROUP_PAGES.find((g) => g.slug === TAG_VOCAB.bySlug.get(slug).category);
-const RANK_PAGES = SP.rankPages(reports);
 const INFO_PAGES = SP.infoPages({ total: reports.length, th: (LISTS.find((l) => l.slug === 'th') || { items: [] }).items.length, us: (LISTS.find((l) => l.slug === 'us') || { items: [] }).items.length, email: CONTACT_EMAIL, cats: GROUP_PAGES.length, themes: tagPageSlugs.length });
 const LEARN_PAGES = SP.learnPages(reports); // ไม่อยู่ใน HUB_LINKS — แถวเมนูรวมยาวพอแล้ว เข้าถึงจากหน้าวิธีประเมิน หน้าอันดับ และท้ายรายงาน
 const KNOW = KN.load(path.join(ROOT, 'knowledge'));
@@ -1744,7 +1749,7 @@ const learnOf = (p) => LEARN_PAGES.find((l) => p.slug.endsWith('-' + l.rank));
 const learnNav = (self) => `<h2>อ่านต่อ</h2>\n<ul>${LEARN_PAGES.filter((l) => l !== self).map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}${self ? RANK_PAGES.filter((r) => learnOf(r) === self).map((r) => `<li>ดูรายชื่อ: <a href="${r.href}">${esc(r.label)}</a></li>`).join('') : ''}<li><a href="${KN.HUB.href}">${KN.HUB.label}</a></li></ul>`;
 for (const p of RANK_PAGES) writePage({
   ...p, h1: p.title, desc: `${p.title} ${p.lead} พร้อม P/E และมูลค่าเหมาะสม อัปเดตตามราคาปิดล่าสุดในรายงาน`,
-  lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rnote"><b>อ่านก่อนใช้:</b> ${esc(p.note)}${learnOf(p) ? ` อ่านเพิ่ม: <a href="${learnOf(p).href}">${esc(learnOf(p).label)}</a>` : ''}</p>\n${SP.rankTable(p)}`,
+  lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rnote"><b>อ่านก่อนใช้:</b> ${esc(p.note)}${learnOf(p) ? ` อ่านเพิ่ม: <a href="${learnOf(p).href}">${esc(learnOf(p).label)}</a>` : p.read ? ` อ่านเพิ่ม: <a href="${p.read.href}">${esc(p.read.label)}</a>` : ''}</p>\n    ${SP.tagSummaryHtml(p.items).replace(/ภาพรวมกลุ่ม/g, 'ภาพรวมรายชื่อนี้')}\n${SP.rankTable(p)}`,
 });
 for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: 'WebPage', parents: [{ label: 'วิธีประเมินมูลค่า', href: '/info/method' }], body: `    <article class="doc">\n${p.body}\n${learnNav(p)}\n<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>\n    </article>` });
 for (const p of INFO_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc">\n${p.body}${p.slug === 'method' ? '\n' + learnNav() : ''}\n    </article>` });
