@@ -12,12 +12,12 @@
       "Financials / Consumer Credit",
       "Owned-Network Card Issuer"
     ],
-    "analysisDate": "2026-09-21",
-    "aiModel": "Claude Sonnet 5",
+    "analysisDate": "2026-12-29",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "SEC 8-K (Q1 2026 earnings release)"
+      "SEC 8-K (Q3 2026 earnings release)"
     ],
     "themeLegacy": {
       "accent": "#d03027",
@@ -101,15 +101,16 @@
     }
   },
   "fundamentals": {
-    "eps": 19.3,
+    "eps": 16.89,
     "dps": 3.2,
-    "shares": 613484836,
-    "tbvps": 107.76,
-    "roe": 15,
+    "shares": 601533153,
+    "tbvps": 102.72,
+    "roe": 9.4,
     "bank": {
-      "nim": 7.87
+      "nim": 8.41
     },
-    "epsBasis": "gaap-ttm"
+    "epsBasis": "gaap-ttm",
+    "beta": 1.11
   },
   "legs": [
     {
@@ -129,7 +130,8 @@
         "g": 5,
         "r": 9
       },
-      "family": "rg"
+      "family": "rg",
+      "role": "context"
     },
     {
       "method": "pbv",
@@ -139,8 +141,9 @@
         "r": 10.5
       },
       "override": {
-        "bvps": 107.76,
-        "why": "ค่าที่ผู้เขียนใช้ในใบ v2"
+        "bvps": 102.72,
+        "why": "TBVPS ณ Q3 2026; ROTCE เฉลี่ย 4 ไตรมาส (9.74+12.20+18.04+21.12)÷4 = 15.3% ใช้ฐาน tangible เดียวกับ TBVPS",
+        "roe": 15.3
       },
       "family": "rg"
     }
@@ -154,10 +157,9 @@
       "ptbv",
       "custom:1",
       "custom:2",
-      "custom:3",
       "roe",
+      "custom:3",
       "custom:4",
-      "custom:5",
       "yield",
       "nim"
     ],
@@ -165,42 +167,37 @@
       {
         "label": "P/E (Adjusted, normalized)",
         "value": "~{{pe}}x",
-        "note": "EPS adj. {{eps}} (คาดการณ์ FY2026, ตัด one-time)",
+        "note": "P/E บน EPS GAAP TTM {{eps}} · EPS adj. TTM 20.78 ดอลลาร์ต่อหุ้น",
         "tone": "neu"
       },
       {
-        "label": "กำไรสุทธิ Q1 FY2026",
-        "value": "$2.2B",
-        "note": "+57% YoY (รวม Discover เต็มไตรมาสแรก)"
+        "label": "กำไรสุทธิ Q3 2569",
+        "value": "$3.5B",
+        "note": "Q3 2569: +11% YoY"
       },
       {
         "label": "EPS (TTM, GAAP)",
-        "value": "~$16.19",
-        "note": "GAAP diluted (StockAnalysis: NI $10.2B ÷ 630M หุ้น) · Yahoo แสดง $18.16 คนละฐาน · Q1 adj. EPS $4.42"
+        "value": "~{{eps}}",
+        "note": "GAAP diluted TTM ถึง Q3 2569 · adj. Q3 2569 = 6.69 ดอลลาร์ต่อหุ้น"
       },
       {
-        "label": "TBVPS",
-        "value": "~$107.76",
-        "note": "Tangible book value ต่อหุ้น ณ 31 มี.ค. 2569"
-      },
-      {
-        "label": "รายได้ Q1 2026",
-        "value": "$15.23B",
-        "note": "Domestic Card revenue margin 16.9%",
+        "label": "รายได้ Q3 2569",
+        "value": "$16.34B",
+        "note": "Q3 2569: Domestic Card revenue margin 17.85%",
         "tone": "neu"
       },
       {
         "label": "Domestic Card charge-off",
-        "value": "5.10%",
-        "note": "−109 bps YoY (~ครึ่งจากพอร์ต Discover ดีขึ้น)"
+        "value": "3.98%",
+        "note": "Q3 2569: −65 bps YoY"
       }
     ],
     "notes": {
-      "mcap": "~613M หุ้น (เพิ่ม ~60% YoY จากดีล Discover)",
-      "ptbv": "(Q1 2569)",
-      "roe": "ROA ~1.6% — เป้าหมายหลัง synergy เต็มรูปแบบปี 2570",
-      "yield": "$0.80/ไตรมาส = {{dps}}/ปี, payout ~17% (ต่ำ เหลือ buyback)",
-      "nim": "Q1 2026, −39 bps QoQ (ฤดูกาล + เงินสดสูง)"
+      "mcap": "~601.53M หุ้นคงเหลือ × ราคาปิด {{priceDate}}",
+      "ptbv": "(Q3 2569)",
+      "roe": "ROE แบบ GAAP · ROTCE (นิยามบริษัท) Q3 2569 = 21.12%",
+      "yield": "จ่ายรายไตรมาส, payout ~19% (ต่ำ เหลือ buyback)",
+      "nim": "Q3 2569, +40 bps QoQ"
     },
     "hint": "หลังควบรวม Discover — ใช้ Adjusted EPS เป็นหลัก"
   },
@@ -221,7 +218,7 @@
         "growth": 7,
         "exitMultiple": 7.8,
         "divCum": 10.56,
-        "desc": "Synergy $2.5B ตามแผนปี 2570, credit quality ทรงตัว, NIM คงที่"
+        "desc": "Synergy ทยอยเห็นผลตามแผนปี 2570, credit quality ทรงตัว, NIM คงที่"
       },
       {
         "growth": 12,
@@ -231,150 +228,42 @@
       }
     ],
     "exitDp": 1,
-    "note": "Base case ({{scn.base.ret}} รวมปันผล 3 ปี, P/E ออกที่มัธยฐาน 7.8x) อิงกับแผน synergy รวม $2.5B (cost + revenue) ที่ฝ่ายบริหารตั้งเป้าให้เห็นผลเต็มที่ภายในปี 2570 พร้อมการย้ายพอร์ตบัตร Discover เข้าระบบ back-office ของ Capital One (เริ่ม ก.ค. 2569) และคุณภาพสินเชื่อที่ทรงตัว/ดีขึ้นต่อเนื่อง (charge-off ลดลง YoY) Bear case เกิดได้หากเศรษฐกิจถดถอย ผู้บริโภคกลุ่มความเสี่ยงสูง (subprime) ที่ Discover ถืออยู่มากกว่า COF เดิม ทำให้ credit loss เร่งตัวเร็วกว่าคาด Bull case ต้องอาศัย Discover Network ขยายปริมาณธุรกรรมจากผู้ค้ารายอื่น (ไม่ใช่แค่บัตร COF) และตลาดให้ premium multiple เทียบเท่า American Express closed-loop (P/E ออก 13.1x = สูงสุดที่วัดได้ FY2024 · Bear 6.5x = FY2022)"
+    "note": "Base case ({{scn.base.ret}} รวมปันผล 3 ปี, P/E ออกที่มัธยฐาน 7.8x) อิงแผน synergy ที่ฝ่ายบริหารตั้งเป้าเห็นผลในปี 2570 การย้ายพอร์ตบัตร Discover และคุณภาพสินเชื่อที่ทรงตัว Bear case เกิดได้หากเศรษฐกิจถดถอยและ credit loss จากลูกค้ากลุ่มเสี่ยงเร่งตัว Bull case ต้องอาศัย Discover Network ขยายธุรกรรมจากผู้ออกบัตรรายอื่น และตลาดให้ premium แบบ closed-loop (P/E ออก 13.1x = สูงสุดที่วัดได้ FY2024 · Bear 6.5x = FY2022)"
   },
   "analyst": {
-    "target": 258,
+    "target": 247.33,
     "n": 22,
     "rating": "Buy",
-    "asOf": null
+    "asOf": "2026-12-28"
   },
   "prose": {
-    "chart": "ราคาขึ้นแตะจุดสูงสุดรอบปีที่ $242 ในเดือน ธ.ค. 2568 ก่อนร่วงแรงต่อเนื่องช่วง ม.ค.–มี.ค. 2569 ลงมาแตะจุดต่ำ $182.43 ในเดือน มี.ค. 2569 หลังตลาดกังวลต้นทุนควบรวม Discover ที่กดกำไร GAAP และรายงานผล Q1 2026 พลาดคาดการณ์ (adjusted EPS $4.42 ต่ำกว่าคาด $4.51) จากนั้นเริ่มฟื้นตัวช่วง เม.ย.–ส.ค. 2569 (ปิดเดือน ส.ค. ที่ $214.51) ตามความชัดเจนของแผนย้ายระบบบัตร Discover เข้าสู่แพลตฟอร์มของ Capital One ก่อนย่อลงในเดือน ก.ย. 2569 รวมทั้งปีราคาลดลง ~8.0% (รอบปี) แม้ปัจจัยพื้นฐานระยะยาว (Discover Network) จะแข็งแกร่งขึ้น",
-    "valuation": "FV = (P/E ตัวคูณมัธยฐาน $151 + ค่าเฉลี่ยตระกูล ROE/r,g ของ DDM $84 กับ Justified P/TBV $216 = $150) ÷ 2 = {{fv}} — 2 ตระกูลสมมติฐานอิสระ ถ่วงเสียงละเท่ากัน DDM กับ Justified P/TBV ใช้ (r,g) ชุดเดียวกันจึงนับเป็นเสียงเดียว ส่วน P/E ใช้ตัวคูณที่วัดจริงจากประวัติของ COF (มัธยฐาน 7.8x) ไม่ใช่ตัวคูณปัจจุบัน เป้าราคาเฉลี่ยนักวิเคราะห์ ($258, n=22) เป็นเพียงบริบทเทียบ ไม่ได้เป็นขาของ FV — ตัวคูณมัธยฐานมาจากช่วง FY2021–FY2024 ก่อนควบรวม Discover จึงอาจต่ำกว่าระดับที่ธุรกิจหลังควบรวมสมควรได้ (ประมาณการนี้ยังไม่ผ่านการยืนยันด้วยวิธีอื่น)",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} ราว 35% (MOS {{mos}}) — ตลาดตีราคาเหนือระดับที่ตัวคูณมัธยฐานย้อนหลังของ COF รองรับ และยังต่ำกว่าเป้าเฉลี่ยนักวิเคราะห์ ($258) ~22% ซึ่งสะท้อนมุมมองบวกต่อ synergy จาก Discover Network ที่ยังไม่เกิดเต็มที่",
-    "mos": "Margin of Safety ติดลบ — ราคาปัจจุบันสูงกว่ามูลค่าเหมาะสมที่ประเมินจากตัวคูณมัธยฐานย้อนหลัง ยังไม่ใช่จุดเข้าสำหรับ value investor (ผลขึ้นกับสมมติฐานตัวคูณก่อนควบรวม — ถ้าตลาด re-rate ตามโมเดลเครือข่ายปิด FV จะสูงกว่านี้)",
-    "verdictHeadline": "COF — Discover moat มีจริง แต่ราคาสูงกว่ามูลค่าเหมาะสมเชิงประวัติ",
-    "verdictBody": "Capital One หลังควบรวม Discover Financial (พ.ค. 2568) กลายเป็นผู้เล่นบัตรเครดิตรายเดียวในสหรัฐฯ ที่เป็นเจ้าของเครือข่ายชำระเงินตัวเอง คล้าย American Express แต่ตัวเลข GAAP ยังบิดเบือนหนักจากต้นทุนควบรวม (purchase accounting + integration cost รวม ~$1.08/หุ้นต่อไตรมาส) ทำให้ต้องดู Adjusted EPS ($4.42/ไตรมาส, ~{{eps}}/ปี normalized) เป็นหลัก ที่ราคา {{px}} หุ้นเทรดที่ P/E adjusted ~{{pe}}x และ P/TBV 1.9x สูงกว่ามัธยฐาน P/E ย้อนหลัง 7.8x และสูงกว่ามูลค่าเหมาะสม {{fv}} ทำให้ Margin of Safety ติดลบ ({{mos}}) คุณภาพสินเชื่อกำลังดีขึ้นต่อเนื่อง (charge-off ลดลง YoY) แต่ยังต้องจับตา integration risk และความไม่แน่นอนของ synergy timeline ปี 2570",
-    "strategy": "รอสะสมช่วงราคาย่อลงมาใกล้โซน MOS 20% ({{mos20}}) หรือต่ำกว่า แทนการไล่ซื้อที่ราคาปัจจุบันซึ่ง MOS ติดลบ เหมาะกับนักลงทุนที่เชื่อมั่นในเรื่อง Discover Network synergy ระยะยาว (3–5 ปี) และรับความเสี่ยงด้าน integration/credit cycle ได้ ติดตามตัวเลข charge-off rate และความคืบหน้าการย้ายระบบบัตร Discover (เริ่ม ก.ค. 2569) เป็นตัวชี้วัดหลักทุกไตรมาส",
-    "disclaimerSources": "ข้อมูล ณ 21 ก.ย. 2569 จาก StockAnalysis.com, Yahoo Finance, SEC 8-K Q1 2026 Earnings Release (เป้านักวิเคราะห์ $258 จาก StockAnalysis/Yahoo) — ตัวเลข Adjusted EPS เป็นค่าประมาณ normalized ตัดต้นทุนควบรวม Discover ที่เป็น one-time"
+    "chart": "กรอบราคา 52 สัปดาห์อยู่ที่ {{range52w.lo}}–{{range52w.hi}} ราคาล่าสุด {{px}} ณ {{priceDate}}",
+    "valuation": "FV = {{fv}} มาจาก 2 ขาถ่วงเท่ากัน คือ P/E มัธยฐาน 7.8x บน EPS GAAP ({{leg1}}) และ Justified P/TBV ({{leg3}}) ที่ใช้ ROTCE เฉลี่ย 4 ไตรมาส 15.3% ส่วน DDM ({{leg2}}) เป็นเพียงบริบท เพราะเห็นเฉพาะปันผล ไม่รวมการซื้อหุ้นคืน และห่างจาก P/TBV เกิน 2 เท่า ความไม่แน่นอนหลักคือตัวคูณ P/E มาจาก FY2021–FY2024 ก่อนรวม Discover: หากใช้ 6.5x–13.1x FV จะอยู่ราว 161–217 ดอลลาร์ อีกด้านคือสมมติฐานของ P/TBV: หากต้นทุนทุน (r) เป็น 11.5%–9.5% FV จะอยู่ราว 153–202 ดอลลาร์ และถ้าใช้ ROE GAAP 9.4% แทน ROTCE ขา P/TBV จะต่ำกว่านี้มาก เป้านักวิเคราะห์ ({{analyst.target}}, n=22) เป็นเพียงบริบท",
+    "gauge": "ราคาปัจจุบัน {{px}} อยู่ในกรอบมูลค่าเหมาะสม {{fvLow}}–{{fvHigh}}",
+    "mos": "<b>Margin of Safety ยังบาง ({{mos}})</b><br>ราคา {{px}} ไม่เกินมูลค่าเหมาะสม {{fv}} แต่ยังไม่ถึงส่วนเผื่อ 20% ที่ {{mos20}}",
+    "verdictHeadline": "COF — Discover moat มีจริง แต่ราคาใกล้มูลค่าเหมาะสม ยังไม่มีส่วนเผื่อความปลอดภัยที่มากพอ",
+    "verdictBody": "Capital One หลังควบรวม Discover (พ.ค. 2568) เป็นผู้ออกบัตรที่มีเครือข่ายชำระเงินของตัวเอง คล้าย American Express แต่ GAAP ยังถูกกดด้วยค่าตัดจำหน่ายและต้นทุนควบรวม (Q3 2569 รวม 1.08 ดอลลาร์ต่อหุ้น) EPS adjusted TTM อยู่ที่ 20.78 ดอลลาร์ต่อหุ้น เทียบ GAAP {{eps}} ที่ราคา {{px}} หุ้นเทรดที่ P/E GAAP {{pe}}x และ P/TBV {{ptbv}}x ใกล้เคียงมูลค่าเหมาะสม {{fv}} โดย MOS อยู่ที่ {{mos}} ข้อสรุปนี้ไวต่อตัวคูณ P/E และ ROTCE ที่ทำได้ต่อเนื่อง ยังต้องจับตา credit cycle, integration risk และเวลาที่ synergy จะเห็นผล",
+    "strategy": "รอสะสมเมื่อราคาย่อลงมาใกล้โซน MOS 20% ({{mos20}}) หรือต่ำกว่า เพราะราคาปัจจุบันแทบไม่มีส่วนเผื่อความปลอดภัย (MOS {{mos}}) เหมาะกับนักลงทุนที่เชื่อมั่นใน synergy ของ Discover Network ระยะยาว (3–5 ปี) และรับความเสี่ยงด้าน integration/credit cycle ได้ ติดตาม charge-off rate และความคืบหน้าการย้ายระบบบัตร Discover (เริ่ม ก.ค. 2569) เป็นตัวชี้วัดหลักทุกไตรมาส",
+    "disclaimerSources": "ราคา ณ {{priceDate}} จาก Yahoo Finance และ StockAnalysis.com · งบย้อนหลัง 12 เดือนตรวจกับ SEC 10-Q งวด 2026-09-30 ที่ยื่น 2026-11-03"
   },
   "text": {
-    "valHint": "ถ่วงตามตระกูลสมมติฐาน (3 วิธี = 2 เสียง)"
+    "valHint": "ถ่วง P/E กับ Justified P/TBV เท่ากัน (DDM เป็นบริบท)"
   },
   "catalysts": [
     "<b>Discover Network — moat ระยะยาว:</b> เป็นเครือข่ายชำระเงินของตัวเอง (เหมือน Visa/Mastercard) ทำให้ประหยัด interchange fee และเปิดรายได้ใหม่จากการรับ third-party issuer เข้าเครือข่าย คาดว่าเป็น synergy หลักระยะ 3–5 ปี",
-    "<b>Synergy เป้าหมาย $2.5B:</b> ผสมทั้ง cost synergy (รวมระบบ back-office, ปิดซ้ำซ้อน) และ revenue synergy (ปริมาณธุรกรรมเครือข่าย) คาดเห็นผลเต็มรูปแบบภายในปี 2570",
-    "<b>คุณภาพสินเชื่อดีขึ้นต่อเนื่อง:</b> Domestic Card charge-off ลดลง 109 bps YoY และ delinquency ลดลง 55 bps YoY สะท้อนวินัยการปล่อยสินเชื่อที่ดีทั้งพอร์ตเดิมและพอร์ต Discover",
-    "<b>Valuation เทียบ normalized EPS:</b> P/E adjusted ~{{pe}}x สูงกว่ามัธยฐานย้อนหลังของ COF (7.8x) แต่เปิดช่องให้ re-rate เมื่อตลาดเริ่มมองข้ามต้นทุนควบรวมชั่วคราว",
-    "<b>Buyback + เงินทุนแข็งแกร่ง:</b> CET1 ratio 14.4% สูงกว่าเกณฑ์ขั้นต่ำมาก เปิดทางให้ซื้อหุ้นคืนต่อเนื่องหลังลดหนี้จากดีล Discover"
+    "<b>Synergy จากดีล Discover:</b> ทั้ง cost synergy (รวมระบบ back-office, ลดความซ้ำซ้อน) และ revenue synergy (ธุรกรรมเครือข่าย) ฝ่ายบริหารตั้งเป้าเห็นผลเต็มที่ปี 2570",
+    "<b>คุณภาพสินเชื่อ (Q3 2569):</b> Domestic Card charge-off 3.98% ลดลง 65 bps YoY และ 30+ day delinquency 3.74% ลดลง 15 bps YoY แต่เพิ่มขึ้น 35 bps จาก Q2",
+    "<b>Valuation:</b> P/E GAAP {{pe}}x สูงกว่ามัธยฐานย้อนหลัง 7.8x แต่ EPS adj. TTM (20.78 ดอลลาร์ต่อหุ้น) สูงกว่า GAAP มาก เปิดช่องให้ re-rate เมื่อต้นทุนควบรวมลดลง",
+    "<b>Buyback + เงินทุน:</b> ซื้อหุ้นคืน $2.6B ใน Q3 2569 (สะสมปีนี้ $7.9B) · CET1 13.8% ณ 30 ก.ย. 2569 (ตัวเลขเบื้องต้น)"
   ],
   "risks": [
-    "<b>GAAP EPS บิดเบือนรุนแรง:</b> Purchase accounting (amortization ของพอร์ต Discover ที่ acquire มา $477M/ไตรมาส) + integration cost ($415M/ไตรมาส) ทำให้ GAAP EPS ต่ำกว่า adjusted (TTM GAAP $16.19 เทียบ adj. normalized ~{{eps}}) นักลงทุนที่ไม่ normalize อาจตีความผิด",
+    "<b>GAAP กับ adjusted ห่างกันมาก:</b> Q3 2569 มีค่าตัดจำหน่ายจากการซื้อกิจการ $483M และต้นทุนควบรวม Discover กับ Brex $385M (ก่อนภาษี) EPS TTM แบบ GAAP {{eps}} เทียบ adjusted 20.78 ดอลลาร์ต่อหุ้น",
     "<b>คุณภาพสินเชื่อ Discover เดิมอ่อนกว่า COF:</b> พอร์ต Discover มี charge-off rate สูงกว่าพอร์ตเดิมของ Capital One ในอดีต หากเศรษฐกิจถดถอยจะกดดันตัวเลข credit loss ของทั้งกลุ่มเร็วกว่าคาด",
-    "<b>Integration risk — เทคโนโลยี/ระบบ:</b> การย้ายบัญชี Discover เข้าระบบ back-office ของ COF (เริ่ม ก.ค. 2569, เสร็จสมบูรณ์ต้นปี 2571) มีความเสี่ยงด้าน operation/downtime/customer experience",
+    "<b>Integration risk — เทคโนโลยี/ระบบ:</b> การย้ายบัญชี Discover เข้าระบบของ COF (กำหนดเริ่ม ก.ค. 2569) และการรวม Brex มีความเสี่ยงด้าน operation/downtime/ประสบการณ์ลูกค้า",
     "<b>Synergy อาจล่าช้ากว่าแผน:</b> ประวัติการควบรวมธนาคารขนาดใหญ่มักใช้เวลานานกว่าที่ประกาศไว้ในตอนแรก และ regulatory scrutiny (Fed/OCC) อาจชะลอขั้นตอนบางส่วน",
-    "<b>อัตราดอกเบี้ยและวงจรเศรษฐกิจ:</b> NIM ลดลง 39 bps QoQ ใน Q1 2026 จากปัจจัยฤดูกาล+เงินสดสูง — ธุรกิจบัตรเครดิตอ่อนไหวสูงต่อการว่างงานและอัตราดอกเบี้ย",
-    "<b>หุ้นเจือจาง (dilution):</b> จำนวนหุ้นเพิ่มขึ้น ~60% YoY จากการจ่ายด้วยหุ้นให้ผู้ถือหุ้น Discover ทำให้ EPS ต่อหุ้นเติบโตช้ากว่ากำไรสุทธิรวมในระยะสั้น"
+    "<b>อัตราดอกเบี้ยและวงจรเศรษฐกิจ:</b> NIM อยู่ที่ 8.41% ใน Q3 2569 (+40 bps QoQ) แต่ธุรกิจบัตรเครดิตอ่อนไหวสูงต่อการว่างงานและอัตราดอกเบี้ย",
+    "<b>ดีลที่จ่ายด้วยหุ้น:</b> Discover และ Brex (บางส่วน) เพิ่มจำนวนหุ้น หากผลตอบแทนจากดีลต่ำกว่าคาด EPS จะถูกกดดัน แม้มีการซื้อหุ้นคืนช่วยชดเชย"
   ],
   "extras": [],
-  "v2Display": {
-    "legDescs": [
-      "EPS adj. $19.30 × P/E 7.8x — EPS ปกติ (normalized) หลังตัด purchase accounting/integration cost; P/E 7.8x = มัธยฐานย้อนหลังของ COF เอง (FY2021–FY2024, ช่วง 5.4–13.1x, ตัด FY2025 ที่กำไรทรุดชั่วคราวออก) แทนที่ 13x เดิมซึ่งเป็นตัวคูณที่ตั้งเอง",
-      "D₁ = ปันผล $3.20 × (1+g); g 5%, r 9% → payout ratio ต่ำ (~17%) ทำให้ DDM เป็นเพียง \"ฐานล่าง\" ไม่ใช่ตัวชี้วัดหลัก (กำไรส่วนใหญ่เก็บไว้ทำ buyback) — นับเป็น 1 เสียงร่วมกับ Justified P/TBV (ตระกูล r,g เดียวกัน)",
-      "P/TBV เหมาะสม = (ROE 15% − g 6%)/(r 10.5% − g 6%) ≈ 2.0 × TBVPS $107.76 — ROE normalized สะท้อนเป้าหมายหลัง synergy เต็มรูปแบบปี 2570 — ถ่วงร่วมกับ DDM เป็น 1 เสียง (ค่าเฉลี่ย $84 กับ $216 = $150)"
-    ],
-    "vcells": [
-      {
-        "k": "มูลค่าเหมาะสม",
-        "v": "{{fv}} ({{fvLow}}–{{fvHigh}})"
-      },
-      {
-        "k": "ส่วนต่างจากราคา",
-        "v": "MOS ~ {{mos}}",
-        "tone": "mos"
-      },
-      {
-        "k": "เป้านักวิเคราะห์ 12 ด.",
-        "v": "~$258 (Buy consensus, n=22)"
-      }
-    ],
-    "s6": [
-      {
-        "head": "EPS +0%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$19.30"
-          ],
-          [
-            "P/E ออก",
-            "6.5x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$8.64"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +7%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$23.64"
-          ],
-          [
-            "P/E ออก",
-            "7.8x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$10.56"
-          ]
-        ]
-      },
-      {
-        "head": "EPS +12%/ปี",
-        "rows": [
-          [
-            "EPS ปี 3",
-            "~$27.12"
-          ],
-          [
-            "P/E ออก",
-            "13.1x"
-          ],
-          [
-            "ปันผลรวม 3 ปี",
-            "~$11.52"
-          ]
-        ]
-      }
-    ],
-    "targets": [
-      126,
-      184,
-      355
-    ],
-    "s6Hint": "จากจุดเข้า {{px}} • EPS ฐาน ~{{baseEps}} (adjusted) • รวมปันผล",
-    "legend": [
-      {
-        "text": "ราคา COF",
-        "swatch": "price"
-      },
-      {
-        "text": "มูลค่าเหมาะสม {{fv}}",
-        "swatch": "fv"
-      },
-      {
-        "text": "จุดสำคัญ",
-        "swatch": "point"
-      }
-    ],
-    "fv": 150,
-    "fvRange": [
-      84,
-      216
-    ],
-    "cards": {
-      "pe": {
-        "v": "~12.4x",
-        "d": "GAAP EPS TTM $16.19 ต่ำกว่า adj. เพราะต้นทุนควบรวม — ดู P/E adj. ด้านล่าง",
-        "op": "pxOverBase",
-        "base": 16.19
-      }
-    }
-  },
-  "_sig": "sha256:4125b78ce29892a186e2f03219d344c31408e3504ebfe58960dfb3d54f99f4fb"
+  "_sig": "sha256:2143afa8081e0dfe715afc90f85fffcd75369b376b6be2fc0281b0e01abf8f25"
 }

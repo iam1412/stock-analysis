@@ -12,12 +12,13 @@
       "Social Media",
       "AI Data Licensing"
     ],
-    "analysisDate": "2026-11-02",
-    "aiModel": "Claude Opus 5.5",
+    "analysisDate": "2026-12-29",
+    "aiModel": "Claude Sonnet 5.6",
     "sources": [
       "Yahoo Finance",
       "StockAnalysis.com",
-      "SEC Form 8-K Q3 2026 (Ex. 99.1 / 99.2)"
+      "SEC Form 8-K Q3 2026 (Ex. 99.1 / 99.2)",
+      "SEC Form 10-Q Q3 2026 / 10-K FY2025"
     ],
     "themeLegacy": {
       "accent": "#FF4500",
@@ -112,86 +113,6 @@
   },
   "legs": [
     {
-      "method": "dcf",
-      "label": "DCF Base (หัก SBC · growth ชะลอ)",
-      "inputs": {
-        "stages": [
-          {
-            "years": 1,
-            "g": 40
-          },
-          {
-            "years": 1,
-            "g": 30
-          },
-          {
-            "years": 1,
-            "g": 22
-          },
-          {
-            "years": 1,
-            "g": 16
-          },
-          {
-            "years": 1,
-            "g": 12
-          }
-        ],
-        "tg": 4,
-        "r": 12,
-        "rfCurrency": "USD"
-      },
-      "override": {
-        "fcf": 808000000,
-        "netDebt": -3002000000,
-        "shares": 206300000,
-        "why": "FCF TTM $1,198M หัก SBC TTM ~$390M (9M 2569 $300.6M + Q4/68 โดยประมาณ) = owner FCF ~$808M · net cash $3,033M − หนี้ $31M · หุ้น fully diluted 206.3M (8-K Q3 2569)"
-      },
-      "family": "rg",
-      "role": "fv",
-      "note": "Owner FCF (FCF − SBC) ~$808M โต 40→30→22→16→12% · r 12% · tg 4% · ปีแรก 40% อิงไกด์ Q4 2569 รายได้ +40% YoY และ adj. EBITDA margin ~48% · หุ้น fully diluted 206.3M (ไม่ใช่ 193M) เพื่อนับ dilution ที่ออกไปแล้ว — สมมติฐานของผู้วิเคราะห์"
-    },
-    {
-      "method": "dcf",
-      "label": "DCF Conservative (Search-Traffic Stress)",
-      "inputs": {
-        "stages": [
-          {
-            "years": 1,
-            "g": 25
-          },
-          {
-            "years": 1,
-            "g": 18
-          },
-          {
-            "years": 1,
-            "g": 13
-          },
-          {
-            "years": 1,
-            "g": 10
-          },
-          {
-            "years": 1,
-            "g": 8
-          }
-        ],
-        "tg": 3.5,
-        "r": 12,
-        "rfCurrency": "USD"
-      },
-      "override": {
-        "fcf": 808000000,
-        "netDebt": -3002000000,
-        "shares": 206300000,
-        "why": "FCF TTM $1,198M หัก SBC TTM ~$390M (9M 2569 $300.6M + Q4/68 โดยประมาณ) = owner FCF ~$808M · net cash $3,033M − หนี้ $31M · หุ้น fully diluted 206.3M (8-K Q3 2569)"
-      },
-      "family": "rg",
-      "role": "fv",
-      "note": "ตระกูล DCF เดียวกับขาแรก (นับเสียงเดียว) — สมมติ search referral ลดต่อ DAUq ทั้งบริษัทหดระดับ low-double-digit ตามที่ shareholder letter Q3 เตือน ⇒ owner FCF โต 25→18→13→10→8% · tg 3.5% · r 12%"
-    },
-    {
       "method": "pe",
       "label": "P/E peer ที่วัดจริง (META/GOOGL)",
       "inputs": {
@@ -204,7 +125,27 @@
       },
       "family": "market",
       "role": "fv",
-      "note": "พยานที่ไม่ใช่ (r,g): มัธยฐาน P/E 5 ปีที่วัดจริงของ META 21.2x (ช่วง 18.1–28.6x) และ GOOGL 20.7x (ช่วง 20.0–24.7x) — ราคาเฉลี่ยของงวด ÷ EPS diluted (tools/median-multiples.js) · RDDT เองมีปีกำไรจริงจุดเดียว ใช้ไม่ได้ · × GAAP EPS TTM {{eps}} (หัก SBC แล้วในงบ) · ไม่ให้ premium การเติบโต เพราะ US DAUq เริ่มหด — ตัวคูณนี้จึงเป็นด้านระมัดระวัง"
+      "note": "มัธยฐาน P/E 5 ปีงบที่วัดจริงของ META 21.2x (ช่วง 18.1–28.6x) และ GOOGL 20.7x (ช่วง 20.0–24.7x) — ราคาเฉลี่ยของงวด ÷ EPS diluted · RDDT มีปีกำไรจริงจุดเดียว จึงไม่ใช้ตัวคูณของตัวเอง · × GAAP EPS TTM {{eps}} (หัก SBC แล้วในงบ) · PINS และ SNAP มีจุด P/E ไม่พอ จึงไม่รวมในขานี้"
+    },
+    {
+      "method": "evsales",
+      "label": "EV/Sales เทียบกลุ่ม 5 บริษัท",
+      "inputs": {
+        "multiple": 6.46,
+        "multipleSource": "peer",
+        "multipleRange": [
+          3.57,
+          12.91
+        ]
+      },
+      "override": {
+        "shares": 206300000,
+        "why": "ใช้หุ้น fully diluted 206.3M (8-K Q3 2569) เพื่อนับ dilution จาก SBC เช่นเดียวกับใบก่อน · เงินสด $3,033M ลบหนี้ $31M = เงินสดสุทธิ $3,002M (10-Q Q3 2569)",
+        "netDebt": -3002000000
+      },
+      "family": "market",
+      "role": "fv",
+      "note": "มัธยฐานของค่ามัธยฐาน 5 ปีงบ (FY2021–FY2025) ของ PINS 4.99x · SNAP 3.57x · META 7.55x · GOOGL 6.46x · APP 12.91x (ข้อมูล StockAnalysis) × รายได้ TTM $3,089M บวกเงินสดสุทธิ $3,002M · ไม่ให้ส่วนเพิ่มจากการเติบโตที่สูงกว่ากลุ่ม"
     }
   ],
   "fvWeights": null,
@@ -236,7 +177,7 @@
       {
         "label": "SBC (9M 2569)",
         "value": "$300.6M",
-        "note": "Q3 $131M (+57% YoY) 14.7% ของรายได้ Q3 · หักออกจาก FCF ในขา DCF แล้ว"
+        "note": "Q3 $131M (+57% YoY) 14.7% ของรายได้ Q3 · SBC TTM $386M"
       },
       {
         "label": "DAUq (Q3 2569)",
@@ -262,10 +203,10 @@
       "revenue": "Q3 2569: $895M (+53% YoY) · โฆษณา $847M (+54%)",
       "grossMargin": "Platform economics ต้นทุนแปรผันต่ำมาก",
       "netMargin": "Net Income TTM $992M · FY2568: $530M",
-      "fcf": "FCF TTM $1.20B · หัก SBC ~$0.39B = owner FCF ~$0.81B (ฐาน DCF)",
+      "fcf": "FCF TTM $1.20B · หัก SBC TTM $0.39B เหลือราว $0.81B",
       "roe": "Net Income TTM $992M · D/E ~0.01 แทบไม่มีหนี้"
     },
-    "hint": "ข้อมูล ณ 2 พ.ย. 2569 · ยืนยัน ≥2 แหล่ง"
+    "hint": "ข้อมูล ณ 29 ธ.ค. 2569"
   },
   "scenarios": {
     "years": 3,
@@ -297,25 +238,25 @@
     "note": "ฉาก 3 ปีตั้งจาก GAAP EPS TTM {{eps}} (หัก SBC แล้ว ไม่ใช้ adjusted) · P/E ขาออกยึดช่วงที่วัดจริงของ peer (META/GOOGL 18–29x) ไม่ใช่ตัวคูณปัจจุบัน: Bear {{scn.bear.exit}} ต่ำกว่าช่วง peer เพราะ US DAUq หด · Base {{scn.base.exit}} ≈ มัธยฐาน peer · Bull {{scn.bull.exit}} อยู่ในช่วงบนของ META · Base: EPS ปี 3 {{scn.base.end}} → เป้า {{scn.base.tgt}} ({{scn.base.ret}}) · ตัวแปรชี้ขาดคือ search referral ไตรมาสถัดไป — ผู้บริหารเตือนว่า DAUq อาจลดระดับ low-double-digit ใน Q4 2569 ถ้าแนวโน้ม ต.ค. ยังต่อ"
   },
   "analyst": {
-    "target": 165.85,
+    "target": 138.92,
     "n": 30,
     "rating": "Buy",
-    "asOf": "2026-10-30"
+    "asOf": "2026-12-29"
   },
   "prose": {
-    "chart": "RDDT ขึ้นไปทำจุดสูงสุดรอบ 52 สัปดาห์ที่ {{range52w.hi}} ก่อนลงต่อเนื่องทั้งปี และร่วงแรงอีกราว 29% หลังประกาศงบ Q3 2569 (29 ต.ค. 2569) แม้รายได้ $895M (+53% YoY) และ GAAP EPS 1.40 ดอลลาร์ เกินคาด เพราะ US DAUq ลดลง 2% YoY (logged-out −4%) และ shareholder letter เตือนว่า search referral ลดลงอย่างมีนัย และอาจทำให้ DAUq ทั้งบริษัทหดระดับ low-double-digit ใน Q4 ราคาล่าสุด {{px}} ({{priceDate}}) ใกล้จุดต่ำสุดรอบปี {{range52w.lo}} ผลตอบแทนรอบปี {{chg}}",
-    "valuation": "รอบนี้ปรับวิธีประเมินใหม่ 3 จุด: (1) <b>หัก SBC ออกจาก FCF</b> — FCF TTM $1.20B ลบ SBC ~$0.39B เหลือ owner FCF ~$0.81B (ใบเดิมไม่หัก) (2) ใช้หุ้น fully diluted 206.3M แทน 192M (3) เพิ่ม <b>ขาที่ไม่ใช่ (r,g)</b> = P/E มัธยฐาน 5 ปีที่วัดจริงของ peer (META 21.2x · GOOGL 20.7x) × GAAP EPS TTM {{eps}} = {{leg3}} — RDDT เองมีปีกำไรจริงจุดเดียว จึงยึดตัวคูณของตัวเองไม่ได้ · สอง DCF ({{leg1}} / {{leg2}}) เป็นตระกูลเดียวกัน นับเสียงเดียว แล้วถ่วงครึ่งต่อครึ่งกับขา peer ได้ FV {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) · ความไว: ถ้าใช้ SBC ตาม run-rate Q3 ($131M × 4 ≈ $525M) แทน ~$390M ขา DCF ลดราว 14.5% FV ลดเหลือราว 98 ดอลลาร์ · r ± 0.5pp ขยับขา DCF ราว ∓5–6% · ขา peer ที่ตัวคูณ 18.1–28.6x ให้ช่วงราว 89–140 ดอลลาร์ · ราคาล่าสุด {{px}} ต่ำกว่า FV เล็กน้อย ({{mos}}) — MOS ที่สูงมากของใบเดิมมาจาก DCF ที่ไม่หัก SBC และราคาก่อนงบ ไม่ใช่ส่วนลดจริง",
-    "gauge": "ราคา {{px}} อยู่ต่ำกว่า Fair Value {{fv}} เล็กน้อย ส่วนเผื่อความปลอดภัย {{mos}} ยังไม่ถึงโซน MOS 20% ที่ {{mos20}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (n=30 · Buy) ยังสูงกว่า FV มาก และอาจถูกปรับลดตามงบ Q3 — ใช้เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV · ความผันผวนสูงมาก ราคาอาจลงต่อถ้าตัวเลข DAUq ไตรมาส 4 หดจริงตามคำเตือน",
-    "mos": "MOS อยู่ในโซนพอใช้ถึงต่ำ — ราคาใกล้ Fair Value หลังหักต้นทุน SBC และให้น้ำหนักความเสี่ยง search traffic แล้ว ยังไม่ใช่จุดเข้าตามกรอบ MOS 20% — รอโซน {{mos20}} หรือรอสัญญาณ DAUq ทรงตัว",
-    "verdictHeadline": "Reddit: รายได้ยังโต 50%+ แต่ US users เริ่มหด — ราคาร่วงมาใกล้ FV ไม่ใช่ deep value",
-    "verdictBody": "Q3 2569 รายได้ $895M (+53%) · GAAP net income $283M · FCF $363M ยังแข็งแรง และไกด์ Q4 รายได้ $1.00B–$1.03B (+~40% YoY) แต่ US DAUq −2% กับคำเตือนว่า search referral ลดลงต่อใน ต.ค. ทำให้ตลาดตีราคาความทนทานของการเติบโตใหม่ ราคาร่วงราว 29% หลังงบ มาอยู่ที่ {{px}} เมื่อหัก SBC (14.7% ของรายได้ Q3) และยึดตัวคูณ peer ที่วัดจริง FV ได้ {{fv}} ส่วนเผื่อความปลอดภัย {{mos}} — ราคาไม่แพงแล้ว แต่ยังไม่ถึงจุดเข้าตามกรอบ MOS 20% ({{mos20}}) · ติดตาม DAUq Q4 2569 และการต่อสัญญา AI data licensing",
-    "strategy": "ยังไม่เร่งเข้า — ราคาใกล้ FV {{fv}} แต่ความไม่แน่นอนเรื่อง traffic สูง · ทยอยสะสมเมื่อราคาลงถึงโซน {{mos20}} (MOS 20%) หรือเมื่อ DAUq Q4 2569 ออกมาดีกว่าคำเตือน · ถ้า US logged-in users กลับมาโต ประเมิน growth ใหม่ขึ้นได้ · ความเสี่ยงสูง จำกัดน้ำหนักพอร์ตไม่เกิน 3–5%",
-    "disclaimerSources": "ที่มาข้อมูล: Yahoo Finance (ราคา · EPS TTM 4.90 · เป้า n=30 · 52 สัปดาห์) · StockAnalysis.com (ราคา · EPS TTM · งบ 5 ปี + TTM · หุ้นรวมทุกคลาส 193.09M · forecast FY2569E/FY2570E ไม่ตรงกับ epsFwd ของ Yahoo จึงไม่ใช้ใน FV) · SEC Form 8-K Q3 2026 (29 ต.ค. 2569 · Ex. 99.1 shareholder letter + press release: รายได้ $895M · NI $283M · EPS 1.40 ดอลลาร์ · adj. EBITDA $402M · FCF $363M · SBC Q3 $131M / 9M $300.6M · DAUq 130.3M · US 50.7M −2% · fully diluted 206.3M · ไกด์ Q4) · มัธยฐาน P/E peer จาก tools/median-multiples.js (META · GOOGL)"
+    "chart": "RDDT ขึ้นไปทำจุดสูงสุดรอบ 52 สัปดาห์ที่ {{range52w.hi}} ก่อนลงแรง และร่วงอีกหลังประกาศงบ Q3 2569 แม้รายได้ $895M (+53% YoY) และ GAAP EPS 1.40 ดอลลาร์ เพราะ US DAUq ลดลง 2% YoY และ shareholder letter เตือนว่า search referral ลดลงอย่างมีนัย ราคาล่าสุด {{px}} ({{priceDate}}) ฟื้นจากจุดต่ำสุดรอบปี {{range52w.lo}} ผลตอบแทนรอบปี {{chg}}",
+    "valuation": "รอบนี้เลิกใช้ DCF: FCF TTM $1.20B (ครบ 4 ไตรมาสจาก SEC) หัก SBC $386M เหลือราว $812M แต่ FCF เฉลี่ย 3 ปีงบ (FY2023–FY2025) มีเพียง $272M เพราะปี 2023 ติดลบ ฐานกระแสเงินสดจึงยังไม่มีประวัติรองรับ · ใช้ตัวคูณที่วัดจริงของกลุ่มเทียบ 2 วิธี: P/E (META · GOOGL) × GAAP EPS TTM {{eps}} = {{leg1}} และ EV/Sales 6.46x (PINS · SNAP · META · GOOGL · APP) × รายได้ TTM = {{leg2}} ได้ FV {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) · ข้อจำกัดหลัก: ทั้งสองวิธีอิงราคาตลาดของบริษัทอื่น และตัวคูณ EV/Sales ของกลุ่มกว้างมาก (3.57–12.91x หรือราว 68–208 ดอลลาร์ต่อหุ้น) · RDDT โตเร็วกว่าและ gross margin สูง แต่ไม่ได้ปรับตัวคูณเพิ่ม",
+    "gauge": "ราคา {{px}} เทียบ Fair Value {{fv}} ส่วนเผื่อความปลอดภัย {{mos}} ยังไม่ถึงโซน MOS 20% ที่ {{mos20}} · เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} (n=30 · Buy) เป็นบริบทเท่านั้น ไม่ใช่ขาของ FV · ความเชื่อมั่นใน FV ต่ำกว่าปกติเพราะตัวคูณกลุ่มเทียบกระจายกว้าง",
+    "mos": "ราคาไม่มีส่วนลดเมื่อเทียบกับตัวคูณกลุ่มเทียบ ยังไม่ใช่จุดเข้าตามกรอบ MOS 20% — รอโซน {{mos20}} หรือรอสัญญาณ DAUq ทรงตัว",
+    "verdictHeadline": "Reddit: รายได้ยังโตแรง แต่ US users เริ่มหด — ราคายังไม่มีส่วนเผื่อความปลอดภัย",
+    "verdictBody": "Q3 2569 รายได้ $895M (+53%) · GAAP net income $283M · FCF $363M และไกด์ Q4 รายได้ $1.00B–$1.03B · แต่ US DAUq −2% และ search referral ลดลง · Google ต่ออายุสัญญา data licensing ชั่วคราว 120 วันจาก 1 ม.ค. 2570 ด้วยเงื่อนไขเดิม เงื่อนไขระยะยาวยังไม่สรุป (ตามรายงานข่าว) · จากตัวคูณกลุ่มเทียบที่วัดจริง FV ได้ {{fv}} เทียบราคา {{px}} ส่วนเผื่อความปลอดภัย {{mos}} · ติดตาม DAUq Q4 2569 และผลเจรจากับ Google",
+    "strategy": "ยังไม่เร่งเข้า — รอราคาลงถึงโซน {{mos20}} (MOS 20%) หรือ DAUq Q4 2569 ออกมาดีกว่าคำเตือน และสัญญา Google ได้ข้อสรุป · ความเสี่ยงสูง จำกัดน้ำหนักพอร์ตไม่เกิน 3–5%",
+    "disclaimerSources": "ที่มาข้อมูล: Yahoo Finance · StockAnalysis.com (ราคา · EPS TTM 4.90 · งบ 5 ปี + TTM · เป้า n=30 · EV/Sales ย้อนหลังของกลุ่มเทียบ) · SEC 8-K Q3 2026, 10-Q Q3 2026, 10-K FY2025 (รายได้ · กำไร · FCF · SBC · DAUq · ไกด์ Q4) · มัธยฐาน P/E peer จาก tools/median-multiples.js · ข่าวเรื่องสัญญา Google"
   },
   "text": {
-    "valHint": "FV = ครึ่ง DCF (2 สมมติฐาน = ตระกูลเดียว · หัก SBC) + ครึ่ง P/E peer ที่วัดจริง",
-    "chartHint": "รอบ 12 เดือนถึง ต.ค. 2569",
-    "disclaimerAssump": " อัตราเติบโต owner FCF, SBC, discount rate และตัวคูณ P/E ของ peer ราคาหุ้นมีความผันผวนสูงมาก ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
+    "valHint": "FV = เฉลี่ย P/E และ EV/Sales ของกลุ่มเทียบที่วัดจริง",
+    "chartHint": "รอบ 12 เดือนถึง ธ.ค. 2569",
+    "disclaimerAssump": " ตัวคูณ P/E และ EV/Sales ของกลุ่มเทียบ และอัตราเติบโตในฉากจำลอง ราคาหุ้นมีความผันผวนสูงมาก ผู้ลงทุนควรศึกษาข้อมูลเพิ่มเติมและพิจารณาความเสี่ยงของตนเองก่อนตัดสินใจ"
   },
   "catalysts": [
     "<b>รายได้ยังเร่ง:</b> Q3 2569 รายได้ $895M (+53% YoY) โฆษณา $847M (+54%) และไกด์ Q4 $1.00B–$1.03B — ARPU US 13.82 ดอลลาร์ (+53%) โชว์อำนาจตั้งราคาโฆษณา",
@@ -328,10 +269,10 @@
     "<b>Search referral ลดลง (ความเสี่ยงหลัก):</b> shareholder letter Q3 2569 ระบุ search traffic ลดลงอย่างมีนัย และ ต.ค. ลดลงกว่า 1 ล้าน referral ต่อสัปดาห์ — DAUq ทั้งบริษัทอาจหดระดับ low-double-digit ใน Q4 · AI answer engines อาจดึง traffic ถาวร",
     "<b>US DAUq หด:</b> US 50.7M (−2% YoY) logged-out −4% — ตลาดที่ ARPU สูงสุดเริ่มไม่โต ARPU ต้องแบกการเติบโตทั้งหมด",
     "<b>SBC สูง:</b> SBC Q3 $131M (+57% YoY) 14.7% ของรายได้ Q3 · fully diluted 206.3M เทียบ 193M หุ้นคงเหลือ — FCF ที่รายงานสูงกว่าเงินสดที่ผู้ถือหุ้นได้จริง",
-    "<b>AI Licensing ไม่แน่นอน:</b> สัญญากับ Google/OpenAI มีกำหนดต่ออายุ ราคาใหม่ไม่แน่นอน — บริษัท AI อาจพึ่ง synthetic data หรือแหล่งอื่น",
+    "<b>AI Licensing ไม่แน่นอน:</b> สัญญากับ Google ต่อชั่วคราว 120 วันจาก 1 ม.ค. 2570 เงื่อนไขระยะยาวยังเจรจาอยู่ (ตามรายงานข่าว) และยังไม่พบความคืบหน้าของสัญญา OpenAI",
     "<b>การแข่งขันและ community risk:</b> Threads/Bluesky/TikTok แย่ง engagement · ผู้ใช้ Reddit มีประวัติต่อต้านการเปลี่ยนกฎ platform (API protest ปี 2566)",
-    "<b>Volatility รุนแรง:</b> ราคาร่วงจากจุดสูงสุด {{range52w.hi}} มาใกล้ {{range52w.lo}} ในรอบปี — ข่าว traffic รายไตรมาสขยับราคาได้ 20–30% ในวันเดียว"
+    "<b>Volatility รุนแรง:</b> ราคาแกว่งระหว่าง {{range52w.lo}} ถึง {{range52w.hi}} ในรอบปี — ข่าว traffic และสัญญา AI ขยับราคาได้แรง"
   ],
   "extras": [],
-  "_sig": "sha256:aeb674c7cd197dcc8b85b1282b7e3e0183dbbfccf28bf13fc1e94f6698bcd759"
+  "_sig": "sha256:6f43dc779783dd93c5dd1a9be79cd752312e8f6b583ddd28d966cfb70901676d"
 }
