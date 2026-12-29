@@ -364,6 +364,7 @@ function infoPages({ total, th, us, email }) {
 <li><b>P/FFO</b> ใช้กับกองทรัสต์อสังหาริมทรัพย์</li>
 <li><b>P/S และ EV/Sales</b> ใช้เมื่อกำไรยังไม่สะท้อนธุรกิจ</li>
 </ul>
+<p>ความหมาย สูตร และวิธีอ่านของทุกค่า ทั้งที่ใช้และไม่ได้ใช้ในรายงาน อยู่ใน <a href="/info/knowledge">คลังความรู้การเงิน</a></p>
 <h2>3. รวมเป็นมูลค่าเหมาะสม</h2>
 <p>รายงานแสดงผลของทุกวิธี ช่วงต่ำถึงสูง และค่าที่รวมแล้ว ถ้าแต่ละวิธีให้ผลห่างกันเกิน 2 เท่า หรือ MOS เกิน ±40% โดยไม่มีหลักฐานรองรับ จะไม่เผยแพร่ผลใหม่นั้น</p>
 <h2>4. MOS และจุดเข้าซื้อ</h2>
@@ -395,9 +396,9 @@ function pageHtml(p, sh) {
 <meta name="description" content="${escAttr(p.desc)}">
 <link rel="canonical" href="${url}">
 ${shareTags({ url, title, desc: p.desc, image: sh.ogImage })}
-${ldScript([orgLd(sh.origin), crumbLd(sh.origin, p.trail), { '@type': type, '@id': url, url, name: p.title, description: p.desc, inLanguage: 'th', publisher: { '@id': sh.origin + '/#org' }, ...(p.items && p.dir === 'rank' ? { mainEntity: listLd(sh.origin, p.items) } : {}) }])}
+${ldScript([orgLd(sh.origin), crumbLd(sh.origin, p.trail), { '@type': type, '@id': url, url, name: p.title, description: p.desc, inLanguage: 'th', publisher: { '@id': sh.origin + '/#org' }, ...(p.items && p.dir === 'rank' ? { mainEntity: listLd(sh.origin, p.items) } : {}), ...(p.ld ? p.ld(sh.origin) : {}) }])}
 ${sh.head}
-<style>${PAGE_CSS}</style>
+<style>${PAGE_CSS}${p.style || ''}</style>
 </head>
 <body>
   <div class="wrap">
