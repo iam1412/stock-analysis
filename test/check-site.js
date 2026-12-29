@@ -198,8 +198,8 @@ function checkTaBundle(distDir, reportsDir, srcSyms) {
     } else {
       const html = fs.readFileSync(path.join(distDir, templateSym + '.html'), 'utf8');
       if (!/window\.__TA_CFG__\s*=/.test(html)) errors.push(`${templateSym}: dist ไม่มี window.__TA_CFG__ (inject TA พัง)`);
-      const srcM = html.match(/<script[^>]*\bdefer\s+src=["']\/assets\/(ta-[0-9a-f]{8}\.js)["'][^>]*>/i);
-      if (!srcM) errors.push(`${templateSym}: dist ไม่มี <script defer src="/assets/ta-*.js"> ที่ถูกรูปแบบ`);
+      const srcM = html.match(/\bs\.src="\/assets\/(ta-[0-9a-f]{8}\.js)"/);
+      if (!srcM) errors.push(`${templateSym}: dist ไม่มีตัวโหลด /assets/ta-*.js ที่ถูกรูปแบบ`);
       else if (srcM[1] !== taFile) errors.push(`${templateSym}: script src ชี้ ${srcM[1]} แต่ bundle จริงคือ ${taFile} (hash ไม่ตรง)`);
     }
   }

@@ -215,7 +215,14 @@ const rdBase = { fv: 120, gauge: { cur: 100 }, theme: { accent: '#0071e3', accen
 {
   const out = b.injectTA(taBody, 'AAPL', rdBase, { currency: 'USD' }, 'assets/ta-abc123.js');
   ok(/window\.__TA_CFG__=\{/.test(out), 'injectTA: แทรก window.__TA_CFG__= ก่อน </body>');
-  ok(out.includes('<script defer src="/assets/ta-abc123.js"></script>'), 'injectTA: แทรก <script defer src="/assets/ta-XXXX.js">');
+  ok(out.includes('s.src="/assets/ta-abc123.js"') && /IntersectionObserver/.test(out) && !/<script[^>]+src=/.test(out), 'injectTA: ตัวโหลดกราฟรอจนเลื่อนใกล้ถึง ไม่โหลดทันที');
+}
+{
+  const m = b.wrapMain('<body><div class="wrap"><header>H</header><p>x</p><footer>F</footer></div></body>');
+  ok(m === '<body><div class="wrap">\n<main><header>H</header><p>x</p></main>\n<footer>F</footer></div></body>', 'wrapMain: ครอบเนื้อหาด้วย <main> ก่อน footer');
+  ok(b.wrapMain(m) === m, 'wrapMain: เรียกซ้ำไม่ซ้อน');
+  const old = '<body><div class="wrap"><p>x</p></div><footer>F</footer></body>';
+  ok(b.wrapMain(old) === old, 'wrapMain: footer อยู่นอก .wrap → คงเดิม');
 }
 ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') === taBody, 'injectTA: rd=null (รายงาน legacy) → คืน html เดิมเป๊ะ (identity)');
 {

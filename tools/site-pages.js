@@ -646,13 +646,14 @@ ${sh.head}
 <style>${PAGE_CSS}${p.style || ''}</style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap"><main>
     <header class="hd">
       <nav class="crumb" aria-label="เส้นทาง">${crumbInner(p.trail)}</nav>
       <h1>${esc(p.h1)}</h1>
       <p class="lead">${p.lead}</p>
     </header>
 ${p.body}
+    </main>
     ${sh.footer}
   </div>
 </body>
@@ -729,7 +730,7 @@ const PAGE_CSS = `
     .slist th[aria-sort] button{background:var(--ink);color:#fff;border-color:var(--ink)}
   }
   @media(max-width:360px){.rtab tr{padding:11px 12px}.rtab .num{font-size:13px}}
-  @media(max-width:760px){.hubn a{padding:10px 0}.jump{gap:0 18px}.jump a{padding:10px 0}.gsec h2 a{display:inline-block;padding:6px 0}.doc li>a:only-child{display:inline-block;padding:6px 0}}
+  @media(max-width:760px){.hubn a{padding:10px 0}.jump{gap:0 18px}.jump a{padding:10px 0}.gsec h2 a{display:inline-block;padding:6px 0}:where(.doc li)>a:only-child{display:inline-block;padding:6px 0}}
   .rtab a{color:var(--ink-2);text-decoration:none}
   .rtab a b{color:var(--ink)}
   .doc{margin-top:22px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:10px max(30px,calc(50% - 350px)) 26px;font-size:16px;line-height:1.8;color:var(--ink-2)}
