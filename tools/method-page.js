@@ -40,7 +40,7 @@ function valuationOf(view) {
   return {
     legs: view.legs.map((l) => ({ method: l.method, label: l.label, value: l.value, role: l.role, weight: l.weight, inputs: l.inputs, override: l.override })),
     fv: view.sm.fairValue, px: view.sm.price, mos: view.sm.mos, upside: view.sm.upside, currency: doc.currency,
-    priceDate: doc.market.priceDate, eps: f.eps, dps: f.dps, authored: !!doc.v2Display,
+    priceDate: doc.market.priceDate, eps: f.eps, dps: f.dps, bvps: f.bvps, beta: f.beta, fx: f.fx, authored: !!doc.v2Display,
     scn: { driver: s.driver, exit: s.exitMetric, years: s.years, div: s.divIncluded, cases: view.scn.map((c, i) => ({ growth: c.growth, multiple: c.exitMultiple, start: c.driverStart, tgt: view.d.scenarios[i].tgt, total: view.d.scenarios[i].total })) },
   };
 }
@@ -225,7 +225,7 @@ const CSS = `
   .mbar .f{background:#1557b0}.mbar .p{background:#c26a00}.mbar .e{background:#137333}
   .mbar b{text-align:right;font-variant-numeric:tabular-nums}
   .mcalc{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:14px 0 20px;padding:20px;border-radius:16px;background:rgba(21,87,176,.06)}
-  .mi{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+  .mi{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;align-content:start}
   .mi label{font-size:14px;line-height:1.4;color:var(--ink-2)}
   .mi input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 12px;border:1px solid #8a94a3;border-radius:10px;background:#fff;color:#1a1d21;font:inherit;font-size:16px}
   .mi input:focus-visible{outline:2px solid #1557b0;outline-offset:1px}
@@ -239,4 +239,4 @@ const CSS = `
   .mt thead{display:none}.mt table,.mt tbody,.mt tr,.mt td{display:block}.mt tr{padding:10px 0;border-bottom:1px solid var(--line-2)}.mt td{padding:1px 0;border:0}.mt td.n{text-align:left}.mt td[data-l]::before{content:attr(data-l) ": ";color:var(--muted)}}
 `;
 
-module.exports = { METHODS, methodKey, valuationOf, methodFacts, pickSample, methodPage, CALC_JS };
+module.exports = { METHODS, methodKey, valuationOf, methodFacts, pickSample, methodPage, CALC_JS, CSS };
