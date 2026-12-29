@@ -10,6 +10,7 @@
  * ใช้:  node tools/pick-brand.js <SYMBOL> "#rrggbb" [--auto] [--force]
  *   --auto  = ถ้าชน ให้รับเฉดว่างที่ใกล้แบรนด์สุดแทนอัตโนมัติ (จบใน call เดียว — default สำหรับ worker)
  *             ไม่เหลือเฉดว่างเลย → ใช้เฉดใกล้แบรนด์ (hue ±12°) ที่ห่างจากสีเดิมมากสุด แล้วจบปกติ (หุ้นใหม่ต้องไม่ค้างที่ขั้นสี)
+ *             ทั้งสองทางห้ามเพี้ยนจากสีแบรนด์เกิน hue ±12° (MAX_HUE_DRIFT) — สีใกล้หุ้นอื่นดีกว่าสีผิดแบรนด์
  *   --force = ยอมสีชน (เฉพาะแบรนด์ร่วมจริง เช่น TSM/STM แดงเดียวกัน) หรือเปลี่ยน seed เดิมของหุ้นที่มีอยู่แล้ว
  */
 const fs = require('fs');
@@ -88,10 +89,11 @@ function freeShades(baseHex, wanted) {
 
 // วงสีเต็ม (วัด 29 ธ.ค. 69: 264 seed → ไม่เหลือ accent ที่ห่างเกิน 12 เลย) → ยอมใกล้กัน แต่คงโทนแบรนด์ hue ±12°
 // และเลือกตัวที่ห่างจากเพื่อนบ้านใกล้สุดมากที่สุด · เท่ากัน = ตัวที่ใกล้แบรนด์กว่า (cands เรียงไว้แล้ว)
+const MAX_HUE_DRIFT = 12;
 function leastCrowded(baseHex) {
   let best = null;
   for (const c of [{ hex: baseHex, dh: 0, ds: 0 }, ...shadeCands(baseHex)]) {
-    if (Math.abs(c.dh) > 12 || usedHex.has(c.hex)) continue;
+    if (Math.abs(c.dh) > MAX_HUE_DRIFT || usedHex.has(c.hex)) continue;
     const acc = makeTheme(c.hex).accent;
     const gap = Math.min(...usedAccents.map((a) => rgbDist(acc, a)));
     if (!best || gap > best.gap) best = { ...c, gap };
@@ -107,9 +109,10 @@ let autoNote = '';
 if (near.length && !force) {
   const sugg = freeShades(hex, 3);
   const fmt = (c) => `${c.hex} (hue ${c.dh >= 0 ? '+' : ''}${c.dh}° · sat ${c.ds >= 0 ? '+' : ''}${c.ds})`;
-  if (auto && sugg.length) {
-    autoNote = ` (--auto: ${hex} ชน ${near.join(', ')} → ใช้เฉดว่างใกล้สุด ${fmt(sugg[0])} แทน)`;
-    hex = sugg[0].hex;
+  const own = sugg.filter((c) => Math.abs(c.dh) <= MAX_HUE_DRIFT);   // เฉดว่างที่ยังเป็นสีแบรนด์
+  if (auto && own.length) {
+    autoNote = ` (--auto: ${hex} ชน ${near.join(', ')} → ใช้เฉดว่างใกล้สุด ${fmt(own[0])} แทน)`;
+    hex = own[0].hex;
   } else if (auto && leastCrowded(hex)) {
     const c = leastCrowded(hex);
     autoNote = ` (--auto: ไม่เหลือเฉดว่าง → ใช้เฉดใกล้แบรนด์ที่ซ้ำน้อยสุด ${fmt(c)} · ห่างสีใกล้สุด ${c.gap.toFixed(1)})`;

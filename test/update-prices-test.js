@@ -1013,6 +1013,13 @@ ok(U.commitBody([], []) === '', 'commitBody: ว่างเมื่อไม�
     const got = JSON.parse(fs.readFileSync(tmpSeeds, 'utf8')).ZZFULL;
     const dh = got ? Math.abs(((hexToHsl(got)[0] - hexToHsl('#c8102e')[0] + 540) % 360) - 180) : 999;
     ok(a.status === 0 && dh <= 13 && !Object.values(full).includes(got), 'pick-brand วงสีเต็ม: --auto → เฉดใกล้แบรนด์ ไม่ซ้ำเป๊ะ', `${got} dh=${dh} ${a.stderr}`);
+    // เหลือเฉดว่างเฉพาะที่ห่างแบรนด์ 13–30° → ต้องไม่กระโดดไปใช้ (เคสจริง 29 ธ.ค. 69: Shell แดง → ชมพู)
+    const near = Object.fromEntries(Object.entries(full).filter(([, v]) => Math.abs(((hexToHsl(v)[0] - hexToHsl('#c8102e')[0] + 540) % 360) - 180) <= 16));
+    fs.writeFileSync(tmpSeeds, JSON.stringify(near));
+    const b = run('--auto');
+    const got2 = JSON.parse(fs.readFileSync(tmpSeeds, 'utf8')).ZZFULL;
+    const dh2 = got2 ? Math.abs(((hexToHsl(got2)[0] - hexToHsl('#c8102e')[0] + 540) % 360) - 180) : 999;
+    ok(b.status === 0 && dh2 <= 13, 'pick-brand --auto: ไม่เพี้ยนจากแบรนด์เกิน 12° แม้มีเฉดว่างไกลกว่า', `${got2} dh=${dh2} ${b.stderr}`);
   }
   ok(fs.readFileSync(realSeeds, 'utf8') === before, 'pick-brand ขนาน: seeds.json จริงไม่ถูกแตะ');
 }
