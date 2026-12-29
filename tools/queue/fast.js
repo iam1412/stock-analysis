@@ -344,7 +344,9 @@ const viewOf = (doc, seeds) => { try { return C.compute(doc, { seeds }); } catch
 
 async function fetchBvps(sym, th) {
   const F = require('../fetch-fundamentals.js');
-  try { const p = await F.fetchFinPage(sym, th, ['balance-sheet/']), r = F.finRow(p, ['bvps']), k = F.finRow(p, ['datekey']); const v = r && k && k[0] === 'TTM' ? r[0] : null; return isNum(v) && v > 0 ? Math.round(v * 100) / 100 : null; } catch (_) { return null; }
+  try { const p = await F.fetchFinPage(sym, th, ['balance-sheet/']), r = F.finRow(p, ['bvps']), k = F.finRow(p, ['datekey']); const v = r && k && k[0] === 'TTM' ? r[0] : null; if (!isNum(v) || !(v > 0)) return null;
+    const adr = th ? { ratio: 1 } : await F.fetchAdrRatio(sym, await F.fetchFinPage(sym, th, ['income-statement/', '']));
+    return adr.ratio == null ? null : Math.round(v * adr.ratio * 100) / 100; } catch (_) { return null; }
 }
 /** หนึ่งหุ้น → { sym, status: SAVED|FULL|REVIEW|FAIL, why[], … } · o = { mode, reportsDir, workDir, prepDir, newsDir, today, seedsFile, force(บังคับเข้า AI) } */
 async function one(sym, o) {

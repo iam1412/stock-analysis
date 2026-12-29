@@ -31,7 +31,7 @@
  * ★ ADR ที่งบเป็น USD อยู่แล้ว (SHEL: 1 ADR = 2 หุ้น) สกุลตรงกันจึงไม่ถูกปฏิเสธ แต่ราคาเป็นต่อ ADR และ EPS เป็นต่อหุ้นสามัญ
  *   ⇒ เครื่องมือหาอัตรา ADR เองแล้วคูณ EPS ให้ (`adrRatio`)
  */
-const { fetchFinPage, finRow, currencyOf, fyEpsCountFromArrays, tableEpsTTM, fromStockAnalysis, fromStatistics } = require('./fetch-fundamentals.js');
+const { fetchFinPage, finRow, currencyOf, fyEpsCountFromArrays, fromStockAnalysis, fromStatistics, adrRatio, fetchAdrRatio } = require('./fetch-fundamentals.js');
 
 const MIN_POINTS = 3;          // < 3 จุด = ประวัติสั้นเกินสรุปมัธยฐาน (CRDO/GWRE/PATH 9 ก.ย. 69)
 // ★ ตัวคูณสุดขั้วต้อง **ตัดออกจากการคิดมัธยฐาน** ไม่ใช่แค่เตือน (แก้ 9 ก.ย. 69)
@@ -75,29 +75,6 @@ async function monthlyCloses(ticker) {
   if (out.length < 12) throw new Error(`ราคารายเดือนสั้นเกินไป (${out.length} จุด · ${ticker})`);
   out.currency = minor || (rawCur ? rawCur.toUpperCase() : null);
   return out;
-}
-
-/**
- * 1 ADR = กี่หุ้นสามัญ — เจอจริง 29 ธ.ค. 69: SHEL ได้ 21.6x ทั้งที่ฐานเดียวกันคือ 10.8x
- * ต้องมีหลักฐานอิสระ 2 ทางที่ได้จำนวนเต็มเดียวกัน: EPS ต่อ ADR ÷ EPS ในตาราง · หุ้นในตาราง ÷ หุ้นเทียบเท่า ADR
- *   ratio = จำนวนเต็ม (1 = ไม่ต้องปรับ) · null = สองทางชี้ว่าฐานต่างกันแต่สรุปไม่ได้
- */
-function adrRatio({ quoteEps, tableEps, tableShares, sharesOut }) {
-  const near = (x) => { const n = Math.round(x); return n >= 2 && Math.abs(x / n - 1) <= 0.1 ? n : null; };
-  const e = quoteEps > 0 && tableEps > 0 ? quoteEps / tableEps : null;
-  const s = tableShares > 0 && sharesOut > 0 ? tableShares / sharesOut : null;
-  if (s >= 1.5 && e == null) return { ratio: 1, e, s, unchecked: `จำนวนหุ้นต่างกัน ${s.toFixed(1)} เท่า แต่ไม่มี EPS บวกให้เทียบ` };
-  if (e == null || s == null || e < 1.5 || s < 1.5) return { ratio: 1, e, s };
-  return { ratio: near(e) && near(e) === near(s) ? near(e) : null, e, s };
-}
-
-// หุ้น US ที่ใช้ราคากระดานตัวเองเท่านั้น · ดึงไม่ได้ = ไม่ปรับ (เท่าพฤติกรรมเดิม) แต่บอกว่ายังไม่ได้ตรวจ
-async function fetchAdrRatio(sym, page) {
-  const t = tableEpsTTM(page);
-  try {
-    const [q, st] = await Promise.all([fromStockAnalysis(sym, false), fromStatistics(sym, false)]);
-    return adrRatio({ quoteEps: parseFloat(String(q.info.eps).replace(/,/g, '')), tableEps: t.eps, tableShares: t.shares, sharesOut: st.sharesOut.num });
-  } catch (e) { return { ratio: 1, unchecked: e.message }; }
 }
 
 // ราคาเฉลี่ยของหน้าต่าง 12 เดือนที่จบที่ end (ms)
