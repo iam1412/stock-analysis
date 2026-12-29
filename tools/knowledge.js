@@ -1,9 +1,15 @@
 'use strict';
 
 /**
- * knowledge.js — คลังความรู้การเงิน: อ่าน knowledge/*.txt → หน้ารวม /info/knowledge + หน้าหมวด /knowledge/<slug>
+ * knowledge.js — คลังความรู้การเงิน: บทอ่าน knowledge/guide/*.txt + คำศัพท์ knowledge/*.txt
+ *   → หน้ารวม /info/knowledge + หน้าบท /knowledge/<slug> (คำศัพท์ของหมวดใน cats: พับอยู่ท้ายบท)
  *
- * รูปแบบไฟล์ (หนึ่งไฟล์ = หนึ่งหมวด เรียงตามเลขหน้าชื่อไฟล์):
+ * บทอ่าน: หัวไฟล์ slug/label/title/desc/question/cats/lead แล้วตามด้วย
+ *   ## หัวข้อใหญ่   ### หัวข้อย่อย {id, id}        id = คำศัพท์ที่อธิบายละเอียดตรงนี้ (ผลค้นหาจะพามาที่นี่)
+ *   | ตาราง |   - รายการ   1. ลำดับ   = สูตร   ! ระวัง   * สรุป   นอกนั้นคือย่อหน้า
+ *   **หนา**   [[id]] ลิงก์คำศัพท์   [ข้อความ](/ลิงก์)   ~ นิพจน์=ผล ; ...  (ไม่ขึ้นเว็บ มีไว้ให้ test คิดเลขซ้ำ)
+ *
+ * คำศัพท์ (หนึ่งไฟล์ = หนึ่งหมวด เรียงตามเลขหน้าชื่อไฟล์):
  *   slug: / label: / title: / desc: / lead:     หัวไฟล์
  *   ## ชื่อกลุ่ม
  *   @ id | ชื่อไทย | ชื่ออังกฤษ *                * = ใช้ในรายงานของเรา
@@ -47,14 +53,56 @@ function parse(text, file = '') {
   return cat;
 }
 
+function parseGuide(text, file = '') {
+  const g = { blocks: [], sections: [] };
+  let sec = null;
+  text.split('\n').forEach((raw, i) => {
+    const line = raw.trim();
+    if (!line) return;
+    const head = !g.blocks.length && /^(slug|label|title|desc|question|cats|lead):\s*(.+)$/.exec(line);
+    if (head) { g[head[1]] = head[1] === 'cats' ? head[2].split(',').map((x) => x.trim()) : head[2]; return; }
+    const h = /^(##|###) (.+?)(?: \{([^}]+)\})?$/.exec(line);
+    if (h) {
+      const ids = (h[3] || '').split(',').map((x) => x.trim()).filter(Boolean);
+      sec = { type: h[1] === '##' ? 'h2' : 'h3', text: h[2], ids, id: ids.length ? 'g-' + ids[0] : 's' + (g.sections.length + 1), raw: '', checks: [] };
+      g.sections.push(sec); g.blocks.push(sec);
+      return;
+    }
+    if (!sec) throw new Error(`${file}:${i + 1} ต้องอยู่ใต้หัวข้อ: ${line}`);
+    if (line.startsWith('~ ')) { sec.checks.push(...line.slice(2).split(' ; ')); return; }
+    sec.raw += line + '\n';
+    const m = /^(\||- |\d+\. |= |! |\* )/.exec(line), type = !m ? 'p' : { '|': 'table', '- ': 'ul', '= ': 'formula', '! ': 'warn', '* ': 'sum' }[m[1]] || 'ol';
+    const v = type === 'table' ? line.replace(/^\||\|$/g, '').split('|').map((x) => x.trim()) : m ? line.slice(m[1].length) : line;
+    const last = g.blocks[g.blocks.length - 1];
+    if (['table', 'ul', 'ol'].includes(type) && last.type === type) last.items.push(v);
+    else g.blocks.push({ type, items: [v] });
+  });
+  return g;
+}
+
+const readDir = (dir, fn) => fs.readdirSync(dir).filter((f) => f.endsWith('.txt')).sort().map((f) => fn(fs.readFileSync(path.join(dir, f), 'utf8'), f));
+
 function load(dir) {
-  const cats = fs.readdirSync(dir).filter((f) => f.endsWith('.txt')).sort().map((f) => parse(fs.readFileSync(path.join(dir, f), 'utf8'), f));
-  const byId = new Map();
-  for (const c of cats) {
-    c.href = '/knowledge/' + c.slug;
-    for (const t of c.terms) { t.cat = c; t.href = `${c.href}#${t.id}`; if (!byId.has(t.id)) byId.set(t.id, t); }
+  const guides = readDir(path.join(dir, 'guide'), parseGuide);
+  const files = readDir(dir, parse), bySlug = new Map(files.map((c) => [c.slug, c])), byId = new Map();
+  for (const g of guides) { g.href = '/knowledge/' + g.slug; g.list = g.cats.map((s) => bySlug.get(s)).filter(Boolean); for (const c of g.list) c.guide = g; }
+  for (const c of files) for (const t of c.terms) {
+    t.cat = c; t.href = `${c.guide ? c.guide.href : ''}#${t.id}`; t.best = t.href;
+    if (!byId.has(t.id)) byId.set(t.id, t);
   }
-  return { cats, byId, terms: cats.flatMap((c) => c.terms) };
+  // คำที่บทอ่านอธิบายละเอียดแล้ว: ลิงก์และผลค้นหาพาไปที่บทก่อน
+  for (const g of guides) for (const s of g.sections) for (const id of s.ids) { const t = byId.get(id); if (t && t.best === t.href) { t.best = `${g.href}#${s.id}`; t.deep = s.text; } }
+  return { guides, cats: files, byId, terms: files.flatMap((c) => c.terms) };
+}
+
+// คิดเลข "นิพจน์=ผล" ซ้ำ แล้วดูว่าผลนั้นแสดงอยู่ในข้อความจริง — คืนข้อความปัญหา
+function checkMath(c, text) {
+  const i = c.lastIndexOf('='), expr = c.slice(0, i).trim(), want = c.slice(i + 1).trim();
+  if (!/^(?:[\d\s+\-*/().,]|Math\.(?:sqrt|max|pow|round))+$/.test(expr)) return 'นิพจน์มีอักขระต้องห้าม';
+  const got = Function(`"use strict";return (${expr})`)(), dec = (want.split('.')[1] || '').length;
+  if (!(Math.abs(got - Number(want)) <= 0.5 * 10 ** -dec + 1e-9)) return `${expr} ได้ ${got} ไม่ใช่ ${want}`;
+  const shown = text.replace(/,/g, '').replace(/−/g, '-');
+  return shown.includes(String(Number(want))) ? '' : `ตัวอย่างไม่แสดงผลลัพธ์ ${want}`;
 }
 
 // ตรวจเนื้อหา — คืนรายการปัญหา (ว่าง = ผ่าน) ใช้ใน test/build-test.js
@@ -73,15 +121,21 @@ function validate(kn) {
     if (!t.rel.length) bad.push(`${t.id}: ขาดค่าที่เกี่ยวข้อง`);
     for (const r of t.rel) if (r === t.id || !kn.byId.has(r)) bad.push(`${t.id}: ลิงก์ไป ${r} ไม่ได้`);
     if (t.example && !t.check) bad.push(`${t.id}: ตัวอย่างไม่มีนิพจน์ตรวจ`);
-    for (const c of (t.check || '').split(' ; ').filter(Boolean)) {
-      const i = c.lastIndexOf('='), expr = c.slice(0, i), want = c.slice(i + 1);
-      if (!/^(?:[\d\s+\-*/().,]|Math\.(?:sqrt|max))+$/.test(expr)) { bad.push(`${t.id}: นิพจน์มีอักขระต้องห้าม`); continue; }
-      const got = Function(`"use strict";return (${expr})`)(), dec = (want.split('.')[1] || '').length;
-      if (!(Math.abs(got - Number(want)) <= 0.5 * 10 ** -dec + 1e-9)) bad.push(`${t.id}: ${expr} ได้ ${got} ไม่ใช่ ${want}`);
-      const shown = t.example.replace(/,/g, '').replace(/−/g, '-');
-      if (!shown.includes(String(Number(want)))) bad.push(`${t.id}: ตัวอย่างไม่แสดงผลลัพธ์ ${want}`);
+    for (const c of (t.check || '').split(' ; ').filter(Boolean)) { const m = checkMath(c, t.example); if (m) bad.push(`${t.id}: ${m}`); }
+  }
+  const used = new Set(), inCat = new Map();
+  for (const g of kn.guides || []) {
+    for (const k of ['slug', 'label', 'title', 'desc', 'question', 'cats', 'lead']) if (!g[k]) bad.push(`บท ${g.slug}: ขาด ${k}`);
+    if (slugs.has(g.slug)) bad.push(`บท ${g.slug}: ชื่อชนกับหมวดเดิมที่ต้องส่งต่อ`);
+    for (const c of g.cats || []) { if (!slugs.has(c)) bad.push(`บท ${g.slug}: ไม่มีหมวด ${c}`); if (inCat.has(c)) bad.push(`หมวด ${c} อยู่สองบท`); inCat.set(c, g.slug); }
+    for (const s of g.sections) {
+      if (used.has(g.slug + s.id)) bad.push(`บท ${g.slug}: หัวข้อซ้ำ ${s.id}`);
+      used.add(g.slug + s.id);
+      for (const id of [...s.ids, ...[...s.raw.matchAll(/\[\[([a-z0-9-]+)/g)].map((m) => m[1])]) if (!kn.byId.has(id)) bad.push(`บท ${g.slug}: ไม่มีคำ ${id}`);
+      for (const c of s.checks) { const m = checkMath(c, s.raw); if (m) bad.push(`บท ${g.slug} "${s.text}": ${m}`); }
     }
   }
+  if (kn.guides) for (const c of slugs) if (!inCat.has(c)) bad.push(`หมวด ${c} ไม่อยู่ในบทไหน`);
   return bad;
 }
 
@@ -105,115 +159,168 @@ function keyOf(t) {
 
 function termHtml(t, kn, more) {
   const row = (lab, v, cls = '') => (v ? `<p${cls && ` class="${cls}"`}><b>${lab}</b> ${esc(v)}</p>` : '');
-  const rel = t.rel.map((id) => kn.byId.get(id)).map((r) => `<a href="${r.cat === t.cat ? '#' + r.id : r.href}">${named(r)}</a>`).join('');
+  const rel = t.rel.map((id) => kn.byId.get(id)).map((r) => `<a href="${r.best}">${named(r)}</a>`).join('');
   const links = (more[t.id] || []).map((l) => `<a class="kfull" href="${l.href}">${esc(l.label)} →</a>`).join('');
-  return `<article class="kt" id="${t.id}"><h3>${esc(t.th)} <small>${esc(t.en)}</small>${t.used ? ' <span class="kb">ใช้ในรายงาน</span>' : ''}</h3>` +
+  return `<div class="kt" id="${t.id}"><h4>${esc(t.th)} <small>${esc(t.en)}</small>${t.used ? ' <span class="kb">ใช้ในรายงาน</span>' : ''}</h4>` +
     `<p>${esc(t.mean)}</p>${t.formula ? `<p class="kf">${formulaHtml(t.formula)}</p>` : ''}` +
     row('อ่านอย่างไร', t.read) + row('ระวัง', t.warn, 'kw') + row('ตัวอย่างสมมติ', t.example, 'kx') +
-    `<p class="kr"><span>เกี่ยวข้อง</span>${rel}${links}</p></article>`;
+    `<p class="kr">${t.deep ? `<a class="kfull" href="${t.best}">อ่านคำอธิบายละเอียด →</a>` : ''}${links}<span>เกี่ยวข้อง</span>${rel}</p></div>`;
 }
 
-// หน้าหมวด · more = { id: [{ href, label }] } ลิงก์ไปบทความเต็มและหน้าอันดับ
+const inline = (s, kn) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+  .replace(/\[\[([a-z0-9-]+)\]\]/g, (_, id) => `<a href="${kn.byId.get(id).best}">${named(kn.byId.get(id))}</a>`)
+  .replace(/\[([^\]]+)\]\((\/[a-z0-9/-]+)\)/g, '<a href="$2">$1</a>');
+
+function blockHtml(b, kn) {
+  const t = (v) => inline(v, kn);
+  if (b.type === 'h2' || b.type === 'h3') return `<${b.type} id="${b.id}">${esc(b.text)}</${b.type}>`;
+  if (b.type === 'ul' || b.type === 'ol') return `<${b.type}>${b.items.map((v) => `<li>${t(v)}</li>`).join('')}</${b.type}>`;
+  if (b.type === 'table') {
+    const [head, ...rows] = b.items, isNum = (v) => /^(?:\*\*)?−?[\d,.]+(?:%| เท่า)?(?:\*\*)?$/.test(v) || v === '';
+    const num = head.map((_, i) => i > 0 && rows.every((r) => isNum(r[i] || '')));
+    const cls = (i) => (num[i] ? ' class="n"' : '');
+    return `<div class="gt"><table><thead><tr>${head.map((v, i) => `<th scope="col"${cls(i)}>${t(v)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr${r[0].startsWith('**') ? ' class="tot"' : ''}>${r.map((v, i) => `<td${cls(i)}>${t(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  const v = t(b.items[0]);
+  return { p: `<p>${v}</p>`, formula: `<p class="kf">${v}</p>`, warn: `<p class="gw"><b>ระวัง</b> ${v}</p>`, sum: `<p class="gs"><b>จำไว้</b> ${v}</p>` }[b.type];
+}
+
+// หน้าบท: เนื้อหาอ่านต่อเนื่อง แล้วคำศัพท์ที่พับไว้ท้ายบท · more = { id: [{ href, label }] } ลิงก์ไปบทความเต็มและหน้าอันดับ
 function catPages(kn, more = {}) {
-  return kn.cats.map((c, i) => {
-    const prev = kn.cats[i - 1], next = kn.cats[i + 1];
+  return kn.guides.map((g, i) => {
+    const prev = kn.guides[i - 1], next = kn.guides[i + 1], terms = g.list.flatMap((c) => c.terms);
     return {
-      href: c.href, label: c.label, title: c.title, h1: c.title, desc: c.desc, type: 'WebPage', style: CSS,
-      parents: [HUB], lead: `${esc(c.lead)} · <b>${c.terms.length}</b>&nbsp;ค่า`,
-      ld: (origin) => ({ mainEntity: { '@type': 'DefinedTermSet', '@id': origin + c.href + '#terms', name: c.label, inLanguage: 'th', hasDefinedTerm: c.terms.map((t) => ({ '@type': 'DefinedTerm', '@id': origin + t.href, name: t.th, alternateName: t.en, description: t.mean })) } }),
-      body: `    <p class="kback"><a href="${HUB.href}">ค้นหาทุกค่าในคลังความรู้</a></p>
-    <nav class="ktoc" aria-label="ค่าในหน้านี้">${c.groups.map((g) => `<div><b>${esc(g.label)}</b>${g.terms.map((t) => `<a href="#${t.id}">${named(t)}</a>`).join('')}</div>`).join('')}</nav>
-${c.groups.map((g) => `    <section class="ksec"><h2>${esc(g.label)}</h2>\n${g.terms.map((t) => termHtml(t, kn, more)).join('\n')}</section>`).join('\n')}
-    <nav class="kpn" aria-label="หมวดก่อนหน้าและถัดไป">${prev ? `<a href="${prev.href}">← ${esc(prev.label)}</a>` : '<span></span>'}${next ? `<a href="${next.href}">${esc(next.label)} →</a>` : ''}</nav>
-    <p class="rnote">ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย ตัวเลขในตัวอย่างเป็นตัวเลขสมมติ</p>`,
+      href: g.href, label: g.label, title: g.title, h1: g.title, desc: g.desc, type: 'WebPage', style: CSS,
+      parents: [HUB], lead: `<b>บทที่ ${i + 1} จาก ${kn.guides.length}</b> · ${esc(g.lead)}`,
+      ld: (origin) => ({ mainEntity: { '@type': 'DefinedTermSet', '@id': origin + g.href + '#terms', name: g.label, inLanguage: 'th', hasDefinedTerm: terms.map((t) => ({ '@type': 'DefinedTerm', '@id': origin + t.href, name: t.th, alternateName: t.en, description: t.mean })) } }),
+      body: `    <article class="doc kdoc">
+    <nav class="gtoc" aria-label="หัวข้อในบทนี้"><b>ในบทนี้</b><ol>${g.sections.filter((s) => s.type === 'h2').map((s) => `<li><a href="#${s.id}">${esc(s.text)}</a></li>`).join('')}</ol></nav>
+${g.blocks.map((b) => blockHtml(b, kn)).join('\n')}
+    </article>
+    <nav class="kpn" aria-label="บทก่อนหน้าและถัดไป">${prev ? `<a href="${prev.href}">← บทที่ ${i}: ${esc(prev.label)}</a>` : `<a href="${HUB.href}">← ${HUB.label}</a>`}${next ? `<a class="nx" href="${next.href}">อ่านต่อบทที่ ${i + 2}: ${esc(next.label)} →</a>` : `<a class="nx" href="${HUB.href}">กลับ${HUB.label} →</a>`}</nav>
+    <section class="ksec" id="terms"><h2>คำศัพท์ของเรื่องนี้</h2>
+    <p>เปิดดูเมื่อเจอคำที่ไม่รู้จัก ไม่จำเป็นต้องอ่านทั้งหมด หรือ<a href="${HUB.href}#find">ค้นหาจากทุกบท</a></p>
+${g.list.map((c) => `    <details class="kd"><summary>${esc(c.label)} <span>${c.terms.length} คำ</span></summary>\n${c.groups.map((x) => `<h3>${esc(x.label)}</h3>\n${x.terms.map((t) => termHtml(t, kn, more)).join('\n')}`).join('\n')}</details>`).join('\n')}
+    </section>
+    <p class="rnote">ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย กาวฟู้ดเป็นบริษัทสมมติ และตัวเลขในตัวอย่างเป็นตัวเลขสมมติ</p>
+    <script>${OPEN_JS}</script>`,
     };
   });
 }
 
+// ลิงก์มาที่คำศัพท์ที่พับอยู่: เปิดกล่องแล้วเลื่อนไปหา
+const OPEN_JS = `(function(){function go(){var e=location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1))),d=e&&e.closest('details');if(d&&!d.open){d.open=true;e.scrollIntoView()}}addEventListener('hashchange',go);go()})();`;
+
+// หมวดเดิม 20 หน้า (29 ธ.ค. 2569) → บทที่รวมหมวดนั้น
+const redirects = (kn) => kn.cats.map((c) => `/knowledge/${c.slug} ${c.guide.href} 301`);
+const CORE = 4;   // บทแรกที่ควรอ่านตามลำดับ ที่เหลือเลือกอ่าน
+
 // ตัวอักษรหัวดัชนี: ข้ามสระหน้า (เ แ โ ใ ไ) ให้ "เงินสด" อยู่ใต้ ง
 const letterOf = (s) => { const m = /[A-Za-z\u0E01-\u0E2E]/.exec(s); return m ? m[0].toUpperCase() : '#'; };
-const START = [
-  ['เพิ่งเริ่มอ่านหุ้น', ['market-cap', 'eps', 'pe', 'dividend-yield', 'range-52w']],
-  ['อ่านงบการเงิน', ['revenue', 'net-profit', 'equity', 'ocf', 'fcf']],
-  ['ดูว่าธุรกิจดีไหม', ['gross-margin', 'roe', 'roic', 'cagr', 'net-debt-ebitda']],
-  ['ดูว่าราคาถูกหรือแพง', ['fair-value', 'mos', 'pbv', 'ev-ebitda', 'dcf']],
-  ['ตรวจสัญญาณเตือน', ['core-profit', 'cash-conversion', 'interest-coverage', 'dilution', 'value-trap']],
-];
-
 function hubPage(kn) {
   const n = kn.terms.length, byLetter = new Map();
   const latin = (l) => /[A-Z#]/.test(l) ? 1 : 0;
   for (const t of kn.terms) { const l = letterOf(t.th); if (!byLetter.has(l)) byLetter.set(l, []); byLetter.get(l).push(t); }
   const letters = [...byLetter.keys()].sort((a, b) => latin(a) - latin(b) || (a < b ? -1 : 1));
-  const item = (t) => `<li data-k="${esc(keyOf(t))}"${t.used ? ' data-u' : ''}><a href="${t.href}"><b>${esc(t.th)}</b><span>${esc(t.en)}</span></a></li>`;
+  const item = (t) => `<li data-k="${esc(keyOf(t))}"${t.used ? ' data-u' : ''}><a href="${t.best}"><b>${esc(t.th)}</b><span>${esc(t.en)}</span></a></li>`;
   return {
     ...HUB, style: CSS, type: 'CollectionPage', h1: 'คลังความรู้การเงิน',
-    title: `คลังความรู้การเงิน: ความหมายและสูตร ${n} ค่า`,
-    desc: `รวมค่าทางการเงิน ${n} ค่าใน ${kn.cats.length} หมวด ความหมาย สูตร วิธีอ่าน ข้อควรระวัง และตัวอย่างคำนวณ ตั้งแต่ P/E ROE DCF ถึงธนาคาร REIT และเศรษฐกิจ`,
-    lead: `ความหมาย สูตร วิธีอ่าน และข้อควรระวังของค่าทางการเงิน <b>${n}</b>&nbsp;ค่า ใน <b>${kn.cats.length}</b>&nbsp;หมวด`,
-    ld: (origin) => ({ hasPart: kn.cats.map((c) => ({ '@type': 'WebPage', name: c.label, url: origin + c.href })) }),
-    body: `    <div class="kfind"><label for="kq">ค้นหาค่า</label><input id="kq" type="search" autocomplete="off" placeholder="เช่น P/E, กระแสเงินสด, NIM"><label class="kchk"><input id="ku" type="checkbox"> เฉพาะค่าที่ใช้ในรายงานของเรา</label><p id="kn" role="status"></p><ul id="ktop"></ul></div>
-    <div id="kintro">
-    <section class="gsec"><h2>เริ่มจากตรงไหนดี</h2><div class="kstart">${START.map(([lab, ids]) => `<div><b>${lab}</b>${ids.map((id) => kn.byId.get(id)).map((t) => `<a href="${t.href}">${named(t)}</a>`).join('')}</div>`).join('')}</div></section>
-    <section class="gsec"><h2>เลือกตามหมวด</h2><ul class="tlist">
-${kn.cats.map((c) => `<li><a href="${c.href}"><b>${esc(c.label)} (${c.terms.length})</b>${esc(c.lead)}</a></li>`).join('\n')}
-    </ul></section></div>
-    <section class="gsec" id="kindex"><h2 id="kh">ดัชนีทุกค่า</h2>
+    title: `คลังความรู้การเงิน: สอนอ่านงบและประเมินหุ้นทีละขั้น`,
+    desc: `สอนอ่านงบการเงินและประเมินมูลค่าหุ้นใน ${kn.guides.length} บท ใช้บริษัทตัวอย่างเดียวตั้งแต่ต้นจนจบ พร้อมคำศัพท์การเงินให้ค้นหา ${n} คำ`,
+    lead: `เริ่มจากบทที่ 1 แล้วอ่านตามลำดับ ใช้บริษัทตัวอย่างเดียวกันตั้งแต่เปิดงบจนได้ราคาที่เหมาะสม`,
+    ld: (origin) => ({ hasPart: kn.guides.map((g) => ({ '@type': 'WebPage', name: g.label, url: origin + g.href })) }),
+    body: `    <section class="gsec"><h2>อ่านงบและประเมินหุ้นเป็นใน ${CORE} บท</h2><p>อ่านตามลำดับ แต่ละบทใช้ตัวเลขต่อจากบทก่อนหน้า</p>
+    <ol class="gch">${kn.guides.slice(0, CORE).map(chap).join('')}</ol></section>
+    <section class="gsec"><h2>เลือกอ่านเพิ่มตามเรื่องที่สนใจ</h2>
+    <ol class="gch gx" start="${CORE + 1}">${kn.guides.slice(CORE).map((g, i) => chap(g, i + CORE)).join('')}</ol></section>
+    <section class="gsec" id="find"><h2>เจอคำที่ไม่รู้จัก ค้นที่นี่</h2>
+    <div class="kfind"><label for="kq">พิมพ์ชื่อไทย ชื่ออังกฤษ หรือตัวย่อ</label><input id="kq" type="search" autocomplete="off" placeholder="เช่น P/E, กระแสเงินสด, NIM"><p id="kn" role="status"></p><ul id="ktop"></ul></div>
+    <details class="kd" id="kindex"><summary><span id="kh">ดูคำศัพท์ทั้งหมด</span> <span>${n} คำ</span></summary>
 ${letters.map((l) => `<div class="kl"><h3>${l}</h3><ul>${byLetter.get(l).sort((a, b) => a.th.localeCompare(b.th, 'th')).map(item).join('')}</ul></div>`).join('\n')}
-    </section>
+    </details></section>
     <script>${SEARCH_JS}</script>`,
   };
 }
+const chap = (g, i) => `<li><a href="${g.href}"><i>${i + 1}</i><span><b>${esc(g.label)}</b>${esc(g.question)}</span></a></li>`;
 
 const SEARCH_JS = `(function(){
-var q=document.getElementById('kq'),u=document.getElementById('ku'),out=document.getElementById('kn'),intro=document.getElementById('kintro'),top=document.getElementById('ktop'),kh=document.getElementById('kh');
-var box=[].slice.call(document.querySelectorAll('#kindex .kl')),all=document.querySelectorAll('#kindex li').length;
+var q=document.getElementById('kq'),out=document.getElementById('kn'),top=document.getElementById('ktop'),kh=document.getElementById('kh'),dx=document.getElementById('kindex'),was=false;
+var box=[].slice.call(dx.querySelectorAll('.kl')),all=dx.querySelectorAll('li').length;
 function norm(s){return s.toLowerCase().replace(/[\\s\\/\\-–−.,()&'+]/g,'')}
 function has(k,w){return /^[a-z0-9]+$/.test(w)?(' '+k[0]).indexOf(' '+w)>=0||(w.length>4&&k[1].indexOf(w)>=0):k[1].indexOf(w)>=0||k[2].indexOf(w)>=0}
 function run(){
-var ws=q.value.split(/\\s+/).map(norm).filter(Boolean),one=norm(q.value),on=ws.length>0||u.checked,n=0;
+var ws=q.value.split(/\\s+/).map(norm).filter(Boolean),one=norm(q.value),on=ws.length>0,n=0;
 top.textContent='';
 box.forEach(function(b){var c=0;[].forEach.call(b.querySelectorAll('li'),function(li){
-var k=li.getAttribute('data-k').split('|'),ok=(!u.checked||li.hasAttribute('data-u'))&&(!one||has(k,one)||ws.every(function(w){return has(k,w)}));
+var k=li.getAttribute('data-k').split('|'),ok=!one||has(k,one)||ws.every(function(w){return has(k,w)});
 var best=ok&&one&&((' '+k[0]+' ').indexOf(' '+one+' ')>=0||k[1].split(' ')[0]===one);
-if(ok)n++;if(best)top.appendChild(li.cloneNode(true)).hidden=false;
+if(ok)n++;if(best){var x=li.cloneNode(true);x.hidden=false;top.insertBefore(x,k[0].split(' ').pop()===one?top.firstChild:null)}
 li.hidden=!ok||best;if(ok&&!best)c++});b.hidden=!c});
-var rest=n-top.children.length;kh.hidden=on&&!rest;kh.textContent=!on?'ดัชนีทุกค่า':top.children.length?'ค่าอื่นที่ใกล้เคียง':'ผลการค้นหา';
-intro.hidden=on;out.textContent=!on?'':n?'พบ '+n+' จาก '+all+' ค่า'+(top.children.length?' ตรงกับคำค้นที่สุด:':''):'ไม่พบค่านี้ ลองใช้ตัวย่ออังกฤษหรือคำที่สั้นลง';
+var rest=n-top.children.length;dx.hidden=on&&!rest;kh.textContent=!on?'ดูคำศัพท์ทั้งหมด':top.children.length?'คำอื่นที่ใกล้เคียง':'ผลการค้นหา';kh.nextElementSibling.textContent=(on?rest:all)+' คำ';
+if(on!==was||on&&!top.children.length){dx.open=on&&!top.children.length;was=on}
+out.textContent=!on?'':n?'พบ '+n+' คำ'+(top.children.length?' ตรงกับคำค้นที่สุด:':''):'ไม่พบคำนี้ ลองใช้ตัวย่ออังกฤษหรือคำที่สั้นลง';
 }
-q.addEventListener('input',run);u.addEventListener('change',run);run();
+q.addEventListener('input',run);run();
 })();`;
 
 const CSS = `
-  .kback{margin:16px 4px 0;font-size:14px}
-  .kback a,.kr a,.kstart a,.kpn a{color:#1557b0}
-  .ktoc,.kstart{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px 26px;margin-top:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px 24px}
-  .ktoc b,.kstart b{display:block;font-size:15px;color:var(--ink);margin-bottom:4px}
-  .ktoc a,.kstart a{display:block;padding:4px 0;font-size:14px;line-height:1.5;color:#1557b0;text-decoration:none}
-  .ktoc a:hover,.kstart a:hover,.kr a:hover{text-decoration:underline}
-  .ksec{margin-top:32px}
-  .ksec h2{font-size:20px;line-height:1.4;color:var(--ink);margin:0 4px 12px}
-  .kt{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px 24px;margin-top:12px;font-size:15.5px;line-height:1.75;color:var(--ink-2);scroll-margin-top:14px}
-  .kt:target{outline:2px solid #1557b0}
-  .kt h3{font-size:17.5px;line-height:1.45;color:var(--ink);margin:0 0 4px}
-  .kt h3 small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+  .kr a,.kpn a,.ksec>p a{color:#1557b0}
+  .kdoc{padding:22px max(34px,calc(50% - 370px)) 30px;font-size:17px;line-height:1.85}
+  .kdoc h2{font-size:23px;line-height:1.45;margin:44px 0 10px;scroll-margin-top:14px}
+  .kdoc h3{font-size:18.5px;line-height:1.5;color:var(--ink);margin:30px 0 6px;scroll-margin-top:14px}
+  .kdoc p,.kdoc ul,.kdoc ol{max-width:72ch;margin:0 0 14px}
+  .kdoc ol{padding-left:24px}
+  .kdoc li{margin-bottom:5px}
+  .kdoc b{color:var(--ink)}
+  .gtoc{border-bottom:1px solid var(--line-2);padding-bottom:10px;font-size:15.5px}
+  .gtoc ol{margin:6px 0 8px}
+  .gtoc li{margin:0;padding:3px 0}
+  .kdoc a,.gtoc a{text-decoration:none}
+  .kdoc a:hover,.kr a:hover,.kpn a:hover{text-decoration:underline}
+  .gt{overflow-x:auto;margin:6px 0 18px}
+  .gt table{border-collapse:collapse;min-width:min(100%,430px);font-size:15.5px;line-height:1.55}
+  .gt th,.gt td{text-align:left;vertical-align:top;padding:8px 22px 8px 0;border-bottom:1px solid var(--line-2)}
+  .gt th{font-size:14px;font-weight:600;color:var(--muted)}
+  .gt .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .gt .tot td{color:var(--ink);font-weight:600}
+  .kdoc .gw,.kdoc .gs{border-radius:12px;padding:12px 16px}
+  .gw{background:rgba(190,110,0,.09)}
+  .gs{background:rgba(21,87,176,.07)}
+  .gch{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+  .gx{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+  .gch a{display:flex;gap:16px;align-items:flex-start;height:100%;box-sizing:border-box;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px 22px;text-decoration:none;color:var(--ink-2);font-size:15.5px;line-height:1.65}
+  .gch i{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(21,87,176,.1);color:#1557b0;font-style:normal;font-weight:700;text-align:center;line-height:34px}
+  .gch b{display:block;font-size:18px;line-height:1.45;color:var(--ink)}
+  .gch a:hover b{color:#1557b0}
+  .ksec{margin-top:40px}
+  .ksec h2{font-size:20px;line-height:1.4;color:var(--ink);margin:0 4px 4px}
+  .ksec>p{margin:0 4px;font-size:15px;line-height:1.7;color:var(--ink-2)}
+  .kd{background:var(--card);border-radius:18px;box-shadow:var(--shadow);margin-top:12px;padding:0 24px}
+  .kd summary{cursor:pointer;padding:16px 0;font-size:16.5px;font-weight:600;color:var(--ink)}
+  .kd summary span:last-child{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+  .kd summary:focus-visible,.gch a:focus-visible{outline:2px solid #1557b0;outline-offset:2px}
+  .kd[open]{padding-bottom:18px}
+  .kd>h3{font-size:16px;color:var(--ink);margin:18px 0 0}
+  .kt{border-top:1px solid var(--line-2);padding:14px 0;margin-top:10px;font-size:15.5px;line-height:1.75;color:var(--ink-2);scroll-margin-top:14px}
+  .kt:target h4{color:#1557b0}
+  .kt h4{font-size:16.5px;line-height:1.45;color:var(--ink);margin:0 0 4px}
+  .kt h4 small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
   .kt p{margin:0 0 6px;max-width:76ch}
   .kt p b{color:var(--ink)}
   .kb{display:inline-block;font-size:12px;font-weight:600;line-height:1.6;color:#1557b0;background:rgba(21,87,176,.09);border-radius:99px;padding:0 9px;vertical-align:2px;white-space:nowrap}
-  .kt .kf{display:table;max-width:100%;background:rgba(21,87,176,.06);border-radius:10px;padding:8px 14px;margin:8px 0;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+  .kt .kf,.kdoc .kf{display:table;max-width:100%;background:rgba(21,87,176,.06);border-radius:10px;padding:8px 14px;margin:8px 0 14px;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
   .kf sup{font-size:.75em;line-height:0}
   .kt .kr{display:flex;flex-wrap:wrap;gap:2px 14px;margin:10px 0 0;font-size:14px;max-width:none}
   .kr span{color:var(--muted)}
   .kr a{text-decoration:none}
   .kr .kfull{font-weight:600}
-  .kpn{display:flex;justify-content:space-between;gap:16px;margin:26px 4px 0;font-size:15px}
+  .kpn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin:24px 4px 0;font-size:16px}
   .kpn a{text-decoration:none}
+  .kpn .nx{font-weight:600;margin-left:auto}
   .kfind{margin-top:20px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px 24px}
   .kfind label{display:block;font-size:14px;font-weight:600;color:var(--ink)}
   .kfind input[type=search]{width:100%;box-sizing:border-box;margin-top:6px;padding:12px 16px;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line-2);border-radius:12px}
   .kfind input:focus-visible{outline:2px solid #1557b0;outline-offset:1px}
-  .kfind .kchk{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:4px 0;font-weight:500;color:var(--ink-2);cursor:pointer}
-  .kfind .kchk input{width:18px;height:18px;margin:0}
   .kfind p{margin:4px 0 0;font-size:14px;color:var(--ink-2)}
   .kfind p:empty{display:none}
   .kl{margin-top:18px}
@@ -227,8 +334,8 @@ const CSS = `
   .kl a b{display:block;font-weight:600;color:var(--ink)}
   .kl a span{font-size:13px;color:var(--muted)}
   .kl a:hover b{color:#1557b0}
-  #kintro[hidden],.kl[hidden],.kl li[hidden]{display:none}
-  @media(max-width:480px){.kt,.ktoc,.kstart,.kfind{padding:16px 18px}}
+  .kd[hidden],.kl[hidden],.kl li[hidden]{display:none}
+  @media(max-width:480px){.kfind{padding:16px 18px}.kd{padding:0 18px}.kdoc{padding:16px 18px 20px}.kdoc h2{font-size:21px}.gch a{padding:16px 18px}.gt th,.gt td{padding-right:14px}}
 `;
 
-module.exports = { HUB, START, parse, load, validate, catPages, hubPage, norm };
+module.exports = { HUB, parse, parseGuide, redirects, load, validate, catPages, hubPage, norm };

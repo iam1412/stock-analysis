@@ -848,7 +848,7 @@ const RANK_PAGES = SP.rankPages(reports);
 const INFO_PAGES = SP.infoPages({ total: reports.length, th: (LISTS.find((l) => l.slug === 'th') || { items: [] }).items.length, us: (LISTS.find((l) => l.slug === 'us') || { items: [] }).items.length, email: CONTACT_EMAIL });
 const LEARN_PAGES = SP.learnPages(reports); // ไม่อยู่ใน HUB_LINKS — แถวเมนูรวมยาวพอแล้ว เข้าถึงจากหน้าวิธีประเมิน หน้าอันดับ และท้ายรายงาน
 const KNOW = KN.load(path.join(ROOT, 'knowledge'));
-// หน้าหมวดความรู้ไม่อยู่ใน HUB_LINKS เช่นกัน เข้าถึงจากหน้ารวม /info/knowledge
+// หน้าบทความรู้ไม่อยู่ใน HUB_LINKS เช่นกัน เข้าถึงจากหน้ารวม /info/knowledge
 const KNOW_PAGES = KN.catPages(KNOW, Object.fromEntries(LEARN_PAGES.map((l) => [l.slug, [{ href: l.href, label: 'อ่านฉบับเต็ม' }, ...RANK_PAGES.filter((r) => r.slug.endsWith('-' + l.rank)).map((r) => ({ href: r.href, label: r.label }))]])));
 const INFO_LINKS = [KN.HUB, ...INFO_PAGES];
 const TAGS_HREF = '/all/tags';
@@ -905,7 +905,8 @@ for (const special of ['_headers', '_redirects']) {
 {
   const lines = Object.entries(TAG_VOCAB.retired || {}).filter(([, to]) => tagPageSlugs.includes(to)).map(([from, to]) => `/tag/${from} /tag/${to} 301`);
   const f = path.join(OUT, '_redirects');
-  if (lines.length) { fs.writeFileSync(f, (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\n*$/, '\n') : '') + lines.join('\n') + '\n'); log('redirects:', lines.length + ' ธีมเก่า'); }
+  lines.push(...KN.redirects(KNOW));   // หมวดความรู้ 20 หน้าเดิม → บทที่รวมหมวดนั้น
+  if (lines.length) { fs.writeFileSync(f, (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').replace(/\n*$/, '\n') : '') + lines.join('\n') + '\n'); log('redirects:', lines.length + ' ลิงก์เก่า'); }
 }
 
 if (reports.length === 0) log('⚠️  ไม่มีรายงานให้ build');
@@ -1740,7 +1741,7 @@ ${byTheme.map(({ s, items }) => `    <section class="gsec"><h2><a href="/tag/${s
   });
 }
 const learnOf = (p) => LEARN_PAGES.find((l) => p.slug.endsWith('-' + l.rank));
-const learnNav = (self) => `<h2>อ่านต่อ</h2>\n<ul>${LEARN_PAGES.filter((l) => l !== self).map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}${self ? RANK_PAGES.filter((r) => learnOf(r) === self).map((r) => `<li>ดูรายชื่อ: <a href="${r.href}">${esc(r.label)}</a></li>`).join('') : ''}<li><a href="${KN.HUB.href}">${KN.HUB.label} ${KNOW.terms.length} ค่า</a></li></ul>`;
+const learnNav = (self) => `<h2>อ่านต่อ</h2>\n<ul>${LEARN_PAGES.filter((l) => l !== self).map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}${self ? RANK_PAGES.filter((r) => learnOf(r) === self).map((r) => `<li>ดูรายชื่อ: <a href="${r.href}">${esc(r.label)}</a></li>`).join('') : ''}<li><a href="${KN.HUB.href}">${KN.HUB.label}</a></li></ul>`;
 for (const p of RANK_PAGES) writePage({
   ...p, h1: p.title, desc: `${p.title} ${p.lead} พร้อม P/E และมูลค่าเหมาะสม อัปเดตตามราคาปิดล่าสุดในรายงาน`,
   lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rnote"><b>อ่านก่อนใช้:</b> ${esc(p.note)}${learnOf(p) ? ` อ่านเพิ่ม: <a href="${learnOf(p).href}">${esc(learnOf(p).label)}</a>` : ''}</p>\n${SP.rankTable(p)}`,
