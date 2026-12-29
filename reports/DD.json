@@ -12,8 +12,8 @@
       "Specialty Chemicals",
       "Post-Qnity Spin-off"
     ],
-    "analysisDate": "2026-12-27",
-    "aiModel": "Claude Sonnet 5.6",
+    "analysisDate": "2026-12-29",
+    "aiModel": "Claude Opus 5.6",
     "sources": [
       "StockAnalysis.com",
       "Google Finance",
@@ -104,14 +104,14 @@
     }
   },
   "fundamentals": {
-    "eps": 7.495,
+    "eps": 2.19,
     "dps": 2.4,
     "bvps": 102.35,
     "shares": 132532338,
     "epsForward": 7.495,
     "revenue": 7061000000,
     "grossMargin": 35.5,
-    "beta": 1.08,
+    "beta": 1.04,
     "fy": {
       "period": "FY2025",
       "netIncome": -779000000
@@ -121,19 +121,19 @@
   "legs": [
     {
       "method": "evebitda",
-      "label": "EV/EBITDA (operating, TTM)",
+      "label": "EV/EBITDA (TTM)",
       "role": "fv",
       "family": "market",
       "inputs": {
-        "multiple": 11.9,
+        "multiple": 12.66,
         "multipleSource": "peer"
       },
       "override": {
-        "ebitda": 1740000000,
+        "ebitda": 1640000000,
         "netDebt": 1528000000,
-        "why": "Operating EBITDA TTM ตามรายงานบริษัท = FY2025 $1,628M + 9M26 $1,331M − 9M25 $1,219M = $1,740M · หนี้สุทธิ = หนี้ $3,180M − เงินสด $1,652M"
+        "why": "EBITDA TTM $1,640M จาก StockAnalysis นิยามเดียวกับกลุ่มเทียบทุกราย · หนี้สุทธิ = หนี้ $3,180M − เงินสด $1,652M จากแหล่งเดียวกัน"
       },
-      "note": "ใช้ตัวคูณ peer เพราะมัธยฐานย้อนหลังของ DD ใช้ไม่ได้ · EBITDA เป็นตัวเลข non-GAAP ของบริษัท"
+      "note": "มัธยฐาน 7 บริษัท (EV/EBITDA TTM · StockAnalysis · ราคาปิด 28 ธ.ค. 2569): 3M 16.32x · Ecolab 23.14x · Xylem 12.66x · Pentair 12.56x · Avery Dennison 11.05x · RPM 12.50x · Solventum 19.93x = 12.66x · ไม่บวกหรือลดพรีเมียม"
     },
     {
       "method": "pe",
@@ -141,14 +141,14 @@
       "role": "fv",
       "family": "market",
       "inputs": {
-        "multiple": 17.5,
+        "multiple": 17.75,
         "multipleSource": "peer"
       },
       "override": {
         "eps": 7.495,
         "why": "ค่ากลาง adj. EPS guidance FY2026 = (7.47 + 7.52) ÷ 2 (ประกาศ 3 พ.ย. 2569) เพราะ GAAP TTM ถูกกดจาก discontinued ops และรายการพิเศษ"
       },
-      "note": "ฐาน adj. EPS เดียวกับ scenario · ตัวคูณ peer"
+      "note": "มัธยฐาน 7 บริษัท (ราคาปิด 28 ธ.ค. 2569 ÷ ประมาณการ adj. EPS ปี 2026 · StockAnalysis): 3M 20.74x · Ecolab 37.44x · Xylem 18.11x · Pentair 14.17x · Avery Dennison 17.25x · RPM 17.75x · Solventum 12.29x = 17.75x · RPM ปิดงบเดือน พ.ค. จึงถ่วงเป็นปีปฏิทิน 2026 (5/12 ของ $5.53 + 7/12 ของ $5.90) · ไม่บวกหรือลดพรีเมียม"
     },
     {
       "method": "ddm",
@@ -163,7 +163,7 @@
         "dps": 7.86,
         "why": "FCF ต่อหุ้นแบบ transaction-adjusted TTM = (4Q25 $228M + 9M26 $814M = $1,042M) ÷ 132.53M หุ้น"
       },
-      "note": "คง g 3% และ r 8.5% เดิม · เปลี่ยนฐานเป็น FCF ต่อหุ้นล่าสุด"
+      "note": "FCF เป็นตัวเลข non-GAAP ของบริษัท (ตัดค่าใช้จ่ายจากการแยกธุรกิจออก) · g 3% และ r 8.5% เป็นสมมติฐานของผู้วิเคราะห์"
     }
   ],
   "fvWeights": null,
@@ -174,9 +174,9 @@
       "custom:0",
       "pbv",
       "netIncomeFy",
-      "custom:1",
+      "eps",
       "bvps",
-      "custom:2",
+      "custom:1",
       "revenue",
       "grossMargin",
       "yield",
@@ -187,11 +187,6 @@
         "label": "P/E เฉลี่ย ~5 ปี",
         "value": "N/A",
         "note": "ประวัติเดิมก่อน spin/reverse split ไม่สะท้อนธุรกิจปัจจุบัน"
-      },
-      {
-        "label": "EPS (TTM GAAP)",
-        "value": "$2.19",
-        "note": "รวม discontinued ops (NI $301M ÷ 137M หุ้นปรับลด) · ต่ำกว่าฐาน adj. FY2026 มาก จึงไม่ใช้คำนวณ P/E ของใบ"
       },
       {
         "label": "ROE (adj., FY26E)",
@@ -207,9 +202,10 @@
       "netIncomeFy": "GAAP · FY2024 กำไร $703M → ขาดทุนจาก discontinued ops (แยก Qnity) ไม่ใช่ operating loss",
       "bvps": "หลัง spin Qnity + reverse split 1:3 (24 มิ.ย. 2569)",
       "revenue": "TTM ถึง 3Q26 · FY2025 $6.85B (+1.9% YoY) บนฐาน continuing ops จึงไม่ใช่ organic ล้วน",
-      "grossMargin": "Operating margin 14.4% · operating EBITDA margin ราว 24.6% (operating EBITDA TTM $1,740M ÷ Revenue $7,061M)",
+      "grossMargin": "Operating margin 14.4% · EBITDA margin ราว 23.2% (EBITDA TTM $1,640M ÷ Revenue $7,061M)",
       "yield": "(หลัง reverse split) · payout ต่ำเทียบ FCF",
-      "beta": "ผันผวนใกล้เคียงตลาด แม้มี corporate action ถี่ในรอบปี"
+      "beta": "ผันผวนใกล้เคียงตลาด แม้มี corporate action ถี่ในรอบปี",
+      "eps": "GAAP · รวม discontinued ops (NI $301M ÷ 137M หุ้นปรับลด) · เฉพาะธุรกิจที่ดำเนินต่อ 9M26 = $3.68 · ต่ำกว่าฐาน adj. FY2026 มาก จึงไม่ใช้คำนวณ P/E ของใบ"
     },
     "hint": "TTM ถึง 3Q26 / FY2025 (หลัง spin Qnity + reverse split 1:3) · ณ ธ.ค. 2569"
   },
@@ -228,19 +224,19 @@
       },
       {
         "growth": 7,
-        "exitMultiple": 19,
+        "exitMultiple": 17.75,
         "divCum": 7.4,
-        "desc": "ผลประกอบการเติบโตต่อจาก guidance FY26, multiple ราว 19x"
+        "desc": "ผลประกอบการเติบโตต่อจาก guidance FY26, multiple เท่ามัธยฐานกลุ่มเทียบ"
       },
       {
         "growth": 12,
         "exitMultiple": 24,
         "divCum": 7.6,
-        "desc": "Margin expansion เต็มที่ multiple ขยายตามมุมมอง analyst"
+        "desc": "Margin expansion เต็มที่ multiple ขยายเหนือมัธยฐานกลุ่มเทียบ"
       }
     ],
     "exitDp": 0,
-    "note": "ฐาน EPS คือค่ากลาง adj. guidance FY2026 • Bear: EPS โตช้า (+2%/ปี) จากความไม่แน่นอนของ standalone execution และ multiple ลดเหลือ 15x • Base: EPS โต +7%/ปี multiple ราว 19x • Bull: EPS โต +12%/ปี จาก margin expansion เต็มที่ multiple ขยายสู่ 24x • ทุกกรณีรวมปันผล {{dps}}/ปี (yield {{yield}}) เป็นผลตอบแทนสะสม 3 ปี",
+    "note": "ฐาน EPS คือค่ากลาง adj. guidance FY2026 • Bear: EPS โตช้า (+2%/ปี) จากความไม่แน่นอนของ standalone execution และ multiple ลดเหลือ 15x • Base: EPS โต +7%/ปี multiple 17.75x เท่ามัธยฐานกลุ่มเทียบ • Bull: EPS โต +12%/ปี จาก margin expansion เต็มที่ multiple ขยายสู่ 24x • ทุกกรณีรวมปันผล {{dps}}/ปี (yield {{yield}}) เป็นผลตอบแทนสะสม 3 ปี",
     "baseOverride": {
       "value": 7.495,
       "why": "ฐาน adj. EPS เดียวกับขา P/E: ค่ากลาง guidance FY2026 $7.47–7.52"
@@ -253,37 +249,37 @@
     "asOf": null
   },
   "prose": {
-    "chart": "ราคา DD เริ่มต้นที่ ~$95 ใน ส.ค. 2568 ก่อนไต่ขึ้นแรงหลังปิดดีลแยก Qnity Electronics ใน พ.ย. 2568 และขึ้นต่อถึงราว $149 ใน ก.พ. 2569 จากนั้นพักฐานช่วง มี.ค.–เม.ย. 2569 ฟื้นสู่ ~$145 ใน พ.ค. 2569 และแกว่งตัวต่อในช่วงกลางปี ล่าสุดอยู่ที่ {{px}} ณ {{priceDate}} เทียบจุดสูงสุดรอบ 52 สัปดาห์ {{range52w.hi}}",
-    "valuation": "<b>วิธีรวม:</b> เฉลี่ยเท่ากันของ EV/EBITDA ({{leg1}}), P/E adj. ({{leg2}}) และ DCF/FCF Gordon Growth ({{leg3}}) = {{fv}}<br>ขา EV/EBITDA ใช้ operating EBITDA TTM $1,740M และหนี้สุทธิ $1,528M ส่วนขา P/E ใช้ค่ากลาง adj. EPS guidance FY2026 ($7.47–7.52) และขา FCF ใช้ transaction-adjusted FCF TTM $1,042M (FCF ตามงบ TTM เพียง $567M เพราะยังมีผลจากการแยกธุรกิจ หากใช้ตัวเลขนี้มูลค่าขา FCF จะต่ำลงมาก)<br><b>ตัวคูณ:</b> มัธยฐาน P/E ย้อนหลังของ DD เองใช้ไม่ได้ (เหลือจุดที่เชื่อถือได้ 2 จุด) จึงใช้มัธยฐาน peer เคมีภัณฑ์พิเศษ/น้ำ 5 ราย (stockanalysis.com ก.ย. 2569) · operating EBITDA เป็นตัวเลข non-GAAP จึงอาจให้มูลค่าสูงกว่าฐาน EBITDA ตามงบ<br><b>เรื่อง EPS:</b> P/E ของรายงานนี้ใช้ adj. FY2026 ส่วน GAAP TTM $2.19 รวมผลของ discontinued ops และรายการพิเศษ จึงไม่ใช้เป็นฐานประเมินมูลค่า<br><b>มุมมองนักวิเคราะห์:</b> เป้าเฉลี่ย {{analyst.target}} สูงกว่า FV ของเรา สะท้อนความเชื่อมั่นต่อการขยาย margin/multiple มากกว่า",
-    "gauge": "ราคาปัจจุบัน {{px}} สูงกว่ามูลค่าเหมาะสม {{fv}} เล็กน้อย (MOS {{mos}}) และยังต่ำกว่าจุดสูงสุดรอบ 52 สัปดาห์ {{range52w.hi}} ส่วนเป้าหมายนักวิเคราะห์เฉลี่ย {{analyst.target}} อยู่สูงกว่ากรอบบนของโมเดล ({{fvHigh}})",
-    "mos": "MOS ติดลบเล็กน้อย ราคาปัจจุบันสูงกว่ามูลค่าเหมาะสม ({{fv}}) รอ pullback สู่โซน MOS 20% ({{mos20}}) หรือ MOS 30% ({{mos30}}) ก่อนสะสมเพิ่มอย่างมี margin of safety",
-    "verdictHeadline": "DD: ธุรกิจหลังปรับพอร์ตโฟกัสขึ้น แต่ราคาเกินมูลค่าเหมาะสมเล็กน้อย",
-    "verdictBody": "หลังแยก Qnity Electronics และขาย Aramids DuPont โฟกัสธุรกิจชัดขึ้น และตามรายงาน 3Q26 บริษัทปรับเพิ่ม guidance adj. EPS FY2026 เป็น $7.47–7.52 อย่างไรก็ตามราคาหุ้นยังสูงกว่ามูลค่าเหมาะสมที่ {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) จึงไม่เหลือ margin of safety เป้าหมายนักวิเคราะห์เฉลี่ย {{analyst.target}} สูงกว่านี้ แต่ควรรอดูผลงานในฐานะบริษัทหลังปรับพอร์ตต่ออีกสักระยะ",
+    "chart": "ราคา DD (ปรับ reverse split 1:3 แล้ว) เริ่มที่ราว $121 ใน ธ.ค. 2568 ขึ้นถึงราว $150 ใน ก.พ. 2569 จากนั้นพักฐานและแกว่งลงมาราว $130 ใน ก.ย. 2569 ก่อนฟื้นขึ้นราว $155 ใน พ.ย. 2569 ล่าสุดอยู่ที่ {{px}} ณ {{priceDate}} เทียบจุดสูงสุดรอบ 52 สัปดาห์ {{range52w.hi}}",
+    "valuation": "<b>วิธีรวม:</b> ตัวคูณตลาดครึ่งหนึ่ง คือ EV/EBITDA ({{leg1}}) และ P/E adj. ({{leg2}}) น้ำหนักขาละ 25% กับ DCF/FCF Gordon Growth ({{leg3}}) น้ำหนัก 50% = {{fv}}<br><b>กลุ่มเทียบ 7 บริษัท:</b> น้ำและการบำบัด (Xylem, Pentair, Ecolab) · วัสดุการแพทย์และการกรอง (Solventum) · อุตสาหกรรมหลากหลาย (3M, Avery Dennison, RPM) ใช้มัธยฐานจาก StockAnalysis ณ ราคาปิด 28 ธ.ค. 2569<br><b>EV/EBITDA (TTM):</b> 3M 16.32x · Ecolab 23.14x · Xylem 12.66x · Pentair 12.56x · Avery Dennison 11.05x · RPM 12.50x · Solventum 19.93x → มัธยฐาน 12.66x<br><b>P/E (adj. EPS ปี 2026):</b> 3M 20.74x · Ecolab 37.44x · Xylem 18.11x · Pentair 14.17x · Avery Dennison 17.25x · RPM 17.75x · Solventum 12.29x → มัธยฐาน 17.75x<br><b>ฐานของ DD:</b> EBITDA TTM $1,640M นิยามเดียวกับกลุ่มเทียบ (operating EBITDA ที่บริษัทคาดทั้งปี 2026 สูงกว่า คือราว $1,785M เพราะตัดรายการพิเศษออก) · P/E ใช้ค่ากลาง adj. EPS guidance FY2026 ($7.47–7.52) · ขา FCF ใช้ transaction-adjusted FCF TTM $1,042M ส่วน FCF ตามงบ TTM เพียง $567M เพราะยังมีผลจากการแยกธุรกิจ หากใช้ตัวเลขนี้ FV จะลดลงราว $34<br><b>ความไว:</b> EV/EBITDA เปลี่ยน 1 เท่า ขยับ FV ราว $3.1 · P/E เปลี่ยน 1 เท่า ขยับ FV ราว $1.9 · ตัวคูณของกลุ่มกระจายกว้าง (EV/EBITDA 11–23 เท่า, P/E 12–37 เท่า) และ EBITDA ของ Solventum อาจยังมีผลจากการขายธุรกิจกรองในปี 2568 จึงใช้มัธยฐานแทนค่าเฉลี่ย<br><b>เรื่อง EPS:</b> GAAP TTM $2.19 รวมผลของ discontinued ops และรายการพิเศษ จึงไม่ใช้เป็นฐานประเมินมูลค่า และมัธยฐาน P/E ย้อนหลังของ DD ใช้ไม่ได้เพราะเหลือจุดที่เชื่อถือได้ 2 จุด<br><b>มุมมองนักวิเคราะห์:</b> เป้าเฉลี่ย {{analyst.target}} สูงกว่า FV ของเรา สะท้อนความเชื่อมั่นต่อการขยาย margin/multiple มากกว่า",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบมูลค่าเหมาะสม {{fv}} (MOS {{mos}}) ส่วนเป้าหมายนักวิเคราะห์เฉลี่ย {{analyst.target}} อยู่สูงกว่ากรอบบนของโมเดล ({{fvHigh}})",
+    "mos": "MOS ปัจจุบัน {{mos}} เทียบมูลค่าเหมาะสม {{fv}} จุดสะสมที่มีส่วนเผื่อความปลอดภัยคือโซน MOS 20% ({{mos20}}) หรือ MOS 30% ({{mos30}})",
+    "verdictHeadline": "DD: ธุรกิจหลังปรับพอร์ตโฟกัสขึ้น แต่ควรรอราคาที่มีส่วนเผื่อความปลอดภัย",
+    "verdictBody": "หลังแยก Qnity Electronics และขาย Aramids DuPont โฟกัสธุรกิจชัดขึ้น และตามรายงาน 3Q26 บริษัทปรับเพิ่ม guidance adj. EPS FY2026 เป็น $7.47–7.52 เมื่อเทียบกับกลุ่มน้ำ การแพทย์ และอุตสาหกรรม 7 บริษัท มูลค่าเหมาะสมอยู่ที่ {{fv}} (กรอบ {{fvLow}}–{{fvHigh}}) คิดเป็น MOS {{mos}} เป้าหมายนักวิเคราะห์เฉลี่ย {{analyst.target}} สูงกว่านี้ แต่ควรรอดูผลงานในฐานะบริษัทหลังปรับพอร์ตต่ออีกสักระยะ",
     "strategy": "รอ pullback สู่โซน MOS 20% ({{mos20}}) เป็นจุดสะสมที่มี margin of safety หรือทยอยสะสมเบา ๆ (DCA) หากเชื่อมั่นระยะยาวในธีม Water/Healthcare Technologies ติดตามผลประกอบการ 4Q26 (กำหนด 9 ก.พ. 2570) เทียบกับ guidance adj. EPS $1.90–1.95",
-    "disclaimerSources": "ข้อมูล ณ 27 ธ.ค. 2569 จาก StockAnalysis.com, Google Finance, Yahoo Finance, SEC filings (8-K/10-Q), DuPont Investor Relations"
+    "disclaimerSources": "ข้อมูล ณ 29 ธ.ค. 2569 จาก StockAnalysis.com, Google Finance, Yahoo Finance, SEC filings (8-K/10-Q), DuPont Investor Relations"
   },
   "text": {
-    "valHint": "EV/EBITDA · P/E adj. · DCF/FCF — เฉลี่ยเท่ากัน",
+    "valHint": "EV/EBITDA 25% · P/E adj. 25% · DCF/FCF 50%",
     "metricsNote": "DuPont วันนี้เหลือ 2 กลุ่มธุรกิจหลักคือ <b>Healthcare & Water Technologies</b> (ชิ้นส่วนอุปกรณ์การแพทย์, ระบบบำบัด/กรองน้ำ, งานวิศวกรรมก่อสร้าง — ยอดขาย 1Q26 $806M +6% YoY) และ <b>Diversified Industrials</b> (วัสดุอุตสาหกรรม, เทคโนโลยีก่อสร้าง, ชิ้นส่วนอิเล็กทรอนิกส์ขั้นสูงที่เหลืออยู่ — ยอดขาย 1Q26 $875M) หลังแยก Qnity Electronics ออกไปเป็นบริษัทจดทะเบียนแยก (พ.ย. 2568) และขายธุรกิจ Aramids (Kevlar/Nomex) ให้ Arclin มูลค่า $1.8B (ปิดดีล เม.ย. 2569) พอร์ตธุรกิจจึงมี margin สูงขึ้นและโฟกัสชัดเจนกว่าเดิมมาก แต่ยังมีประวัติ standalone สั้นไม่ถึง 1 ปี",
-    "chartHint": "ส.ค. 2568 – ธ.ค. 2569"
+    "chartHint": "ธ.ค. 2568 – ธ.ค. 2569"
   },
   "catalysts": [
     "<b>Portfolio high-grading เสร็จสมบูรณ์:</b> แยก Qnity Electronics (พ.ย. 2568) + ขาย Aramids/Kevlar-Nomex ให้ Arclin $1.8B (ปิดดีล เม.ย. 2569 — ได้เงินสด $1.2B + ตั๋วเงินรับ $300M + หุ้น Arclin ~17.5%)",
     "<b>Healthcare & Water Technologies โตต่อเนื่อง:</b> ยอดขาย 1Q26 +6% YoY หนุนจากดีมานด์ water treatment/desalination และชิ้นส่วนอุปกรณ์การแพทย์ที่มี regulatory moat สูง",
     "<b>ปรับเพิ่ม guidance:</b> ตามรายงาน 3Q26 บริษัทคาด FY2026 ยอดขายราว $7,190M และ adj. EPS $7.47–7.52",
     "<b>ซื้อหุ้นคืน:</b> บริษัทรายงานว่าใน 3Q26 ทำ ASR $250M และซื้อในตลาดราว $100M และตั้งใจซื้อคืนอีก $250M ใน 4Q26",
-    "<b>กระแสเงินสดดี หนี้ต่ำ:</b> transaction-adjusted FCF TTM ราว $1,042M และ Net Debt/operating EBITDA ราว 0.9x",
+    "<b>กระแสเงินสดดี หนี้ต่ำ:</b> transaction-adjusted FCF TTM ราว $1,042M และ Net Debt/EBITDA ราว 0.9x",
     "<b>นักวิเคราะห์เชิงบวก:</b> 17 สำนัก (Yahoo) เป้าเฉลี่ย {{analyst.target}} ({{analyst.pct}}) · consensus Buy",
     "<b>Diversified Industrials เกาะกระแส AI/data center:</b> วัสดุอุตสาหกรรมขั้นสูงบางส่วนยังเชื่อมโยงกับ downstream ของ electronics supply chain"
   ],
   "risks": [
     "<b>Standalone track record สั้น:</b> เพิ่งปรับพอร์ตตั้งแต่ พ.ย. 2568 งบ FY2025 บิดเบือนหนักจากรายการ discontinued ops",
-    "<b>ราคาสูงกว่ามูลค่าเหมาะสม:</b> MOS {{mos}} เสี่ยง downside หากผลงานไม่เป็นไปตาม guidance",
+    "<b>ส่วนเผื่อความปลอดภัย:</b> MOS {{mos}} เทียบมูลค่าเหมาะสม {{fv}} หากผลงานไม่เป็นไปตาม guidance ราคามีความเสี่ยงขาลง",
     "<b>กำไร GAAP ห่างจาก adjusted มาก:</b> 3Q26 GAAP EPS $1.24 เทียบ adj. $2.09",
     "<b>Diversified Industrials ผูกกับวัฏจักรอุตสาหกรรม/ก่อสร้าง/เซมิคอนดักเตอร์:</b> ยังอ่อนไหวต่อ capex cycle ของลูกค้า",
     "<b>โครงสร้างบริษัทซับซ้อนจากการปรับพอร์ตถี่:</b> spin + 2 divestitures + reverse split ในเวลา <18 เดือน ทำให้ historical multiple/comps เชื่อถือได้น้อยลง",
     "<b>หุ้น Arclin ที่ถือ (~$325M, ~17.5%):</b> เป็นบริษัทเอกชนสภาพคล่องต่ำ มูลค่าอาจผันผวน"
   ],
   "extras": [],
-  "_sig": "sha256:08186d4c356c72a0816c92aa6a96e21be844183e8c58abc2d29fc4d2d24fc3bb"
+  "_sig": "sha256:b78f21a697cdbe6b37bd879c0b747cdd2115160b6f09e9c82280a113c7d02cf7"
 }
