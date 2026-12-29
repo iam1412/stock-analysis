@@ -39,7 +39,10 @@ const priceBoundOrThrow = (key, v) => { if (v == null) throw new Error(`metrics.
 function medianYears(view) {
   const leg = (view.doc.legs || []).find((l) => l.method !== 'pbv' && (l.role || 'fv') === 'fv' && l.inputs && typeof l.inputs.medianWindow === 'string');
   const m = leg && /FY(\d{4})\D+FY(\d{4})/.exec(leg.inputs.medianWindow);
-  return m ? Math.max(1, +m[2] - +m[1] + 1) : 5;
+  const n = m ? Math.max(1, +m[2] - +m[1] + 1) : 5;
+  // ช่วงของขาใช้เป็นป้ายได้เมื่อเป็นตัวคูณเดียวกับการ์ดเท่านั้น (LEA/OR/CPN 29 ธ.ค. 69: ขาใช้ 3 ปี 13.2x แต่การ์ดโชว์ค่า 5 ปี 14.3x) · ไม่ตรง → null = ไม่บอกจำนวนปี
+  if (n !== 5 && !(leg.method === 'pe' && Math.abs(leg.inputs.multiple - f(view).peAvg5y) < 0.06)) return null;
+  return n;
 }
 function peForwardCalc(view) {
   const e = need(view, 'epsForward');
@@ -77,7 +80,7 @@ const CATALOGUE = {
     value: (v) => { const e = need(v, 'eps'); if (!(e > 0)) throw new Error('metrics.cards: pe — EPS ≤ 0 (ขาดทุน) P/E ไม่มีความหมาย ถอดการ์ดออก'); return v.d.pe.toFixed(1) + 'x'; },
     d: (v) => `EPS TTM ${perShare(v, need(v, 'eps'))}` },
   // ป้ายจำนวนปี = ช่วง medianWindow ของขา fv ที่ใช้มัธยฐาน (FY2022–FY2025 → 4 ปี · ICC 24 ก.ย. 69 ตัด FY2021 ทิ้ง) · ไม่มีขา/ไม่มี window → 5 ตามชื่อคีย์
-  peAvg5y: { label: (v) => `P/E มัธยฐาน ~${medianYears(v)} ปี`, value: (v) => need(v, 'peAvg5y').toFixed(1) + 'x', d: () => 'มัธยฐานย้อนหลัง', cls: '' },
+  peAvg5y: { label: (v) => { const n = medianYears(v); return n ? `P/E มัธยฐาน ~${n} ปี` : 'P/E มัธยฐาน'; }, value: (v) => need(v, 'peAvg5y').toFixed(1) + 'x', d: () => 'มัธยฐานย้อนหลัง', cls: '' },
   pbv: { label: () => 'P/BV', cls: 'neu', value: (v) => priceBoundOrThrow('pbv', v.d.pbv).toFixed(2) + 'x', d: (v) => `BVPS ${perShare(v, need(v, 'bvps'))}` },
   // ฐานใน .d = รายได้สกุลราคา (fq) เหมือนตัวหารของ P/S — W16 ของ gate v2 อ่านเลขนี้คิด mcap ÷ รายได้ โดยไม่ดูสัญลักษณ์สกุล
   ps: { label: () => 'P/S', cls: 'neu', value: (v) => priceBoundOrThrow('ps', v.d.ps).toFixed(1) + 'x',
