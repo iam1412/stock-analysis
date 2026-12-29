@@ -272,7 +272,7 @@ const LEARN = { pe: ['pe', 'pe'], mos: ['mos', null], 'dividend-yield': ['divide
 function enrichLearn(p, F) {
   const [c, r] = LEARN[p.slug] || [];
   if (!c) return p;
-  const at = p.body.indexOf('<h2>', p.body.indexOf('<h2>') + 4);
+  const at = p.body.indexOf('<h2', p.body.indexOf('<h2') + 3);
   if (at < 0) throw new Error(`บทความ ${p.slug}: หาหัวข้อที่สองไม่เจอ`);
   return { ...p, body: `${p.body.slice(0, at)}${calcHtml(c, 'h2')}\n${r ? realHtml(r, F) + '\n' : ''}${p.body.slice(at)}${calcScript([c])}` };
 }

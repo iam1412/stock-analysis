@@ -586,6 +586,13 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(/<table class="ptab">[\s\S]*href="\/T2"[\s\S]*<\/table>[\s\S]*href="\/T3"/.test(rel), 'injectRelatedStocks: ธีมเดียวกันเข้าตาราง ที่เหลือเป็นปุ่ม');
   const lt = S.listTable([a, { ...d, quote: { price: 80, fairValue: 99, currency: 'THB' } }]);
   ok(/฿100\.00<\/td><td class="num">20%/.test(lt) && !lt.includes('฿99.00'), 'listTable: มีมูลค่าและ MOS · หุ้นมีดีลไม่แสดงมูลค่า');
+  const big = [...Array(40)].flatMap((_, i) => ['TH', 'US'].map((m) => mk(m + i, m + i, { market: m, mos: i - 20, dividendYield: i / 4, pe: i + 1, roe: i + 1 })));
+  const sm = S.tagSummaryHtml(big);
+  ok([[/ต่ำกว่าไม่ถึง 20% <b>38 ตัว/], [/สูงกว่าไม่ถึง 20% <b>40 ตัว/], [/สูงกว่า 20% ขึ้นไป <b>2 ตัว/]].every(([re]) => re.test(sm)) && !/20% ขึ้นไป <b>0/.test(sm) && !/tsb/.test(S.tagSummaryHtml(rs.slice(0, 2))), 'tagSummaryHtml: ช่วง MOS ครบทุกตัว ช่วงว่างไม่แสดง');
+  const bl = S.learnPages(big), tx = (h) => h.replace(/<[^>]+>/g, '');
+  ok(bl.every((p) => /id="spread"/.test(p.body) && !/undefined|NaN/.test(p.body) && [...p.body.matchAll(/href="#([^"]+)"/g)].every(([, id]) => p.body.includes(`id="${id}"`))), 'learnPages: กราฟกระจายครบ 4 หน้า ลิงก์ขั้นตอนมีปลายทางจริง');
+  ok(/หุ้นไทย 35% มี P\/E|หุ้นไทยในเว็บ 35%/.test(tx(bl[0].body)) && !/id="spread"/.test(S.learnPages([...rs, d])[0].body), 'learnPages: สัดส่วนคิดจากข้อมูล ข้อมูลน้อยไม่แสดงกราฟ');
+  ok([S.LIST_JS, S.SORT_JS, S.THEME_JS].every((h) => [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].every(([, c]) => { new Function(c); return true; })), 'สคริปต์ค้นและเรียง: ไวยากรณ์ถูก');
   const lp = S.learnPages([...rs, d]);
   ok(lp.length === 4 && lp.every((p) => !/undefined|NaN/.test(p.body)) && /หุ้นไทย <b>4 เท่า<\/b> \(5 ตัว\)/.test(lp[0].body), 'learnPages: ค่ากลางมาจากรายงาน ไม่นับตัวขาดทุนและหุ้นมีดีล');
   const pg = '<html><head><title>t</title></head><body><header>x</header></body></html>';

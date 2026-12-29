@@ -869,7 +869,7 @@ const KNOW = KN.load(path.join(ROOT, 'knowledge'));
 // ค่ากลางและตัวอย่างหุ้นจริงในคลังความรู้ — คิดใหม่ทุก build
 const KNOW_REAL = KP.facts(reports.map((r) => { const c = categoryOfSym(r.symbol), v = r.val || {}, m = r.metrics || {}; return { symbol: r.symbol, market: m.market, cat: c && c.slug, catLabel: c && c.label, deal: r.deal, pe: m.pe, roe: typeof m.roe === 'number' ? m.roe : r.roeFin, yield: m.dividendYield, px: v.px, eps: v.eps, dps: v.dps, bvps: v.bvps, beta: v.beta, fx: v.fx, fin: FINANCIALS[r.symbol] }; }));
 // หน้าบทความรู้ไม่อยู่ใน HUB_LINKS เช่นกัน เข้าถึงจากหน้ารวม /info/knowledge
-const LEARN_PAGES = LEARN_BASE.map((p) => ({ ...KP.enrichLearn(p, KNOW_REAL), style: p.style + MP.CSS + KN.CSS }));
+const LEARN_PAGES = LEARN_BASE.map((p) => ({ ...KP.enrichLearn(p, KNOW_REAL), style: MP.CSS + KN.CSS + p.style }));
 const KNOW_PAGES = KN.catPages(KNOW, Object.fromEntries(LEARN_PAGES.map((l) => [l.slug, [{ href: l.href, label: 'อ่านฉบับเต็ม' }, ...RANK_PAGES.filter((r) => r.slug.endsWith('-' + l.rank)).map((r) => ({ href: r.href, label: r.label }))]])), KNOW_REAL);
 const INFO_LINKS = [KN.HUB, ...INFO_PAGES];
 const TAGS_HREF = '/all/tags';
@@ -1480,10 +1480,21 @@ const INDEX_STYLE = `<style>
   .tagbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
   .alllist{text-align:center;margin-top:18px;font-size:13.5px;color:var(--muted)}
   .alllist a{color:#1557b0;text-decoration:none;display:inline-block;padding:8px 4px}
-  .tsum{margin:20px 0;background:var(--card);border-radius:18px;padding:18px 24px;box-shadow:var(--shadow);font-size:14.5px;line-height:1.8;color:var(--ink-2)}
+  .tsum{margin:20px 0;background:var(--card);border-radius:18px;padding:18px 24px;box-shadow:var(--shadow);font-size:14.5px;line-height:1.7;color:var(--ink-2)}
   .tsum h2{font-size:16px;color:var(--ink)}
-  .tsum ul{padding-left:20px}
-  .tsum a{color:#1557b0}
+  .tsum a{color:#1557b0;text-decoration:none}
+  .tsum a:hover{text-decoration:underline}
+  .tsum dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin:10px 0 0}
+  .tsum dt{font-size:14px;line-height:1.5}
+  .tsum dd{margin:0;font-size:22px;line-height:1.4;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tsum dd small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+  .tsum .tsh{margin:16px 0 6px;font-weight:600;color:var(--ink)}
+  .tsum .tsb{display:flex;gap:3px;height:16px;border-radius:8px;overflow:hidden}
+  .tsum .tsb i{min-width:4px}
+  .tsum .tsl{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:2px 20px;font-size:14px}
+  .tsum .tsl i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px}
+  .tsum .g2{background:#137333}.tsum .g1{background:#7fbf94}.tsum .o1{background:#e8b06a}.tsum .o2{background:#b85c00}
+  @media(max-width:480px){.tsum{padding:16px 18px}.tsum dl{grid-template-columns:1fr 1fr;gap:12px 16px}}
   .related{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px} /* แท็กที่เกี่ยวข้องท้ายหน้า tag — เลย์เอาต์+ระยะห่างแบบเดียวกับ .tagbar (14px) */
   /* ★ ชิปแท็ก — scope ใต้ที่ห่อทั้ง 2 ที่ที่ใช้จริง: .tagbar (ชิปตัวกรองบนหน้าแรก สร้างด้วย JS) และ
      .related (แท็กที่เกี่ยวข้องท้ายหน้า tag) · เดิมเป็นกฎเปล่าไม่ scope ซึ่งปลอดภัยแค่เพราะทั้งสองหน้า
@@ -1731,10 +1742,11 @@ ${cardsHtml}
   log('tag pages:', tagPageSlugs.length + ' หน้า → dist/tag/');
 }
 
-// ---- 8) หน้ารวม: /all/<ตลาด> · /all/tags · /rank/* · /info/* — HTML ล้วน ไม่มีการ์ด ไม่ต้องใช้ JS ----
+// ---- 8) หน้ารวม: /all/<ตลาด> · /all/tags · /rank/* · /info/* — ไม่มีการ์ด อ่านได้ครบโดยไม่ใช้ JS (JS มีไว้ค้นและเรียงเท่านั้น) ----
 // ข้อความและโครงอยู่ใน tools/site-pages.js
 const SHELL = { origin: SITE_ORIGIN, head: [OLD_HOST_JS, FONT_LINKS, INDEX_STYLE].join('\n'), footer: FOOTER_HTML, ogImage: OG_IMAGE };
-const hubNav = (self) => `    <nav class="related"><span class="tt-lab">ดูต่อ:</span> ${HUB_LINKS.filter((l) => l.href !== self).map((l) => `<a class="tchip" href="${l.href}">${esc(l.label)}</a>`).join(' ')}</nav>`;
+const HUB_GROUPS = [['รายชื่อหุ้น', (h) => h.startsWith('/all/')], ['อันดับหุ้นไทย', (h) => h.startsWith('/rank/th-')], ['อันดับหุ้นสหรัฐ', (h) => h.startsWith('/rank/us-')], ['ความรู้และวิธีคิด', (h) => h.startsWith('/info/')]];
+const hubNav = (self) => `    <nav class="hubn" aria-label="ดูต่อ">${HUB_GROUPS.map(([t, of]) => [t, HUB_LINKS.filter((l) => of(l.href) && l.href !== self)]).filter(([, ls]) => ls.length).map(([t, ls]) => `<div><b>${t}</b>${ls.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join('')}</div>`).join('')}</nav>`;
 const writePage = (p) => {
   const abs = path.join(OUT, ...p.href.slice(1).split('/')) + '.html';
   fs.mkdirSync(path.dirname(abs), { recursive: true });
@@ -1744,17 +1756,17 @@ for (const l of LISTS) writePage({
   href: l.href, label: l.label, title: `รายชื่อ${l.label} ${l.items.length} ตัว พร้อมมูลค่าเหมาะสม`, h1: `รายชื่อ${l.label}`,
   desc: `รายชื่อ${l.label} ${l.items.length} ตัว เทียบราคา มูลค่าเหมาะสม (Fair Value) ส่วนเผื่อ (MOS) P/E และปันผลในตารางเดียว เรียงตามชื่อย่อ`,
   lead: `เรียงตามชื่อย่อ · <b>${l.items.length}</b>&nbsp;รายงาน`,
-  body: '    ' + SP.listTable(l.items),
+  body: SP.findBox('ค้นหาในตาราง', 'ชื่อย่อหรือชื่อบริษัท') + '    <p class="rnote">กดหัวตารางเพื่อเรียงตามค่านั้น อ่านความหมายได้ที่ <a href="/info/mos">MOS</a> <a href="/info/pe">P/E</a> และ<a href="/info/dividend-yield">อัตราปันผล</a></p>\n    ' + SP.listTable(l.items) + SP.LIST_JS,
 });
 // รายการธีม — ในหน้าหมวดและหน้าธีมทั้งหมด · เรียงจากกลุ่มใหญ่ไปเล็ก
 const themeList = (slugs) => `    <ul class="tlist">\n${slugs.slice().sort((a, b) => (liveMembersOf(b).length - liveMembersOf(a).length) || (a < b ? -1 : 1))
-  .map((s) => { const e = TAG_VOCAB.bySlug.get(s); return `<li><a href="/tag/${s}"><b>${esc(e.label)} (${liveMembersOf(s).length})</b>${esc(e.desc)}</a></li>`; }).join('\n')}\n    </ul>`;
+  .map((s) => { const e = TAG_VOCAB.bySlug.get(s); return `<li data-s="${liveMembersOf(s).join(' ')}"><a href="/tag/${s}"><b>${esc(e.label)} (${liveMembersOf(s).length})</b>${esc(e.desc)}</a></li>`; }).join('\n')}\n    </ul>`;
 const TAGS_CRUMB = { label: 'ธีมหุ้นทั้งหมด', href: TAGS_HREF };
 if (tagPageSlugs.length) writePage({
   href: TAGS_HREF, label: TAGS_CRUMB.label, title: GROUP_PAGES.length ? `ธีมหุ้นทั้งหมด ${tagPageSlugs.length} กลุ่ม ใน ${GROUP_PAGES.length} หมวดธุรกิจ` : `ธีมหุ้นทั้งหมด ${tagPageSlugs.length} กลุ่ม แยกตามธุรกิจ`, h1: 'ธีมหุ้นทั้งหมด',
   desc: `รวมธีมหุ้น ${tagPageSlugs.length} กลุ่ม แยกตามธุรกิจ ทั้งหุ้นไทยและหุ้นสหรัฐ เลือกกลุ่มที่สนใจเพื่อเทียบ P/E ปันผล และ MOS ของหุ้นในกลุ่ม`,
   lead: `<b>${tagPageSlugs.length}</b>&nbsp;กลุ่ม` + (GROUP_PAGES.length ? ` ใน <b>${GROUP_PAGES.length}</b>&nbsp;หมวดธุรกิจ` : ' เรียงตามจำนวนรายงาน'),
-  body: GROUPS.length ? GROUPS.filter((g) => g.themes.length).map((g) => `    <section class="gsec"><h2>${g.syms.length ? `<a href="${g.href}">${esc(g.label)}</a> <small>${g.syms.length} ตัว</small>` : esc(g.label)}</h2><p>${esc(g.desc)}</p>\n${themeList(g.themes)}</section>`).join('\n') : themeList(tagPageSlugs),
+  body: SP.findBox('ค้นหาธีม', 'ชื่อธีม ธุรกิจ หรือชื่อย่อหุ้น เช่น โรงพยาบาล, PTT') + (GROUPS.length ? `    <nav class="jump" aria-label="ไปที่หมวด">${GROUPS.filter((g) => g.themes.length).map((g) => `<a href="#${g.slug}">${esc(g.label)}</a>`).join('')}</nav>\n` : '') + (GROUPS.length ? GROUPS.filter((g) => g.themes.length).map((g) => `    <section class="gsec" id="${g.slug}"><h2>${g.syms.length ? `<a href="${g.href}">${esc(g.label)}</a> <small>${g.syms.length} ตัว</small>` : esc(g.label)}</h2><p>${esc(g.desc)}</p>\n${themeList(g.themes)}</section>`).join('\n') : themeList(tagPageSlugs)) + (GROUPS.length ? SP.THEME_JS : ''),
 });
 // หน้าหมวด: ภาพรวม → ธีมในหมวด → หุ้นทุกตัวแยกตามธีมหลัก
 for (const g of GROUP_PAGES) {
@@ -1767,17 +1779,17 @@ for (const g of GROUP_PAGES) {
     body: `    ${SP.tagSummaryHtml(g.syms.map((s) => bySymbol.get(s)))}
     <section class="gsec"><h2>ธีมในหมวดนี้</h2>\n${themeList(g.themes)}</section>
 ${byTheme.map(({ s, items }) => `    <section class="gsec"><h2><a href="/tag/${s}">${esc(TAG_VOCAB.bySlug.get(s).label)}</a> <small>${items.length} ตัว</small></h2>
-    ${SP.listTable(items.map((x) => bySymbol.get(x)))}</section>`).join('\n')}`,
+    ${SP.listTable(items.map((x) => bySymbol.get(x)))}</section>`).join('\n')}${SP.SORT_JS}`,
   });
 }
 const learnOf = (p) => LEARN_PAGES.find((l) => p.slug.endsWith('-' + l.rank));
 const learnNav = (self) => `<h2>อ่านต่อ</h2>\n<ul>${LEARN_PAGES.filter((l) => l !== self).map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}${self ? RANK_PAGES.filter((r) => learnOf(r) === self).map((r) => `<li>ดูรายชื่อ: <a href="${r.href}">${esc(r.label)}</a></li>`).join('') : ''}<li><a href="${KN.HUB.href}">${KN.HUB.label}</a></li></ul>`;
 for (const p of RANK_PAGES) writePage({
   ...p, h1: p.title, desc: `${p.title} ${p.lead} พร้อม P/E และมูลค่าเหมาะสม อัปเดตตามราคาปิดล่าสุดในรายงาน`,
-  lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rnote"><b>อ่านก่อนใช้:</b> ${esc(p.note)}${learnOf(p) ? ` อ่านเพิ่ม: <a href="${learnOf(p).href}">${esc(learnOf(p).label)}</a>` : p.read ? ` อ่านเพิ่ม: <a href="${p.read.href}">${esc(p.read.label)}</a>` : ''}</p>\n    ${SP.tagSummaryHtml(p.items).replace(/ภาพรวมกลุ่ม/g, 'ภาพรวมรายชื่อนี้')}\n${SP.rankTable(p)}`,
+  lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rnote"><b>อ่านก่อนใช้:</b> ${esc(p.note)}${learnOf(p) ? ` อ่านเพิ่ม: <a href="${learnOf(p).href}">${esc(learnOf(p).label)}</a>` : p.read ? ` อ่านเพิ่ม: <a href="${p.read.href}">${esc(p.read.label)}</a>` : ''}</p>\n    ${SP.tagSummaryHtml(p.items, 'ภาพรวมรายชื่อนี้')}\n${SP.rankTable(p)}`,
 });
-for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: 'WebPage', parents: [{ label: 'วิธีประเมินมูลค่า', href: '/info/method' }], body: `    <article class="doc">\n${p.body}\n${learnNav(p)}\n<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>\n    </article>` });
-for (const p of INFO_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc">\n${p.body}${p.slug === 'method' ? '\n' + learnNav() : ''}\n    </article>` });
+for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: 'WebPage', parents: [{ label: 'วิธีประเมินมูลค่า', href: '/info/method' }], body: `    <article class="doc kdoc">\n${p.body}\n${learnNav(p)}\n<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>\n    </article>` });
+for (const p of INFO_PAGES) writePage({ ...p, ...(p.slug === 'about' ? { style: MP.CSS + KN.CSS + p.style } : {}), h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc${p.slug === 'about' ? ' kdoc' : ''}">\n${p.body}${p.slug === 'method' ? '\n' + learnNav() : ''}\n    </article>` });
 for (const p of [KN.hubPage(KNOW, KNOW_REAL), ...KNOW_PAGES]) writePage(p);
 log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${GROUP_PAGES.length} หน้า`);
 
