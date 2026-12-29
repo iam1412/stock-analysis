@@ -589,12 +589,14 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const bad = K.validate(kn);
   ok(!bad.length, `knowledge: ครบช่อง id ไม่ซ้ำ ลิงก์มีจริง ตัวอย่างคิดเลขถูก${bad.length ? ' — ' + bad.slice(0, 8).join(' | ') : ''}`);
   const pages = K.catPages(kn), hub = K.hubPage(kn), all = [...pages, hub].map((p) => p.body).join('');
-  ok(kn.terms.every((t) => all.includes(`id="${t.id}"`) && hub.body.includes(`href="${t.href}"`)), 'knowledge: ทุกค่ามีการ์ดในหน้าหมวดและอยู่ในดัชนี');
-  ok(!all.includes(' || '), 'knowledge: นิพจน์ตรวจเลขไม่ขึ้นหน้าเว็บ');
+  ok(kn.terms.every((t) => all.includes(`id="${t.id}"`) && hub.body.includes(`href="${t.best}"`)), 'knowledge: ทุกคำอยู่ท้ายบทและอยู่ในดัชนี');
+  ok(pages.every((p) => { const ids = [...p.body.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]); return new Set(ids).size === ids.length; }) && [...all.matchAll(/href="(\/knowledge\/[a-z-]+)#([^"]+)"/g)].every(([, h, id]) => pages.find((p) => p.href === h).body.includes(` id="${id}"`)), 'knowledge: id ในหน้าไม่ซ้ำ และลิงก์ข้ามบทมีปลายทาง');
+  ok(K.redirects(kn).length === kn.cats.length && K.redirects(kn).every((l) => { const [from, to] = l.split(' '); return pages.some((p) => p.href === to) && !pages.some((p) => p.href === from); }), 'knowledge: หมวดเดิมทุกหน้าส่งต่อไปบทที่มีจริง');
+  ok(!all.includes(' || ') && !/<p>~|\[\[|\*\*/.test(all), 'knowledge: นิพจน์ตรวจเลขไม่ขึ้นหน้าเว็บ');
   const x = K.parse('slug: x\nlabel: x\ntitle: x\ndesc: x\nlead: x\n## ก\n@ a | ก | A *\n: ม\n~ ได้ 3 || 1+1=3\n> a');
   const v = K.validate({ cats: [x], terms: x.terms, byId: new Map([['a', x.terms[0]]]) });
   ok(v.some((m) => /ได้ 2 ไม่ใช่ 3/.test(m)) && v.some((m) => /ลิงก์ไป a/.test(m)), 'knowledge: เลขผิดและลิงก์หาตัวเองต้องถูกจับ');
-  ok(K.norm('P/E') === 'pe' && /data-k="[^"|]*\bpe\b[^"]*"[^>]*><a href="\/knowledge\/multiples#pe"/.test(hub.body), 'knowledge: ค้น "pe" เจอ P/E');
+  ok(K.norm('P/E') === 'pe' && /data-k="[^"|]*\bpe\b[^"]*"[^>]*><a href="\/knowledge\/value#g-pe"/.test(hub.body), 'knowledge: ค้น "pe" เจอ P/E');
 }
 
 console.log('\n' + '─'.repeat(50));
