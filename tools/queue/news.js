@@ -7,6 +7,7 @@ const { ask, parseJson, weigh, pool } = require('./llm.js');
 const { todayBangkok } = require('./footer-date.js');
 const newsDir = () => process.env.NEWS_DIR || path.join(S.DIR, 'news');
 const MODEL = 'claude-haiku-5-5', MAX_AGE = 14;
+const MAX_FACTS = 40;   // เพดานกันแฟ้มบวม · เกินแล้วต้องเตือน (เดิม 12 และตัดเงียบ: SMCI 29 ธ.ค. 69 ข้อมูลสำคัญหลุด)
 
 const FORMAT = `{"symbol":"","searchedAt":"YYYY-MM-DD","statement":{"period":"","announced":"YYYY-MM-DD","epsGaapDiluted":null,"epsAdjusted":null,"bvps":null,"unit":"","url":""},"oneOffs":[{"what":"","amount":"","period":"","material":true,"url":""}],"guidance":[{"what":"","value":"","basis":"gaap|adjusted|unknown","url":""}],"events":[{"date":"YYYY-MM-DD","type":"deal|split|restatement|capital|other","what":"","status":"","material":true,"url":""}],"checks":[{"type":"beta|recast","value":0,"url":""}],"facts":[{"what":"","value":"","period":"","url":""}],"notFound":[""]}`;
 const RULES = `Record only facts you read on the page itself, each with that page's URL; a search-result summary alone is not enough. Unknown = null, never guess.
@@ -25,9 +26,11 @@ function clean(d, sym) {
   if (!d || typeof d !== 'object' || String(d.symbol).toUpperCase() !== sym) return null;
   const list = (a, keys, max = 6) => (Array.isArray(a) ? a : []).filter((x) => x && url(x.url)).slice(0, max)
     .map((x) => ({ ...Object.fromEntries(keys.map((k) => [k, str(x[k], 260)])), ...(typeof x.material === 'boolean' ? { material: x.material } : {}), url: url(x.url) }));
-  const s = d.statement || {}, facts = list(d.facts, ['what', 'value', 'period'], 12);   // คำตอบของ NEED_WEB ที่ไม่มีช่องเฉพาะ
+  const s = d.statement || {}, facts = list(d.facts, ['what', 'value', 'period'], MAX_FACTS);   // คำตอบของ NEED_WEB ที่ไม่มีช่องเฉพาะ
   const history = (Array.isArray(d.history) ? d.history : []).filter((x) => x && url(x.url) && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')).slice(0, 8)
     .map((x) => ({ date: x.date, price: num(x.price), pe: num(x.pe), pbv: num(x.pbv), bvps: num(x.bvps), url: url(x.url) }));
+  const dropped = (Array.isArray(d.facts) ? d.facts : []).filter((x) => x && url(x.url)).length - facts.length;
+  if (dropped > 0) console.error(`⚠ ${sym}: แฟ้มข่าวมี facts เกิน ${MAX_FACTS} รายการ ตัดทิ้ง ${dropped}`);
   return { symbol: sym, searchedAt: str(d.searchedAt, 10),
     statement: url(s.url) ? { period: str(s.period, 40), announced: str(s.announced, 10), epsGaapDiluted: num(s.epsGaapDiluted), epsAdjusted: num(s.epsAdjusted), bvps: num(s.bvps), unit: str(s.unit, 40), url: url(s.url) } : null,
     oneOffs: list(d.oneOffs, ['what', 'amount', 'period']), guidance: list(d.guidance, ['what', 'value', 'basis']), events: list(d.events, ['date', 'type', 'what', 'status']),
