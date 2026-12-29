@@ -593,6 +593,33 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(tr.indexOf('class="trail"') < tr.indexOf('<header>') && /application\/ld\+json/.test(tr) && b.injectTrail(tr, a, { href: '/', label: '' }) === tr, 'injectTrail: อยู่เหนือ header มี JSON-LD เรียกซ้ำไม่เพิ่ม');
 }
 
+// ── หน้าวิธีประเมินมูลค่า: เลขนับจากรายงาน · เครื่องคิดเลขต้องตรงสูตรจริง ──
+{
+  const MP = require('../tools/method-page.js'), { legValue } = require('../tools/v3/legs.js');
+  const leg = (method, value, inputs, o = {}) => ({ method, label: method, value, role: 'fv', weight: 0.5, inputs, override: null, ...o });
+  const val = (mos, legs) => ({ legs, fv: 50, px: 50 * (1 - mos / 100), mos, upside: 0, currency: 'THB', priceDate: '2026-12-28', eps: 5, dps: 2, authored: false,
+    scn: { driver: 'eps', exit: 'pe', years: 3, div: true, cases: [-3, 4, 8].map((growth) => ({ growth, multiple: 10, start: 5, tgt: 50, total: 12.34 })) } });
+  const two = () => [leg('pe', 60, { multiple: 12, multipleSource: 'median5y' }), leg('ddm', 40, { r: 9, g: 4 })];
+  const A = { symbol: 'AAA', name: 'Alpha', val: val(25, two()) }, B = { symbol: 'BBB', name: 'Beta', val: val(-10, [leg('declared', 9, { value: 9 }, { label: 'DCF (2-stage)' }), leg('pbv', 9, { multiple: 1, multipleSource: 'current' }, { role: 'context' })]) };
+  const D = { symbol: 'DDD', name: 'Deal', deal: true, val: val(35, two()) }, f = MP.methodFacts([A, B, D]);
+  ok(f.n === 2 && f.single === 1 && f.used.pe === 1 && f.used.dcf === 1 && !f.used.pbv && f.over0 === 1 && f.over20 === 1 && f.over30 === 0 && f.src.all === 1 && f.src.own === 1, 'methodFacts: ไม่นับหุ้นมีดีลและวิธีประกอบ');
+  ok(MP.pickSample([B, D, A]) === A && MP.pickSample([B, D]) === null, 'pickSample: ต้องเป็น P/E + DDM ที่ไม่มีดีล');
+  const h = MP.methodPage([A, B, D]).body, h0 = MP.methodPage([B]).body, nums = (x) => [...x.matchAll(/<h2 id="[a-z]+">(\d+)\. /g)].map((m) => +m[1]);
+  ok([h, h0].every((x) => !/undefined|NaN|@@|null/.test(x.replace(/<script>[\s\S]*/, ''))) && nums(h).join() === '1,2,3,4,5' && nums(h0).join() === '1,2,3,4,5' && /href="\/AAA"/.test(h), 'methodPage: ไม่มีค่าว่าง เลขหัวข้อตรงกับแถบ 5 ขั้น แม้ไม่มีตัวอย่าง');
+  ok([...h.matchAll(/href="#([a-z]+)"/g)].every((m) => h.includes(`id="${m[1]}"`)), 'methodPage: ลิงก์ในหน้าไปถึงหัวข้อจริง');
+  const run = (set) => {
+    const el = {}, get = (id) => (el[id] = el[id] || { value: '', textContent: '', addEventListener() {} });
+    for (const m of h.matchAll(/id="(m-[a-z]+)"[^>]*value="([^"]*)"/g)) get(m[1]).value = m[2];
+    for (const k of Object.keys(set)) get('m-' + k).value = set[k];
+    new Function('document', MP.CALC_JS)({ getElementById: get });
+    return (k) => get('o-' + k).textContent;
+  };
+  const c0 = run({}), c1 = run({ g: '3' }), pre = (k) => new RegExp(`id="o-${k}">([^<]*)<`).exec(h)[1];
+  ok(['a', 'b', 'm', 's', 'e2', 'e3', 'n'].every((k) => c0(k) === pre(k)), 'เครื่องคิดเลข: ค่าที่พิมพ์ไว้ในหน้า = ค่าที่สคริปต์คิด');
+  ok(+c1('b') === Math.round(legValue({ method: 'ddm', inputs: { d1: 2.5, r: 9, g: 3 } }, {}) * 100) / 100 && +c1('a') === legValue({ method: 'pe', inputs: { multiple: 12 } }, { eps: 5 }), 'เครื่องคิดเลข: สูตรตรงกับ legs.js');
+  ok(run({ g: '9' })('m') === '–' && /มากกว่าอัตราโต/.test(run({ g: '9' })('n')) && run({ eps: '' })('m') === '–' && /เกิน 2 เท่า/.test(run({ eps: '20' })('n')) && run({ px: '66' })('s') === '−20%', 'เครื่องคิดเลข: ค่าใช้ไม่ได้ สองวิธีห่างกัน และ MOS ติดลบ');
+}
+
 // ── รูปแชร์ต่อหุ้น + วันที่เผยแพร่ครั้งแรก ──
 {
   const { ogImage, hasCategory } = require('../tools/og-image.js'), zlib = require('zlib');

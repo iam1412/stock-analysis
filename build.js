@@ -26,6 +26,7 @@ const SL = require('./tools/site-links.js');
 const KN = require('./tools/knowledge.js');     // คลังความรู้การเงิน (knowledge/*.txt)
 const OGI = require('./tools/og-image.js');
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
+const MP = require('./tools/method-page.js');  // หน้า /info/method
 const RVW = require('./tools/report-view.js');   // กล่องสรุป ตารางงบ ข้อความอ่านง่าย
 const RM = require('./tools/report-meta.js');   // เจ้าของเดียวของ regex stock-meta/report-data/.px
 const RV = require('./tools/report-values.js');  // ระยะ 2: schema/validator/derive/render ของ report-data.values (v2)
@@ -716,7 +717,7 @@ function loadReportSource(dir, name, seeds) {
     const doc = JSON.parse(raw);
     if (doc.symbol !== symbol) throw new Error(`${name}: symbol "${doc.symbol}" ไม่ตรงชื่อไฟล์`);
     const view = V3C.compute(doc, { seeds });
-    return { symbol, file: symbol + '.html', content: V3R.toV2Source(doc, view), hash: V3IO.freshHash(doc), v3: true, migratedFrom: (doc.meta && doc.meta.migratedFrom) || null, analysisDate: (doc.meta && doc.meta.analysisDate) || null };
+    return { symbol, file: symbol + '.html', content: V3R.toV2Source(doc, view), hash: V3IO.freshHash(doc), v3: true, migratedFrom: (doc.meta && doc.meta.migratedFrom) || null, analysisDate: (doc.meta && doc.meta.analysisDate) || null, val: MP.valuationOf(view) };
   }
   return { symbol, file: name, content: raw, hash: freshHash(raw), v3: false, migratedFrom: null };
 }
@@ -764,7 +765,7 @@ const FINANCIALS = fs.existsSync(FIN_FILE) ? JSON.parse(fs.readFileSync(FIN_FILE
 const reports = [];
 if (fs.existsSync(REPORTS_DIR)) {
   for (const name of reportEntries(REPORTS_DIR)) {
-    const { symbol, file, content, hash: h, migratedFrom, analysisDate } = loadReportSource(REPORTS_DIR, name, SEEDS);   // v2: hash = freshHash(content) เดิม
+    const { symbol, file, content, hash: h, migratedFrom, analysisDate, val } = loadReportSource(REPORTS_DIR, name, SEEDS);   // v2: hash = freshHash(content) เดิม
     const old = prev[symbol];
     const updated = updatedFor(old, h, migratedFrom, nowISO); // เปลี่ยน → ประทับเวลาใหม่ (ใบ migrate คง updated v2 — D1)
 
@@ -778,6 +779,7 @@ if (fs.existsSync(REPORTS_DIR)) {
     const fin = FINANCIALS[symbol], fRoe = fin ? (fin.ttm || fin.fy[0]).roe : null;
     rec.roeFin = typeof fRoe === 'number' && Math.abs(fRoe) <= 100 ? fRoe : null;
     rec.growth = SP.growthOf(fin); // in-memory — หน้าจัดอันดับรายได้โต
+    rec.val = val || null;   // in-memory — หน้าวิธีประเมินมูลค่านับวิธีและหยิบตัวอย่างจากค่าที่รายงานคิดไว้
     rec.deal = !!deal;   // in-memory เท่านั้น (เหมือน accent) — ใช้ทำ title/description และคัดออกจากหน้าจัดอันดับ
     reports.push(rec);
     // report-data/stock-meta ดิบ (จาก source ต้นฉบับ) → ให้ injectTA ประกอบ __TA_CFG__ ; รายงาน legacy (ไม่มี report-data) → rd=null → injectTA ข้าม
@@ -860,7 +862,7 @@ const GROUPS = (TAG_VOCAB.categories || []).map((c) => ({
 }));
 const GROUP_PAGES = GROUPS.filter((g) => g.syms.length);
 const groupOfTag = (slug) => GROUP_PAGES.find((g) => g.slug === TAG_VOCAB.bySlug.get(slug).category);
-const INFO_PAGES = SP.infoPages({ total: reports.length, th: (LISTS.find((l) => l.slug === 'th') || { items: [] }).items.length, us: (LISTS.find((l) => l.slug === 'us') || { items: [] }).items.length, email: CONTACT_EMAIL, cats: GROUP_PAGES.length, themes: tagPageSlugs.length });
+const INFO_PAGES = [...SP.infoPages({ total: reports.length, th: (LISTS.find((l) => l.slug === 'th') || { items: [] }).items.length, us: (LISTS.find((l) => l.slug === 'us') || { items: [] }).items.length, email: CONTACT_EMAIL, cats: GROUP_PAGES.length, themes: tagPageSlugs.length }), MP.methodPage(reports)];
 const LEARN_PAGES = SP.learnPages(reports); // ไม่อยู่ใน HUB_LINKS — แถวเมนูรวมยาวพอแล้ว เข้าถึงจากหน้าวิธีประเมิน หน้าอันดับ และท้ายรายงาน
 const KNOW = KN.load(path.join(ROOT, 'knowledge'));
 // หน้าบทความรู้ไม่อยู่ใน HUB_LINKS เช่นกัน เข้าถึงจากหน้ารวม /info/knowledge
