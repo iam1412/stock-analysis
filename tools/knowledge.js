@@ -318,6 +318,7 @@ const CSS = `
   .kdoc li{margin-bottom:5px}
   .kdoc b{color:var(--ink)}
   .kdoc a{text-decoration:none}
+  .kdoc p a{text-decoration:underline;text-underline-offset:3px}
   .kdoc a:hover,.kr a:hover,.kpn a:hover{text-decoration:underline}
   .gt{overflow-x:auto;margin:6px 0 18px}
   .gt table{border-collapse:collapse;min-width:min(100%,430px);font-size:15.5px;line-height:1.55}

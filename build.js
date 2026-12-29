@@ -121,7 +121,7 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="48x48">
 const FONT_LINKS = ICON_LINKS + '\n' +
   ['sarabun-v17-thai-400', 'sarabun-v17-latin-400', 'sarabun-v17-thai-800', 'sarabun-v17-latin-800']
     .map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n') +
-  '\n<style>' + fs.readFileSync(path.join(TEMPLATE_DIR, 'fonts.css'), 'utf8').trim() + '</style>';
+  '\n<style>' + fs.readFileSync(path.join(TEMPLATE_DIR, 'fonts.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').trim() + '</style>';
 // ธีมเริ่มต้น (โทนน้ำเงิน เหมือนหน้า index) — ใช้เมื่อ report-data.theme ไม่ระบุคีย์ใด
 // ทุกคู่ default ต้องผ่าน WCAG AA (gate E38 ตรวจ) — badge เป็นพื้นตัวหนังสือขาว 13px จึงใช้ --blue-d (accent สว่างเกิน)
 const THEME_DEFAULTS = {
@@ -365,6 +365,25 @@ function injectFooterCopyright(html) {
   return html.slice(0, gt + 1) + `${COPYRIGHT} • ` + html.slice(gt + 1); // • ตามตัวคั่นของแถวนี้ (index ใช้ ·)
 }
 
+// กราฟ TA (235 KB) อยู่ใต้จอแรก → โหลดไฟล์เมื่อผู้อ่านเลื่อนใกล้ถึงเท่านั้น (PageSpeed: unused JavaScript)
+// ระหว่างนั้น/โหลดไม่สำเร็จ = เห็นกราฟ SVG เดิม · เบราว์เซอร์เก่าที่ไม่มี IntersectionObserver = โหลดทันที
+const taLoader = (src) => `<script>(function(){var e=document.getElementById("priceChart");if(!e)return;` +
+  `function f(){var s=document.createElement("script");s.src="${src}";document.body.appendChild(s)}` +
+  `if(!("IntersectionObserver"in window))return f();` +
+  `var o=new IntersectionObserver(function(r){if(r.some(function(x){return x.isIntersecting})){o.disconnect();f()}},{rootMargin:"900px"});` +
+  `o.observe(e.closest(".chart-wrap")||e)})()</script>`;
+
+// เนื้อหาหลักของหน้าอยู่ใน <main> (โปรแกรมอ่านหน้าจอข้ามไปเนื้อหาได้) — ครอบตั้งแต่ใน .wrap จนก่อน <footer> ตัวสุดท้าย
+// ไม่มี .wrap/<footer> หรือ footer อยู่นอก .wrap (รายงานรูปแบบเก่า) → คืนค่าเดิม ไม่ให้แท็กซ้อนผิด
+function wrapMain(html) {
+  if (html.includes('<main')) return html;
+  const open = '<div class="wrap">', a = html.indexOf(open), z = html.lastIndexOf('<footer');
+  if (a === -1 || z < a) return html;
+  const s = a + open.length, inner = html.slice(s, z).replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '');
+  if ((inner.match(/<div\b/g) || []).length !== (inner.match(/<\/div>/g) || []).length) return html;
+  return html.slice(0, s) + '\n<main>' + html.slice(s, z) + '</main>\n' + html.slice(z);
+}
+
 // inject config + script TA เฉพาะรายงานแบบ template ใน dist (source ยัง content-only)
 // currency มาจาก stock-meta (ISO) · dec = ทศนิยมราคา (THB 2 ตำแหน่ง, ราคา<1 = 4)
 function injectTA(html, symbol, rd, meta, taAsset, deal) {
@@ -381,7 +400,7 @@ function injectTA(html, symbol, rd, meta, taAsset, deal) {
   // แต่ injectTA รับ rd ดิบจาก parseJsonScript ซึ่ง "ไม่ผ่าน validate" ถ้าไฟล์ไม่มี marker TEMPLATE (expandReport = identity)
   const cfgJson = JSON.stringify(cfg).replace(/</g, '\\u003c');
   // function replacer → ไม่ตีความ $&/$$/$`/$'/$1 ใน cfgJson (accent ต่อหุ้นเป็นค่าดิบ อาจมี $ ได้)
-  return html.replace('</body>', () => `<script>window.__TA_CFG__=${cfgJson}</script>\n<script defer src="/${taAsset}"></script>\n</body>`);
+  return html.replace('</body>', () => `<script>window.__TA_CFG__=${cfgJson}</script>\n${taLoader('/' + taAsset)}\n</body>`);
 }
 
 // แทรก <style> ของปุ่มโหวตเข้าไปใน <head>
@@ -583,7 +602,8 @@ function decorateReport(html, r) {
   h = injectFooterCopyright(h);                 // ต้องหลัง injectContactFooter (legacy เพิ่งได้ <footer> จากตัวนั้น)
   if (!hs.done) h = injectVoteStyle(h);         // สไตล์ปุ่มโหวตแบบเก่า ใช้เฉพาะ legacy (กันชนกับ .hstats)
   h = injectViewVoteScript(h, r.symbol);
-  return h;
+  h = h.replace(/<input id="pxIn"(?![^>]*aria-label)/, '<input id="pxIn" aria-label="ราคาหุ้นที่ต้องการคำนวณ"'); // ช่องกรอกต้องมีชื่อให้โปรแกรมอ่านหน้าจอ
+  return wrapMain(h);
 }
 
 // แถบ "หุ้นที่เกี่ยวข้อง" ก่อน footer ของรายงาน — ลิงก์ <a> ธรรมดาไปรายงานอื่น (เลือกโดย tools/site-links.js)
@@ -726,7 +746,7 @@ function loadReportSource(dir, name, seeds) {
 const SEEDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'seeds.json'), 'utf8'));
 
 // export ฟังก์ชันให้ unit-test (test/build-test.js) — ต้องอยู่ก่อนโค้ดที่รัน build จริง
-module.exports = { publishedFor, THEME_DEFAULTS, extractMeta, extractMetrics, freshHash, injectModelCredit, injectContactFooter, injectFooterCopyright, COPYRIGHT, injectTA, parseJsonScript, decorateReport, renderTagRow, pickHighlight, computeLeaders, HL_DEFS, AI_MODEL, AI_MAKER, expandReport, renderHead, renderEngine, validateReportData, THEME_DEFAULTS, deriveTheme, stripDecorEmoji, injectSectionNav, reportEntries, loadReportSource, updatedFor, injectRelatedStocks, injectShareMeta, injectTrail };
+module.exports = { wrapMain, publishedFor, THEME_DEFAULTS, extractMeta, extractMetrics, freshHash, injectModelCredit, injectContactFooter, injectFooterCopyright, COPYRIGHT, injectTA, parseJsonScript, decorateReport, renderTagRow, pickHighlight, computeLeaders, HL_DEFS, AI_MODEL, AI_MAKER, expandReport, renderHead, renderEngine, validateReportData, THEME_DEFAULTS, deriveTheme, stripDecorEmoji, injectSectionNav, reportEntries, loadReportSource, updatedFor, injectRelatedStocks, injectShareMeta, injectTrail };
 // ถูก require เข้ามาเพื่อเทส → ส่งออกฟังก์ชันแล้วหยุด ไม่รัน build (top-level return ใช้ได้ใน CommonJS module)
 if (require.main !== module) return;
 
@@ -796,7 +816,7 @@ if (fs.existsSync(REPORTS_DIR)) {
     const png = OGI.ogImage({ symbol, market: rec.metrics && rec.metrics.market, category: ogCat && ogCat.slug, color: rec.accentDark });
     if (png) { rec.og = '/og/' + encodeURIComponent(symbol) + '.png'; fs.writeFileSync(path.join(OUT, 'og', symbol + '.png'), png); }
     // expandReport: source แบบ template (content-only) → inject โครงที่ใช้ร่วม ; source เก่า → identity (ไม่เปลี่ยน)
-    // injectTA ครอบผลลัพธ์สุดท้าย เพิ่ม __TA_CFG__ + <script src="/assets/ta-*.js"> เฉพาะใน dist (เหมือน decorateReport)
+    // injectTA ครอบผลลัพธ์สุดท้าย เพิ่ม __TA_CFG__ + ตัวโหลด /assets/ta-*.js เฉพาะใน dist (เหมือน decorateReport)
     fs.writeFileSync(path.join(OUT, file), injectTA(decorateReport(deal ? DN.clearMeta(expandReport(DN.applyDeal(content, deal, symbol)), symbol) : expandReport(content), rec), symbol, rd, meta, TA_ASSET, !!deal)); // hash อิงต้นฉบับ, share meta+footer+ตัวนับ+TA ใส่เฉพาะใน dist
     log('report:', file, updated === nowISO ? '(updated)' : '');
   }
@@ -1428,10 +1448,10 @@ const INDEX_STYLE = `<style>
     --line:#e5e7eb; --line-2:#d4d8de;
     --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.07);
     --shadow-lg:0 3px 8px rgba(16,24,40,.09),0 20px 46px rgba(16,24,40,.16);
-    --display:'Sarabun','Noto Sans Thai',system-ui,sans-serif; --monoff:'IBM Plex Mono',ui-monospace,monospace;
+    --display:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T','Noto Sans Thai',system-ui,sans-serif; --monoff:'IBM Plex Mono',ui-monospace,monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Sarabun',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.68;-webkit-font-smoothing:antialiased}
+  body{font-family:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.68;-webkit-font-smoothing:antialiased}
   .mono{font-family:var(--monoff)}
   .wrap{max-width:1280px;margin:0 auto;padding:22px 20px 72px}
   /* header ไล่โทนน้ำเงินเข้ม + glow มุม (feedback 12 ส.ค.: ดำสนิทจืด/อ่านยาก) + สเปกตรัมสีแบรนด์จริง */
@@ -1478,7 +1498,7 @@ const INDEX_STYLE = `<style>
   .tsum{margin:20px 0;background:var(--card);border-radius:18px;padding:18px 24px;box-shadow:var(--shadow);font-size:14.5px;line-height:1.7;color:var(--ink-2)}
   .tsum h2{font-size:16px;color:var(--ink)}
   .tsum a{color:#1557b0;text-decoration:none}
-  .tsum a:hover{text-decoration:underline}
+  .tsum p a,.tsum a:hover{text-decoration:underline;text-underline-offset:3px}
   .tsum dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 24px;margin:10px 0 0}
   .tsum dt{font-size:14px;line-height:1.5}
   .tsum dd{margin:0;font-size:22px;line-height:1.4;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -1649,7 +1669,7 @@ ${FONT_LINKS}
 ${INDEX_STYLE}
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap"><main>
     <header>${spectrumHtml}<div class="hd-in">
       <div class="hd-left">
         <span class="tag">Stock Analysis</span>
@@ -1663,6 +1683,7 @@ ${INDEX_STYLE}
       <div id="thead" aria-hidden="true"><span></span><span>บริษัท</span><span class="num" data-sort="mos">MOS</span><span class="num" data-sort="upside">Upside</span><span class="num" data-sort="pe">P/E</span><span class="num" data-sort="yield">Yield</span><span class="num" data-sort="roe">ROE</span><span class="num" data-sort="updated">อัปเดต</span></div>
 ${reports.length ? cards : emptyState}
     </div>${noResult}${pagerEl}${listLinks}
+    </main>
     ${FOOTER_HTML}
   </div>${searchScript}
 </body>
@@ -1719,7 +1740,7 @@ ${FONT_LINKS}
 ${INDEX_STYLE}
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap"><main>
     <header class="hd">
       <nav class="crumb" aria-label="เส้นทาง">${SP.crumbInner(trail)}</nav>
       <h1>หุ้นกลุ่ม ${esc(ent.label)}</h1>
@@ -1730,6 +1751,7 @@ ${INDEX_STYLE}
 ${cardsHtml}
     </div>
     ${related.length ? `<nav class="related"><span class="tt-lab">แท็กที่เกี่ยวข้อง:</span> ${related.map((s) => `<a class="tchip" href="/tag/${s}">${esc(TAG_VOCAB.bySlug.get(s).label)}</a>`).join(' ')}</nav>` : ''}
+    </main>
     ${FOOTER_HTML}
   </div>
   <script>
