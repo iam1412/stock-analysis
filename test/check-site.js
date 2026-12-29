@@ -20,6 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const { firstNum } = require('./check-reports');
 const RM = require('../tools/report-meta.js');   // เจ้าของเดียวของ regex stock-meta/report-data/.px
+const HC = require('../tools/home-cards');
 
 const ROOT = path.join(__dirname, '..');
 const REPORTS_DIR = path.join(ROOT, 'reports');
@@ -433,8 +434,8 @@ function elementSignatures(html) {
 // ไปสร้าง element ด้วย createElement/textContent แทน homeUsed จะกลายเป็น 0 แล้วเช็คจะ `continue` ข้าม
 // `.tchip` เงียบ ๆ ทั้งที่หน้าแรกยังเรนเดอร์มันจริง ⇒ pin ไว้ + ให้คลาสที่ pin ข้ามเงื่อนไข homeUsed
 const SHARED_CLASS_PIN = ['lead', 'tchip'];
-// การ์ดหน้าแรก = 12 ใบใน index.html + ที่เหลือใน data/cards.txt ที่หน้าแรกโหลดมาต่อ
-function moreCardsOf(DIST) { const f = path.join(DIST, 'data', 'cards.txt'); return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : ''; }
+// การ์ดหน้าแรก = 12 ใบใน index.html + ที่เหลือเป็นข้อมูลใน data/cards.json ที่เบราว์เซอร์สร้างด้วย homeCard ตัวเดียวกันนี้
+function moreCardsOf(DIST) { const f = path.join(DIST, 'data', 'cards.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).c.map((a) => HC.homeCard(HC.cardOf(a))).join('') : ''; }
 function checkSharedCssScope(DIST) {
   const r = { errors: [], warnings: [] };
   const idx = path.join(DIST, 'index.html');
@@ -565,7 +566,7 @@ function main() {
 
   const indexHtml = fs.existsSync(path.join(DIST, 'index.html')) ? fs.readFileSync(path.join(DIST, 'index.html'), 'utf8') : '';
   const cardsHtml = indexHtml + moreCardsOf(DIST);
-  if (/<script\b|\son\w+\s*=|(?:href|src)\s*=\s*["']https?:/i.test(cardsHtml.slice(indexHtml.length))) cov.errors.push('data/cards.txt: มีสคริปต์หรือลิงก์นอกเว็บ');
+  if (/<script\b|\son\w+\s*=|(?:href|src)\s*=\s*["']https?:/i.test(cardsHtml.slice(indexHtml.length))) cov.errors.push('data/cards.json: มีสคริปต์หรือลิงก์นอกเว็บ');
   const A = new Set(srcSyms), B = new Set(distSyms), C = new Set(manSyms);
   for (const s of srcSyms) {
     if (!B.has(s)) cov.errors.push(`${s}: มีใน reports/ แต่ไม่มีใน dist/ (build ไม่ครบ?)`);

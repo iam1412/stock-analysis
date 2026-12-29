@@ -744,4 +744,17 @@ if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด
   ok(FF.toRecord(inc, { ...cash, currency: 'CNY' }, null, 'x').fy[0].fcf === null, 'fetch-financials: คนละสกุลเงิน = ไม่ใช้หน้านั้น');
 }
 
+// การ์ดหน้าแรก: เบราว์เซอร์สร้างจากข้อมูลย่อด้วยแม่แบบเดียวกับตอน build
+{
+  const HC = require('../tools/home-cards');
+  const o = { s: 'BF-B', n: 'A & "B" <c>', d: 'คำโปรย', c: '#111', k: '#222', m: [12.345, -3, null, 0, 8], mk: 'US', t: 'x-y z', u: '2026-12-29', h: ['val lead', 'MOS 12%', 'ถูก'] };
+  // ฝังลงหน้าเว็บด้วย String(fn) → ต้องทำงานได้โดยไม่มีตัวแปรนอกฟังก์ชัน
+  const inPage = new Function('a', `${HC.homeCard}\n${HC.cardOf}\nreturn homeCard(cardOf(a))`);
+  const h = HC.homeCard(o);
+  ok(inPage(JSON.parse(JSON.stringify(HC.packCard(o)))) === h, 'homeCard: ข้อมูลย่อ → การ์ดเหมือนที่ build สร้างทุกตัวอักษร');
+  ok(h.includes('A &amp; &quot;B&quot; &lt;c&gt;') && h.includes('data-mos="12.345"') && h.includes('MOS <b>12.35%</b>') && !h.includes('data-pe=') && h.includes('P/E <b>—</b>'), 'homeCard: escape ครบ ค่าว่างไม่มี data-*');
+  const bare = { ...o, m: null, mk: undefined, h: null, t: '' };
+  ok(inPage(JSON.parse(JSON.stringify(HC.packCard(bare)))) === HC.homeCard(bare) && !/cmetrics|cflag|class="hl/.test(HC.homeCard(bare)), 'homeCard: ไม่มีตัวเลข ตลาด หรือป้าย = ไม่แสดงช่องนั้น');
+}
+
 console.log('\n✅ build.js เครดิตโมเดล + freshHash ถูกต้อง\n'); process.exit(0);

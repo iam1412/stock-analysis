@@ -384,7 +384,7 @@ const CSS = `
   .kr a{text-decoration:none}
   .kr .kfull{font-weight:600}
   .kpn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin:24px 4px 0;font-size:16px}
-  .kpn a{text-decoration:none}
+  .kpn a{text-decoration:none;padding:9px 0}
   .kpn .nx{font-weight:600;margin-left:auto}
   .kfind{margin-top:20px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px 24px}
   .kfind label{display:block;font-size:14px;font-weight:600;color:var(--ink)}
