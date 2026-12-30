@@ -23,9 +23,11 @@ const stmt = (view, v) => signedBig(view.stmtCur || view.cur, v);
 function fyOf(view) { const y = f(view).fy; if (!y) throw new Error('metrics.cards: การ์ด FY ต้องมี fundamentals.fy — เติม หรือถอดการ์ดออก'); return y; }
 function needFy(view, k) { const x = fyOf(view)[k]; if (!isNum(x)) throw new Error(`metrics.cards: การ์ดต้องใช้ fundamentals.fy.${k} — เติมค่า หรือถอดการ์ดออก`); return x; }
 function needBank(view, k) { const b = f(view).bank; const x = b && b[k]; if (!isNum(x)) throw new Error(`metrics.cards: การ์ดต้องใช้ fundamentals.bank.${k} — เติมค่า หรือถอดการ์ดออก`); return x; }
+// ต่ำกว่า 10 ล้านหุ้น: ทศนิยม 2 ตำแหน่ง — 1 ตำแหน่งปัด 957,794 เป็น "1.0M" (คลาด 4%) แล้ว E43 อ่านเลขที่พิมพ์ได้ Market Cap ไม่ตรง
 function sharesText(view, n) {
-  if (view.cur === '฿') return n >= 1e9 ? `~${(n / 1e9).toFixed(2)} พันล้านหุ้น` : `~${(n / 1e6).toFixed(1)} ล้านหุ้น`;
-  return n >= 1e9 ? `~${(n / 1e9).toFixed(2)}B หุ้น` : `~${(n / 1e6).toFixed(1)}M หุ้น`;
+  const m = (n / 1e6).toFixed(n < 1e7 ? 2 : 1);
+  if (view.cur === '฿') return n >= 1e9 ? `~${(n / 1e9).toFixed(2)} พันล้านหุ้น` : `~${m} ล้านหุ้น`;
+  return n >= 1e9 ? `~${(n / 1e9).toFixed(2)}B หุ้น` : `~${m}M หุ้น`;
 }
 // ป้าย FFO ชุดเดียวกับ render/gate (S.FFO_LABEL · Plan 4c-prep + Core FFO) — require ตอนเรียก: schema → prose → cards เป็นวง ⇒ require บนหัวไฟล์ได้ exports ครึ่งเดียว
 const ffoL = (view) => require('./schema.js').FFO_LABEL[f(view).ffoBasis || 'ffo'];
