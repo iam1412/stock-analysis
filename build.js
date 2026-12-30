@@ -1416,7 +1416,7 @@ const pagerEl = reports.length ? `\n    <div class="pager" id="pager"></div>` : 
 const linkRow = (lab, ls) => (ls.length ? `<p>${lab} ${ls.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join(' · ')}</p>` : '');
 const listLinks = LISTS.length ? `\n    <nav class="alllist" aria-label="หน้ารวม">` +
   linkRow('รายชื่อเต็ม:', [...LISTS.map((l) => ({ href: l.href, label: `${l.label} ${l.items.length} ตัว` })), ...HUB_LINKS.filter((l) => l.href === TAGS_HREF)]) +
-  linkRow('จัดอันดับ:', RANK_PAGES) + linkRow('เครื่องมือ:', TP.TOOLS) + linkRow('ข้อมูลเว็บ:', INFO_LINKS) + '</nav>' : '';
+  linkRow('จัดอันดับ:', RANK_PAGES) + linkRow('เครื่องมือ:', TP.NAV) + linkRow('ข้อมูลเว็บ:', INFO_LINKS) + '</nav>' : '';
 
 // footer หน้า index: ข้อความ 2 บรรทัดตามที่เจ้าของกำหนดเอง verbatim (12 ส.ค. 69 · เติม Copyright
 // นำหน้าแถวแรกตามคำสั่งเจ้าของ 14 ส.ค. 69) — ห้ามแต่งเพิ่ม
@@ -1787,7 +1787,7 @@ ${cardsHtml}
 // ข้อความและโครงอยู่ใน tools/site-pages.js
 const SHELL = { origin: SITE_ORIGIN, head: [OLD_HOST_JS, FONT_LINKS, INDEX_STYLE].join('\n'), footer: FOOTER_HTML, ogImage: OG_IMAGE };
 const HUB_GROUPS = [['รายชื่อหุ้น', (h) => h.startsWith('/all/')], ['อันดับหุ้นไทย', (h) => h.startsWith('/rank/th-')], ['อันดับหุ้นสหรัฐ', (h) => h.startsWith('/rank/us-')], ['เครื่องมือ', (h) => h.startsWith('/tools')], ['ความรู้และวิธีคิด', (h) => h.startsWith('/info/')]];
-const hubNav = (self) => `    <nav class="hubn" aria-label="ดูต่อ">${HUB_GROUPS.map(([t, of]) => [t, [...HUB_LINKS, ...TP.TOOLS].filter((l) => of(l.href) && l.href !== self)]).filter(([, ls]) => ls.length).map(([t, ls]) => `<div><b>${t}</b>${ls.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join('')}</div>`).join('')}</nav>`;
+const hubNav = (self) => `    <nav class="hubn" aria-label="ดูต่อ">${HUB_GROUPS.map(([t, of]) => [t, [...HUB_LINKS, ...TP.NAV].filter((l) => of(l.href) && l.href !== self)]).filter(([, ls]) => ls.length).map(([t, ls]) => `<div><b>${t}</b>${ls.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join('')}</div>`).join('')}</nav>`;
 const writePage = (p) => {
   const abs = path.join(OUT, ...p.href.slice(1).split('/')) + '.html';
   fs.mkdirSync(path.dirname(abs), { recursive: true });
