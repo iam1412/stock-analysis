@@ -1683,7 +1683,7 @@ ${INDEX_STYLE}
         <span class="tag">Stock Analysis</span>
         <h1>รายงานวิเคราะห์หุ้น</h1>
         <div class="sub">Fair Value · Margin of Safety · จุดเข้าซื้อ · ผลตอบแทนคาดการณ์ 3 ปี</div>
-        <a class="htool" href="${TP.HUB.href}">เครื่องมือ DCA เทียบหุ้น วางแผนเกษียณ →</a>
+        <a class="htool" href="${TP.HUB.href}">เครื่องมือ DCA ผ่อนบ้าน ผ่อนรถ เกษียณ →</a>
       </div>
       ${hdStats}
     </div></header>${(sortBar || searchBox) ? `<div class="toolbar">${sortBar}${searchBox}</div>` : ''}${activeTagBar}
@@ -1827,7 +1827,7 @@ for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), t
 for (const p of INFO_PAGES) writePage({ ...p, ...(p.slug === 'about' ? { style: MP.CSS + KN.CSS + p.style } : {}), h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc${p.slug === 'about' ? ' kdoc' : ''}">\n${p.body}${p.slug === 'method' ? '\n' + learnNav() : ''}\n    </article>` });
 for (const p of [KN.hubPage(KNOW, KNOW_REAL), ...KNOW_PAGES]) writePage(p);
 const HIST_ASSETS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'hist-assets.json'), 'utf8'));
-fs.writeFileSync(path.join(OUT, 'data', 'tools.json'), JSON.stringify(TP.stockData(reports, shortName)));
+fs.writeFileSync(path.join(OUT, 'data', 'tools.json'), JSON.stringify(TP.stockData(reports, shortName, (sym) => { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'reports', sym + '.json'), 'utf8')); const f = j.fundamentals; return f && f.currency && f.currency !== j.currency ? null : f; } catch { return null; } })));
 for (const p of [TP.hubPage(), ...TP.TOOLS.map((t) => TP.toolPage(t, TOOL_ASSET, HIST_ASSETS))]) writePage(p);
 log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${GROUP_PAGES.length} หน้า`);
 

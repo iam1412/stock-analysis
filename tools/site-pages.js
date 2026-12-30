@@ -647,8 +647,8 @@ ${sh.head}
 </head>
 <body>
   <div class="wrap"><main>
-    <header class="hd">
-      <nav class="crumb" aria-label="เส้นทาง">${crumbInner(p.trail)}</nav>
+    <header class="hd${p.hdClass ? ' ' + p.hdClass : ''}">
+      <nav class="crumb" aria-label="เส้นทาง">${crumbInner(p.trail)}</nav>${p.hd ? '\n      ' + p.hd : ''}
       <h1>${esc(p.h1)}</h1>
       <p class="lead">${p.lead}</p>
     </header>
