@@ -48,7 +48,7 @@ function marketFromQuote(prev, q, chartData, opts) {
   if (prev && prev.chart && prev.chart.dataFmt != null) chart.dataFmt = prev.chart.dataFmt;
   const bars = q.bars || [];
   const spanDays = bars.length >= 2 ? (bars[bars.length - 1].ts - bars[0].ts) / 86400 : 0;
-  const chgSuffix = prev && prev.chgSuffix ? prev.chgSuffix : spanDays < IPO_SPAN_DAYS ? 'ตั้งแต่ IPO' : 'รอบปี';
+  const chgSuffix = prev && prev.chgSuffix ? prev.chgSuffix : spanDays < IPO_SPAN_DAYS || (q.listingTs && q.marketTime - q.listingTs < 365 * 86400) ? 'ตั้งแต่ IPO' : 'รอบปี';
   const out = { px: round2(q.price), priceDate, chart, chgSuffix };
   const range = validRange(q.week52Low, q.week52High) || (prev && prev.range52w) || null;
   // ราคาปิดย้อนหลัง/กรอบเดิมที่คงไว้ อาจไม่ครอบราคาที่กำลังเขียน → ขยายให้ครอบ

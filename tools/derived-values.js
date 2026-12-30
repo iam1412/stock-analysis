@@ -279,7 +279,9 @@ function summaryPlan(html) {
   const band = mosBand(big.value);
   const tag = summaryOpenTag(html);
   const wantOpen = `<div class="v ${band}">`;
-  const colorOk = !!tag && tag.open === wantOpen;
+  // .big ปัดเป็นจำนวนเต็มแล้ว แต่สีคิดจาก MOS ดิบ (report-values) — 9.6→"+10%" สี bad / 19.8→"+20%" สี ok ถูกทั้งคู่
+  const rawBelow = (big.value === 10 || big.value === 20) && !big.num.includes('.') ? mosBand(big.value - 0.5) : band;
+  const colorOk = !!tag && (tag.open === wantOpen || tag.open === `<div class="v ${rawBelow}">`);
   return {
     at: cell.at, len: cell.len, text: cell.text, want, mos: big.value, canonical, ok,
     band, tagAt: tag ? tag.at : null, tagLen: tag ? tag.len : null, tagOpen: tag ? tag.open : null, wantOpen, colorOk,

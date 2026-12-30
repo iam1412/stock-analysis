@@ -158,7 +158,7 @@ function report(r) {
   // ★ ต้องตรงกับบรรทัด "FY ที่มี EPS(dil) จริง: N" ที่ fetch-fundamentals.js printFinancialTable พิมพ์ (open-item #32
   //   — สองเครื่องมือใช้ fyEpsCountFromArrays ตัวเดียวกันแล้ว เลขนี้จึงต้องตรงกันเป๊ะบนหุ้นเดียวกันเสมอ)
   if (r.fyYears != null) L.push(`  FY ที่มี EPS(dil) จริง: ${r.fyYears}`);
-  if (r.adr && r.adr.ratio > 1) L.push(`  ⚠️ 1 ADR = ${r.adr.ratio} หุ้นสามัญ — EPS ข้างล่างคูณ ${r.adr.ratio} แล้ว (ต่อ ADR) · EPS ในตารางงบ [3] ยังเป็นต่อหุ้นสามัญ ห้ามเอามูลค่าต่อหุ้นสามัญไปเทียบราคา ADR`);
+  if (r.adr && r.adr.ratio && r.adr.ratio !== 1) L.push(`  ⚠️ 1 ADR = ${+r.adr.ratio.toFixed(4)} หุ้นสามัญ — EPS ข้างล่างคูณ ${+r.adr.ratio.toFixed(4)} แล้ว (ต่อ ADR) · EPS ในตารางงบ [3] ยังเป็นต่อหุ้นสามัญ ห้ามเอามูลค่าต่อหุ้นสามัญไปเทียบราคา ADR`);
   if (r.adr && r.adr.unchecked) L.push(`  ⚠️ ตรวจอัตรา ADR ไม่ได้ (${r.adr.unchecked}) — ถ้าเป็น ADR ให้ยืนยันเองก่อนใช้`);
   for (const row of r.rows) {
     if (row.pe == null) { L.push(`  ${row.key}  — ข้าม: ${row.skip}`); continue; }

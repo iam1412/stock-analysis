@@ -69,7 +69,7 @@ async function main() {
   const b = niceBounds(prices, null);
   // IPO ใหม่ = ข้อมูลจริงสั้นกว่า ~1 ปี (ดูช่วงเวลา bars ไม่ใช่จำนวนจุด — 1y/1mo ปกติได้ 12-13 จุด)
   const spanDays = q.bars.length >= 2 ? (q.bars[q.bars.length - 1].ts - q.bars[0].ts) / 86400 : 0;
-  const chg = annualChg(chartData, spanDays < 320 ? '(ตั้งแต่ IPO)' : '(รอบปี)');
+  const chg = annualChg(chartData, spanDays < 320 || (q.listingTs && q.marketTime - q.listingTs < 365 * 86400) ? '(ตั้งแต่ IPO)' : '(รอบปี)');
   const theme = chg.dir === 'up' ? UP : chg.dir === 'down' ? DOWN : null;
 
   // วันที่ราคา = วันของ regularMarketTime ตาม tz ตลาด (วันหยุดได้วันปิดล่าสุดจริง)

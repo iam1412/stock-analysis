@@ -128,6 +128,31 @@ const toYahooSymbol = (symbol, currency) => {
 
 // ---------- Yahoo fetch ----------
 const REQ_TIMEOUT_MS = 20000; // undici default ~300 วิ — ยิงเดียวค้างกินงบ job (45 นาที); ตัดเองที่ 20 วิ (ค่าเดียวกับ dead-ticker-canary)
+// Yahoo รายเดือนมักทิ้งเดือนที่เข้าตลาด (หุ้นเข้าใหม่: แท่งแรก = สิ้นเดือนถัดไป) ⇒ ป้าย "ตั้งแต่ IPO" นับผิดฐานจนกลับเครื่องหมายได้
+// (SPCX +37.9% ทั้งที่จากวันแรก −7.1%) → จุดแรกของกราฟ = ราคาปิดวันซื้อขายแรก
+const LISTING_MAX_SEC = 400 * 86400;   // เกินนี้ กราฟ 13 จุดไม่ถึงวันเข้าตลาดแล้ว
+const DAY_SEC = 86400;
+
+/** bars รายเดือน + แท่งวันแรก → bars ที่เริ่มจากวันซื้อขายแรก | null = ไม่แตะ (บริสุทธิ์)
+ *  ไม่แตะเมื่อ: ประวัติเริ่มก่อน firstTradeDate (ticker เปลี่ยนชื่อ) · แท่งวันแรกห่าง firstTradeDate (Yahoo ไม่มีวันแรกจริง) · ยังไม่มีเดือนถัดไป */
+function withListingBar(bars, first, firstTradeDate, gmtoffset) {
+  if (!first || !bars.length || Math.abs(first.ts - firstTradeDate) > 20 * DAY_SEC) return null;
+  if (bars[0].ts < firstTradeDate - 31 * DAY_SEC) return null;
+  const key = (ts) => barMonth(ts, gmtoffset).toISOString().slice(0, 7);
+  const later = bars.filter((b) => key(b.ts) > key(first.ts));
+  return later.length ? [first, ...later] : null;
+}
+
+async function firstDayBar(ysym, firstTradeDate) {
+  const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ysym)}?period1=${firstTradeDate - DAY_SEC}&period2=${firstTradeDate + 21 * DAY_SEC}&interval=1d`;
+  const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' }, signal: AbortSignal.timeout(REQ_TIMEOUT_MS) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const r = (await res.json()).chart.result[0];
+  const closes = r.indicators.quote[0].close;
+  const i = closes.findIndex(Number.isFinite);
+  return i < 0 ? null : { ts: r.timestamp[i], close: closes[i] };
+}
+
 async function fetchChart(ysym, attempt = 0, interval = '1mo') {
   // รายเดือนขอ 2 ปีแล้วตัดเหลือ 13 จุด — range=1y เริ่มที่ราคาปิดเดือนเต็มแรก ป้าย "รอบปี" จึงครอบแค่ 10–11 เดือน (ASML −5.5% ทั้งที่จริงราว +26%)
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ysym)}?range=${interval === '1mo' ? '2y' : '1y'}&interval=${interval}`;
@@ -153,6 +178,13 @@ async function fetchChart(ysym, attempt = 0, interval = '1mo') {
   for (let i = 0; i < ts.length; i++) if (Number.isFinite(closes[i])) bars.push({ ts: ts[i], close: closes[i] });
   if (!Number.isFinite(meta.regularMarketPrice)) throw new Error('ไม่มี regularMarketPrice');
   const reg = (meta.currentTradingPeriod && meta.currentTradingPeriod.regular) || {};
+  let series = bars, listingTs = null;
+  if (interval === '1mo' && Number.isFinite(meta.firstTradeDate) && meta.regularMarketTime - meta.firstTradeDate < LISTING_MAX_SEC) {
+    try {
+      const got = withListingBar(bars, await firstDayBar(ysym, meta.firstTradeDate), meta.firstTradeDate, meta.gmtoffset || 0);
+      if (got) { series = got; listingTs = got[0].ts; }
+    } catch (e) { console.warn(`⚠ ${ysym} ดึงราคาวันแรกไม่ได้ (${e.message}) — กราฟเริ่มที่สิ้นเดือนแรก`); }
+  }
   return {
     price: meta.regularMarketPrice,
     currency: meta.currency,
@@ -168,7 +200,8 @@ async function fetchChart(ysym, attempt = 0, interval = '1mo') {
     // ชื่อบริษัท/ตลาดจาก meta ชุดเดียวกัน — sidecar ของ prep ใช้เติม meta.company/exchange ของใบใหม่ (Plan 2b) · cron ไม่อ่าน
     longName: meta.longName || meta.shortName || null,
     exchangeName: meta.exchangeName || null,   // รหัสตลาดของ Yahoo (NYQ/NMS/SET …) ไม่ใช่ชื่อแสดงผล (NasdaqGS/Thailand) — fetch-facts exchangeCode() แปลงเป็นรหัสของรีโป
-    bars,
+    bars: series,
+    listingTs,   // ts ของวันซื้อขายแรกเมื่อกราฟเริ่มจากวันนั้น · null = หุ้นเก่า/ไม่มีข้อมูล
   };
 }
 
@@ -1511,6 +1544,6 @@ function pxOf(html, sm) {
   return r && RV.isV2(r.data) && r.data.values && Number.isFinite(r.data.values.px) ? r.data.values.px : sm.price;
 }
 
-module.exports = { pick52w, arbitrate52w, onlyFromArgv, healV3Refusal, preSkip, evaluatedOf, readV3Doc, chartFor, planV3, applyV3, v3BucketOf, v3LaneLine, derivedPassV2, proseTokensIfNew, mirrorStockMetaV2, healDerived, fvOf, pxOf, mosBand, fmtPrice, fmtLike, toYahooSymbol, fetchChart, buildChartData, niceBounds, annualChg, decide, currencyMatches, isIntradayQuote, detectMixedBasis, detectStaleQuotes, missedSessions, probeCap, capByCohort, controlTickers, unverifiedCohorts, classifyStale, patchReport, gateAfterPatch, gateCheck, mergeFlags, commitFlags, styledRD, commitBody, THAI_MONTHS, MOS_FLIP_DEADBAND_PP };
+module.exports = { withListingBar, pick52w, arbitrate52w, onlyFromArgv, healV3Refusal, preSkip, evaluatedOf, readV3Doc, chartFor, planV3, applyV3, v3BucketOf, v3LaneLine, derivedPassV2, proseTokensIfNew, mirrorStockMetaV2, healDerived, fvOf, pxOf, mosBand, fmtPrice, fmtLike, toYahooSymbol, fetchChart, buildChartData, niceBounds, annualChg, decide, currencyMatches, isIntradayQuote, detectMixedBasis, detectStaleQuotes, missedSessions, probeCap, capByCohort, controlTickers, unverifiedCohorts, classifyStale, patchReport, gateAfterPatch, gateCheck, mergeFlags, commitFlags, styledRD, commitBody, THAI_MONTHS, MOS_FLIP_DEADBAND_PP };
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
