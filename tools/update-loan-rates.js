@@ -6,7 +6,8 @@
  *
  * exit 0 = เรียบร้อย · 2 = ไฟล์เผยแพร่ได้ แต่มีเรื่องให้คนดู (เขียน RATES_ISSUE_FILE) · 1 = ใช้ไม่ได้ ห้ามเผยแพร่
  * ★ ข้อความจากหน้าเว็บภายนอกไม่เข้าไฟล์หรือ issue เลย มีแค่ตัวเลขกับวันที่ที่ผ่านการตรวจ
- * ★ ธนาคารที่ปิดไม่ให้สคริปต์อ่าน (auto:false) ใช้ค่าที่คนตรวจ ไม่หาทางเลี่ยง · เตือนเมื่อไม่ได้ตรวจเกิน 30 วัน
+ * ★ auto:false = GitHub เปิดหน้าไม่ได้ ใช้ค่าที่ตรวจจากเครื่องของทีม ไม่หาทางเลี่ยง · เตือนเมื่อไม่ได้ตรวจเกิน 30 วัน
+ *   SCB และ TTB เปิดจากเครื่องทั่วไปได้: รันไฟล์นี้บนเครื่องตัวเองแล้วจะตรวจให้ด้วย (ใน GitHub ข้ามสองธนาคารนี้)
  * ★ แพ็กเกจ: float = ส่วนต่างจาก MRR รายปี (null = ดอกเบี้ยคงที่) → MRR เปลี่ยน y คิดใหม่เอง
  *   ตัวโปรโมชันไม่แก้อัตโนมัติ แค่ตรวจว่าหน้าธนาคารยังตรงกับที่เก็บไว้
  */
@@ -46,7 +47,7 @@ const recalc = (x, refs) => { if (!x.float) return; const m = refs.find((r) => r
 function plan(old, pages, today) {
   const data = JSON.parse(JSON.stringify(old)), notes = [], issues = [], seen = []; let changed = false, alive = 0;
   for (const r of data.refs) {
-    if (!BANKS[r.id]) { const age = days(r.checked, today); if (age > STALE_HAND) issues.push(`${r.id}: ตรวจด้วยมือครั้งล่าสุด ${r.checked} (${age} วันก่อน)`); continue; }
+    if (!BANKS[r.id] || (r.auto === false && pages.banks[r.id] == null)) { const age = days(r.checked, today); if (age > STALE_HAND) issues.push(`${r.id}: ตรวจด้วยมือครั้งล่าสุด ${r.checked} (${age} วันก่อน)`); continue; }
     const t = pages.banks[r.id];
     if (t == null) { const age = days(r.checked, today); notes.push(`${r.id}: เปิดหน้าไม่ได้ ใช้ค่าเดิม ${r.mrr}`); if (age > STALE_AUTO) issues.push(`${r.id}: เปิดหน้าไม่ได้มา ${age} วัน`); continue; }
     const g = BANKS[r.id].read(t), ks = ['mrr', 'mlr', 'mor'].filter((k) => r[k] != null);
@@ -96,7 +97,8 @@ async function page(url) {
 }
 async function main() {
   const old = JSON.parse(fs.readFileSync(FILE, 'utf8')), today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
-  const get = async (o) => Object.fromEntries(await Promise.all(Object.entries(o).map(async ([k, v]) => [k, await page(v.url)])));
+  const skip = (id) => process.env.GITHUB_ACTIONS && old.refs.some((r) => r.id === id && r.auto === false);
+  const get = async (o) => Object.fromEntries(await Promise.all(Object.entries(o).filter(([k]) => !skip(k)).map(async ([k, v]) => [k, await page(v.url)])));
   const [banks, packs] = await Promise.all([get(BANKS), get(PACKS)]);
   const p = plan(old, { banks, packs }, today), bad = validate(p.data);
   const list = (xs) => xs.map((x) => `- ${x}`).join('\n');
