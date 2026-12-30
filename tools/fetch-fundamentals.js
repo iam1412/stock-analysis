@@ -646,12 +646,19 @@ function snapshotJson({ y, s, stats, pages, yErr, sErr, statsErr, finErr }) {
 /**
  * 1 ADR = กี่หุ้นสามัญ — เจอจริง 29 ธ.ค. 69: SHEL ได้ 21.6x ทั้งที่ฐานเดียวกันคือ 10.8x
  * ต้องมีหลักฐานอิสระ 2 ทางที่ได้จำนวนเต็มเดียวกัน: EPS ต่อ ADR ÷ EPS ในตาราง · หุ้นในตาราง ÷ หุ้นเทียบเท่า ADR
- *   ratio = จำนวนเต็ม (1 = ไม่ต้องปรับ) · null = สองทางชี้ว่าฐานต่างกันแต่สรุปไม่ได้
+ *   ratio = จำนวนเต็ม หรือ 1/จำนวนเต็ม (ADS เล็กกว่าหุ้นสามัญ: GMAB 10 ADS = 1 หุ้น → 0.1) · 1 = ไม่ต้องปรับ · null = สองทางชี้ว่าฐานต่างกันแต่สรุปไม่ได้
  */
 function adrRatio({ quoteEps, tableEps, tableShares, sharesOut }) {
   const near = (x) => { const n = Math.round(x); return n >= 2 && Math.abs(x / n - 1) <= 0.1 ? n : null; };
   const e = quoteEps > 0 && tableEps > 0 ? quoteEps / tableEps : null;
   const s = tableShares > 0 && sharesOut > 0 ? tableShares / sharesOut : null;
+  // ฝั่งกลับ: ยึดจำนวนหุ้นเป็นจำนวนเต็ม แล้วให้ EPS ยืนยันในกรอบ 10% (EPS 2 เจ้าปัด/แปลง FX ต่างกันได้)
+  if (s > 0 && s <= 1 / 1.5 && e == null) return { ratio: 1, e, s, unchecked: `จำนวนหุ้นต่างกัน ${(1 / s).toFixed(1)} เท่า แต่ไม่มี EPS บวกให้เทียบ` };
+  // e เล็กกว่า s หลายเท่า = งบคนละสกุลเงิน (PKX วอน) ไม่ใช่อัตรา ADS → ปล่อยให้ตัวตรวจสกุลเงินจัดการ
+  if (s > 0 && s <= 1 / 1.5 && e <= 1 / 1.5 && e >= s / 3) {
+    const n = near(1 / s);
+    return { ratio: n && Math.abs(1 / e / n - 1) <= 0.1 ? 1 / n : null, e, s };
+  }
   if (s >= 1.5 && e == null) return { ratio: 1, e, s, unchecked: `จำนวนหุ้นต่างกัน ${s.toFixed(1)} เท่า แต่ไม่มี EPS บวกให้เทียบ` };
   if (e == null || s == null || e < 1.5 || s < 1.5) return { ratio: 1, e, s };
   return { ratio: near(e) && near(e) === near(s) ? near(e) : null, e, s };
@@ -671,7 +678,7 @@ async function fetchAdrRatio(sym, page) {
 const PER_SHARE_ROWS = ['epsDiluted', 'epsdil', 'epsBasic', 'epsbasic', 'bvps', 'tangibleBookValuePerShare', 'tbvps'];
 const SHARE_ROWS = ['sharesDiluted', 'sharesBasic'];
 function toAdrBasis(page, ratio) {
-  if (!page || !(ratio > 1)) return page;
+  if (!page || !(ratio > 0) || ratio === 1) return page;
   const arr = page.arr.slice(), fd = { ...page.fd };
   const scale = (keys, factor) => keys.forEach((k) => {
     const list = typeof fd[k] === 'number' && fd[k] >= 0 ? arr[fd[k]] : null;
@@ -715,7 +722,7 @@ async function main() {
   const adr = !th && s && stats && finPages[0] && stats.sharesOut
     ? adrRatio({ quoteEps: asNum(s.info.eps), tableEps: tableEpsTTM(finPages[0]).eps, tableShares: tableEpsTTM(finPages[0]).shares, sharesOut: asNum(stats.sharesOut.num ?? stats.sharesOut) })
     : { ratio: 1 };
-  if (adr.ratio > 1) finPages.forEach((p, i) => { finPages[i] = toAdrBasis(p, adr.ratio); });
+  if (adr.ratio && adr.ratio !== 1) finPages.forEach((p, i) => { finPages[i] = toAdrBasis(p, adr.ratio); });
   if (args.includes('--json')) {   // sidecar ของ prep (Plan 2b · spec §6.4) — JSON บรรทัดเดียว ไม่พิมพ์ตาราง/บรรทัดเทียบ
     const snap = snapshotJson({ y, s, stats, pages: finPages, yErr, sErr, statsErr, finErr });
     for (const [k, e] of Object.entries(snap.errors)) if (e) console.error(`✗ ${k}: ${e}`);   // stderr — stdout คง JSON ล้วน
@@ -783,7 +790,7 @@ async function main() {
   const cmpEps = Number.isFinite(sEps) ? sEps : (y ? y.epsTTM : null);
   console.log(epsTableLine(cmpEps, Number.isFinite(sEps) ? 'SA' : 'Yahoo', table));
 
-  if (adr.ratio > 1) console.log(`    ★ ADR: 1 ADR = ${adr.ratio} หุ้นสามัญ — EPS/BVPS/จำนวนหุ้นในตาราง [3] แปลงเป็นต่อ ADR แล้ว`);
+  if (adr.ratio && adr.ratio !== 1) console.log(`    ★ ADR: 1 ADR = ${+adr.ratio.toFixed(4)} หุ้นสามัญ — EPS/BVPS/จำนวนหุ้นในตาราง [3] แปลงเป็นต่อ ADR แล้ว`);
   if (adr.ratio === null) console.log('    ⚠ ตาราง [3] กับราคาอาจเป็นคนละหน่วยหุ้น และหาอัตรา ADR ไม่ได้ — ห้ามใช้ EPS/BVPS จากตาราง');
   printFinancialTable(finPages, finErr);
 }

@@ -114,12 +114,14 @@ function parseVendor(text) {
     lo52: sLo, hi52: sHi, divYieldPct: sYield,
   } : null;
   const pick = (a, b) => (a != null ? a : b);
+  // 52wk: SA สูงกว่า Yahoo >10% = SA ยังถือราคาก่อนแยกกิจการ/แตกหุ้น (REZI 42.95 vs 29.89) → ใช้ Yahoo (แหล่งเดียวกับ cron)
+  const range52w = (sa, yh) => (sa != null && yh > 0 && sa > yh * 1.1 ? yh : pick(sa, yh));
   return {
     epsTTM: pick(s && s.epsTTM, y && num(y[2])),
     target: pick(s && s.target, y && num(y[7])),
     analysts: pick(s && s.analysts, y && num(y[8])),
-    lo52: pick(s && s.lo52, y && num(y[9])),
-    hi52: pick(s && s.hi52, y && num(y[10])),
+    lo52: range52w(s && s.lo52, y && num(y[9])),
+    hi52: range52w(s && s.hi52, y && num(y[10])),
     divYieldPct: pick(s && s.divYieldPct, y && num(y[6])),
     priceStop: /🛑/.test(text),
     priceWarn: /⚠ ราคา 2 แหล่งต่าง/.test(text),
