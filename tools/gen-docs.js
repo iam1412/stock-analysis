@@ -56,6 +56,7 @@ const STEP_LABELS = {
   'test/self-test.js': ['🧪', 'meta-test ว่า check-reports ยังจับ defect ได้ (self-test)', 'checker self-test gate', { comment: (idx) => `# ขั้น ${idx('test/self-test.js')} = meta-test ของขั้น ${idx('test/check-reports.js')}: ฉีด defect ลงรายงานจริงแล้วยืนยันว่า check ตัวที่คู่กัน "ยิงจริง" — ถ้า check\n# ตัวไหนเลิกแมตช์เงียบ ๆ ขั้น ${idx('test/check-reports.js')} จะรายงาน "0 error" แล้วทั้ง gate ผ่านหมด · ไม่ >/dev/null เพราะพิมพ์ผลลง stdout` }],
   'test/ohlc-test.js': ['📊', 'แปลง Yahoo OHLC (ohlc-test)', 'ohlc transform gate', { quiet: true }],
   'test/ta-engine-test.js': ['📈', 'นิยาม TA engine + รัน ta-chart ใน mock DOM (ta-engine-test)', 'TA engine gate', { quiet: true }],
+  'test/tools-test.js': ['🧰', 'สูตรเครื่องมือทางการเงิน + แปลงราคารายสัปดาห์ (tools-test)', 'finance tools gate', { quiet: true }],
   'build.js': ['🔧', 'build dist/ ', 'build', { quiet: true }],
   'test/build-test.js': ['🧪', 'unit-test build.js (เครดิตโมเดล + freshHash + injectTA)', 'build-test', { quiet: true }],
   'test/engine-exec.js': ['⚙️', 'รัน engine ทุกรายงานใน mock DOM (engine-exec)', 'engine execution gate', { quiet: true, pad: true }],

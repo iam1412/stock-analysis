@@ -27,6 +27,7 @@ const SL = require('./tools/site-links.js');
 const KP = require('./tools/knowledge-parts.js');
 const KN = require('./tools/knowledge.js');     // คลังความรู้การเงิน (knowledge/*.txt)
 const OGI = require('./tools/og-image.js');
+const TP = require('./tools/tool-pages.js');   // หน้าเครื่องมือทางการเงิน /tools/*
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const MP = require('./tools/method-page.js');  // หน้า /info/method
 const RVW = require('./tools/report-view.js');   // กล่องสรุป ตารางงบ ข้อความอ่านง่าย
@@ -628,6 +629,7 @@ function injectRelatedStocks(html, list, all, ctx = {}) {
     `<nav class="chips" aria-label="หุ้นที่เกี่ยวข้อง"><p class="lab">${peers.length ? 'ดูหุ้นอื่น' : 'หุ้นที่เกี่ยวข้อง'}</p>` +
     rest.map((r) => `<a href="/${encodeURIComponent(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r))}</a>`).join('') +
     `<a href="${all.href}">${esc(all.label)} →</a></nav>` +
+    (self ? TP.reportLinks(self.symbol, peers.slice(0, 3).map((r) => r.symbol)) : '') +
     `<p class="how">ตัวเลขมาจากไหน: <a href="/info/method">วิธีประเมินมูลค่า</a> <a href="/info/about">เกี่ยวกับ${SP.BRAND}</a> <a href="/info/pe">P/E คืออะไร</a> <a href="/info/mos">MOS คืออะไร</a> <a href="/info/dividend-yield">อัตราปันผลคืออะไร</a> <a href="/info/roe">ROE คืออะไร</a> <a href="${KN.HUB.href}">${KN.HUB.label}</a></p></div>\n  `;
   const fi = html.lastIndexOf('<footer'), hi = html.indexOf('</head>');
   if (fi === -1 || hi === -1) return html;
@@ -778,7 +780,11 @@ const taHash = crypto.createHash('sha256').update(taSrc).digest('hex').slice(0, 
 const TA_ASSET = `assets/ta-${taHash}.js`;
 for (const d of ['assets', 'og', 'data']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'assets', `ta-${taHash}.js`), taSrc);
-log('assets:', TA_ASSET);
+// หน้าเครื่องมือ /tools/* ใช้ bundle ของตัวเอง ไม่แตะไฟล์กราฟของรายงาน
+const toolSrc = ['engine.js', 'ui.js'].map((f) => fs.readFileSync(path.join(ROOT, '_template', 'tools', f), 'utf8')).join('\n;\n');
+const TOOL_ASSET = `assets/tools-${crypto.createHash('sha256').update(toolSrc).digest('hex').slice(0, 8)}.js`;
+fs.writeFileSync(path.join(OUT, TOOL_ASSET), toolSrc);
+log('assets:', TA_ASSET, TOOL_ASSET);
 
 // ---- 3) อ่านรายงานจาก reports/ → flatten ลง dist/ ----
 const DEALS = DN.loadDeals();
@@ -897,7 +903,7 @@ const TAGS_HREF = '/all/tags';
 // เมนูหน้ารวม — ใช้ใต้ pager หน้าแรกและท้ายหน้ารวมทุกหน้า (ห้ามย้ายเข้า footer: เจ้าของกำหนดข้อความไว้)
 const HUB_LINKS = [
   ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
-  ...RANK_PAGES, ...INFO_LINKS,
+  ...RANK_PAGES, TP.HUB, ...INFO_LINKS,
 ].map(({ href, label }) => ({ href, label }));
 
 // ---- 4.5) sitemap.xml + robots.txt (ส่ง Google Search Console — auto จากรายการหุ้น) ----
@@ -909,7 +915,7 @@ const sitemapEntries = [
     `<lastmod>${(r.updated || '').slice(0, 10)}</lastmod>` +
     `<changefreq>weekly</changefreq><priority>0.8</priority></url>`
   ),
-  ...[...HUB_LINKS, ...LEARN_PAGES, ...KNOW_PAGES].map((l) => `  <url><loc>${SITE_ORIGIN}${l.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
+  ...[...HUB_LINKS, ...TP.TOOLS, ...LEARN_PAGES, ...KNOW_PAGES].map((l) => `  <url><loc>${SITE_ORIGIN}${l.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
   ...GROUP_PAGES.map((g) => `  <url><loc>${SITE_ORIGIN}${g.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
   ...tagPageSlugs.filter(tagIndexable).map((s) =>
     `  <url><loc>${SITE_ORIGIN}/tag/${s}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`
@@ -1409,7 +1415,7 @@ const pagerEl = reports.length ? `\n    <div class="pager" id="pager"></div>` : 
 const linkRow = (lab, ls) => (ls.length ? `<p>${lab} ${ls.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join(' · ')}</p>` : '');
 const listLinks = LISTS.length ? `\n    <nav class="alllist" aria-label="หน้ารวม">` +
   linkRow('รายชื่อเต็ม:', [...LISTS.map((l) => ({ href: l.href, label: `${l.label} ${l.items.length} ตัว` })), ...HUB_LINKS.filter((l) => l.href === TAGS_HREF)]) +
-  linkRow('จัดอันดับ:', RANK_PAGES) + linkRow('ข้อมูลเว็บ:', INFO_LINKS) + '</nav>' : '';
+  linkRow('จัดอันดับ:', RANK_PAGES) + linkRow('เครื่องมือ:', TP.TOOLS) + linkRow('ข้อมูลเว็บ:', INFO_LINKS) + '</nav>' : '';
 
 // footer หน้า index: ข้อความ 2 บรรทัดตามที่เจ้าของกำหนดเอง verbatim (12 ส.ค. 69 · เติม Copyright
 // นำหน้าแถวแรกตามคำสั่งเจ้าของ 14 ส.ค. 69) — ห้ามแต่งเพิ่ม
@@ -1464,6 +1470,8 @@ const INDEX_STYLE = `<style>
   .tag{display:inline-block;font-family:var(--monoff);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:12px}
   h1{font-family:var(--display);font-size:38px;font-weight:800;letter-spacing:-.6px;line-height:1.15}
   .sub{color:rgba(255,255,255,.78);font-size:14.5px;margin-top:8px;font-weight:300;max-width:64ch}
+  .htool{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;text-decoration:none}
+  .htool:hover{background:rgba(255,255,255,.24)}
   /* ★ ต้อง scope ใต้ .hd — คลาส "lead" ถูกใช้บนหน้าแรกด้วย (ป้ายจุดเด่น class="hl hl-* lead"
      = มงกุฎ "สูงสุดในกลุ่ม" 4 ใบ) กฎ .lead เปล่าจะรั่วไปโดนชิปพาสเทลเล็ก ๆ เหล่านั้น
      ทั้งสีตัวหนังสือเกือบขาว (ผิด AA บนพื้นอ่อน) · ขนาด/น้ำหนักฟอนต์ · margin · max-width
@@ -1675,6 +1683,7 @@ ${INDEX_STYLE}
         <span class="tag">Stock Analysis</span>
         <h1>รายงานวิเคราะห์หุ้น</h1>
         <div class="sub">Fair Value · Margin of Safety · จุดเข้าซื้อ · ผลตอบแทนคาดการณ์ 3 ปี</div>
+        <a class="htool" href="${TP.HUB.href}">เครื่องมือ DCA เทียบหุ้น วางแผนเกษียณ →</a>
       </div>
       ${hdStats}
     </div></header>${(sortBar || searchBox) ? `<div class="toolbar">${sortBar}${searchBox}</div>` : ''}${activeTagBar}
@@ -1771,8 +1780,8 @@ ${cardsHtml}
 // ---- 8) หน้ารวม: /all/<ตลาด> · /all/tags · /rank/* · /info/* — ไม่มีการ์ด อ่านได้ครบโดยไม่ใช้ JS (JS มีไว้ค้นและเรียงเท่านั้น) ----
 // ข้อความและโครงอยู่ใน tools/site-pages.js
 const SHELL = { origin: SITE_ORIGIN, head: [OLD_HOST_JS, FONT_LINKS, INDEX_STYLE].join('\n'), footer: FOOTER_HTML, ogImage: OG_IMAGE };
-const HUB_GROUPS = [['รายชื่อหุ้น', (h) => h.startsWith('/all/')], ['อันดับหุ้นไทย', (h) => h.startsWith('/rank/th-')], ['อันดับหุ้นสหรัฐ', (h) => h.startsWith('/rank/us-')], ['ความรู้และวิธีคิด', (h) => h.startsWith('/info/')]];
-const hubNav = (self) => `    <nav class="hubn" aria-label="ดูต่อ">${HUB_GROUPS.map(([t, of]) => [t, HUB_LINKS.filter((l) => of(l.href) && l.href !== self)]).filter(([, ls]) => ls.length).map(([t, ls]) => `<div><b>${t}</b>${ls.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join('')}</div>`).join('')}</nav>`;
+const HUB_GROUPS = [['รายชื่อหุ้น', (h) => h.startsWith('/all/')], ['อันดับหุ้นไทย', (h) => h.startsWith('/rank/th-')], ['อันดับหุ้นสหรัฐ', (h) => h.startsWith('/rank/us-')], ['เครื่องมือ', (h) => h.startsWith('/tools')], ['ความรู้และวิธีคิด', (h) => h.startsWith('/info/')]];
+const hubNav = (self) => `    <nav class="hubn" aria-label="ดูต่อ">${HUB_GROUPS.map(([t, of]) => [t, [...HUB_LINKS, ...TP.TOOLS].filter((l) => of(l.href) && l.href !== self)]).filter(([, ls]) => ls.length).map(([t, ls]) => `<div><b>${t}</b>${ls.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join('')}</div>`).join('')}</nav>`;
 const writePage = (p) => {
   const abs = path.join(OUT, ...p.href.slice(1).split('/')) + '.html';
   fs.mkdirSync(path.dirname(abs), { recursive: true });
@@ -1817,6 +1826,9 @@ for (const p of RANK_PAGES) writePage({
 for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: 'WebPage', parents: [{ label: 'วิธีประเมินมูลค่า', href: '/info/method' }], body: `    <article class="doc kdoc">\n${p.body}\n${learnNav(p)}\n<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>\n    </article>` });
 for (const p of INFO_PAGES) writePage({ ...p, ...(p.slug === 'about' ? { style: MP.CSS + KN.CSS + p.style } : {}), h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc${p.slug === 'about' ? ' kdoc' : ''}">\n${p.body}${p.slug === 'method' ? '\n' + learnNav() : ''}\n    </article>` });
 for (const p of [KN.hubPage(KNOW, KNOW_REAL), ...KNOW_PAGES]) writePage(p);
+const HIST_ASSETS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'hist-assets.json'), 'utf8'));
+fs.writeFileSync(path.join(OUT, 'data', 'tools.json'), JSON.stringify(TP.stockData(reports, shortName)));
+for (const p of [TP.hubPage(), ...TP.TOOLS.map((t) => TP.toolPage(t, TOOL_ASSET, HIST_ASSETS))]) writePage(p);
 log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${GROUP_PAGES.length} หน้า`);
 
 log(`✅ สร้าง dist/ เสร็จ — ${reports.length} รายงาน + index.html + reports.json`);

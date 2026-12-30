@@ -69,3 +69,10 @@ namespace_id = "1003"
 [ratelimits.simple]
 limit = 20           # ดึง OHLC ได้ 20 ครั้ง
 period = 60          # ต่อ 60 วิ ต่อ IP (ปกติ 1 หน้า = 1 ครั้ง + edge cache ช่วยอยู่แล้ว)
+
+[[ratelimits]]
+name = "HIST_LIMITER"
+namespace_id = "1004"
+[ratelimits.simple]
+limit = 60           # ดึงราคาย้อนหลังของหน้าเครื่องมือได้ 60 ครั้ง
+period = 60          # ต่อ 60 วิ ต่อ IP (เปรียบเทียบ 6 ตัว + ค่าเงิน = 7 ครั้ง · นับเฉพาะที่ไม่มีในแคช)

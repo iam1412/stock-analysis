@@ -690,7 +690,7 @@ const PAGE_CSS = `
   .rtab th[aria-sort] button{color:var(--ink)}
   .rtab th[aria-sort=descending] button::after{content:" ▼";font-size:10px}
   .rtab th[aria-sort=ascending] button::after{content:" ▲";font-size:10px}
-  .hubn{margin-top:36px;display:grid;grid-template-columns:repeat(4,1fr);gap:20px 24px;font-size:14px;line-height:1.55}
+  .hubn{margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px 24px;font-size:14px;line-height:1.55}
   .hubn b{display:block;margin-bottom:4px;color:var(--ink)}
   .hubn a{display:block;padding:4px 0;color:var(--ink-2);text-decoration:none}
   .hubn a:hover{color:#1557b0}

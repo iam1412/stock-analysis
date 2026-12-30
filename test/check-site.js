@@ -39,7 +39,8 @@ const CONTAINER_TAGS = ['html', 'head', 'body', 'script', 'style', 'footer', 'sv
 // ---- รายชื่อไฟล์ .html ทั้งหมดใน dist/ ระดับราก + dist/tag/ (ใช้เฉพาะสแกนที่ต้องมองทั้งเว็บ เช่น dead-link/security/structure) ----
 // ★ ไม่ใช่ตัวเดียวกับ coverage check (main ข้อ 1) ซึ่งต้องมองเฉพาะไฟล์ระดับรากเป็น "รายงาน" เท่านั้น —
 //   ห้ามเอาไปแทนที่ fs.readdirSync(DIST) ตรงนั้น ไม่งั้นหน้า tag จะถูกนับเป็นรายงานค้าง (คนละชั้นกับ scan นี้)
-const SUB_DIRS = ['tag', 'group', 'all', 'rank', 'info', 'knowledge'];   // หน้าที่ไม่ใช่รายงาน (ไม่อยู่รากของ dist)
+const SUB_DIRS = ['tag', 'group', 'all', 'rank', 'info', 'knowledge', 'tools'];   // หน้าที่ไม่ใช่รายงาน (ไม่อยู่รากของ dist)
+const NOT_REPORT = new Set(['index.html', 'tools.html']); // หน้ารากที่ไม่ใช่รายงานหุ้น
 function listDistHtmlFiles(distDir) {
   const root = fs.readdirSync(distDir).filter((f) => /\.html$/i.test(f)).map((f) => ({ rel: f, abs: path.join(distDir, f) }));
   const sub = SUB_DIRS.flatMap((d) => {
@@ -59,7 +60,7 @@ function checkSecurityStructure(html, name, isReport) {
     if (!FONT_ALLOW.test(url) && !SITE_ALLOW.test(url)) errors.push(`external resource ไม่อนุญาต: ${url} (อนุญาตเฉพาะ Google Fonts https และโดเมนตัวเอง)`);
   }
   // <script src=…> อนุญาตเฉพาะ bundle TA ของเราเอง (same-origin, ชื่อไฟล์มี hash) — อย่างอื่นถือเป็นความเสี่ยง supply-chain
-  const TA_SCRIPT_SRC = /^\/assets\/ta-[0-9a-f]{8}\.js$/;
+  const TA_SCRIPT_SRC = isReport ? /^\/assets\/ta-[0-9a-f]{8}\.js$/ : /^\/assets\/tools-[0-9a-f]{8}\.js$/;
   for (const m of html.matchAll(/<script[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
     if (!TA_SCRIPT_SRC.test(m[1])) errors.push(`พบ <script src="${m[1]}"> ที่ไม่อนุญาต (เสี่ยง supply-chain) — ห้าม`);
   }
@@ -295,7 +296,7 @@ function checkTagPages(DIST) {
       const lists = [...html.matchAll(/<div class="rwrap slist">([\s\S]*?)<\/div>/g)].map((m) => m[1]).join('');
       for (const m of lists.matchAll(/href="\/([^"\/?#]+)"/g)) { const s = decodeURIComponent(m[1]); if (!inGroup.has(s)) inGroup.set(s, []); inGroup.get(s).push(sym(f)); }
     }
-    for (const f of rootFiles) {
+    for (const f of [...rootFiles].filter((x) => !NOT_REPORT.has(x))) {
       const s = sym(f); if (s.toLowerCase() === 'index') continue;
       const c = T.categoryOf(data.tags[s], vocab), got = inGroup.get(s) || [];
       if (!c) { r.errors.push(`${s}: ไม่มีหมวด (ธีมแรกต้องเป็นธีมธุรกิจ)`); continue; }
@@ -352,7 +353,7 @@ function checkTagPages(DIST) {
   // ว่าเป็น "รายงาน" เทียบกับ reports/*.html ⇒ ถ้าวันหนึ่งหน้า tag ถูกเขียนผิดที่ไปอยู่ราก dist/ แทน dist/tag/
   // coverage check จะฟ้อง "อยู่ใน dist/ แต่ไม่มีต้นฉบับใน reports/ (ไฟล์ค้าง)" ซึ่งอ่านไม่ออกว่าต้นเหตุคือหน้า tag
   // หลุด — เทียบจำนวนตรงนี้ให้ชี้ต้นเหตุตรงจุดแทน
-  const rootHtml = fs.readdirSync(DIST).filter((f) => /\.html$/i.test(f) && f.toLowerCase() !== 'index.html').length;
+  const rootHtml = fs.readdirSync(DIST).filter((f) => /\.html$/i.test(f) && !NOT_REPORT.has(f)).length;
   // v3: reports/<SYM>.json ก็เป็น source เดียวกับ .html (build.js compute แล้ว render ออกมาเป็น dist/<SYM>.html
   // เหมือนกัน) — นับรวม .json ด้วย ไม่งั้นใบ v3 ทำให้ rootHtml > srcCount เพี้ยนไปฟ้องผิดจุด
   const srcCount = fs.readdirSync(path.join(ROOT, 'reports')).filter((f) => /\.(html|json)$/i.test(f)).length;
@@ -546,7 +547,7 @@ function main() {
   const srcSym = (f) => f.replace(/\.(html|json)$/i, '');
   const srcSyms = reportFiles.map(srcSym);
   const srcExtOf = new Map(reportFiles.map((f) => [srcSym(f), srcExt(f)]));
-  const distSyms = fs.readdirSync(DIST).filter((f) => /\.html$/i.test(f) && f.toLowerCase() !== 'index.html').map(sym);
+  const distSyms = fs.readdirSync(DIST).filter((f) => /\.html$/i.test(f) && !NOT_REPORT.has(f)).map(sym);
 
   // ชื่อไฟล์ต้องพิมพ์ใหญ่ + ไม่ซ้ำ (case-insensitive)
   const seen = new Map();
@@ -595,7 +596,7 @@ function main() {
   for (const file of listDistHtmlFiles(DIST).sort((a, b) => a.rel.localeCompare(b.rel))) {
     const html = fs.readFileSync(file.abs, 'utf8');
     const isIndex = file.rel.toLowerCase() === 'index.html';
-    const isReport = !isIndex && !file.rel.includes('/');
+    const isReport = !NOT_REPORT.has(file.rel) && !file.rel.includes('/');
     const ss = checkSecurityStructure(html, file.rel, isReport);
     let rr = { errors: [], warnings: [] };
     if (isReport) {

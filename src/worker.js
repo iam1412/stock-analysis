@@ -21,6 +21,7 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { toYahoo, transformChart, OHLC_CACHE_TTL } from './ohlc.js';
+import { histTicker, histUrl, transformHist, HIST_CACHE_TTL } from './hist.js';
 
 const SYM_RE = /^[A-Z0-9.\-]{1,10}$/;
 const NOT_FOUND = '<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ไม่พบหน้านี้</title><body style="font-family:sans-serif;text-align:center;padding:15vh 20px"><h1>ไม่พบหน้านี้</h1><p><a href="/">กลับไปหน้ารวมหุ้น</a></p></body></html>';
@@ -76,9 +77,9 @@ async function knownSymbols(env, url) {
   try {
     const res = await env.ASSETS.fetch(new URL('/reports.json', url).toString());
     const list = await res.json();
-    KNOWN = new Set(list.map((r) => String(r.symbol).toUpperCase()));
+    KNOWN = new Map(list.map((r) => [String(r.symbol).toUpperCase(), (r.metrics && r.metrics.market) || 'US']));
   } catch {
-    if (!KNOWN) KNOWN = new Set(); // อ่านไม่ได้ครั้งแรก → ไม่ตรวจ whitelist (regex ยังกันอยู่); มีของเก่า = ใช้ stale ต่อ
+    if (!KNOWN) KNOWN = new Map(); // อ่านไม่ได้ครั้งแรก → ไม่ตรวจ whitelist (regex ยังกันอยู่); มีของเก่า = ใช้ stale ต่อ
   }
   return KNOWN;
 }
@@ -259,6 +260,37 @@ export default {
         return res;
       } catch (e) {
         // Yahoo ล่ม → ไม่มีอะไรเสิร์ฟ (edge cache หมดแล้ว) → 503 ให้ client อยู่กับ SVG เดิม
+        return json({ error: 'upstream unavailable' }, { status: 503 });
+      }
+    }
+
+    // GET /api/hist/<SYM|~ASSET> — ราคาปิดรายสัปดาห์ตั้งแต่เข้าตลาด + ปันผล สำหรับหน้า /tools/*
+    const mHist = p.match(/^\/api\/hist\/([^/]+)$/);
+    if (request.method === 'GET' && mHist) {
+      let id;
+      try { id = decodeURIComponent(mHist[1]).toUpperCase(); } catch { return json({ error: 'bad symbol' }, { status: 400 }); }
+      let market = null;
+      if (id[0] !== '~') {
+        const v = await validSym(mHist[1], env, url);
+        if (v.err) return v.err;
+        market = (await knownSymbols(env, url)).get(v.sym);
+        if (!market) return json({ error: 'symbol list unavailable' }, { status: 503 }); // ไม่รู้ตลาด = เลือก ticker ไม่ได้ ห้ามเดา
+      }
+      const ticker = histTicker(id, market);
+      if (!ticker) return json({ error: 'unknown symbol' }, { status: 404 });
+      const cacheKey = new Request(new URL(`/api/hist/${encodeURIComponent(id)}`, url).toString());
+      const cache = caches.default;
+      const hit = await cache.match(cacheKey);
+      if (hit) return hit;
+      const { success } = await env.HIST_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || '' });
+      if (!success) return json({ error: 'rate limited' }, { status: 429 });
+      try {
+        const y = await fetch(histUrl(ticker, Math.floor(Date.now() / 1000)), { headers: { 'User-Agent': 'Mozilla/5.0 (stock-ai chart)' }, signal: AbortSignal.timeout(8000) });
+        if (!y.ok) throw new Error('yahoo ' + y.status);
+        const res = json({ id, ...transformHist(await y.json()) }, { cache: `public, max-age=3600, s-maxage=${HIST_CACHE_TTL}` });
+        ctx.waitUntil(cache.put(cacheKey, res.clone()));
+        return res;
+      } catch (e) {
         return json({ error: 'upstream unavailable' }, { status: 503 });
       }
     }
