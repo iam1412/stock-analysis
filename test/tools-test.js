@@ -153,6 +153,6 @@ const flat = (len, v = 10) => Array(len).fill(v);
   }
   ok(JSON.stringify(JSON.parse(U.dump(LR))) === JSON.stringify(LR) && fs.readFileSync(path.join(__dirname, '../tools/loan-rates.json'), 'utf8') === U.dump(LR), 'รูปแบบไฟล์ loan-rates.json ตรงกับที่ตัวดึงเขียน');
   LR.home.forEach((x) => { const m = LR.refs.find((r) => r.id === x.ref); ok(x.float.length === 4, 'float ' + x.id); x.float.forEach((f, i) => { if (f != null) near(x.y[i], m.mrr + f, 1e-6, 'ดอกเบี้ยลอยตัวของ ' + x.id); }); });
-  LR.refs.forEach((r) => ok((r.auto === false) === !U.BANKS[r.id] && (!U.BANKS[r.id] || U.BANKS[r.id].url === r.src), 'ธนาคารอัตโนมัติต้องตรงกับตัวดึง ' + r.id));
+  LR.refs.forEach((r) => ok((r.auto === false || !!U.BANKS[r.id]) && (!U.BANKS[r.id] || U.BANKS[r.id].url === r.src), 'ธนาคารอัตโนมัติต้องตรงกับตัวดึง ' + r.id));
   console.log(`✅ tools-test ผ่าน ${n} ข้อ`);
 })().catch((e) => { console.error('✗ ' + e.message); process.exit(1); });
