@@ -24,7 +24,14 @@ import { toYahoo, transformChart, OHLC_CACHE_TTL } from './ohlc.js';
 import { histTicker, histUrl, transformHist, HIST_CACHE_TTL } from './hist.js';
 
 const SYM_RE = /^[A-Z0-9.\-]{1,10}$/;
-const NOT_FOUND = '<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ไม่พบหน้านี้</title><body style="font-family:sans-serif;text-align:center;padding:15vh 20px"><h1>ไม่พบหน้านี้</h1><p><a href="/">กลับไปหน้ารวมหุ้น</a></p></body></html>';
+const NOT_FOUND = `<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ไม่พบหน้านี้ | กาวหุ้น</title>
+<style>*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:#eef1f5;color:#fff;min-height:100vh;display:grid;place-items:center;padding:20px;line-height:1.6}
+main{width:min(100%,640px);padding:28px 26px 34px;border-radius:26px;text-align:center;background:linear-gradient(135deg,#12141a 0%,#1a2233 52%,#27354f 100%)}
+img{display:block;width:min(100%,420px);height:auto;margin:0 auto 8px;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
+h1{font-size:28px}p{color:#cfd6e2;margin:6px 0 20px}nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:99px;background:#33415c}a:first-child{background:#fff;color:#13151b;font-weight:600}</style>
+<main><img src="/static/img/site/notfound-v1.webp" alt="" width="900" height="600"><h1>ไม่พบหน้านี้</h1><p>ลิงก์อาจพิมพ์ผิด หรือหน้านี้ถูกย้ายไปแล้ว</p>
+<nav><a href="/">ค้นหาหุ้น</a><a href="/all/tags">หุ้นตามธีม</a><a href="/tools">เครื่องมือการเงิน</a><a href="/info/knowledge">คลังความรู้</a></nav></main></html>`;
 const VOTES = new Set(['none', 'like', 'dislike']);
 let KNOWN = null, KNOWN_AT = 0; // cache รายชื่อ symbol (ต่อ isolate) + เวลาโหลด — refresh ตาม TTL กัน symbol ใหม่ 404 จน isolate รีไซเคิล
 const KNOWN_TTL_MS = 300000;    // 5 นาที

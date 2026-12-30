@@ -598,6 +598,7 @@ function main() {
     const isIndex = file.rel.toLowerCase() === 'index.html';
     const isReport = !NOT_REPORT.has(file.rel) && !file.rel.includes('/');
     const ss = checkSecurityStructure(html, file.rel, isReport);
+    for (const p of new Set(html.match(/\/static\/img\/[\w\/-]+\.webp/g) || [])) if (!fs.existsSync(path.join(DIST, p))) ss.errors.push(`ไม่มีไฟล์รูป ${p}`);
     let rr = { errors: [], warnings: [] };
     if (isReport) {
       rr = checkRender(html, file.rel);

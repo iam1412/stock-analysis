@@ -7,6 +7,7 @@
  * หน้าทั้งหมดอยู่ในโฟลเดอร์ย่อย (all/ group/ rank/ info/ tag/) ห้ามวางราก dist เพราะ check-site มองรากเป็น "รายงาน"
  */
 
+const ART = require('./art.js');
 const BRAND = 'กาวหุ้น';
 const TAG_INDEX_MIN = 4;   // แท็กที่มีรายงานน้อยกว่านี้ = หน้าบาง ⇒ noindex + ไม่เข้า sitemap (ครบเมื่อไรกลับเข้าเอง)
 const RANK_SIZE = 30;
@@ -259,7 +260,7 @@ function rankPages(reports) {
     const items = reports.filter((r) => !r.deal && r.metrics && r.metrics.market === mk && rankVal(r, d.metric) != null && rankVal(r, d.metric) > d.min && (!d.pass || d.pass(r, mk, d)))
       .sort((a, b) => ((d.asc ? -1 : 1) * (rankVal(b, d.metric) - rankVal(a, d.metric))) || (a.symbol < b.symbol ? -1 : 1)).slice(0, RANK_SIZE);
     if (items.length < 5) continue;
-    out.push({ dir: 'rank', slug: `${MK[mk].slug}-${d.key}`, href: `/rank/${MK[mk].slug}-${d.key}`, label: d.short(MK[mk].name), title: d.title(MK[mk].name, items.length), lead: typeof d.lead === 'function' ? d.lead(mk, d) : d.lead, note: d.note, metric: d.metric, read: d.read, items });
+    out.push({ dir: 'rank', slug: `${MK[mk].slug}-${d.key}`, href: `/rank/${MK[mk].slug}-${d.key}`, ...ART.headIcon('rank', d.key), label: d.short(MK[mk].name), title: d.title(MK[mk].name, items.length), lead: typeof d.lead === 'function' ? d.lead(mk, d) : d.lead, note: d.note, metric: d.metric, read: d.read, items });
   }
   return out;
 }
@@ -555,6 +556,8 @@ const ABOUT_CSS = `
   .doc .gcl{padding:0;max-width:none}
   .doc .gcl li{margin:0}
   .doc .gcl a{background:rgba(21,87,176,.07);box-shadow:none}
+  .doc .gcl img{display:block;margin-bottom:8px;mix-blend-mode:multiply}
+  @media(min-width:561px){.doc .gcl{grid-template-columns:1fr 1fr}.doc .gcl a{position:relative;padding-left:88px}.doc .gcl img{position:absolute;left:18px;top:15px;margin:0}}
   .sprd{width:100%;border-collapse:collapse;margin:8px 0 10px;font-size:15px;line-height:1.4}
   .sprd th{text-align:left;font-weight:500;color:var(--ink-2);padding:6px 16px 6px 0}
   .sprd thead th{font-size:14px;font-weight:600;color:var(--muted)}
@@ -573,17 +576,17 @@ function infoPages({ total, th, us, email, cats, themes }) {
       dir: 'info', slug: 'about', href: '/info/about', label: `เกี่ยวกับ${BRAND}`, title: `เกี่ยวกับ${BRAND}`,
       desc: `${BRAND}รวมรายงานประเมินมูลค่าหุ้นไทยและสหรัฐ ${total} ตัว อ่านที่มาของข้อมูล วิธีทำรายงาน ส่วนที่ใช้ AI และข้อจำกัดที่ควรรู้`,
       lead: 'เว็บรวมรายงานที่ตอบคำถามเดียวกันทุกหน้า: หุ้นตัวนี้ควรมีมูลค่าเท่าไร และราคาตอนนี้ถูกหรือแพง',
-      style: ABOUT_CSS,
+      style: ABOUT_CSS, ...ART.hero('about'),
       body: `<dl class="abn"><div><dt>รายงานหุ้น</dt><dd>${total}</dd></div><div><dt><a href="/all/th">หุ้นไทย</a></dt><dd>${th}</dd></div><div><dt><a href="/all/us">หุ้นสหรัฐ</a></dt><dd>${us}</dd></div><div><dt><a href="/all/tags">หมวดธุรกิจ</a></dt><dd>${cats}</dd></div><div><dt><a href="/all/tags">ธีมหุ้น</a></dt><dd>${themes}</dd></div></dl>
 <h2>ทำเว็บนี้ขึ้นมาเพื่ออะไร</h2>
 <p>ราคาหุ้นหาดูได้ทุกที่ แต่คำถามที่ตอบยากกว่าคือราคานั้นคุ้มกับสิ่งที่ได้หรือไม่ คำตอบต้องอ่านงบหลายปี เลือกวิธีประเมินให้เหมาะกับธุรกิจ แล้วคิดเลขเอง ซึ่งใช้เวลามากถ้าต้องทำทีละตัว</p>
 <p>${BRAND}ทำขั้นตอนนั้นไว้ให้ก่อน แล้ววางผลในรูปแบบเดียวกันทุกหน้า คุณจึงเทียบหุ้นไทยกับหุ้นสหรัฐ หรือหุ้นธนาคารกับหุ้นค้าปลีกได้ และเห็นว่าตัวเลขแต่ละตัวมาจากสมมติฐานอะไร อ่านได้ทุกหน้าโดยไม่ต้องสมัครสมาชิก</p>
 <h2>เริ่มจากตรงไหนดี</h2>
 <ul class="gcl">
-<li><a href="/PTT"><b>มีหุ้นในใจแล้ว</b>เปิดรายงานของตัวนั้นได้เลย ดูตัวอย่างที่ PTT</a></li>
-<li><a href="/rank/th-undervalued"><b>อยากได้ไอเดีย</b>ดูหน้าจัดอันดับ เช่น หุ้นไทยที่ราคาต่ำกว่ามูลค่า</a></li>
-<li><a href="/all/tags"><b>สนใจเป็นกลุ่ม</b>เลือกหมวดธุรกิจ แล้วเทียบหุ้นที่ทำธุรกิจคล้ายกัน</a></li>
-<li><a href="/info/knowledge"><b>ยังอ่านตัวเลขไม่คล่อง</b>คลังความรู้สอนอ่านงบและประเมินหุ้นทีละขั้น</a></li>
+<li><a href="/PTT">${ART.icon('site', 'start-stock', 56)}<b>มีหุ้นในใจแล้ว</b>เปิดรายงานของตัวนั้นได้เลย ดูตัวอย่างที่ PTT</a></li>
+<li><a href="/rank/th-undervalued">${ART.icon('site', 'start-idea', 56)}<b>อยากได้ไอเดีย</b>ดูหน้าจัดอันดับ เช่น หุ้นไทยที่ราคาต่ำกว่ามูลค่า</a></li>
+<li><a href="/all/tags">${ART.icon('site', 'start-group', 56)}<b>สนใจเป็นกลุ่ม</b>เลือกหมวดธุรกิจ แล้วเทียบหุ้นที่ทำธุรกิจคล้ายกัน</a></li>
+<li><a href="/info/knowledge">${ART.icon('site', 'start-learn', 56)}<b>ยังอ่านตัวเลขไม่คล่อง</b>คลังความรู้สอนอ่านงบและประเมินหุ้นทีละขั้น</a></li>
 </ul>
 <h2>อ่านรายงานหนึ่งหน้าอย่างไร</h2>
 <ol>
@@ -594,7 +597,7 @@ function infoPages({ total, th, us, email, cats, themes }) {
 <li><b>ลองใส่ราคาของคุณเอง</b> ในเครื่องคิดเลขส่วนเผื่อ ถ้าคุณมองมูลค่าต่างจากเรา ให้เชื่อเหตุผลมากกว่าตัวเลข</li>
 </ol>
 <h2>รายงานหนึ่งฉบับทำขึ้นอย่างไร</h2>
-<ol class="msteps four"><li><div><i>1</i><b>รวบรวมข้อมูล</b><span>งบ คำอธิบายของผู้บริหาร และราคา</span></div></li><li><div><i>2</i><b>เทียบแหล่ง</b><span>ราคาและกำไรอย่างน้อย 2 แหล่ง</span></div></li><li><div><i>3</i><b>วิเคราะห์</b><span>อย่างน้อย 2 วิธีที่เหมาะกับธุรกิจ</span></div></li><li><div><i>4</i><b>ตรวจ</b><span>ตัวเลขขัดกันเองจะไม่ขึ้นเว็บ</span></div></li></ol>
+<ol class="msteps four"><li><div>${ART.icon('site', 'step-gather', 48)}<i>1</i><b>รวบรวมข้อมูล</b><span>งบ คำอธิบายของผู้บริหาร และราคา</span></div></li><li><div>${ART.icon('site', 'step-compare', 48)}<i>2</i><b>เทียบแหล่ง</b><span>ราคาและกำไรอย่างน้อย 2 แหล่ง</span></div></li><li><div>${ART.icon('site', 'step-analyse', 48)}<i>3</i><b>วิเคราะห์</b><span>อย่างน้อย 2 วิธีที่เหมาะกับธุรกิจ</span></div></li><li><div>${ART.icon('site', 'step-check', 48)}<i>4</i><b>ตรวจ</b><span>ตัวเลขขัดกันเองจะไม่ขึ้นเว็บ</span></div></li></ol>
 ${factList([
   ['แหล่งข้อมูล', 'งบการเงิน ตลาดหลักทรัพย์ และผู้ให้บริการข้อมูล เช่น StockAnalysis.com และ Yahoo Finance แหล่งที่ใช้จริงเขียนไว้ในรายงานแต่ละหน้า'],
   ['ถ้าแหล่งไม่ตรงกัน', 'ราคาที่ต่างกันเกิน 5% ต้องหาแหล่งที่สามก่อนทำต่อ'],
@@ -660,8 +663,7 @@ ${p.body}
 </html>
 `;
 }
-const PAGE_CSS = `
-  .tlist a:hover,.rtab a:hover{color:#1557b0}
+const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{color:#1557b0}
   .tlist{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:22px}
   .tlist a{display:block;height:100%;background:var(--card);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);color:var(--ink-2);text-decoration:none;font-size:13.5px;line-height:1.55}
   .tlist b{display:block;color:var(--ink);font-size:15px}
@@ -681,6 +683,7 @@ const PAGE_CSS = `
   .lfind p{margin:6px 0 0;font-size:14px;color:var(--ink-2)}
   .lfind p:empty{display:none}
   .jump{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:14px;line-height:1.5}
+  .jump img{vertical-align:-6px;margin-right:5px;mix-blend-mode:multiply}
   .jump a{color:#1557b0;text-decoration:none;padding:4px 0}
   .jump a:hover{text-decoration:underline}
   .gsec{scroll-margin-top:14px}
