@@ -123,6 +123,20 @@ const flat = (len, v = 10) => Array(len).fill(v);
   LR.refs.forEach((x) => ok(x.mrr > 3 && x.mrr < 12 && iso.test(x.from) && /^https:\/\//.test(x.src), 'MRR ' + x.id));
   LR.home.forEach((x) => { const m = LR.refs.find((r) => r.id === x.ref), sp = /^MRR (ลบ|บวก) ([\d.]+)%$/.exec(x.after || ''); ok(x.y.length === 4 && x.y.every((v) => v > 0 && v < 15) && iso.test(x.checked) && /^https:\/\//.test(x.src) && x.use.length, 'แพ็กเกจ ' + x.id); if (sp) near(x.y[3], m.mrr + (sp[1] === 'ลบ' ? -1 : 1) * sp[2], 1e-6, 'อัตราหลังปีที่ 3 ของ ' + x.id); });
 
+  // เงินในชีวิตประจำวัน: เทียบเลขที่คิดมือได้
+  near(G.fundFee({ now: 100, monthly: 0, years: 10, ret: 7, fee: 0 }).end, 100 * 1.07 ** 10, 1e-9, 'กองทุนไม่มีค่าธรรมเนียม'); near(G.fundFee({ now: 100, monthly: 0, years: 2, ret: 10, fee: 1, front: 2 }).end, 98 * (1.1 * 0.99) ** 2, 1e-9, 'ค่าธรรมเนียมรายปีและค่าซื้อ');
+  near(G.termDeposit({ now: 1e5, rate: 1.5, term: 12, years: 1, tax: 15 }).end, 101275, 1e-6, 'ฝากประจำ 1 ปี'); near(G.termDeposit({ now: 1e5, rate: 4, term: 3, years: 1, tax: 0 }).end, 1e5 * 1.01 ** 4, 1e-6, 'ทบทุก 3 เดือน'); near(G.monthlyDeposit({ monthly: 1000, rate: 12, years: 1, tax: 0 }).end, 12780, 1e-6, 'ฝากทุกเดือน 12+11+…+1 เดือน');
+  near(G.bondPrice(4, 6, 2, 4), 100, 1e-9, 'ดอกเบี้ยเท่าตลาด = ราคาหน้าตั๋ว'); near(G.bondPrice(0, 2, 1, 10), 100 / 1.21, 1e-9, 'ไม่มีดอกเบี้ย'); near(G.bondYield(G.bondPrice(3, 20, 2, 5.5), 3, 20, 2), 5.5, 1e-6, 'ราคาแปลงกลับเป็นผลตอบแทน');
+  const tdx = { qty: 1000, buy: 30, fee: 0.16, min: 0, vat: 7 }; near(G.tradeNet(tdx, 33), 2892.144, 1e-6, 'กำไรสุทธิซื้อขาย'); near(G.tradeNet(tdx, G.tradeAt(tdx, 0)), 0, 1e-4, 'ราคาคุ้มทุน'); near(G.tradeCost(2000, { fee: 0.16, min: 50, vat: 7 }), 53.5, 1e-9, 'ค่านายหน้าขั้นต่ำ');
+  near(G.needNow(1000, 10, 3, 3), 10000, 1e-6, 'โตเท่าเงินเฟ้อ'); ok(G.needNow(1000, 10, 5, 2) < 10000, 'โตกว่าเงินเฟ้อใช้เงินน้อยลง'); const pf = G.provident({ salary: 100, raise: 10, e: 5, c: 3, years: 2, ret: 0, now: 50 }); near(pf.end, 50 + 96 + 105.6, 1e-9, 'กองทุนสำรองเลี้ยงชีพ'); near(pf.co, 36 + 39.6, 1e-9, 'ส่วนนายจ้าง');
+  near(G.carCost({ price: 100, resale: 40, insure: 5, care: 1, run: 0.5 }, 10, 2), 82, 1e-9, 'ต้นทุนรถ');
+  const X = require('../tools/tax-rules.json'); near(G.tax(431000, X.tax.brackets).tax, 20600, 1e-9, 'เงินเดือน 50,000 ลดหย่อนพื้นฐาน'); near(G.tax(6e6, X.tax.brackets).tax, 1265000 + 350000, 1e-6, 'ครบทุกขั้น');
+  assert.deepStrictEqual([3, 4, 11, 12, 35, 36, 71, 72, 119, 120, 239, 240, 500].map((m) => G.severanceDays(m, X.severance.steps)), [0, 30, 30, 90, 90, 180, 180, 240, 240, 300, 300, 400, 400]); n++;
+  const tq = { price: 3e6, appraised: 2.5e6, loan: 2.7e6, years: 4 }, tz = G.transferCost(tq, X.transfer); near(tz.fee, 50000, 1e-9, 'ค่าโอน'); near(tz.mortgage, 27000, 1e-9, 'จดจำนอง'); near(tz.sbt, 99000, 1e-6, 'ภาษีธุรกิจเฉพาะ'); near(tz.wht, 36250, 1e-6, 'หัก ณ ที่จ่าย 2.5 ล้าน ถือ 4 ปี');
+  ok(tz.stamp === 0 && G.transferCost({ ...tq, years: 6 }, X.transfer).stamp === 15000 && G.transferCost({ ...tq, resident: true }, X.transfer).sbt === 0 && G.transferCost({ ...tq, gift: true }, X.transfer).ded === 50, 'ยกเว้นภาษีธุรกิจเฉพาะ'); ok(G.transferCost({ ...tq, loan: 5e7 }, X.transfer).mortgage === 200000, 'เพดานค่าจดจำนอง');
+  const TP = require('../tools/tool-pages.js'), uiSrc = fs.readFileSync(path.join(__dirname, '../_template/tools/ui.js'), 'utf8'); ok(new Set(TP.TOOLS.map((t) => t.slug)).size === TP.TOOLS.length, 'slug ซ้ำ');
+  TP.TOOLS.forEach((t) => { const ks = [...t.form.matchAll(/ id="f-([a-z0-9]+)"/g)].map((m) => m[1]); ok(new Set(ks).size === ks.length, 'ช่องซ้ำใน ' + t.slug); ok(uiSrc.includes(`T.${t.slug} = function`), 'ไม่มีหน้าจอของ ' + t.slug); t.try.forEach(([, q]) => new URLSearchParams(q).forEach((v, k) => ok(t.form.includes(`data-k="${k}"`), `ตัวอย่างของ ${t.slug} อ้างช่อง ${k} ที่ไม่มี`))); });
+
   // hist.js
   const H = await import('../src/hist.js'), mon = Date.UTC(2024, 0, 1) / 1000, off = 25200;
   ok(H.weekOf(mon) === G.weekOfDate('2024-01-01'), 'เลขสัปดาห์ฝั่ง worker ตรงกับหน้าเว็บ');

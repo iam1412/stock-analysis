@@ -9,6 +9,7 @@
  */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const RATES = require('./loan-rates.json');
+const RULES = require('./tax-rules.json');
 const ART = require('./art.js');
 const HUB = { href: '/tools', label: 'เครื่องมือทางการเงิน' };
 
@@ -135,8 +136,11 @@ const TOOLS = [
 <p>วิธีคิดขนาดการซื้อเริ่มจากเงินที่ยอมเสียได้ หารด้วยขาดทุนต่อหุ้นถ้าราคาลงถึงจุดตัดขาดทุน หุ้นที่ต้องเผื่อห่างจึงควรซื้อน้อยลงโดยอัตโนมัติ ราคาจริงอาจเปิดกระโดดต่ำกว่าจุดที่ตั้งไว้ ขาดทุนจริงจึงอาจมากกว่าที่คำนวณ</p>`,
   },
   ...require('./loan-tools.js')({ num, sel, seg, more, card, esc }, RATES),
+  ...require('./money-tools.js')({ num, sel, seg, more, card }, RULES),
 ].map((t) => ({ ...t, href: '/tools/' + t.slug }));
-const GROUPS = [['ย้อนดูอดีต', 'g1', 'ใช้ราคาจริงย้อนหลัง รวมปันผลและค่าเงิน'], ['ก่อนซื้อหุ้น', 'g4', 'เช็กราคาและจำนวนก่อนกดซื้อ'], ['บ้าน รถ และหนี้', 'g3', 'ค่างวด ดอกเบี้ย และทางเลือกที่เสียน้อยที่สุด'], ['วางแผนข้างหน้า', 'g2', 'ออม เกษียณ และรายได้จากปันผล']];
+// ลิงก์ท้ายหน้าอื่นทั้งเว็บ: เฉพาะตัวหลัก ครบทุกตัวอยู่ที่ /tools
+const NAV = ['dca', 'compare', 'expect', 'home', 'refinance', 'car', 'tax', 'budget', 'goal', 'retire', 'dividend'].map((s) => TOOLS.find((t) => t.slug === s));
+const GROUPS = [['ย้อนดูอดีต', 'g1', 'ใช้ราคาจริงย้อนหลัง รวมปันผลและค่าเงิน'], ['ก่อนซื้อหุ้น', 'g4', 'เช็กราคาและจำนวนก่อนกดซื้อ'], ['บ้าน รถ และหนี้', 'g3', 'ค่างวด ดอกเบี้ย และทางเลือกที่เสียน้อยที่สุด'], ['เงินรายเดือนและเงินออม', 'g5', 'งบ เงินสำรอง เงินฝาก และความคุ้มครอง'], ['วางแผนข้างหน้า', 'g2', 'ออม เกษียณ และผลของเวลา']];
 const toneOf = (t) => GROUPS.find((g) => g[0] === t.group)[1];
 const icon = (t, n) => ART.icon('tools', t.slug, n);
 
@@ -166,15 +170,15 @@ ${NOTE}
     </article>
     <section class="gsec"><h2>เครื่องมืออื่น</h2>
     <ul class="tcs">${others.map(tcard).join('')}</ul></section>
-    <script>window.__GT_ASSETS__=${JSON.stringify(assets).replace(/</g, '\\u003c')}${t.rates ? `;window.__GT_RATES__=${JSON.stringify(RATES).replace(/</g, '\\u003c')}` : ''}</script>
+    <script>window.__GT_ASSETS__=${JSON.stringify(assets).replace(/</g, '\\u003c')}${t.rates || t.rules ? `;window.__GT_RATES__=${JSON.stringify(t.rules ? RULES : RATES).replace(/</g, '\\u003c')}` : ''}</script>
     <script src="/${asset}" defer></script>`,
   };
 }
-const PICKS = [['ANT เทียบ NVDA และ S&amp;P 500', '/tools/compare?s=ANT,NVDA,MSFT,~SPX&amp;p=max'], ['ผ่อนบ้าน 3 ล้าน', '/tools/home'], ['DCA บิตคอยน์ 5 ปี', '/tools/dca?s=~BTC,~SPX,~GOLD&amp;f=week&amp;m=1000&amp;p=5'], ['ANT รายได้ต้องโตเท่าไร', '/tools/expect?s=ANT'], ['ปลดหนี้บัตรเครดิต', '/tools/debt'], ['เกษียณมี 8 ล้านพอไหม', '/tools/retire']];
+const PICKS = [['ANT เทียบ NVDA และ S&amp;P 500', '/tools/compare?s=ANT,NVDA,MSFT,~SPX&amp;p=max'], ['ผ่อนบ้าน 3 ล้าน', '/tools/home'], ['DCA บิตคอยน์ 5 ปี', '/tools/dca?s=~BTC,~SPX,~GOLD&amp;f=week&amp;m=1000&amp;p=5'], ['ANT รายได้ต้องโตเท่าไร', '/tools/expect?s=ANT'], ['ปลดหนี้บัตรเครดิต', '/tools/debt'], ['ภาษีเงินเดือน 50,000', '/tools/tax'], ['เกษียณมี 8 ล้านพอไหม', '/tools/retire']];
 function hubPage() {
   return {
     ...HUB, h1: HUB.label, title: 'เครื่องมือทางการเงิน จำลอง DCA ผ่อนบ้าน ผ่อนรถ และวางแผนเกษียณ', style: CSS, ...ART.headHero(ART.src('tools', 'hero'), 534),
-    desc: `เครื่องมือการเงินฟรี ${TOOLS.length} ตัว จำลอง DCA เปรียบเทียบหุ้น บิตคอยน์ ทองคำ คำนวณผ่อนบ้าน รีไฟแนนซ์ ผ่อนรถ ปลดหนี้ ปันผล และวางแผนเกษียณ`,
+    desc: `เครื่องมือการเงินฟรี ${TOOLS.length} ตัว จำลอง DCA เปรียบเทียบหุ้น บิตคอยน์ ทองคำ คำนวณผ่อนบ้าน รีไฟแนนซ์ ผ่อนรถ ปลดหนี้ ภาษีเงินได้ เงินฝาก และวางแผนเกษียณ`,
     lead: `${TOOLS.length} เครื่องมือสำหรับลงทุน ผ่อนบ้าน ผ่อนรถ และวางแผนเงิน ปรับตัวเลขแล้วเห็นผลทันที ส่งลิงก์ผลให้คนอื่นเปิดต่อได้`,
     body: `    <div class="ttry thub"><span>ลองเลย</span>${PICKS.map(([n, h]) => `<a rel="nofollow" href="${h}">${n}</a>`).join('')}</div>\n` + GROUPS.map(([g, c, d]) => `    <section class="gsec"><h2>${g}</h2><p>${d}</p>
     <ul class="tcs">${TOOLS.filter((t) => t.group === g).map(tcard).join('')}</ul></section>`).join('\n') + `\n    <p class="rnote">ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อ ขาย หรือกู้ ผลในอดีตไม่ได้รับประกันอนาคต</p>`,
@@ -274,7 +278,7 @@ const CSS = `
   .gt .up{color:#137333}.gt .dn{color:#b3261e}
   .tbody>p,.slot>p{margin-top:10px;max-width:72ch}
   .tdoc{margin-top:26px}
-  .g1{--ac:#1557b0;--tint:#e8effa}.g2{--ac:#137333;--tint:#e4f3e8}.g3{--ac:#a04f00;--tint:#fdf0df}.g4{--ac:#5b57c7;--tint:#eeedfb}
+  .g1{--ac:#1557b0;--tint:#e8effa}.g2{--ac:#137333;--tint:#e4f3e8}.g3{--ac:#a04f00;--tint:#fdf0df}.g4{--ac:#5b57c7;--tint:#eeedfb}.g5{--ac:#0b6b76;--tint:#e0f3f5}
   .tnav{display:flex;gap:6px;margin:8px -8px -8px;padding:8px;overflow-x:auto;scrollbar-width:none}
   .tnav::-webkit-scrollbar{display:none}
   .tnav a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px 6px 10px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);color:var(--ink-2);font-size:14px;text-decoration:none}
@@ -338,4 +342,4 @@ const CSS = `
   @media(max-width:480px){.tform,.tcard{padding:16px}.gt .thead{padding:18px 16px}.tsc{margin:0 -16px;padding:0 16px}.thead p{font-size:17px}.thead dd{font-size:18px}.thead dl{grid-template-columns:1fr 1fr}.thead dl>div{padding:10px 12px}.tt2{font-size:14px}.tt2 th,.tt2 td{padding:9px 7px}}
 `;
 
-module.exports = { HUB, TOOLS, RATES, HIST, toolPage, hubPage, stockData, reportLinks, CSS };
+module.exports = { HUB, TOOLS, NAV, RATES, HIST, toolPage, hubPage, stockData, reportLinks, CSS };
