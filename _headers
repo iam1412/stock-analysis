@@ -20,6 +20,10 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
+# รูปที่มีเลขรุ่นในชื่อไฟล์ (-v1) — แก้รูป = เปลี่ยนเลขรุ่น → immutable ได้ (ห้ามครอบ /static/* เพราะ og.png ใช้ชื่อเดิม)
+/static/img/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # รูปแชร์ต่อหุ้น — เนื้อหาเปลี่ยนเฉพาะเมื่อเปลี่ยนสีหรือหมวด
 /og/*
   Cache-Control: public, max-age=86400

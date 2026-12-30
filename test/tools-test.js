@@ -94,6 +94,35 @@ const flat = (len, v = 10) => Array(len).fill(v);
   near(G.average({ qty: 100, avg: 10, addQty: 100, addPx: 6 }).avg, 8, 1e-9, 'ถัวเฉลี่ย'); near(G.addToReach({ qty: 100, avg: 10, addPx: 6 }, 8), 100, 1e-9, 'หาจำนวนถึงเป้า'); ok(isNaN(G.addToReach({ qty: 100, avg: 10, addPx: 6 }, 5)), 'เป้าต่ำกว่าราคา = ทำไม่ได้');
   const sz = G.sizing({ capital: 100000, risk: 1, entry: 10, stop: 9, target: 13, lot: 100 }); ok(sz.qty === 1000, 'เสี่ยง 1%'); near(sz.reward, 3, 1e-9, 'กำไรต่อความเสี่ยง'); ok(G.sizing({ capital: 1, risk: 1, entry: 10, stop: 11 }) === null, 'stop สูงกว่าราคาซื้อ');
 
+  // เงินกู้: เทียบสูตรปิด งวดมาตรฐาน 1 ล้าน 6% 30 ปี = 5,995.51
+  near(G.pmt(1e6, 6, 360), 5995.505, 0.001, 'ค่างวดมาตรฐาน'); near(G.pmt(1200, 0, 12), 100, 1e-9, 'ดอกเบี้ย 0%'); near(G.loanFor(G.pmt(1e6, 6, 360), 6, 360), 1e6, 1e-4, 'กู้ได้เท่าไร');
+  let am = G.amort({ P: 1e6, n: 360, rates: [6] }); near(am.paid - am.interest, 1e6, 0.01, 'เงินต้นรวมครบ'); near(am.paid, 5995.505 * 360, 0.5, 'จ่ายรวม'); ok(am.months === 360 && am.bal[360] === 0, 'หมดตรงงวด');
+  am = G.amort({ P: 3e6, n: 360, rates: [2, 3, 4, 6] }); near(am.paid - am.interest, 3e6, 0.01, 'ดอกเบี้ยขั้นบันไดเงินต้นครบ'); near(am.pay[0], G.pmt(3e6, 2, 360), 1e-6, 'งวดปีแรก'); near(am.pay[36], G.pmt(am.bal[36], 6, 324), 1e-6, 'งวดหลังปีที่ 3 คิดจากหนี้ที่เหลือ'); ok(am.months === 360, 'ครบสัญญา');
+  const ex = G.amort({ P: 3e6, n: 360, rates: [2, 3, 4, 6], extra: 5000 }); ok(ex.months < 260 && ex.interest < am.interest, 'โปะแล้วหมดเร็ว'); near(ex.pay[40], am.pay[40] + 5000, 1e-6, 'โปะไม่ลดค่างวดขั้นต่ำ'); near(ex.paid - ex.interest, 3e6, 0.01, 'โปะแล้วเงินต้นครบ');
+  ok(G.amort({ P: 1000, n: 12, rates: [0], lump: 500 }).months === 12 && G.amort({ P: 2400, n: 24, rates: [0], lump: 1200 }).months === 12, 'โปะปีละครั้ง');
+  // รีไฟแนนซ์: ดอกเท่าเดิม = เสียค่าใช้จ่ายเปล่า · ดอกต่ำกว่า = มีจุดคุ้ม
+  const od = { P: 2e6, n: 240, rates: [6] }; let rf = G.refinance(od, od, 1e4); near(rf.at(240), -1e4, 1e-6, 'รีไฟแนนซ์ดอกเท่าเดิม'); ok(rf.even === 0, 'ไม่มีจุดคุ้ม');
+  rf = G.refinance(od, { ...od, rates: [3] }, 25000); ok(rf.even >= 5 && rf.even <= 6, `คุ้มราวเดือนที่ 5-6 (${rf.even})`); near(rf.at(240), rf.old.interest - rf.neu.interest - 25000, 1e-6, 'ประหยัดรวม');
+  // เช่าซื้อ: flat 3% 60 งวด ≈ 5.64% ลดต้นลดดอก
+  const fp = G.flatPay(6e5, 3, 60); near(fp, 11500, 1e-9, 'ค่างวด flat'); near(G.effRate(6e5, fp, 60), 5.64, 0.02, 'flat เป็นอัตราจริง'); near(G.effRate(6e5, 1e4, 60), 0, 1e-9, 'ดอก 0%');
+  const ce = G.closeEarly(6e5, G.effRate(6e5, fp, 60), 60, 24, 100); near(ce.due, ce.bal, 0.01, 'ลดดอกเต็ม 100% = จ่ายเงินต้นที่เหลือ'); near(G.closeEarly(6e5, 5.64, 60, 24, 0).due, G.pmt(6e5, 5.64, 60) * 36, 0.01, 'ไม่มีส่วนลด = จ่ายครบทุกงวด');
+  // ปลดหนี้: ดอกสูงก่อนเสียดอกน้อยสุดเสมอ
+  const ds = [{ bal: 80000, rate: 16, min: 4000 }, { bal: 30000, rate: 25, min: 1500 }, { bal: 20000, rate: 5, min: 1000 }], hi = G.payoff(ds, 3000, 'high'), sm = G.payoff(ds, 3000, 'small'), mi = G.payoff(ds, 3000, 'min');
+  ok(hi.done && sm.done && hi.interest <= sm.interest && sm.interest < mi.interest && hi.months < mi.months, 'ลำดับวิธีปลดหนี้'); ok(sm.ends[2] < hi.ends[2], 'ก้อนเล็กหมดก่อน'); ok(!G.payoff([{ bal: 1e5, rate: 24, min: 1000 }], 0, 'high').done, 'จ่ายไม่ทันดอกเบี้ย');
+  near(G.payoff([{ bal: 1200, rate: 0, min: 100 }], 100, 'high').months, 6, 0, 'ไม่มีดอก');
+  // เช่าหรือซื้อ: ซื้อสด ไม่มีต้นทุน บ้านโตเท่าผลตอบแทนลงทุน ค่าเช่า 0 = เท่ากัน
+  const rb = G.rentBuy({ price: 1e6, down: 1e6, rate: 5, loanYears: 30, rent: 0, rentGrow: 0, homeGrow: 4, keep: 0, buyCost: 0, sellCost: 0, ret: 4, years: 10 }); near(rb.buy[10], rb.rent[10], 0.01, 'เช่าเท่ากับซื้อ'); near(rb.buy[10], 1e6 * Math.pow(1.04, 10), 0.01, 'มูลค่าบ้าน');
+  // โปะหรือลงทุน: ผลตอบแทนเท่าดอกเบี้ยจริง = เท่ากันพอดี
+  const pr = { P: 2e6, n: 240, rate: 6, extra: 5000, vol: 0 }, evn = G.prepay({ ...pr, ret: 5 }).even, eqv = G.prepay({ ...pr, ret: evn }); near(eqv.pre / eqv.inv, 1, 1e-6, 'จุดคุ้มโปะกับลงทุน'); ok(G.prepay({ ...pr, ret: 3 }).pre > G.prepay({ ...pr, ret: 3 }).inv && G.prepay({ ...pr, ret: 9 }).pre < G.prepay({ ...pr, ret: 9 }).inv, 'ดอกสูงกว่าผลตอบแทน = โปะดีกว่า');
+  // ภาษีขั้นบันไดและบริษัทที่ยังไม่มีกำไร
+  const br = [[150000, 0], [300000, 5], [500000, 10], [null, 15]]; near(G.tax(600000, br).tax, 7500 + 20000 + 15000, 1e-9, 'ขั้นบันได'); ok(G.tax(300000, br).top === 5 && G.tax(0, br).tax === 0, 'ขั้นสูงสุด');
+  const rv = { px: 100, rps: 5, pe: 20, margin: 20, years: 5 }, sg = G.salesGrowth(rv, 10); near(G.salesReturn(rv, sg, 20), 0.1, 1e-9, 'รายได้ที่ต้องโต');
+
+  // ดอกเบี้ยธนาคาร: ทุกแถวต้องมีลิงก์ วันที่ และเลขที่คิดจาก MRR ต้องตรงกับ MRR ของธนาคารนั้น
+  const LR = require('../tools/loan-rates.json'), iso = /^20\d\d-\d\d-\d\d$/, ids = [...LR.refs, ...LR.home, ...LR.car].map((x) => x.id); ok(new Set(ids).size === ids.length, 'รหัสแพ็กเกจซ้ำ');
+  LR.refs.forEach((x) => ok(x.mrr > 3 && x.mrr < 12 && iso.test(x.from) && /^https:\/\//.test(x.src), 'MRR ' + x.id));
+  LR.home.forEach((x) => { const m = LR.refs.find((r) => r.id === x.ref), sp = /^MRR (ลบ|บวก) ([\d.]+)%$/.exec(x.after || ''); ok(x.y.length === 4 && x.y.every((v) => v > 0 && v < 15) && iso.test(x.checked) && /^https:\/\//.test(x.src) && x.use.length, 'แพ็กเกจ ' + x.id); if (sp) near(x.y[3], m.mrr + (sp[1] === 'ลบ' ? -1 : 1) * sp[2], 1e-6, 'อัตราหลังปีที่ 3 ของ ' + x.id); });
+
   // hist.js
   const H = await import('../src/hist.js'), mon = Date.UTC(2024, 0, 1) / 1000, off = 25200;
   ok(H.weekOf(mon) === G.weekOfDate('2024-01-01'), 'เลขสัปดาห์ฝั่ง worker ตรงกับหน้าเว็บ');

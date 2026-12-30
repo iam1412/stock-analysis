@@ -216,5 +216,73 @@
   function addToReach(o, target) { var p = o.addPx * (1 + (o.fee || 0) / 100); return (target - p) * (o.avg - target) > 0 ? o.qty * (o.avg - target) / (target - p) : NaN; }
   function sizing(o) { var f = (o.fee || 0) / 100, per = o.entry * (1 + f) - o.stop * (1 - f); if (!(o.stop < o.entry && per > 0)) return null; var byRisk = o.capital * o.risk / 100 / per, cap = o.capital * (o.maxPct || 100) / 100 / (o.entry * (1 + f)), lot = o.lot || 1, q = Math.floor(Math.min(byRisk, cap) / lot + 1e-9) * lot; return { qty: q, money: q * o.entry * (1 + f), lose: q * per, capped: cap < byRisk, reward: o.target > o.entry ? (o.target * (1 - f) - o.entry * (1 + f)) / per : NaN }; }
 
-  return { YEAR_W: YEAR_W, weekOfDate: weekOfDate, dateOfWeek: dateOfWeek, closeDate: closeDate, isoOf: isoOf, end: end, px: px, smoothFx: smoothFx, convert: convert, deposit: deposit, totalReturn: totalReturn, divMap: divMap, schedule: schedule, xirr: xirr, drawdown: drawdown, simulate: simulate, lump: lump, rolling: rolling, quant: quant, mean: mean, sd: sd, rets: rets, corr: corr, stats: stats, yearly: yearly, windows: windows, portfolio: portfolio, future: future, solve: solve, monteCarlo: monteCarlo, retire: retire, irrOfCase: irrOfCase, impliedGrowth: impliedGrowth, thaiDividend: thaiDividend, average: average, addToReach: addToReach, sizing: sizing };
+  // ── เงินกู้ ────────────────────────────────────────────────────────
+  // ค่างวดเท่ากันทุกเดือน ดอกเบี้ยลดต้นลดดอก · rate = %ต่อปี (หาร 12)
+  function pmt(P, rate, n) { var i = rate / 1200; return n <= 0 ? P : i ? P * i / (1 - Math.pow(1 + i, -n)) : P / n; }
+  function loanFor(pay, rate, n) { var i = rate / 1200; return i ? pay * (1 - Math.pow(1 + i, -n)) / i : pay * n; }
+  var rateAt = function (rs, m) { return rs[Math.min(rs.length - 1, Math.floor(m / 12))]; };
+  /* ตารางผ่อน · o = { P, n(เดือน), rates:[ปีที่ 1, ปีที่ 2, …ตัวท้ายใช้ตลอดไป], pay(ค่างวดที่อยากจ่าย ถ้าสูงกว่าขั้นต่ำ), extra(โปะเดือนละ), lump(โปะปีละครั้ง) }
+   * ค่างวดขั้นต่ำคิดใหม่เมื่อดอกเบี้ยเปลี่ยน จากตารางที่ไม่โปะ ⇒ โปะแล้วหนี้หมดเร็วขึ้น ไม่ใช่ค่างวดลดลง */
+  function amort(o) {
+    var plan = o.P, bal = o.P, min = 0, prev = null, pay = [], int = [], left = [o.P], ti = 0, tp = 0;
+    for (var m = 0; m < o.n && bal > 0.005; m++) {
+      var r = rateAt(o.rates, m); if (r !== prev) { min = pmt(plan, r, o.n - m); prev = r; }
+      plan = Math.max(0, plan * (1 + r / 1200) - min);
+      var i = bal * r / 1200, a = Math.max(min, o.pay || 0) + (o.extra || 0) + (o.lump && m % 12 === 11 ? o.lump : 0); if (m === o.n - 1) a = bal + i; a = Math.min(a, bal + i);
+      bal = bal + i - a; if (bal < 0.005) bal = 0; ti += i; tp += a; pay.push(a); int.push(i); left.push(bal);
+    }
+    return { pay: pay, int: int, bal: left, months: pay.length, interest: ti, paid: tp, first: pay[0] };
+  }
+  var upTo = function (a, k) { var s = 0; for (var i = 0; i < k && i < a.length; i++) s += a[i]; return s; };
+  /* รีไฟแนนซ์ · old/neu = อินพุตของ amort · cost = ค่าใช้จ่ายทั้งหมดที่จ่ายเป็นเงินสด · ประหยัด = ดอกเบี้ยที่ลดลง − ค่าใช้จ่าย */
+  function refinance(old, neu, cost) {
+    var a = amort(old), b = amort(neu), N = Math.max(a.months, b.months), path = [-cost], even = 0, x = -cost;
+    for (var m = 0; m < N; m++) { x += (a.int[m] || 0) - (b.int[m] || 0); path.push(x); if (!even && x >= 0) even = m + 1; }
+    return { old: a, neu: b, path: path, even: even, at: function (k) { return path[Math.min(k, N)]; } };
+  }
+  // เช่าซื้อแบบดอกเบี้ยคงที่ (flat): ค่างวด = (เงินต้น + เงินต้น × อัตรา × ปี) ÷ งวด → หาอัตราจริงแบบลดต้นลดดอก
+  function flatPay(P, flat, n) { return P * (1 + flat / 100 * n / 12) / n; }
+  function effRate(P, pay, n) { if (pay * n <= P + 1e-9) return 0; var lo = 0, hi = 400; for (var i = 0; i < 80; i++) { var m = (lo + hi) / 2; if (pmt(P, m, n) > pay) hi = m; else lo = m; } return (lo + hi) / 2; }
+  // ปิดก่อนกำหนดหลังจ่ายไป k งวด: ค่างวดที่เหลือ − ส่วนลดของดอกเบี้ยที่ยังไม่ถึงกำหนด (off %)
+  function closeEarly(P, eff, n, k, off) { var a = amort({ P: P, n: n, rates: [eff] }), un = a.interest - upTo(a.int, k), rest = a.paid - upTo(a.pay, k); return { rest: rest, undue: un, cut: un * off / 100, due: rest - un * off / 100, bal: a.bal[k] }; }
+  /* ปลดหนี้หลายก้อน · debts=[{name,bal,rate,min}] · mode: high (ดอกสูงก่อน) | small (ก้อนเล็กก่อน) | min (จ่ายขั้นต่ำเท่านั้น)
+   * งบต่อเดือนคงที่ = ขั้นต่ำรวม + extra ก้อนที่หมดแล้วย้ายเงินไปก้อนถัดไป */
+  function payoff(debts, extra, mode) {
+    var d = debts.map(function (x, i) { return { i: i, b: x.bal, r: x.rate, min: x.min, end: 0 }; }), budget = d.reduce(function (t, x) { return t + x.min; }, 0) + extra, path = [d.reduce(function (t, x) { return t + x.b; }, 0)], ti = 0, m = 0;
+    while (path[path.length - 1] > 0.005 && m < 600) {
+      m++; var cash = budget;
+      d.forEach(function (x) { if (x.b > 0) { var i = x.b * x.r / 1200; ti += i; x.b += i; } });
+      d.forEach(function (x) { var a = Math.min(x.b, x.min, cash); x.b -= a; cash -= a; });
+      if (mode !== 'min') d.filter(function (x) { return x.b > 0; }).sort(function (p, q) { return mode === 'small' ? p.b - q.b || q.r - p.r : q.r - p.r || p.b - q.b; }).forEach(function (x) { var a = Math.min(x.b, cash); x.b -= a; cash -= a; });
+      d.forEach(function (x) { if (x.b < 0.005) { x.b = 0; if (!x.end) x.end = m; } });
+      path.push(d.reduce(function (t, x) { return t + x.b; }, 0));
+    }
+    return { months: m, interest: ti, path: path, done: path[path.length - 1] <= 0.005, ends: d.map(function (x) { return x.end; }) };
+  }
+  /* เช่าหรือซื้อ · ทั้งสองทางใช้เงินต่อเดือนเท่ากัน ใครจ่ายน้อยกว่าเอาส่วนต่างไปลงทุน · คืนความมั่งคั่งสุทธิทุกสิ้นปี */
+  function rentBuy(o) {
+    var loan = o.price - o.down, a = amort({ P: loan, n: o.loanYears * 12, rates: [o.rate] }), g = Math.pow(1 + o.ret / 100, 1 / 12), bi = 0, ri = o.down + o.price * o.buyCost / 100, buy = [o.price * (1 - o.sellCost / 100) - loan], rent = [ri], even = 0, first = null;
+    for (var m = 0; m < o.years * 12; m++) {
+      var y = Math.floor(m / 12), v = o.price * Math.pow(1 + o.homeGrow / 100, y), cb = (a.pay[m] || 0) + v * o.keep / 1200, cr = o.rent * Math.pow(1 + o.rentGrow / 100, y); if (!m) first = { buy: cb, rent: cr };
+      bi = bi * g + Math.max(0, cr - cb); ri = ri * g + Math.max(0, cb - cr);
+      if (m % 12 === 11) { buy.push(o.price * Math.pow(1 + o.homeGrow / 100, y + 1) * (1 - o.sellCost / 100) - (a.bal[m + 1] || 0) + bi); rent.push(ri); if (!even && buy[y + 1] >= ri) even = y + 1; }
+    }
+    return { buy: buy, rent: rent, even: even, loan: a, first: first };
+  }
+  /* โปะหนี้หรือลงทุน · โปะ: ใส่ extra กับหนี้จนหมดแล้วลงทุนทั้งค่างวดและ extra · ลงทุน: ลงทุน extra ตลอด
+   * เทียบมูลค่าพอร์ต ณ วันครบสัญญาเดิม (หนี้หมดทั้งสองทาง) */
+  function prepay(o, runs) {
+    var base = amort({ P: o.P, n: o.n, rates: [o.rate] }), fast = amort({ P: o.P, n: o.n, rates: [o.rate], extra: o.extra }), out = base.pay.map(function (p) { return p + o.extra; });
+    var flowA = out.map(function (t, m) { return m < fast.months ? Math.max(0, t - fast.pay[m]) : t; }), grow = function (step) { var a = 0, b = 0, pa = [0], pb = [0]; for (var m = 0; m < out.length; m++) { var k = step(m); a = a * k + flowA[m]; b = b * k + o.extra; pa.push(a); pb.push(b); } return { a: a, b: b, pa: pa, pb: pb }; };
+    var i = Math.pow(1 + o.ret / 100, 1 / 12), r = grow(function () { return i; }), win = 0;
+    if (runs) { var R = rng(11), s = o.vol / 100 / Math.sqrt(12), mu = Math.log(1 + o.ret / 100) / 12; for (var q = 0; q < runs; q++) { var z = grow(function () { return Math.exp(mu + s * Math.sqrt(-2 * Math.log(1 - R())) * Math.cos(2 * Math.PI * R())); }); if (z.b > z.a) win++; } }
+    return { base: base, fast: fast, pre: r.a, inv: r.b, prePath: r.pa, invPath: r.pb, chance: runs ? win / runs : NaN, even: (Math.pow(1 + o.rate / 1200, 12) - 1) * 100 };
+  }
+  // ภาษีขั้นบันได · br = [[เพดานของขั้น, %], …] ขั้นสุดท้ายเพดาน null
+  function tax(net, br) { var t = 0, lo = 0, top = 0, rows = []; br.forEach(function (b) { var hi = b[0] == null ? Infinity : b[0], x = Math.max(0, Math.min(net, hi) - lo); if (x > 0) { top = b[1]; } t += x * b[1] / 100; rows.push({ lo: lo, hi: hi, rate: b[1], base: x, tax: x * b[1] / 100 }); lo = hi; }); return { tax: t, top: top, rows: rows }; }
+  // บริษัทที่ยังไม่มีกำไร: รายได้ต่อหุ้นต้องโตปีละเท่าไร ถ้าปลายทางมีอัตรากำไร margin% และขายที่ P/E pe
+  function salesGrowth(o, r) { return (Math.pow(o.px * Math.pow(1 + r / 100, o.years) / (o.pe * o.margin / 100 * o.rps), 1 / o.years) - 1) * 100; }
+  function salesReturn(o, g, margin) { return Math.pow(o.rps * Math.pow(1 + g / 100, o.years) * margin / 100 * o.pe / o.px, 1 / o.years) - 1; }
+
+  return { YEAR_W: YEAR_W, weekOfDate: weekOfDate, dateOfWeek: dateOfWeek, closeDate: closeDate, isoOf: isoOf, end: end, px: px, smoothFx: smoothFx, convert: convert, deposit: deposit, totalReturn: totalReturn, divMap: divMap, schedule: schedule, xirr: xirr, drawdown: drawdown, simulate: simulate, lump: lump, rolling: rolling, quant: quant, mean: mean, sd: sd, rets: rets, corr: corr, stats: stats, yearly: yearly, windows: windows, portfolio: portfolio, future: future, solve: solve, monteCarlo: monteCarlo, retire: retire, irrOfCase: irrOfCase, impliedGrowth: impliedGrowth, thaiDividend: thaiDividend, average: average, addToReach: addToReach, sizing: sizing, pmt: pmt, loanFor: loanFor, amort: amort, upTo: upTo, refinance: refinance, flatPay: flatPay, effRate: effRate, closeEarly: closeEarly, payoff: payoff, rentBuy: rentBuy, prepay: prepay, tax: tax, salesGrowth: salesGrowth, salesReturn: salesReturn };
 });

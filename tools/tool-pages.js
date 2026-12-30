@@ -8,13 +8,14 @@
  * ★ data-k = ชื่อย่อในลิงก์แชร์ เปลี่ยนแล้วลิงก์เก่าจะเสีย
  */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const RATES = require('./loan-rates.json');
 const HUB = { href: '/tools', label: 'เครื่องมือทางการเงิน' };
 
 // ── ชิ้นส่วนฟอร์ม ─────────────────────────────────────────────────
-const num = (k, label, v, o = {}) => `<label class="tf${o.wide ? ' w' : ''}" for="f-${k}"><span>${label}</span><span class="tin"><input id="f-${k}" data-k="${k}" type="text" inputmode="decimal" autocomplete="off" value="${v}"${o.min != null ? ` data-min="${o.min}"` : ''}${o.max != null ? ` data-max="${o.max}"` : ''}>${o.unit ? `<i${o.uid ? ` data-cur` : ''}>${o.unit}</i>` : ''}</span></label>`;
+const num = (k, label, v, o = {}) => `<label class="tf${o.wide ? ' w' : ''}" for="f-${k}"><span>${label}</span><span class="tin"><input id="f-${k}" data-k="${k}" type="text" inputmode="decimal" autocomplete="off" value="${v}"${o.min != null ? ` data-min="${o.min}"` : ''}${o.max != null ? ` data-max="${o.max}"` : ''}>${o.unit ? `<i${o.uid ? ` data-cur` : ''}>${o.unit}</i>` : ''}</span>${o.sl ? `<input class="tsl" type="range" data-r="${k}" min="${o.sl[0]}" max="${o.sl[1]}" step="${o.sl[2]}" aria-label="เลื่อนปรับ${label}">` : ''}</label>`;
 const sel = (k, label, opts, v, o = {}) => `<label class="tf${o.wide ? ' w' : ''}" for="f-${k}"><span>${label}</span><select id="f-${k}" data-k="${k}">${opts.map(([x, t]) => `<option value="${x}"${x === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
 const seg = (k, label, opts, v) => `<fieldset class="tseg"><legend>${label}</legend><div>${opts.map(([x, t]) => `<label><input type="radio" name="${k}" data-k="${k}" value="${x}"${x === v ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
-const pick = (k, label, v, max, o = {}) => `<div class="tpick" data-pick="${k}" data-max="${max}"${o.only ? ` data-only="${o.only}"` : ''}><label for="p-${k}">${label}</label><div class="tchips" id="c-${k}"></div><input id="p-${k}" type="text" role="combobox" aria-expanded="false" aria-controls="l-${k}" aria-autocomplete="list" autocomplete="off" placeholder="${o.ph || 'พิมพ์ชื่อย่อหรือชื่อบริษัท'}"><ul id="l-${k}" role="listbox" hidden></ul><input type="hidden" data-k="${k}" value="${v}"></div>`;
+const pick = (k, label, v, max, o = {}) => `<div class="tpick" data-pick="${k}" data-max="${max}"${o.only ? ` data-only="${o.only}"` : ''}><label for="p-${k}">${label}</label><div class="tchips" id="c-${k}"></div><input id="p-${k}" type="text" role="combobox" aria-expanded="false" aria-controls="l-${k}" aria-autocomplete="list" autocomplete="off" placeholder="${o.ph || 'พิมพ์ชื่อย่อหรือชื่อบริษัท'}"><ul id="l-${k}" role="listbox" hidden></ul><input type="hidden" data-k="${k}" value="${v}">${o.quick ? `<div class="tq" data-for="${k}" data-max="${max}">${o.quick.map(([id, t]) => `<button type="button" data-quick="${id}">+ ${t}</button>`).join('')}</div>` : ''}</div>`;
 const more = (title, body) => `<details class="tmore"><summary>${title}</summary><div class="tg">${body}</div></details>`;
 const PERIOD = (v) => seg('p', 'ย้อนหลัง', [['1', '1 ปี'], ['3', '3 ปี'], ['5', '5 ปี'], ['10', '10 ปี'], ['max', 'นานสุด'], ['x', 'เลือกเอง']], v) + '<div class="tg" id="custom" hidden><label class="tf" for="f-a"><span>เริ่ม</span><input id="f-a" data-k="a" type="date"></label><label class="tf" for="f-b"><span>ถึง</span><input id="f-b" data-k="b" type="date"></label></div>';
 const CURR = seg('cur', 'คิดเป็นเงิน', [['THB', 'บาท'], ['USD', 'ดอลลาร์']], 'THB');
@@ -22,15 +23,17 @@ const TAX = num('tt', 'ภาษีปันผลหุ้นไทย', 10, { 
 const DIV = sel('dv', 'ปันผล', [['reinvest', 'ซื้อหุ้นเพิ่ม'], ['cash', 'เก็บเป็นเงินสด'], ['none', 'ไม่นับ']], 'reinvest');
 const card = (id, title, sub, inner = '') => `<section class="tcard" id="${id}" hidden><h2>${title}</h2>${sub ? `<p class="tsub">${sub}</p>` : ''}<div class="tbody">${inner}</div></section>`;
 
+const POP = [['ANT', 'ANT'], ['NVDA', 'NVDA'], ['AAPL', 'AAPL'], ['PTT', 'PTT'], ['~BTC', 'Bitcoin'], ['~GOLD', 'ทองคำ'], ['~SPX', 'S&amp;P 500'], ['~SET50', 'SET50']];
+const SAMPLE = POP.slice(0, 4);
 // ── เครื่องมือ ──────────────────────────────────────────────────
 const TOOLS = [
   {
-    slug: 'dca', label: 'จำลอง DCA', title: 'โปรแกรมจำลอง DCA หุ้นไทย หุ้นสหรัฐ บิตคอยน์ และทองคำ', group: 'ย้อนดูอดีต',
+    slug: 'dca', try: [['ANT ตั้งแต่เข้าตลาด', 's=ANT,NVDA,~SPX&f=week&m=1000&p=max'], ['หุ้นไทย 4 ตัว 10 ปี', 's=PTT,CPALL,ADVANC,KBANK'], ['บิตคอยน์ทุกสัปดาห์', 's=~BTC,~SPX,~GOLD&f=week&m=1000&p=5'], ['S&amp;P 500 ยี่สิบปี', 's=~SPX,~SET50,~GOLD&p=max']], label: 'จำลอง DCA', title: 'โปรแกรมจำลอง DCA หุ้นไทย หุ้นสหรัฐ บิตคอยน์ และทองคำ', group: 'ย้อนดูอดีต',
     card: 'ถ้าลงทุนทุกเดือนตั้งแต่วันนั้น วันนี้จะมีเงินเท่าไร เทียบหุ้นกับบิตคอยน์ ทองคำ หรือเงินฝากได้พร้อมกัน',
     desc: 'จำลองการลงทุนแบบ DCA จากราคาจริงย้อนหลัง รวมปันผล ภาษี ค่าธรรมเนียม และค่าเงิน เทียบหุ้นกับบิตคอยน์ ทองคำ กองทุนดัชนี และลงก้อนเดียว',
     lead: 'ลงทุนเท่ากันทุกงวดด้วยราคาจริงในอดีต แล้วเทียบกับทางเลือกอื่นที่ใส่เงินเท่ากัน',
-    form: pick('s', 'สินทรัพย์ (ตัวแรกคือตัวหลัก)', '~SPX,~SET50,~BTC,~GOLD', 6) +
-      `<div class="tg">${num('m', 'ลงทุนงวดละ', '5,000', { unit: '฿', uid: 1, min: 1 })}${sel('f', 'ความถี่', [['week', 'ทุกสัปดาห์'], ['2week', 'ทุก 2 สัปดาห์'], ['month', 'ทุกเดือน'], ['quarter', 'ทุก 3 เดือน'], ['year', 'ทุกปี']], 'month')}</div>` + PERIOD('10') +
+    form: pick('s', 'สินทรัพย์ (ตัวแรกคือตัวหลัก)', '~SPX,~SET50,~BTC,~GOLD', 6, { quick: POP }) +
+      `<div class="tg">${num('m', 'ลงทุนงวดละ', '5,000', { unit: '฿', uid: 1, min: 1, sl: [500, 50000, 500] })}${sel('f', 'ความถี่', [['week', 'ทุกสัปดาห์'], ['2week', 'ทุก 2 สัปดาห์'], ['month', 'ทุกเดือน'], ['quarter', 'ทุก 3 เดือน'], ['year', 'ทุกปี']], 'month')}</div>` + PERIOD('10') +
       more('ตัวเลือกเพิ่ม', num('i', 'เงินก้อนแรก', 0, { unit: '฿', uid: 1, min: 0 }) + num('st', 'เพิ่มเงินทุกปี', 0, { unit: '%', min: -50, max: 100 }) + sel('dy', 'วันที่ลงทุน', [['1', 'ต้นเดือน'], ['15', 'กลางเดือน'], ['25', 'วันที่ 25'], ['31', 'สิ้นเดือน']], '1') + DIV + num('fee', 'ค่าธรรมเนียมซื้อ', 0.2, { unit: '%', min: 0, max: 10 }) + TAX + num('dr', 'ดอกเบี้ยเงินฝากที่ใช้เทียบ', 1.5, { unit: '%', min: 0, max: 20 }) + num('inf', 'เงินเฟ้อต่อปี', 2, { unit: '%', min: -5, max: 30 })) + CURR,
     out: card('r-chart', 'เงินโตอย่างไร', '') + card('r-cmp', 'ใส่เงินเท่ากัน ใครได้มากกว่า', 'ทุกแถวใส่เงินวันเดียวกันและเท่ากัน ยกเว้นแถวลงก้อนเดียวที่ใส่เงินทั้งหมดตั้งแต่วันแรก') + card('r-roll', 'ถ้าเริ่มจังหวะอื่น', '') + card('r-strat', 'ลองเปลี่ยนวิธีซื้อ', 'เทียบสามวิธีกับสินทรัพย์ตัวหลัก แต่ละวิธีใส่เงินไม่เท่ากัน ให้ดูผลตอบแทนต่อปีเป็นหลัก', `<div class="tg">${num('dp', 'ถือว่าย่อเมื่อลงจากจุดสูงสุด 52 สัปดาห์', 20, { unit: '%', min: 1, max: 90 })}${num('dx', 'งวดที่ย่อซื้อเป็น', 2, { unit: 'เท่า', min: 1, max: 10 })}${num('vg', 'เป้าโตต่อปีของวิธีเติมตามเป้า', 6, { unit: '%', min: 0, max: 30 })}</div><div class="slot"></div>`) + card('r-year', 'รายปี', ''),
     article: `<h2>วิธีอ่านผล</h2>
@@ -42,11 +45,11 @@ const TOOLS = [
 <p>ผลย้อนหลังช่วงเดียวบอกได้แค่เรื่องของช่วงนั้น หน้านี้จึงลองใช้แผนเดิมโดยเปลี่ยนวันเริ่มไปทุกจุดที่มีข้อมูล ถ้าผลกระจายกว้างมาก แปลว่าผลที่เห็นขึ้นกับจังหวะเริ่มมากกว่าฝีมือการเลือก</p>`,
   },
   {
-    slug: 'compare', label: 'เปรียบเทียบการลงทุน', title: 'เปรียบเทียบหุ้นและสินทรัพย์ ผลตอบแทนรวมปันผลย้อนหลัง', group: 'ย้อนดูอดีต',
+    slug: 'compare', try: [['ANT เทียบ NVDA และ S&amp;P 500', 's=ANT,NVDA,MSFT,~SPX&p=max'], ['หุ้นเทคใหญ่ 5 ปี', 's=NVDA,MSFT,GOOGL,AAPL,~SPX&p=5'], ['ธนาคารไทย', 's=KBANK,SCB,BBL,KTB,~SET50'], ['ทองคำกับบิตคอยน์', 's=~GOLD,~BTC,~SPX&p=5']], label: 'เปรียบเทียบการลงทุน', title: 'เปรียบเทียบหุ้นและสินทรัพย์ ผลตอบแทนรวมปันผลย้อนหลัง', group: 'ย้อนดูอดีต',
     card: 'วางหุ้น กองทุนดัชนี บิตคอยน์ และทองคำบนกราฟเดียว ดูทั้งผลตอบแทน ความผันผวน และช่วงที่ลงหนักที่สุด',
     desc: 'เปรียบเทียบผลตอบแทนหุ้นไทย หุ้นสหรัฐ บิตคอยน์ ทองคำ และกองทุนดัชนี รวมปันผลและค่าเงิน พร้อมความผันผวน ช่วงขาดทุนหนักสุด และความสัมพันธ์',
     lead: 'ใส่เงินก้อนเดียวเท่ากันในวันเดียวกัน แล้วดูว่าแต่ละตัวพาไปถึงไหนและต้องทนอะไรระหว่างทาง',
-    form: pick('s', 'สินทรัพย์ที่จะเทียบ', '~SPX,~SET50,~GOLD,~BTC', 8) + PERIOD('10') + CURR + more('ตัวเลือกเพิ่ม', num('m', 'เงินเริ่มต้น', '100,000', { unit: '฿', uid: 1, min: 1 }) + sel('dv', 'ปันผล', [['reinvest', 'รวม (ซื้อเพิ่ม)'], ['none', 'ไม่นับ']], 'reinvest') + TAX + num('dr', 'ผลตอบแทนไร้ความเสี่ยง', 1.5, { unit: '%', min: 0, max: 20 })),
+    form: pick('s', 'สินทรัพย์ที่จะเทียบ', '~SPX,~SET50,~GOLD,~BTC', 8, { quick: POP }) + PERIOD('10') + CURR + more('ตัวเลือกเพิ่ม', num('m', 'เงินเริ่มต้น', '100,000', { unit: '฿', uid: 1, min: 1 }) + sel('dv', 'ปันผล', [['reinvest', 'รวม (ซื้อเพิ่ม)'], ['none', 'ไม่นับ']], 'reinvest') + TAX + num('dr', 'ผลตอบแทนไร้ความเสี่ยง', 1.5, { unit: '%', min: 0, max: 20 })),
     out: card('r-chart', 'เงินโตอย่างไร', '') + card('r-stat', 'ผลตอบแทนเทียบความเสี่ยง', 'กดหัวตารางเพื่อเรียงลำดับ') + card('r-risk', 'คุ้มความเสี่ยงไหม', 'ยิ่งสูงยิ่งได้มาก ยิ่งไปทางขวายิ่งเหวี่ยงแรง') + card('r-hold', 'ถ้าถือนานขึ้น', 'ลองทุกช่วงเวลาที่มีข้อมูลในระยะที่เลือก แถบคือช่วงจากแย่สุดถึงดีสุด ขีดคือค่ากลาง', `${seg('h', 'ถือกี่ปี', [['1', '1'], ['3', '3'], ['5', '5'], ['10', '10']], '1')}<div class="slot"></div>`) + card('r-year', 'ผลตอบแทนรายปี', '') + card('r-corr', 'ขึ้นลงพร้อมกันไหม', 'ใกล้ 1 คือไปทางเดียวกัน ใกล้ 0 คือแทบไม่เกี่ยวกัน ติดลบคือสวนทาง สินทรัพย์ที่ค่าต่ำช่วยกระจายความเสี่ยงได้ดีกว่า'),
     article: `<h2>วิธีอ่านผล</h2>
 <p><b>ความผันผวน</b>วัดว่าราคาเหวี่ยงแรงแค่ไหนในหนึ่งปี <b>ลงหนักสุด</b>วัดจากจุดสูงสุดถึงจุดต่ำสุดในช่วงนั้น คนที่ซื้อตรงยอดจะเจอตัวเลขนี้เต็มๆ</p>
@@ -55,11 +58,11 @@ const TOOLS = [
 <ul><li>ทุกตัวเริ่มวันเดียวกัน ถ้าตัวใดเข้าตลาดทีหลัง ช่วงเวลาจะสั้นลงตามตัวนั้น</li><li>หุ้นไทยกับสินทรัพย์ดอลลาร์ต้องคิดเป็นเงินสกุลเดียวกัน ผลที่ได้จึงรวมกำไรหรือขาดทุนจากค่าเงินแล้ว</li><li>ดัชนีใช้ราคากองทุนที่ลงทุนตามดัชนีนั้น เพราะรวมปันผลและค่าบริหารกองทุนไว้แล้ว</li></ul>`,
   },
   {
-    slug: 'portfolio', label: 'ทดสอบพอร์ต', title: 'ทดสอบพอร์ตลงทุนย้อนหลัง พร้อมปรับสมดุลและเติมเงิน', group: 'ย้อนดูอดีต',
+    slug: 'portfolio', try: [['ใส่ ANT 5%', 's=~WORLD:75,~BOND:20,ANT:5&p=max'], ['หุ้น 60 ตราสารหนี้ 40', 's=~WORLD:60,~BOND:40'], ['ไทยผสมสหรัฐ', 's=~SPX:40,~SET50:30,~GOLD:15,~BOND:15'], ['แบ่งสี่ส่วนเท่ากัน', 's=~SPX:25,~LBOND:25,~GOLD:25,~USD:25']], label: 'ทดสอบพอร์ต', title: 'ทดสอบพอร์ตลงทุนย้อนหลัง พร้อมปรับสมดุลและเติมเงิน', group: 'ย้อนดูอดีต',
     card: 'จัดสัดส่วนเอง เติมเงินทุกเดือน แล้วดูว่าการปรับสมดุลแต่ละแบบให้ผลต่างกันแค่ไหน และตัวไหนแบกความเสี่ยงของพอร์ต',
     desc: 'ทดสอบพอร์ตลงทุนย้อนหลังด้วยราคาจริง กำหนดสัดส่วนหุ้น ทองคำ ตราสารหนี้ และคริปโต เลือกวิธีปรับสมดุล เติมเงินรายเดือน และดูที่มาของความเสี่ยง',
     lead: 'ผสมหลายสินทรัพย์ในสัดส่วนที่ต้องการ แล้วดูว่าพอร์ตนี้ผ่านอดีตมาอย่างไร',
-    form: `<div class="tpre" role="group" aria-label="พอร์ตตัวอย่าง"><span>เริ่มจากตัวอย่าง</span><button type="button" data-set="~WORLD:60,~BOND:40">หุ้น 60 ตราสารหนี้ 40</button><button type="button" data-set="~SPX:40,~SET50:30,~GOLD:15,~BOND:15">ไทยผสมสหรัฐ</button><button type="button" data-set="~WORLD:80,~GOLD:15,~BTC:5">หุ้นโลก ทอง และบิตคอยน์</button><button type="button" data-set="~SPX:25,~LBOND:25,~GOLD:25,~USD:25">แบ่งสี่ส่วนเท่ากัน</button></div>` + pick('s', 'สินทรัพย์ในพอร์ต', '~WORLD:60,~BOND:25,~GOLD:15', 10) + '<div id="weights"></div>' + `<div class="tg">${num('i', 'เงินเริ่มต้น', '100,000', { unit: '฿', uid: 1, min: 0 })}${num('m', 'เติมทุกเดือน', '5,000', { unit: '฿', uid: 1, min: 0 })}</div>` + sel('rb', 'ปรับสมดุล', [['none', 'ไม่ปรับ'], ['quarter', 'ทุก 3 เดือน'], ['year', 'ทุกปี'], ['band', 'เมื่อสัดส่วนหลุดเป้า']], 'year', { wide: 1 }) + PERIOD('10') + CURR + more('ตัวเลือกเพิ่ม', num('bd', 'หลุดเป้าเกิน', 5, { unit: 'จุด', min: 1, max: 50 }) + num('fee', 'ค่าธรรมเนียมซื้อขาย', 0.2, { unit: '%', min: 0, max: 10 }) + TAX + num('dr', 'ผลตอบแทนไร้ความเสี่ยง', 1.5, { unit: '%', min: 0, max: 20 })),
+    form: pick('s', 'สินทรัพย์ในพอร์ต', '~WORLD:60,~BOND:25,~GOLD:15', 10, { quick: POP }) + '<div id="weights"></div>' + `<div class="tg">${num('i', 'เงินเริ่มต้น', '100,000', { unit: '฿', uid: 1, min: 0 })}${num('m', 'เติมทุกเดือน', '5,000', { unit: '฿', uid: 1, min: 0 })}</div>` + sel('rb', 'ปรับสมดุล', [['none', 'ไม่ปรับ'], ['quarter', 'ทุก 3 เดือน'], ['year', 'ทุกปี'], ['band', 'เมื่อสัดส่วนหลุดเป้า']], 'year', { wide: 1 }) + PERIOD('10') + CURR + more('ตัวเลือกเพิ่ม', num('bd', 'หลุดเป้าเกิน', 5, { unit: 'จุด', min: 1, max: 50 }) + num('fee', 'ค่าธรรมเนียมซื้อขาย', 0.2, { unit: '%', min: 0, max: 10 }) + TAX + num('dr', 'ผลตอบแทนไร้ความเสี่ยง', 1.5, { unit: '%', min: 0, max: 20 })),
     out: card('r-chart', 'เงินโตอย่างไร', '') + card('r-reb', 'ปรับสมดุลแบบไหนดี', 'พอร์ตเดียวกัน เงินเท่ากัน ต่างกันที่วิธีปรับสัดส่วน') + card('r-share', 'ใครแบกความเสี่ยงของพอร์ต', 'สินทรัพย์ที่ถือไม่มากอาจเป็นต้นเหตุส่วนใหญ่ของความเหวี่ยง') + card('r-drift', 'สัดส่วนเปลี่ยนไปอย่างไร', '') + card('r-year', 'ผลตอบแทนรายปี', ''),
     article: `<h2>ปรับสมดุลคืออะไร</h2>
 <p>เมื่อเวลาผ่านไป สินทรัพย์ที่ขึ้นมากจะกินสัดส่วนใหญ่ขึ้นเอง พอร์ตที่ตั้งใจให้เสี่ยงปานกลางจึงอาจเสี่ยงสูงโดยไม่รู้ตัว การปรับสมดุลคือขายส่วนที่เกินไปซื้อส่วนที่ขาดให้กลับมาเท่าเป้า</p>
@@ -68,11 +71,11 @@ const TOOLS = [
 <p>การเลือกสัดส่วนโดยลองไปเรื่อยๆ จนได้ผลย้อนหลังสวยที่สุด มักได้พอร์ตที่เหมาะกับอดีตเท่านั้น ให้เริ่มจากเหตุผลก่อน แล้วใช้หน้านี้ดูว่าคุณทนช่วงที่แย่ที่สุดของพอร์ตนั้นได้หรือไม่</p>`,
   },
   {
-    slug: 'goal', label: 'วางแผนเป้าหมาย', title: 'วางแผนออมเงินให้ถึงเป้า ต้องลงทุนเดือนละเท่าไร', group: 'วางแผนข้างหน้า',
+    slug: 'goal', try: [['เก็บ 3 ล้าน', ''], ['ดาวน์บ้าน 5 แสนใน 4 ปี', 'g=500000&n=50000&y=4&r=3&v=4'], ['ล้านแรก ออมเดือนละ 8,000', 'q=y&g=1000000&n=0&m=8000'], ['ค่าเรียนลูก 15 ปี', 'g=2000000&n=0&y=15&r=5&v=9']], label: 'วางแผนเป้าหมาย', title: 'วางแผนออมเงินให้ถึงเป้า ต้องลงทุนเดือนละเท่าไร', group: 'วางแผนข้างหน้า',
     card: 'อยากมีเงินก้อนในอีกกี่ปี ต้องออมเดือนละเท่าไร พร้อมโอกาสถึงเป้าเมื่อผลตอบแทนไม่แน่นอน',
     desc: 'คำนวณเงินออมต่อเดือน ระยะเวลา หรือผลตอบแทนที่ต้องใช้เพื่อให้ถึงเป้าหมาย รวมเงินเฟ้อ พร้อมจำลอง 1,000 เส้นทางเพื่อดูโอกาสถึงเป้า',
     lead: 'บอกเป้าหมาย แล้วให้เครื่องมือหาตัวเลขที่ขาดให้',
-    form: seg('q', 'อยากรู้อะไร', [['m', 'ต้องออมเดือนละเท่าไร'], ['y', 'ต้องใช้กี่ปี'], ['r', 'ต้องได้ผลตอบแทนเท่าไร'], ['e', 'จะมีเงินเท่าไร']], 'm') + `<div class="tg">${num('g', 'เป้าหมาย', '3,000,000', { unit: '฿', min: 1 })}${num('n', 'มีอยู่แล้ว', '100,000', { unit: '฿', min: 0 })}${num('m', 'ออมเดือนละ', '10,000', { unit: '฿', min: 0 })}${num('y', 'ระยะเวลา', 15, { unit: 'ปี', min: 1, max: 60 })}${num('r', 'ผลตอบแทนต่อปี', 6, { unit: '%', min: -20, max: 50 })}${num('v', 'ความผันผวนต่อปี', 12, { unit: '%', min: 0, max: 120 })}</div>` + pick('h', 'หรือดึงสองค่านี้จากสถิติจริงของ', '', 1, { ph: 'เช่น S&P 500, PTT, ทองคำ' }) + more('ตัวเลือกเพิ่ม', num('st', 'ออมเพิ่มทุกปี', 3, { unit: '%', min: -20, max: 50 }) + num('inf', 'เงินเฟ้อต่อปี', 2, { unit: '%', min: 0, max: 20 }) + sel('tv', 'เป้าหมายเป็น', [['real', 'ค่าเงินวันนี้'], ['nom', 'ตัวเลขตรงๆ ในอนาคต']], 'real')),
+    form: seg('q', 'อยากรู้อะไร', [['m', 'ต้องออมเดือนละเท่าไร'], ['y', 'ต้องใช้กี่ปี'], ['r', 'ต้องได้ผลตอบแทนเท่าไร'], ['e', 'จะมีเงินเท่าไร']], 'm') + `<div class="tg">${num('g', 'เป้าหมาย', '3,000,000', { unit: '฿', min: 1, sl: [100000, 30000000, 100000] })}${num('n', 'มีอยู่แล้ว', '100,000', { unit: '฿', min: 0 })}${num('m', 'ออมเดือนละ', '10,000', { unit: '฿', min: 0, sl: [0, 100000, 500] })}${num('y', 'ระยะเวลา', 15, { unit: 'ปี', min: 1, max: 60, sl: [1, 40, 1] })}${num('r', 'ผลตอบแทนต่อปี', 6, { unit: '%', min: -20, max: 50, sl: [0, 15, 0.5] })}${num('v', 'ความผันผวนต่อปี', 12, { unit: '%', min: 0, max: 120 })}</div>` + pick('h', 'หรือดึงสองค่านี้จากสถิติจริงของ', '', 1, { ph: 'เช่น S&P 500, PTT, ทองคำ' }) + more('ตัวเลือกเพิ่ม', num('st', 'ออมเพิ่มทุกปี', 3, { unit: '%', min: -20, max: 50 }) + num('inf', 'เงินเฟ้อต่อปี', 2, { unit: '%', min: 0, max: 20 }) + sel('tv', 'เป้าหมายเป็น', [['real', 'ค่าเงินวันนี้'], ['nom', 'ตัวเลขตรงๆ ในอนาคต']], 'real')),
     out: card('r-chart', 'เส้นทางที่เป็นไปได้', 'พื้นที่เข้มคือครึ่งหนึ่งของเส้นทาง พื้นที่อ่อนคือ 8 ใน 10 เส้นทาง') + card('r-table', 'ถ้าเวลาหรือผลตอบแทนเปลี่ยน', 'เงินที่ต้องออมต่อเดือนในปีแรก'),
     article: `<h2>ทำไมมีคำว่าโอกาส</h2>
 <p>เครื่องคิดเลขทั่วไปสมมติว่าได้ผลตอบแทนเท่ากันทุกปี ตลาดจริงไม่เป็นอย่างนั้น หน้านี้จึงสุ่ม 1,000 เส้นทางจากผลตอบแทนและความผันผวนที่คุณใส่ แล้วนับว่ากี่เส้นทางถึงเป้า</p>
@@ -81,11 +84,11 @@ const TOOLS = [
 <p>ของราคา 3 ล้านบาทวันนี้จะแพงขึ้นตามเงินเฟ้อ เครื่องมือจึงปรับเป้าให้สูงขึ้นตามเวลา ถ้าต้องการจำนวนเงินตรงๆ ให้เปลี่ยนในตัวเลือกเพิ่ม</p>`,
   },
   {
-    slug: 'retire', label: 'เกษียณและถอนเงิน', title: 'เงินเกษียณพอใช้กี่ปี ถอนได้เดือนละเท่าไร', group: 'วางแผนข้างหน้า',
+    slug: 'retire', try: [['มี 8 ล้าน ใช้ 30,000', ''], ['มี 5 ล้าน ใช้ 20,000', 'n=5000000&m=20000'], ['มีบำนาญเดือนละ 15,000', 'pn=15000&n=4000000'], ['เกษียณเร็ว ใช้ 45 ปี', 'n=15000000&m=40000&y=45']], label: 'เกษียณและถอนเงิน', title: 'เงินเกษียณพอใช้กี่ปี ถอนได้เดือนละเท่าไร', group: 'วางแผนข้างหน้า',
     card: 'มีเงินก้อนเท่านี้ ใช้เดือนละเท่านี้ จะอยู่ได้กี่ปี และถอนได้มากสุดเท่าไรโดยยังมีโอกาสพอใช้สูง',
     desc: 'จำลองเงินเกษียณ 1,000 เส้นทาง ดูโอกาสที่เงินจะพอใช้ตลอดชีวิต คำนวณเงินที่ถอนได้ต่อเดือน รวมเงินเฟ้อ เงินบำนาญ และความผันผวนของพอร์ต',
     lead: 'ดูว่าเงินที่มีจะพอใช้หรือไม่ เมื่อตลาดขึ้นลงและของแพงขึ้นทุกปี',
-    form: `<div class="tg">${num('n', 'เงินที่มีตอนเกษียณ', '8,000,000', { unit: '฿', min: 1 })}${num('m', 'ใช้เดือนละ (ค่าเงินวันแรกที่เกษียณ)', '30,000', { unit: '฿', min: 0 })}${num('pn', 'รายได้อื่นต่อเดือน เช่น บำนาญ', 0, { unit: '฿', min: 0 })}${num('y', 'ต้องใช้นาน', 30, { unit: 'ปี', min: 1, max: 60 })}${num('r', 'ผลตอบแทนพอร์ตต่อปี', 5, { unit: '%', min: -10, max: 30 })}${num('v', 'ความผันผวนต่อปี', 10, { unit: '%', min: 0, max: 80 })}${num('inf', 'เงินเฟ้อต่อปี', 2, { unit: '%', min: 0, max: 20 })}${num('c', 'อยากมั่นใจอย่างน้อย', 90, { unit: '%', min: 50, max: 99 })}</div>`,
+    form: `<div class="tg">${num('n', 'เงินที่มีตอนเกษียณ', '8,000,000', { unit: '฿', min: 1, sl: [500000, 50000000, 100000] })}${num('m', 'ใช้เดือนละ (ค่าเงินวันแรก)', '30,000', { unit: '฿', min: 0, sl: [5000, 200000, 1000] })}${num('pn', 'รายได้อื่นต่อเดือน เช่น บำนาญ', 0, { unit: '฿', min: 0 })}${num('y', 'ต้องใช้นาน', 30, { unit: 'ปี', min: 1, max: 60, sl: [5, 50, 1] })}${num('r', 'ผลตอบแทนพอร์ตต่อปี', 5, { unit: '%', min: -10, max: 30 })}${num('v', 'ความผันผวนต่อปี', 10, { unit: '%', min: 0, max: 80 })}${num('inf', 'เงินเฟ้อต่อปี', 2, { unit: '%', min: 0, max: 20 })}${num('c', 'อยากมั่นใจอย่างน้อย', 90, { unit: '%', min: 50, max: 99 })}</div>`,
     out: card('r-chart', 'เงินที่เหลือในแต่ละปี', 'พื้นที่เข้มคือครึ่งหนึ่งของเส้นทาง พื้นที่อ่อนคือ 8 ใน 10 เส้นทาง') + card('r-table', 'โอกาสที่เงินจะพอ', 'เปลี่ยนเงินที่ใช้และผลตอบแทนของพอร์ต'),
     article: `<h2>ลำดับปีมีผลมากกว่าค่าเฉลี่ย</h2>
 <p>คนสองคนได้ผลตอบแทนเฉลี่ยเท่ากัน แต่คนที่เจอตลาดลงหนักในช่วงปีแรกๆ อาจเงินหมดก่อน เพราะต้องขายหุ้นราคาต่ำมาใช้ แล้วเหลือเงินน้อยลงตอนตลาดฟื้น การคิดด้วยค่าเฉลี่ยอย่างเดียวจึงมองไม่เห็นความเสี่ยงนี้</p>
@@ -94,11 +97,11 @@ const TOOLS = [
 <p>ในชีวิตจริงคนมักลดรายจ่ายได้เมื่อตลาดแย่ ซึ่งช่วยให้เงินอยู่ได้นานกว่าผลจำลองนี้ที่ใช้เงินเพิ่มตามเงินเฟ้อทุกปีไม่ว่าเกิดอะไรขึ้น</p>`,
   },
   {
-    slug: 'dividend', label: 'วางแผนเงินปันผล', title: 'คำนวณเงินปันผลหลังภาษี รายเดือน และเครดิตภาษีเงินปันผล', group: 'วางแผนข้างหน้า',
+    slug: 'dividend', try: [['PTT ADVANC KO', ''], ['ธนาคารไทย', 's=TISCO:500,SCB:300,KTB:2000'], ['หุ้นสหรัฐ', 's=KO:50,JNJ:30,PG:30,O:50']], label: 'วางแผนเงินปันผล', title: 'คำนวณเงินปันผลหลังภาษี รายเดือน และเครดิตภาษีเงินปันผล', group: 'วางแผนข้างหน้า',
     card: 'ใส่หุ้นที่ถือแล้วเห็นว่าปันผลเข้าเดือนไหน หลังภาษีเหลือเท่าไร และต้องมีเงินลงทุนเท่าไรจึงได้ตามเป้า',
     desc: 'คำนวณเงินปันผลหลังหักภาษีของหุ้นไทยและหุ้นสหรัฐในพอร์ต ดูเดือนที่ได้ปันผล เงินลงทุนที่ต้องมีเพื่อให้ได้ตามเป้า และความคุ้มของเครดิตภาษีเงินปันผล',
     lead: 'รวมปันผล 12 เดือนล่าสุดของหุ้นที่คุณถือ แล้วดูว่าใกล้เป้ารายได้แค่ไหน',
-    form: pick('s', 'หุ้นที่ถือ', 'PTT:1000,ADVANC:200,KO:20', 15, { only: 'stock' }) + '<div id="weights"></div>' + `<div class="tg">${num('g', 'อยากได้ปันผลเดือนละ', '10,000', { unit: '฿', min: 0 })}</div>` + more('ตัวเลือกเพิ่ม', TAX),
+    form: pick('s', 'หุ้นที่ถือ', 'PTT:1000,ADVANC:200,KO:20', 15, { only: 'stock', quick: [['SCB', 'SCB'], ['TISCO', 'TISCO'], ['CPALL', 'CPALL'], ['JNJ', 'JNJ'], ['O', 'O']] }) + '<div id="weights"></div>' + `<div class="tg">${num('g', 'อยากได้ปันผลเดือนละ', '10,000', { unit: '฿', min: 0 })}</div>` + more('ตัวเลือกเพิ่ม', TAX),
     out: card('r-chart', 'ปันผลเข้าเดือนไหน', 'นับตามเดือนที่ขึ้นเครื่องหมาย XD ใน 12 เดือนล่าสุด เงินเข้าบัญชีจริงมักช้ากว่านั้นหลายสัปดาห์') + card('r-table', 'รายตัว', '') + card('r-credit', 'ยื่นภาษีรวมคุ้มกว่าไหม', 'เฉพาะปันผลหุ้นไทย เทียบให้หัก 10% แล้วจบ กับนำมายื่นรวมเพื่อใช้เครดิตภาษีเงินปันผล', `<div class="tg">${sel('mg', 'ขั้นภาษีสูงสุดของคุณ', [['0', '0%'], ['5', '5%'], ['10', '10%'], ['15', '15%'], ['20', '20%'], ['25', '25%'], ['30', '30%'], ['35', '35%']], '10')}${num('ct', 'บริษัทเสียภาษีนิติบุคคล', 20, { unit: '%', min: 0, max: 40 })}</div><div class="slot"></div>`),
     article: `<h2>ปันผลปีหน้าอาจไม่เท่าเดิม</h2>
 <p>ตัวเลขในหน้านี้มาจากปันผลที่จ่ายไปแล้วใน 12 เดือนล่าสุด บริษัทอาจเพิ่ม ลด หรืองดจ่ายได้ หุ้นที่อัตราปันผลสูงผิดปกติมักเกิดจากราคาที่ลงแรงหรือปันผลพิเศษครั้งเดียว อ่านต่อได้ที่<a href="/info/dividend-yield">อัตราปันผลคืออะไร</a></p>
@@ -107,19 +110,19 @@ const TOOLS = [
 <p>ผลในหน้านี้เป็นการประมาณ โดยถือว่าปันผลทั้งก้อนอยู่ในขั้นภาษีเดียวและได้เครดิตครบ ปันผลจากกิจการที่ได้รับยกเว้นภาษีอาจไม่มีเครดิต และถ้าเลือกยื่นรวมต้องยื่นปันผลที่เข้าเงื่อนไขทุกตัว ควรตรวจกับหนังสือรับรองหักภาษีและกรมสรรพากรก่อนยื่นจริง</p>`,
   },
   {
-    slug: 'expect', label: 'ราคานี้คาดหวังอะไร', title: 'ราคาหุ้นตอนนี้ต้องการกำไรโตปีละเท่าไร', group: 'ก่อนซื้อหุ้น',
+    slug: 'expect', try: [['ANT รายได้ต้องโตเท่าไร', 's=ANT'], ['NVDA', 's=NVDA'], ['TSLA', 's=TSLA'], ['CPALL', 's=CPALL']], label: 'ราคานี้คาดหวังอะไร', title: 'ราคาหุ้นตอนนี้ต้องการกำไรโตปีละเท่าไร', group: 'ก่อนซื้อหุ้น',
     card: 'กลับคำถามจากหุ้นนี้ควรราคาเท่าไร เป็นราคานี้ต้องเชื่อว่ากำไรจะโตแค่ไหน แล้วเทียบกับที่บริษัทเคยทำได้',
     desc: 'คำนวณว่าราคาหุ้นปัจจุบันคาดหวังให้กำไรโตปีละกี่เปอร์เซ็นต์ เทียบกับรายได้ที่เคยโตจริง พร้อมตารางผลตอบแทนตามกำไรและ P/E ในอนาคต',
     lead: 'แทนที่จะเดาราคาที่เหมาะสม ให้ดูว่าต้องเชื่ออะไรถึงจะซื้อที่ราคานี้',
-    form: pick('s', 'หุ้น', 'AAPL', 1, { only: 'stock' }) + `<div class="tg">${num('px', 'ราคา', '', { min: 0 })}${num('eps', 'กำไรต่อหุ้น 12 เดือน', '')}${num('d', 'ปันผลต่อหุ้น 12 เดือน', '', { min: 0 })}${num('pe', 'P/E ตอนขาย', '', { unit: 'เท่า', min: 0 })}${num('r', 'ผลตอบแทนที่อยากได้ต่อปี', 10, { unit: '%', min: -20, max: 60 })}${num('y', 'ถือกี่ปี', 5, { unit: 'ปี', min: 1, max: 20 })}</div>`,
-    out: card('r-table', 'ผลตอบแทนต่อปีในแต่ละกรณี', 'แนวตั้งคือกำไรโตต่อปี แนวนอนคือ P/E ตอนขาย') + card('r-chart', 'กำไรที่ราคานี้ต้องการ', ''),
+    form: pick('s', 'หุ้น', 'AAPL', 1, { only: 'stock', quick: [['ANT', 'ANT'], ['NVDA', 'NVDA'], ['TSLA', 'TSLA'], ['PTT', 'PTT'], ['CPALL', 'CPALL']] }) + seg('md', 'คิดจาก', [['eps', 'กำไร'], ['rev', 'รายได้ (ยังไม่มีกำไร)']], 'eps') + `<div class="tg">${num('px', 'ราคา', '', { min: 0 })}${num('eps', 'กำไรต่อหุ้น 12 เดือน', '')}${num('d', 'ปันผลต่อหุ้น 12 เดือน', '', { min: 0 })}${num('pe', 'P/E ตอนขาย', '', { unit: 'เท่า', min: 0 })}${num('rps', 'รายได้ต่อหุ้น 12 เดือน', '', { min: 0 })}${num('mg', 'กำไรต่อรายได้ในปีที่ขาย', 20, { unit: '%', min: 0.1, max: 90 })}${num('xp', 'P/E ตอนขาย', 25, { unit: 'เท่า', min: 0.1 })}${num('r', 'ผลตอบแทนที่อยากได้ต่อปี', 10, { unit: '%', min: -20, max: 60, sl: [0, 30, 1] })}${num('y', 'ถือกี่ปี', 5, { unit: 'ปี', min: 1, max: 20, sl: [1, 15, 1] })}</div>`,
+    out: card('r-table', 'ผลตอบแทนต่อปีในแต่ละกรณี', '') + card('r-chart', 'สิ่งที่ราคานี้ต้องการ', ''),
     article: `<h2>ใช้อย่างไร</h2>
 <p>เลือกหุ้นแล้วระบบจะเติมราคา กำไร และปันผลจากรายงานในเว็บให้ จากนั้นดูว่ากำไรต้องโตปีละเท่าไรจึงได้ผลตอบแทนที่คุณอยากได้ ถ้าต้องโต 25% ต่อปีติดกัน 5 ปี แต่บริษัทเคยโตเพียง 8% ราคานี้คาดหวังไว้สูงมาก</p>
 <p><b>P/E ตอนขาย</b>มีผลพอๆ กับกำไร หุ้นที่ P/E ลดจาก 40 เหลือ 20 เท่า ต้องให้กำไรโตเท่าตัวเพื่อให้ราคาอยู่ที่เดิม ค่าเริ่มต้นใช้ P/E ปัจจุบัน ลองลดลงเพื่อดูกรณีที่ตลาดให้ค่าน้อยลง</p>
 <p>หน้านี้ใช้กับบริษัทที่มีกำไรแล้วเท่านั้น หุ้นวัฏจักรที่กำไรกำลังอยู่จุดสูงสุดหรือต่ำสุดควรใส่กำไรระดับปกติแทน อ่านวิธีที่รายงานใช้ได้ที่<a href="/info/method">วิธีประเมินมูลค่า</a></p>`,
   },
   {
-    slug: 'position', label: 'ถัวเฉลี่ยและขนาดการซื้อ', title: 'คำนวณถัวเฉลี่ยหุ้น จุดคุ้มทุน และจำนวนหุ้นที่ควรซื้อ', group: 'ก่อนซื้อหุ้น',
+    slug: 'position', try: [['ตัวอย่าง', ''], ['ติดดอยอยู่ 40%', 'q=2000&av=50&ap=30&aq=2000&tg=38'], ['ซื้อหุ้นสหรัฐทีละหุ้น', 'cp=200000&en=5000&sl=4500&tp=6500&lt=1']], label: 'ถัวเฉลี่ยและขนาดการซื้อ', title: 'คำนวณถัวเฉลี่ยหุ้น จุดคุ้มทุน และจำนวนหุ้นที่ควรซื้อ', group: 'ก่อนซื้อหุ้น',
     card: 'ซื้อเพิ่มแล้วต้นทุนเหลือเท่าไร ต้องขึ้นถึงไหนจึงคุ้มทุน และควรซื้อกี่หุ้นเพื่อไม่ให้ขาดทุนเกินที่รับไหว',
     desc: 'คำนวณต้นทุนเฉลี่ยหลังซื้อหุ้นเพิ่ม จุดคุ้มทุนรวมค่าธรรมเนียม จำนวนที่ต้องซื้อให้ถึงต้นทุนเป้าหมาย และขนาดการซื้อที่เหมาะกับความเสี่ยงที่รับได้',
     lead: 'สองคำถามก่อนกดซื้อ: ซื้อเพิ่มแล้วดีขึ้นจริงไหม และซื้อเท่าไรจึงไม่เจ็บเกินไป',
@@ -130,7 +133,11 @@ const TOOLS = [
 <h2>คิดจากขาดทุนก่อนกำไร</h2>
 <p>วิธีคิดขนาดการซื้อเริ่มจากเงินที่ยอมเสียได้ หารด้วยขาดทุนต่อหุ้นถ้าราคาลงถึงจุดตัดขาดทุน หุ้นที่ต้องเผื่อห่างจึงควรซื้อน้อยลงโดยอัตโนมัติ ราคาจริงอาจเปิดกระโดดต่ำกว่าจุดที่ตั้งไว้ ขาดทุนจริงจึงอาจมากกว่าที่คำนวณ</p>`,
   },
+  ...require('./loan-tools.js')({ num, sel, seg, more, card, esc }, RATES),
 ].map((t) => ({ ...t, href: '/tools/' + t.slug }));
+const GROUPS = [['ย้อนดูอดีต', 'g1', 'ใช้ราคาจริงย้อนหลัง รวมปันผลและค่าเงิน'], ['ก่อนซื้อหุ้น', 'g4', 'เช็กราคาและจำนวนก่อนกดซื้อ'], ['บ้าน รถ และหนี้', 'g3', 'ค่างวด ดอกเบี้ย และทางเลือกที่เสียน้อยที่สุด'], ['วางแผนข้างหน้า', 'g2', 'ออม เกษียณ และรายได้จากปันผล']];
+const toneOf = (t) => GROUPS.find((g) => g[0] === t.group)[1];
+const icon = (t, n) => `<img src="/static/img/tools/${t.slug}-v1.webp" alt="" width="${n}" height="${n}"${n > 60 ? '' : ' loading="lazy"'}>`;
 
 const HIST = new Set(['dca', 'compare', 'portfolio', 'dividend']);
 const LIMITS = `<h2>ข้อมูลและข้อจำกัด</h2>
@@ -138,39 +145,45 @@ const LIMITS = `<h2>ข้อมูลและข้อจำกัด</h2>
 const FORWARD = '<h2>ข้อจำกัด</h2>\n<p>ผลขึ้นกับตัวเลขที่ใส่ทั้งหมด ไม่รวมภาษีและค่าธรรมเนียมเว้นแต่มีช่องให้กรอก การจำลองถือว่าผลตอบแทนแต่ละเดือนไม่ขึ้นต่อกัน ตลาดจริงมีช่วงวิกฤตที่รุนแรงกว่านี้ได้</p>';
 const NOTE = '<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย ผลในอดีตไม่ได้รับประกันอนาคต</p>';
 
+const tcard = (t) => `<li><a class="${toneOf(t)}" href="${t.href}"><i>${icon(t, 72)}</i><span><b>${t.label}</b>${t.card}</span></a></li>`;
 function toolPage(t, asset, assets) {
-  const others = TOOLS.filter((x) => x !== t);
+  const mates = TOOLS.filter((x) => x.group === t.group), others = [...mates.filter((x) => x !== t), ...TOOLS.filter((x) => x.group !== t.group)].slice(0, 6);
   return {
-    href: t.href, label: t.label, title: t.title, h1: t.label, desc: t.desc, lead: esc(t.lead), type: 'WebPage', parents: [HUB], style: CSS,
+    href: t.href, label: t.label, title: t.title, h1: t.label, desc: t.desc, lead: esc(t.lead), type: 'WebPage', parents: [HUB], style: CSS, hd: `<span class="hic">${icon(t, 96)}</span>`, hdClass: 'hdt',
     ld: (origin) => ({ mainEntity: { '@type': 'WebApplication', name: t.title, url: origin + t.href, applicationCategory: 'FinanceApplication', operatingSystem: 'Web', inLanguage: 'th', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'THB' } } }),
-    body: `    <div class="gt" id="gt" data-tool="${t.slug}">
+    body: `    <nav class="tnav" aria-label="เครื่องมือในกลุ่มเดียวกัน">${mates.map((x) => `<a href="${x.href}"${x === t ? ' aria-current="page"' : ''}>${icon(x, 28)}${x.label}</a>`).join('')}<a href="/tools">ทั้งหมด</a></nav>
+    <div class="gt ${toneOf(t)}" id="gt" data-tool="${t.slug}">
+      <div class="ttry" role="group" aria-label="ตัวอย่าง"><span>ลองตัวอย่าง</span>${t.try.map(([n, q]) => `<button type="button" data-try="${esc(q)}">${n}</button>`).join('')}</div>
       <form class="tform" id="tform" autocomplete="off" aria-label="ตั้งค่า">${t.form}<div class="tact"><button type="button" id="share">คัดลอกลิงก์ผลนี้</button><button type="button" id="reset">เริ่มใหม่</button></div></form>
       <div class="tout"><div class="thead" id="head" role="status" aria-live="polite"><p>กำลังเตรียมข้อมูล</p></div><noscript><p class="terr">หน้านี้ต้องเปิด JavaScript จึงคำนวณได้</p></noscript>${t.out}</div>
+      <button type="button" class="tbarm" id="tgo"><b id="tbarm"><span></span></b><i>ดูผล</i></button>
     </div>
     <article class="doc tdoc">
 ${t.article}
-${HIST.has(t.slug) ? LIMITS : t.slug === 'expect' || t.slug === 'position' ? '' : FORWARD}
+${HIST.has(t.slug) ? LIMITS : t.slug === 'goal' || t.slug === 'retire' ? FORWARD : ''}
 ${NOTE}
-<h2>เครื่องมืออื่น</h2>
-<ul>${others.map((x) => `<li><a href="${x.href}">${x.label}</a></li>`).join('')}</ul>
     </article>
-    <script>window.__GT_ASSETS__=${JSON.stringify(assets).replace(/</g, '\\u003c')}</script>
+    <section class="gsec"><h2>เครื่องมืออื่น</h2>
+    <ul class="tcs">${others.map(tcard).join('')}</ul></section>
+    <script>window.__GT_ASSETS__=${JSON.stringify(assets).replace(/</g, '\\u003c')}${t.rates ? `;window.__GT_RATES__=${JSON.stringify(RATES).replace(/</g, '\\u003c')}` : ''}</script>
     <script src="/${asset}" defer></script>`,
   };
 }
+const PICKS = [['ANT เทียบ NVDA และ S&amp;P 500', '/tools/compare?s=ANT,NVDA,MSFT,~SPX&amp;p=max'], ['ผ่อนบ้าน 3 ล้าน', '/tools/home'], ['DCA บิตคอยน์ 5 ปี', '/tools/dca?s=~BTC,~SPX,~GOLD&amp;f=week&amp;m=1000&amp;p=5'], ['ANT รายได้ต้องโตเท่าไร', '/tools/expect?s=ANT'], ['ปลดหนี้บัตรเครดิต', '/tools/debt'], ['เกษียณมี 8 ล้านพอไหม', '/tools/retire']];
 function hubPage() {
-  const groups = [...new Set(TOOLS.map((t) => t.group))];
   return {
-    ...HUB, h1: HUB.label, title: 'เครื่องมือทางการเงิน จำลอง DCA เปรียบเทียบหุ้น และวางแผนเกษียณ', style: CSS,
-    desc: `เครื่องมือลงทุนฟรี ${TOOLS.length} ตัว จำลอง DCA เปรียบเทียบหุ้นกับบิตคอยน์และทองคำ ทดสอบพอร์ต วางแผนเกษียณ คำนวณปันผล และถัวเฉลี่ยหุ้น`,
-    lead: 'ใช้ราคาจริงย้อนหลัง ปรับตัวเลขได้ทุกช่อง และส่งลิงก์ผลให้คนอื่นเปิดต่อได้',
-    body: groups.map((g) => `    <section class="gsec"><h2>${g}</h2>
-    <ul class="tlist">${TOOLS.filter((t) => t.group === g).map((t) => `<li><a href="${t.href}"><b>${t.label}</b>${t.card}</a></li>`).join('')}</ul></section>`).join('\n') + `\n    <p class="rnote">ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย ผลในอดีตไม่ได้รับประกันอนาคต</p>`,
+    ...HUB, h1: HUB.label, title: 'เครื่องมือทางการเงิน จำลอง DCA ผ่อนบ้าน ผ่อนรถ และวางแผนเกษียณ', style: CSS, hdClass: 'hdh', hd: '<img class="hero" src="/static/img/tools/hero-v1.webp" alt="" width="900" height="534" fetchpriority="high">',
+    desc: `เครื่องมือการเงินฟรี ${TOOLS.length} ตัว จำลอง DCA เปรียบเทียบหุ้น บิตคอยน์ ทองคำ คำนวณผ่อนบ้าน รีไฟแนนซ์ ผ่อนรถ ปลดหนี้ ปันผล และวางแผนเกษียณ`,
+    lead: `${TOOLS.length} เครื่องมือสำหรับลงทุน ผ่อนบ้าน ผ่อนรถ และวางแผนเงิน ปรับตัวเลขแล้วเห็นผลทันที ส่งลิงก์ผลให้คนอื่นเปิดต่อได้`,
+    body: `    <div class="ttry thub"><span>ลองเลย</span>${PICKS.map(([n, h]) => `<a rel="nofollow" href="${h}">${n}</a>`).join('')}</div>\n` + GROUPS.map(([g, c, d]) => `    <section class="gsec"><h2>${g}</h2><p>${d}</p>
+    <ul class="tcs">${TOOLS.filter((t) => t.group === g).map(tcard).join('')}</ul></section>`).join('\n') + `\n    <p class="rnote">ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อ ขาย หรือกู้ ผลในอดีตไม่ได้รับประกันอนาคต</p>`,
   };
 }
-// ข้อมูลหุ้นสำหรับช่องค้นหาและค่าเริ่มต้นของหน้า /tools/expect: [ชื่อย่อ, ชื่อ, ตลาด, ราคา, P/E, ปันผล%, รายได้โตต่อปี%, มูลค่าเหมาะสม]
+// ข้อมูลหุ้นสำหรับช่องค้นหาและค่าเริ่มต้นของหน้า /tools/expect: [ชื่อย่อ, ชื่อ, ตลาด, ราคา, P/E, ปันผล%, รายได้โตต่อปี%, มูลค่าเหมาะสม, รายได้ต่อหุ้น (เฉพาะหุ้นที่ไม่มี P/E)]
 const r4 = (v) => (typeof v === 'number' && isFinite(v) ? Number(v.toPrecision(5)) : null);
-const stockData = (reports, shortName) => reports.slice().sort((a, b) => (a.symbol < b.symbol ? -1 : 1)).map((r) => { const m = r.metrics || {}, q = r.quote || {}; return [r.symbol, shortName(r), m.market === 'TH' ? 'TH' : 'US', r4(q.price), r4(m.pe), r4(m.dividendYield), r4(r.growth), r.deal ? null : r4(q.fairValue)]; });
+// รายได้ต่อหุ้นใช้เมื่อไม่มี P/E เท่านั้น · ข้ามเมื่องบเป็นคนละสกุลกับราคา หรือ P/S หลุดช่วง 0.1 ถึง 100 (หน่วยในงบมักผิด)
+const rpsOf = (r, m, q, f) => { if (m.pe > 0 || !f || !(f.shares > 0 && f.revenue > 0 && q.price > 0)) return null; const v = f.revenue / f.shares, ps = q.price / v; return ps >= 0.1 && ps <= 100 ? r4(v) : null; };
+const stockData = (reports, shortName, fundOf = () => null) => reports.slice().sort((a, b) => (a.symbol < b.symbol ? -1 : 1)).map((r) => { const m = r.metrics || {}, q = r.quote || {}; return [r.symbol, shortName(r), m.market === 'TH' ? 'TH' : 'US', r4(q.price), r4(m.pe), r4(m.dividendYield), r4(r.growth), r.deal ? null : r4(q.fairValue), rpsOf(r, m, q, fundOf(r.symbol))].slice(0, m.pe > 0 ? 8 : 9); });
 // ลิงก์จากหน้ารายงาน — nofollow: ทุกลิงก์คือหน้าเดิมที่เปลี่ยนแค่ค่าเริ่มต้น ไม่ให้ Google ไล่เก็บซ้ำพันหน้า
 const reportLinks = (sym, peers) => { const s = encodeURIComponent(sym); return `<p class="how">ลองต่อกับ ${esc(sym)}: <a rel="nofollow" href="/tools/dca?s=${s}">จำลอง DCA</a> <a rel="nofollow" href="/tools/compare?s=${[sym, ...peers].map(encodeURIComponent).join(',')}">${peers.length ? 'เทียบผลตอบแทนกับหุ้นใกล้เคียง' : 'เทียบผลตอบแทน'}</a> <a rel="nofollow" href="/tools/expect?s=${s}">ราคานี้คาดหวังอะไร</a></p>`; };
 
@@ -260,9 +273,76 @@ const CSS = `
   .gt .up{color:#137333}.gt .dn{color:#b3261e}
   .tbody>p,.slot>p{margin-top:10px;max-width:72ch}
   .tdoc{margin-top:26px}
-  @media(max-width:960px){.gt{grid-template-columns:minmax(0,1fr)}}
-  @media(min-width:961px){.tform{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto}}
-  @media(max-width:480px){.tform,.tcard{padding:16px}.gt .thead{padding:18px 16px}.tsc{margin:0 -16px;padding:0 16px}.thead p{font-size:17px}.thead dd{font-size:20px}.thead dl{grid-template-columns:1fr 1fr}.tt2{font-size:14px}.tt2 th,.tt2 td{padding:9px 7px}}
+  .g1{--ac:#1557b0;--tint:#e8effa}.g2{--ac:#137333;--tint:#e4f3e8}.g3{--ac:#a04f00;--tint:#fdf0df}.g4{--ac:#5b57c7;--tint:#eeedfb}
+  header.hdt{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:center}
+  .hdt .crumb{grid-column:1/-1}
+  .hdt .hic{grid-row:2/4;width:96px;height:96px;border-radius:26px;background:#fff;display:grid;place-items:center;margin-top:6px}
+  .hdt .hic img{width:78px;height:78px}
+  .hdt h1{align-self:end}.hdt .lead{align-self:start}
+  header.hdh{position:relative;overflow:hidden;min-height:250px;padding-right:min(46%,470px)}
+  .hdh .hero{position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(46%,460px);height:auto;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
+  .tnav{display:flex;gap:6px;margin:8px -8px -8px;padding:8px;overflow-x:auto;scrollbar-width:none}
+  .tnav::-webkit-scrollbar{display:none}
+  .tnav a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px 6px 10px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);color:var(--ink-2);font-size:14px;text-decoration:none}
+  .tnav a:last-child{padding-left:16px;color:#1557b0}
+  .tnav a:hover{color:#1557b0}
+  .tnav a[aria-current]{background:var(--ink);color:#fff}
+  .tnav img{width:28px;height:28px;border-radius:9px;background:#fff}
+  .gt{grid-template-areas:"try try" "form out"}
+  .ttry{grid-area:try;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+  .ttry span{margin-right:4px}
+  .ttry button,.ttry a{font:inherit;min-height:40px;padding:8px 15px;border:0;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--tint,#d5e2f7),0 1px 4px rgba(19,21,27,.05);color:var(--ac,#1557b0);font-weight:600;cursor:pointer;text-decoration:none;line-height:24px}
+  .ttry button:hover,.ttry a:hover{background:var(--tint,#e8effa)}
+  .ttry button[aria-pressed=true]{background:var(--ac);color:#fff}
+  .thub{margin:20px 4px 0}
+  .tform{grid-area:form}.tout{grid-area:out}
+  .tq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tq button{font:inherit;font-size:13.5px;min-height:34px;padding:4px 11px;border:1px dashed #8a94a3;border-radius:99px;background:none;color:var(--ink-2);cursor:pointer}
+  .tq button:hover{border-style:solid;color:var(--ac)}
+  .gt .tsl{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:2px 0 -6px;background:none;cursor:pointer;touch-action:pan-y}
+  .tsl::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--ac) var(--p,0%),#dfe4ec var(--p,0%))}
+  .tsl::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(90deg,var(--ac) var(--p,0%),#dfe4ec var(--p,0%))}
+  .tsl::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid var(--ac);box-shadow:0 1px 5px rgba(19,21,27,.22)}
+  .tsl::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--ac);box-shadow:0 1px 5px rgba(19,21,27,.22)}
+  .t4{grid-template-columns:repeat(4,1fr);gap:8px}
+  .t4 .tf{font-size:13px}.t4 input{padding:8px 6px 8px 9px}.gt .t4 .tin:has(i) input{padding-right:20px}.t4 .tin i{right:8px}
+  .tbank{padding:14px;border-radius:14px;background:var(--tint)}
+  .tbank p{margin-top:8px;font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+  .gt a{color:#1557b0}
+  .tdebt{border:1px solid var(--line-2);border-radius:14px;padding:6px 12px 12px;min-width:0}
+  .tdebt legend{padding:0 6px;font-weight:600;color:var(--ink)}
+  .tdebt div{display:grid;grid-template-columns:1.25fr .9fr 1.1fr;gap:8px;align-items:end}
+  .tdebt .tf{font-size:13px}.gt .tdebt input{padding:8px 8px;font-size:15px}.gt .tdebt .tin:has(i) input{padding-right:22px}.tdebt .tin i{right:8px}
+  .gt .thead{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--tint) 0,var(--card) 62%)}
+  .thead>p:first-child:not(.terr) b:last-of-type{display:block;margin:2px 0;font-size:clamp(30px,4.6vw,42px);line-height:1.25;letter-spacing:-.01em;color:var(--ac);font-variant-numeric:tabular-nums}
+  .thead dl{gap:8px}
+  .thead dl>div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(19,21,27,.06)}
+  .thead dd{font-size:20px}
+  .tcard h2{display:flex;align-items:center;gap:10px}
+  .tcard h2::before{content:"";flex:none;width:8px;height:8px;border-radius:3px;background:var(--ac)}
+  .tt2 tbody tr:hover td:not(.h){background:var(--bg)}
+  .tt2 small{font-weight:400;font-size:13px;color:var(--muted)}
+  .tlg span{display:inline-flex;align-items:center}
+  .tbtn[data-bk]{min-height:36px;padding:4px 13px}
+  .tcs{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-top:14px}
+  .tcs a{display:flex;align-items:center;gap:16px;height:100%;padding:16px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);color:var(--ink-2);font-size:14px;line-height:1.55;text-decoration:none;transition:transform .18s,box-shadow .18s}
+  .tcs a:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+  .tcs i{flex:none;width:88px;height:88px;border-radius:20px;background:var(--tint);display:grid;place-items:center}
+  .tcs img{width:70px;height:70px;mix-blend-mode:multiply}
+  .tcs b{display:block;margin-bottom:2px;color:var(--ink);font-size:17px;line-height:1.4}
+  .tcs a:hover b{color:var(--ac)}
+  .tbarm{display:none}
+  @media(prefers-reduced-motion:reduce){.tcs a{transition:none}.tcs a:hover{transform:none}}
+  @media(max-width:960px){.gt{grid-template-columns:minmax(0,1fr);grid-template-areas:"try" "form" "out"}
+    .gt:has(#tbarm.on) .tbarm{position:fixed;z-index:20;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 10px 8px 18px;border:0;border-radius:18px;background:#13151b;color:#fff;font:inherit;box-shadow:0 8px 30px rgba(19,21,27,.35);cursor:pointer}
+    .tbarm b{font-size:21px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .tbarm i{flex:none;font-style:normal;font-size:14px;font-weight:600;padding:9px 16px;border-radius:12px;background:#fff;color:#13151b}}
+  @media(max-width:720px){header.hdh{padding-right:22px;padding-bottom:24px;min-height:0}.hdh .hero{position:static;transform:none;display:block;width:min(100%,360px);margin:0 auto}
+    header.hdt{column-gap:14px}.hdt .hic{width:64px;height:64px;border-radius:18px}.hdt .hic img{width:52px;height:52px}.hdt .lead{grid-column:1/-1}.hdt .hic{grid-row:2}.hdt h1{align-self:center}
+    .ttry{flex-wrap:nowrap;overflow-x:auto;margin-right:-4px;scrollbar-width:none}.ttry>*{flex:none}.ttry::-webkit-scrollbar{display:none}
+    .tcs{grid-template-columns:minmax(0,1fr);gap:10px}.tcs a{padding:12px;gap:14px}.tcs i{width:72px;height:72px;border-radius:17px}.tcs img{width:58px;height:58px}.tcs b{font-size:16px}}
+  @media(min-width:961px){.tform{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;scrollbar-width:thin}}
+  @media(max-width:480px){.tform,.tcard{padding:16px}.gt .thead{padding:18px 16px}.tsc{margin:0 -16px;padding:0 16px}.thead p{font-size:17px}.thead dd{font-size:18px}.thead dl{grid-template-columns:1fr 1fr}.thead dl>div{padding:10px 12px}.tt2{font-size:14px}.tt2 th,.tt2 td{padding:9px 7px}}
 `;
 
-module.exports = { HUB, TOOLS, HIST, toolPage, hubPage, stockData, reportLinks, CSS };
+module.exports = { HUB, TOOLS, RATES, HIST, toolPage, hubPage, stockData, reportLinks, CSS };
