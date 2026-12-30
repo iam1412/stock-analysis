@@ -9,6 +9,7 @@
  */
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const RATES = require('./loan-rates.json');
+const ART = require('./art.js');
 const HUB = { href: '/tools', label: 'เครื่องมือทางการเงิน' };
 
 // ── ชิ้นส่วนฟอร์ม ─────────────────────────────────────────────────
@@ -137,7 +138,7 @@ const TOOLS = [
 ].map((t) => ({ ...t, href: '/tools/' + t.slug }));
 const GROUPS = [['ย้อนดูอดีต', 'g1', 'ใช้ราคาจริงย้อนหลัง รวมปันผลและค่าเงิน'], ['ก่อนซื้อหุ้น', 'g4', 'เช็กราคาและจำนวนก่อนกดซื้อ'], ['บ้าน รถ และหนี้', 'g3', 'ค่างวด ดอกเบี้ย และทางเลือกที่เสียน้อยที่สุด'], ['วางแผนข้างหน้า', 'g2', 'ออม เกษียณ และรายได้จากปันผล']];
 const toneOf = (t) => GROUPS.find((g) => g[0] === t.group)[1];
-const icon = (t, n) => `<img src="/static/img/tools/${t.slug}-v1.webp" alt="" width="${n}" height="${n}"${n > 60 ? '' : ' loading="lazy"'}>`;
+const icon = (t, n) => ART.icon('tools', t.slug, n);
 
 const HIST = new Set(['dca', 'compare', 'portfolio', 'dividend']);
 const LIMITS = `<h2>ข้อมูลและข้อจำกัด</h2>
@@ -149,7 +150,7 @@ const tcard = (t) => `<li><a class="${toneOf(t)}" href="${t.href}"><i>${icon(t, 
 function toolPage(t, asset, assets) {
   const mates = TOOLS.filter((x) => x.group === t.group), others = [...mates.filter((x) => x !== t), ...TOOLS.filter((x) => x.group !== t.group)].slice(0, 6);
   return {
-    href: t.href, label: t.label, title: t.title, h1: t.label, desc: t.desc, lead: esc(t.lead), type: 'WebPage', parents: [HUB], style: CSS, hd: `<span class="hic">${icon(t, 96)}</span>`, hdClass: 'hdt',
+    href: t.href, label: t.label, title: t.title, h1: t.label, desc: t.desc, lead: esc(t.lead), type: 'WebPage', parents: [HUB], style: CSS, ...ART.headIcon('tools', t.slug),
     ld: (origin) => ({ mainEntity: { '@type': 'WebApplication', name: t.title, url: origin + t.href, applicationCategory: 'FinanceApplication', operatingSystem: 'Web', inLanguage: 'th', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'THB' } } }),
     body: `    <nav class="tnav" aria-label="เครื่องมือในกลุ่มเดียวกัน">${mates.map((x) => `<a href="${x.href}"${x === t ? ' aria-current="page"' : ''}>${icon(x, 28)}${x.label}</a>`).join('')}<a href="/tools">ทั้งหมด</a></nav>
     <div class="gt ${toneOf(t)}" id="gt" data-tool="${t.slug}">
@@ -172,7 +173,7 @@ ${NOTE}
 const PICKS = [['ANT เทียบ NVDA และ S&amp;P 500', '/tools/compare?s=ANT,NVDA,MSFT,~SPX&amp;p=max'], ['ผ่อนบ้าน 3 ล้าน', '/tools/home'], ['DCA บิตคอยน์ 5 ปี', '/tools/dca?s=~BTC,~SPX,~GOLD&amp;f=week&amp;m=1000&amp;p=5'], ['ANT รายได้ต้องโตเท่าไร', '/tools/expect?s=ANT'], ['ปลดหนี้บัตรเครดิต', '/tools/debt'], ['เกษียณมี 8 ล้านพอไหม', '/tools/retire']];
 function hubPage() {
   return {
-    ...HUB, h1: HUB.label, title: 'เครื่องมือทางการเงิน จำลอง DCA ผ่อนบ้าน ผ่อนรถ และวางแผนเกษียณ', style: CSS, hdClass: 'hdh', hd: '<img class="hero" src="/static/img/tools/hero-v1.webp" alt="" width="900" height="534" fetchpriority="high">',
+    ...HUB, h1: HUB.label, title: 'เครื่องมือทางการเงิน จำลอง DCA ผ่อนบ้าน ผ่อนรถ และวางแผนเกษียณ', style: CSS, ...ART.headHero(ART.src('tools', 'hero'), 534),
     desc: `เครื่องมือการเงินฟรี ${TOOLS.length} ตัว จำลอง DCA เปรียบเทียบหุ้น บิตคอยน์ ทองคำ คำนวณผ่อนบ้าน รีไฟแนนซ์ ผ่อนรถ ปลดหนี้ ปันผล และวางแผนเกษียณ`,
     lead: `${TOOLS.length} เครื่องมือสำหรับลงทุน ผ่อนบ้าน ผ่อนรถ และวางแผนเงิน ปรับตัวเลขแล้วเห็นผลทันที ส่งลิงก์ผลให้คนอื่นเปิดต่อได้`,
     body: `    <div class="ttry thub"><span>ลองเลย</span>${PICKS.map(([n, h]) => `<a rel="nofollow" href="${h}">${n}</a>`).join('')}</div>\n` + GROUPS.map(([g, c, d]) => `    <section class="gsec"><h2>${g}</h2><p>${d}</p>
@@ -274,13 +275,6 @@ const CSS = `
   .tbody>p,.slot>p{margin-top:10px;max-width:72ch}
   .tdoc{margin-top:26px}
   .g1{--ac:#1557b0;--tint:#e8effa}.g2{--ac:#137333;--tint:#e4f3e8}.g3{--ac:#a04f00;--tint:#fdf0df}.g4{--ac:#5b57c7;--tint:#eeedfb}
-  header.hdt{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:22px;align-items:center}
-  .hdt .crumb{grid-column:1/-1}
-  .hdt .hic{grid-row:2/4;width:96px;height:96px;border-radius:26px;background:#fff;display:grid;place-items:center;margin-top:6px}
-  .hdt .hic img{width:78px;height:78px}
-  .hdt h1{align-self:end}.hdt .lead{align-self:start}
-  header.hdh{position:relative;overflow:hidden;min-height:250px;padding-right:min(46%,470px)}
-  .hdh .hero{position:absolute;right:0;top:50%;transform:translateY(-50%);width:min(46%,460px);height:auto;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
   .tnav{display:flex;gap:6px;margin:8px -8px -8px;padding:8px;overflow-x:auto;scrollbar-width:none}
   .tnav::-webkit-scrollbar{display:none}
   .tnav a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px 6px 10px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);color:var(--ink-2);font-size:14px;text-decoration:none}
@@ -337,8 +331,7 @@ const CSS = `
     .gt:has(#tbarm.on) .tbarm{position:fixed;z-index:20;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 10px 8px 18px;border:0;border-radius:18px;background:#13151b;color:#fff;font:inherit;box-shadow:0 8px 30px rgba(19,21,27,.35);cursor:pointer}
     .tbarm b{font-size:21px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .tbarm i{flex:none;font-style:normal;font-size:14px;font-weight:600;padding:9px 16px;border-radius:12px;background:#fff;color:#13151b}}
-  @media(max-width:720px){header.hdh{padding-right:22px;padding-bottom:24px;min-height:0}.hdh .hero{position:static;transform:none;display:block;width:min(100%,360px);margin:0 auto}
-    header.hdt{column-gap:14px}.hdt .hic{width:64px;height:64px;border-radius:18px}.hdt .hic img{width:52px;height:52px}.hdt .lead{grid-column:1/-1}.hdt .hic{grid-row:2}.hdt h1{align-self:center}
+  @media(max-width:720px){
     .ttry{flex-wrap:nowrap;overflow-x:auto;margin-right:-4px;scrollbar-width:none}.ttry>*{flex:none}.ttry::-webkit-scrollbar{display:none}
     .tcs{grid-template-columns:minmax(0,1fr);gap:10px}.tcs a{padding:12px;gap:14px}.tcs i{width:72px;height:72px;border-radius:17px}.tcs img{width:58px;height:58px}.tcs b{font-size:16px}}
   @media(min-width:961px){.tform{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow-y:auto;scrollbar-width:thin}}

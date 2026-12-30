@@ -26,6 +26,7 @@
 const fs = require('fs');
 const path = require('path');
 const KP = require('./knowledge-parts.js');
+const ART = require('./art.js');
 const { CSS: METHOD_CSS } = require('./method-page.js');   // แถบขั้นตอน กราฟแท่ง เครื่องคิดเลข หน้าตาเดียวกับหน้าวิธีประเมินมูลค่า
 
 const HUB = { href: '/info/knowledge', label: 'คลังความรู้การเงิน' };
@@ -228,7 +229,7 @@ function catPages(kn, more = {}, real = null) {
   return kn.guides.map((g, i) => {
     const prev = kn.guides[i - 1], next = kn.guides[i + 1], terms = g.list.flatMap((c) => c.terms);
     return {
-      href: g.href, label: g.label, title: g.title, h1: g.title, desc: g.desc, type: 'WebPage', style: METHOD_CSS + CSS,
+      href: g.href, label: g.label, title: g.title, h1: g.title, desc: g.desc, type: 'WebPage', style: METHOD_CSS + CSS, ...ART.headIcon('know', g.slug),
       parents: [HUB], lead: `<b>บทที่ ${i + 1} จาก ${kn.guides.length}</b> · ${esc(g.lead)}`,
       ld: (origin) => ({ mainEntity: { '@type': 'DefinedTermSet', '@id': origin + g.href + '#terms', name: g.label, inLanguage: 'th', hasDefinedTerm: terms.map((t) => ({ '@type': 'DefinedTerm', '@id': origin + t.href, name: t.th, alternateName: t.en, description: t.mean })) } }),
       body: `    <article class="doc kdoc">
@@ -265,7 +266,7 @@ function hubPage(kn, real = null) {
   const letters = [...byLetter.keys()].sort((a, b) => latin(a) - latin(b) || (a < b ? -1 : 1));
   const item = (t) => `<li data-k="${esc(keyOf(t))}"${t.used ? ' data-u' : ''}><a href="${t.best}"><b>${esc(t.th)}</b><span>${esc(t.en)}</span></a></li>`;
   return {
-    ...HUB, style: METHOD_CSS + CSS, type: 'CollectionPage', h1: 'คลังความรู้การเงิน',
+    ...HUB, ...ART.hero('knowledge'), style: METHOD_CSS + CSS, type: 'CollectionPage', h1: 'คลังความรู้การเงิน',
     title: `คลังความรู้การเงิน: อ่านงบ อ่านตัวเลข และประเมินหุ้น`,
     desc: `สอนอ่านงบการเงินและประเมินมูลค่าหุ้นใน ${kn.guides.length} บท พร้อมค่ากลางจากหุ้นจริง เครื่องคิดเลข ${calcs.length} ชุด และคำศัพท์การเงิน ${n} คำ`,
     lead: `อ่านงบเป็น เข้าใจว่าตัวเลขแต่ละตัวบอกอะไร แล้วลองคิดเองได้ เริ่มจากบทที่ 1 หรือกดไปที่ตัวเลขที่สงสัยได้เลย`,
@@ -286,7 +287,7 @@ ${letters.map((l) => `<div class="kl"><h3>${l}</h3><ul>${byLetter.get(l).sort((a
     <script>${SEARCH_JS}</script>`,
   };
 }
-const chap = (g, i) => `<li><a href="${g.href}"><i>${i + 1}</i><span><b>${esc(g.label)}</b>${esc(g.question)}</span></a></li>`;
+const chap = (g, i) => `<li><a href="${g.href}"><span class="gci">${ART.icon('know', g.slug, 62)}<i>${i + 1}</i></span><span><b>${esc(g.label)}</b>${esc(g.question)}</span></a></li>`;
 
 const SEARCH_JS = `(function(){
 var q=document.getElementById('kq'),out=document.getElementById('kn'),top=document.getElementById('ktop'),kh=document.getElementById('kh'),dx=document.getElementById('kindex'),was=false;
@@ -360,6 +361,8 @@ const CSS = `
   .gx{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
   .gch a{display:flex;gap:16px;align-items:flex-start;height:100%;box-sizing:border-box;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:18px 22px;text-decoration:none;color:var(--ink-2);font-size:15.5px;line-height:1.65}
   .gch i{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(21,87,176,.1);color:#1557b0;font-style:normal;font-weight:700;text-align:center;line-height:34px}
+  .gch .gci{position:relative;flex:none;width:76px;height:76px;border-radius:19px;background:rgba(21,87,176,.08);display:grid;place-items:center}.gch .gci img{mix-blend-mode:multiply}
+  .gch .gci i{position:absolute;left:-6px;top:-6px;width:26px;height:26px;line-height:26px;font-size:14px;background:#1557b0;color:#fff}
   .gch b{display:block;font-size:18px;line-height:1.45;color:var(--ink)}
   .gch a:hover b{color:#1557b0}
   .ksec{margin-top:40px}

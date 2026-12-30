@@ -8,6 +8,7 @@
  * ★ เขียนเฉพาะสิ่งที่ระบบทำจริง (CLAUDE.md §2 §8 §9 · docs/quality-gate.md ชั้น 0) — เปลี่ยนกติกาเมื่อไรต้องแก้ที่นี่ด้วย
  */
 const { BRAND, ABOUT_CSS, money, shortName } = require('./site-pages.js');
+const ART = require('./art.js');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const r2 = (v) => String(Math.round(v * 100) / 100).replace('-', '−');
@@ -140,7 +141,7 @@ function methodPage(items) {
   const f = methodFacts(items), x = pickSample(items), used = (k) => f.used[k] || 0;
   const rows = METHODS.filter((m) => used(m.key)).sort((a, b) => used(b.key) - used(a.key));
   const [ex, scn] = x ? sampleHtml(x).split('@@SCN@@') : ['', ''];
-  const body = `<ol class="msteps">${STEPS.map(([id, t, d], i) => `<li><a href="#${id}"><i>${i + 1}</i><b>${t}</b><span>${d}</span></a></li>`).join('')}</ol>
+  const body = `<ol class="msteps">${STEPS.map(([id, t, d], i) => `<li><a href="#${id}">${ART.icon('site', 'method-' + id, 48)}<i>${i + 1}</i><b>${t}</b><span>${d}</span></a></li>`).join('')}</ol>
 <p>คำถามที่รายงานทุกหน้าพยายามตอบคือ ถ้าซื้อธุรกิจนี้ทั้งบริษัท ราคาเท่าไรจึงสมเหตุผล ตัวเลขที่ได้เรียกว่ามูลค่าเหมาะสม (Fair Value) เป็นการประมาณจากสมมติฐาน ไม่ใช่ราคาที่ตลาดต้องไปถึง</p>
 <h2 id="data">1. ตรวจตัวเลขตั้งต้น</h2>
 <p>มูลค่าจะดีได้ไม่เกินตัวเลขที่ใส่เข้าไป ราคาและกำไรต่อหุ้นจึงต้องเทียบอย่างน้อย 2 แหล่ง ถ้าราคาต่างกันเกิน 5% ต้องหาแหล่งที่สามก่อนทำต่อ แหล่งที่ใช้จริงเขียนไว้ท้ายรายงานแต่ละหน้า</p>
@@ -218,6 +219,7 @@ const CSS = `
   .msteps a:hover b{color:#1557b0}
   .msteps i{display:block;width:28px;height:28px;margin-bottom:8px;border-radius:50%;background:#1557b0;color:#fff;font-style:normal;font-weight:700;text-align:center;line-height:28px}
   .msteps b{display:block;font-size:15.5px}
+  .msteps li>*{position:relative}.msteps img{position:absolute;right:10px;top:8px;width:42px;height:42px;mix-blend-mode:multiply}
   .mbar{margin:16px 0 18px;font-size:15px;line-height:1.4}
   .mbar>div{display:grid;grid-template-columns:128px 1fr 84px;gap:12px;align-items:center;padding:5px 0}
   .mbar i{display:block;height:16px;border-radius:8px;background:var(--line-2)}
@@ -234,7 +236,7 @@ const CSS = `
   .mo dd{margin:0;font-size:17px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
   .mo .big dd{font-size:26px;line-height:1.3;color:#1557b0}
   .doc .mo p{margin:12px 0 0;font-size:14.5px;line-height:1.6}
-  @media(max-width:720px){.doc .msteps{grid-template-columns:1fr;gap:8px}.msteps a{display:grid;grid-template-columns:28px 1fr;column-gap:12px;padding:10px 14px}.msteps i{grid-row:span 2;margin:0;align-self:center}.mcalc{grid-template-columns:1fr;padding:16px}}
+  @media(max-width:720px){.doc .msteps{grid-template-columns:1fr;gap:8px}.msteps a{display:grid;grid-template-columns:28px 1fr;column-gap:12px;padding:10px 14px}.msteps i{grid-row:span 2;margin:0;align-self:center}.msteps img{top:50%;transform:translateY(-50%)}.msteps li>:has(img){padding-right:68px}.mcalc{grid-template-columns:1fr;padding:16px}}
   @media(max-width:560px){.mbar>div{grid-template-columns:104px 1fr 72px;gap:8px;font-size:14px}
   .mt thead{display:none}.mt table,.mt tbody,.mt tr,.mt td{display:block}.mt tr{padding:10px 0;border-bottom:1px solid var(--line-2)}.mt td{padding:1px 0;border:0}.mt td.n{text-align:left}.mt td[data-l]::before{content:attr(data-l) ": ";color:var(--muted)}}
 `;
