@@ -1834,6 +1834,7 @@ for (const p of INFO_PAGES) writePage({ ...p, ...(p.slug === 'method' ? ART.hero
 for (const p of [KN.hubPage(KNOW, KNOW_REAL), ...KNOW_PAGES]) writePage(p);
 const HIST_ASSETS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'hist-assets.json'), 'utf8'));
 fs.writeFileSync(path.join(OUT, 'data', 'tools.json'), JSON.stringify(TP.stockData(reports, shortName, (sym) => { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'reports', sym + '.json'), 'utf8')); const f = j.fundamentals; return f && f.currency && f.currency !== j.currency ? null : f; } catch { return null; } })));
+fs.writeFileSync(path.join(OUT, 'data', 'loan-rates.json'), JSON.stringify(TP.RATES)); // หน้าเงินกู้โหลดไฟล์นี้ทุกครั้งที่เปิด
 for (const p of [TP.hubPage(), ...TP.TOOLS.map((t) => TP.toolPage(t, TOOL_ASSET, HIST_ASSETS))]) writePage(p);
 log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${GROUP_PAGES.length} หน้า`);
 
