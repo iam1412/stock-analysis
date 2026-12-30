@@ -132,5 +132,27 @@ const flat = (len, v = 10) => Array(len).fill(v);
   assert.throws(() => H.transformHist(y([1, 2, 3, 4, 5, 6], { dataGranularity: '1mo' }))); assert.throws(() => H.transformHist({})); n += 2;
   ok(H.histTicker('PTT', 'TH') === 'PTT.BK' && H.histTicker('AAPL', 'US') === 'AAPL' && H.histTicker('~BTC') === 'BTC-USD' && H.histTicker('~NOPE') === null && H.histTicker('~CONSTRUCTOR') === null, 'แปลงชื่อเป็น ticker');
   const nyMon = Date.UTC(2024, 6, 1, 4) / 1000; ok(H.weekOf(nyMon - 18000 + 7200) === G.weekOfDate('2024-07-01'), 'เวลาออมแสงไม่หล่นไปสัปดาห์ก่อน');
+  // ตัวดึงดอกเบี้ยธนาคาร (tools/update-loan-rates.js) — ข้อความตัวอย่างย่อจากหน้าจริง 31 ธ.ค. 2569
+  const U = require('../tools/update-loan-rates.js'), T0 = '2027-01-02', clone = () => JSON.parse(JSON.stringify(LR));
+  const base = clone(); [...base.refs, ...base.home].forEach((x) => { x.checked = '2026-12-31'; }); const put = (id, o) => Object.assign(base.refs.find((r) => r.id === id), o);
+  put('GSB', { mrr: 6.045, mlr: 6.025, mor: 5.695, from: '2026-03-02' }); put('TTB', { mrr: 7.105, mlr: 6.95, mor: 6.6, from: '2026-03-02' }); put('LHB', { mrr: 8.18, mlr: 7.225, mor: 7.3, from: '2026-03-06' }); put('SCB', { mrr: 6.575, from: '2026-03-02' });
+  const pk = { 'GSB-RF': [[4.245, 4.245, 4.245, 5.295], [-1.8, -1.8, -1.8, -0.75]], 'GSB-RF0': [[4.745, 4.745, 4.745, 5.795], [-1.3, -1.3, -1.3, -0.25]], 'LH-RF2': [[3.15, 3.15, 3.15, 5.17]], 'LH-RF3': [[3.05, 3.05, 3.05, 5.17]], 'LH-RF4': [[3.25, 3.25, 3.25, 5.17]] }; base.home.forEach((x) => { if (pk[x.id]) { x.y = pk[x.id][0]; x.float = pk[x.id][1] || [null, null, null, -3.01]; } });
+  const web = (o = {}) => ({ banks: {
+    GSB: U.textOf(`<td>(MLR) MINIMUM LENDING RATE</td><td>6.025</td><td>(MOR) MINIMUM OVERDRAFT RATE</td><td>5.695</td><td>(MRR) MINIMUM RETAIL RATE</td><td>${o.gsb || '6.045'}</td><p>ทั้งนี้ตั้งแต่วันที่ ${o.date || '2 มีนาคม 2569'} เป็นต้นไป</p>`),
+    TTB: U.textOf('PLR <b>2.250</b> % MLR 6.950 % MOR 6.600 % MRR 7.105 % CPR 18.000 % หมายเหตุ : มีผลบังคับใช้&nbsp;วันที่ 02 มีนาคม 2569'), LHB: U.textOf('<td>MLR</td><td>7.225</td><td>MOR</td><td>7.300</td><td>MRR</td><td>8.180</td> ปัจจุบัน วันที่มีผล : 06/03/2569'), SCB: U.textOf('(MRR ตามประกาศ ณ วันที่ 2 มีนาคม 2569 = 6.575% ต่อปี)') },
+  packs: { GSB: U.textOf('ปีที่ 1 &#8211; 3 MRR – 1.800% MRR – 1.300% ปีที่ 4 เป็นต้นไป MRR – 0.750% MRR – 0.250%'), LHB: U.textOf('ทำประกัน MRTA/MLTA ฟรีค่าจดจำนอง 3.15% 3.15% 3.15% MRR-3.01% (5.17%) ทำประกัน MRTA/MLTA ไม่ ฟรีค่าจดจำนอง 1.59%* 3.63% 3.63% MRR-3.01% ไม่ ทำประกัน MRTA/MLTA ฟรีค่าจดจำนอง 3.25% 3.25% 3.25% MRR-3.01% (5.17%) ไม่ ทำประกัน MRTA/MLTA ไม่ ฟรีค่าจดจำนอง 3.05% 3.05% 3.05% MRR-3.01%') } });
+  if (LR.home.map((x) => x.id).join() === 'GSB-RF,GSB-RF0,LH-RF2,LH-RF3,LH-RF4') {
+    let p = U.plan(base, web(), T0); ok(p.alive === 4 && !p.issues.length && !p.changed, 'ดอกเบี้ยตรงเดิม = ไม่แก้ไฟล์ ' + p.issues.join(' | '));
+    p = U.plan(base, web(), '2027-01-09'); ok(p.changed && p.data.refs.find((r) => r.id === 'GSB').checked === '2027-01-09' && p.data.refs.find((r) => r.id === 'KKP').checked === '2026-12-31', 'เกิน 7 วันขยับวันที่ตรวจเฉพาะที่อ่านได้');
+    p = U.plan(base, web({ gsb: '5.795', date: '1 มกราคม 2570' }), T0); ok(p.changed && !p.issues.length && p.data.refs.find((r) => r.id === 'GSB').from === '2027-01-01' && !U.validate(p.data).length, 'MRR ลดแล้วแก้ไฟล์'); near(p.data.home[0].y[0], 3.995, 1e-9, 'แพ็กเกจลอยตัวคิดใหม่'); near(p.data.home[2].y[0], 3.15, 1e-9, 'ดอกเบี้ยคงที่ไม่ขยับ');
+    const held = (o, m) => { const q = U.plan(base, web(o), T0); ok(q.data.refs.find((r) => r.id === 'GSB').mrr === 6.045, m); return q; };
+    ok(held({ gsb: '4.045', date: '1 มกราคม 2570' }, 'เปลี่ยนเกิน 1 จุดไม่ใช้').issues.length === 1 && held({ gsb: '5.9', date: '1 มกราคม 2569' }, 'วันที่มีผลเก่ากว่าเดิมไม่ใช้').issues.length === 1, 'ค่าที่ไม่ใช้ต้องแจ้ง');
+    ok(held({ gsb: '5.795', date: '15 มกราคม 2570' }, 'ยังไม่ถึงวันมีผล').issues.length === 0, 'ประกาศล่วงหน้าไม่เปิด issue');
+    const w = web(); w.banks.TTB = 'หน้าใหม่'; w.packs.LHB = 'โปรใหม่'; p = U.plan(base, w, T0); ok(p.issues.length === 4 && p.data.home[2].y[0] === 3.15, 'หน้าเปลี่ยนรูปแบบ = เก็บค่าเดิมและแจ้ง');
+    const dead = { banks: {}, packs: {} }; p = U.plan(base, dead, T0); ok(!p.alive && !p.issues.length && !p.changed, 'เปิดไม่ได้ชั่วคราวไม่แจ้งทันที'); ok(U.plan(base, dead, '2027-02-15').issues.length === LR.refs.length + LR.home.length, 'ค้างนานต้องแจ้งทุกรายการ');
+  }
+  ok(JSON.stringify(JSON.parse(U.dump(LR))) === JSON.stringify(LR) && fs.readFileSync(path.join(__dirname, '../tools/loan-rates.json'), 'utf8') === U.dump(LR), 'รูปแบบไฟล์ loan-rates.json ตรงกับที่ตัวดึงเขียน');
+  LR.home.forEach((x) => { const m = LR.refs.find((r) => r.id === x.ref); ok(x.float.length === 4, 'float ' + x.id); x.float.forEach((f, i) => { if (f != null) near(x.y[i], m.mrr + f, 1e-6, 'ดอกเบี้ยลอยตัวของ ' + x.id); }); });
+  LR.refs.forEach((r) => ok((r.auto === false) === !U.BANKS[r.id] && (!U.BANKS[r.id] || U.BANKS[r.id].url === r.src), 'ธนาคารอัตโนมัติต้องตรงกับตัวดึง ' + r.id));
   console.log(`✅ tools-test ผ่าน ${n} ข้อ`);
 })().catch((e) => { console.error('✗ ' + e.message); process.exit(1); });

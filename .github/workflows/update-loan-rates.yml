@@ -1,0 +1,107 @@
+# Refresh bank loan rates from the banks' own pages, verify, then push main (Cloudflare deploys it).
+# Contract with tools/update-loan-rates.js:
+#   exit 0 = ok, nothing needs a person
+#   exit 2 = ok and tools/loan-rates.json is safe to publish, but a person must look (RATES_ISSUE_FILE written)
+#   other  = failed; nothing is published
+# The updater writes tools/loan-rates.json only when it should be committed (a value changed,
+# or a check date is due to move). It touches no other tracked file.
+name: loan-rates
+
+on:
+  schedule:
+    - cron: '41 3 * * *' # 10:41 Bangkok; clear of price-refresh (21:17 UTC) and the Monday canaries (02:00, 02:23)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Fetch and verify only (no commit, no issue change)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  # Own group on purpose. In the shared price-flags-issue group a newer pending run would
+  # cancel an older pending one, which could drop a canary.
+  group: loan-rates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DRY_RUN: ${{ inputs.dry_run || false }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+
+      - name: Update, verify and publish rates
+        id: publish
+        run: |
+          export RATES_ISSUE_FILE="$RUNNER_TEMP/loan-rates-issue.md"
+          export RATES_SUMMARY_FILE="$RUNNER_TEMP/loan-rates-summary.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin main
+            base="$(git rev-parse FETCH_HEAD)"
+            git checkout --detach --force "$base"
+            rm -f "$RATES_ISSUE_FILE" "$RATES_SUMMARY_FILE"
+
+            rc=0
+            node tools/update-loan-rates.js || rc=$?
+            if [[ -f "$RATES_SUMMARY_FILE" ]]; then cat "$RATES_SUMMARY_FILE" >> "$GITHUB_STEP_SUMMARY"; fi
+            if [[ $rc != 0 && $rc != 2 ]]; then echo "::error::update-loan-rates failed (exit $rc)"; exit 1; fi
+            if [[ $rc == 2 && ! -s "$RATES_ISSUE_FILE" ]]; then echo '::error::exit 2 without an issue file'; exit 1; fi
+            echo "rc=$rc" >> "$GITHUB_OUTPUT"
+
+            changed="$(git status --porcelain)"
+            if [[ -z "$changed" ]]; then echo 'No rate changes to publish.'; exit 0; fi
+            if [[ "$changed" != ' M tools/loan-rates.json' ]]; then
+              echo "::error::Unexpected changes: $changed"; exit 1
+            fi
+
+            npm run verify
+            git diff --stat
+            if [[ "$DRY_RUN" == 'true' ]]; then git diff; echo 'Dry run: not committing.'; exit 0; fi
+
+            git add tools/loan-rates.json
+            git commit -m "rates: update bank loan rates ($(TZ=Asia/Bangkok date +%F))"
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch --no-tags origin main
+            if [[ "$(git rev-parse FETCH_HEAD)" == "$base" ]]; then
+              echo '::error::Push failed without a competing commit.'; exit 1
+            fi
+            echo "main moved; running again on the new head (attempt $attempt)."
+            sleep 20
+          done
+          echo '::error::main kept moving; rates not published.'
+          exit 1
+
+      # One reusable issue. Its body comes from the updater (our own data only, never page text).
+      - name: Update the loan-rate issue
+        if: always() && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RC: ${{ steps.publish.outputs.rc }}
+          OUTCOME: ${{ steps.publish.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="Loan rates - manual check needed"
+          BODY="$RUNNER_TEMP/loan-rates-issue.md"
+          num=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [[ "$OUTCOME" != 'success' ]]; then
+            msg="The loan-rates run failed and published nothing: $RUN_URL"
+            if [[ -n "$num" ]]; then gh issue comment "$num" --body "$msg"; else gh issue create --title "$TITLE" --body "$msg"; fi
+          elif [[ "$RC" == '2' ]]; then
+            if [[ -n "$num" ]]; then gh issue edit "$num" --body-file "$BODY"; else gh issue create --title "$TITLE" --body-file "$BODY"; fi
+          elif [[ -n "$num" ]]; then
+            gh issue close "$num" --comment "All checks passed again: $RUN_URL"
+          fi

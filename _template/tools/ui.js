@@ -419,7 +419,7 @@
   };
 
   // ── ดอกเบี้ยธนาคาร ────────────────────────────────────────────────
-  // LR = tools/loan-rates.json ที่ build ฝังมาเฉพาะหน้าเงินกู้ · เลือกแพ็กเกจแล้วระบบเติมช่องดอกเบี้ย แก้ต่อได้
+  // LR = tools/loan-rates.json ที่ build ฝังมาเฉพาะหน้าเงินกู้ (ค่าสำรอง) แล้ว freshRates() โหลด /data/loan-rates.json ล่าสุดมาแทน · เลือกแพ็กเกจแล้วระบบเติมช่องดอกเบี้ย แก้ต่อได้
   var LR = window.__GT_RATES__ || {}, isoNow = G.isoOf(new Date());
   var thDate = function (iso) { var p = iso.split('-'); return +p[2] + ' ' + MON[p[1] - 1] + ' ' + (+p[0] + 543); };
   var link = function (u, t) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">' + esc(t) + '</a>'; };
@@ -433,14 +433,35 @@
     if (ref) { auto.r4 = String(Math.max(0, Math.round((ref.mrr - numOf('sp')) * 1000) / 1000)); if (last === 'bk' || last === 'sp' || fresh && fromUrl.r4 == null) setRaw('r4', auto.r4); }
     if (fields.mg) { delete auto.mg; if (x && x.fee) { auto.mg = String(x.fee.mg); if (last === 'bk' || fresh && fromUrl.mg == null) setRaw('mg', auto.mg); } else if (last === 'bk' && feeOn) setRaw('mg', defaults.mg); feeOn = !!(x && x.fee); }
     var touched = x && KS.some(function (k, i) { return numOf(k) !== x.y[i]; });
-    if (el) el.innerHTML = x ? (touched ? '<b>แก้จากแพ็กเกจเดิมแล้ว</b> ' : '') + (x.after ? 'หลังปีที่ 3 คิด ' + esc(x.after) + ' ' : '') + (x.note ? esc(x.note) + ' ' : '') + (x.to ? (gone(x) ? '<b class="dn">หมดเขตเมื่อ ' : 'ยื่นกู้ได้ถึง ') + thDate(x.to) + (gone(x) ? '</b>' : '') + ' ' : '') + link(x.src, 'ดูประกาศ') + ' ตรวจเมื่อ ' + thDate(x.checked || LR.checked)
-      : ref ? 'MRR ' + ref.mrr + '% มีผล ' + thDate(ref.from) + ' ' + link(ref.src, 'ดูประกาศ') + ' ตรวจเมื่อ ' + thDate(LR.checked) + ' ดอกเบี้ย 3 ปีแรกและส่วนลดให้ใส่ตามใบเสนอของธนาคาร' : 'ใส่ดอกเบี้ยจากใบเสนอของธนาคารได้เอง หรือเลือกธนาคารเพื่อดึง MRR ที่ประกาศล่าสุด';
+    if (el) el.innerHTML = x ? (touched ? '<b>แก้จากแพ็กเกจเดิมแล้ว</b> ' : '') + (x.after ? 'หลังปีที่ 3 คิด ' + esc(x.after) + ' ' : '') + (x.note ? esc(x.note) + ' ' : '') + (x.to ? (gone(x) ? '<b class="dn">หมดเขตเมื่อ ' : 'ยื่นกู้ได้ถึง ') + thDate(x.to) + (gone(x) ? '</b>' : '') + ' ' : '') + link(x.src, 'ดูประกาศ') + ' ตรวจเมื่อ ' + seen(x.checked)
+      : ref ? 'MRR ' + ref.mrr + '% มีผล ' + thDate(ref.from) + ' ' + link(ref.src, 'ดูประกาศ') + ' ตรวจเมื่อ ' + seen(ref.checked) + ' ดอกเบี้ย 3 ปีแรกและส่วนลดให้ใส่ตามใบเสนอของธนาคาร' : 'ใส่ดอกเบี้ยจากใบเสนอของธนาคารได้เอง หรือเลือกธนาคารเพื่อดึง MRR ที่ประกาศล่าสุด';
     refs(); return x || null;
   }
-  function refs() {
-    var xs = (LR.refs || []).slice().sort(function (p, q) { return p.mrr - q.mrr; }), now = raw('bk'); if (!xs.length) return hide('r-ref'); var pc3 = function (v, x) { return v == null ? '–' : p2(v) + '%'; };
-    put('r-ref', table(['ธนาคาร', 'MRR', 'MLR', 'MOR', 'มีผล', ''], xs.map(function (x) { return [link(x.src, x.bank), { h: '<b>' + (Math.round(x.mrr * 1000) / 1000) + '%</b>', v: x.mrr }, { h: pc3(x.mlr), v: x.mlr }, { h: pc3(x.mor), v: x.mor }, { h: thDate(x.from), v: Date.parse(x.from) }, '<button type="button" class="tbtn" data-bk="' + x.id + '" aria-pressed="' + (x.id === now) + '">' + (x.id === now ? 'กำลังใช้' : 'ใช้') + '</button>']; }), true) + '<p>อ่านจากหน้าของธนาคารเอง ตรวจเมื่อ ' + thDate(LR.checked) + ' กดชื่อธนาคารเพื่อดูประกาศ MRR ต่ำไม่ได้แปลว่าถูกกว่าเสมอ เพราะแต่ละธนาคารให้ส่วนลดจาก MRR ไม่เท่ากัน</p>');
+  // วันที่ตรวจ + เตือนเมื่อเก่าเกิน 60 วัน
+  var seen = function (iso) { return thDate(iso) + ((Date.now() - Date.parse(iso)) / 864e5 > 60 ? ' <b class="dn">(เกิน 60 วันแล้ว ให้ถามธนาคารอีกครั้ง)</b>' : ''); };
+  // รับเฉพาะไฟล์ที่รูปร่างและช่วงตัวเลขถูกต้อง ไม่อย่างนั้นใช้ค่าที่ฝังมากับหน้า
+  function goodRates(d) {
+    var iso = /^20\d\d-\d\d-\d\d$/, id = /^[A-Z0-9-]{2,12}$/, web = /^https:\/\/[\w.-]+\//, mr = function (v) { return typeof v === 'number' && v > 3 && v < 12; };
+    return !!d && Array.isArray(d.refs) && d.refs.length > 0 && Array.isArray(d.home) && Array.isArray(d.car) && iso.test(d.checked)
+      && d.refs.every(function (r) { return id.test(r.id) && typeof r.bank === 'string' && mr(r.mrr) && (r.mlr == null || mr(r.mlr)) && (r.mor == null || mr(r.mor)) && iso.test(r.from) && iso.test(r.checked) && web.test(r.src); })
+      && d.home.every(function (x) { return id.test(x.id) && typeof x.bank === 'string' && Array.isArray(x.use) && Array.isArray(x.y) && x.y.length === 4 && x.y.every(function (v) { return typeof v === 'number' && v > 0 && v < 15; }) && iso.test(x.checked) && web.test(x.src); });
   }
+  function freshRates() {
+    if (!window.__GT_RATES__ || !fields.bk || !window.fetch) return;
+    fetch('/data/loan-rates.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!goodRates(d) || JSON.stringify(d) === JSON.stringify(LR)) return;
+      // ช่องที่ยังเป็นค่าที่ระบบเติมให้ทั้งหมด = เติมค่าใหม่ได้ · ผู้ใช้แก้ไว้แม้ช่องเดียว = ไม่แตะ
+      var ks = ['r1', 'r2', 'r3', 'r4', 'mg'].filter(function (k) { return auto[k] != null; }), mine = ks.some(function (k) { return raw(k) !== auto[k]; });
+      LR = d; var el = fields.bk[0], names = {}; d.refs.forEach(function (r) { names[r.id] = r.bank + ' MRR ' + r.mrr + '%'; }); d.home.forEach(function (x) { names[x.id] = x.bank + ' ' + x.name; });
+      all('option', el).forEach(function (o) { if (!o.value) return; if (names[o.value]) o.textContent = names[o.value]; else if (!d.car.some(function (c) { return c.id === o.value; })) o.remove(); });
+      last = ks.length && !mine ? 'bk' : 'rates'; clearTimeout(timer); run();
+    }).catch(function () {});
+  }
+  function refs() {
+    var xs = (LR.refs || []).slice().sort(function (p, q) { return p.mrr - q.mrr; }), now = raw('bk'); if (!xs.length) return hide('r-ref'); var pc3 = function (v, x) { return v == null ? '–' : Math.round(v * 1000) / 1000 + '%'; };
+    put('r-ref', table(['ธนาคาร', 'MRR', 'MLR', 'MOR', 'มีผล', 'ตรวจเมื่อ', ''], xs.map(function (x) { return [link(x.src, x.bank), { h: '<b>' + (Math.round(x.mrr * 1000) / 1000) + '%</b>', v: x.mrr }, { h: pc3(x.mlr), v: x.mlr }, { h: pc3(x.mor), v: x.mor }, { h: thDate(x.from), v: Date.parse(x.from) }, { h: thDate(x.checked), v: Date.parse(x.checked) }, '<button type="button" class="tbtn" data-bk="' + x.id + '" aria-pressed="' + (x.id === now) + '">' + (x.id === now ? 'กำลังใช้' : 'ใช้') + '</button>']; }), true) + '<p>ระบบเทียบกับหน้าของธนาคารทุกวัน: ' + names(true) + ' ส่วนธนาคารอื่น (' + names(false) + ') ตรวจด้วยมือเป็นระยะ กดชื่อธนาคารเพื่อดูประกาศ MRR ต่ำไม่ได้แปลว่าถูกกว่าเสมอ เพราะแต่ละธนาคารให้ส่วนลดจาก MRR ไม่เท่ากัน</p>');
+  }
+  var names = function (on) { return LR.refs.filter(function (r) { return (r.auto !== false) === on; }).map(function (r) { return esc(r.bank); }).join(', '); };
   var feeOn = false, bankOn = null, rates = function () { return ['r1', 'r2', 'r3', 'r4'].map(numOf); };
   // เทียบทุกแพ็กเกจด้วยเงินกู้ของผู้ใช้ · f(pack.y) → {pay, y3, all}
   function banks(kind, f) {
@@ -584,5 +605,5 @@
     else if (b.id === 'share') { var u = location.origin + location.pathname + query(), done = function (t) { b.textContent = t; setTimeout(function () { b.textContent = 'คัดลอกลิงก์ผลนี้'; }, 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { done('คัดลอกแล้ว'); }, function () { window.prompt('คัดลอกลิงก์นี้', u); }); else window.prompt('คัดลอกลิงก์นี้', u); }
   });
   var here = document.querySelector('.tnav [aria-current]'); if (here) here.parentNode.scrollLeft = here.offsetLeft - here.parentNode.offsetLeft - 16;
-  run();
+  run(); freshRates();
 })();
