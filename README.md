@@ -37,7 +37,7 @@ flowchart LR
 
 ## เริ่มใช้งาน
 
-ต้องมี Node.js 20.19 ขึ้นไป การ build และตรวจไม่ต้องติดตั้งแพ็กเกจเพิ่ม
+ต้องมี Node.js 22.19 ขึ้นไป การ build และตรวจไม่ต้องติดตั้งแพ็กเกจเพิ่ม
 
 ```bash
 git clone https://github.com/iam1412/stock-analysis.git

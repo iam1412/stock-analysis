@@ -50,6 +50,21 @@ function listDistHtmlFiles(distDir) {
   return [...root, ...sub];
 }
 
+// ---- token ที่แทนไม่สำเร็จ ({{…}}) ต้องไม่ถึง dist — ทุกไฟล์ข้อความ รวม reports.json / data/*.json ----
+const TEXT_FILE = /\.(html|json|js|xml|txt|webmanifest|svg|css)$/i;
+function checkNoTokens(distDir) {
+  const errors = [];
+  for (const d of fs.readdirSync(distDir, { withFileTypes: true })) {
+    const p = path.join(distDir, d.name);
+    if (d.isDirectory()) errors.push(...checkNoTokens(p));
+    else if (TEXT_FILE.test(d.name)) {
+      const m = fs.readFileSync(p, 'utf8').match(/\{\{(?:(?:rd|lit):[^{}]*|[A-Za-z0-9.]+)\}\}/);
+      if (m) errors.push(`${path.relative(DIST, p)}: มี token ที่แทนไม่สำเร็จ ${m[0]}`);
+    }
+  }
+  return errors;
+}
+
 // ---- security + structure (รันกับทุกไฟล์ใน dist รวม index.html) ----
 function checkSecurityStructure(html, name, isReport) {
   const errors = [], warnings = [];
@@ -602,6 +617,7 @@ function main() {
   if (indexHtml) add('site (internal links)', checkInternalLinks(DIST, distSyms));
   add('site (shared css scope)', checkSharedCssScope(DIST));
   if (indexHtml) add('site (seo)', checkSeo(DIST));
+  add('site (token ค้าง)', { errors: checkNoTokens(DIST), warnings: [] });
   add('site (footer)', { errors: checkFooter(DIST).errors, warnings: [] });
 
   // 1.5) metric บนการ์ด index = stock-meta ของ report (build wiring ถูกต้อง)
@@ -644,4 +660,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { checkSecurityStructure, checkRender, checkModelCredit, checkMetricsCards, checkTaBundle, checkTagPages, checkInternalLinks, checkSeo };
+module.exports = { checkNoTokens, checkSecurityStructure, checkRender, checkModelCredit, checkMetricsCards, checkTaBundle, checkTagPages, checkInternalLinks, checkSeo };

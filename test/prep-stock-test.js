@@ -376,6 +376,7 @@ ok(F.closedFYFromTable(null) === null && F.closedFYFromTable(makeFinPage({ datek
 // ===== open-item #4: tools/median-multiples.js ก็ต้องมี fixture test ของตัวมันเอง (offline) =====
 // รวมเข้ามาที่นี่แทนเพิ่มขั้น verify แยก (`test:prep` ครอบทั้งคู่) — ดู test/median-multiples-test.js
 const pendingMM = require('./median-multiples-test.js')(ok);
+ok(require('node:child_process').spawnSync(process.execPath, [require('node:path').join(__dirname, 'adr-basis-test.js')], { stdio: 'inherit' }).status === 0, 'adr-basis-test ผ่าน');
 
 function tally() {
   console.log(nFail ? `\n✗ prep-stock-test: ${nFail} failed / ${nOK} passed` : `\n✓ prep-stock-test: ${nOK} passed`);

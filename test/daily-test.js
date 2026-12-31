@@ -48,6 +48,16 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok((await api('DELETE', a.code)).ok && (await api('GET', a.code)).status === 404, 'ลบแล้วหาย');
   { const s = mem(), G = new L.ListStore(s); await G.create(['A']); await G.wipe(); ok(s.m.size === 0 && s.m.alarm === null, 'ลบแล้วไม่เหลืออะไรในที่เก็บ'); }
   ok((await api('POST', a.code, { s: [] }, { takeNew: async () => 'ip_daily' })).status === 429, 'แนบรหัสเก่ามาไม่ข้ามด่าน IP');
+  // ── /api/views: query string ต้องไม่ข้าม edge cache ──
+  { const src = fs.readFileSync(path.join(__dirname, '../src/worker.js'), 'utf8')
+      .replace(/^import \{ DurableObject \} from 'cloudflare:workers';/m, 'class DurableObject {}')
+      .replace(/from '\.\/([\w-]+\.js)'/g, (m, f) => `from '${require('node:url').pathToFileURL(path.join(__dirname, '../src', f))}'`);
+    const worker = (await import('data:text/javascript,' + encodeURIComponent(src))).default, store = new Map(), old = globalThis.caches; let reads = 0;
+    globalThis.caches = { default: { match: async (r) => store.get(r.url)?.clone(), put: async (r, res) => void store.set(r.url, res) } };
+    const env = { COUNTERS: { idFromName: () => 0, get: () => ({ all: async () => { reads++; return {}; } }) } }, ctx = { waitUntil: () => {} };
+    try { for (const q of ['', '?x=1', '?x=2']) ok((await worker.fetch(new Request('https://x/api/views' + q), env, ctx)).status === 200, '/api/views' + q); }
+    finally { globalThis.caches = old; }
+    eq([reads, store.size], [1, 1], '/api/views ใช้ cache key เดียว'); }
   const W = fs.readFileSync(path.join(__dirname, '../src/worker.js'), 'utf8'), T = fs.readFileSync(path.join(__dirname, '../wrangler.toml'), 'utf8');
   ok(/class Lists extends DurableObject/.test(W) && /class_name = "Lists"/.test(T) && /tag = "v2"\nnew_sqlite_classes = \["Lists"\]/.test(T) && !/deleted_classes/.test(T), 'ที่เก็บของผู้ใช้ยังผูกอยู่ (ลบ = ข้อมูลหายถาวร)');
 

@@ -163,6 +163,18 @@ tagCase('ZTS-real', (d) => { d.metrics.notes.eps += ' <font>x</font>'; }, 'metri
 { const d = Z(); delete d._sig; d.legs[1].role = 'context'; d.legs[2].role = 'context'; d.legs[0].family = 'rg';
   d.legs[1].family = 'market'; d.fvWeights = null; halfPx(d);
   t(ids(run(signed(d)), 'warnings').includes('W32'), 'W32: a non-rg context leg does not confirm (fv legs only)'); }
+// E27: หุ้นที่พักใน price-flags.json = เตือน (W09) ไม่บล็อก gate · ไม่ได้พัก = ยังตก
+{ const fs = require('fs'), os = require('os'), path = require('path');
+  const d = Z(); delete d._sig; d.market.priceDate = shift(today0, -200);
+  const r = run(signed(d), { today: today0, held: true });
+  t(!ids(r, 'errors').includes('E27') && ids(r, 'warnings').includes('W09'), 'E27 held: stale price warns');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'check-v3-held-')), flagsFile = path.join(tmp, 'flags.json');
+  fs.writeFileSync(path.join(tmp, `${d.symbol}.json`), JSON.stringify(signed(d)));
+  const sweep = (flags) => { fs.writeFileSync(flagsFile, JSON.stringify(flags)); const lines = []; CV.runCli([path.join(tmp, `${d.symbol}.json`)], { flagsFile, log: (x) => lines.push(x) }); return lines.join('\n'); };
+  try {
+    t(!sweep([{ symbol: d.symbol }]).includes('[E27]'), 'E27 held: runCli reads price-flags.json');
+    t(sweep([{ symbol: 'OTHER' }]).includes('[E27]'), 'E27: unflagged stale price still fails');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); } }
 // (e) analyst.asOf ต้องเป็น string — array ที่ stringify เป็น ISO ผ่าน ISO.test() เงียบ ๆ ก่อนแก้
 { const d = Z(); delete d._sig; d.analyst.asOf = [d.analyst.asOf];
   const r = run(signed(d)); t(ids(r, 'errors').includes('E51') && r.errors[0].msg.includes('analyst.asOf'), '(e) analyst.asOf non-string → E51'); }

@@ -432,6 +432,15 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(sm.includes('<title>วิเคราะห์หุ้น BBB B Co: มูลค่าเหมาะสม จุดเข้าซื้อ | กาวหุ้น</title>') && (sm.match(/<title>/g) || []).length === 1, 'injectShareMeta: แทน title เดิม ชื่อย่อไม่ซ้ำ');
 
   const CS = require('./check-site.js'), F = require('fs'), P = require('path');
+  {
+    const d = F.mkdtempSync(P.join(require('os').tmpdir(), 'tokens-'));
+    F.mkdirSync(P.join(d, 'data'));
+    F.writeFileSync(P.join(d, 'data', 'cards.json'), '{"desc":"ปันผล {{rd:yield}}"}');
+    F.writeFileSync(P.join(d, 'a.html'), '<script>a={{b:1}}</script>');
+    const e = CS.checkNoTokens(d);
+    ok(e.length === 1 && e[0].includes('{{rd:yield}}'), 'checkNoTokens: token ค้างใน dist ต้องฟ้อง · วงเล็บปีกกาของ JS ไม่ใช่ token');
+    F.rmSync(d, { recursive: true, force: true });
+  }
   const tmp = F.mkdtempSync(P.join(require('os').tmpdir(), 'links-'));
   const put = (f, s) => { F.mkdirSync(P.dirname(P.join(tmp, f)), { recursive: true }); F.writeFileSync(P.join(tmp, f), s); };
   const good = () => {

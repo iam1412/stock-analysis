@@ -88,7 +88,7 @@ Co-Authored-By: <ป้าย ai-model ในใบ> <noreply@anthropic.com>
 
 ## 6. Build & Deploy
 
-- **Build:** `npm run build` (= `node build.js` · บน Cloudflare รัน `npm run verify` ก่อน ไม่ผ่าน = ไม่ deploy) — ไม่มี dependency, Node ≥20.19
+- **Build:** `npm run build` (= `node build.js` · บน Cloudflare รัน `npm run verify` ก่อน ไม่ผ่าน = ไม่ deploy) — ไม่มี dependency, Node ≥22.19
 - **Deploy:** Cloudflare รัน build + `wrangler deploy` อัตโนมัติเมื่อ push เข้า `main` · เว็บนี้เป็น **Worker (Static Assets)** ไม่ใช่ Pages — อย่าใช้ `wrangler pages deploy` (ดู `DEPLOY.md`)
 
 ---
