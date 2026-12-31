@@ -20,14 +20,15 @@ const SOON = 14, MOVERS = 8, FRESH = 12;
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
 
 /** แถวข้อมูลต่อหุ้นที่ทั้งสองหน้าใช้ร่วมกัน */
-function rows(reports, { prev, earn, today }) {
+function rows(reports, { prev, earn, est = [], today }) {
+  const guess = new Set(est);   // วันคาดการณ์จาก TradingView
   // วันก่อนหน้าของตลาด = วันที่หุ้นส่วนใหญ่ใช้ · หุ้นที่ราคาก่อนหน้าเป็นวันอื่นเทียบ "วันล่าสุด" ไม่ได้
   const cnt = {}, mode = {}, mkt = (r) => ((r.metrics || {}).market === 'TH' ? 'TH' : 'US');
   for (const r of reports) if (prev[r.symbol]) { const c = (cnt[mkt(r)] ||= {}), d = prev[r.symbol][0]; c[d] = (c[d] || 0) + 1; }
   for (const k in cnt) mode[k] = Object.keys(cnt[k]).sort((a, b) => cnt[k][b] - cnt[k][a] || (a < b ? 1 : -1))[0];
   return reports.map((r) => {
     const q = r.quote || {}, m = r.metrics || {}, px = num(q.price), p = prev[r.symbol] && prev[r.symbol][0] === mode[mkt(r)] ? prev[r.symbol] : null, chg = PP.change(p, r.priceDate, px), e = earn[r.symbol];
-    return { s: r.symbol, n: SP.shortName(r.name, r.symbol), mk: m.market === 'TH' ? 'TH' : 'US', cur: q.currency, px, old: chg == null ? null : p[1], chg, date: r.priceDate || null, fv: r.deal ? null : num(q.fairValue), mos: r.deal ? null : num(m.mos), pe: m.pe > 0 ? m.pe : null, dy: num(m.dividendYield), earn: e && e >= today ? e : null, updated: r.updated };
+    return { s: r.symbol, n: SP.shortName(r.name, r.symbol), mk: m.market === 'TH' ? 'TH' : 'US', cur: q.currency, px, old: chg == null ? null : p[1], chg, date: r.priceDate || null, fv: r.deal ? null : num(q.fairValue), mos: r.deal ? null : num(m.mos), pe: m.pe > 0 ? m.pe : null, dy: num(m.dividendYield), earn: e && e >= today ? e : null, est: guess.has(r.symbol), updated: r.updated };
   });
 }
 /** สรุปของวัน — เทียบเฉพาะหุ้นที่มีราคาของวันล่าสุดของตลาดนั้น */
@@ -46,8 +47,8 @@ function digest(xs, today) {
   };
 }
 const r4 = (v) => (v == null ? null : Number(v.toPrecision(6))), r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
-/** /data/my.json — [ชื่อย่อ, ชื่อ, ตลาด, ราคา, เปลี่ยน%, มูลค่า, MOS, P/E, ปันผล, วันงบ] */
-const myData = (xs, last) => ({ d: last, s: xs.slice().sort((a, b) => (a.s < b.s ? -1 : 1)).map((x) => [x.s, x.n, x.mk, r4(x.px), r2(x.chg), r4(x.fv), r2(x.mos), r2(x.pe), r2(x.dy), x.earn]) });
+/** /data/my.json — [ชื่อย่อ, ชื่อ, ตลาด, ราคา, เปลี่ยน%, มูลค่า, MOS, P/E, ปันผล, วันงบ, 1 = วันงบคาดการณ์] */
+const myData = (xs, last) => ({ d: last, s: xs.slice().sort((a, b) => (a.s < b.s ? -1 : 1)).map((x) => [x.s, x.n, x.mk, r4(x.px), r2(x.chg), r4(x.fv), r2(x.mos), r2(x.pe), r2(x.dy), x.earn, ...(x.earn && x.est ? [1] : [])]) });
 
 const pct = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
 const star = (s) => `<button type="button" class="mstar" data-my="${esc(s)}" aria-pressed="false" aria-label="เก็บ ${esc(s)} ไว้ในหุ้นของฉัน">☆</button>`;
@@ -68,7 +69,7 @@ function todayPage(reports, ctx) {
   const xs = rows(reports, ctx), g = digest(xs, ctx.today), has = g.count.TH + g.count.US > 0;
   const when = [['TH', 'หุ้นไทย'], ['US', 'หุ้นสหรัฐ']].filter(([k]) => g.last[k]).map(([k, n]) => `${n} ${thDate(g.last[k])}`).join(' · ');
   const nDays = [...g.days.values()].reduce((a, x) => a + x.length, 0);
-  const soon = [...g.days].map(([d, ys], i) => `<details class="mday" data-d="${d}"${i < 2 ? ' open' : ''}><summary><b>${thDate(d)}</b> <span>${ys.length} ตัว</span></summary><div class="mchips">${ys.map((x) => `<a href="/${encodeURIComponent(x.s)}" data-m="${x.mk}" data-s="${esc(x.s)}" title="${esc(x.n)}">${esc(x.s)}</a>`).join('')}</div></details>`).join('\n');
+  const soon = [...g.days].map(([d, ys], i) => `<details class="mday" data-d="${d}"${i < 2 ? ' open' : ''}><summary><b>${thDate(d)}</b> <span>${ys.length} ตัว</span></summary><div class="mchips">${ys.map((x) => `<a href="/${encodeURIComponent(x.s)}" data-m="${x.mk}" data-s="${esc(x.s)}" title="${esc(x.n)}">${esc(x.s)}${x.est ? ' (คาดการณ์)' : ''}</a>`).join('')}</div></details>`).join('\n');
   const tiles = [['ลงมาต่ำกว่ามูลค่า', g.below.length, '#below'], ['ขึ้นไปสูงกว่ามูลค่า', g.above.length, '#above'], ['รายงานอัปเดตใน 7 วัน', g.week, '#fresh'], [`ใกล้ประกาศงบใน ${SOON} วัน`, nDays, '#earn']];
   return {
     ...TODAY, ...ART.headIcon('site', 'today'), style: CSS, h1: TODAY.label, title: 'หุ้นวันนี้มีอะไรเปลี่ยน ตัวไหนลงมาต่ำกว่ามูลค่า',
@@ -83,7 +84,7 @@ ${has ? [
     sec('down', 'ลงแรงที่สุด', 'ราคาที่ลงแรงมักมีข่าว อ่านสาเหตุก่อนตัดสินใจว่าถูก', table(g.down, ['px', 'chg', 'fv', 'mos'])),
   ].join('\n') : '    <p class="rnote">ยังไม่มีราคาปิดก่อนหน้าให้เทียบ ส่วนนี้จะกลับมาหลังอัปเดตราคารอบถัดไป</p>'}
 ${sec('fresh', 'รายงานที่เพิ่งอัปเดต', `อัปเดตบทวิเคราะห์ใน 7 วันล่าสุด ${g.week.toLocaleString('en-US')} ตัว แสดง ${g.fresh.length} ตัวล่าสุด`, table(g.fresh, ['px', 'fv', 'mos', 'upd']))}
-${nDays ? sec('earn', 'ใกล้ประกาศงบ', `หุ้นที่ปฏิทินของ Yahoo Finance ระบุว่าจะประกาศงบใน ${SOON} วัน บางวันเป็นวันประมาณการและอาจเลื่อน หุ้นไทยส่วนใหญ่ไม่มีวันที่ในแหล่งนี้ จึงไม่ปรากฏไม่ได้แปลว่าไม่มีงบ${ctx.checked ? ` ตรวจเมื่อ ${thDate(ctx.checked)}` : ''}`, soon, nDays + ' ตัว') : ''}
+${nDays ? sec('earn', 'ใกล้ประกาศงบ', `หุ้นที่มีกำหนดประกาศงบใน ${SOON} วัน ตามปฏิทินของ Yahoo Finance หุ้นไทยที่ไม่มีวันที่ในนั้นใช้วันจาก TradingView และเขียนกำกับว่าคาดการณ์ ทุกวันอาจเลื่อนได้ หุ้นที่ไม่อยู่ในรายการอาจแค่ยังไม่มีข้อมูล${ctx.checked ? ` ตรวจเมื่อ ${thDate(ctx.checked)}` : ''}`, soon, nDays + ' ตัว') : ''}
     <p class="rnote">MOS เป็นบวกแปลว่าราคาต่ำกว่ามูลค่าเหมาะสม อ่านวิธีคิดได้ที่ <a href="/info/mos">MOS คืออะไร</a> มูลค่าเหมาะสมเป็นการประเมิน ไม่ใช่ราคาเป้าหมายที่รับประกัน ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>
     <p id="mmsg" class="mmsg" role="status"></p>
     <script>${LIB}
@@ -145,7 +146,7 @@ var xs=my.map(function(s){return by[s]||[s,'ไม่มีรายงานน
 if(sort!==''){xs.sort(function(a,b){var p=a[sort],q=b[sort];if(p===q)return 0;if(p==null)return 1;if(q==null)return -1;return(p<q?-1:1)*(up?1:-1)})}else xs.reverse();
 h='<dl class="mtiles"><div><dt>หุ้นในรายการ</dt><dd>'+xs.length+'</dd></div><div><dt>ราคาต่ำกว่ามูลค่า</dt><dd>'+n(function(x){return x[6]>0})+'</dd></div><div><dt>ขึ้น / ลง วันล่าสุด</dt><dd><span class="up">'+n(function(x){return x[4]>0})+'</span> / <span class="dn">'+n(function(x){return x[4]<0})+'</span></dd></div><div><dt>ใกล้ประกาศงบใน ${SOON} วัน</dt><dd>'+n(function(x){return x[9]&&x[9]>=t&&x[9]<=lim})+'</dd></div></dl>';
 h+='<div class="mtw"><table class="mtab msort"><thead><tr>'+C.map(function(c,i){return'<th'+(i?' class="num"':'')+(sort===c[1]?' aria-sort="'+(up?'ascending':'descending')+'"':'')+'><button type="button" data-c="'+c[1]+'">'+c[0]+'</button></th>'}).join('')+'<th><span class="sro">เอาออก</span></th></tr></thead><tbody>'+xs.map(function(x){var g=function(l,v){return'<td class="num" data-l="'+l+'">'+v+'</td>'},nm='<b>'+E(x[0])+'</b> '+E(x[1]);
-return'<tr><td>'+(x[2]?'<a href="/'+encodeURIComponent(x[0])+'">'+nm+'</a>':nm)+'</td>'+g('ราคา',mn(x[3],x[2]))+g('เปลี่ยน',x[4]==null?'—':'<span class="'+cl(x[4])+'">'+sg(x[4],2)+'</span>')+g('มูลค่า',mn(x[5],x[2]))+g('MOS',x[6]==null?'—':'<span class="'+cl(x[6])+'">'+sg(x[6],1)+'</span>')+g('P/E',x[7]==null?'—':x[7].toFixed(1))+g('ปันผล',x[8]==null?'—':x[8].toFixed(2)+'%')+g('งบถัดไป',x[9]&&x[9]>=t?day(x[9]):'—')+'<td class="mst"><button type="button" class="mstar" data-del="'+E(x[0])+'" aria-label="เอา '+E(x[0])+' ออก">×</button></td></tr>'}).join('')+'</tbody></table></div><p class="rnote">ราคาปิด '+[['TH','หุ้นไทย'],['US','หุ้นสหรัฐ']].filter(function(k){return D.d[k[0]]}).map(function(k){return k[1]+' '+day(D.d[k[0]])}).join(' · ')+' วันประกาศงบมาจากปฏิทินของ Yahoo Finance และอาจเลื่อน ช่องว่างแปลว่าไม่มีข้อมูล</p>';
+return'<tr><td>'+(x[2]?'<a href="/'+encodeURIComponent(x[0])+'">'+nm+'</a>':nm)+'</td>'+g('ราคา',mn(x[3],x[2]))+g('เปลี่ยน',x[4]==null?'—':'<span class="'+cl(x[4])+'">'+sg(x[4],2)+'</span>')+g('มูลค่า',mn(x[5],x[2]))+g('MOS',x[6]==null?'—':'<span class="'+cl(x[6])+'">'+sg(x[6],1)+'</span>')+g('P/E',x[7]==null?'—':x[7].toFixed(1))+g('ปันผล',x[8]==null?'—':x[8].toFixed(2)+'%')+g('งบถัดไป',x[9]&&x[9]>=t?day(x[9])+(x[10]?' (คาดการณ์)':''):'—')+'<td class="mst"><button type="button" class="mstar" data-del="'+E(x[0])+'" aria-label="เอา '+E(x[0])+' ออก">×</button></td></tr>'}).join('')+'</tbody></table></div><p class="rnote">ราคาปิด '+[['TH','หุ้นไทย'],['US','หุ้นสหรัฐ']].filter(function(k){return D.d[k[0]]}).map(function(k){return k[1]+' '+day(D.d[k[0]])}).join(' · ')+' วันประกาศงบมาจากปฏิทินของ Yahoo Finance และ TradingView (คาดการณ์) และอาจเลื่อน ช่องว่างแปลว่าไม่มีข้อมูล</p>';
 $('mlist').innerHTML=h}
 var fmt=function(c){return c.replace(/(.{4})(?=.)/g,'$1-')},ST={ok:'ตรงกันทุกเครื่องแล้ว',net:'ต่อเซิร์ฟเวอร์ไม่ได้ตอนนี้ รายการในเครื่องนี้ยังอยู่ครบ',busy:MSG.busy,full:MSG.full,blocked:MSG.blocked,gone:MSG.gone,bad:'รหัสต้องมี 16 ตัว ลองตรวจอีกครั้ง',daily:'วันนี้สร้างรหัสใหม่ครบจำนวนของเว็บแล้ว ลองใหม่พรุ่งนี้หลัง 7 โมงเช้า รหัสเดิมยังใช้ได้',ip:'วันนี้มีการสร้างรหัสจากอินเทอร์เน็ตที่คุณใช้อยู่แล้ว สร้างใหม่ได้หลัง 7 โมงเช้า ถ้ามีรหัสแล้วใช้รหัสเดิมเชื่อมเครื่องนี้ได้เลย',none:'ไม่พบรหัสนี้ อาจพิมพ์ผิดหรือถูกลบแล้ว',back:'กลับมาใช้รหัสเดิมแล้ว รายการตรงกันทุกเครื่อง',off:''};
 function box(t){var d=GM.get(),v=$('mc')?$('mc').value:'';

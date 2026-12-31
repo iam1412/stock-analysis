@@ -84,7 +84,12 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok(Math.abs(PP.change(['2026-12-29', 10], '2026-12-30', 11) - 10) < 1e-9 && PP.change(['2026-12-30', 10], '2026-12-30', 11) === null && PP.change(['2026-12-01', 10], '2026-12-30', 11) === null && PP.change(['2026-12-29', 10], '2026-12-30', 5) === null && PP.change(undefined, '2026-12-30', 5) === null, 'เทียบไม่ได้ = null');
 
   // ── วันประกาศงบ ──
-  eq(ED.pack({ symbols: { B: { next: '2027-01-20' }, A: { next: '2026-12-01' }, C: { next: '2027-09-01' }, D: { next: null } } }, '2026-12-31'), { checked: '2026-12-31', d: { B: '2027-01-20' } }, 'เก็บเฉพาะวันข้างหน้า');
+  eq(ED.pack({ symbols: { B: { next: '2027-01-20' }, A: { next: '2026-12-01' }, C: { next: '2027-09-01' }, D: { next: null } } }, '2026-12-31'), { checked: '2026-12-31', d: { B: '2027-01-20' }, tv: [] }, 'เก็บเฉพาะวันข้างหน้า');
+  { const u = (d) => Date.parse(d + 'T00:00:00Z') / 1000, end = u('2026-12-31'), tv = ED.readTv({ data: [['OK', u('2027-02-25'), end], ['LATE', u('2027-04-06'), end], ['EARLY', u('2026-12-01'), end], ['NONE', null, end], ['NIGHT', u('2027-02-25') + 18 * 3600, end]].map((d) => ({ d })) });
+    eq(tv, { OK: '2027-02-25', NIGHT: '2027-02-26' }, 'TradingView: ตัดวันที่เป็นไปไม่ได้ ใช้วันเวลาไทย');
+    const sy = [['OK', 'OK.BK'], ['NIGHT', 'NIGHT.BK'], ['US', 'OK']], old = { d: { OK: '2027-02-01', NIGHT: '2027-02-02' }, tv: ['OK'] };
+    eq([ED.thaiDates(sy, tv, old), ED.thaiDates(sy, null, old)], [tv, { OK: '2027-02-01' }], 'เติมเฉพาะหุ้นไทย · ถามไม่ได้ใช้วันเดิม');
+    eq(ED.pack({ symbols: { OK: { next: null }, NIGHT: { next: '2027-02-20' } } }, '2026-12-31', tv), { checked: '2026-12-31', d: { NIGHT: '2027-02-20', OK: '2027-02-25' }, tv: ['OK'] }, 'Yahoo มาก่อนเสมอ'); }
   const cal = (o) => ({ stats: { us: { dated: 95, total: 100 }, th: { dated: 1, total: 20 }, failed: 0, total: 120, ...o } });
   ok(ED.problem(cal({})) === null && ED.problem(cal({ failed: 13 })) && ED.problem(cal({ us: { dated: 50, total: 100 } })), 'ข้อมูลไม่พอไม่เขียน');
 
@@ -96,6 +101,7 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   const xs = DP.rows(reps, ctx), g = DP.digest(xs, ctx.today), ids = (a) => a.map((x) => x.s);
   eq([ids(g.below), ids(g.above), ids(g.up), ids(g.down)], [['DN'], ['UP'], ['UP', 'FLAT'], ['DEAL', 'DN']], 'ข้ามมูลค่า: ไม่นับดีล ราคาค้าง และราคาก่อนหน้าคนละวันกับตลาด');
   eq([...g.days].map(([d, y]) => [d, ids(y)]), [['2026-12-31', ['FLAT']], ['2027-01-14', ['DN']]], 'งบใน 14 วัน');
+  { const c = { ...ctx, est: ['DN'] }, b = DP.todayPage(reps, c).body, m = DP.myData(DP.rows(reps, c), g.last).s; ok(/>DN \(คาดการณ์\)</.test(b) && />FLAT</.test(b) && m.find((x) => x[0] === 'DN')[10] === 1 && m.find((x) => x[0] === 'FLAT').length === 10, 'วันคาดการณ์มีคำกำกับทั้งสองหน้า'); }
   const p = DP.todayPage(reps, ctx), none = DP.todayPage(reps, { ...ctx, prev: {}, earn: {} });
   ok(/id="below"/.test(p.body) && !/id="below"|id="earn"/.test(none.body) && /ยังไม่มีราคาปิดก่อนหน้า/.test(none.body), 'ไม่มีข้อมูล = ไม่แสดงส่วนนั้น');
   ok(!/NaN|undefined|Infinity/.test(p.body.replace(/<script>[\s\S]*<\/script>/, '')), 'ไม่มีค่าหลุด');
