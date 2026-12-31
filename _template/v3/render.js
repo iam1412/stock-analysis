@@ -237,6 +237,7 @@ function toV2Source(doc, view) {
   const T = doc.text || {}; const vh = valHintParts(doc, view);
   const m = doc.meta, d = view.d, s = doc.scenarios, TH = doc.currency === 'THB';
   const vd = C.v2DisplayOf(doc);
+  const young = doc.market.chgSuffix !== 'รอบปี';   // เข้าตลาดไม่ถึงปี: หัวข้อกราฟต้องไม่บอก ~1 ปี
   // v2Display.titles (ใบ migrate · 27 ก.ย. 69): หัวหมวดที่ผู้เขียนเขียนเอง ("ราคาตั้งแต่ IPO" · "… — วิเคราะห์ Moat เชิงลึก") · ไม่มี = หัวของ template
   // v2Display.hints (ใบ migrate): ป้าย .hint หัวหมวดที่ template ไม่มี (หมวด 4 · 5 · 7 · 8 — CIEN "รายละเอียดธุรกิจ ณ งบ Q2 FY2026")
   const hnt = (n) => (vd && vd.hints && vd.hints[String(n)] != null ? `<div class="hint">${pr(vd.hints[String(n)])}</div>` : '');
@@ -379,7 +380,7 @@ ${jsonScript(RV.styledRD(view.rd))}
   </section>${extrasHtml(doc, view, 'metrics')}${blocksHtml(doc, view, 1)}
 
   <section>
-    <div class="s-head"><div class="n">2</div><h2>${ttl(2, 'ราคาย้อนหลัง ~1 ปี')}</h2><div class="hint">โดยประมาณ${T.chartHint ? ' ' + pr(T.chartHint) : ''}</div></div>${blocksIn(doc, view, 2, true)}
+    <div class="s-head"><div class="n">2</div><h2>${ttl(2, young ? 'ราคาตั้งแต่เข้าตลาด' : 'ราคาย้อนหลัง ~1 ปี')}</h2><div class="hint">โดยประมาณ${T.chartHint && (young || !/ตั้งแต่ IPO/.test(T.chartHint)) ? ' ' + pr(T.chartHint) : ''}</div></div>${blocksIn(doc, view, 2, true)}
     <div class="card">
       <div class="chart-wrap">
         <svg id="priceChart" viewBox="0 0 920 300" style="width:100%;height:auto"></svg>

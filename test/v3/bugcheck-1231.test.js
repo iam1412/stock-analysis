@@ -15,6 +15,11 @@ ok(same.length === 3 && same[0].close === 17.02, 'IPO: เดือนเดี�
 ok(U.withListingBar([{ ts: ts('2025-06-02'), close: 1 }, ...monthly], first, first.ts, 0) === null, 'ประวัติยาวก่อน firstTradeDate (เปลี่ยนชื่อ) → ไม่แตะ');
 ok(U.withListingBar(monthly, { ts: ts('2026-12-30'), close: 1 }, first.ts, 0) === null, 'แท่งรายวันห่างวันเข้าตลาด → ไม่แตะ');
 
+const D = [1, 2, 3, 4];
+ok(U.firstRealBar(D, { close: [200, 270, 221.01, 220.19], volume: [400, 9e3, 4.1e6, 1e7] }).close === 221.01, 'HONA: ข้ามวันซื้อขายล่วงหน้าที่แทบไม่มีปริมาณ');
+ok(U.firstRealBar(D, { close: [73.79, 73.1, 75, 75], volume: [28, 151, 1000, 900] }).close === 73.79, 'SUNB: วันแรกปริมาณ 2.8% ยังนับเป็นวันจริง');
+ok(U.firstRealBar(D, { close: [null, 5, 6, 7] }).close === 5, 'ไม่มีข้อมูลปริมาณ → วันแรกที่มีราคา');
+
 const v = parseVendor('[1] Yahoo quoteSummary (REZI):\n    price=19.95 epsTTM=1.73 epsFwd=2.2 PE=11.5 fwdPE=9.1 divYield=0% target=31.5 (n=6) 52wk=15.9–29.89 ROE=20.33%\n[2] StockAnalysis (stocks/REZI):\n    price=20 epsTTM=1.58 PE=12.66 div=n/a target=31.50 52wk=15.9–42.95 earnings=x\n');
 ok(v.hi52 === 29.89 && v.lo52 === 15.9 && v.epsTTM === 1.58, '52wk ยึด Yahoo (ปรับ spin-off) · ช่องอื่นยังยึด SA');
 

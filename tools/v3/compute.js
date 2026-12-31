@@ -16,7 +16,7 @@ const DOWN = { chgBg: 'var(--red-soft)', chgColor: '#c5221f' };
 const SCN_NAMES = ['bear', 'base', 'bull'];
 const round2 = (x) => Math.round(x * 100) / 100;
 const round1 = (x) => (x == null ? x : Math.round(x * 10) / 10);
-const STMT_SYMBOL = { USD: '$', THB: '฿', EUR: '€', CAD: 'C$', GBP: '£', JPY: '¥', CHF: 'CHF ', TWD: 'NT$' };
+const STMT_SYMBOL = { USD: '$', THB: '฿', EUR: '€', CAD: 'C$', GBP: '£', JPY: '¥', CHF: 'CHF ', TWD: 'NT$', PEN: 'S/' };
 const TOTALS = ['revenue', 'netIncome', 'fcf', 'ebitda', 'netDebt'];
 // ยอดรวมทั้งบริษัท (สกุลงบ) → สกุลราคา · fx = 1 คืน object เดิม (ทางเดิมทุก byte)
 function toQuote(obj, fx) {

@@ -148,9 +148,15 @@ async function firstDayBar(ysym, firstTradeDate) {
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36' }, signal: AbortSignal.timeout(REQ_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const r = (await res.json()).chart.result[0];
-  const closes = r.indicators.quote[0].close;
-  const i = closes.findIndex(Number.isFinite);
-  return i < 0 ? null : { ts: r.timestamp[i], close: closes[i] };
+  return firstRealBar(r.timestamp, r.indicators.quote[0]);
+}
+
+/** วันแรกที่ซื้อขายกันจริง: ข้ามวันที่ปริมาณไม่ถึง 1% ของวันที่มากสุดในช่วงแรก
+ *  (หุ้นแยกกิจการซื้อขายล่วงหน้าบางมาก: HONA วันแรก 400 หุ้นที่ $200 ทั้งที่วันถัดไป $270 และวันที่ซื้อขายจริง $221) */
+function firstRealBar(ts, { close, volume = [] }) {
+  const need = Math.max(0, ...volume.filter(Number.isFinite)) * 0.01;
+  const i = close.findIndex((c, k) => Number.isFinite(c) && (volume[k] || 0) >= need);
+  return i < 0 ? null : { ts: ts[i], close: close[i] };
 }
 
 async function fetchChart(ysym, attempt = 0, interval = '1mo') {
@@ -201,6 +207,7 @@ async function fetchChart(ysym, attempt = 0, interval = '1mo') {
     longName: meta.longName || meta.shortName || null,
     exchangeName: meta.exchangeName || null,   // รหัสตลาดของ Yahoo (NYQ/NMS/SET …) ไม่ใช่ชื่อแสดงผล (NasdaqGS/Thailand) — fetch-facts exchangeCode() แปลงเป็นรหัสของรีโป
     bars: series,
+    firstTradeDate: Number.isFinite(meta.firstTradeDate) ? meta.firstTradeDate : null,
     listingTs,   // ts ของวันซื้อขายแรกเมื่อกราฟเริ่มจากวันนั้น · null = หุ้นเก่า/ไม่มีข้อมูล
   };
 }
@@ -519,7 +526,7 @@ function patchReport(html, p) {
   else {
     const oldChg = (html.match(/<div class="chg"[^>]*>([\s\S]*?)<\/div>/i) || [, ''])[1].replace(/<[^>]*>/g, ' ').trim();
     const title2 = (html.match(/<div class="n">2<\/div><h2>([\s\S]*?)<\/h2>/) || [, ''])[1];
-    suffix = (/IPO/i.test(oldChg) || /IPO/i.test(title2)) ? '(ตั้งแต่ IPO)' : '(รอบปี)';
+    suffix = (/IPO|ตั้งแต่เข้าตลาด/i.test(oldChg) || /IPO/i.test(title2)) ? '(ตั้งแต่ IPO)' : '(รอบปี)';
   }
   const chg = annualChg(chartData, suffix);
 
@@ -1544,6 +1551,6 @@ function pxOf(html, sm) {
   return r && RV.isV2(r.data) && r.data.values && Number.isFinite(r.data.values.px) ? r.data.values.px : sm.price;
 }
 
-module.exports = { withListingBar, pick52w, arbitrate52w, onlyFromArgv, healV3Refusal, preSkip, evaluatedOf, readV3Doc, chartFor, planV3, applyV3, v3BucketOf, v3LaneLine, derivedPassV2, proseTokensIfNew, mirrorStockMetaV2, healDerived, fvOf, pxOf, mosBand, fmtPrice, fmtLike, toYahooSymbol, fetchChart, buildChartData, niceBounds, annualChg, decide, currencyMatches, isIntradayQuote, detectMixedBasis, detectStaleQuotes, missedSessions, probeCap, capByCohort, controlTickers, unverifiedCohorts, classifyStale, patchReport, gateAfterPatch, gateCheck, mergeFlags, commitFlags, styledRD, commitBody, THAI_MONTHS, MOS_FLIP_DEADBAND_PP };
+module.exports = { withListingBar, firstRealBar, pick52w, arbitrate52w, onlyFromArgv, healV3Refusal, preSkip, evaluatedOf, readV3Doc, chartFor, planV3, applyV3, v3BucketOf, v3LaneLine, derivedPassV2, proseTokensIfNew, mirrorStockMetaV2, healDerived, fvOf, pxOf, mosBand, fmtPrice, fmtLike, toYahooSymbol, fetchChart, buildChartData, niceBounds, annualChg, decide, currencyMatches, isIntradayQuote, detectMixedBasis, detectStaleQuotes, missedSessions, probeCap, capByCohort, controlTickers, unverifiedCohorts, classifyStale, patchReport, gateAfterPatch, gateCheck, mergeFlags, commitFlags, styledRD, commitBody, THAI_MONTHS, MOS_FLIP_DEADBAND_PP };
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });

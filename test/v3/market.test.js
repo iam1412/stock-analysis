@@ -16,7 +16,7 @@ const prev = { ...ZTS.market, chgSuffix: 'ตั้งแต่ IPO', chart: { .
   t.eq(Object.keys(m), ['px', 'priceDate', 'chart', 'chgSuffix', 'range52w'], 'key order = sidecar order (no line shuffle in the file diff)');
   t.eq([m.px, m.priceDate], [73.46, '2026-09-22'], 'px round2 · priceDate = ISO of marketTime + gmtoffset (market-local day)');
   t.eq(m.chart, { data, gridFmt: 'v.toFixed(0)', dataFmt: 'd[1].toFixed(1)' }, 'chart.data = the given series · gridFmt/dataFmt kept from prev');
-  t.eq(m.chgSuffix, 'ตั้งแต่ IPO', 'chgSuffix kept from prev (v2 behaviour — recomputed only at prep)');
+  t.eq(m.chgSuffix, 'รอบปี', 'chgSuffix: ตั้งแต่ IPO → รอบปี once the chart covers a year (MRDIYT/MDLN)');
   t.eq(m.range52w, { lo: 69.5, hi: 148.79 }, 'range52w = Yahoo 52wk when valid');
   t.eq(S.validate({ ...ZTS, market: m }), [], 'result passes the schema market block'); }
 
@@ -29,6 +29,10 @@ t.eq([MK.validRange(1, 2), MK.validRange(0, 2), MK.validRange(3, 2), MK.validRan
 // prep (prev = null): chgSuffix จากช่วงของ bars · ไม่มีคีย์ fmt
 t.eq(MK.marketFromQuote(null, q, data).chgSuffix, 'รอบปี', 'prep: ≥ 320 days of bars → รอบปี');
 t.eq(MK.marketFromQuote(null, { ...q, bars: bars.slice(-5) }, data).chgSuffix, 'ตั้งแต่ IPO', 'prep: < 320 days of bars → ตั้งแต่ IPO');
+{ const day = 86400, S9 = (o, p) => MK.chgSuffixOf({ ...q, ...o }, p);
+  t.eq(S9({ firstTradeDate: T22 - 364 * day }, 'ตั้งแต่ IPO'), 'ตั้งแต่ IPO', 'listed 364 days → stays');
+  t.eq(S9({ firstTradeDate: T22 - 366 * day }, 'ตั้งแต่ IPO'), 'รอบปี', 'listed 366 days → รอบปี');
+  t.eq(S9({ bars: bars.slice(-2) }, 'รอบปี'), 'รอบปี', 'Yahoo wiped the history of an old stock → รอบปี never flips back'); }
 t.eq(Object.keys(MK.marketFromQuote(null, q, data).chart), ['data'], 'prep: chart = data only');
 
 // price-only (ไม่มีกราฟใหม่ / bad-chart + --force)
