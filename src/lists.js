@@ -3,11 +3,12 @@
 //
 // ผู้ถือรหัส = เจ้าของรายการ: อ่าน แก้ ลบได้ทั้งหมด กู้รหัสไม่ได้ ⇒ รหัสต้องเดาไม่ได้ (80 บิต) และห้ามโผล่ใน URL/log
 //   - รหัสส่งใน header x-list-token เท่านั้น · ฝั่งเก็บใช้ SHA-256 ของรหัสเป็นชื่อ object ไม่เก็บตัวรหัส
-//   - เก็บแค่ { s: ชื่อย่อหุ้น, rev, at } ห้ามเพิ่ม IP / UA / ข้อมูลส่วนตัว
+//   - เก็บแค่ { s: ชื่อย่อหุ้น, rev, at } ห้ามเพิ่ม IP / UA / ข้อมูลส่วนตัว (ตัวนับ IP ต่อวันอยู่คนละ object ไม่เชื่อมกับรายการ)
 export const MAX_SYMS = 200;
 export const MAX_BODY = 4096;                 // 200 ตัว × ชื่อยาวสุด 10 ตัวอักษร + เครื่องหมาย
 export const KEEP_MS = 365 * 86400000;        // ไม่ถูกใช้เกินนี้ → ลบเอง
-export const MAX_NEW_DAY = 500;              // รหัสใหม่รวมทั้งเว็บต่อวัน · ถูกยิงเต็มทุกวันทั้งปีก็ยังไม่เกินพื้นที่ 5 GB (~20 KB/รหัส) (ด่านต่อ IP นับแยกตาม location จึงกันการยิงจากหลาย IP ไม่ได้)
+export const MAX_NEW_DAY = 100;              // รหัสใหม่รวมทั้งเว็บต่อวัน (เจ้าของเว็บกำหนด) · ถูกยิงเต็มทุกวันทั้งปีก็ยังไม่เกินพื้นที่ 5 GB (~20 KB/รหัส) (ด่านต่อ IP นับแยกตาม location จึงกันการยิงจากหลาย IP ไม่ได้)
+const DAY = 86400000;                         // วันตัดที่ 00:00 UTC = 07:00 น. ไทย พร้อมโควตาของ Cloudflare
 const TOUCH_MS = 7 * 86400000;                // อ่านอย่างเดียวต่ออายุไม่เกินสัปดาห์ละครั้ง (ไม่เขียนทุกครั้งที่เปิด)
 const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford: ไม่มี I L O U ที่อ่านสับสน
 const SYM = /^[A-Z0-9.\-]{1,10}$/;
@@ -24,6 +25,15 @@ export async function nameOf(code) {
   const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('list:' + code));
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+// IP → คีย์สำหรับนับ "หนึ่งเครือข่าย" · IPv6 ใช้ /64 เพราะบ้านเดียวได้ทั้งช่วงและเปลี่ยนเลขท้ายเองได้
+export function ipKey(ip) {
+  const v = String(ip || 'anon').toLowerCase(), v4 = v.match(/^(?:::ffff:)?(\d+\.\d+\.\d+\.\d+)$/);
+  if (v4 || !v.includes(':')) return v4 ? v4[1] : v;
+  const [a, b] = v.split('::'), h = a ? a.split(':') : [], t = b ? b.split(':') : [];
+  const g = b === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t];
+  return g.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 // รายการจากผู้ใช้ → รายการสะอาด | null (รูปแบบผิดหรือเกินจำนวน = ไม่รับทั้งก้อน ไม่ตัดทิ้งเงียบ ๆ)
 export function cleanSyms(a) {
   if (!Array.isArray(a) || a.length > MAX_SYMS || !a.every((x) => typeof x === 'string' && SYM.test(x))) return null;
@@ -50,14 +60,25 @@ export class ListStore {
   }
   // รหัสที่ไม่มีจริงต้องไม่เขียนอะไร (deleteAll/deleteAlarm นับเป็นการเขียน)
   async wipe() { if (!(await this.st.get('list'))) return; await this.st.deleteAlarm(); await this.st.deleteAll(); }
-  // ใช้เฉพาะ object ชื่อ 'quota' (ชื่อของรหัสเป็น hex 64 ตัว ไม่มีทางชนกัน) · เก็บแถวเดียว { day, n }
-  async take(max = MAX_NEW_DAY) {
-    const day = Math.floor(this.now() / 86400000), q = await this.st.get('quota'), n = q && q.day === day ? q.n : 0;
-    if (n >= max) return false;
-    await this.st.put('quota', { day, n: n + 1 });
-    return true;
+  // ใช้เฉพาะ object ชื่อ 'quota' (ชื่อของรหัสเป็น hex 64 ตัว ไม่มีทางชนกัน) · แถวเดียว { day, n, k, ips }
+  // หนึ่ง IP สร้างได้วันละรหัส: เก็บ hash ของ IP + เกลือสุ่มประจำวัน (k) ไม่เก็บ IP ตรง ๆ · alarm ลบทั้งแถวเมื่อจบวัน
+  // เข้าคิวทีละคำขอ เพราะช่วงรอ digest คำขออื่นแทรกได้ → สองคำขอพร้อมกันจาก IP เดียวจะผ่านทั้งคู่
+  take(ip, max = MAX_NEW_DAY) { const r = (this.line || Promise.resolve()).then(() => this._take(ip, max)); this.line = r.catch(() => {}); return r; }
+  // คืน 'ok' | 'ip_daily' (IP นี้สร้างไปแล้ววันนี้) | 'daily_limit' (ทั้งเว็บครบแล้ว)
+  async _take(ip, max) {
+    const day = Math.floor(this.now() / DAY), old = await this.st.get('quota'), q = old && old.day === day ? old : { day, n: 0 };
+    const fresh = !q.k; if (fresh) { q.k = hex(crypto.getRandomValues(new Uint8Array(16))); q.ips = []; }
+    const h = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(q.k + ipKey(ip)))).slice(0, 24);
+    if (q.ips.includes(h)) return 'ip_daily';
+    if (q.n >= max) return 'daily_limit';
+    q.n++; q.ips.push(h);
+    if (fresh) await this.st.setAlarm((day + 1) * DAY);
+    await this.st.put('quota', q);
+    return 'ok';
   }
   async alarm() {
+    const q = await this.st.get('quota');
+    if (q) { if (this.now() >= (q.day + 1) * DAY) await this.st.deleteAll(); else await this.st.setAlarm((q.day + 1) * DAY); return; }
     const d = await this.st.get('list'), left = d ? d.at + KEEP_MS - this.now() : 0;
     if (left > 0) await this.st.setAlarm(d.at + KEEP_MS); else await this.wipe();
   }
@@ -80,7 +101,7 @@ export async function handleList(request, { open, limit, limitNew, takeNew, trus
     body = { s, base: body.base };
   }
   if (m === 'POST') {
-    if (!(await takeNew())) return out({ error: 'daily_limit' }, 429);
+    const t = await takeNew(); if (t !== 'ok') return out({ error: t }, 429);
     const code = make(), r = await (await open(code)).create(body.s);
     return r ? out({ code, ...r }, 201) : out({ error: 'retry' }, 503);
   }
