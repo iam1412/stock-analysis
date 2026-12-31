@@ -321,6 +321,39 @@
   // แบ่งเงินเท่ากันทุกงวดเป็นบาทเต็ม เศษรวมในงวดสุดท้าย
   function split(v, n) { var a = Math.floor(v / n), out = []; for (var i = 0; i < n; i++) out.push(i < n - 1 ? a : Math.round(v) - a * (n - 1)); return out; }
   // กติกา Thai ESG ของปีที่ซื้อ (พ.ศ.) · ไม่มีกติกา = null
+  // กองปันผลต่างประเทศ: ถือเองเทียบกับซื้อผ่านกองไทย
+  // o: amt เงินลงทุน (บาท) · y เงินจ่ายของกองหลักต่อปี % · g ราคาเปลี่ยนต่อปี % · net เงินได้สุทธิก่อนรวมปันผล · years · again นำเงินที่ได้ไปซื้อเพิ่ม
+  //    ถือเอง: us ภาษีหัก ณ ที่จ่ายต่างประเทศ % · home นำเงินเข้าไทย · credit ใช้เครดิตภาษีต่างประเทศได้ · buy/back ต้นทุนตอนซื้อและตอนนำเงินกลับ %
+  //    กองไทย: fee ค่าใช้จ่ายรวมต่อปี % · buy ค่าธรรมเนียมซื้อ % · wht ภาษีปันผลกองทุน %
+  // kind: 'own' ถือเอง · 'div' กองไทยจ่ายปันผล · 'red' กองไทยขายคืนอัตโนมัติ · 'acc' กองไทยไม่จ่ายระหว่างทาง
+  // ★ y เป็นเงินที่กองหลักจ่ายจริง จึงหักภาษีภายในกองหลักไปแล้วทั้งสองทาง · ขายหน่วยลงทุนกองไทยได้รับยกเว้นภาษี (กฎกระทรวง 126 ข้อ 2 (32))
+  function abroadYear(o, kind, V, br) {
+    var gross = V * o.y / 100, us = 0, th = 0, back = 0, grow = V * (1 + o.g / 100);
+    if (kind === 'own') {
+      us = gross * o.us / 100;
+      if (o.home) { var extra = tax(o.net + gross, br).tax - tax(o.net, br).tax; th = Math.max(0, extra - (o.credit ? Math.min(us, extra) : 0)); back = (gross - us) * (o.back || 0) / 100; }
+      return { gross: gross, us: us, fee: 0, thai: th, back: back, cash: gross - us - th - back, keep: grow };
+    }
+    // จ่ายได้เท่ากับเงินที่กองหลักจ่ายมา หักค่าใช้จ่ายของกองไทย · ถ้าค่าใช้จ่ายมากกว่า ส่วนที่ขาดหักจากมูลค่า
+    var fee = V * (o.fee || 0) / 100, pay = Math.max(0, gross - fee), short = Math.min(0, gross - fee);
+    if (kind === 'acc') return { gross: gross, us: 0, fee: fee, thai: 0, back: 0, cash: 0, keep: grow + gross - fee };
+    if (kind === 'div') th = pay * o.wht / 100;
+    return { gross: gross, us: 0, fee: fee, thai: th, back: 0, cash: pay - th, keep: grow + short };
+  }
+  // end = เงินที่เหลือถ้าขายทั้งหมดในปีสุดท้าย · ถือเองแล้วนำเงินเข้าไทยต้องเสียภาษีส่วนกำไร กองไทยไม่ต้อง
+  function abroad(o, kind, br) {
+    var f = 1 - (o.buy || 0) / 100, V = o.amt * f, base = o.amt, cash = 0, first = null, path = [o.amt], exit = 0, tot = { gross: 0, us: 0, fee: 0, thai: 0, back: 0, cash: 0 };
+    for (var i = 0; i < o.years; i++) {
+      var r = abroadYear(o, kind, V, br); first = first || r; for (var k in tot) tot[k] += r[k]; V = r.keep;
+      if (o.again) { V += r.cash * f; base += r.cash; } else cash += r.cash;
+      var out = 0, leave = 0;
+      if (kind === 'own' && o.home) { leave = V * (o.back || 0) / 100; var gain = Math.max(0, V - leave - base); out = tax(o.net + r.gross + gain, br).tax - tax(o.net + r.gross, br).tax; }
+      exit = out; path.push(V - leave - out + cash);
+    }
+    return { first: first, value: V, cash: cash, exit: exit, end: path[path.length - 1], path: path, tot: tot };
+  }
+  // ค่าใช้จ่ายรวมต่อปีของกองไทย (%) ที่ทำให้เงินเข้ากระเป๋าปีแรกเท่ากับถือเอง · ต่ำกว่านี้กองไทยเหลือมากกว่า
+  function abroadFee(o, kind, br) { var c = abroadYear(o, 'own', o.amt, br).cash / o.amt * 100; return o.y - c / (kind === 'div' ? 1 - o.wht / 100 : 1); }
   function esgRule(E, y) { if (E[y]) return E[y]; var k = Object.keys(E).filter(function (x) { return +x <= y && E[x].to >= y; })[0]; return k ? E[k] : null; }
   /* สิทธิที่เหลือของปีนี้ · o = {inc ทั้งปี, pv กองทุนเกษียณอื่น, rm ซื้อ RMF แล้ว, eg ซื้อ Thai ESG แล้ว, od ลดหย่อนอื่น} */
   function fundRoom(o, R, E) {
@@ -344,5 +377,5 @@
   /* ค่าจดจำนอง pct% ของวงเงิน ไม่เกิน 200,000 บาท (กรมที่ดิน) */
   function mortgageFee(loan, pct) { return Math.min(loan * pct / 100, 200000); }
 
-  return { addYears: addYears, buyDays: buyDays, split: split, esgRule: esgRule, fundRoom: fundRoom, mortgageFee: mortgageFee, tickIndexes: tickIndexes, tickLabels: tickLabels, YEAR_W: YEAR_W, fundFee: fundFee, termDeposit: termDeposit, monthlyDeposit: monthlyDeposit, bondPrice: bondPrice, bondYield: bondYield, tradeCost: tradeCost, tradeNet: tradeNet, tradeAt: tradeAt, needNow: needNow, provident: provident, carCost: carCost, severanceDays: severanceDays, transferCost: transferCost, weekOfDate: weekOfDate, dateOfWeek: dateOfWeek, closeDate: closeDate, lastYear: lastYear, isoOf: isoOf, end: end, px: px, smoothFx: smoothFx, convert: convert, deposit: deposit, totalReturn: totalReturn, divMap: divMap, schedule: schedule, xirr: xirr, drawdown: drawdown, simulate: simulate, lump: lump, rolling: rolling, quant: quant, mean: mean, sd: sd, rets: rets, corr: corr, stats: stats, yearly: yearly, windows: windows, portfolio: portfolio, future: future, solve: solve, monteCarlo: monteCarlo, retire: retire, irrOfCase: irrOfCase, impliedGrowth: impliedGrowth, thaiDividend: thaiDividend, average: average, addToReach: addToReach, sizing: sizing, pmt: pmt, loanFor: loanFor, amort: amort, upTo: upTo, refinance: refinance, flatPay: flatPay, effRate: effRate, closeEarly: closeEarly, payoff: payoff, rentBuy: rentBuy, prepay: prepay, tax: tax, salesGrowth: salesGrowth, salesReturn: salesReturn };
+  return { abroad: abroad, abroadYear: abroadYear, abroadFee: abroadFee, addYears: addYears, buyDays: buyDays, split: split, esgRule: esgRule, fundRoom: fundRoom, mortgageFee: mortgageFee, tickIndexes: tickIndexes, tickLabels: tickLabels, YEAR_W: YEAR_W, fundFee: fundFee, termDeposit: termDeposit, monthlyDeposit: monthlyDeposit, bondPrice: bondPrice, bondYield: bondYield, tradeCost: tradeCost, tradeNet: tradeNet, tradeAt: tradeAt, needNow: needNow, provident: provident, carCost: carCost, severanceDays: severanceDays, transferCost: transferCost, weekOfDate: weekOfDate, dateOfWeek: dateOfWeek, closeDate: closeDate, lastYear: lastYear, isoOf: isoOf, end: end, px: px, smoothFx: smoothFx, convert: convert, deposit: deposit, totalReturn: totalReturn, divMap: divMap, schedule: schedule, xirr: xirr, drawdown: drawdown, simulate: simulate, lump: lump, rolling: rolling, quant: quant, mean: mean, sd: sd, rets: rets, corr: corr, stats: stats, yearly: yearly, windows: windows, portfolio: portfolio, future: future, solve: solve, monteCarlo: monteCarlo, retire: retire, irrOfCase: irrOfCase, impliedGrowth: impliedGrowth, thaiDividend: thaiDividend, average: average, addToReach: addToReach, sizing: sizing, pmt: pmt, loanFor: loanFor, amort: amort, upTo: upTo, refinance: refinance, flatPay: flatPay, effRate: effRate, closeEarly: closeEarly, payoff: payoff, rentBuy: rentBuy, prepay: prepay, tax: tax, salesGrowth: salesGrowth, salesReturn: salesReturn };
 });

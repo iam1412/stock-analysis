@@ -10,6 +10,7 @@
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const RATES = require('./loan-rates.json');
 const RULES = require('./tax-rules.json');
+const JEPQ = require('../funds-jepq.json');
 const ART = require('./art.js');
 const HUB = { href: '/tools', label: 'เครื่องมือทางการเงิน' };
 
@@ -136,7 +137,7 @@ const TOOLS = [
 <p>วิธีคิดขนาดการซื้อเริ่มจากเงินที่ยอมเสียได้ หารด้วยขาดทุนต่อหุ้นถ้าราคาลงถึงจุดตัดขาดทุน หุ้นที่ต้องเผื่อห่างจึงควรซื้อน้อยลงโดยอัตโนมัติ ราคาจริงอาจเปิดกระโดดต่ำกว่าจุดที่ตั้งไว้ ขาดทุนจริงจึงอาจมากกว่าที่คำนวณ</p>`,
   },
   ...require('./loan-tools.js')({ num, sel, seg, more, card, esc }, RATES),
-  ...require('./money-tools.js')({ num, sel, seg, more, card }, RULES),
+  ...require('./money-tools.js')({ num, sel, seg, more, card, esc }, RULES, JEPQ),
 ].map((t) => ({ ...t, href: '/tools/' + t.slug }));
 // ลิงก์ท้ายหน้าอื่นทั้งเว็บ: เฉพาะตัวหลัก ครบทุกตัวอยู่ที่ /tools
 const NAV = ['dca', 'compare', 'expect', 'home', 'refinance', 'car', 'tax', 'budget', 'goal', 'retire', 'dividend'].map((s) => TOOLS.find((t) => t.slug === s));
@@ -170,7 +171,7 @@ ${NOTE}
     </article>
     <section class="gsec"><h2>เครื่องมืออื่น</h2>
     <ul class="tcs">${others.map(tcard).join('')}</ul></section>
-    <script>window.__GT_ASSETS__=${JSON.stringify(assets).replace(/</g, '\\u003c')}${t.rates || t.rules ? `;window.__GT_RATES__=${JSON.stringify(t.rules ? RULES : RATES).replace(/</g, '\\u003c')}` : ''}</script>
+    <script>window.__GT_ASSETS__=${JSON.stringify(assets).replace(/</g, '\\u003c')}${t.rates || t.rules ? `;window.__GT_RATES__=${JSON.stringify(t.slug === 'jepq' ? { ...RULES, jepq: JEPQ } : t.rules ? RULES : RATES).replace(/</g, '\\u003c')}` : ''}</script>
     <script src="/${asset}" defer></script>`,
   };
 }
@@ -280,6 +281,16 @@ const CSS = `
   .gt .up{color:#137333}.gt .dn{color:#b3261e}
   .tbody>p,.slot>p{margin-top:10px;max-width:72ch}
   .tdoc{margin-top:26px}
+  .jw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+  .jw>div{padding:14px 16px;border-radius:14px;background:#f1f5fc;color:var(--ink-2)}
+  .jw b{color:var(--ink)}.jw strong{display:block;font-size:24px;line-height:1.35;color:var(--ink);font-variant-numeric:tabular-nums}
+  .jw .me{box-shadow:inset 0 0 0 2px #1557b0} #r-even ul{margin:4px 0 12px;padding-left:20px}
+  .jb{margin-top:14px}.jb:first-child{margin-top:0}.jb>b{color:var(--ink)}
+  .jb>div{display:flex;height:18px;margin:6px 0;border-radius:9px;overflow:hidden}
+  .jb ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:2px 18px;list-style:none;padding:0}
+  .jb li{display:flex;gap:8px;align-items:center}.jb li span{margin-left:auto;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+  .jb li i{flex:none;width:12px;height:12px;border-radius:3px}
+  .j1{background:repeating-linear-gradient(135deg,#965500 0 4px,#e2b983 4px 6px)}.j2{background:repeating-linear-gradient(90deg,#842d79 0 4px,#ddb1d7 4px 6px)}.j3{background:#56657a}.j4{background:#1557b0}
   .g1{--ac:#1557b0;--tint:#e8effa}.g2{--ac:#137333;--tint:#e4f3e8}.g3{--ac:#a04f00;--tint:#fdf0df}.g4{--ac:#5b57c7;--tint:#eeedfb}.g5{--ac:#0b6b76;--tint:#e0f3f5}
   .tnav{display:flex;gap:6px;margin:8px -8px -8px;padding:8px;overflow-x:auto;scrollbar-width:none}
   .tnav::-webkit-scrollbar{display:none}

@@ -40,6 +40,13 @@ ok(F.guard(many.slice(0, 8), many, navs).length === 1 && F.guard(many, many, {})
 ok(F.guard(many.map((x) => ({ ...x, s: 'A' })), many, navs).length === 1, 'ที่อยู่ซ้ำ = ไม่บันทึก');
 eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่านกลับได้'); eq(JSON.parse(F.dumpNav(navs)), JSON.parse(JSON.stringify(navs)), 'dumpNav อ่านกลับได้');
 
+// ── กองไทยที่ลงทุนใน JEPQ ──
+{ const q = (c, o = {}) => ({ proj_id: 'J1', fund_class_name: c, proj_abbr_name: 'J', proj_name_en: 'X Nasdaq Equity Premium Income', comp_name_th: 'บริษัทหลักทรัพย์จัดการกองทุน ทดสอบ จำกัด', ...o }), fe = (c, v, d = '2026-11-30') => ({ proj_id: 'J1', fund_class_name: c, start_date: d, fee_type_desc: 'Total Fee', actual_value: v });
+  const J = F.jepqOf([q('J-R', { fund_class_detail: 'ชนิดขายคืนหน่วยลงทุนอัตโนมัติ', exchange_rate_protection_policy: 'ไม่ป้องกัน' }), q('J-D', { fund_class_detail: 'ชนิดจ่ายเงินปันผล', exchange_rate_protection_policy: 'ป้องกัน' }), q('J-A', { fund_class_detail: 'ชนิดสะสมมูลค่า' }), q('main'), q('J-0'), q('J-Z', { proj_name_en: 'Other' })], [fe('J-R', '9', '2026-10-31'), fe('J-R', '1.2'), fe('J-D', '1'), fe('J-A', '1'), fe('main', '1'), fe('J-0', '0'), fe('J-Z', '1')], []);
+  eq(J.map((x) => [x.c, x.kind, x.fx, x.fee]), [['J', null, null, 1], ['J-A', 'acc', null, 1], ['J-D', 'div', 1, 1], ['J-R', 'red', 0, 1.2]], 'วิธีจ่าย ค่าเงิน ค่าใช้จ่ายล่าสุด · ไม่มีค่าใช้จ่ายจริงหรือกองหลักอื่น = ไม่เก็บ');
+  const real = require('../funds-jepq.json'), txt = require('fs').readFileSync(require('path').join(__dirname, '../funds-jepq.json'), 'utf8'); ok(F.dumpJepq(real) === txt, 'รูปแบบ funds-jepq.json ตรงกับที่ตัวดึงเขียน');
+  ok(real.master.y > 3 && real.master.y < 25 && real.funds.length >= 5 && real.funds.every((x) => x.c && x.amc && x.fee > 0 && x.fee < 5 && ['red', 'div', 'acc', null].includes(x.kind)) && real.funds.some((x) => x.kind === 'red') && new Set(real.funds.map((x) => x.c)).size === real.funds.length, 'ข้อมูลจริงอยู่ในช่วงที่เป็นไปได้'); }
+
 (async () => {
   // ── ตัวเรียก API ──
   const KEY = 'secret-key-123', res = (status, body, h = {}) => ({ ok: status < 300, status, headers: { get: (k) => h[k] }, json: async () => body, text: async () => String(body) });

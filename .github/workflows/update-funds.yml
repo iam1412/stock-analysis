@@ -1,5 +1,5 @@
 # Refresh tax-saving fund data, verify, then push main (Cloudflare deploys it).
-# Tue-Sat 12:23 Bangkok: unit prices only (funds-nav.json). Sunday 12:23: everything (funds.json too, ~6,000 calls, ~10 min).
+# Tue-Sat 12:23 Bangkok: unit prices only (funds-nav.json). Sunday 12:23: everything (funds.json and funds-jepq.json too, ~6,000 calls, ~10 min).
 # tools/fetch-funds.js saves nothing when data is missing (see guard); the key comes only from the Actions secret.
 name: funds
 
@@ -49,7 +49,7 @@ jobs:
           if [[ "$FULL" == 'true' ]]; then node tools/fetch-funds.js; else node tools/fetch-funds.js --nav; fi
           mkdir -p "$RUNNER_TEMP/funds"
           cp funds-nav.json "$RUNNER_TEMP/funds/"
-          if [[ "$FULL" == 'true' ]]; then cp funds.json "$RUNNER_TEMP/funds/"; fi
+          if [[ "$FULL" == 'true' ]]; then cp funds.json funds-jepq.json "$RUNNER_TEMP/funds/"; fi
 
       - name: Verify and publish
         run: |
@@ -62,11 +62,11 @@ jobs:
             cp "$RUNNER_TEMP"/funds/*.json .
             changed="$(git status --porcelain)"
             if [[ -z "$changed" ]]; then echo 'No fund changes to publish.'; exit 0; fi
-            if grep -qvE '^ M funds(-nav)?\.json$' <<< "$changed"; then echo "::error::Unexpected changes: $changed"; exit 1; fi
+            if grep -qvE '^ M funds(-nav|-jepq)?\.json$' <<< "$changed"; then echo "::error::Unexpected changes: $changed"; exit 1; fi
             npm run verify
             git diff --stat
             if [[ "$DRY_RUN" == 'true' ]]; then echo 'Dry run: not committing.'; exit 0; fi
-            git add funds.json funds-nav.json
+            git add funds.json funds-nav.json funds-jepq.json
             git commit -m "funds: update fund data ($(TZ=Asia/Bangkok date +%F))"
             if git push origin HEAD:main; then exit 0; fi
             git fetch --no-tags origin main

@@ -158,6 +158,14 @@ const flat = (len, v = 10) => Array(len).fill(v);
     ok(G.addYears('2027-01-25', 8) === '2035-01-25' && G.addYears('2028-02-29', 5) === '2033-03-01', 'ครบกำหนดถือ');
     ok(G.buyDays('2027-01-01', 25).length === 12 && G.buyDays('2027-01-25', 25)[0] === '2027-01-25' && G.buyDays('2027-01-26', 25)[0] === '2027-02-25' && G.buyDays('2027-12-28', 25).join() === '2027-12-28', 'วันซื้อที่เหลือของปี');
     ok(G.split(100000, 12).reduce((x, y) => x + y) === 100000 && G.split(100000, 12)[0] === 8333 && G.split(0, 3).join() === '0,0,0', 'แบ่งเงินรายเดือนรวมเท่าเดิม'); }
+  // JEPQ ซื้อเองเทียบกองไทย: ภาษีสหรัฐ เครดิตภาษี และจุดคุ้มของค่าใช้จ่ายกองทุน
+  { const B = X.tax.brackets, o = (p) => ({ amt: 1e6, net: 340000, y: 10, g: 0, years: 1, us: 15, wht: 10, fee: 1, buy: 0, back: 0, home: true, credit: true, ...p }), own = (p) => G.abroadYear(o(p), 'own', 1e6, B), th = (k, p) => G.abroadYear(o(p), k, 1e6, B);
+    near(own().cash, 85000, 1e-6, 'ขั้น 10%: เครดิต 15% คลุมภาษีไทยหมด'); near(own({ net: 3e6 }).cash, 70000, 1e-6, 'ขั้น 30%: จ่ายส่วนต่าง 15%'); near(own({ net: 3e6, credit: false }).cash, 55000, 1e-6, 'ไม่ใช้เครดิตเสียสองทาง'); near(own({ net: 3e6, home: false }).cash, 85000, 1e-6, 'ไม่นำเข้าไทย'); near(own({ us: X.tax.abroad.usDefault }).cash, 70000, 1e-6, 'ไม่ยื่น W-8BEN'); near(own({ back: 1 }).cash, 84150, 1e-6, 'ค่าแลกเงินกลับ');
+    near(th('red').cash, 90000, 1e-6, 'ขายคืนอัตโนมัติ'); near(th('div').cash, 81000, 1e-6, 'ปันผลหัก 10%'); ok(th('acc').cash === 0 && th('acc').keep === 1090000 && th('red', { fee: 12 }).cash === 0 && th('red', { fee: 12 }).keep === 980000, 'ไม่จ่ายระหว่างทาง และค่าใช้จ่ายมากกว่าเงินที่ได้');
+    ['red', 'div'].forEach((k) => [0, 340000, 3e6].forEach((net) => { const f = G.abroadFee(o({ net }), k, B); near(th(k, { fee: f }).cash, own({ net }).cash, 1e-6, 'จุดคุ้มของค่าใช้จ่าย ' + k); }));
+    ['own', 'red', 'div', 'acc'].forEach((k) => { const r = G.abroad(o({ years: 5, buy: 1 }), k, B); near(r.tot.gross, r.tot.us + r.tot.fee + r.tot.thai + r.tot.back + r.tot.cash + (k === 'acc' ? r.value - 990000 : 0), 1e-6, 'เงินทุกบาทมีที่ไป ' + k); ok(r.path.length === 6 && r.path[0] === 1e6 && r.end === r.path[5], 'เส้นกราฟครบปี ' + k); });
+    const e = G.abroad(o({ net: 3e6, g: 10 }), 'own', B); near(e.exit, 30000, 1e-6, 'ภาษีกำไรตอนขายและนำเงินเข้า'); ok(G.abroad(o({ years: 5, again: true }), 'red', B).cash === 0 && G.abroad(o({ years: 5, again: true }), 'red', B).end > G.abroad(o({ years: 5 }), 'red', B).end, 'ลงทุนต่อแล้วทบต้น');
+    ok(!TP.TOOLS.find((t) => t.slug === 'jepq').form.includes('data-k="bk"'), 'jepq ห้ามใช้ช่อง bk ที่ freshRates ใช้'); }
   // ค่าจดจำนองรีไฟแนนซ์ 1% ไม่เกิน 200,000
   ok(G.mortgageFee(2500000, 1) === 25000 && G.mortgageFee(3e7, 1) === 200000 && G.mortgageFee(3e7, 1) === G.transferCost({ price: 1, appraised: 1, loan: 3e7, years: 9 }, X.transfer).mortgage && uiSrc.includes("G.mortgageFee(P, numOf('mg'))"), 'เพดานค่าจดจำนองรีไฟแนนซ์');
 
