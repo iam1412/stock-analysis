@@ -7,7 +7,7 @@
 export const MAX_SYMS = 200;
 export const MAX_BODY = 4096;                 // 200 ตัว × ชื่อยาวสุด 10 ตัวอักษร + เครื่องหมาย
 export const KEEP_MS = 365 * 86400000;        // ไม่ถูกใช้เกินนี้ → ลบเอง
-export const MAX_NEW_DAY = 3000;             // รหัสใหม่รวมทั้งเว็บต่อวัน (ด่านต่อ IP นับแยกตาม location จึงกันการยิงจากหลาย IP ไม่ได้)
+export const MAX_NEW_DAY = 500;              // รหัสใหม่รวมทั้งเว็บต่อวัน · ถูกยิงเต็มทุกวันทั้งปีก็ยังไม่เกินพื้นที่ 5 GB (~20 KB/รหัส) (ด่านต่อ IP นับแยกตาม location จึงกันการยิงจากหลาย IP ไม่ได้)
 const TOUCH_MS = 7 * 86400000;                // อ่านอย่างเดียวต่ออายุไม่เกินสัปดาห์ละครั้ง (ไม่เขียนทุกครั้งที่เปิด)
 const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford: ไม่มี I L O U ที่อ่านสับสน
 const SYM = /^[A-Z0-9.\-]{1,10}$/;
@@ -48,7 +48,8 @@ export class ListStore {
     if (d.rev !== base) return { conflict: true, rev: d.rev, s: d.s };
     return this._save({ s, rev: d.rev + 1 });
   }
-  async wipe() { await this.st.deleteAlarm(); await this.st.deleteAll(); }
+  // รหัสที่ไม่มีจริงต้องไม่เขียนอะไร (deleteAll/deleteAlarm นับเป็นการเขียน)
+  async wipe() { if (!(await this.st.get('list'))) return; await this.st.deleteAlarm(); await this.st.deleteAll(); }
   // ใช้เฉพาะ object ชื่อ 'quota' (ชื่อของรหัสเป็น hex 64 ตัว ไม่มีทางชนกัน) · เก็บแถวเดียว { day, n }
   async take(max = MAX_NEW_DAY) {
     const day = Math.floor(this.now() / 86400000), q = await this.st.get('quota'), n = q && q.day === day ? q.n : 0;

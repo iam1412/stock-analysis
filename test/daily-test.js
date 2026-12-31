@@ -26,6 +26,9 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok((await S.write(1, ['A'])).rev === 2 && (await S.write(1, ['B'])).conflict && st.m.get('list').s[0] === 'A', 'รุ่นไม่ตรงไม่ทับ');
   t += 100 * day; await S.alarm(); ok(st.m.size === 1, 'ยังไม่ครบกำหนดไม่ลบ'); t += 266 * day; await S.alarm(); ok(st.m.size === 0, 'ครบ 12 เดือนลบ');
 
+  { const z = mem(); let wrote = 0; z.deleteAll = z.deleteAlarm = async () => { wrote++; }; await new L.ListStore(z).wipe(); ok(wrote === 0, 'ลบรหัสที่ไม่มี: ไม่เขียนที่เก็บ'); }
+  ok(L.MAX_NEW_DAY * 365 * 20e3 < 5e9, 'เพดานรหัสใหม่ต่อปีไม่เกินพื้นที่แผนฟรี');
+
   // ── API ──
   const stores = new Map(), deps = { trusted: true, limit: async () => true, limitNew: async () => true, takeNew: async () => true, json: (o, i) => new Response(JSON.stringify(o), i), open: async (k) => { if (!stores.has(k)) stores.set(k, new L.ListStore(mem())); return stores.get(k); } };
   const api = async (m, code, body, d = {}) => { const r = await L.handleList(new Request('https://x/api/list', { method: m, headers: code ? { 'x-list-token': code } : {}, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }), { ...deps, ...d }); return { status: r.status, ...(await r.json()) }; };
