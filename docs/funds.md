@@ -3,6 +3,7 @@
 - **`tools/fetch-funds.js`** — ดึงข้อมูลเปิดของกองทุนผ่าน API ทางการ กุญแจอยู่ใน env `SEC_OPEN_DATA_KEY` เท่านั้น ห้ามพิมพ์หรือเขียนลงไฟล์
   - ไม่ใส่ตัวเลือก = ครบชุด → `funds.json` + `funds-nav.json` (ราว 6,000 คำขอ 10 นาที) · `--nav` = ราคาต่อหน่วยอย่างเดียว (1 คำขอต่อกอง)
   - `guard` ไม่บันทึกเมื่อกองหายเกิน 10% ไม่มีผลตอบแทน ค่าธรรมเนียม หรือ NAV เกิน 10% หรือที่อยู่ซ้ำ
+  - `funds-jepq.json` = กองไทยที่กองหลักคือ JEPQ (`MASTER`) ใช้ใน `/tools/jepq` · `kind`: `red` ขายคืนอัตโนมัติ `div` จ่ายปันผล `acc` ไม่จ่ายระหว่างทาง `null` ต้นทางไม่บอก · กองที่ไม่มีหลายหน่วยระบุเองใน `PAYS` หลังอ่านเอกสารของกอง
 - **`tools/fund-pages.js`** — หน้ารวม 3 หน้าและหน้ารายกอง (pure) · ทดสอบ: `npm run test:funds`
 - ขอบเขตตอนนี้: share class ที่มีรหัส `RMF` `TESG` `TESGX` ใน `general-info/specifications` · ไม่ดูจากชื่อกอง
 
@@ -26,4 +27,4 @@
 
 - `.github/workflows/update-funds.yml`: อังคารถึงเสาร์ 12:23 น. ดึงเฉพาะราคาต่อหน่วย · อาทิตย์ 12:23 น. ดึงครบชุด · รันเองได้จาก Actions (`full`, `dry_run`)
 - กุญแจอยู่ใน Actions secret `SEC_OPEN_DATA_KEY` และส่งให้ขั้นดึงข้อมูลขั้นเดียว
-- commit เฉพาะ `funds.json` กับ `funds-nav.json` หลัง `npm run verify` ผ่าน · ล้มเหลวจะเปิด issue "Scheduled job failed: funds" และข้อมูลเดิมยังอยู่
+- commit เฉพาะ `funds.json` `funds-nav.json` และ `funds-jepq.json` หลัง `npm run verify` ผ่าน · ล้มเหลวจะเปิด issue "Scheduled job failed: funds" และข้อมูลเดิมยังอยู่

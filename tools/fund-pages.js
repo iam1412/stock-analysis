@@ -132,7 +132,7 @@ function hubPage(l, all) {
     href: l.href, label: l.label, h1: l.h1, title: l.title, style: CSS, ...ART.headIcon('site', 'funds'), ...(l.slug ? { parents: [HUB], share: HUB } : {}),
     desc: clip(`${l.label} ${n} กอง ค้นหาและเทียบค่าใช้จ่ายที่เก็บจริง ผลตอบแทน 1 3 และ 5 ปี ระดับความเสี่ยง และสิ่งที่กองทุนถือ`),
     lead: `<b>${n}</b>&nbsp;กอง เทียบด้วยข้อเท็จจริง ไม่มีกองแนะนำ`,
-    body: `    <nav class="flinks" aria-label="ไปต่อ">${LISTS.filter((x) => x.href !== l.href).map((x) => `<a href="${x.href}">${x.slug ? x.label : 'ดูทุกประเภท'}</a>`).join('')}<a href="/tools/taxfund">ซื้อได้อีกเท่าไร ขายได้เมื่อไร</a><a href="/knowledge/funds">วิธีอ่านข้อมูลกองทุน</a></nav>
+    body: `    <nav class="flinks" aria-label="ไปต่อ">${LISTS.filter((x) => x.href !== l.href).map((x) => `<a href="${x.href}">${x.slug ? x.label : 'ดูทุกประเภท'}</a>`).join('')}<a href="/tools/taxfund">ซื้อได้อีกเท่าไร ขายได้เมื่อไร</a><a href="/tools/jepq">JEPQ ซื้อเองหรือผ่านกองไทย</a><a href="/knowledge/funds">วิธีอ่านข้อมูลกองทุน</a></nav>
     ${med.length ? card('mid', 'ค่าใช้จ่ายรวมต่อปี ค่ากลางของแต่ละแบบ', `<div class="fkey fmed">${med.map(([l2, v, k]) => `<div><span>${l2}</span><b>${pct(v)}</b><small>จาก ${k} กอง</small></div>`).join('')}</div>`, 'ใช้เป็นจุดเทียบว่ากองที่สนใจเก็บแพงหรือถูกกว่ากองแบบเดียวกัน') : ''}
     <section class="fcard" id="find"><h2>ค้นหาและกรอง</h2>
     <label class="sro" for="fq">ชื่อย่อ ชื่อกองทุน หรือบริษัทจัดการ</label><input id="fq" class="fin" type="search" autocomplete="off" placeholder="ชื่อย่อ ชื่อกองทุน หรือบริษัทจัดการ">

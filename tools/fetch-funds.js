@@ -2,7 +2,7 @@
 'use strict';
 /**
  * fetch-funds.js — ข้อมูลกองทุนลดหย่อนภาษี (RMF · Thai ESG · Thai ESGX) จาก SEC Open Data API
- *   node tools/fetch-funds.js        ดึงครบชุด → funds.json + funds-nav.json (รายสัปดาห์ · ราว 6,000 คำขอ)
+ *   node tools/fetch-funds.js        ดึงครบชุด → funds.json + funds-nav.json + funds-jepq.json (รายสัปดาห์ · ราว 6,000 คำขอ)
  *   node tools/fetch-funds.js --nav  ดึงเฉพาะราคาต่อหน่วย → funds-nav.json (ทุกวันทำการ · 1 คำขอต่อกอง)
  * กุญแจอ่านจาก env SEC_OPEN_DATA_KEY เท่านั้น ห้ามพิมพ์ ห้ามเขียนลงไฟล์
  *
@@ -21,6 +21,9 @@ const PERF = { 'ผลตอบแทนกองทุนรวม': 'f', 'ผ�
 const FEES = [['total', /Total Fee/], ['mgmt', /Management Fee/], ['front', /Front-end/], ['back', /Back-end/], ['swin', /SWITCHING IN/], ['swout', /SWITCHING OUT/]];
 const FACT = { fees: 'factsheet/fees?latest=true', perf: 'factsheet/performance?latest=true', risk: 'factsheet/risk-spectrum?latest=true', stat: 'factsheet/statistics?latest=true', bench: 'factsheet/benchmarks?latest=true', alloc: 'factsheet/asset-allocation?latest=true', top5: 'factsheet/top5-holdings?latest=true', div: 'factsheet/dividend-policy?latest=true', min: 'factsheet/subscription-redemption-minimums?latest=true', urls: 'factsheet/urls?' };
 
+// กองไทยที่ลงทุนใน JEPQ ฉบับยุโรป (เครื่องมือ /tools/jepq) · อ่านชื่อกองหลักจากโปรไฟล์ · กองที่ไม่มี share class ไม่มีช่องบอกวิธีจ่าย จึงระบุเองจากเอกสารของกอง
+const JEPQ = path.join(ROOT, 'funds-jepq.json'), MASTER = /nasdaq equity premium income/i, PAYS = { 'M-JEPQ': 'red' };
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const num = (v) => { if (v == null || String(v).trim() === '') return null; const n = Number(String(v).replace(/,/g, '')); return Number.isFinite(n) ? Math.round(n * 1e4) / 1e4 : null; };
 const text = (v) => { const s = v == null ? '' : String(v).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); return /^(-|n\/?a|ไม่มี)?$/i.test(s) ? null : s; };
@@ -31,6 +34,18 @@ const seq = (k) => (a, b) => (a[k] || 0) - (b[k] || 0);
 // เอกสารแก้ไขระหว่างเดือนมีวันที่ใหม่กว่า · เก็บเฉพาะชุดล่าสุดของแต่ละ share class ไม่ผสมสองชุด
 const newest = (rows) => { const d = latest(rows, 'start_date'); return rows.filter((r) => r.start_date === d); };
 const https = (u) => (/^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : null);
+
+/** ชนิดหน่วยที่เปิดขายจริง (มีค่าใช้จ่ายที่เก็บจริง) ของกองที่ลงทุนใน JEPQ · kind: red ขายคืนอัตโนมัติ · div จ่ายปันผล · acc ไม่จ่ายระหว่างทาง · null ไม่ทราบ */
+function jepqOf(profs, fees, divs) {
+  return profs.map((q) => {
+    const c = q.fund_class_name, name = c === 'main' ? q.proj_abbr_name : c, rows = newest(fees.filter((r) => r.proj_id === q.proj_id && r.fund_class_name === c)), fee = (re) => { const r = rows.find((x) => re.test(x.fee_type_desc)); return r ? num(r.actual_value) : null; }, total = fee(/Total Fee/);
+    if (!(total > 0) || !MASTER.test(`${q.proj_name_en} ${q.feederfund_master_fund}`)) return null;
+    const d = newest(divs.filter((r) => r.proj_id === q.proj_id && r.fund_class_name === c))[0], t = text(q.fund_class_detail) || '', sell = /สนับสนุนการขาย/.test(t);
+    const kind = PAYS[name] || (/อัตโนมัติ/.test(t) ? 'red' : /ปันผล/.test(t) || (d && d.dividend_policy === 'Y') ? 'div' : /สะสมมูลค่า/.test(t) ? 'acc' : null);
+    return { c: name, amc: amcOf(q.comp_name_th), kind, fx: /^ไม่ป้องกัน/.test(q.exchange_rate_protection_policy || '') ? 0 : text(q.exchange_rate_protection_policy) ? 1 : null, fee: total, front: fee(/Front-end/), at: rows[0].start_date, ...(sell ? { sell: 1 } : {}) };
+  }).filter(Boolean).sort((a, b) => (a.c < b.c ? -1 : 1));
+}
+const dumpJepq = (o) => JSON.stringify({ ...o, funds: undefined }, null, 1).replace(/\n}$/, ',\n "funds": [\n' + o.funds.map((f) => '  ' + JSON.stringify(f)).join(',\n') + '\n ]\n}\n');
 
 /** รวมข้อมูลดิบของกองเดียวเป็นรูปย่อที่หน้าเว็บใช้ */
 function compact(id, profs, specs, raw) {
@@ -117,7 +132,7 @@ async function main() {
   const key = process.env.SEC_OPEN_DATA_KEY; if (!key) throw new Error('SEC_OPEN_DATA_KEY is not set');
   const api = client(key), prev = fs.existsSync(FUNDS) ? JSON.parse(fs.readFileSync(FUNDS, 'utf8')) : null, navs = {}, onlyNav = process.argv.includes('--nav');
   const pullNav = async (id, classes) => { const n = navOf(await api.all(`daily-info/nav?proj_id=${id}&start_nav_date=${day(14)}&end_nav_date=${day(0)}`), classes); if (Object.keys(n).length) navs[id] = n; };
-  let next = prev;
+  let next = prev, jepq = null;
   if (onlyNav) { if (!prev) throw new Error('funds.json is missing'); await pool(prev, (f) => pullNav(f.id, f.cls.map((c) => c.c))); }
   else {
     const [specs, profs] = await Promise.all([api.all('general-info/specifications'), api.all('general-info/profiles?fund_status=Registered')]);
@@ -127,11 +142,14 @@ async function main() {
     await pool(jobs, async ([id, k, p]) => { raw[id][k] = await api.all(`${p}${p.endsWith('?') ? '' : '&'}proj_id=${id}`); });
     next = ids.map((id) => compact(id, P.get(id), S.get(id), raw[id])).filter(Boolean).sort((a, b) => (a.s < b.s ? -1 : 1));
     await pool(next, (f) => pullNav(f.id, f.cls.map((c) => c.c)));
+    const feeders = profs.filter((q) => MASTER.test(`${q.proj_name_en} ${q.feederfund_master_fund}`)), fees = [], divs = [];
+    await pool([...new Set(feeders.map((q) => q.proj_id))], async (id) => { fees.push(...await api.all(`${FACT.fees}&proj_id=${id}`)); divs.push(...await api.all(`${FACT.div}&proj_id=${id}`)); });
+    jepq = { ...JSON.parse(fs.readFileSync(JEPQ, 'utf8')), funds: jepqOf(feeders, fees, divs) };
   }
-  const bad = guard(next, onlyNav ? null : prev, navs); if (bad.length) throw new Error('not saved: ' + bad.join('; '));
-  if (!onlyNav) fs.writeFileSync(FUNDS, dump(next));
+  const bad = guard(next, onlyNav ? null : prev, navs); if (jepq && jepq.funds.length < JSON.parse(fs.readFileSync(JEPQ, 'utf8')).funds.length * KEEP) bad.push(`jepq funds dropped to ${jepq.funds.length}`); if (bad.length) throw new Error('not saved: ' + bad.join('; '));
+  if (!onlyNav) { fs.writeFileSync(FUNDS, dump(next)); fs.writeFileSync(JEPQ, dumpJepq(jepq)); }
   fs.writeFileSync(NAV, dumpNav(navs));
   console.log(`funds ${next.length} · nav ${Object.keys(navs).length} · calls ${api.st.calls}`);
 }
-module.exports = { compact, navOf, guard, dump, dumpNav, client, slugOf, amcOf, num, text, TYPES };
+module.exports = { jepqOf, dumpJepq, compact, navOf, guard, dump, dumpNav, client, slugOf, amcOf, num, text, TYPES };
 if (require.main === module) main().catch((e) => { console.error('fetch-funds: ' + e.message); process.exit(1); });
