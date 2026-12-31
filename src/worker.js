@@ -336,9 +336,11 @@ export default {
     // ---- batch: ยอดวิว + likes ทุกตัว (หน้า index) — read-only + แคช 60 วิที่ edge ----
     if (p === '/api/views' && request.method === 'GET') {
       const cache = caches.default;
-      const hit = await cache.match(request);
+      // cache key คงที่ — query string มั่ว ๆ ต้องไม่ทำให้หลุด cache
+      const cacheKey = new Request(new URL('/api/views', url).toString());
+      const hit = await cache.match(cacheKey);
       if (hit) return hit;
-      // cache miss เท่านั้นที่กินโควตา — all() สแกนทั้งตาราง แพงกว่า getOne() (และ query string มั่ว ๆ ทำให้ cache key หลุดได้)
+      // cache miss เท่านั้นที่กินโควตา — all() สแกนทั้งตาราง แพงกว่า getOne()
       if (!doBudget(request.headers.get('CF-Connecting-IP') || 'anon')) return json({ error: 'rate_limited' }, { status: 429 });
       let map;
       try {
@@ -347,7 +349,7 @@ export default {
         return json({ error: 'do' }, { status: 500 });
       }
       const res = json(map, { cache: 'public, max-age=60' });
-      ctx.waitUntil(cache.put(request, res.clone()));
+      ctx.waitUntil(cache.put(cacheKey, res.clone()));
       return res;
     }
 

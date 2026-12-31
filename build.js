@@ -798,7 +798,8 @@ if (fs.existsSync(REPORTS_DIR)) {
     const old = prev[symbol];
     const updated = updatedFor(old, h, migratedFrom, nowISO); // เปลี่ยน → ประทับเวลาใหม่ (ใบ migrate คง updated v2 — D1)
 
-    const rec = { symbol, file, ...extractMeta(content, symbol), metrics: extractMetrics(content), updated, hash: h };
+    // คำโปรยของการ์ด/reports.json ต้องอ่านจากหน้าที่แทน token {{rd:…}} แล้ว
+    const rec = { symbol, file, ...extractMeta(content.includes('{{rd:') ? expandReport(content) : content, symbol), metrics: extractMetrics(content), updated, hash: h };
     rec.published = publishedFor(old, updated);
     rec.tags = tagLib.tagsOf(symbol, TAG_DATA);
     const deal = DEALS[symbol];

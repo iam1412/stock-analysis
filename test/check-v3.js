@@ -113,6 +113,7 @@ function checkDoc(doc, opts) {
   const errDays = parseInt(process.env.STALE_ERROR_DAYS || '120', 10), warnDays = parseInt(process.env.STALE_WARN_DAYS || '45', 10);
   if (!Number.isFinite(age)) add('E27', `คำนวณอายุราคาไม่ได้ (priceDate ${pd} · today ${today}) — วันที่อ้างอิงผิดรูป`);
   else if (age < -7) add('E27', `วันที่ราคา (${pd}) อยู่ในอนาคต ${-age} วัน`);
+  else if (age > errDays && o.held) add('W09', `ราคาเก่าเกินไป: ${pd} (${age} วัน > ${errDays} วัน) — พักรออยู่ใน price-flags.json จึงเตือนแทนบล็อก`);
   else if (age > errDays) add('E27', `ราคาเก่าเกินไป: ${pd} (${age} วัน > ${errDays} วัน)`);
   else if (age > warnDays) add('W09', `ราคาเริ่มเก่า: ${pd} (${age} วันที่แล้ว) — ควรอัปเดตก่อนเผยแพร่`);
 
@@ -234,12 +235,15 @@ function runCli(args, opts) {
   const seeds = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'seeds.json'), 'utf8'));
   const { jobs, missing } = args.length ? jobsFromArgs(args, dirs) : defaultJobs(dirs);
   const nFix = jobs.filter((j) => j.fixture).length;
+  // หุ้นที่ถูกพักใน price-flags.json ราคาค้างได้โดยตั้งใจ (E27 → W09) · ไม่มีไฟล์ = ไม่มีใครถูกพัก
+  const flagsFile = o.flagsFile || path.join(ROOT, 'price-flags.json');
+  const held = new Set(fs.existsSync(flagsFile) ? JSON.parse(fs.readFileSync(flagsFile, 'utf8')).map((f) => f.symbol) : []);
   log(`\n🧾 check-v3 — ใบ v3 ${jobs.length - nFix} ใบ (${args.length ? 'ตาม arg' : 'reports/*.json'}) + fixture ใบจริง ${nFix} ใบ\n`);
   for (const m of missing) log(`✗ ไม่พบ: ${m}`);
   let fail = missing.length;
   for (const j of jobs) {
     let r;
-    try { const doc = IO.read(j.file); r = checkDoc(doc, { seeds, today: j.fixture ? doc.market.priceDate : undefined }); }
+    try { const doc = IO.read(j.file); r = checkDoc(doc, { seeds, today: j.fixture ? doc.market.priceDate : undefined, held: !j.fixture && held.has(doc.symbol) }); }
     catch (e) { r = { errors: [{ id: 'E51', label: CODE.E51.label, msg: 'อ่าน/ตรวจ JSON ไม่ได้: ' + String(e.message).split('\n')[0] }], warnings: [] }; }
     const got = r.errors.map((e) => e.id).sort();
     const exp = j.fixture ? (EXPECT_FIXTURE[j.fixture] || []).slice().sort() : [];

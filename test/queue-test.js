@@ -2256,6 +2256,8 @@ const fastPromise = (async () => {
   ok(b.startsWith('ai-model-developer') && /หมวด: /.test(b) && !/thai-bank=/.test(b), 'prep: ใบ UPDATE แสดงธีม + หมวดเดิม ไม่ยัดรายการทั้งคลัง');
 }
 
+ok(require('node:child_process').spawnSync(process.execPath, [require('node:path').join(__dirname, 'news-facts-test.js')], { stdio: 'inherit' }).status === 0, 'news-facts-test ผ่าน');
+
 // ─────────────────────────── (Task 10–14 แทรกเทสเหนือบรรทัดนี้) ───────────────────────────
 Promise.all([Promise.resolve(pending), applyEditsRacePromise, Promise.resolve(v3PrepatchPromise), fastPromise])
   .catch((e) => { nFail++; console.error('✗ earnings-calendar-test/apply-edits-race ระเบิด (async) — ' + (e && e.message)); })

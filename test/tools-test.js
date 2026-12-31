@@ -137,6 +137,15 @@ const flat = (len, v = 10) => Array(len).fill(v);
   const TP = require('../tools/tool-pages.js'), uiSrc = fs.readFileSync(path.join(__dirname, '../_template/tools/ui.js'), 'utf8'); ok(new Set(TP.TOOLS.map((t) => t.slug)).size === TP.TOOLS.length, 'slug ซ้ำ');
   TP.TOOLS.forEach((t) => { const ks = [...t.form.matchAll(/ id="f-([a-z0-9]+)"/g)].map((m) => m[1]); ok(new Set(ks).size === ks.length, 'ช่องซ้ำใน ' + t.slug); ok(uiSrc.includes(`T.${t.slug} = function`), 'ไม่มีหน้าจอของ ' + t.slug); t.try.forEach(([, q]) => new URLSearchParams(q).forEach((v, k) => ok(t.form.includes(`data-k="${k}"`), `ตัวอย่างของ ${t.slug} อ้างช่อง ${k} ที่ไม่มี`))); });
 
+  // แกนกราฟ: เงินฝาก 1 ปีมี 2 จุด ป้ายต้องไม่ซ้ำ · แกน y ช่วงแคบต้องไม่พิมพ์ค่าเดิมซ้ำ
+  assert.deepStrictEqual(G.tickIndexes(2, 7), [0, 1]); assert.deepStrictEqual(G.tickIndexes(1, 7), [0]); assert.deepStrictEqual(G.tickIndexes(13, 4), [0, 4, 8, 12]); n += 3;
+  const kf = (v, d) => (v / 1000).toFixed(d || 0) + 'k'; assert.deepStrictEqual(G.tickLabels([100000, 100500, 101000], kf), ['100.0k', '100.5k', '101.0k']); assert.deepStrictEqual(G.tickLabels([100000, 101000], kf), ['100k', '101k']); n += 2;
+
+  // ประกันสังคมมาตรา 33: ค่าจ้างสูงสุด 17,500 × 5% × 12 = 10,500 เป็นทั้งค่าตั้งต้นและเพดาน
+  ok(X.tax.caps.sso === 10500 && TP.TOOLS.find((t) => t.slug === 'tax').form.includes('data-k="ss" type="text" inputmode="decimal" autocomplete="off" value="10,500"') && uiSrc.includes('cap(o.ss, C.sso)'), 'เพดานประกันสังคม');
+  // ค่าจดจำนองรีไฟแนนซ์ 1% ไม่เกิน 200,000
+  ok(G.mortgageFee(2500000, 1) === 25000 && G.mortgageFee(3e7, 1) === 200000 && G.mortgageFee(3e7, 1) === G.transferCost({ price: 1, appraised: 1, loan: 3e7, years: 9 }, X.transfer).mortgage && uiSrc.includes("G.mortgageFee(P, numOf('mg'))"), 'เพดานค่าจดจำนองรีไฟแนนซ์');
+
   // hist.js
   const H = await import('../src/hist.js'), mon = Date.UTC(2024, 0, 1) / 1000, off = 25200;
   ok(H.weekOf(mon) === G.weekOfDate('2024-01-01'), 'เลขสัปดาห์ฝั่ง worker ตรงกับหน้าเว็บ');
