@@ -54,7 +54,7 @@ var GM = (function () {
   function start(cb) {
     var d = get(), s = d.s.slice(); if (!put(d)) return cb('blocked'); // เก็บรหัสไม่ได้ = อย่าสร้างรหัสที่ผู้ใช้จะไม่มีวันเห็น
     call('POST', null, { s: s }).then(function (r) {
-      if (r.status !== 201 || !r.code) return cb(r.error === 'daily_limit' ? 'daily' : r.status === 429 ? 'busy' : 'net');
+      if (r.status !== 201 || !r.code) return cb(r.error === 'daily_limit' ? 'daily' : r.error === 'ip_daily' ? 'ip' : r.status === 429 ? 'busy' : 'net');
       var n = get(); n.code = r.code; n.rev = r.rev; n.base = r.s; cb(put(n) ? 'ok' : 'blocked');
     }, function () { cb('net'); });
   }

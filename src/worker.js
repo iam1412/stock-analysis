@@ -219,7 +219,7 @@ export class Lists extends DurableObject {
   read() { return this.list.read(); }
   write(base, s) { return this.list.write(base, s); }
   wipe() { return this.list.wipe(); }
-  take() { return this.list.take(); }
+  take(ip) { return this.list.take(ip); }
   alarm() { return this.list.alarm(); }
 }
 
@@ -323,7 +323,7 @@ export default {
           json, trusted: countable(request, url),
           open: async (code) => env.LISTS.get(env.LISTS.idFromName(await nameOf(code))),
           limit: async () => (await env.LIST_LIMITER.limit({ key })).success,
-          takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(),
+          takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key),
           limitNew: async () => (await env.LIST_NEW_LIMITER.limit({ key })).success,
         });
       } catch {

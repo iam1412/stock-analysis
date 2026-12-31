@@ -30,7 +30,7 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok(L.MAX_NEW_DAY * 365 * 20e3 < 5e9, 'เพดานรหัสใหม่ต่อปีไม่เกินพื้นที่แผนฟรี');
 
   // ── API ──
-  const stores = new Map(), deps = { trusted: true, limit: async () => true, limitNew: async () => true, takeNew: async () => true, json: (o, i) => new Response(JSON.stringify(o), i), open: async (k) => { if (!stores.has(k)) stores.set(k, new L.ListStore(mem())); return stores.get(k); } };
+  const stores = new Map(), deps = { trusted: true, limit: async () => true, limitNew: async () => true, takeNew: async () => 'ok', json: (o, i) => new Response(JSON.stringify(o), i), open: async (k) => { if (!stores.has(k)) stores.set(k, new L.ListStore(mem())); return stores.get(k); } };
   const api = async (m, code, body, d = {}) => { const r = await L.handleList(new Request('https://x/api/list', { method: m, headers: code ? { 'x-list-token': code } : {}, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }), { ...deps, ...d }); return { status: r.status, ...(await r.json()) }; };
   const a = await api('POST', null, { s: ['PTT'] }); ok(a.status === 201 && a.rev === 1 && L.cleanCode(a.code) === a.code, 'POST');
   eq(await api('GET', a.code), { status: 200, rev: 1, s: ['PTT'] }, 'GET');
@@ -38,8 +38,13 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok((await api('GET', '0'.repeat(16))).status === 404 && (await api('GET', 'x')).status === 400 && (await api('GET')).status === 400, 'ไม่พบ / รหัสผิดรูป');
   ok((await api('PUT', a.code, { s: [] })).status === 400 && (await api('POST', null, '{')).status === 400 && (await api('POST', null, 'x'.repeat(5000))).status === 413 && (await api('PATCH', a.code, '{}')).status === 405, 'คำขอผิดรูป');
   ok((await api('GET', a.code, undefined, { trusted: false })).status === 403 && (await api('GET', a.code, undefined, { limit: async () => false })).status === 429 && (await api('POST', null, { s: [] }, { limitNew: async () => false })).status === 429, 'ด่านหน้า');
-  const made = stores.size; ok((await api('POST', null, { s: [] }, { takeNew: async () => false })).status === 429 && stores.size === made, 'เต็มโควตาวัน ไม่สร้างที่เก็บ');
-  { let u = 1e12; const Q = new L.ListStore(mem(), () => u); ok(await Q.take(2) && await Q.take(2) && !(await Q.take(2)), 'เพดานรหัสใหม่ต่อวัน'); u += day; ok(await Q.take(2), 'วันใหม่นับใหม่'); }
+  const made = stores.size; ok((await api('POST', null, { s: [] }, { takeNew: async () => 'daily_limit' })).status === 429 && stores.size === made, 'เต็มโควตาวัน ไม่สร้างที่เก็บ');
+  { let u = 1e12; const Q = new L.ListStore(mem(), () => u); eq([await Q.take('1.1.1.1', 2), await Q.take('1.1.1.1', 2), await Q.take('2.2.2.2', 2), await Q.take('3.3.3.3', 2)], ['ok', 'ip_daily', 'ok', 'daily_limit'], 'หนึ่ง IP ต่อวัน และเพดานรวม'); u += day; ok(await Q.take('1.1.1.1', 2) === 'ok', 'วันใหม่นับใหม่');
+    const s = mem(), R = new L.ListStore(s, () => u); s.m.set('quota', { day: Math.floor(u / day), n: 5 }); // แถวรูปแบบเดิมที่ค้างอยู่บนเว็บจริงวันที่เปลี่ยน
+    eq((await Promise.all([1, 2, 3].map(() => R.take('9.9.9.9')))).sort(), ['ip_daily', 'ip_daily', 'ok'], 'ยิงพร้อมกันจาก IP เดียวได้รหัสเดียว');
+    const q = s.m.get('quota'); ok(q.n === 6 && q.ips.length === 1 && !JSON.stringify(q).includes('9.9.9.9') && s.m.alarm === (q.day + 1) * day, 'ไม่เก็บ IP ตรง ๆ และตั้งเวลาลบ');
+    await R.alarm(); ok(s.m.has('quota'), 'ยังไม่จบวันไม่ลบ'); u = (q.day + 1) * day; await R.alarm(); ok(s.m.size === 0, 'จบวันลบร่องรอย IP');
+    eq(['1.2.3.4', '::ffff:1.2.3.4', '2001:db8:0:1::5', '2001:0DB8:0:1:9:9:9:9', '2001:db8:0:2::5', '::1'].map(L.ipKey), ['1.2.3.4', '1.2.3.4', '2001:db8:0:1::/64', '2001:db8:0:1::/64', '2001:db8:0:2::/64', '0:0:0:0::/64'], 'IPv6 นับทั้ง /64'); }
   ok((await api('DELETE', a.code)).ok && (await api('GET', a.code)).status === 404, 'ลบแล้วหาย');
   const W = fs.readFileSync(path.join(__dirname, '../src/worker.js'), 'utf8'), T = fs.readFileSync(path.join(__dirname, '../wrangler.toml'), 'utf8');
   ok(/class Lists extends DurableObject/.test(W) && /class_name = "Lists"/.test(T) && /tag = "v2"\nnew_sqlite_classes = \["Lists"\]/.test(T) && !/deleted_classes/.test(T), 'ที่เก็บของผู้ใช้ยังผูกอยู่ (ลบ = ข้อมูลหายถาวร)');
@@ -63,7 +68,7 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok(await go(B.GM.join, '12') === 'bad' && await go(B.GM.join, code) === 'none', 'รหัสผิด');
 
   { const x = device(); x.localStorage.setItem = () => { throw new Error('blocked'); }; const n0 = stores.size; ok(await go(x.GM.start) === 'blocked' && stores.size === n0, 'เบราว์เซอร์ห้ามเก็บ: ไม่สร้างรหัสกำพร้า'); }
-  { const x = device(), f = deps.takeNew; deps.takeNew = async () => false; ok(await go(x.GM.start) === 'daily', 'ครบโควตาวันมีข้อความของตัวเอง'); deps.takeNew = f; }
+  { const x = device(), f = deps.takeNew; deps.takeNew = async () => 'daily_limit'; ok(await go(x.GM.start) === 'daily', 'ครบโควตาวันมีข้อความของตัวเอง'); deps.takeNew = async () => 'ip_daily'; ok(await go(x.GM.start) === 'ip' && !x.GM.get().code, 'IP ที่สร้างแล้วมีข้อความของตัวเอง'); deps.takeNew = f; }
 
   // ── ราคาวันก่อนหน้า ──
   eq(PP.next({ B: ['2026-12-28', 5] }, { A: ['2026-12-29', 10], B: ['2026-12-29', 6] }, { A: ['2026-12-30', 11], B: ['2026-12-29', 6], C: ['2026-12-30', 1] }), { A: ['2026-12-29', 10], B: ['2026-12-28', 5] }, 'จดเฉพาะตัวที่วันขยับ');
@@ -94,6 +99,6 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok(!/document\.cookie|googletagmanager|google-analytics|cloudflareinsights|sendBeacon|adsbygoogle|fbq\(/.test(all), 'หน้านโยบายบอกว่าไม่มีคุกกี้ ตัววัดผล และโฆษณา: เพิ่มแล้วต้องแก้ tools/privacy-page.js');
   const used = [...all.matchAll(/(?:local|session)Storage\.setItem\(\s*([^,]+),/g)].map((m) => m[1].trim()), names = { K: 'my:v1', lk: 'vote:', vk: 'vc:', "'idxview'": 'idxview' };
   ok(used.length >= 4 && used.every((k) => PV.KEYS[names[k]]) && Object.values(PV.KEYS).every(([t]) => pv.includes(t)), `ที่เก็บในเบราว์เซอร์ที่ยังไม่อยู่ในนโยบาย: ${used.filter((k) => !PV.KEYS[names[k]])}`);
-  ok(L.KEEP_MS === 365 * day && /12 เดือน/.test(pv), 'อายุรายการตรงกับนโยบาย');
+  ok(L.KEEP_MS === 365 * day && /12 เดือน/.test(pv), 'อายุรายการตรงกับนโยบาย'); ok(/หนึ่ง IP สร้างได้วันละหนึ่งรหัส/.test(pv), 'การเก็บร่องรอย IP อยู่ในนโยบาย');
   console.log(`✅ daily-test ผ่าน ${n} ข้อ`);
 })().catch((e) => { console.error('✗', e.message); process.exit(1); });
