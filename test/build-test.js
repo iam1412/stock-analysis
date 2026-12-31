@@ -610,7 +610,10 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(/หุ้นไทย 35% มี P\/E|หุ้นไทยในเว็บ 35%/.test(tx(bl[0].body)) && !/id="spread"/.test(S.learnPages([...rs, d])[0].body), 'learnPages: สัดส่วนคิดจากข้อมูล ข้อมูลน้อยไม่แสดงกราฟ');
   ok([S.LIST_JS, S.SORT_JS, S.THEME_JS].every((h) => [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].every(([, c]) => { new Function(c); return true; })), 'สคริปต์ค้นและเรียง: ไวยากรณ์ถูก');
   const lp = S.learnPages([...rs, d]);
-  ok(lp.length === 4 && lp.every((p) => !/undefined|NaN/.test(p.body)) && /หุ้นไทย <b>4 เท่า<\/b> \(5 ตัว\)/.test(lp[0].body), 'learnPages: ค่ากลางมาจากรายงาน ไม่นับตัวขาดทุนและหุ้นมีดีล');
+  ok(lp.length === 4 && lp.every((p) => !/undefined|NaN/.test(p.body)) && /หุ้นไทย <b>4 เท่า<\/b> \(5 จาก \d+ ตัว\)/.test(lp[0].body), 'learnPages: ค่ากลางมาจากรายงาน ไม่นับตัวขาดทุนและหุ้นมีดีล');
+  // เพิ่มหุ้น เปลี่ยนค่า หรือราคาวันใหม่ → หน้าต้องขยับเอง
+  const dyOf = (l) => tx(S.learnPages(l).find((p) => p.slug === 'dividend-yield').body), grown = [...big, ...[1, 2, 3].map((i) => mk('N' + i, 'N' + i, { market: 'TH', dividendYield: 9 }))].map((r, i) => ({ ...r, priceDate: i ? '2026-12-29' : '2027-01-04' }));
+  ok(/หุ้นไทย 5% \(39 จาก 40 ตัว\)/.test(dyOf(big)) && /เว็บมีรายงานหุ้น 80 ตัว/.test(dyOf(big)) && !/ราคาล่าสุดที่ใช้/.test(dyOf(big)) && /\(42 จาก 43 ตัว\)/.test(dyOf(grown)) && /เว็บมีรายงานหุ้น 83 ตัว/.test(dyOf(grown)) && /วันที่ 4 ม\.ค\. 2570/.test(dyOf(grown)), 'learnPages: ยอดหุ้น ค่ากลาง และวันที่ราคาขยับตามรายงาน', dyOf(grown).slice(0, 900));
   const pg = '<html><head><title>t</title></head><body><header>x</header></body></html>';
   const tr = b.injectTrail(pg, a, { href: '/all/th', label: 'หุ้นไทยทั้งหมด' });
   ok(tr.indexOf('class="trail"') < tr.indexOf('<header>') && /application\/ld\+json/.test(tr) && b.injectTrail(tr, a, { href: '/', label: '' }) === tr, 'injectTrail: อยู่เหนือ header มี JSON-LD เรียกซ้ำไม่เพิ่ม');
