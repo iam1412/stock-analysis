@@ -185,11 +185,11 @@ function facts(items) {
   for (const x of xs) if (x.cat) { if (!cats.has(x.cat)) cats.set(x.cat, { slug: x.cat, label: x.catLabel, items: [] }); cats.get(x.cat).items.push(x); }
   const mid = (list, k, min = MIN_N) => { const a = list.map(METRIC[k].get).filter((v) => v != null); return a.length >= min ? { v: median(a), n: a.length } : null; };
   const by = (k) => [...cats.values()].map((c) => ({ ...c, m: mid(c.items, k) })).filter((c) => c.m).sort((a, b) => b.m.v - a.m.v || (a.slug < b.slug ? -1 : 1));
-  return { xs, cats: [...cats.values()], mid, by, th: xs.filter((x) => x.market === 'TH'), us: xs.filter((x) => x.market === 'US') };
+  return { xs, total: items.length, cats: [...cats.values()], mid, by, th: xs.filter((x) => x.market === 'TH'), us: xs.filter((x) => x.market === 'US') };
 }
 
 const bar = (label, from, to, max, text, cls) => `<div><span>${label}</span><i><u${cls ? ` class="${cls}"` : ''} style="margin-left:${Math.round(from / max * 1000) / 10}%;width:${Math.max(0.6, Math.round((to - from) / max * 1000) / 10)}%"></u></i><b>${text}</b></div>`;
-const NOTE = 'นับเฉพาะหุ้นที่มีรายงานในเว็บ และคิดใหม่ทุกครั้งที่เว็บอัปเดต';
+const NOTE = 'นับเฉพาะหุ้นที่มีรายงานในเว็บ และคิดใหม่เองทุกครั้งที่ราคาหรือรายงานอัปเดต';
 
 function byCat(F, k, say) {
   const all = F.mid(F.xs, k), g = F.by(k);
@@ -200,7 +200,7 @@ function byCat(F, k, say) {
   return `<h3 id="r-${k}">ดูจากหุ้นจริง: ${METRIC[k].t}ของแต่ละธุรกิจ</h3>
 <p>ค่ากลางของ${METRIC[k].what} แยกตามธุรกิจ${g.length > 9 ? ' แสดงกลุ่มที่สูงที่สุดและต่ำที่สุดอย่างละ 4 กลุ่ม' : ''}</p>
 <div class="mbar wide">${rows.map((r) => bar(r.l, 0, r.v, max, f(r.v), r.c)).join('\n')}</div>
-<p>${say(g[0], g[g.length - 1], f)} <small>คิดจาก ${all.n} ตัว ${NOTE}</small></p>`;
+<p>${say(g[0], g[g.length - 1], f)} <small>คิดจาก ${all.n.toLocaleString('en-US')} ตัวที่มีค่านี้ จากทั้งหมด ${F.total.toLocaleString('en-US')} ตัว ${NOTE}</small></p>`;
 }
 
 const FY_PICK = ['CPALL', 'ADVANC', 'PTT'];
