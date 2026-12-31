@@ -46,6 +46,13 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
     await R.alarm(); ok(s.m.has('quota'), 'ยังไม่จบวันไม่ลบ'); u = (q.day + 1) * day; await R.alarm(); ok(s.m.size === 0, 'จบวันลบร่องรอย IP');
     eq(['1.2.3.4', '::ffff:1.2.3.4', '2001:db8:0:1::5', '2001:0DB8:0:1:9:9:9:9', '2001:db8:0:2::5', '::1'].map(L.ipKey), ['1.2.3.4', '1.2.3.4', '2001:db8:0:1::/64', '2001:db8:0:1::/64', '2001:db8:0:2::/64', '0:0:0:0::/64'], 'IPv6 นับทั้ง /64'); }
   ok((await api('DELETE', a.code)).ok && (await api('GET', a.code)).status === 404, 'ลบแล้วหาย');
+  { const no = async () => 'ip_daily', re = (code, dd) => api('POST', code, { s: ['AOT'] }, { takeNew: no, ...dd }), size = () => [...stores.values()].reduce((t, x) => t + x.st.m.size, 0);
+    const b = await re(a.code); ok(b.status === 201 && b.code === a.code && b.s.join() === 'AOT', 'ลบวันนี้แล้วสร้างกลับ: รหัสเดิม ไม่ติดด่าน IP');
+    const w0 = size(); ok((await re(a.code)).status === 429 && (await api('GET', a.code)).s.join() === 'AOT', 'รหัสที่ยังมีอยู่ถูกสร้างทับไม่ได้');
+    ok((await re(L.newCode())).status === 429 && (await re('x')).status === 429 && size() === w0, 'รหัสที่แต่งเองไม่ผ่านด่านและไม่เขียนอะไร');
+    let v = 1e12; const s = mem(), G = new L.ListStore(s, () => v); await G.create(['A']); await G.wipe();
+    eq([...s.m], [['gone', Math.floor(v / day)]], 'ลบแล้วเหลือแค่เลขวัน'); ok(await G.read() === null && await G.write(1, []) === null, 'ลบแล้วอ่านเขียนไม่ได้');
+    v = s.m.alarm; ok(await G.reuse(['A']) === null, 'ข้ามวันสร้างกลับไม่ได้'); await G.alarm(); ok(s.m.size === 0, 'จบวันไม่เหลืออะไร'); await api('DELETE', a.code); }
   const W = fs.readFileSync(path.join(__dirname, '../src/worker.js'), 'utf8'), T = fs.readFileSync(path.join(__dirname, '../wrangler.toml'), 'utf8');
   ok(/class Lists extends DurableObject/.test(W) && /class_name = "Lists"/.test(T) && /tag = "v2"\nnew_sqlite_classes = \["Lists"\]/.test(T) && !/deleted_classes/.test(T), 'ที่เก็บของผู้ใช้ยังผูกอยู่ (ลบ = ข้อมูลหายถาวร)');
 
@@ -66,6 +73,13 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   const many = device(); for (let i = 0; i < 198; i++) many.GM.set('S' + i, true); ok(await go(many.GM.join, code) === 'full' && !many.GM.get().code, 'รวมแล้วเกิน 200 ไม่เชื่อม');
   ok(await go(A.GM.wipe) === 'ok' && !A.GM.get().code && A.GM.has('PTT') && await go(B.GM.sync) === 'gone' && B.GM.has('PTT') && !B.GM.get().code, 'ลบบนเซิร์ฟเวอร์ รายการในเครื่องยังอยู่');
   ok(await go(B.GM.join, '12') === 'bad' && await go(B.GM.join, code) === 'none', 'รหัสผิด');
+
+  { const x = device(), y = device(), f = deps.takeNew; x.GM.set('PTT', true); await go(x.GM.start); const k = x.GM.get().code; deps.takeNew = async () => 'ip_daily';
+    x.GM.leave(); x.GM.set('ANT', true); ok(!x.GM.get().code && await go(x.GM.start) === 'back' && x.GM.get().code === k && !x.GM.get().old, 'เลิกเชื่อมแล้วกดสร้าง: รหัสเดิม');
+    eq((await api('GET', k)).s, ['PTT', 'ANT'], 'รายการเดิมรวมกับที่เพิ่มใหม่');
+    await go(x.GM.wipe); ok(await go(x.GM.start) === 'back' && x.GM.get().code === k, 'ลบแล้วกดสร้าง: รหัสเดิม');
+    ok(await go(y.GM.start) === 'ip' && !y.GM.get().code, 'คนอื่น IP เดียวกันไม่ได้รหัสของคนแรก');
+    x.GM.leave(); x.GM.forget(); ok(!x.GM.get().old && await go(x.GM.start) === 'ip', 'ลืมรหัสแล้วไม่กลับไปรหัสเดิม'); deps.takeNew = f; }
 
   { const x = device(); x.localStorage.setItem = () => { throw new Error('blocked'); }; const n0 = stores.size; ok(await go(x.GM.start) === 'blocked' && stores.size === n0, 'เบราว์เซอร์ห้ามเก็บ: ไม่สร้างรหัสกำพร้า'); }
   { const x = device(), f = deps.takeNew; deps.takeNew = async () => 'daily_limit'; ok(await go(x.GM.start) === 'daily', 'ครบโควตาวันมีข้อความของตัวเอง'); deps.takeNew = async () => 'ip_daily'; ok(await go(x.GM.start) === 'ip' && !x.GM.get().code, 'IP ที่สร้างแล้วมีข้อความของตัวเอง'); deps.takeNew = f; }
