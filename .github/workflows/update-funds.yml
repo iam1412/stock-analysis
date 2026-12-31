@@ -1,0 +1,85 @@
+# Refresh tax-saving fund data, verify, then push main (Cloudflare deploys it).
+# Tue-Sat 12:23 Bangkok: unit prices only (funds-nav.json). Sunday 12:23: everything (funds.json too, ~6,000 calls, ~10 min).
+# tools/fetch-funds.js saves nothing when data is missing (see guard); the key comes only from the Actions secret.
+name: funds
+
+on:
+  schedule:
+    - cron: '23 5 * * 2-6'
+    - cron: '23 5 * * 0'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Refresh everything, not only prices
+        type: boolean
+        default: false
+      dry_run:
+        description: Fetch and verify only (no commit, no issue change)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: funds
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DRY_RUN: ${{ inputs.dry_run || false }}
+      FULL: ${{ inputs.full || github.event.schedule == '23 5 * * 0' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # Only this step sees the key. The files are kept outside the repo so a moved main needs no second fetch.
+      - name: Fetch fund data
+        env:
+          SEC_OPEN_DATA_KEY: ${{ secrets.SEC_OPEN_DATA_KEY }}
+        run: |
+          if [[ "$FULL" == 'true' ]]; then node tools/fetch-funds.js; else node tools/fetch-funds.js --nav; fi
+          mkdir -p "$RUNNER_TEMP/funds"
+          cp funds-nav.json "$RUNNER_TEMP/funds/"
+          if [[ "$FULL" == 'true' ]]; then cp funds.json "$RUNNER_TEMP/funds/"; fi
+
+      - name: Verify and publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin main
+            base="$(git rev-parse FETCH_HEAD)"
+            git checkout --detach --force "$base"
+            cp "$RUNNER_TEMP"/funds/*.json .
+            changed="$(git status --porcelain)"
+            if [[ -z "$changed" ]]; then echo 'No fund changes to publish.'; exit 0; fi
+            if grep -qvE '^ M funds(-nav)?\.json$' <<< "$changed"; then echo "::error::Unexpected changes: $changed"; exit 1; fi
+            npm run verify
+            git diff --stat
+            if [[ "$DRY_RUN" == 'true' ]]; then echo 'Dry run: not committing.'; exit 0; fi
+            git add funds.json funds-nav.json
+            git commit -m "funds: update fund data ($(TZ=Asia/Bangkok date +%F))"
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch --no-tags origin main
+            if [[ "$(git rev-parse FETCH_HEAD)" == "$base" ]]; then echo '::error::Push failed without a competing commit.'; exit 1; fi
+            echo "main moved; trying again on the new head (attempt $attempt)."
+            sleep 20
+          done
+          echo '::error::main kept moving; fund data not published.'
+          exit 1
+
+      - name: Report the result
+        if: always() && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash tools/ci-issue.sh "${{ job.status == 'success' && 'ok' || 'fail' }}" funds
