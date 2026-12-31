@@ -1689,7 +1689,7 @@ const Focus = require('./tools/theme-picks');
 const focusThemes = Focus.collections(TAG_VOCAB.bySlug, liveMembersOf, s => bySymbol.get(s));
 const home = require('./tools/home-sections')({
   esc, reports, focusThemes, today: ctx.today, digest: dailyPage && dailyPage.digest, guides: KNOW.guides, lists: LISTS,
-  ranks: RANK_PAGES, search: searchBox, brand: SP.BRAND, tags: TAGS_HREF,
+  search: searchBox, brand: SP.BRAND, tags: TAGS_HREF,
 });
 const HOME_TITLE = `วิเคราะห์หุ้นไทยและหุ้นสหรัฐ มูลค่าเหมาะสมและปันผล | ${SP.BRAND}`;
 const HOME_DESC = `ค้นหารายงานวิเคราะห์หุ้นไทยและหุ้นสหรัฐ ${reports.length} ตัว เปรียบเทียบราคา มูลค่าเหมาะสม MOS และอัตราปันผล พร้อมเครื่องมือการเงินและบทความการลงทุน`;
@@ -1741,7 +1741,6 @@ ${reports.length ? cards : emptyState}
     </main>
     ${footerOf('/')}
   </div>${searchScript}
-  <script type="module">${fs.readFileSync(path.join(ROOT, '_template/home-tabs.js'), 'utf8')}</script>
 </body>
 </html>
 `;
