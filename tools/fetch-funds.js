@@ -40,7 +40,7 @@ function compact(id, profs, specs, raw) {
     const t = TYPES.find((x) => codes(q.fund_class_name).has(x)); if (!t) return null;
     const c = q.fund_class_name, fee = {}, perf = { f: {}, b: {}, g: {}, sf: {}, sb: {} };
     for (const r of of('fees', c)) { const f = FEES.find(([, re]) => re.test(r.fee_type_desc)); if (f) fee[f[0]] = [num(r.actual_value), num(r.rate)]; }
-    for (const r of of('perf', c)) { const k = PERF[r.performance_type_desc], at = PERIODS[r.reference_period] || (/^20\d\d$/.test(r.reference_period) ? r.reference_period : null), v = num(r.performance_value); if (k && at && v !== null) perf[k][at] = v; }
+    for (const r of of('perf', c)) { const k = PERF[r.performance_type_desc], at = PERIODS[r.reference_period] || (/^20\d\d$/.test(r.reference_period) ? r.reference_period : null), v = num(r.performance_value); if (k && at && v) perf[k][at] = v; } // ★ 0 พอดี = ต้นทางกรอกแทนช่องว่าง (กองอายุ 1.5 ปีแต่ 5 ปี = 0) ไม่ใช่ผลตอบแทนจริง
     const s = of('stat', c)[0] || {}, m = of('min', c)[0] || {}, u = (raw.urls || []).filter((r) => r.fund_class_name === c).sort((a, b) => (a.as_of_date < b.as_of_date ? 1 : -1))[0] || {}, d = of('div', c)[0];
     return {
       c, t, isin: text(q.fund_class_isin_code), about: text(q.fund_class_description), at: latest(of('perf', c), 'start_date') || null, fee, perf,
@@ -49,6 +49,9 @@ function compact(id, profs, specs, raw) {
     };
   }).filter(Boolean);
   if (!cls.length) return null;
+  // 0 พอดีในค่าความเสี่ยงก็เป็นช่องว่างเช่นกัน ยกเว้นกองตลาดเงิน (ระดับ 1) ที่ไม่เคยลดลงได้จริง
+  const calm = (fund('risk')[0] || {}).risk_spectrum === 'RS1';
+  for (const k of cls) { k.sharpe = k.sharpe || null; k.te = k.te || null; if (!calm) k.mdd = k.mdd || null; }
   const spec = new Set(cls.flatMap((x) => [...codes(x.c)])), port = (raw.port || []).filter((r) => r.period === Math.max(...raw.port.map((x) => x.period)));
   const rs = fund('risk')[0], risk = /^RS([1-8])$/.exec((rs && rs.risk_spectrum) || '');
   return {

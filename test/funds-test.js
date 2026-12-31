@@ -24,7 +24,8 @@ const f = F.compact('M1', [prof('main'), prof('plain')], [spec('main', 'RMF'), s
 eq([f.s, f.amc, f.t, f.at, f.idx, f.risk], ['K-TEST-A-RMF', 'ทดสอบ', ['RMF'], 'th', true, 6], 'ข้อมูลหลัก');
 eq(f.cls.map((x) => x.c), ['main'], 'หน่วยที่ไม่มีสิทธิลดหย่อนไม่ถูกนับ');
 eq(c.fee, { total: [1.5, 2.14], mgmt: [0, 1], back: [null, null], swout: [200, 200] }, 'ค่าธรรมเนียม: ว่าง = null · 0 = 0 · ไม่ปนเดือนเก่า');
-eq(c.perf.f, { '1y': -1.25, 2025: 1000.5 }, 'ผลตอบแทน: ช่องว่างหายไป ไม่กลายเป็น 0 และไม่เติมจากเอกสารเก่า'); eq(c.perf.b, { '1y': 0 }, 'ศูนย์จริงยังอยู่');
+eq(c.perf.f, { '1y': -1.25, 2025: 1000.5 }, 'ผลตอบแทน: ช่องว่างหายไป ไม่กลายเป็น 0 และไม่เติมจากเอกสารเก่า'); eq(c.perf.b, {}, 'ผลตอบแทน 0 พอดี = ช่องว่าง ไม่ใช่ 0%');
+ok(F.compact('M1', [prof('main')], [spec('main', 'RMF')], { ...raw, stat: [{ fund_class_name: 'main', start_date: D, maximum_drawdown: 0, sharpe_ratio: 0, tracking_error: 0 }] }).cls[0].mdd === null, 'ค่าความเสี่ยง 0 พอดีในกองหุ้น = ช่องว่าง');
 ok(c.pdf === null, 'ลิงก์เอกสารรับเฉพาะ https'); eq(c.min, [0, 'THB'], 'ซื้อขั้นต่ำ 0');
 eq(f.port, { at: '2026-09-30', th: [['PTT', 4.44]] }, 'หุ้นไทยจากไตรมาสล่าสุดเท่านั้น');
 ok(F.compact('M1', [prof('main')], [spec('main', 'SSF')], raw) === null, 'กองที่ไม่ใช่ RMF/Thai ESG = ไม่เก็บ');
