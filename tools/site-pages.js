@@ -91,7 +91,7 @@ const listLd = (origin, rs) => ({ '@type': 'ItemList', numberOfItems: rs.length,
 const shareTags = ({ url, title, desc, image }) => [
   '<meta property="og:type" content="website">', `<meta property="og:site_name" content="${BRAND}">`, '<meta property="og:locale" content="th_TH">',
   `<meta property="og:url" content="${escAttr(url)}">`, `<meta property="og:title" content="${escAttr(title)}">`, `<meta property="og:description" content="${escAttr(desc)}">`,
-  `<meta property="og:image" content="${escAttr(image)}">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+  `<meta property="og:image" content="${escAttr(image)}">`, '<meta property="og:image:width" content="800">', '<meta property="og:image:height" content="420">',
   '<meta name="twitter:card" content="summary_large_image">',
 ].join('\n');
 // trail: [{ label, href }] ตัวสุดท้าย = หน้านี้ (href ของตัวเองด้วย)
@@ -645,7 +645,7 @@ function pageHtml(p, sh) {
 <title>${esc(title)}</title>
 <meta name="description" content="${escAttr(p.desc)}">
 <link rel="canonical" href="${url}">
-${shareTags({ url, title, desc: p.desc, image: sh.ogImage })}
+${shareTags({ url, title, desc: p.desc, image: sh.ogImage(p) })}
 ${ldScript([orgLd(sh.origin), crumbLd(sh.origin, p.trail), { '@type': type, '@id': url, url, name: p.title, description: p.desc, inLanguage: 'th', publisher: { '@id': sh.origin + '/#org' }, ...(p.items && p.dir === 'rank' ? { mainEntity: listLd(sh.origin, p.items) } : {}), ...(p.ld ? p.ld(sh.origin) : {}) }])}
 ${sh.head}
 <style>${PAGE_CSS}${p.style || ''}</style>

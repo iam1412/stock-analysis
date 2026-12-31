@@ -73,11 +73,10 @@ const SITE_ORIGIN = 'https://gaohoon.com'; // ใช้สร้าง absolute 
 const OLD_HOST = 'stock-ai.dotent.workers.dev';
 const OLD_HOST_JS = `<script>if(location.hostname==='${OLD_HOST}')location.replace('${SITE_ORIGIN}'+location.pathname+location.search+location.hash)</script>`;
 const ogOf = (r) => (r.og ? SITE_ORIGIN + r.og : OG_IMAGE); // รูปแชร์ของหุ้น (tools/og-image.js) · ไม่มี = รูปกลาง
-const OG_IMAGE = SITE_ORIGIN + '/static/og.png'; // banner 1200×630 สำหรับการ์ดแชร์
-// regenerate og.png: og.svg เป็น 1200×1200 — PNG คือ crop แถบ y∈[300,930] (ไม่ใช่ทั้งใบ)
-//   วิธี (ไม่มี rsvg-convert/magick บนเครื่อง): เขียน HTML ครอบ <img src="og.svg"> width/height 1200×1200
-//   วางที่ top:-300px ใน viewport 1200×630 แล้ว headless Chrome:
-//   chrome --headless=new --window-size=1200,630 --force-device-scale-factor=1 --screenshot=og.png file://wrapper.html
+const OG_IMAGE = SITE_ORIGIN + '/static/og.png'; // รูปแชร์สำรอง (ขนาดเดียวกับ static/share) · รูปต่อหน้าอยู่ใน tools/share-cards.js
+const SHARE = require('./tools/share-cards.js').picker();
+const iconIn = (hd) => (/\/static\/img\/([a-z]+\/[a-z-]+)-v\d/.exec(hd || '') || [])[1];
+const shareImg = (p) => SITE_ORIGIN + SHARE.pick({ href: p.href, label: p.label, icon: iconIn(p.hd) });
 // เครดิตโมเดลต่อรายงาน = meta ai-model ของไฟล์นั้นเสมอ (gate E28 บังคับให้มีทุกใบ)
 // ค่านี้เป็น fallback เผื่อไฟล์ไม่มี meta เท่านั้น — ห้ามใส่ชื่อรุ่นเจาะจง เพราะจะกลายเป็นเครดิตผิดรุ่นเงียบ ๆ
 const AI_MODEL = 'Claude (ไม่ระบุรุ่น)';
@@ -1440,6 +1439,7 @@ const spectrumHtml = spectrum.length ? `<div id="spectrum">${spectrum.map((c) =>
 
 // ---- 7) เขียน index.html ----
 // CSS หน้า index — แยกเป็นตัวแปรเพราะหน้า /tag/<slug> ใช้การ์ดชุดเดียวกัน
+const HOME_IMG = shareImg({ href: '/' });
 const INDEX_STYLE = `<style>
   :root{
     --bg:#eef0f3; --card:#fff; --ink:#13151b; --ink-2:#3c424e; --muted:#5f6675;
@@ -1656,13 +1656,13 @@ ${OLD_HOST_JS}
 <meta property="og:title" content="${escAttr(HOME_TITLE)}">
 <meta property="og:description" content="${escAttr(HOME_DESC)}">
 <meta property="og:url" content="${SITE_ORIGIN}/">
-<meta property="og:image" content="${OG_IMAGE}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="${HOME_IMG}">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="420">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escAttr(HOME_TITLE)}">
 <meta name="twitter:description" content="${escAttr(HOME_DESC)}">
-<meta name="twitter:image" content="${OG_IMAGE}">
+<meta name="twitter:image" content="${HOME_IMG}">
 ${HOME_LD}
 ${FONT_LINKS}
 ${INDEX_STYLE}
@@ -1734,7 +1734,7 @@ if (tagPageSlugs.length) {
 <meta name="description" content="${escAttr(metaDesc)}">
 ${OLD_HOST_JS}${tagIndexable(slug) ? '' : '\n<meta name="robots" content="noindex,follow">'}
 <link rel="canonical" href="${url}">
-${SP.shareTags({ url, title: pageTitle, desc: metaDesc, image: OG_IMAGE })}
+${SP.shareTags({ url, title: pageTitle, desc: metaDesc, image: shareImg({ href: '/tag/' + slug, label: ent.label, hd: groupOfTag(slug) && ART.headIcon('cat', groupOfTag(slug).slug).hd }) })}
 ${SP.ldScript([SP.orgLd(SITE_ORIGIN), SP.crumbLd(SITE_ORIGIN, trail), { '@type': 'CollectionPage', '@id': url, url, name: `หุ้นกลุ่ม ${ent.label}`, description: metaDesc, inLanguage: 'th', publisher: { '@id': SITE_ORIGIN + '/#org' }, mainEntity: SP.listLd(SITE_ORIGIN, syms.slice().sort((a, b) => idxOf.get(a) - idxOf.get(b)).map((x) => bySymbol.get(x))) }])}
 ${FONT_LINKS}
 ${INDEX_STYLE}
@@ -1771,7 +1771,7 @@ ${cardsHtml}
 
 // ---- 8) หน้ารวม: /all/<ตลาด> · /all/tags · /rank/* · /info/* — ไม่มีการ์ด อ่านได้ครบโดยไม่ใช้ JS (JS มีไว้ค้นและเรียงเท่านั้น) ----
 // ข้อความและโครงอยู่ใน tools/site-pages.js
-const SHELL = { origin: SITE_ORIGIN, head: [OLD_HOST_JS, FONT_LINKS, INDEX_STYLE].join('\n'), footer: footerOf, ogImage: OG_IMAGE };
+const SHELL = { origin: SITE_ORIGIN, head: [OLD_HOST_JS, FONT_LINKS, INDEX_STYLE].join('\n'), footer: footerOf, ogImage: shareImg };
 const writePage = (p) => {
   const abs = path.join(OUT, ...p.href.slice(1).split('/')) + '.html';
   fs.mkdirSync(path.dirname(abs), { recursive: true });
@@ -1829,4 +1829,6 @@ fs.writeFileSync(path.join(OUT, 'data', 'loan-rates.json'), JSON.stringify(TP.RA
 for (const p of [TP.hubPage(), ...TP.TOOLS.map((t) => TP.toolPage(t, TOOL_ASSET, HIST_ASSETS))]) writePage(p);
 log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${GROUP_PAGES.length} หน้า`);
 
+if (process.env.SHARE_SPECS) fs.writeFileSync(process.env.SHARE_SPECS, JSON.stringify(SHARE.used));
+if (SHARE.missing.length) log(`⚠ ${SHARE.missing.length} หน้ายังไม่มีรูปแชร์ของตัวเอง (${SHARE.missing.slice(0, 5).join(' ')}) — รัน npm run share-cards แล้ว commit static/share/`);
 log(`✅ สร้าง dist/ เสร็จ — ${reports.length} รายงาน + index.html + reports.json`);

@@ -773,4 +773,15 @@ if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด
   ok(inPage(JSON.parse(JSON.stringify(HC.packCard(bare)))) === HC.homeCard(bare) && !/cmetrics|cflag|class="hl/.test(HC.homeCard(bare)), 'homeCard: ไม่มีตัวเลข ตลาด หรือป้าย = ไม่แสดงช่องนั้น');
 }
 
+// รูปแชร์: ชื่อไฟล์ตามเนื้อหา และหน้าใหม่ที่ยังไม่มีรูปไม่ทำให้ build พัง
+{
+  const SC = require('../tools/share-cards.js'), fs = require('fs'), path = require('path');
+  const p = { href: '/tag/x-y', label: 'ธีม X', icon: 'cat/energy' }, f = SC.fileOf(p.href, SC.spec(p)), at = (files, q = p) => { const k = SC.picker(files); return [k.pick(q), k.missing.length]; };
+  ok(/^tag-x-y\.[0-9a-f]{8}\.jpg$/.test(f) && f === SC.fileOf(p.href, SC.spec({ ...p })) && f !== SC.fileOf(p.href, SC.spec({ ...p, label: 'ธีม Z' })), 'share-cards: เนื้อหาเดิม = ชื่อเดิม แก้คำ = ชื่อใหม่');
+  ok(at([f]).join() === `/static/share/${f},0`, 'share-cards: มีรูปของหน้า = ใช้รูปนั้น');
+  ok(at(['home.1.jpg', 'tag-x-y.0.jpg']).join() === '/static/share/tag-x-y.0.jpg,1' && at(['tag-x-y-z.0.jpg', 'home.1.jpg']).join() === '/static/share/home.1.jpg,1' && at([]).join() === '/static/og.png,1', 'share-cards: ไม่มีรูปตรง = รูปรุ่นก่อน → หน้าแรก → รูปสำรอง');
+  const big = fs.readdirSync(SC.DIR).filter((x) => fs.statSync(path.join(SC.DIR, x)).size > 80e3);
+  ok(!big.length && fs.statSync(path.join(__dirname, '../static/og.png')).size < 200e3, 'share-cards: รูปแชร์ไม่เกิน 80 KB และรูปสำรองไม่เกิน 200 KB', big.join(' '));
+}
+
 console.log('\n✅ build.js เครดิตโมเดล + freshHash ถูกต้อง\n'); process.exit(0);
