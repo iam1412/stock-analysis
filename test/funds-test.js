@@ -70,6 +70,7 @@ eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่า�
   { const z = P.pages([{ ...f, cls: [{ ...c, fee: { total: [0, 2], mgmt: [1.6, 1.6] } }] }], {}, new Set()); ok(!/รวมทุกอย่าง ต่อปี<\/th><td class="num">0\.00%/.test(z.funds[0].body) && /data-v="\|\|/.test(z.hubs[0].body), 'ค่าใช้จ่ายรวม 0 = ยังไม่สรุป ไม่ใช่ถูกที่สุด'); }
 
   // ── หน้าเว็บจากข้อมูลจริงในคลัง ──
+  const TP_TRY = ['SCBRMS50', 'SCBRMS-P500', 'K-GDRMF', 'KFS100RMF'], CMP = require('../tools/tool-pages.js').TOOLS.find((t) => t.slug === 'fundcompare'), CMP_IDS = [...CMP.try.flatMap(([, q]) => q.replace('f=', '').split(',')), ...CMP.form.match(/data-k="f" value="([^"]+)"/)[1].split(',')].filter(Boolean);
   const real = require('../funds.json'), rn = require('../funds-nav.json'), R = P.pages(real, rn, new Set(['PTT'])), all = [...R.hubs, ...R.funds];
   eq(F.guard(real, null, rn), [], 'funds.json ผ่านเกณฑ์เดียวกับตอนดึง');
   for (const p of all) {
@@ -77,6 +78,7 @@ eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่า�
     const hit = /undefined|NaN|\[object|ก\.ล\.ต|sec\.or\.th|คณะกรรมการกำกับ|\bnull\b/.exec(t); ok(!hit, `${p.href}: ${hit && hit[0]}`);
     const wide = [...t.matchAll(/([\d.]+)%<\/td>/g)].find((x) => +x[1] >= 1000); ok(!wide, `${p.href}: ${wide && wide[0]}`);
   }
+  { const D = P.toolData(real), hrefs = new Set(R.funds.map((p) => p.href)); ok(D.length === real.reduce((s, f) => s + f.cls.length, 0) && new Set(D.map((x) => x[0])).size === D.length && D.every((x) => /^[A-Z0-9-]{1,40}$/.test(x[0]) && x[1] && hrefs.has(x[13]) && (x[9] === null || x[9] > 0) && (x[10] === null || x[10] < 20)), 'รายชื่อกองของเครื่องมือ: รหัสไม่ซ้ำ ลิงก์มีจริง ค่าใช้จ่าย 0 = ไม่มีข้อมูล'); ok(TP_TRY.every((id) => D.some((x) => x[0] === id && x[6][5] != null)), 'คู่ตัวอย่างมีผลตอบแทนจริง'); ok(CMP_IDS.length >= 8 && CMP_IDS.every((id) => D.some((x) => x[0] === id)), 'ตัวอย่างหน้าเทียบกองทุนมีจริง'); const bad = R.funds.flatMap((p) => [...p.body.matchAll(/fundcompare\?f=([^"]+)/g)].flatMap((m) => m[1].split(','))).filter((id) => !D.some((x) => x[0] === id)); ok(!bad.length, 'ลิงก์เทียบจากหน้ารายกองชี้กองที่มีจริง ' + bad[0]); }
   ok(new Set(all.map((p) => p.href)).size === all.length && !R.funds.some((p) => ['/funds/RMF', '/funds/THAI-ESG'].includes(p.href.toUpperCase().replace('/FUNDS', '/funds'))), 'ที่อยู่ไม่ซ้ำและไม่ชนหน้ารวม');
   ok(all.every((p) => !/กุญแจ|Subscription-Key/i.test(p.body)), 'ไม่มีเรื่องกุญแจในหน้า'); new vm.Script(P.LIST_JS); n++;
   console.log(`funds-test: ${n} ผ่าน · ${real.length} กอง`);

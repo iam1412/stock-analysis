@@ -14,6 +14,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const thDate = (iso) => { const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number); return `${d} ${MON[m - 1]} ${y + 543}`; };
 const NONE = '<span class="fno">ไม่มีข้อมูล</span>';
+const slugOf = (s) => String(s).toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
 const has = (v) => typeof v === 'number' && Number.isFinite(v);
 const pct = (v, plus) => (has(v) ? (v < 0 ? '−' : plus && v > 0 ? '+' : '') + Math.abs(v).toFixed(2) + '%' : NONE);
 const ret = (v) => (has(v) ? `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${pct(v, true)}</span>` : NONE);
@@ -107,7 +108,7 @@ function fundPage(f, ctx) {
     ${taxBox(f)}
     ${many ? card('class', 'ชนิดหน่วยลงทุน', table(['หน่วย', 'ราคา', 'ค่าใช้จ่าย', '1 ปี'], f.cls.map((x) => [`${esc(clsName(x))}<small>${T[x.t]}</small>`, x.nav ? x.nav[1].toFixed(4) : NONE, pct(total(x)), ret(x.perf.f['1y'])]), 'f4')) : ''}
     ${card('about', 'ข้อมูลกองทุน', `<dl class="fdl">${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${f.bench.length ? `<details class="fdet"><summary>ตัวชี้วัดที่กองทุนใช้</summary><ul class="fli">${f.bench.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></details>` : ''}${c.pdf ? `<p><span data-pdf="${esc(c.pdf)}" data-t="เปิดหนังสือชี้ชวนฉบับเต็ม (PDF)"></span></p>` : ''}`)}
-    ${near.length ? card('near', `กองอื่นแบบเดียวกัน (${esc([f.pol, AT[f.at]].filter(Boolean).join(' '))})`, `<div class="fchips">${near.map((x) => `<a href="${x.href}">${esc(x.a)}</a>`).join('')}</div><p><a class="fbtn" href="${x0(f)}">ดูและเทียบทั้งหมด</a></p>`, 'กองขนาดใหญ่ใกล้เคียงกัน ไม่ใช่กองแนะนำ') : ''}
+    ${near.length ? card('near', `กองอื่นแบบเดียวกัน (${esc([f.pol, AT[f.at]].filter(Boolean).join(' '))})`, `<div class="fchips">${near.map((x) => `<a href="${x.href}">${esc(x.a)}</a>`).join('')}</div><p><a class="fbtn" href="/tools/fundcompare?f=${[f, ...near.slice(0, 3)].map((x) => slugOf(clsName(x.main) === 'หน่วยหลัก' ? x.a : x.main.c)).join(',')}">เทียบกองนี้กับ ${Math.min(3, near.length)} กองข้างบน</a> <a class="fbtn" href="${x0(f)}">ดูทั้งหมด</a></p>`, 'กองขนาดใหญ่ใกล้เคียงกัน ไม่ใช่กองแนะนำ') : ''}
     ${NOTE}
     ${PDF_JS}`,
   };
@@ -132,7 +133,7 @@ function hubPage(l, all) {
     href: l.href, label: l.label, h1: l.h1, title: l.title, style: CSS, ...ART.headIcon('site', 'funds'), ...(l.slug ? { parents: [HUB], share: HUB } : {}),
     desc: clip(`${l.label} ${n} กอง ค้นหาและเทียบค่าใช้จ่ายที่เก็บจริง ผลตอบแทน 1 3 และ 5 ปี ระดับความเสี่ยง และสิ่งที่กองทุนถือ`),
     lead: `<b>${n}</b>&nbsp;กอง เทียบด้วยข้อเท็จจริง ไม่มีกองแนะนำ`,
-    body: `    <nav class="flinks" aria-label="ไปต่อ">${LISTS.filter((x) => x.href !== l.href).map((x) => `<a href="${x.href}">${x.slug ? x.label : 'ดูทุกประเภท'}</a>`).join('')}<a href="/tools/taxfund">ซื้อได้อีกเท่าไร ขายได้เมื่อไร</a><a href="/tools/jepq">JEPQ ซื้อเองหรือผ่านกองไทย</a><a href="/knowledge/funds">วิธีอ่านข้อมูลกองทุน</a></nav>
+    body: `    <nav class="flinks" aria-label="ไปต่อ">${LISTS.filter((x) => x.href !== l.href).map((x) => `<a href="${x.href}">${x.slug ? x.label : 'ดูทุกประเภท'}</a>`).join('')}<a href="/tools/taxfund">ซื้อได้อีกเท่าไร ขายได้เมื่อไร</a><a href="/tools/fundcompare">เทียบกองทุน</a><a href="/tools/stockfund">หุ้น vs กองทุน เลือกอะไรดี</a><a href="/tools/jepq">JEPQ ซื้อเองหรือผ่านกองไทย</a><a href="/knowledge/funds">วิธีอ่านข้อมูลกองทุน</a></nav>
     ${med.length ? card('mid', 'ค่าใช้จ่ายรวมต่อปี ค่ากลางของแต่ละแบบ', `<div class="fkey fmed">${med.map(([l2, v, k]) => `<div><span>${l2}</span><b>${pct(v)}</b><small>จาก ${k} กอง</small></div>`).join('')}</div>`, 'ใช้เป็นจุดเทียบว่ากองที่สนใจเก็บแพงหรือถูกกว่ากองแบบเดียวกัน') : ''}
     <section class="fcard" id="find"><h2>ค้นหาและกรอง</h2>
     <label class="sro" for="fq">ชื่อย่อ ชื่อกองทุน หรือบริษัทจัดการ</label><input id="fq" class="fin" type="search" autocomplete="off" placeholder="ชื่อย่อ ชื่อกองทุน หรือบริษัทจัดการ">
@@ -146,6 +147,12 @@ ${fs.map((f) => { const c = f.main, p = c.perf.f, d = (v) => (has(v) ? v : ''); 
     ${NOTE}
     <script>${LIST_JS}</script>`,
   };
+}
+/** รายชื่อกองแบบย่อให้เครื่องมือค้นหา (dist/data/funds.json) · [id, ชื่อย่อ, ชื่อไทย, บลจ., ประเภท, วันที่ผลตอบแทน, {ปี: % ต่อปี}, {ปี: ความผันผวน}, ขาดทุนสูงสุด, ค่าใช้จ่ายรวม, ค่าซื้อ, ค่าขาย, จ่ายปันผล, ที่อยู่หน้า, นโยบาย, th|out|mix, สัดส่วน 5 อันดับแรก, ความเสี่ยง, ขนาดหน่วย (ล้านบาท), ป้องกันค่าเงิน %, [5 อันดับแรก], กองดัชนี] */
+function toolData(funds, navs = {}) {
+  const yrs = (o) => Object.fromEntries([1, 3, 5, 10].filter((y) => has(o[y + 'y'])).map((y) => [y, o[y + 'y']])), pctFee = (x) => (x && has(x[0]) && x[0] < 20 ? x[0] : null);
+  const sizeOf = (f, c) => { const n = (navs[f.id] || {})[c.c]; return n && has(n[2]) ? Math.round(n[2] / 1e5) / 10 : null; };
+  return funds.flatMap((f) => f.cls.map((c) => { const a = c.c === 'main' ? f.a : c.c; return [slugOf(a), a, f.n, f.amc, c.t, c.at, yrs(c.perf.f), yrs(c.perf.sf), c.mdd, (c.fee.total || [])[0] || null, pctFee(c.fee.front), pctFee(c.fee.back), c.div, '/funds/' + f.s, f.pol, f.at, f.top.length >= 5 ? Math.round(f.top.slice(0, 5).reduce((s, x) => s + x[1], 0) * 10) / 10 : null, f.risk, sizeOf(f, c), c.fx, f.top.slice(0, 5).map((x) => x[0]), f.idx ? 1 : 0]; }));
 }
 const LIST_JS = `(function(){var N=30,q=document.getElementById('fq'),so=document.getElementById('fsort'),mo=document.getElementById('fmore'),nm=document.getElementById('fn'),box=document.querySelector('.flist'),st={},lim=N;
 var norm=function(s){return s.toLowerCase().replace(/[\\s\\/.,()&'+–-]/g,'')};
@@ -194,4 +201,4 @@ function pages(funds, navs, live) {
   const all = join(funds, navs), near = (f) => all.filter((x) => x !== f && x.pol === f.pol && x.at === f.at && x.t[0] === f.t[0]).map((x) => [Math.abs(Math.log((x.size || 1) / (f.size || 1))), x]).sort((a, b) => a[0] - b[0] || (a[1].s < b[1].s ? -1 : 1)).slice(0, 6).map(([, x]) => x);
   return all.length ? { hubs: LISTS.map((l) => hubPage(l, all)), funds: all.map((f) => fundPage(f, { live, near })) } : { hubs: [], funds: [] };
 }
-module.exports = { HUB, LISTS: LISTS.map(({ href, label }) => ({ href, label })), pages, join, median, CSS, LIST_JS };
+module.exports = { toolData, HUB, LISTS: LISTS.map(({ href, label }) => ({ href, label })), pages, join, median, CSS, LIST_JS };
