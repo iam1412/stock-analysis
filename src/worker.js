@@ -83,9 +83,8 @@ async function knownSymbols(env, url) {
   if (KNOWN && Date.now() - KNOWN_AT < KNOWN_TTL_MS) return KNOWN;
   KNOWN_AT = Date.now(); // throttle: ลองรีเฟรชครั้งเดียวต่อ TTL แม้ล้มเหลว
   try {
-    const res = await env.ASSETS.fetch(new URL('/reports.json', url).toString());
-    const list = await res.json();
-    KNOWN = new Map(list.map((r) => [String(r.symbol).toUpperCase(), (r.metrics && r.metrics.market) || 'US']));
+    const res = await env.ASSETS.fetch(new URL('/symbols.json', url).toString());
+    KNOWN = new Map(Object.entries(await res.json()));   // {SYM: 'TH'|'US'} — build.js เขียน · ห้ามกลับไปอ่าน reports.json (1.2 MB กิน CPU)
   } catch {
     if (!KNOWN) KNOWN = new Map(); // อ่านไม่ได้ครั้งแรก → ไม่ตรวจ whitelist (regex ยังกันอยู่); มีของเก่า = ใช้ stale ต่อ
   }

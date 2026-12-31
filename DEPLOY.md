@@ -34,7 +34,7 @@ stock-analysis/
 1. อ่านรายงาน `reports/<SYMBOL>.json` ทั้งหมด คำนวณ FV/MOS แล้ว render เป็น HTML (`_template/v3/render.js` + `dashboard.css` + `engine.js`)
 2. ติดตามวันที่อัปเดตผ่าน `reports.json` (เนื้อหาวิเคราะห์เปลี่ยน → ประทับเวลาใหม่; เปลี่ยนแค่ราคาหรือชื่อโมเดลไม่นับ)
 3. สร้างหน้า `index.html` (เรียงหุ้นที่อัปเดตล่าสุดขึ้นก่อน) — ดึง `stock-meta` ของแต่ละไฟล์ไปทำ **screener** (ปุ่มเรียง MOS/Upside/P-E/Yield/ROE + ป้าย "จุดเด่น"/มงกุฎ) + แทนเครดิตโมเดล AI ใน footer (จาก meta `ai-model`) + inject สคริปต์ตัวนับวิว/ไลก์
-4. คัดลอกรายงานแบบ **flatten** ลง `dist/` (`/<SYMBOL>.html` และ `/<SYMBOL>`) + คัดลอก `_headers` + เขียน `dist/reports.json`
+4. คัดลอกรายงานแบบ **flatten** ลง `dist/` (`/<SYMBOL>.html` และ `/<SYMBOL>`) + คัดลอก `_headers` + เขียน `dist/reports.json` และ `dist/symbols.json` (รายชื่อย่อที่ Worker ใช้)
 
 > **เพิ่มหุ้นใหม่:** ทำตาม [README](README.md) หัวข้อ "เพิ่มหุ้นใหม่" — หน้า index อัปเดตเองตอน build (ปรับจำนวนหุ้น/หน้าได้ที่ `PAGE_SIZE` ใน `build.js`, ค่าเริ่มต้น 12)
 
