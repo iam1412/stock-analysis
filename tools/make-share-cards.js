@@ -1,29 +1,26 @@
 'use strict';
 /**
  * make-share-cards.js — วาดรูปแชร์ของหน้าที่ไม่ใช่รายงานหุ้น ลง static/share/ (รันมือ: npm run share-cards)
- * อ่านรายการจาก build (SHARE_SPECS) · วาดเฉพาะรูปที่ยังไม่มี ลบรูปที่ไม่มีหน้าใช้แล้ว · --all = วาดใหม่ทุกรูป
+ * แบบและพื้นหลังออกแบบโดย Images Mother (31 ธ.ค. 2569) · อ่านรายการจาก build (SHARE_SPECS) · วาดเฉพาะรูปที่ยังไม่มี ลบรูปที่ไม่มีหน้าใช้แล้ว · --all = วาดใหม่ทุกรูป
  */
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
 const SC = require('./share-cards.js');
 const ROOT = path.join(__dirname, '..');
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const b64 = (p) => fs.readFileSync(path.join(ROOT, p)).toString('base64');
-const face = (sub, w) => `@font-face{font-family:S;font-weight:${w};src:url(data:font/woff2;base64,${b64(`fonts/sarabun-v17-${sub}-${w}.woff2`)});unicode-range:${sub === 'thai' ? 'U+0E00-0E7F' : 'U+0000-00FF,U+2000-206F'}}`;
-// คำอธิบาย: ตัดบรรทัดที่ช่องว่างเท่านั้น ไม่ผ่ากลางคำไทย
+const face = (sub) => `@font-face{font-family:S;font-weight:800;src:url(data:font/woff2;base64,${b64(`fonts/sarabun-v17-${sub}-800.woff2`)})${sub === 'thai' ? ';unicode-range:U+0E00-0E7F' : ''}}`;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const CSS = `${['500', '600', '800'].flatMap((w) => ['thai', 'latin'].map((s) => face(s, w))).join('')}
-*{box-sizing:border-box;margin:0}body{width:${SC.W}px;height:${SC.H}px;overflow:hidden;font-family:S;color:#fff;background:linear-gradient(125deg,#12141a,#1a2233 52%,#27354f)}
-.c{position:absolute;right:-120px;top:-150px;width:620px;height:620px;border-radius:50%;background:rgba(255,255,255,.045)}
-.l{position:absolute;left:48px;top:44px;width:452px;height:266px;display:flex;flex-direction:column;justify-content:center}
-.k{font-weight:600;font-size:25px;line-height:1.4;color:var(--a)}
-h1{font-weight:800;line-height:1.28;text-wrap:balance;margin:12px 0 8px;white-space:pre-line}
-.s{font-weight:500;font-size:25px;line-height:1.5;color:#d5dbe7}.s i{font-style:normal;display:inline-block}
-.i{position:absolute;right:48px;top:66px;width:232px;height:232px;border-radius:54px;background:#fff;display:grid;place-items:center}.i img{width:192px;height:192px}
-.b{position:absolute;left:48px;right:48px;bottom:32px;padding-top:18px;border-top:2px solid rgba(255,255,255,.16);display:flex;align-items:center;gap:12px;font-weight:800;font-size:29px;line-height:1.3}
-.b img{width:40px;height:40px}.b span{margin-left:auto;font-weight:600;font-size:25px;color:#d5dbe7}`;
-const body = (s) => `<div class="c"></div><div class="l" style="--a:${s.color}"><div class="k">${esc(s.kicker)}</div><h1>${esc(s.title)}</h1><div class="s">${s.sub.split(' ').map((w) => `<i>${esc(w)}</i>`).join(' ')}</div></div><div class="i"><img src="data:image/webp;base64,${b64(`static/img/${s.icon}-v1.webp`)}"></div><div class="b"><img src="data:image/svg+xml;base64,${b64('static/icon.svg')}">กาวหุ้น<span>gaohoon.com</span></div>`;
-// ชื่อใหญ่ที่สุดเท่าที่ไม่ล้นช่อง (สูงสุด 3 บรรทัด)
-const FIT = `(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));const h=document.querySelector('h1'),l=document.querySelector('.l'),r=document.createRange();r.selectNodeContents(h);let z=62;for(;z>30;z-=2){h.style.fontSize=z+'px';if(l.scrollHeight<=l.clientHeight&&h.scrollWidth<=h.clientWidth&&h.offsetHeight<=z*1.28*(z>50?2:3)+2)break}await document.fonts.ready;return z})()`;
+// ★ ห้ามใส่ overflow:hidden ที่ .g หรือ h1: วรรณยุกต์และสระล่างอยู่นอกกรอบบรรทัด จะโดนตัด
+const CSS = `${face('latin')}${face('thai')}
+*{box-sizing:border-box}body{margin:0;width:${SC.W}px;height:${SC.H}px;overflow:hidden;background:url(data:image/jpeg;base64,${b64('tools/share-card-bg.jpg')}) center/cover;color:#13243a;font:800 24px S,sans-serif}
+header{position:absolute;top:36px;left:44px;display:flex;align-items:center;gap:13px;font-size:28px}header img{width:42px;height:42px}
+main{position:absolute;left:44px;top:102px;width:460px;height:254px;display:flex;flex-direction:column;justify-content:center}
+.g{color:#425b73;font-size:24px;margin:0 0 16px;line-height:1.5}h1{margin:0;line-height:1.42;white-space:pre}
+.a{position:absolute;right:29px;top:96px;width:224px;height:224px;object-fit:contain;mix-blend-mode:multiply}
+footer{position:absolute;left:44px;right:44px;bottom:37px;border-top:2px solid #d1b473}`;
+const body = (s) => `<header><img src="data:image/svg+xml;base64,${b64('static/icon.svg')}">gaohoon.com</header><main><p class="g">${esc(s.kicker)}</p><h1>${esc(s.title)}</h1></main><img class="a" src="data:image/webp;base64,${b64(`static/img/${s.icon}-v1.webp`)}"><footer></footer>`;
+// ชื่อใหญ่ที่สุดเท่าที่ไม่ล้นช่อง 460×195 แล้วรอให้วาดเสร็จสองเฟรมก่อนถ่าย
+const FIT = `(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));const h=document.querySelector('h1');for(let z=60;z>=35;z--){h.style.fontSize=z+'px';if(h.scrollWidth<=460&&h.offsetHeight<=195){await document.fonts.ready;await new Promise(d=>requestAnimationFrame(()=>requestAnimationFrame(d)));return z}}return 0})()`;
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'share-')), list = path.join(tmp, 'specs.json');
@@ -43,9 +40,9 @@ const FIT = `(async()=>{await document.fonts.ready;await Promise.all([...documen
       await ev(`document.head.innerHTML=${JSON.stringify(`<style>${CSS}</style>`)};document.documentElement.lang='th'`);
       for (let x; (x = todo.shift());) {
         await ev(`document.body.innerHTML=${JSON.stringify(body(x))}`);
-        const z = await ev(FIT); if (!(z > 30)) throw new Error(`ข้อความล้นรูป: ${x.href}`);
-        const shot = await s('Page.captureScreenshot', { format: 'jpeg', quality: 80 });
-        fs.writeFileSync(path.join(SC.DIR, x.file), Buffer.from(shot.data, 'base64'));
+        const z = await ev(FIT); if (!z) throw new Error(`ข้อความล้นรูป: ${x.href}`);
+        let img; for (let quality = 90; quality >= 50; quality -= 5) { img = Buffer.from((await s('Page.captureScreenshot', { format: 'jpeg', quality })).data, 'base64'); if (img.length <= 50e3) break; }
+        fs.writeFileSync(path.join(SC.DIR, x.file), img);
         if (x.href === '/') fs.writeFileSync(path.join(ROOT, 'static/og.png'), Buffer.from((await s('Page.captureScreenshot', { format: 'png' })).data, 'base64'));   // รูปสำรอง = หน้าแรก
       }
       ws.close();
