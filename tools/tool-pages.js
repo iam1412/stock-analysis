@@ -271,6 +271,7 @@ const CSS = `
   .tt2{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
   .tt2 th,.tt2 td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
   .tt2 th:first-child,.tt2 td:first-child{text-align:left;padding-left:0;white-space:normal;min-width:118px;color:var(--ink);font-weight:600}
+  #r-plan .tt2 th:first-child,#r-plan .tt2 td:first-child{min-width:74px}
   .tt2 thead th{font-size:13px;font-weight:600;color:var(--muted);vertical-align:bottom}
   .tt2 th button{all:unset;cursor:pointer}.tt2 th button:hover{color:#1557b0}
   .tt2 th[aria-sort=descending] button::after{content:" ▼";font-size:10px}.tt2 th[aria-sort=ascending] button::after{content:" ▲";font-size:10px}

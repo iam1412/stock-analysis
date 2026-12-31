@@ -148,6 +148,16 @@ const flat = (len, v = 10) => Array(len).fill(v);
   // ประกันสังคมมาตรา 33: ค่าจ้างสูงสุด 17,500 × 5% × 12 = 10,500 เป็นทั้งค่าตั้งต้นและเพดาน
   ok(X.tax.caps.sso === 10500 && TP.TOOLS.find((t) => t.slug === 'tax').form.includes('data-k="ss" type="text" inputmode="decimal" autocomplete="off" value="10,500"') && uiSrc.includes('cap(o.ss, C.sso)'), 'เพดานประกันสังคม');
   { const E = X.tax.caps.esg, f = TP.TOOLS.find((t) => t.slug === 'tax').form; ok(E[2569].max === 300000 && E[2569].hold === 5 && E[2570].max === 100000 && E[2570].hold === 8 && Object.keys(E).every((y) => f.includes(`data-k="ty" value="${y}"`)), 'Thai ESG: เพดานและปีถือแยกตามปีที่ซื้อ และเลือกได้ในฟอร์ม'); }
+  // กองทุนลดหย่อน: สิทธิที่เหลือ แผนรายเดือน และวันที่ขายได้
+  { const E = G.esgRule(X.tax.caps.esg, 2570), rm = (o) => G.fundRoom({ inc: 1200000, pv: 0, rm: 0, eg: 0, od: 70500, ...o }, X.tax, E);
+    ok(G.esgRule(X.tax.caps.esg, 2569).max === 300000 && G.esgRule(X.tax.caps.esg, 2575).max === 100000 && G.esgRule(X.tax.caps.esg, 2576) === null && G.esgRule(X.tax.caps.esg, 2566) === null, 'กติกา Thai ESG ตามปีที่ซื้อ');
+    const a = rm({}); ok(a.rmf === 360000 && a.esg === 100000 && a.tax === 122375 && a.save(100000) === 21475 && a.save(460000) === 84450, 'สิทธิเต็มของรายได้ 1.2 ล้าน');
+    const c = rm({ inc: 1800000, pv: 270000, rm: 100000, eg: 40000 }); ok(c.rmf === 130000 && c.esg === 60000, 'เพดานเกษียณรวม 500,000');
+    const d = rm({ pv: 600000, rm: 500000, eg: 200000 }); ok(d.rmf === 0 && d.esg === 0, 'ซื้อเกินแล้วไม่ติดลบ');
+    ok(rm({ inc: 200000 }).tax === 0 && rm({ inc: 200000 }).save(50000) === 0, 'ไม่เสียภาษี ไม่มีส่วนประหยัด');
+    ok(G.addYears('2027-01-25', 8) === '2035-01-25' && G.addYears('2028-02-29', 5) === '2033-03-01', 'ครบกำหนดถือ');
+    ok(G.buyDays('2027-01-01', 25).length === 12 && G.buyDays('2027-01-25', 25)[0] === '2027-01-25' && G.buyDays('2027-01-26', 25)[0] === '2027-02-25' && G.buyDays('2027-12-28', 25).join() === '2027-12-28', 'วันซื้อที่เหลือของปี');
+    ok(G.split(100000, 12).reduce((x, y) => x + y) === 100000 && G.split(100000, 12)[0] === 8333 && G.split(0, 3).join() === '0,0,0', 'แบ่งเงินรายเดือนรวมเท่าเดิม'); }
   // ค่าจดจำนองรีไฟแนนซ์ 1% ไม่เกิน 200,000
   ok(G.mortgageFee(2500000, 1) === 25000 && G.mortgageFee(3e7, 1) === 200000 && G.mortgageFee(3e7, 1) === G.transferCost({ price: 1, appraised: 1, loan: 3e7, years: 9 }, X.transfer).mortgage && uiSrc.includes("G.mortgageFee(P, numOf('mg'))"), 'เพดานค่าจดจำนองรีไฟแนนซ์');
 
