@@ -240,6 +240,16 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(!out.includes('</script><script>alert'), 'injectTA: theme.accent มี </script><script> → ไม่หลุดออกจาก inline script เดิม (escape < กัน breakout)');
   ok(out.includes('\\u003cscript>alert'), 'injectTA: "<" ใน theme.accent ถูก escape เป็น \\u003c ใน __TA_CFG__ (">" ไม่ต้อง escape)');
 }
+// ── แถบบนของทุกหน้า (tools/site-header.js) ──
+{
+  const SH = require('../tools/site-header.js'), rows = [['AAPL', 'Apple Inc.'], ['AAP', 'Advance Auto Parts'], ['A', 'Agilent'], ['PTT', 'ปตท.'], ['PTTEP', 'ปตท.สผ.'], ['MU', 'Micron'], ['X-1', '<b>PTT</b>']];
+  const syms = (q, n = 7) => SH.rank(rows, q, n).map((r) => r[0]).join();
+  ok(syms('a').startsWith('A,AAP,AAPL') && syms('ptt', 2) === 'PTT,PTTEP' && syms(' ปตท') === 'PTT,PTTEP' && syms('micr') === 'MU' && syms('') === '' && syms('zzz') === '', 'site-header: ค้นด้วยชื่อย่อก่อน แล้วชื่อบริษัท');
+  const A = SH.assets(rows), page = '<html><head><title>$&</title></head><body class="x"><p>1</p></body></html>', out = SH.inject(page, { href: '/tools/home', script: A.script, report: true });
+  ok(/<body class="x">\n<div class="gh-bar gh-rep">/.test(out) && out.includes('<title>$&</title>') && SH.inject(out, { href: '', script: A.script }) === out, 'site-header: แทรกหลัง <body> ครั้งเดียว');
+  ok((SH.bar('/tools/home').match(/href="\/tools" aria-current/g) || []).length === 2 && !SH.bar('/info/about').includes('aria-current'), 'site-header: เมนูบอกหมวดของหน้าที่เปิด');
+  ok(A.files.length === 2 && A.files[1][1].includes(A.files[0][0]) && !A.files[1][1].includes('innerHTML') && !!new Function(A.files[1][1]), 'site-header: สคริปต์อ่านได้ และชี้รายชื่อที่มี hash');
+}
 // ── injectTA: $ ในค่าแทนที่ห้ามถูกตีความ (GetSubstitution) — เหตุผลเดียวกับที่ fillTokens ใช้ split/join ──
 //   ก่อนแก้: replace('</body>', `…${cfgJson}…`) ทำให้ $& กลายเป็น "</body>" และ $$ ยุบเป็น "$" → cfg เพี้ยนเงียบ ๆ
 {

@@ -65,6 +65,7 @@ const OUT = path.join(ROOT, 'dist');
 const MANIFEST = path.join(ROOT, 'reports.json'); // committed — เก็บ hash/วันที่อัปเดตของแต่ละรายงาน
 
 const SF = require('./tools/site-footer.js');
+const SH = require('./tools/site-header.js');
 const CONTACT_EMAIL = SF.EMAIL;
 const { COPYRIGHT } = SF; // ข้อความท้ายเว็บทุกหน้าอยู่ใน tools/site-footer.js ที่เดียว ห้ามพิมพ์ซ้ำ
 const SITE_ORIGIN = 'https://gaohoon.com'; // ใช้สร้าง absolute URL ให้ og:url / og:image (social scraper ต้องการ URL เต็ม)
@@ -849,6 +850,9 @@ fs.writeFileSync(
   path.join(OUT, 'reports.json'),
   JSON.stringify(reports.map(({ symbol, file, name, title, desc, updated, metrics, tags }) => ({ symbol, file, name, title, desc, updated, url: '/' + encodeURIComponent(symbol), metrics, tags })), null, 2) + '\n'
 );
+// แถบบนของทุกหน้า: สคริปต์ค้นหา + รายชื่อ [ย่อ, ชื่อ] ที่โหลดเมื่อผู้อ่านแตะช่องค้นหา (ชื่อไฟล์มี hash)
+const HEAD_ASSETS = SH.assets(reports.map((r) => [r.symbol, shortName(r).replace(r.symbol + ' — ', '')]).sort((a, b) => (a[0] < b[0] ? -1 : 1))), HEAD_JS = HEAD_ASSETS.script;
+for (const [f, body] of HEAD_ASSETS.files) fs.writeFileSync(path.join(OUT, f), body);
 // ฉบับย่อให้ Worker ตรวจชื่อหุ้น {SYM: ตลาด} — reports.json 1.2 MB ทำให้ isolate ใหม่ใช้ CPU เกิน 10 ms ของแพ็กเกจฟรี
 fs.writeFileSync(path.join(OUT, 'symbols.json'), JSON.stringify(Object.fromEntries(reports.map((r) => [r.symbol.toUpperCase(), (r.metrics && r.metrics.market) || 'US']))) + '\n');
 
@@ -912,7 +916,7 @@ for (const r of reports) {
   const cat = tagLib.categoryOf(TAG_DATA.tags[r.symbol], TAG_VOCAB);
   // zonesOf อ่านป้ายเดิมของ template ⇒ ใช้ src ก่อน enhance เปลี่ยนป้ายเป็นไทย
   const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money });
-  fs.writeFileSync(p, SF.swap(injectTrail(h, r, all), FOOT_LINKS));
+  fs.writeFileSync(p, SH.inject(SF.swap(injectTrail(h, r, all), FOOT_LINKS), { href: '', script: HEAD_JS, report: true }));
 }
 
 // ---- 4.5) sitemap.xml + robots.txt (ส่ง Google Search Console — auto จากรายการหุ้น) ----
@@ -1337,7 +1341,7 @@ const searchScript = reports.length ? `
         var showNr = filtered.length === 0;
         resetHome.hidden = !(qv || tag || market !== 'all' || kind.value);
         document.getElementById('reportHeading').textContent = orderMode === 'updated' ? 'รายงานหุ้นอัปเดตล่าสุด' : 'รายงานวิเคราะห์หุ้น';
-        document.getElementById('total').textContent = filtered.length.toLocaleString('en-US') + ' ตัว' + (tp > 1 ? ' · หน้า ' + page + ' จาก ' + tp : '');
+        document.getElementById('total').textContent = (q.value.trim() ? '“' + q.value.trim() + '” ' : '') + filtered.length.toLocaleString('en-US') + ' ตัว' + (tp > 1 ? ' · หน้า ' + page + ' จาก ' + tp : '');
         document.getElementById('matches').textContent = qv ? 'พบ ' + filtered.length + ' ตัว' : '';
         nr.hidden = !showNr;
         if (showNr) term.textContent = qv || (tag ? labelOf(tag) : 'ตัวกรองที่เลือก');
@@ -1366,6 +1370,13 @@ const searchScript = reports.length ? `
         render(); goReports();
       });
       q.addEventListener('input', function () { recompute(); page = 1; render(); });
+      // Search sent from the top bar of another page: /#q=<text>
+      function fromHash() {
+        var m = /^#q=(.+)$/.exec(location.hash); if (!m) return;
+        try { q.value = decodeURIComponent(m[1]).slice(0, 60); } catch (e) { return; }
+        recompute(); page = 1; render(); document.getElementById('reports').scrollIntoView({ block: 'start' });
+      }
+      window.addEventListener('hashchange', fromHash);
 
       function highlightMetric() {                           // ไฮไลต์ค่า metric ทุกตัวที่เลือก (composite) บนการ์ดที่แสดง
         [].slice.call(document.querySelectorAll('.cmetrics .cm')).forEach(function (s) {
@@ -1496,6 +1507,7 @@ ${CARD_HYDRATE_JS}
       recompute();
       render();                                              // render() วาด tagbar เอง
       syncHint();
+      fromHash();
       }
     })();
   </script>` : '';
@@ -1514,7 +1526,7 @@ const emptyState = `
 const HOME_IMG = shareImg({ href: '/' });
 const INDEX_STYLE = `<style>
   :root{
-    --bg:#eef0f3; --card:#fff; --ink:#13151b; --ink-2:#3c424e; --muted:#5f6675;
+    --bg:#f1f5fc; --card:#fff; --ink:#102545; --ink-2:#3c424e; --muted:#5f6675;
     --line:#e5e7eb; --line-2:#d4d8de;
     --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.07);
     --shadow-lg:0 3px 8px rgba(16,24,40,.09),0 20px 46px rgba(16,24,40,.16);
@@ -1523,9 +1535,9 @@ const INDEX_STYLE = `<style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.68;-webkit-font-smoothing:antialiased}
   .mono{font-family:var(--monoff)}
-  .wrap{max-width:1280px;margin:0 auto;padding:22px 20px 72px}
+  .wrap{max-width:1264px;margin:0 auto;padding:14px 32px 72px}
   /* header ไล่โทนน้ำเงินเข้ม + glow มุม (feedback 12 ส.ค.: ดำสนิทจืด/อ่านยาก) + สเปกตรัมสีแบรนด์จริง */
-  header{background:linear-gradient(135deg,#12141a 0%,#1a2233 52%,#27354f 100%);border-radius:26px;padding:0;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+  header{background:linear-gradient(120deg,#0c1c39,#153e7e);border-radius:26px;padding:0;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
   header.hd{padding:30px 34px 32px} /* หน้า tag (.crumb/.lead) ไม่มี .hd-in ห่อ ให้ padding เท่ากันตรงนี้แทน */
   h1{font-family:var(--display);font-size:38px;font-weight:800;letter-spacing:-.6px;line-height:1.15}
   /* ★ ต้อง scope ใต้ .hd — คลาส "lead" ถูกใช้บนหน้าแรกด้วย (ป้ายจุดเด่น class="hl hl-* lead"
@@ -1580,7 +1592,7 @@ const INDEX_STYLE = `<style>
   .sortsep{width:1px;align-self:stretch;background:var(--line-2);margin:3px 4px}
   .sortbtn,.viewbtn{font-family:'Sarabun',sans-serif;font-size:13px;color:var(--ink-2);background:var(--card);border:0;border-radius:99px;padding:7px 15px;cursor:pointer;box-shadow:var(--shadow);transition:all .14s}
   .sortbtn:hover:not(.on),.viewbtn:hover:not(.on){color:var(--ink);transform:translateY(-1px)}
-  .sortbtn.on,.viewbtn.on{background:var(--ink);color:#fff;font-weight:500}
+  .sortbtn.on,.viewbtn.on{background:#1557b0;color:#fff;font-weight:500}
   #viewtoggle{display:inline-flex;gap:6px;flex:none}
   .tblhint{margin:16px 0 -12px;text-align:center;font-size:12px;color:var(--muted)}
   /* ── ไทล์ (default) ── */
@@ -1621,7 +1633,7 @@ const INDEX_STYLE = `<style>
   .grid.is-table::-webkit-scrollbar{height:9px}
   .grid.is-table::-webkit-scrollbar-track{background:transparent}
   .grid.is-table::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px}
-  .grid.is-table #thead{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;padding:13px 18px;background:linear-gradient(180deg,#232e47,#161c2a);min-width:856px;font-family:var(--monoff);font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.68)}
+  .grid.is-table #thead{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;padding:13px 18px;background:linear-gradient(180deg,#153e7e,#0c1c39);min-width:856px;font-family:var(--monoff);font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.68)}
   .grid.is-table #thead .num{text-align:right}
   #thead span[data-sort]{cursor:pointer;transition:color .14s}
   #thead span[data-sort]:hover{color:#fff}
@@ -1650,7 +1662,7 @@ const INDEX_STYLE = `<style>
   .empty code{font-family:var(--monoff);background:var(--bg);padding:2px 7px;border-radius:6px}
   .pager{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:34px}
   .pg{font-family:var(--monoff);font-size:12.5px;min-width:38px;height:38px;padding:0 11px;border:0;background:var(--card);color:var(--ink-2);border-radius:11px;cursor:pointer;box-shadow:var(--shadow);transition:all .14s}
-  .pg.on{background:var(--ink);color:#fff;font-weight:600}
+  .pg.on{background:#1557b0;color:#fff;font-weight:600}
   .pg:disabled{opacity:.35;cursor:default}
   .pg:hover:not(:disabled):not(.on){color:var(--ink);transform:translateY(-1px)}
   .pg-gap{display:flex;align-items:flex-end;min-width:20px;height:38px;color:var(--muted);font-size:13px;justify-content:center}
@@ -1795,8 +1807,11 @@ ${SP.ldScript([SP.orgLd(SITE_ORIGIN), SP.crumbLd(SITE_ORIGIN, trail), { '@type':
 ${FONT_LINKS}
 ${INDEX_STYLE}
 <style>${ART.HEAD_CSS}${Focus.css}</style>
+${SH.CSS}
+${HEAD_JS}
 </head>
 <body>
+  ${SH.bar('/tag/' + slug)}
   <div class="wrap"><main>
     <header class="hd${groupOfTag(slug) ? ' hdt' : ''}">
       <nav class="crumb" aria-label="เส้นทาง">${SP.crumbInner(trail)}</nav>${groupOfTag(slug) ? '\n      ' + ART.headIcon('cat', groupOfTag(slug).slug).hd : ''}
@@ -1828,7 +1843,7 @@ ${cardsHtml}
 
 // ---- 8) หน้ารวม: /all/<ตลาด> · /all/tags · /rank/* · /info/* — ไม่มีการ์ด อ่านได้ครบโดยไม่ใช้ JS (JS มีไว้ค้นและเรียงเท่านั้น) ----
 // ข้อความและโครงอยู่ใน tools/site-pages.js
-const SHELL = { origin: SITE_ORIGIN, head: [OLD_HOST_JS, FONT_LINKS, INDEX_STYLE].join('\n'), footer: footerOf, ogImage: shareImg };
+const SHELL = { origin: SITE_ORIGIN, head: [OLD_HOST_JS, FONT_LINKS, INDEX_STYLE, SH.CSS, HEAD_JS].join('\n'), bar: SH.bar, footer: footerOf, ogImage: shareImg };
 const writePage = (p) => {
   const abs = path.join(OUT, ...p.href.slice(1).split('/')) + '.html';
   fs.mkdirSync(path.dirname(abs), { recursive: true });
@@ -1856,7 +1871,7 @@ if (tagPageSlugs.length) writePage({
   lead: `<b>${tagPageSlugs.length}</b>&nbsp;กลุ่ม` + (GROUP_PAGES.length ? ` ใน <b>${GROUP_PAGES.length}</b>&nbsp;หมวดธุรกิจ` : ' เรียงตามจำนวนรายงาน'),
   style: Focus.css + Focus.hubCss,
   body: SP.findBox('ค้นหาธีม', 'ชื่อธีม ธุรกิจ หรือชื่อย่อหุ้น เช่น AI, โรงพยาบาล, PTT') +
-    Focus.hub(focusThemes, TAG_VOCAB.bySlug, ctx.today, esc) + (GROUPS.length ? '    <section id="business"><h2>แยกตามกลุ่มธุรกิจ</h2><div class="biz-grid">\n' + GROUPS.filter((g) => g.themes.length).map((g) => `    <details class="gsec" id="${g.slug}"><summary><h2 class="hi"><span class="aic">${ART.icon('cat', g.slug, 36)}</span><span>${esc(g.label)}${g.syms.length ? ` <small>${g.syms.length} ตัว</small>` : ''}</span></h2></summary><p>${esc(g.desc)}${g.syms.length ? ` · <a href="${g.href}">ดูหุ้นทั้งหมวด ›</a>` : ''}</p>\n${themeList(g.themes)}</details>`).join('\n') + '\n    </div></section>' : themeList(tagPageSlugs)) + (GROUPS.length ? SP.THEME_JS : ''),
+    Focus.hub(focusThemes, TAG_VOCAB.bySlug, ctx.today, esc) + (GROUPS.length ? '    <section id="business"><h2>รายชื่อหุ้นทั้งหมดตามธุรกิจ</h2><p>ครบทุกตัวที่เรามีรายงาน แยกตามประเภทธุรกิจ</p><div class="biz-grid">\n' + GROUPS.filter((g) => g.themes.length).map((g) => `    <details class="gsec" id="${g.slug}"><summary><h2 class="hi"><span class="aic">${ART.icon('cat', g.slug, 36)}</span><span>${esc(g.label)}${g.syms.length ? ` <small>${g.syms.length} ตัว</small>` : ''}</span></h2></summary><p>${esc(g.desc)}${g.syms.length ? ` · <a href="${g.href}">ดูหุ้นทั้งหมวด ›</a>` : ''}</p>\n${themeList(g.themes)}</details>`).join('\n') + '\n    </div></section>' : themeList(tagPageSlugs)) + (GROUPS.length ? SP.THEME_JS : ''),
 });
 // หน้าหมวด: ภาพรวม → ธีมในหมวด → หุ้นทุกตัวแยกตามธีมหลัก
 for (const g of GROUP_PAGES) {
