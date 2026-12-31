@@ -45,6 +45,8 @@ h1{font-family:var(--display);font-size:36px;font-weight:800;letter-spacing:-.5p
 .hstats .vbtn{cursor:pointer;transition:background .14s}
 .hstats .vbtn:hover{background:rgba(255,255,255,.09)}
 .hstats .vbtn.on{background:rgba(255,255,255,.18)}
+.hstats .svb{grid-column:1/-1;align-items:center;margin-top:2px;background:rgba(255,255,255,.12)}
+.hstats .svl{grid-column:1/-1;padding:6px 13px;border-radius:10px;color:#fff;font-size:14px;text-align:center}
 .hstats .n{font-family:var(--display);font-size:15px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hstats .l{font-family:var(--monoff);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--header-muted);white-space:nowrap}
 @media(min-width:901px){header h1,header .sub{padding-right:250px}} /* กันชื่อบริษัทยาวมุดใต้การ์ด */
@@ -53,6 +55,8 @@ h1{font-family:var(--display);font-size:36px;font-weight:800;letter-spacing:-.5p
 @media(max-width:900px){
   .hstats{position:static;display:flex;flex-wrap:wrap;gap:2px 4px;margin-top:16px;padding:12px 0 0;background:none;border:0;border-top:1px solid rgba(255,255,255,.14);border-radius:0;backdrop-filter:none}
   .hstats .hstat,.hstats .vbtn{padding:7px 10px;min-height:44px}
+  .hstats .svb{margin-top:0;justify-content:center;padding:7px 14px}
+  .hstats .svl{display:flex;align-items:center;min-height:44px}
   .hstats .hstat:first-child{margin-left:-10px}
 }
 

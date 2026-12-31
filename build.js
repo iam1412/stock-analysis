@@ -29,6 +29,7 @@ const KN = require('./tools/knowledge.js');     // คลังความร�
 const OGI = require('./tools/og-image.js');
 const TP = require('./tools/tool-pages.js');   // หน้าเครื่องมือทางการเงิน /tools/*
 const ART = require('./tools/art.js');
+const DP = require('./tools/daily-pages.js'); // /all/my และ /all/today
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const MP = require('./tools/method-page.js');  // หน้า /info/method
 const RVW = require('./tools/report-view.js');   // กล่องสรุป ตารางงบ ข้อความอ่านง่าย
@@ -325,7 +326,7 @@ function injectHeaderStats(html, r) {
     `${updCell}<span class="vb" id="voteBar" hidden>` +
     `<button class="vbtn" id="likeBtn" type="button" title="ถูกใจรายงานนี้"><span class="n">👍 <b id="likeNum">0</b></span><span class="l">ถูกใจ</span></button>` +
     `<button class="vbtn" id="dislikeBtn" type="button" title="ไม่ถูกใจรายงานนี้"><span class="n">👎 <b id="dislikeNum">0</b></span><span class="l">ไม่ถูกใจ</span></button>` +
-    `</span></div>\n`;
+    `</span>${DP.saveBtn}</div>\n`;
   return { html: html.slice(0, hi) + card + html.slice(hi), done: true };
 }
 
@@ -604,6 +605,7 @@ function decorateReport(html, r) {
   h = injectFooterCopyright(h);                 // ต้องหลัง injectContactFooter (legacy เพิ่งได้ <footer> จากตัวนั้น)
   if (!hs.done) h = injectVoteStyle(h);         // สไตล์ปุ่มโหวตแบบเก่า ใช้เฉพาะ legacy (กันชนกับ .hstats)
   h = injectViewVoteScript(h, r.symbol);
+  if (hs.done) h = h.replace(/<\/body>(?![\s\S]*<\/body>)/, () => DP.saveScript(r.symbol) + '</body>'); // ปุ่มเก็บเข้าหุ้นของฉัน
   h = h.replace(/<input id="pxIn"(?![^>]*aria-label)/, '<input id="pxIn" aria-label="ราคาหุ้นที่ต้องการคำนวณ"'); // ช่องกรอกต้องมีชื่อให้โปรแกรมอ่านหน้าจอ
   return wrapMain(h);
 }
@@ -742,7 +744,7 @@ function loadReportSource(dir, name, seeds) {
     const doc = JSON.parse(raw);
     if (doc.symbol !== symbol) throw new Error(`${name}: symbol "${doc.symbol}" ไม่ตรงชื่อไฟล์`);
     const view = V3C.compute(doc, { seeds });
-    return { symbol, file: symbol + '.html', content: V3R.toV2Source(doc, view), hash: V3IO.freshHash(doc), v3: true, migratedFrom: (doc.meta && doc.meta.migratedFrom) || null, analysisDate: (doc.meta && doc.meta.analysisDate) || null, val: MP.valuationOf(view) };
+    return { symbol, file: symbol + '.html', content: V3R.toV2Source(doc, view), hash: V3IO.freshHash(doc), v3: true, migratedFrom: (doc.meta && doc.meta.migratedFrom) || null, analysisDate: (doc.meta && doc.meta.analysisDate) || null, priceDate: (doc.market && doc.market.priceDate) || null, val: MP.valuationOf(view) };
   }
   return { symbol, file: name, content: raw, hash: freshHash(raw), v3: false, migratedFrom: null };
 }
@@ -794,7 +796,7 @@ const FINANCIALS = fs.existsSync(FIN_FILE) ? JSON.parse(fs.readFileSync(FIN_FILE
 const reports = [];
 if (fs.existsSync(REPORTS_DIR)) {
   for (const name of reportEntries(REPORTS_DIR)) {
-    const { symbol, file, content, hash: h, migratedFrom, analysisDate, val } = loadReportSource(REPORTS_DIR, name, SEEDS);   // v2: hash = freshHash(content) เดิม
+    const { symbol, file, content, hash: h, migratedFrom, analysisDate, priceDate, val } = loadReportSource(REPORTS_DIR, name, SEEDS);   // v2: hash = freshHash(content) เดิม
     const old = prev[symbol];
     const updated = updatedFor(old, h, migratedFrom, nowISO); // เปลี่ยน → ประทับเวลาใหม่ (ใบ migrate คง updated v2 — D1)
 
@@ -806,6 +808,7 @@ if (fs.existsSync(REPORTS_DIR)) {
     rec.analysisDate = analysisDate || null;   // in-memory — กล่องสรุปบนหน้ารายงาน
     // รายงานไม่ได้ระบุ ROE → ตารางเทียบใช้ ROE 12 เดือนจากงบ (ไม่แตะ metrics: การ์ดต้องตรง stock-meta · ค่าเกิน ±100% มักมาจากทุนใกล้ศูนย์ ⇒ ไม่ใช้)
     const fin = FINANCIALS[symbol], fRoe = fin ? (fin.ttm || fin.fy[0]).roe : null;
+    rec.priceDate = priceDate || null;   // in-memory — หน้าวันนี้มีอะไรเปลี่ยน
     rec.roeFin = typeof fRoe === 'number' && Math.abs(fRoe) <= 100 ? fRoe : null;
     rec.growth = SP.growthOf(fin); // in-memory — หน้าจัดอันดับรายได้โต
     rec.val = val || null;   // in-memory — หน้าวิธีประเมินมูลค่านับวิธีและหยิบตัวอย่างจากค่าที่รายงานคิดไว้
@@ -903,6 +906,7 @@ const INFO_LINKS = [KN.HUB, ...INFO_PAGES];
 const TAGS_HREF = '/all/tags';
 // เมนูหน้ารวม — ใช้ใต้ pager หน้าแรกและท้ายหน้ารวมทุกหน้า (ห้ามย้ายเข้า footer: เจ้าของกำหนดข้อความไว้)
 const HUB_LINKS = [
+  ...(reports.length ? [DP.TODAY, DP.MY] : []),
   ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
   ...RANK_PAGES, TP.HUB, ...INFO_LINKS,
 ].map(({ href, label }) => ({ href, label }));
@@ -1688,7 +1692,7 @@ ${INDEX_STYLE}
         <span class="tag">Stock Analysis</span>
         <h1>รายงานวิเคราะห์หุ้น</h1>
         <div class="sub">Fair Value · Margin of Safety · จุดเข้าซื้อ · ผลตอบแทนคาดการณ์ 3 ปี</div>
-        <nav class="hgo" aria-label="ทางลัด">${[[TP.HUB.href, 'tools', 'dca', 'เครื่องมือการเงิน'], ['/rank/th-undervalued', 'rank', 'undervalued', 'หุ้นต่ำกว่ามูลค่า'], [TAGS_HREF, 'site', 'start-group', 'หุ้นตามธีม'], [KN.HUB.href, 'site', 'start-learn', 'คลังความรู้']].map(([h, g, n, t]) => `<a href="${h}"><i>${ART.icon(g, n, 28, true)}</i>${t}</a>`).join('')}</nav>
+        <nav class="hgo" aria-label="ทางลัด">${[...(reports.length ? [[DP.TODAY.href, 'site', 'today', DP.TODAY.label], [DP.MY.href, 'site', 'my', DP.MY.label]] : []), [TP.HUB.href, 'tools', 'dca', 'เครื่องมือการเงิน'], ['/rank/th-undervalued', 'rank', 'undervalued', 'หุ้นต่ำกว่ามูลค่า'], [TAGS_HREF, 'site', 'start-group', 'หุ้นตามธีม'], [KN.HUB.href, 'site', 'start-learn', 'คลังความรู้']].map(([h, g, n, t]) => `<a href="${h}"><i>${ART.icon(g, n, 28, true)}</i>${t}</a>`).join('')}</nav>
       </div>
       ${hdStats}
     </div></header>${(sortBar || searchBox) ? `<div class="toolbar">${sortBar}${searchBox}</div>` : ''}${activeTagBar}
@@ -1799,6 +1803,13 @@ for (const l of LISTS) writePage({
   lead: `เรียงตามชื่อย่อ · <b>${l.items.length}</b>&nbsp;รายงาน`,
   body: SP.findBox('ค้นหาในตาราง', 'ชื่อย่อหรือชื่อบริษัท') + '    <p class="rnote">กดชื่อค่าที่หัวตารางเพื่อเรียงลำดับ อ่านความหมายได้ที่ <a href="/info/mos">MOS</a> <a href="/info/pe">P/E</a> และ<a href="/info/dividend-yield">อัตราปันผล</a></p>\n    ' + SP.listTable(l.items) + SP.LIST_JS,
 });
+// วันนี้มีอะไรเปลี่ยน + หุ้นของฉัน
+if (reports.length) {
+  const E = require('./tools/update-earnings-dates.js').load(), ctx = { prev: require('./tools/price-prev.js').load(), earn: E.d, checked: E.checked, today: nowISO.slice(0, 10) };
+  const p = DP.todayPage(reports, ctx);
+  writePage(p); writePage(DP.myPage());
+  fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last)));
+}
 // รายการธีม — ในหน้าหมวดและหน้าธีมทั้งหมด · เรียงจากกลุ่มใหญ่ไปเล็ก
 const themeList = (slugs) => `    <ul class="tlist">\n${slugs.slice().sort((a, b) => (liveMembersOf(b).length - liveMembersOf(a).length) || (a < b ? -1 : 1))
   .map((s) => { const e = TAG_VOCAB.bySlug.get(s); return `<li data-s="${liveMembersOf(s).join(' ')}"><a href="/tag/${s}"><b>${esc(e.label)} (${liveMembersOf(s).length})</b>${esc(e.desc)}</a></li>`; }).join('\n')}\n    </ul>`;
