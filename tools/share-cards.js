@@ -23,6 +23,8 @@ const PAGES = {
   '/tools/expect': [, 'ราคานี้\nคาดหวังอะไร'],
   '/tools/tax': [, 'คำนวณภาษีเงินได้'],
   '/tools/taxfund': [, 'กองทุน\nลดหย่อนภาษี'],
+  '/tools/fundcompare': [, 'เทียบกองทุน\n2 ถึง 4 กอง'],
+  '/tools/stockfund': [, 'หุ้น vs กองทุน\nเลือกอะไรดี?'],
   '/tools/jepq': [, 'JEPQ ซื้อเอง\nหรือผ่านกองไทย'],
   '/funds': [, 'เทียบกองทุน\nลดหย่อนภาษี'],
   '/info/about': ['site/step-gather'],

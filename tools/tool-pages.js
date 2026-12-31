@@ -137,7 +137,7 @@ const TOOLS = [
 <p>วิธีคิดขนาดการซื้อเริ่มจากเงินที่ยอมเสียได้ หารด้วยขาดทุนต่อหุ้นถ้าราคาลงถึงจุดตัดขาดทุน หุ้นที่ต้องเผื่อห่างจึงควรซื้อน้อยลงโดยอัตโนมัติ ราคาจริงอาจเปิดกระโดดต่ำกว่าจุดที่ตั้งไว้ ขาดทุนจริงจึงอาจมากกว่าที่คำนวณ</p>`,
   },
   ...require('./loan-tools.js')({ num, sel, seg, more, card, esc }, RATES),
-  ...require('./money-tools.js')({ num, sel, seg, more, card, esc }, RULES, JEPQ),
+  ...require('./money-tools.js')({ num, sel, seg, more, card, esc, pick }, RULES, JEPQ),
 ].map((t) => ({ ...t, href: '/tools/' + t.slug }));
 // ลิงก์ท้ายหน้าอื่นทั้งเว็บ: เฉพาะตัวหลัก ครบทุกตัวอยู่ที่ /tools
 const NAV = ['dca', 'compare', 'expect', 'home', 'refinance', 'car', 'tax', 'budget', 'goal', 'retire', 'dividend'].map((s) => TOOLS.find((t) => t.slug === s));
@@ -223,6 +223,7 @@ const CSS = `
   .tchips:not(:empty){margin-bottom:8px}
   .tchips span{display:inline-flex;align-items:center;gap:6px;padding:0 0 0 12px;border-radius:99px;background:var(--bg);color:var(--ink);font-weight:600;max-width:100%}
   .tchips span::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--c,#1557b0)}
+  .tchips .mk::before{content:none}.tchips .mk b{color:var(--c)}
   .tchips button{all:unset;cursor:pointer;width:36px;height:38px;text-align:center;color:var(--muted);font-size:18px;line-height:38px;border-radius:99px}
   .tchips button:hover{color:var(--ink)}
   .tpick ul{position:absolute;z-index:9;left:0;right:0;top:100%;margin-top:4px;max-height:320px;overflow:auto;list-style:none;padding:6px;background:#fff;border:1px solid var(--line-2);border-radius:14px;box-shadow:var(--shadow-lg)}
@@ -281,6 +282,19 @@ const CSS = `
   .gt .up{color:#137333}.gt .dn{color:#b3261e}
   .tbody>p,.slot>p{margin-top:10px;max-width:72ch}
   .tdoc{margin-top:26px}
+  .fcn{color:var(--muted);font-weight:400;font-size:14px}.fcb{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fcb>div{min-width:0;padding:12px 14px;border-radius:14px;background:#f1f5fc}
+  .fcb h3,#r-info h3{margin:0 0 6px;font-size:17px;color:var(--ink)}.fcb h3 small{font-weight:400;font-size:14px;color:var(--ink-2)}#r-info h3{margin-top:22px}#r-info h3:first-child{margin-top:0}
+  .fcr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:8px;font-size:14.5px}.fcr>span{font-weight:600;overflow-wrap:anywhere}.fcr>b{color:var(--ink);font-variant-numeric:tabular-nums}.fcr i{grid-column:1/-1;position:relative;height:12px;border-radius:4px;background:#e1e9f6}.fcr u{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#405977;z-index:1}.fcr s{position:absolute;top:0;bottom:0;border-radius:3px}
+  .k0{background:#1557b0}.k1{background:repeating-linear-gradient(135deg,#965500 0 5px,#d9a45c 5px 8px)}.k2{background:repeating-linear-gradient(90deg,#006b58 0 4px,#7cc0b2 4px 7px)}.k3{background:repeating-linear-gradient(45deg,#842d79 0 3px,#cf9ac8 3px 6px)}
+  .fct{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}.fct th,.fct td{padding:9px 8px;text-align:left;vertical-align:top;border-bottom:1px solid #d7e2f4;overflow-wrap:anywhere;font-weight:400}.fct thead th{background:#e7effb;font-weight:700}.fct tbody th{color:var(--ink);font-weight:600}.fct td{color:var(--ink)}.fct em{display:none}
+  @media(max-width:700px){.fcb{grid-template-columns:1fr}.fct thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.fct,.fct tbody,.fct tr,.fct tbody th,.fct td{display:block}.fct tr{margin-top:10px;border:1px solid #d7e2f4;border-radius:12px;overflow:hidden}.fct tbody th{background:#e7effb;border:0}.fct td{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fct tr td:last-child{border:0}.fct em{display:block;font-style:normal;font-weight:600}}
+  .sv{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sv>div{min-width:0;padding:14px 16px;border-radius:14px;background:#f1f5fc;border-top:4px solid #1557b0}.sv>.sv2{border-top:4px dashed #874900}
+  .sv b{display:block;color:#1557b0;overflow-wrap:anywhere}.sv .sv2 b{color:#874900}.sv small{color:var(--ink-2);font-size:14px}
+  .sv strong{display:block;font-size:28px;line-height:1.3;color:var(--ink);font-variant-numeric:tabular-nums}
+  .sv dl{margin:8px 0 0}.sv dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;padding:6px 0;border-top:1px solid #d9e2f0;font-size:14px}.sv dt{color:var(--ink-2)}.sv dd{margin:0;font-weight:700;color:var(--ink);text-align:right}
+  .svb{font-size:18px}.svt td,.svt th{white-space:normal;text-align:left!important;vertical-align:top}.svt{table-layout:fixed;min-width:0!important}
+  @media(max-width:560px){.sv{gap:8px}.sv>div{padding:12px 10px}.sv strong{font-size:22px}}
   .jw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
   .jw>div{padding:14px 16px;border-radius:14px;background:#f1f5fc;color:var(--ink-2)}
   .jw b{color:var(--ink)}.jw strong{display:block;font-size:24px;line-height:1.35;color:var(--ink);font-variant-numeric:tabular-nums}
