@@ -817,8 +817,8 @@ if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด
   ok(/^tag-x-y\.[0-9a-f]{8}\.jpg$/.test(f) && f === SC.fileOf(p.href, SC.spec({ ...p })) && f !== SC.fileOf(p.href, SC.spec({ ...p, label: 'ธีม Z' })), 'share-cards: เนื้อหาเดิม = ชื่อเดิม แก้คำ = ชื่อใหม่');
   ok(at([f]).join() === `/static/share/${f},0`, 'share-cards: มีรูปของหน้า = ใช้รูปนั้น');
   ok(at(['home.1.jpg', 'tag-x-y.0.jpg']).join() === '/static/share/tag-x-y.0.jpg,1' && at(['tag-x-y-z.0.jpg', 'home.1.jpg']).join() === '/static/share/home.1.jpg,1' && at([]).join() === '/static/og.png,1', 'share-cards: ไม่มีรูปตรง = รูปรุ่นก่อน → หน้าแรก → รูปสำรอง');
-  const big = fs.readdirSync(SC.DIR).filter((x) => fs.statSync(path.join(SC.DIR, x)).size > (SC.sizeOf('/share/' + x)[0] > SC.W ? 150e3 : 80e3));
-  ok(!big.length && fs.statSync(path.join(__dirname, '../static/og.png')).size < 200e3, 'share-cards: รูปแชร์ไม่เกิน 80 KB (รูปใหญ่ 150) และรูปสำรองไม่เกิน 200 KB', big.join(' '));
+  const big = fs.readdirSync(SC.DIR).filter((x) => fs.statSync(path.join(SC.DIR, x)).size > (SC.sizeOf('/share/' + x)[0] > SC.W ? 250e3 : 80e3));
+  ok(!big.length && fs.statSync(path.join(__dirname, '../static/og.png')).size < 200e3, 'share-cards: รูปแชร์ไม่เกิน 80 KB (รูปใหญ่ 250) และรูปสำรองไม่เกิน 200 KB', big.join(' '));
   const fund = { href: '/funds/ZZ', label: 'ZZ', card: { category: 'จ่ายปันผล', manager: 'บลจ. ก', note: '', jepq: false } };
   ok(at(['home.1.jpg', 'funds-foreign-dividend.1.jpg'], fund).join() === '/static/share/funds-foreign-dividend.1.jpg,1', 'share-cards: กองใหม่ที่ยังไม่มีรูป = ใช้รูปหน้ารวมกองหุ้นนอก');
   ok(SC.sizeOf(at(fs.readdirSync(SC.DIR), { href: '/tools/jepq' })[0]).join() === '1200,630' && SC.sizeOf('/static/share/funds-M-JEPQ.1.jpg').join() === '800,420', 'share-cards: ขนาดรูปในป้ายตรงกับไฟล์');

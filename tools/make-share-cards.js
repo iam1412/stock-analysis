@@ -23,11 +23,20 @@ const body = (s) => s.card ? card(s) : `<header><img src="data:image/svg+xml;bas
 // รูปรายกองทุน (แบบจาก Images Mother 1 ม.ค. 2570)
 const CARD_CSS = `${face('latin')}${face('thai')}
 *{box-sizing:border-box}body{margin:0;color:#12243a;font:800 24px/1.5 S,sans-serif}
-main{width:${SC.W}px;height:${SC.H}px;padding:34px 46px 36px;display:flex;flex-direction:column;background:#f9f5eb url(data:image/jpeg;base64,${b64('tools/share-art/fund-bg.jpg')}) center/cover;--a:#425b73;--b:#e5ebef}main.jepq{--a:#12584a;--b:#dceee4}
+main{width:${SC.W}px;height:${SC.H}px;padding:34px 46px 36px;display:flex;flex-direction:column;background:#f9f5eb url(data:image/jpeg;base64,${b64('tools/share-art/fund-bg.jpg')}) center/cover;--a:#425b73;--b:#e5ebef}
 header{display:flex;align-items:center;gap:12px;font-size:26px}header img{width:38px;height:38px}
 section{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}section>*{flex-shrink:0}
 .tag{padding:3px 15px 6px;border-radius:8px;background:var(--b);color:var(--a)}h1{margin:4px 0 2px;width:100%;line-height:1.34;white-space:nowrap}p{margin:0;color:var(--a)}footer{height:2px;background:#c2a565}`;
-const CARD_FIT = `(async()=>{const h=document.querySelector('h1'),d=h.parentNode;d.offsetHeight;await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));for(let z=70;z>=26;z--){h.style.fontSize=z+'px';if(h.scrollWidth<=h.clientWidth&&d.scrollHeight<=d.clientHeight){await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return z}}return 0})()`;
+const CARD_FIT = `(async()=>{const h=document.querySelector('h1'),d=h.parentNode;d.offsetHeight;await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));for(let z=d.parentNode.className==='jepq'?80:70;z>=26;z--){h.style.fontSize=z+'px';if(h.scrollWidth<=h.clientWidth&&d.scrollHeight<=d.clientHeight){await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return z}}return 0})()`;
+// กองที่ลงทุนใน JEPQ: พื้นเข้ม ตัวอักษรทอง ชุดเดียวกับรูป /tools/jepq (แบบจาก Images Mother)
+const JEPQ_CSS = `${face('latin')}${face('thai')}
+*{box-sizing:border-box}body{margin:0;font:800 24px/1.5 S,sans-serif;color:#fff}
+main{width:${SC.W}px;height:${SC.H}px;padding:30px 52px 48px;display:flex;flex-direction:column;background:radial-gradient(ellipse 49% 52% at 50% 51%,#031121fc 30%,#031121bc 68%,transparent),linear-gradient(#020b19bb,#020b1944 70%,#020b19cc),url(data:image/jpeg;base64,${b64('tools/share-art/jepq-bg.jpg')}) center/cover}
+header{display:flex;gap:9px;align-items:center;font-size:23px;text-shadow:0 2px 7px #001}header img{width:32px;height:32px}
+section{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:safe center;text-align:center}section>*{flex-shrink:0}
+.tag{align-self:center;padding:5px 17px;border:1px solid #e2bc7e;border-radius:30px;color:#fff0cc;background:#071629;font-size:23px}
+h1{margin:4px 0;white-space:nowrap;line-height:1.3;color:transparent;background:linear-gradient(#fff5d8 30%,#f8d592 47%,#fff8e5 49%,#deb474 72%);background-clip:text;filter:drop-shadow(0 2px 0 #775332) drop-shadow(0 3px 0 #2b1a0b) drop-shadow(0 4px 8px #020815)}
+p{margin:0;text-shadow:0 2px 8px #020815}p:last-child{color:#fff0cc}footer{display:none}`;
 // ชื่อใหญ่ที่สุดเท่าที่ไม่ล้นช่อง 460×195 แล้วรอให้วาดเสร็จสองเฟรมก่อนถ่าย
 const FIT = `(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));const h=document.querySelector('h1');for(let z=60;z>=35;z--){h.style.fontSize=z+'px';if(h.scrollWidth<=460&&h.offsetHeight<=195){await document.fonts.ready;await new Promise(d=>requestAnimationFrame(()=>requestAnimationFrame(d)));return z}}return 0})()`;
 
@@ -36,7 +45,7 @@ const FIT = `(async()=>{await document.fonts.ready;await Promise.all([...documen
   const b = cp.spawnSync(process.execPath, ['build.js'], { cwd: ROOT, env: { ...process.env, SHARE_SPECS: list }, stdio: ['ignore', 'ignore', 'inherit'] });
   if (b.status) throw new Error('build ไม่ผ่าน');
   const specs = JSON.parse(fs.readFileSync(list, 'utf8')); fs.mkdirSync(SC.DIR, { recursive: true });
-  const keep = new Set(specs.map((s) => s.file)), todo = [...new Map(specs.map((s) => [s.file, s])).values()].filter((s) => process.argv.includes('--all') || !fs.existsSync(path.join(SC.DIR, s.file))).sort((a, b) => !!a.card - !!b.card);
+  const keep = new Set(specs.map((s) => s.file)), todo = [...new Map(specs.map((s) => [s.file, s])).values()].filter((s) => process.argv.includes('--all') || !fs.existsSync(path.join(SC.DIR, s.file))).sort((a, b) => (a.card ? 1 + a.card.jepq : 0) - (b.card ? 1 + b.card.jepq : 0));
   const port = 9300 + Math.floor(Math.random() * 500), ch = cp.spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${tmp}/p`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
   try {
     let up; for (let i = 0; i < 75 && !up; i++) { await new Promise((r) => setTimeout(r, 200)); up = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.ok, () => 0); }
@@ -49,9 +58,9 @@ const FIT = `(async()=>{await document.fonts.ready;await Promise.all([...documen
       let css; const style = async (c) => { if (c !== css) await ev(`document.head.innerHTML=${JSON.stringify(`<style>${css = c}</style>`)};document.documentElement.lang='th'`); };
       for (let x; (x = todo.shift());) {
         if (x.whole) { fs.copyFileSync(path.join(SC.ART, x.whole), path.join(SC.DIR, x.file)); continue; }
-        await style(x.card ? CARD_CSS : CSS); await ev(`document.body.innerHTML=${JSON.stringify(body(x))}`);
+        await style(x.card ? (x.card.jepq ? JEPQ_CSS : CARD_CSS) : CSS); await ev(`document.body.innerHTML=${JSON.stringify(body(x))}`);
         const z = await ev(x.card ? CARD_FIT : FIT); if (!z) throw new Error(`ข้อความล้นรูป: ${x.href}`);
-        let img; for (let quality = 90; quality >= 50; quality -= 5) { img = Buffer.from((await s('Page.captureScreenshot', { format: 'jpeg', quality })).data, 'base64'); if (img.length <= 50e3) break; }
+        let img; for (let quality = 90; quality >= 50; quality -= 5) { img = Buffer.from((await s('Page.captureScreenshot', { format: 'jpeg', quality })).data, 'base64'); if (img.length <= (x.card?.jepq ? 79e3 : 50e3)) break; }
         fs.writeFileSync(path.join(SC.DIR, x.file), img);
         if (x.href === '/') fs.writeFileSync(path.join(ROOT, 'static/og.png'), Buffer.from((await s('Page.captureScreenshot', { format: 'png' })).data, 'base64'));   // รูปสำรอง = หน้าแรก
       }
