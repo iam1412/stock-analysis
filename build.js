@@ -1035,7 +1035,7 @@ const sortBar = reports.length > 1 ? `
       <button type="button" class="sortbtn" data-sort="yield">Yield</button>
       <button type="button" class="sortbtn" data-sort="roe">ROE</button>
       <span class="sortsep" aria-hidden="true"></span>
-      <span id="viewtoggle" role="group" aria-label="รูปแบบการแสดงผล"><button type="button" class="viewbtn on" data-view="tiles">รายการ</button><button type="button" class="viewbtn" data-view="table">ตาราง</button></span>
+      <span id="viewtoggle" role="group" aria-label="รูปแบบการแสดงผล"><button type="button" class="viewbtn on" data-view="tiles">การ์ด</button><button type="button" class="viewbtn" data-view="table">ตาราง</button></span>
     </div>` : '';
 
 const noResult = reports.length ? `
@@ -1371,8 +1371,32 @@ const searchScript = reports.length ? `
           s.classList.toggle('on', selected.indexOf(s.getAttribute('data-m')) !== -1); // toggle ไม่เขียนทับ pos/neg
         });
       }
+      var mobileSort;
+      if (sortbar) {
+        var sortLabel = document.createElement('label');
+        sortLabel.className = 'blue-sort';
+        sortLabel.textContent = 'เรียงตาม';
+        mobileSort = document.createElement('select');
+        sortbar.querySelectorAll('button[data-sort]').forEach(function (btn) {
+          mobileSort.add(new Option(btn.textContent.trim(), btn.dataset.sort));
+        });
+        var multiOption = new Option('หลายตัวชี้วัด', 'multiple');
+        multiOption.disabled = true;
+        mobileSort.add(multiOption);
+        mobileSort.addEventListener('change', function () {
+          var key = mobileSort.value;
+          selected = isMetric(key) ? [key] : [];
+          orderMode = selected.length ? 'composite' : key;
+          syncSortBtns(); syncThead();
+          recompute(); page = 1; render();
+        });
+        sortLabel.appendChild(mobileSort);
+        sortbar.prepend(sortLabel);
+        sortbar.classList.add('has-blue-sort');
+      }
       function syncSortBtns() {                              // metric ใน selected = on · ล่าสุด/ไลก์/วิว = on เฉพาะตอน orderMode ตรง
         if (!sortbar) return;
+        mobileSort.value = selected.length > 1 ? 'multiple' : (selected[0] || orderMode);
         [].slice.call(sortbar.querySelectorAll('.sortbtn')).forEach(function (x) {
           var xk = x.getAttribute('data-sort');
           var on = isMetric(xk) ? (selected.indexOf(xk) !== -1) : (orderMode === xk);
@@ -1699,7 +1723,7 @@ ${FONT_LINKS}
 ${INDEX_STYLE}
 <style>${fs.readFileSync(path.join(ROOT, '_template/home.css'), 'utf8')}</style>
 </head>
-<body class="home-v2">
+<body class="blue-lens">
   <div class="wrap"><main>
     ${home.hero}
     <noscript><style>#findstock,.filters,.toolbar{display:none}</style><p>เปิด JavaScript เพื่อค้นหาและเปลี่ยนหน้า หรือดูรายชื่อหุ้นทั้งหมดตามตลาดใต้รายงาน</p></noscript>
