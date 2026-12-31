@@ -40,6 +40,16 @@ class_name = "Counters"
 tag = "v1"
 new_sqlite_classes = ["Counters"]
 
+# รายชื่อหุ้นของผู้ใช้ (/all/my) — หนึ่ง object ต่อหนึ่งรหัส sync · src/lists.js
+# ⚠️ ห้ามลบ class หรือ migration นี้ทิ้งเฉย ๆ: การลบ class = ลบรายการของผู้ใช้ทุกคนถาวร Git ย้อนข้อมูลให้ไม่ได้
+[[durable_objects.bindings]]
+name = "LISTS"
+class_name = "Lists"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Lists"]
+
 # D1 (ตาราง views เดิม): เหลือเป็นแค่ "mirror สำรอง" — เขียน best-effort, ไม่อ่านบน hot path
 #   เริ่มนับใหม่จาก 0 (ไม่ migrate เลขเก่า) · เก็บ D1 เป็น backup เฉย ๆ แล้วค่อยลบบล็อกนี้ + โค้ด mirror ทีหลังก็ได้ (ดู DEPLOY.md)
 [[d1_databases]]
@@ -76,3 +86,17 @@ namespace_id = "1004"
 [ratelimits.simple]
 limit = 60           # ดึงราคาย้อนหลังของหน้าเครื่องมือได้ 60 ครั้ง
 period = 60          # ต่อ 60 วิ ต่อ IP (เปรียบเทียบ 6 ตัว + ค่าเงิน = 7 ครั้ง · นับเฉพาะที่ไม่มีในแคช)
+
+[[ratelimits]]
+name = "LIST_LIMITER"
+namespace_id = "1005"
+[ratelimits.simple]
+limit = 40           # อ่าน/เขียนรายการของฉันได้ 40 ครั้ง
+period = 60          # ต่อ 60 วิ ต่อ IP
+
+[[ratelimits]]
+name = "LIST_NEW_LIMITER"
+namespace_id = "1006"
+[ratelimits.simple]
+limit = 3            # สร้างรหัส sync ใหม่ได้ 3 ครั้ง
+period = 60          # ต่อ 60 วิ ต่อ IP

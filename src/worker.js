@@ -21,6 +21,7 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { toYahoo, transformChart, OHLC_CACHE_TTL } from './ohlc.js';
+import { ListStore, handleList, nameOf } from './lists.js';
 import { histTicker, histUrl, transformHist, HIST_CACHE_TTL } from './hist.js';
 
 const SYM_RE = /^[A-Z0-9.\-]{1,10}$/;
@@ -210,6 +211,18 @@ export class Counters extends DurableObject {
   }
 }
 
+// ───────────────────────── Durable Object: รายชื่อหุ้นของผู้ใช้ (หนึ่ง object ต่อหนึ่งรหัส sync) ─────────────────────────
+// ไม่มีตารางรวมทุกรหัส → ไล่ดูรายการของคนอื่นไม่ได้ · ตรรกะและกติกาข้อมูลอยู่ใน src/lists.js
+export class Lists extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.list = new ListStore(ctx.storage); }
+  create(s) { return this.list.create(s); }
+  read() { return this.list.read(); }
+  write(base, s) { return this.list.write(base, s); }
+  wipe() { return this.list.wipe(); }
+  take() { return this.list.take(); }
+  alarm() { return this.list.alarm(); }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -299,6 +312,22 @@ export default {
         return res;
       } catch (e) {
         return json({ error: 'upstream unavailable' }, { status: 503 });
+      }
+    }
+
+    // /api/list — รายชื่อหุ้นของผู้ใช้ ซิงก์ด้วยรหัส (header x-list-token · ห้ามรับรหัสทาง URL)
+    if (p === '/api/list') {
+      const key = request.headers.get('CF-Connecting-IP') || 'anon';
+      try {
+        return await handleList(request, {
+          json, trusted: countable(request, url),
+          open: async (code) => env.LISTS.get(env.LISTS.idFromName(await nameOf(code))),
+          limit: async () => (await env.LIST_LIMITER.limit({ key })).success,
+          takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(),
+          limitNew: async () => (await env.LIST_NEW_LIMITER.limit({ key })).success,
+        });
+      } catch {
+        return json({ error: 'do' }, { status: 500 });
       }
     }
 
