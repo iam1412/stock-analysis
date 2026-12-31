@@ -22,6 +22,7 @@ const PAGES = {
   '/tools': ['tools/budget'],
   '/tools/expect': [, 'ราคานี้\nคาดหวังอะไร'],
   '/tools/tax': [, 'คำนวณภาษีเงินได้'],
+  '/tools/taxfund': [, 'กองทุน\nลดหย่อนภาษี'],
   '/info/about': ['site/step-gather'],
   '/info/method': ['site/method-combine', 'วิธีประเมิน\nมูลค่าหุ้น'],
   '/info/privacy': [, 'นโยบาย\nความเป็นส่วนตัว'],
