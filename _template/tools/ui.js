@@ -33,7 +33,11 @@
   var pretty = function (el) { var t = el.value.replace(/,/g, ''); if (el.dataset.k && el.inputMode === 'decimal' && /^-?\d+(\.\d+)?$/.test(t)) { var p = t.split('.'); el.value = p[0].replace(/\B(?=(\d{3})+$)/g, ',') + (p[1] ? '.' + p[1] : ''); } };
   Object.keys(fields).forEach(function (k) { defaults[k] = raw(k); });
   var fromUrl = {};
-  new URLSearchParams(location.search).forEach(function (v, k) { if (fields[k] && v.length < 400) { fromUrl[k] = v; setRaw(k, v); } });
+  // หน้าแรกส่งค่าชั่วคราวผ่าน fragment ไม่ใส่เงินเดือนหรือเงินออมใน query string
+  var fromHome = location.hash.indexOf('#start?') === 0;
+  var initial = fromHome ? location.hash.slice(7) : location.search;
+  if (fromHome) history.replaceState(null, '', location.pathname);
+  new URLSearchParams(initial).forEach(function (v, k) { if (Object.prototype.hasOwnProperty.call(fields, k) && v.length < 400) { fromUrl[k] = v; setRaw(k, v); } });
   // ค่าจากลิงก์ที่ไม่มีในตัวเลือก (radio) → กลับค่าเริ่มต้น
   Object.keys(fields).forEach(function (k) { if (fields[k][0].type === 'radio' && !raw(k)) setRaw(k, defaults[k]); fields[k].forEach(pretty); });
   all('.tmore').forEach(function (d) { if (all('[data-k]', d).some(function (el) { return fromUrl[el.dataset.k] != null; })) d.open = true; });
@@ -687,10 +691,10 @@
   var preset = function (q) { filled = null; bankOn = null; hNote = ''; fromUrl = {}; auto = {}; Object.keys(defaults).forEach(function (k) { setRaw(k, defaults[k]); }); new URLSearchParams(q).forEach(function (v, k) { if (fields[k]) { fromUrl[k] = v; setRaw(k, v); fields[k].forEach(pretty); } }); Object.keys(picks).forEach(function (k) { picks[k].draw(); }); weights(); run(); };
   function run() {
     var me = ++seq; slide(); quick(); if ($('custom')) $('custom').hidden = raw('p') !== 'x'; all('[data-cur]').forEach(function (i) { i.textContent = raw('cur') === 'USD' ? '$' : '฿'; });
-    history.replaceState(null, '', location.pathname + query()); out.classList.add('busy'); charts = charts.filter(function (c) { return c.el.isConnected; });
+    if (!fromHome) history.replaceState(null, '', location.pathname + query()); out.classList.add('busy'); charts = charts.filter(function (c) { return c.el.isConnected; });
     var fail = function (e) { if (me !== seq) return; out.classList.remove('busy'); peek(); all('.tcard', out).forEach(function (c) { c.hidden = true; }); say('<p class="terr">' + esc(e && e.message && !/undefined|function|JSON|fetch/i.test(e.message) ? (e.message === 'busy' ? 'เรียกข้อมูลถี่เกินไป รอหนึ่งนาทีแล้วลองใหม่' : e.message === 'down' || e.message === 'none' ? 'ดึงข้อมูลไม่ได้ในตอนนี้ ลองใหม่อีกครั้งในอีกสักครู่' : e.message) : 'คำนวณไม่สำเร็จ ลองเปลี่ยนตัวเลขหรือโหลดหน้าใหม่') + '</p>'); if (window.console) console.warn(e); };
     // ผลที่ช้ากว่าการแก้ครั้งใหม่ต้องไม่ทับ: load() รอเน็ตอยู่ → ตรวจ seq ก่อนวาด
-    var real = load; try { load = function (a, b) { return real(a, b).then(function (x) { if (me !== seq) return new Promise(function () {}); return x; }); }; var p = T[tool](); load = real; Promise.resolve(p).then(function () { if (me === seq) { out.classList.remove('busy'); last = null; slide(); peek(); history.replaceState(null, '', location.pathname + query()); } }, fail); } catch (e) { load = real; fail(e); }
+    var real = load; try { load = function (a, b) { return real(a, b).then(function (x) { if (me !== seq) return new Promise(function () {}); return x; }); }; var p = T[tool](); load = real; Promise.resolve(p).then(function () { if (me === seq) { out.classList.remove('busy'); last = null; slide(); peek(); if (!fromHome) history.replaceState(null, '', location.pathname + query()); } }, fail); } catch (e) { load = real; fail(e); }
   }
   function changed(k) { last = k; clearTimeout(timer); timer = setTimeout(run, 220); }
   all('.tpick').forEach(picker); weights();
