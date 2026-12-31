@@ -110,7 +110,8 @@ header.hdt{background:linear-gradient(120deg,#0c1c39,#153e7e)}
 .focus-links a{border-radius:8px;background:#edf4ff;padding:7px 10px;font-size:14px;text-decoration:none}
 .focus-links a:hover{background:#dfeaff}
 #business{margin-top:34px}
-#business>h2{font-size:22px;margin:0 0 12px;color:#172d50}
+#business>h2{font-size:22px;margin:0;color:#172d50}
+#business>p{margin:2px 0 12px;color:#29446a}
 .biz-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense;gap:10px;align-items:start}
 .biz-grid .gsec{margin:0;background:#fff;border:1px solid #d7e4f8;border-radius:14px;padding:10px 14px;min-width:0;scroll-margin-top:14px}
 .biz-grid .gsec[open]{grid-column:1/-1;border-color:#215bbb}
@@ -156,8 +157,8 @@ function hub(data,vocab,today,esc) {
       <p>ดูหุ้นทั้งหมดในธีมนี้</p><nav class="focus-links" aria-label="กลุ่มธุรกิจในธีม ${esc(shortTitle(g))}">${g.keys.map((k,i)=>`<a href="/tag/${k}">${esc(names[i])}</a>`).join('')}</nav></div>
     </details>`;
   }).join('');
-  return `<section class="focus-wrap" id="focus"><h2>เลือกธีมที่สนใจ</h2>
-    <p>แตะภาพเพื่อดูหุ้นที่ราคาต่ำกว่ามูลค่าประเมินมากที่สุดในธีม</p>
+  return `<section class="focus-wrap" id="focus"><h2>หุ้นคัดมาให้ตามธีม</h2>
+    <p>เลือกหุ้นที่ราคาต่ำกว่ามูลค่าประเมินมากที่สุด ไม่เกิน ${MAX_PICKS} ตัวต่อธีม แตะภาพเพื่อดู</p>
     <div class="focus-grid">${boxes}</div>${rules(today)}</section>
     <script>(function(){
       var themes=[].slice.call(document.querySelectorAll('.focus-box'));

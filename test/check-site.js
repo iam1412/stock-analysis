@@ -74,11 +74,15 @@ function checkSecurityStructure(html, name, isReport) {
     const url = m[1];
     if (!FONT_ALLOW.test(url) && !SITE_ALLOW.test(url)) errors.push(`external resource ไม่อนุญาต: ${url} (อนุญาตเฉพาะ Google Fonts https และโดเมนตัวเอง)`);
   }
-  // <script src=…> อนุญาตเฉพาะ bundle TA ของเราเอง (same-origin, ชื่อไฟล์มี hash) — อย่างอื่นถือเป็นความเสี่ยง supply-chain
-  const TA_SCRIPT_SRC = isReport ? /^\/assets\/ta-[0-9a-f]{8}\.js$/ : /^\/assets\/tools-[0-9a-f]{8}\.js$/;
+  // <script src=…> อนุญาตเฉพาะ bundle ของเราเอง: กราฟ TA, เครื่องมือ และแถบบน head-* (same-origin, ชื่อไฟล์มี hash) — อย่างอื่นถือเป็นความเสี่ยง supply-chain
+  const TA_SCRIPT_SRC = isReport ? /^\/assets\/(ta|head)-[0-9a-f]{8}\.js$/ : /^\/assets\/(tools|head)-[0-9a-f]{8}\.js$/;
   for (const m of html.matchAll(/<script[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
     if (!TA_SCRIPT_SRC.test(m[1])) errors.push(`พบ <script src="${m[1]}"> ที่ไม่อนุญาต (เสี่ยง supply-chain) — ห้าม`);
   }
+
+  // แถบบน (โลโก้ ค้นหา เมนู): ทุกหน้ามีหนึ่งชุดพร้อมสคริปต์ ยกเว้นหน้าแรกที่มีแถบของตัวเอง
+  const bars = (html.match(/<div class="gh-bar/g) || []).length, wantBar = name === 'index.html' ? 0 : 1;
+  if (bars !== wantBar || (html.match(/src="\/assets\/head-/g) || []).length !== wantBar) errors.push(`แถบบนของหน้าไม่ถูกต้อง: พบ ${bars} ชุด ต้องมี ${wantBar}`);
 
   // script parse + referenced ids
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {

@@ -214,7 +214,7 @@ const CSS = `
   .tseg input{position:absolute;opacity:0;pointer-events:none}
   .tseg span{display:block;padding:9px 13px;border:1px solid var(--line-2);border-radius:99px;color:var(--ink-2);cursor:pointer}
   .tseg span:hover{border-color:#8a94a3}
-  .tseg input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
+  .tseg input:checked+span{background:#1557b0;border-color:#1557b0;color:#fff}
   .tseg input:focus-visible+span{outline:2px solid #1557b0;outline-offset:2px}
   .tpick{position:relative}
   .tpick>label{display:block}
@@ -234,7 +234,7 @@ const CSS = `
   .tact{display:flex;flex-wrap:wrap;gap:8px}
   .tact button,.tpre button,.tbtn{font:inherit;font-size:14px;min-height:42px;padding:8px 15px;border:1px solid var(--line-2);border-radius:99px;background:#fff;color:var(--ink);cursor:pointer}
   .tact button:hover,.tpre button:hover,.tbtn:hover{border-color:#8a94a3}
-  .tbtn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .tbtn[aria-pressed=true]{background:#1557b0;border-color:#1557b0;color:#fff}
   #share{background:#1557b0;border-color:#1557b0;color:#fff}
   .tpre{display:flex;flex-wrap:wrap;gap:6px}.tpre span{width:100%;color:var(--ink-2)}
   .tfh{font-size:16px;color:var(--ink)}
@@ -285,7 +285,7 @@ const CSS = `
   .tnav a{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px 6px 10px;border-radius:99px;background:var(--card);box-shadow:var(--shadow);color:var(--ink-2);font-size:14px;text-decoration:none}
   .tnav a:last-child{padding-left:16px;color:#1557b0}
   .tnav a:hover{color:#1557b0}
-  .tnav a[aria-current]{background:var(--ink);color:#fff}
+  .tnav a[aria-current]{background:#1557b0;color:#fff}
   .tnav img{width:28px;height:28px;border-radius:9px;background:#fff}
   .gt{grid-template-areas:"try try" "form out"}
   .ttry{grid-area:try;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
@@ -333,9 +333,9 @@ const CSS = `
   .tbarm{display:none}
   @media(prefers-reduced-motion:reduce){.tcs a{transition:none}.tcs a:hover{transform:none}}
   @media(max-width:960px){.gt{grid-template-columns:minmax(0,1fr);grid-template-areas:"try" "form" "out"}
-    .gt:has(#tbarm.on) .tbarm{position:fixed;z-index:20;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 10px 8px 18px;border:0;border-radius:18px;background:#13151b;color:#fff;font:inherit;box-shadow:0 8px 30px rgba(19,21,27,.35);cursor:pointer}
+    .gt:has(#tbarm.on) .tbarm{position:fixed;z-index:20;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:8px 10px 8px 18px;border:0;border-radius:18px;background:#102545;color:#fff;font:inherit;box-shadow:0 8px 30px rgba(19,21,27,.35);cursor:pointer}
     .tbarm b{font-size:21px;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .tbarm i{flex:none;font-style:normal;font-size:14px;font-weight:600;padding:9px 16px;border-radius:12px;background:#fff;color:#13151b}}
+    .tbarm i{flex:none;font-style:normal;font-size:14px;font-weight:600;padding:9px 16px;border-radius:12px;background:#fff;color:#102545}}
   @media(max-width:720px){
     .ttry{flex-wrap:nowrap;overflow-x:auto;margin-right:-4px;scrollbar-width:none}.ttry>*{flex:none}.ttry::-webkit-scrollbar{display:none}
     .tcs{grid-template-columns:minmax(0,1fr);gap:10px}.tcs a{padding:12px;gap:14px}.tcs i{width:72px;height:72px;border-radius:17px}.tcs img{width:58px;height:58px}.tcs b{font-size:16px}}

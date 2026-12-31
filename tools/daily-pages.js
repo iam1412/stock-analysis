@@ -189,7 +189,7 @@ const CSS = `
   .mtiles a:hover{box-shadow:var(--shadow-lg)}
   .mfil{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;font-size:14px}
   .mfil button,.mbtn{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink-2);cursor:pointer}
-  .mfil button[aria-pressed=true],.mbtn.main{background:var(--ink);color:#fff;box-shadow:none}
+  .mfil button[aria-pressed=true],.mbtn.main{background:#1557b0;color:#fff;box-shadow:none}
   .mbtn.red{color:#b3261e}.mdel{margin-top:14px;padding:14px 16px;border:1px solid #b3261e;border-radius:14px}.mdel b{color:#b3261e}.mdel .mbtn.del{background:#b3261e;border-color:#b3261e;color:#fff}.mbtn:disabled{opacity:.5}
   .mfil a{color:#1557b0;padding:10px 6px}
   .mtw{margin-top:12px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);overflow-x:auto}
@@ -217,7 +217,7 @@ const CSS = `
   .mcard .mcode{margin:2px 0 0;font-family:var(--monoff);font-size:clamp(19px,5vw,26px);font-weight:600;letter-spacing:.03em;color:var(--ink);user-select:all;overflow-wrap:anywhere}
   .mcard form{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.mcard label{display:block;margin-bottom:6px;font-weight:600;color:var(--ink)}
   .mcard input{flex:1 1 230px;min-width:0;max-width:340px;min-height:44px;padding:8px 14px;border:1px solid #8a94a3;border-radius:12px;background:none;font:inherit;font-size:16px;color:var(--ink)}
-  .mmsg{position:fixed;left:50%;bottom:20px;z-index:20;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 20px;border-radius:18px;background:#13151b;box-shadow:var(--shadow-lg);font-size:14.5px;line-height:1.6;color:#fff}.mmsg .mbtn{margin-left:8px;min-height:40px;color:var(--ink)}.mmsg:empty{display:none}
+  .mmsg{position:fixed;left:50%;bottom:20px;z-index:20;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 20px;border-radius:18px;background:#102545;box-shadow:var(--shadow-lg);font-size:14.5px;line-height:1.6;color:#fff}.mmsg .mbtn{margin-left:8px;min-height:40px;color:var(--ink)}.mmsg:empty{display:none}
   .mhit button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:44px;padding:9px 12px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:15px;text-align:left;color:var(--ink-2);cursor:pointer}
   .mhit button:first-child{margin-top:8px}.mhit b{color:var(--ink)}.mhit i{margin-left:auto;flex:none;font-style:normal;font-size:14px;color:#1557b0}.mhit button:hover{background:var(--bg)}.mhit button:disabled{opacity:.6;cursor:default}
   .mtry{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -228,7 +228,7 @@ const CSS = `
     .mtab .num{text-align:left;font-size:14px;line-height:1.45}.mtab td.num::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);white-space:normal}
     .mtab .mst{position:absolute;top:2px;right:6px;width:auto;padding:0}
     .msort thead{display:block}.msort thead tr{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;border-bottom:1px solid var(--line)}.msort th{display:block;flex:none;padding:0;border:0}.msort th:last-child{display:none}
-    .msort th button{display:block;padding:9px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line-2);font-size:14px;color:var(--ink-2)}.msort th[aria-sort] button{background:var(--ink);color:#fff}}
+    .msort th button{display:block;padding:9px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line-2);font-size:14px;color:var(--ink-2)}.msort th[aria-sort] button{background:#1557b0;color:#fff}}
 `;
 
 // ── ปุ่มเก็บในหน้ารายงาน: ใส่ในการ์ดสถิติบนหัว + สคริปต์ของตัวเอง ──

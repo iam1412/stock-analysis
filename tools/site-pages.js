@@ -663,6 +663,7 @@ ${sh.head}
 <style>${PAGE_CSS}${p.style || ''}</style>
 </head>
 <body>
+  ${sh.bar ? sh.bar(p.href) : ''}
   <div class="wrap"><main>
     <header class="hd${p.hdClass ? ' ' + p.hdClass : ''}">
       <nav class="crumb" aria-label="เส้นทาง">${crumbInner(p.trail)}</nav>${p.hd ? '\n      ' + p.hd : ''}
@@ -739,7 +740,7 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
     .slist thead tr::before{content:"เรียงตาม";width:100%;font-size:13px;color:var(--muted)}
     .slist th{display:block;padding:0;border:0}
     .slist th button{display:block;padding:9px 13px;border:1px solid var(--line-2);border-radius:99px;font-size:14px;line-height:1.4;color:var(--ink-2)}
-    .slist th[aria-sort] button{background:var(--ink);color:#fff;border-color:var(--ink)}
+    .slist th[aria-sort] button{background:#1557b0;color:#fff;border-color:#1557b0}
   }
   @media(max-width:360px){.rtab tr{padding:11px 12px}.rtab .num{font-size:13px}}
   @media(max-width:760px){.jump{gap:0 18px}.jump a{padding:10px 0}.gsec h2 a{display:inline-block;padding:6px 0}:where(.doc li)>a:only-child{display:inline-block;padding:6px 0}}
