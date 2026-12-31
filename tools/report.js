@@ -43,6 +43,19 @@ const signed1 = (x) => (x < 0 ? MINUS : '+') + Math.abs(x).toFixed(1);
 const T = (what) => `TODO: ${what}`;
 const rel = (f) => { const r = path.relative(ROOT, f); return r && !r.startsWith('..') ? r : f; };
 
+/** ยอดงบที่ตรงกับงบสกุลท้องถิ่น (financials.json) แต่ใบไม่ได้บอก reportCurrency = หน้าเว็บพิมพ์โซล/ปอนด์เป็นดอลลาร์
+ *  (BAP S/23.0B → "$23.0B" · NWG · ING · NOK เจอ 31 ธ.ค. 69) · hist = แถวของหุ้นใน financials.json · ไม่มีแถว = ไม่ตรวจ */
+function localCurrencyLines(doc, hist) {
+  const f = doc.fundamentals;
+  if (!isObj(f) || !hist || !hist.cur || hist.cur === (f.reportCurrency || doc.currency)) return [];
+  const rows = [hist.ttm, ...(hist.fy || [])].filter(isObj);
+  const fy = isObj(f.fy) ? f.fy : {};
+  return [['revenue', f.revenue, 'rev'], ['netIncome', f.netIncome, 'ni'], ['fcf', f.fcf, 'fcf'], ['fy.revenue', fy.revenue, 'rev'], ['fy.netIncome', fy.netIncome, 'ni']]
+    .filter(([, v, k]) => isNum(v) && v !== 0 && rows.some((r) => isNum(r[k]) && r[k] !== 0 && Math.abs(v / r[k] - 1) < 0.01))
+    .map(([p]) => `✗ [สกุลงบ] fundamentals.${p}: เป็นตัวเลขสกุล ${hist.cur} แต่ใบไม่ได้บอก — ใส่ reportCurrency "${hist.cur}" + fx หรือแปลงเป็น ${doc.currency} ก่อน`);
+}
+const statementsOf = (sym) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'financials.json'), 'utf8'))[sym]; } catch { return null; } };
+
 /** sidecar v1 (Task 6) → draft ใบใหม่ (บริสุทธิ์) — ส่วน mechanical เติมให้ · ช่องดุลพินิจ = "TODO: …" ที่ save/gate ปฏิเสธ (E51)
  *  ไม่มี market (save เติมจาก sidecar) · ไม่มี meta.aiModel (worker รายงานตัวเอง) · ไม่มี themeLegacy (สีจาก seeds.json) */
 function draftFromSidecar(sc, today) {
@@ -279,7 +292,7 @@ function cmdSave(c) {
   const lines = [], warns = [];
   if (c.light) for (const p of lightViolations(before, doc)) lines.push(`✗ [--light] ${p}: อยู่นอก allowlist ของ --light — ใช้ save เต็ม (UPDATE)`);
   const r = CV.checkDoc(doc, { skipSig: true, seeds: seedsOf(c), stage: 'save', today: c.today });
-  lines.push(...errorLines(r.errors));
+  lines.push(...errorLines(r.errors), ...localCurrencyLines(doc, statementsOf(c.sym)));
   if (r.view) {
     const b = P.checkRuleB(doc, r.view);
     for (const x of b.errors) lines.push(`✗ [กติกา B] ${x.path}: "${x.literal}" คือค่าผูกราคา — ใช้ {{${x.token}}}`);
@@ -394,5 +407,5 @@ function run(argv, io) {
   catch (e) { err(`✗ ${String(e.message).split('\n')[0]}`); return e.code === 'REPORT_CHANGED' ? 3 : 1; }
 }
 
-module.exports = { run, draftFromSidecar, diffPaths, lightViolations, errorLines };
+module.exports = { localCurrencyLines, run, draftFromSidecar, diffPaths, lightViolations, errorLines };
 if (require.main === module) process.exitCode = run(process.argv.slice(2));

@@ -24,6 +24,12 @@ const cli = (args, today) => {
     { log: (s) => out.push(String(s)), err: (s) => out.push(String(s)) });
   return { code, out: out.join('\n') };
 };
+{ const h = { cur: 'PEN', ttm: { rev: 22986871000, ni: 7561527000 }, fy: [{ rev: 20699846000, ni: 6925377000 }] };
+  const doc = (f) => ({ currency: 'USD', fundamentals: f });
+  t.eq(RC.localCurrencyLines(doc({ revenue: 22986871000, netIncome: 7561527000, fy: { revenue: 20699846000 } }), h).length, 3, 'BAP: soles printed as dollars → 3 errors');
+  t.eq(RC.localCurrencyLines(doc({ revenue: 22986871000, reportCurrency: 'PEN' }), h), [], 'tagged reportCurrency → passes');
+  t.eq(RC.localCurrencyLines(doc({ revenue: 6690000000 }), h), [], 'converted to USD → passes');
+  t.eq(RC.localCurrencyLines(doc({ revenue: 1 }), undefined), [], 'no statement row → not checked'); }
 const rf = (sym) => path.join(R, sym + '.json');
 const wf = (sym) => path.join(W, sym + '.json');
 const readW = (sym) => JSON.parse(fs.readFileSync(wf(sym), 'utf8'));
