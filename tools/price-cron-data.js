@@ -59,7 +59,7 @@ function finish(job, write, summary) {
   if (job.file) save(job.file, job.rows);
   for (const [market, c] of Object.entries(job.counts)) {
     if (!c.already && (c.received || c.missing.length || c.pending)) {
-      job.state[market] = { date: c.expected, missing: [...c.missing].sort() };
+      job.state[market] = nextState(job.state[market], c);
     }
   }
   if (write && job.includeState && !isDeepStrictEqual(read(STATE, {}), job.state)) save(STATE, job.state);
@@ -71,7 +71,7 @@ function finish(job, write, summary) {
   }
   console.log(lines.join('\n'));
   if (summary) fs.appendFileSync(summary, `\n### Closing price coverage\n${lines.join('\n')}\n`);
-  if (process.env.PRICE_ALARM) fs.writeFileSync(process.env.PRICE_ALARM, outages(job.counts).join(', '));
+  if (process.env.PRICE_ALARM) fs.writeFileSync(process.env.PRICE_ALARM, [...outages(job.counts), ...stuck(job)].join(', '));
   if (process.env.PRICE_MISSING_MARKETS) {
     const missing = job.markets.filter((m) => job.counts[m].missing.length > 0);
     fs.writeFileSync(process.env.PRICE_MISSING_MARKETS, missing.join(' '));
@@ -87,4 +87,13 @@ function badQuote(observed, currency) {
 /** ตลาดที่ขาดราคาเกิน 5% ของหุ้นทั้งหมด = แหล่งล่ม ไม่ใช่หุ้นรายตัว (บริสุทธิ์) */
 const outages = (counts) => Object.entries(counts).filter(([, c]) => c.missing.length > 0.05 * (c.received + c.missing.length + c.excluded)).map(([m, c]) => `${m} ${c.missing.length}`);
 
-module.exports = { badQuote, outages, STATE, start, acquire, closingQuote, finish };
+/** Next saved state of one market. `streak` counts sessions in a row without a closing price; a second pass on the same date does not add. */
+function nextState(prev, c) {
+  const missing = [...c.missing].sort(), same = prev?.date === c.expected, old = prev?.streak || {};
+  const streak = Object.fromEntries(missing.map((s) => [s, same ? old[s] || 1 : (old[s] || (prev?.missing || []).includes(s) ? (old[s] || 1) + 1 : 1)]));
+  return { date: c.expected, missing, ...(missing.length ? { streak } : {}) };
+}
+/** Symbols without a price for exactly 3 sessions, then again every 10: enough to be noticed without a daily alarm. */
+const stuck = (job) => job.markets.filter((m) => !job.counts[m].already).flatMap((m) => Object.entries(job.state[m]?.streak || {}).filter(([, n]) => n === 3 || n % 10 === 0).map(([s, n]) => `${s} (${n} sessions without a price)`));
+
+module.exports = { nextState, stuck, badQuote, outages, STATE, start, acquire, closingQuote, finish };

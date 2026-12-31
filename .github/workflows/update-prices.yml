@@ -54,7 +54,7 @@ jobs:
         if: always() && steps.commit_push.outcome == 'success'
         run: |
           if [[ -s "$RUNNER_TEMP/price-alarm.txt" ]]; then
-            echo "::error::Missing more than 5% of closing prices: $(cat "$RUNNER_TEMP/price-alarm.txt")"
+            echo "::error::Closing prices missing: $(cat "$RUNNER_TEMP/price-alarm.txt")"
             exit 1
           fi
 
@@ -88,3 +88,10 @@ jobs:
           else
             gh issue create --title "$TITLE" --body "$body"
           fi
+
+      - name: Open or close the failure issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash tools/ci-issue.sh "${{ job.status == 'success' && 'ok' || 'fail' }}" price-refresh

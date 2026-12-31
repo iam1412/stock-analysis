@@ -334,10 +334,14 @@ function checkTagPages(DIST) {
   // ---- ธีมที่เลิกใช้: ส่งต่อครบ ปลายทางมีจริง และไม่ทับหน้าที่ยังอยู่ ----
   {
     const rf = path.join(DIST, '_redirects');
-    const rules = new Map((fs.existsSync(rf) ? fs.readFileSync(rf, 'utf8') : '').split('\n').map((l) => l.trim().split(/\s+/)).filter((p) => /^\/tag\//.test(p[0])).map((p) => [p[0].slice(5), p]));
+    const rules = new Map((fs.existsSync(rf) ? fs.readFileSync(rf, 'utf8') : '').split('\n').map((l) => l.trim().split(/\s+/)).filter((p) => /^\/tag\/./.test(p[0])).map((p) => [p[0].slice(5), p]));
     for (const old of Object.keys(vocab.retired || {})) {
       const p = rules.get(old);
       if (!p || p[1] !== '/tag/' + vocab.retired[old] || p[2] !== '301') r.errors.push(`_redirects: ธีมเก่า ${old} ต้องส่งต่อไป /tag/${vocab.retired[old]} แบบ 301`);
+    }
+    for (const parent of ['all', 'tag', 'group', 'knowledge', 'info', 'rank']) {
+      const to = ((fs.existsSync(rf) ? fs.readFileSync(rf, 'utf8') : '').match(new RegExp(`^/${parent} (/\\S+) 301$`, 'm')) || [])[1];
+      if (!to || !fs.existsSync(path.join(DIST, to + '.html'))) r.errors.push(`_redirects: /${parent} ต้องส่งต่อไปหน้าที่มีจริง`);
     }
     for (const [old, p] of rules) {
       if (have.includes(old)) r.errors.push(`_redirects: /tag/${old} ยังมีหน้าจริงอยู่`);

@@ -34,7 +34,7 @@ function renderProse(str, view, opts) {
       if (!f) throw new Error(`token {{${name}}} ไม่รู้จัก (มี: ${Object.keys(TK.TOKENS_V3).join(', ')})`);
       if (mode === 'v2src' && TK.V2_TWIN[name]) { f(view); return `{{rd:${TK.V2_TWIN[name]}}}`; }   // เรียก f ก่อน = token ชี้ค่า null ยัง throw
       return f(view);
-    });
+    }).replace(/(^|[\s(])[–−-](?=−[$฿])/g, '$1');   // ผู้เขียนพิมพ์ขีดลบไว้หน้า token ที่มีเครื่องหมายลบอยู่แล้ว
 }
 
 function sanitizeErrors(str) {

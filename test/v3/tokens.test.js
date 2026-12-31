@@ -16,6 +16,8 @@ t.eq(TK.TOKENS_V3.eps(view), view.cur + RV.fmtPrice(f.eps), '{{eps}} = money(fun
 t.eq(TK.TOKENS_V3.dps(view), view.cur + RV.fmtPrice(f.dps), '{{dps}} = money(fundamentals.dps)');
 t.eq(TK.TOKENS_V3.bvps(view), view.cur + RV.fmtPrice(f.bvps), '{{bvps}} = money(fundamentals.bvps)');
 t.eq(TK.TOKENS_V3.epsFy(view), view.cur + RV.fmtPrice(f.fy.eps), '{{epsFy}} = money(fundamentals.fy.eps)');
+t.eq(P.renderProse('EPS (–{{eps}}) {{eps}}', { ...view, doc: { ...doc, fundamentals: { ...f, eps: -0.76 } } }), `EPS (−${view.cur}0.76) −${view.cur}0.76`, 'negative {{eps}}: one minus sign, before the currency');
+t.eq(P.renderProse('$1–{{eps}}', { ...view, doc: { ...doc, fundamentals: { ...f, eps: -0.76 } } }), `$1–−${view.cur}0.76`, 'a range keeps its dash');
 const vs = (doc.analyst.target - view.fv) / view.fv * 100;
 t.eq(TK.TOKENS_V3['analyst.vsFv'](view), (vs < 0 ? '−' : '+') + Math.abs(vs).toFixed(1) + '%', '{{analyst.vsFv}} = (target − FV)/FV, 1dp, U+2212 for negative');
 t.throws(() => TK.TOKENS_V3.epsFy({ ...view, doc: { ...doc, fundamentals: { ...f, fy: undefined } } }), /epsFy/, 'epsFy without fundamentals.fy → named throw');
