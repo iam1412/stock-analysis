@@ -307,7 +307,12 @@ var q=document.getElementById('lq'),n=document.getElementById('ln'),j=document.q
 var it=gs.map(function(g){return[g,norm(g.querySelector('h2').textContent),[].slice.call(g.querySelectorAll('li')).map(function(l){return[l,norm(l.textContent),' '+(l.getAttribute('data-s')||'').toLowerCase()+' ']})]});
 q.addEventListener('input',function(){var w=norm(q.value),t=q.value.trim().toLowerCase(),c=0;j.hidden=!!w;
 it.forEach(function(g){var k=0,all=!w||g[1].indexOf(w)>=0;g[2].forEach(function(l){var ok=all||l[1].indexOf(w)>=0||l[2].indexOf(' '+t+' ')>=0;l[0].hidden=!ok;if(ok)k++});g[0].hidden=!k;c+=k});
-n.textContent=!w?'':c?'พบ '+c+' ธีม':'ไม่พบธีมนี้ ลองพิมพ์คำที่สั้นลง หรือชื่อย่อหุ้นให้ครบทุกตัวอักษร'})
+var focus=document.getElementById('focus'),hits=0;
+if(focus){focus.querySelectorAll('.focus-box').forEach(function(b){
+var ok=!w||norm(b.dataset.find).indexOf(w)>=0||(' '+b.dataset.symbols.toLowerCase()+' ').indexOf(' '+t+' ')>=0;
+b.hidden=!ok;if(ok)hits++;
+});focus.hidden=!hits}
+n.textContent=!w?'':hits||c?'พบ '+hits+' ธีมลงทุน และ '+c+' กลุ่มธุรกิจ':'ไม่พบธีมนี้ ลองพิมพ์คำที่สั้นลง หรือชื่อย่อหุ้นให้ครบทุกตัวอักษร'})
 })();</script>`;
 
 // ── หน้าอธิบายพื้นฐาน 4 เรื่อง ───────────────────────────────────────
