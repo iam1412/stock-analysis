@@ -165,3 +165,10 @@ body{background:#f1f5fc;color:#102545}
 }
 #reports .grid:not(.is-table) .cm{white-space:normal;flex-wrap:wrap;column-gap:3px}
 #reports .grid:not(.is-table) .cm b{white-space:nowrap}
+#themes .theme-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#themes .theme-tiles a{display:grid;grid-template-rows:68px minmax(44px,auto) auto;justify-items:center;align-items:center;text-align:center;padding:12px 8px;border:1px solid #d2dff4;border-radius:16px;background:var(--tile);color:#102545;text-decoration:none;line-height:1.4;font-size:15px}
+#themes .theme-tiles a:hover{border-color:#215bbb}
+#themes .theme-tiles img{width:96px;height:64px;object-fit:contain;mix-blend-mode:multiply}
+#themes .theme-tiles small{font-size:13px;color:#3b5274}
+@media(max-width:980px){#themes .theme-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){#themes .theme-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}

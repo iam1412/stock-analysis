@@ -2,8 +2,9 @@
 const DP = require('./daily-pages');
 const TP = require('./tool-pages');
 const KN = require('./knowledge');
+const Focus = require('./theme-picks');
 
-module.exports = function homeSections({ esc, reports, focusThemes = [], digest, guides, lists, ranks, search, brand, tags }) {
+module.exports = function homeSections({ esc, reports, focusThemes = [], today, digest, guides, lists, ranks, search, brand, tags }) {
   const count = n => n.toLocaleString('en-US');
   const link = p => `<a href="${p.href}">${esc(p.label)}</a>`;
   const amount = (key, label, example, min = 1) =>
@@ -34,7 +35,7 @@ module.exports = function homeSections({ esc, reports, focusThemes = [], digest,
     <img class="hero-art" src="/static/img/site/home-hero-480-v1.webp" srcset="/static/img/site/home-hero-480-v1.webp 480w, /static/img/site/home-hero-960-v1.webp 960w" sizes="(max-width:759px) 65px, (max-width:1200px) 40vw, 500px" width="480" height="320" fetchpriority="high" alt=""></header>`;
   const more = `<nav class="directory" aria-label="รายชื่อหุ้น">${lists.map(link).join('')}<a href="${tags}">หุ้นตามธีม</a></nav>
     ${focusThemes.length ? `<section id="themes"><div class="section-title"><h2>หุ้นตามธีม</h2><a href="${tags}#focus">ดูทั้ง ${focusThemes.length} ธีม ›</a></div>
-    <nav class="directory" aria-label="เลือกธีมลงทุน">${focusThemes.slice(0,6).map(g=>link({href:tags+'#focus-'+g.id,label:g.title})).join('')}</nav></section>` : ''}
+    ${Focus.tiles(focusThemes.slice(0,6), today, tags, esc)}</section>` : ''}
     <section id="finance"><div class="section-title"><h2>เครื่องมือการเงิน</h2><a href="${TP.HUB.href}">ดูทั้งหมด ${TP.TOOLS.length} รายการ ›</a></div>
     <div class="resources">${featured(TP.TOOLS, ['dca','dividend','retire','tax'], 'tools')}</div></section>
     <section id="read"><div class="section-title"><h2>บทความการลงทุน</h2><a href="${KN.HUB.href}">คลังความรู้ ›</a></div>
