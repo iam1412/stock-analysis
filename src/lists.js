@@ -59,7 +59,14 @@ export class ListStore {
     return this._save({ s, rev: d.rev + 1 });
   }
   // รหัสที่ไม่มีจริงต้องไม่เขียนอะไร (deleteAll/deleteAlarm นับเป็นการเขียน)
-  async wipe() { if (!(await this.st.get('list'))) return; await this.st.deleteAlarm(); await this.st.deleteAll(); }
+  // ลบรายการทั้งหมด เหลือแค่เลขวัน 'gone' จนจบวัน ให้ผู้ถือรหัสเดิมสร้างกลับได้โดยไม่ติดด่านหนึ่ง IP ต่อวัน
+  async wipe() {
+    if (!(await this.st.get('list'))) return;
+    const day = Math.floor(this.now() / DAY);
+    await this.st.deleteAlarm(); await this.st.deleteAll(); await this.st.put('gone', day); await this.st.setAlarm((day + 1) * DAY);
+  }
+  // สร้างกลับด้วยรหัสเดิม · ได้เฉพาะรหัสที่เคยมีจริงและถูกลบวันนี้ (รหัสที่แต่งขึ้นเอง = null ไม่เขียนอะไร)
+  async reuse(s) { return (await this.st.get('gone')) === Math.floor(this.now() / DAY) ? this.create(s) : null; }
   // ใช้เฉพาะ object ชื่อ 'quota' (ชื่อของรหัสเป็น hex 64 ตัว ไม่มีทางชนกัน) · แถวเดียว { day, n, k, ips }
   // หนึ่ง IP สร้างได้วันละรหัส: เก็บ hash ของ IP + เกลือสุ่มประจำวัน (k) ไม่เก็บ IP ตรง ๆ · alarm ลบทั้งแถวเมื่อจบวัน
   // เข้าคิวทีละคำขอ เพราะช่วงรอ digest คำขออื่นแทรกได้ → สองคำขอพร้อมกันจาก IP เดียวจะผ่านทั้งคู่
@@ -80,12 +87,12 @@ export class ListStore {
     const q = await this.st.get('quota');
     if (q) { if (this.now() >= (q.day + 1) * DAY) await this.st.deleteAll(); else await this.st.setAlarm((q.day + 1) * DAY); return; }
     const d = await this.st.get('list'), left = d ? d.at + KEEP_MS - this.now() : 0;
-    if (left > 0) await this.st.setAlarm(d.at + KEEP_MS); else await this.wipe();
+    if (left > 0) await this.st.setAlarm(d.at + KEEP_MS); else await this.st.deleteAll();
   }
 }
 
 // /api/list · open(code) → stub ของรหัสนั้น · deps ฉีดได้เพื่อเทส
-//   POST {s} → สร้างรหัส · GET → อ่าน · PUT {base,s} → เขียน (409 = มีของใหม่กว่า) · DELETE → ลบถาวร
+//   POST {s} → สร้างรหัส (แนบรหัสเดิมที่ลบวันนี้ = ได้รหัสเดิม) · GET → อ่าน · PUT {base,s} → เขียน (409 = มีของใหม่กว่า) · DELETE → ลบถาวร
 export async function handleList(request, { open, limit, limitNew, takeNew, trusted, json, make = newCode }) {
   const m = request.method, out = (o, status = 200) => json(o, { status });
   if (!['GET', 'POST', 'PUT', 'DELETE'].includes(m)) return out({ error: 'method not allowed' }, 405);
@@ -101,6 +108,8 @@ export async function handleList(request, { open, limit, limitNew, takeNew, trus
     body = { s, base: body.base };
   }
   if (m === 'POST') {
+    const old = cleanCode(request.headers.get('x-list-token')), back = old && await (await open(old)).reuse(body.s);
+    if (back) return out({ code: old, ...back }, 201);
     const t = await takeNew(); if (t !== 'ok') return out({ error: t }, 429);
     const code = make(), r = await (await open(code)).create(body.s);
     return r ? out({ code, ...r }, 201) : out({ error: 'retry' }, 503);

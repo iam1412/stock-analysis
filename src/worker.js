@@ -219,6 +219,7 @@ export class Lists extends DurableObject {
   read() { return this.list.read(); }
   write(base, s) { return this.list.write(base, s); }
   wipe() { return this.list.wipe(); }
+  reuse(s) { return this.list.reuse(s); }
   take(ip) { return this.list.take(ip); }
   alarm() { return this.list.alarm(); }
 }
