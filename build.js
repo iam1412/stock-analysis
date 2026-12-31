@@ -1806,7 +1806,7 @@ for (const l of LISTS) writePage({
 });
 // วันนี้มีอะไรเปลี่ยน + หุ้นของฉัน
 if (reports.length) {
-  const E = require('./tools/update-earnings-dates.js').load(), ctx = { prev: require('./tools/price-prev.js').load(), earn: E.d, checked: E.checked, today: nowISO.slice(0, 10) };
+  const E = require('./tools/update-earnings-dates.js').load(), ctx = { prev: require('./tools/price-prev.js').load(), earn: E.d, est: E.tv, checked: E.checked, today: nowISO.slice(0, 10) };
   const p = DP.todayPage(reports, ctx);
   writePage(p); writePage(DP.myPage());
   fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last)));
