@@ -87,11 +87,12 @@ const ldScript = (graph) => `<script type="application/ld+json">${JSON.stringify
 const orgLd = (origin) => ({ '@type': 'Organization', '@id': origin + '/#org', name: BRAND, url: origin + '/', logo: origin + '/static/icon-512.png' });
 // รายการหุ้นในหน้า ตามลำดับที่คนเห็น
 const listLd = (origin, rs) => ({ '@type': 'ItemList', numberOfItems: rs.length, itemListElement: rs.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: origin + symHref(r.symbol), name: stockLabel(r) })) });
+const { sizeOf } = require('./share-cards.js');
 // การ์ดแชร์ของหน้ารวมทุกแบบ (หน้ารายงานมีชุดของตัวเองใน build.js)
 const shareTags = ({ url, title, desc, image }) => [
   '<meta property="og:type" content="website">', `<meta property="og:site_name" content="${BRAND}">`, '<meta property="og:locale" content="th_TH">',
   `<meta property="og:url" content="${escAttr(url)}">`, `<meta property="og:title" content="${escAttr(title)}">`, `<meta property="og:description" content="${escAttr(desc)}">`,
-  `<meta property="og:image" content="${escAttr(image)}">`, '<meta property="og:image:width" content="800">', '<meta property="og:image:height" content="420">',
+  `<meta property="og:image" content="${escAttr(image)}">`, ...sizeOf(image).map((n, i) => `<meta property="og:image:${i ? 'height' : 'width'}" content="${n}">`),
   '<meta name="twitter:card" content="summary_large_image">',
 ].join('\n');
 // trail: [{ label, href }] ตัวสุดท้าย = หน้านี้ (href ของตัวเองด้วย)

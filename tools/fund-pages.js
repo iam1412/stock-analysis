@@ -111,7 +111,7 @@ function fundPage(f, ctx) {
   const near = ctx.near(f);
   const info = [['บริษัทจัดการ', f.amc && 'บลจ. ' + esc(f.amc)], ['ขนาดกองทุน', has(f.size) && big(f.size)], ['ตั้งกองเมื่อ', f.since && thDate(f.since)], ['กองทุนหลัก', f.master && esc(f.master) + (f.mc ? ` (${esc(f.mc)})` : '')], ['ซื้อขั้นต่ำ', c.min && has(c.min[0]) && `${c.min[0].toLocaleString('en-US')} ${c.min[1] === 'THB' || !c.min[1] ? 'บาท' : esc(c.min[1])}`], ['จ่ายปันผล', c.div == null ? null : c.div ? 'จ่าย' : 'ไม่จ่าย']].filter(([, v]) => v);
   return {
-    href: f.href, label: f.a, h1: f.a, title: `${f.a} ผลตอบแทน ค่าธรรมเนียม ความเสี่ยง`, type: 'WebPage', style: CSS, share: HUB, ...ART.headIcon('site', 'funds'), parents: [HUB],
+    href: f.href, label: f.a, h1: f.a, title: `${f.a} ผลตอบแทน ค่าธรรมเนียม ความเสี่ยง`, type: 'WebPage', style: CSS, share: shareOf(f), ...ART.headIcon('site', 'funds'), parents: [HUB],
     desc: clip(`${f.a} กองทุน ${kind}${f.amc ? ' ของ บลจ. ' + f.amc : ''} ${said.join(' ').replace(/<[^>]+>/g, '') || 'ดูนโยบาย ค่าธรรมเนียม และสิ่งที่กองทุนถือ'}`),
     lead: `${esc(f.n || f.e || '')}<span class="ftags">${tag(f).map((x) => `<span>${esc(x)}</span>`).join('')}</span>`,
     body: `    <div class="fkey">${boxes.map(([l, v, s]) => `<div><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`).join('')}</div>
@@ -129,6 +129,8 @@ function fundPage(f, ctx) {
   };
 }
 const x0 = (f) => (abroad(f) ? '/funds/foreign-dividend' : f.t[0] === 'RMF' ? '/funds/rmf' : '/funds/thai-esg');
+// รูปแชร์: กองหุ้นนอกมีรูปของตัวเอง · RMF และ Thai ESG ใช้รูปของหน้ารวมประเภทนั้น
+const shareOf = (f) => { if (!abroad(f)) { const l = LISTS.find((x) => x.href === x0(f)); return { href: l.href, label: l.label }; } const j = JEPQ.test(f.master || ''); return { href: f.href, label: f.a, card: { category: f.t.map((x) => T[x]).join(' / '), manager: f.amc ? 'บลจ. ' + f.amc : '', note: j ? 'ลงทุนใน JEPQ' : '', jepq: j } }; };
 const clip = (s) => (s.length <= 155 ? s : s.slice(0, 154).replace(/\s+\S*$/, '') + '…');
 const NOTE = '<p class="rnote">ข้อมูลมาจากหนังสือชี้ชวนส่วนสรุปรายเดือนและราคาต่อหน่วยที่บริษัทจัดการยื่นไว้ในชุดข้อมูลเปิดของภาครัฐ ตัวเลขหน้านี้อาจช้ากว่าหน้าเว็บของบริษัทจัดการ อ่านวิธีดูแต่ละค่าได้ที่<a href="/knowledge/funds">กองทุนรวมเบื้องต้น</a> ผลตอบแทนในอดีตไม่ได้รับประกันอนาคต ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>';
 
@@ -147,7 +149,7 @@ function hubPage(l, all) {
   const med = (l.pay ? PAYOUT.map((t) => [T[t], (f) => f.main.t === t]) : [['กองดัชนี', (f) => f.idx], ['หุ้นไทย ผู้จัดการเลือกหุ้น', (f) => !f.idx && f.pol === 'หุ้น' && f.at === 'th'], ['หุ้นต่างประเทศ ผู้จัดการเลือกหุ้น', (f) => !f.idx && f.pol === 'หุ้น' && f.at === 'out' && !abroad(f)], ['ตราสารหนี้', (f) => f.pol === 'ตราสารหนี้']]).map(([n, of]) => { const xs = fs.filter(of); return [n, median(xs.map((f) => total(f.main))), xs.length]; }).filter(([, v, n]) => has(v) && n >= 5);
   const n = fs.length.toLocaleString('en-US');
   return {
-    href: l.href, label: l.label, h1: l.h1, title: l.title, style: CSS, ...ART.headIcon('site', 'funds'), ...(l.slug ? { parents: [HUB], share: HUB } : {}),
+    href: l.href, label: l.label, h1: l.h1, title: l.title, style: CSS, ...ART.headIcon('site', 'funds'), ...(l.slug ? { parents: [HUB] } : {}),
     desc: clip(`${l.pay ? 'กองทุนหุ้นต่างประเทศที่จ่ายปันผล ขายคืนอัตโนมัติ หรือเน้นหุ้นปันผล' : l.label} ${n} กอง ค้นหาและเทียบค่าใช้จ่ายที่เก็บจริง ผลตอบแทน 1 3 และ 5 ปี ระดับความเสี่ยง และสิ่งที่กองทุนถือ`),
     lead: `<b>${n}</b>&nbsp;กอง เทียบด้วยข้อเท็จจริง ไม่มีกองแนะนำ`,
     body: `    <nav class="flinks" aria-label="ไปต่อ">${LISTS.filter((x) => x.href !== l.href).map((x) => `<a href="${x.href}">${x.slug ? x.label : 'ดูทุกประเภท'}</a>`).join('')}<a href="/tools/taxfund">ซื้อได้อีกเท่าไร ขายได้เมื่อไร</a><a href="/tools/fundcompare">เทียบกองทุน</a><a href="/tools/stockfund">หุ้น vs กองทุน เลือกอะไรดี</a><a href="/tools/jepq">JEPQ ซื้อเองหรือผ่านกองไทย</a><a href="/knowledge/funds">วิธีอ่านข้อมูลกองทุน</a></nav>

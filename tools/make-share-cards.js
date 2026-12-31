@@ -18,7 +18,16 @@ main{position:absolute;left:44px;top:102px;width:460px;height:254px;display:flex
 .g{color:#425b73;font-size:24px;margin:0 0 16px;line-height:1.5}h1{margin:0;line-height:1.42;white-space:pre}
 .a{position:absolute;right:29px;top:96px;width:224px;height:224px;object-fit:contain;mix-blend-mode:multiply}
 footer{position:absolute;left:44px;right:44px;bottom:37px;border-top:2px solid #d1b473}`;
-const body = (s) => `<header><img src="data:image/svg+xml;base64,${b64('static/icon.svg')}">gaohoon.com</header><main><p class="g">${esc(s.kicker)}</p><h1>${esc(s.title)}</h1></main><img class="a" src="data:image/webp;base64,${b64(`static/img/${s.icon}-v1.webp`)}"><footer></footer>`;
+const card = (s) => `<main class="${s.card.jepq ? 'jepq' : ''}"><header><img src="data:image/svg+xml;base64,${b64('static/icon.svg')}">gaohoon.com</header><section>${s.card.category ? `<div class="tag">${esc(s.card.category)}</div>` : ''}<h1>${esc(s.title)}</h1>${[s.card.manager, s.card.note].filter(Boolean).map((x) => `<p>${esc(x)}</p>`).join('')}</section><footer></footer></main>`;
+const body = (s) => s.card ? card(s) : `<header><img src="data:image/svg+xml;base64,${b64('static/icon.svg')}">gaohoon.com</header><main><p class="g">${esc(s.kicker)}</p><h1>${esc(s.title)}</h1></main><img class="a" src="data:image/webp;base64,${b64(`static/img/${s.icon}-v1.webp`)}"><footer></footer>`;
+// รูปรายกองทุน (แบบจาก Images Mother 1 ม.ค. 2570)
+const CARD_CSS = `${face('latin')}${face('thai')}
+*{box-sizing:border-box}body{margin:0;color:#12243a;font:800 24px/1.5 S,sans-serif}
+main{width:${SC.W}px;height:${SC.H}px;padding:34px 46px 36px;display:flex;flex-direction:column;background:#f9f5eb url(data:image/jpeg;base64,${b64('tools/share-art/fund-bg.jpg')}) center/cover;--a:#425b73;--b:#e5ebef}main.jepq{--a:#12584a;--b:#dceee4}
+header{display:flex;align-items:center;gap:12px;font-size:26px}header img{width:38px;height:38px}
+section{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}section>*{flex-shrink:0}
+.tag{padding:3px 15px 6px;border-radius:8px;background:var(--b);color:var(--a)}h1{margin:4px 0 2px;width:100%;line-height:1.34;white-space:nowrap}p{margin:0;color:var(--a)}footer{height:2px;background:#c2a565}`;
+const CARD_FIT = `(async()=>{const h=document.querySelector('h1'),d=h.parentNode;d.offsetHeight;await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));for(let z=70;z>=26;z--){h.style.fontSize=z+'px';if(h.scrollWidth<=h.clientWidth&&d.scrollHeight<=d.clientHeight){await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return z}}return 0})()`;
 // ชื่อใหญ่ที่สุดเท่าที่ไม่ล้นช่อง 460×195 แล้วรอให้วาดเสร็จสองเฟรมก่อนถ่าย
 const FIT = `(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode()));const h=document.querySelector('h1');for(let z=60;z>=35;z--){h.style.fontSize=z+'px';if(h.scrollWidth<=460&&h.offsetHeight<=195){await document.fonts.ready;await new Promise(d=>requestAnimationFrame(()=>requestAnimationFrame(d)));return z}}return 0})()`;
 
@@ -27,7 +36,7 @@ const FIT = `(async()=>{await document.fonts.ready;await Promise.all([...documen
   const b = cp.spawnSync(process.execPath, ['build.js'], { cwd: ROOT, env: { ...process.env, SHARE_SPECS: list }, stdio: ['ignore', 'ignore', 'inherit'] });
   if (b.status) throw new Error('build ไม่ผ่าน');
   const specs = JSON.parse(fs.readFileSync(list, 'utf8')); fs.mkdirSync(SC.DIR, { recursive: true });
-  const keep = new Set(specs.map((s) => s.file)), todo = specs.filter((s) => process.argv.includes('--all') || !fs.existsSync(path.join(SC.DIR, s.file)));
+  const keep = new Set(specs.map((s) => s.file)), todo = [...new Map(specs.map((s) => [s.file, s])).values()].filter((s) => process.argv.includes('--all') || !fs.existsSync(path.join(SC.DIR, s.file))).sort((a, b) => !!a.card - !!b.card);
   const port = 9300 + Math.floor(Math.random() * 500), ch = cp.spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${tmp}/p`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
   try {
     let up; for (let i = 0; i < 75 && !up; i++) { await new Promise((r) => setTimeout(r, 200)); up = await fetch(`http://127.0.0.1:${port}/json/version`).then((r) => r.ok, () => 0); }
@@ -37,10 +46,11 @@ const FIT = `(async()=>{await document.fonts.ready;await Promise.all([...documen
       let id = 0; const cb = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { cb.get(d.id)(d.result || d); cb.delete(d.id); } };
       const s = (method, params = {}) => new Promise((r, no) => { const k = ++id, tm = setTimeout(() => no(new Error(method + ' ไม่ตอบใน 15 วินาที')), 15000); cb.set(k, (v) => { clearTimeout(tm); r(v); }); ws.send(JSON.stringify({ id: k, method, params })); }), ev = async (e) => (await s('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true })).result?.value;
       await s('Emulation.setDeviceMetricsOverride', { width: SC.W, height: SC.H, deviceScaleFactor: 1, mobile: false });
-      await ev(`document.head.innerHTML=${JSON.stringify(`<style>${CSS}</style>`)};document.documentElement.lang='th'`);
+      let css; const style = async (c) => { if (c !== css) await ev(`document.head.innerHTML=${JSON.stringify(`<style>${css = c}</style>`)};document.documentElement.lang='th'`); };
       for (let x; (x = todo.shift());) {
-        await ev(`document.body.innerHTML=${JSON.stringify(body(x))}`);
-        const z = await ev(FIT); if (!z) throw new Error(`ข้อความล้นรูป: ${x.href}`);
+        if (x.whole) { fs.copyFileSync(path.join(SC.ART, x.whole), path.join(SC.DIR, x.file)); continue; }
+        await style(x.card ? CARD_CSS : CSS); await ev(`document.body.innerHTML=${JSON.stringify(body(x))}`);
+        const z = await ev(x.card ? CARD_FIT : FIT); if (!z) throw new Error(`ข้อความล้นรูป: ${x.href}`);
         let img; for (let quality = 90; quality >= 50; quality -= 5) { img = Buffer.from((await s('Page.captureScreenshot', { format: 'jpeg', quality })).data, 'base64'); if (img.length <= 50e3) break; }
         fs.writeFileSync(path.join(SC.DIR, x.file), img);
         if (x.href === '/') fs.writeFileSync(path.join(ROOT, 'static/og.png'), Buffer.from((await s('Page.captureScreenshot', { format: 'png' })).data, 'base64'));   // รูปสำรอง = หน้าแรก
