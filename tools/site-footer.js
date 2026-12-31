@@ -14,6 +14,7 @@ const GROUPS = [
   { title: 'รายชื่อหุ้น', at: '/all/' },
   { title: 'อันดับหุ้นไทย', at: '/rank/th-' },
   { title: 'อันดับหุ้นสหรัฐ', at: '/rank/us-' },
+  { title: 'กองทุน', at: '/funds', extra: [{ href: '/tools/taxfund', label: 'สิทธิลดหย่อนที่เหลือ' }, { href: '/knowledge/funds', label: 'กองทุนรวมเบื้องต้น' }] },
   { title: 'เครื่องมือ', at: '/tools' },
   { title: 'ความรู้และวิธีคิด', at: '/info/' },
 ];

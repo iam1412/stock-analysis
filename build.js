@@ -33,6 +33,7 @@ const PV = require('./tools/privacy-page.js'); // /info/privacy
 const DP = require('./tools/daily-pages.js'); // /all/my และ /all/today
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const MP = require('./tools/method-page.js');  // หน้า /info/method
+const FP = require('./tools/fund-pages.js');   // กองทุนลดหย่อนภาษี /funds
 const RVW = require('./tools/report-view.js');   // กล่องสรุป ตารางงบ ข้อความอ่านง่าย
 const RM = require('./tools/report-meta.js');   // เจ้าของเดียวของ regex stock-meta/report-data/.px
 const RV = require('./tools/report-values.js');  // ระยะ 2: schema/validator/derive/render ของ report-data.values (v2)
@@ -77,7 +78,7 @@ const ogOf = (r) => (r.og ? SITE_ORIGIN + r.og : OG_IMAGE); // รูปแช�
 const OG_IMAGE = SITE_ORIGIN + '/static/og.png'; // รูปแชร์สำรอง (ขนาดเดียวกับ static/share) · รูปต่อหน้าอยู่ใน tools/share-cards.js
 const SHARE = require('./tools/share-cards.js').picker();
 const iconIn = (hd) => (/\/static\/img\/([a-z]+\/[a-z-]+)-v\d/.exec(hd || '') || [])[1];
-const shareImg = (p) => SITE_ORIGIN + SHARE.pick({ href: p.href, label: p.label, icon: iconIn(p.hd) });
+const shareImg = (p) => SITE_ORIGIN + SHARE.pick({ href: (p.share || p).href, label: (p.share || p).label, icon: iconIn(p.hd) }); // share = ใช้รูปของหน้ารวมแทน (หน้ารายกองทุน)
 // เครดิตโมเดลต่อรายงาน = meta ai-model ของไฟล์นั้นเสมอ (gate E28 บังคับให้มีทุกใบ)
 // ค่านี้เป็น fallback เผื่อไฟล์ไม่มี meta เท่านั้น — ห้ามใส่ชื่อรุ่นเจาะจง เพราะจะกลายเป็นเครดิตผิดรุ่นเงียบ ๆ
 const AI_MODEL = 'Claude (ไม่ระบุรุ่น)';
@@ -898,12 +899,15 @@ const KNOW_REAL = KP.facts(reports.map((r) => { const c = categoryOfSym(r.symbol
 const LEARN_PAGES = LEARN_BASE.map((p) => ({ ...KP.enrichLearn(p, KNOW_REAL), style: MP.CSS + KN.CSS + p.style }));
 const KNOW_PAGES = KN.catPages(KNOW, Object.fromEntries(LEARN_PAGES.map((l) => [l.slug, [{ href: l.href, label: 'อ่านฉบับเต็ม' }, ...RANK_PAGES.filter((r) => r.slug.endsWith('-' + l.rank)).map((r) => ({ href: r.href, label: r.label }))]])), KNOW_REAL);
 const INFO_LINKS = [KN.HUB, ...INFO_PAGES];
+// กองทุน: ไม่มีไฟล์ข้อมูล = ไม่มีหน้าและไม่มีเมนู
+const readJson = (f, d) => { const p = path.join(ROOT, f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d; };
+const FUND_PAGES = FP.pages(readJson('funds.json', []), readJson('funds-nav.json', {}), new Set(reports.filter((r) => (r.metrics || {}).market === 'TH').map((r) => r.symbol)));
 const TAGS_HREF = '/all/tags';
 // หน้ารวมทั้งหมด — ที่มาของเมนูท้ายเว็บและ sitemap
 const HUB_LINKS = [
   ...(reports.length ? [DP.TODAY, DP.MY] : []),
   ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
-  ...RANK_PAGES, TP.HUB, ...INFO_LINKS,
+  ...RANK_PAGES, ...(FUND_PAGES.hubs.length ? FP.LISTS : []), TP.HUB, ...INFO_LINKS,
 ].map(({ href, label }) => ({ href, label }));
 // ท้ายเว็บทุกหน้า: เมนูและข้อความอยู่ใน tools/site-footer.js ที่เดียว
 const FOOT_LINKS = [...HUB_LINKS, ...TP.NAV];
@@ -928,7 +932,7 @@ const sitemapEntries = [
     `<lastmod>${(r.updated || '').slice(0, 10)}</lastmod>` +
     `<changefreq>weekly</changefreq><priority>0.8</priority></url>`
   ),
-  ...[...HUB_LINKS, ...TP.TOOLS, ...LEARN_PAGES, ...KNOW_PAGES].map((l) => `  <url><loc>${SITE_ORIGIN}${l.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
+  ...[...HUB_LINKS, ...TP.TOOLS, ...LEARN_PAGES, ...KNOW_PAGES, ...FUND_PAGES.funds].map((l) => `  <url><loc>${SITE_ORIGIN}${l.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
   ...GROUP_PAGES.map((g) => `  <url><loc>${SITE_ORIGIN}${g.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
   ...tagPageSlugs.filter(tagIndexable).map((s) =>
     `  <url><loc>${SITE_ORIGIN}/tag/${s}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`
@@ -1855,6 +1859,7 @@ for (const l of LISTS) writePage({
   lead: `เรียงตามชื่อย่อ · <b>${l.items.length.toLocaleString('en-US')}</b>&nbsp;รายงาน`,
   body: SP.findBox('ค้นหาในตาราง', 'ชื่อย่อหรือชื่อบริษัท') + '    <p class="rnote">กดชื่อค่าที่หัวตารางเพื่อเรียงลำดับ อ่านความหมายได้ที่ <a href="/info/mos">MOS</a> <a href="/info/pe">P/E</a> และ<a href="/info/dividend-yield">อัตราปันผล</a></p>\n    ' + SP.listTable(l.items) + SP.LIST_JS,
 });
+for (const p of [...FUND_PAGES.hubs, ...FUND_PAGES.funds]) writePage(p);
 // วันนี้มีอะไรเปลี่ยน + หุ้นของฉัน
 if (reports.length) {
   const p = dailyPage;

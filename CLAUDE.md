@@ -26,7 +26,7 @@ dist/                   # ⚠️ build output (gitignore) — ห้ามแก
 
 ## 2. วิเคราะห์หุ้นเดี่ยว (skill `stock-analyzer`)
 
-เมื่อสั่ง "วิเคราะห์ X" / re-analysis / เคลียร์คิว price-flags (controller เรียก skill `stock-controller` §9 ก่อน แล้วต่อหุ้น) → เรียก skill **`stock-analyzer`** แล้ว**ทำตามทุกขั้น** → `npm run verify` ผ่าน <!-- gen:verify-steps -->22<!-- /gen:verify-steps --> ขั้น → **Auto-push** (§5 — controller/session หลักเท่านั้น · worker คืนงานให้ controller push)
+เมื่อสั่ง "วิเคราะห์ X" / re-analysis / เคลียร์คิว price-flags (controller เรียก skill `stock-controller` §9 ก่อน แล้วต่อหุ้น) → เรียก skill **`stock-analyzer`** แล้ว**ทำตามทุกขั้น** → `npm run verify` ผ่าน <!-- gen:verify-steps -->23<!-- /gen:verify-steps --> ขั้น → **Auto-push** (§5 — controller/session หลักเท่านั้น · worker คืนงานให้ controller push)
 
 invariant ที่ห้ามหลุดไม่ว่ากรณีใด:
 - **cross-source verify ราคา+EPS ≥2 แหล่งก่อนเขียนตัวเลข** — ราคาต่าง >5% / EPS ขัดกัน → หยุด อย่าเผยแพร่ คงใบเดิมแล้วหาแหล่งที่สามผ่าน Bot Search (gate ตรวจความจริงไม่ได้)
@@ -69,7 +69,7 @@ invariant ที่ห้ามหลุดไม่ว่ากรณีใด:
 (commit **ก่อน** pull --rebase เสมอ ไม่งั้น rebase error "Please commit or stash")
 
 ```bash
-npm run verify                     # 0. quality gate <!-- gen:verify-steps -->22<!-- /gen:verify-steps --> ขั้น — error = ห้าม push
+npm run verify                     # 0. quality gate <!-- gen:verify-steps -->23<!-- /gen:verify-steps --> ขั้น — error = ห้าม push
 git add -A                         # 1.
 git commit -m "<message>"          # 2.
 git pull --rebase origin main      # 3. sync
@@ -104,8 +104,8 @@ Co-Authored-By: <ป้าย ai-model ในใบ> <noreply@anthropic.com>
 
 ## 8. Quality gate — ก่อนเผยแพร่ (`npm run verify`)
 
-<!-- gen:verify-steps -->22<!-- /gen:verify-steps --> ขั้น ต้องผ่านทั้งหมดก่อน push (pre-push hook บังคับซ้ำ) · ตรวจย่อในเครื่องได้ด้วย `verify:cron` <!-- gen:verify-cron-steps -->6<!-- /gen:verify-cron-steps --> ขั้น (<!-- gen:verify-cron-chain -->`check-reports` → `check-v3` → `build` → `build-test` → `engine-exec` → `check-site`<!-- /gen:verify-cron-chain -->) เพราะ unit test ของเครื่องมือล้ม ≠ ราคาพัง: · GitHub Actions และ Cloudflare Builds ตรวจเต็มก่อนเผยแพร่
-<!-- gen:verify-chain -->`update-prices-test` → `dead-ticker-test` → `tag-apply-test` → `queue-test` → `docs-test` → `prep-stock-test` → `tags-test` → `report-values-test` → `v3-test` → `v2-path-test` → `check-reports` → `check-v3` → `self-test` → `ohlc-test` → `ta-engine-test` → `tools-test` → `daily-test` → `build` → `build-test` → `engine-exec` → `skeleton-test` → `check-site`<!-- /gen:verify-chain --> (check-reports = <!-- gen:counts -->48 error + 21 warning<!-- /gen:counts -->)
+<!-- gen:verify-steps -->23<!-- /gen:verify-steps --> ขั้น ต้องผ่านทั้งหมดก่อน push (pre-push hook บังคับซ้ำ) · ตรวจย่อในเครื่องได้ด้วย `verify:cron` <!-- gen:verify-cron-steps -->6<!-- /gen:verify-cron-steps --> ขั้น (<!-- gen:verify-cron-chain -->`check-reports` → `check-v3` → `build` → `build-test` → `engine-exec` → `check-site`<!-- /gen:verify-cron-chain -->) เพราะ unit test ของเครื่องมือล้ม ≠ ราคาพัง: · GitHub Actions และ Cloudflare Builds ตรวจเต็มก่อนเผยแพร่
+<!-- gen:verify-chain -->`update-prices-test` → `dead-ticker-test` → `tag-apply-test` → `queue-test` → `docs-test` → `prep-stock-test` → `tags-test` → `report-values-test` → `v3-test` → `v2-path-test` → `check-reports` → `check-v3` → `self-test` → `ohlc-test` → `ta-engine-test` → `tools-test` → `daily-test` → `funds-test` → `build` → `build-test` → `engine-exec` → `skeleton-test` → `check-site`<!-- /gen:verify-chain --> (check-reports = <!-- gen:counts -->48 error + 21 warning<!-- /gen:counts -->)
 
 > ตัวเลข/ลำดับขั้นในบล็อกนี้ generate ด้วย `node tools/gen-docs.js` จาก `package.json` + `CHECKS` — แก้มือแล้วจะถูกเขียนทับ (`--check` ฟ้องใน gate) · ที่มาของการเอา `self-test`/`docs-test` เข้า gate → `docs/decisions.md` §8
 
@@ -140,6 +140,7 @@ Co-Authored-By: <ป้าย ai-model ในใบ> <noreply@anthropic.com>
 - **view/vote counters** = Worker + Durable Object (`src/worker.js`) inject ตอน build เฉพาะ `dist/` → **`docs/counters.md`** + `DEPLOY.md`
 - **กราฟ TA (TradingView-style)** = Worker route `/api/ohlc` proxy Yahoo + client engine (`_template/ta-engine.js`/`ta-chart.js`) + bundle inject ตอน build เฉพาะ `dist/` → **`docs/ta-chart.md`**
 - **เครื่องมือทางการเงิน `/tools/*`** = `tools/tool-pages.js` + `_template/tools/` + Worker route `/api/hist` → **`docs/tools.md`**
+- **กองทุนลดหย่อนภาษี `/funds/*`** = `funds.json` + `funds-nav.json` จาก `tools/fetch-funds.js` → `tools/fund-pages.js` → **`docs/funds.md`**
 - **ท้ายเว็บทุกหน้า (เมนู + ข้อความ)** = `tools/site-footer.js` ที่เดียว · หน้ารวมใหม่เข้าเมนูเองตามที่อยู่ · ข้อความสองบรรทัดเจ้าของกำหนด ห้ามแต่งเพิ่ม · check-site ตรวจว่าทุกหน้ามีหนึ่งชุด
 - **รูปตอนแชร์ลิงก์** (ทุกหน้ายกเว้นรายงานหุ้น) = คำและไอคอนใน `tools/share-cards.js` → `npm run share-cards` (ต้องมี Chrome) แล้ว commit `static/share/` · หน้าใหม่ที่ยังไม่มีรูปใช้รูปหน้าแรกแทน และ build เตือน · ห้ามใส่ตัวเลขที่ขยับ
 - **หุ้นของฉัน + วันนี้มีอะไรเปลี่ยน** = `tools/daily-pages.js` + `src/lists.js` (Durable Object `Lists`) · ⚠️ ห้ามลบ class หรือ migration `v2` เพราะรายการของผู้ใช้จะหายถาวร → **`docs/my-list.md`** · เก็บข้อมูลผู้อ่านเพิ่ม ใส่คุกกี้ ตัววัดผล หรือโฆษณา = แก้ `tools/privacy-page.js` ในงานเดียวกัน
