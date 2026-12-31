@@ -10,11 +10,11 @@
  * ★ ประเภทกอง (RMF/TESG/TESGX) อ่านจากรหัสใน specifications ราย share class · ไม่ดูจากชื่อกอง
  *   (ช่อง fund_class_tax_incentive_type และ fund_class_aimc_group_desc ในโปรไฟล์ว่างเป็นส่วนใหญ่)
  * ★ ผลตอบแทนเกิน 1 ปีเป็นค่าเฉลี่ยต่อปี — ตรวจกับ NAV จริงแล้ว (K-SELECTRMF, K-VIETNAMRMF · 1 ม.ค. 70)
- * โควตา 5,000 คำขอต่อ 300 วินาที เราเว้น 80 ms ต่อคำขอ (ไม่เกิน 3,750) · 421/429 → รอตาม Retry-After
+ * เอกสารบอกโควตา 5,000 คำขอต่อ 300 วินาที แต่ใช้จริงโดน 429 ที่คำขอที่ 3,001 (1 ม.ค. 70) เราเว้น 110 ms ต่อคำขอ (ไม่เกิน 2,727) · 421/429 → ทุก worker หยุดรอตาม Retry-After
  */
 const fs = require('node:fs'), path = require('node:path');
 const ROOT = path.join(__dirname, '..'), FUNDS = path.join(ROOT, 'funds.json'), NAV = path.join(ROOT, 'funds-nav.json');
-const API = 'https://api.sec.or.th/v2/fund/', GAP = 80, WORKERS = 6, KEEP = 0.9;
+const API = 'https://api.sec.or.th/v2/fund/', GAP = 110, WORKERS = 6, KEEP = 0.9;
 const TYPES = ['RMF', 'TESG', 'TESGX'];
 // กองหุ้นต่างประเทศที่คนทั่วไปซื้อได้: DIV จ่ายปันผล · RED ขายคืนอัตโนมัติ · HD ชื่อกองหรือกองหลักเน้นหุ้นปันผล แต่หน่วยนี้ไม่จ่ายปันผล (docs/funds.md)
 const PAYOUT = ['DIV', 'RED', 'HD'], NOT_RETAIL = /สถาบัน|กลุ่ม|พิเศษ|เฉพาะ|ประกัน|สำรองเลี้ยงชีพ|พนักงาน/, YIELD = /ปันผล|dividend|income|อินคัม/i;
@@ -131,20 +131,22 @@ const dump = (fs_) => '[\n' + fs_.map((f) => JSON.stringify(f)).join(',\n') + '\
 const dumpNav = (o) => '{\n' + Object.keys(o).sort().map((k) => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',\n') + '\n}\n';
 
 function client(key, { fetch: f = fetch, wait = sleep, gap = GAP } = {}) {
-  let next = 0; const st = { calls: 0 };
+  let next = 0; const st = { calls: 0, limited: 0 };
   const hide = (s) => String(s).split(key).join('[key]').slice(0, 200);
   async function get(p) {
     let why = '';
-    for (let t = 0; t < 5; t++) {
+    for (let t = 0, busy = 0; t < 5 && busy < 12; t++) {
       const now = Date.now(), at = Math.max(now, next); next = at + gap; await wait(at - now); st.calls++;
       let r; try { r = await f(API + p, { headers: { 'Ocp-Apim-Subscription-Key': key, accept: 'application/json' }, signal: AbortSignal.timeout(40e3) }); if (r.ok && r.status !== 204) return await r.json(); } catch (e) { why = e.name; await wait(2000 * (t + 1)); continue; }
       if (r.status === 204) return { items: [] };
       why = 'HTTP ' + r.status;
-      if (r.status === 421 || r.status === 429) { await wait(Math.min(300, +r.headers.get('retry-after') || 30) * 1000); continue; }
+      if (r.status === 421 || r.status === 429) { // หยุดทุก worker พร้อมกัน (เลื่อนคิวกลาง) ไม่ใช่แค่คำขอนี้ และไม่นับเป็นครั้งที่ล้มเหลว
+        const ra = +r.headers.get('retry-after') || 0, sec = Math.min(300, Math.max(ra || 30, 10 * busy++)); t--; st.limited++; next = Math.max(next, Date.now() + sec * 1000);
+        if (busy === 1) console.error(`limited: ${why} at call ${st.calls}, retry-after ${ra}, pause ${sec}s`); continue; }
       if (r.status >= 500) { await wait(3000 * (t + 1)); continue; }
       throw new Error(`${why} ${p.split('?')[0]} ${hide(await r.text())}`);
     }
-    throw new Error(`${why} ${p.split('?')[0]} after 5 tries`);
+    throw new Error(`${why} ${p.split('?')[0]} gave up`);
   }
   async function all(p) {
     const out = [], seen = new Set(); let c = '';
@@ -179,7 +181,7 @@ async function main() {
   const bad = guard(next, onlyNav ? null : prev, navs); if (jepq && jepq.funds.length < JSON.parse(fs.readFileSync(JEPQ, 'utf8')).funds.length * KEEP) bad.push(`jepq funds dropped to ${jepq.funds.length}`); if (bad.length) throw new Error('not saved: ' + bad.join('; '));
   if (!onlyNav) { fs.writeFileSync(FUNDS, dump(next)); fs.writeFileSync(JEPQ, dumpJepq(jepq)); }
   fs.writeFileSync(NAV, dumpNav(navs));
-  console.log(`funds ${next.length} · nav ${Object.keys(navs).length} · calls ${api.st.calls}`);
+  console.log(`funds ${next.length} · nav ${Object.keys(navs).length} · calls ${api.st.calls} · limited ${api.st.limited}`);
 }
 module.exports = { payoutOf, paidOf, opened, PAYOUT, jepqOf, dumpJepq, compact, navOf, guard, dump, dumpNav, client, slugOf, amcOf, num, text, TYPES };
 if (require.main === module) main().catch((e) => { console.error('fetch-funds: ' + e.message); process.exit(1); });
