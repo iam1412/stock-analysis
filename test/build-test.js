@@ -680,10 +680,13 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
 
 // ── รูปแชร์ต่อหุ้น + วันที่เผยแพร่ครั้งแรก ──
 {
-  const { ogImage, hasCategory } = require('../tools/og-image.js'), zlib = require('zlib');
-  const p = ogImage({ symbol: 'Q-CON', market: 'TH', category: 'ai-chips', color: '#112233' });
-  const at = p.indexOf('IDAT'), raw = zlib.inflateSync(p.subarray(at + 4, at + 4 + p.readUInt32BE(at - 4)));
-  ok(p.readUInt32BE(16) === 1200 && p.readUInt32BE(20) === 630 && raw.length === 601 * 630 && p.subarray(p.indexOf('PLTE') + 4).readUIntBE(0, 3) === 0x112233, 'ogImage: PNG 1200×630 ครบทุกแถว สีพื้นตามหุ้น');
+  const { ogImage, hasCategory } = require('../tools/og-image.js'), J = require('../tools/jpeg-lite.js');
+  const p = ogImage({ symbol: 'Q-CON', market: 'TH', category: 'ai-chips' }), sof = p.indexOf(Buffer.from([0xff, 0xc0])), body = p.subarray(p.indexOf(Buffer.from([0xff, 0xda])) + 14, -2);
+  let rst = 0, bad = 0; for (let i = 0; i < body.length - 1; i++) if (body[i] === 255 && body[i + 1]) { if (body[i + 1] !== 0xd0 + (rst & 7)) bad++; rst++; }
+  ok(p.readUInt16BE(0) === 0xffd8 && p.readUInt16BE(p.length - 2) === 0xffd9 && p.readUInt16BE(sof + 5) === 420 && p.readUInt16BE(sof + 7) === 800 && rst === 26 && !bad && p.length < 90e3, 'ogImage: JPEG 800×420 ครบ 27 แถว ไม่เกิน 90 KB');
+  ok(!p.equals(ogImage({ symbol: 'Q-CON', market: 'TH', category: 'oil-gas' })) && !p.equals(ogImage({ symbol: 'Q-CON', market: 'US', category: 'ai-chips' })) && p.equals(ogImage({ symbol: 'Q-CON', market: 'TH', category: 'ai-chips' })) && ogImage({ symbol: 'F', market: 'US', category: 'ไม่มี' }) !== null, 'ogImage: ฉากตามหมวด ข้อความตามตลาด ผลเหมือนเดิมทุกครั้ง ไม่มีหมวด = ฉากกลาง');
+  const q = J.quant(74), px = Float64Array.from({ length: 64 }, (_, i) => ((i & 7) * 9 + (i >> 3) * 5) - 60), co = new Int16Array(64), back = new Float64Array(64); J.fdct(px, q[0], co, 0); J.idct(co, 0, q[0], back);
+  ok(Math.max(...px.map((v, i) => Math.abs(v - back[i]))) < 8, 'jpeg-lite: แปลงไปกลับแล้วใกล้ค่าเดิม');
   ok(ogImage({ symbol: 'ก', market: 'TH' }) === null && ogImage({ symbol: 'ABCDEFGHIJ', market: null }) !== null, 'ogImage: อักษรที่ไม่มีแบบ = null · ชื่อยาวย่อให้พอดี');
   const miss = require('../tags-vocab.json').categories.filter((c) => !hasCategory(c.slug)).map((c) => c.slug);
   ok(!miss.length, `ogImage: มีป้ายครบทุกหมวด${miss.length ? ' — ขาด ' + miss.join(', ') + ' รัน node tools/make-og-atlas.js' : ''}`);

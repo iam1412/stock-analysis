@@ -524,8 +524,8 @@ function injectShareMeta(html, r) {
     `<meta property="og:description" content="${escAttr(desc)}">`,
     `<meta property="og:url" content="${escAttr(cleanUrl)}">`,
     `<meta property="og:image" content="${escAttr(ogOf(r))}">`,
-    `<meta property="og:image:width" content="1200">`,
-    `<meta property="og:image:height" content="630">`,
+    `<meta property="og:image:width" content="${OGI.W}">`,
+    `<meta property="og:image:height" content="${OGI.H}">`,
     `<meta property="og:image:alt" content="${escAttr(r.symbol)} — ${SP.BRAND}">`,
     ...(r.published ? [`<meta property="article:published_time" content="${escAttr(r.published)}">`] : []),
     `<meta property="article:modified_time" content="${escAttr(r.updated)}">`,
@@ -781,7 +781,7 @@ const taSrc = ['vendor/lightweight-charts.standalone.production.js', 'ta-engine.
   .map((f) => fs.readFileSync(path.join(ROOT, '_template', f), 'utf8')).join('\n;\n');
 const taHash = crypto.createHash('sha256').update(taSrc).digest('hex').slice(0, 8);
 const TA_ASSET = `assets/ta-${taHash}.js`;
-for (const d of ['assets', 'og', 'data']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
+for (const d of ['assets', `og/${OGI.GEN}`, 'data']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'assets', `ta-${taHash}.js`), taSrc);
 // หน้าเครื่องมือ /tools/* ใช้ bundle ของตัวเอง ไม่แตะไฟล์กราฟของรายงาน
 const toolSrc = ['engine.js', 'ui.js'].map((f) => fs.readFileSync(path.join(ROOT, '_template', 'tools', f), 'utf8')).join('\n;\n');
@@ -824,8 +824,8 @@ if (fs.existsSync(REPORTS_DIR)) {
     rec.accent = bt.effectiveHex(_th.accent, '#ffffff');
     rec.accentDark = bt.effectiveHex(_th.accentDark, '#ffffff');
     const ogCat = tagLib.categoryOf(TAG_DATA.tags[symbol], TAG_VOCAB);
-    const png = OGI.ogImage({ symbol, market: rec.metrics && rec.metrics.market, category: ogCat && ogCat.slug, color: rec.accentDark });
-    if (png) { rec.og = '/og/' + encodeURIComponent(symbol) + '.png'; fs.writeFileSync(path.join(OUT, 'og', symbol + '.png'), png); }
+    const img = OGI.ogImage({ symbol, market: rec.metrics && rec.metrics.market, category: ogCat && ogCat.slug });
+    if (img) { rec.og = `/og/${OGI.GEN}/${encodeURIComponent(symbol)}.jpg`; fs.writeFileSync(path.join(OUT, 'og', String(OGI.GEN), symbol + '.jpg'), img); }
     // expandReport: source แบบ template (content-only) → inject โครงที่ใช้ร่วม ; source เก่า → identity (ไม่เปลี่ยน)
     // injectTA ครอบผลลัพธ์สุดท้าย เพิ่ม __TA_CFG__ + ตัวโหลด /assets/ta-*.js เฉพาะใน dist (เหมือน decorateReport)
     fs.writeFileSync(path.join(OUT, file), injectTA(decorateReport(deal ? DN.clearMeta(expandReport(DN.applyDeal(content, deal, symbol)), symbol) : expandReport(content), rec), symbol, rd, meta, TA_ASSET, !!deal)); // hash อิงต้นฉบับ, share meta+footer+ตัวนับ+TA ใส่เฉพาะใน dist
