@@ -453,6 +453,13 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const fs = require('fs'), path = require('path');
   const idxPath = path.join(__dirname, '..', 'dist', 'index.html');
   const indexHtml = fs.existsSync(idxPath) ? fs.readFileSync(idxPath, 'utf8') : '';
+  const html = indexHtml.split('<body>')[1].split('</main>')[0];
+  ok((html.match(/<h1>/g) || []).length === 1 && ['reports','finance','read'].every(id => html.includes('id="' + id + '"')), 'หน้าแรกมี H1 เดียวและส่วนรายงาน เครื่องมือ บทความใน HTML');
+  ok(['/tools/dca', '/knowledge/statements', '/all/th', '/all/us'].every(h => html.includes('href="' + h + '"')), 'ลิงก์เนื้อหาหลักอ่านได้โดยไม่ต้องรัน JS');
+  const graph = JSON.parse(indexHtml.match(/<script type="application\/ld\+json">([^<]+)</)[1])['@graph'];
+  const firstPage = Array.from(html.matchAll(/<a class="card"[^>]+href="([^"]+)"/g), m => m[1]);
+  const items = graph.find(x => x['@type'] === 'CollectionPage').mainEntity.itemListElement;
+  ok(firstPage.length && firstPage.join() === items.map(x => new URL(x.url).pathname).join(), 'ItemList ตรงกับรายงานที่แสดงจริงและลำดับหน้าแรก');
   ok(indexHtml.includes('function filterQueryString(currentSearch, tag, market)'),
      'dist/index.html: มีฟังก์ชัน filterQueryString ฝังอยู่ในสคริปต์หน้า index (ต้องรัน `node build.js` ก่อน)');
   ok(indexHtml.includes('filterQueryString(location.search, tag, market)'),
