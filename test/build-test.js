@@ -797,4 +797,20 @@ if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด
   ok(!big.length && fs.statSync(path.join(__dirname, '../static/og.png')).size < 200e3, 'share-cards: รูปแชร์ไม่เกิน 80 KB และรูปสำรองไม่เกิน 200 KB', big.join(' '));
 }
 
+{
+  const F = require('../tools/theme-picks');
+  const base = { symbol:'T', priceDate:'2026-12-24', analysisDate:'2026-10-02',
+    metrics:{market:'TH',mos:10,roe:10,pe:8}, quote:{price:90,fairValue:100,currency:'THB'} };
+  const run = rows => F.screen(rows,'2026-12-31');
+  ok(run([base]).length === 1, 'theme picks: inclusive boundaries');
+  const invalid = [{deal:true},{priceDate:'2026-12-23'},{priceDate:'2027-01-01'},
+    {analysisDate:'2026-10-01'},{analysisDate:'2026-11-31'},{analysisDate:null},
+    {quote:{...base.quote,currency:'USD'}},{quote:{...base.quote,price:120}},
+    ...[{mos:9.99},{roe:9.99},{pe:0},{pe:-2},{roe:null},{mos:NaN}].map(m=>({metrics:{...base.metrics,...m}}))];
+  ok(!run(invalid.map(x=>({...base,...x}))).length,'theme picks: exclude stale, missing, inconsistent or ineligible data');
+  const better = {...base,symbol:'X',metrics:{...base.metrics,mos:15},quote:{...base.quote,price:85}};
+  ok(run([base,better])[0] === better, 'theme picks: high MOS first');
+  const groups = F.collections(new Set(F.groups.flatMap(g=>g.keys)),()=>['T'],()=>base);
+  ok(groups.length>=7 && groups.every(g=>g.rows.length===1) && new Set(groups.map(g=>g.id)).size===groups.length,'theme picks: unique anchors and unique members');
+}
 console.log('\n✅ build.js เครดิตโมเดล + freshHash ถูกต้อง\n'); process.exit(0);

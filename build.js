@@ -1685,8 +1685,10 @@ ${SF.CSS}
 const E = require('./tools/update-earnings-dates.js').load();
 const ctx = { prev: require('./tools/price-prev.js').load(), earn: E.d, est: E.tv, checked: E.checked, today: nowISO.slice(0, 10) };
 const dailyPage = reports.length ? DP.todayPage(reports, ctx) : null;
+const Focus = require('./tools/theme-picks');
+const focusThemes = Focus.collections(TAG_VOCAB.bySlug, liveMembersOf, s => bySymbol.get(s));
 const home = require('./tools/home-sections')({
-  esc, reports, digest: dailyPage && dailyPage.digest, guides: KNOW.guides, lists: LISTS,
+  esc, reports, focusThemes, digest: dailyPage && dailyPage.digest, guides: KNOW.guides, lists: LISTS,
   ranks: RANK_PAGES, search: searchBox, brand: SP.BRAND, tags: TAGS_HREF,
 });
 const HOME_TITLE = `วิเคราะห์หุ้นไทยและหุ้นสหรัฐ มูลค่าเหมาะสมและปันผล | ${SP.BRAND}`;
@@ -1792,7 +1794,7 @@ ${SP.shareTags({ url, title: pageTitle, desc: metaDesc, image: shareImg({ href: 
 ${SP.ldScript([SP.orgLd(SITE_ORIGIN), SP.crumbLd(SITE_ORIGIN, trail), { '@type': 'CollectionPage', '@id': url, url, name: `หุ้นกลุ่ม ${ent.label}`, description: metaDesc, inLanguage: 'th', publisher: { '@id': SITE_ORIGIN + '/#org' }, mainEntity: SP.listLd(SITE_ORIGIN, syms.slice().sort((a, b) => idxOf.get(a) - idxOf.get(b)).map((x) => bySymbol.get(x))) }])}
 ${FONT_LINKS}
 ${INDEX_STYLE}
-<style>${ART.HEAD_CSS}</style>
+<style>${ART.HEAD_CSS}${Focus.css}</style>
 </head>
 <body>
   <div class="wrap"><main>
@@ -1802,6 +1804,7 @@ ${INDEX_STYLE}
       <p class="lead">${esc(desc)} · <b>${syms.length}</b>&nbsp;รายงาน</p>
     </header>
     ${SP.tagSummaryHtml(members)}
+    ${Focus.section(members, ctx.today, esc)}
     <div class="grid">
 ${cardsHtml}
     </div>
@@ -1849,9 +1852,11 @@ const themeList = (slugs) => `    <ul class="tlist">\n${slugs.slice().sort((a, b
 const TAGS_CRUMB = { label: 'ธีมหุ้นทั้งหมด', href: TAGS_HREF };
 if (tagPageSlugs.length) writePage({
   href: TAGS_HREF, label: TAGS_CRUMB.label, ...ART.headIcon('site', 'start-group'), title: GROUP_PAGES.length ? `ธีมหุ้นทั้งหมด ${tagPageSlugs.length} กลุ่ม ใน ${GROUP_PAGES.length} หมวดธุรกิจ` : `ธีมหุ้นทั้งหมด ${tagPageSlugs.length} กลุ่ม แยกตามธุรกิจ`, h1: 'ธีมหุ้นทั้งหมด',
-  desc: `รวมธีมหุ้น ${tagPageSlugs.length} กลุ่ม แยกตามธุรกิจ ทั้งหุ้นไทยและหุ้นสหรัฐ เลือกกลุ่มที่สนใจเพื่อเทียบ P/E ปันผล และ MOS ของหุ้นในกลุ่ม`,
+  desc: `สำรวจ ${focusThemes.length} ธีมลงทุนและ ${tagPageSlugs.length} กลุ่มธุรกิจในไทยและสหรัฐ พร้อมหุ้นคัดกรองตาม MOS, ROE และ P/E ตั้งแต่ AI ถึงสุขภาพและยา`,
   lead: `<b>${tagPageSlugs.length}</b>&nbsp;กลุ่ม` + (GROUP_PAGES.length ? ` ใน <b>${GROUP_PAGES.length}</b>&nbsp;หมวดธุรกิจ` : ' เรียงตามจำนวนรายงาน'),
-  body: SP.findBox('ค้นหาธีม', 'ชื่อธีม ธุรกิจ หรือชื่อย่อหุ้น เช่น โรงพยาบาล, PTT') + (GROUPS.length ? `    <nav class="jump" aria-label="ไปที่หมวด">${GROUPS.filter((g) => g.themes.length).map((g) => `<a href="#${g.slug}">${ART.icon('cat', g.slug, 24)}${esc(g.label)}</a>`).join('')}</nav>\n` : '') + (GROUPS.length ? GROUPS.filter((g) => g.themes.length).map((g) => `    <section class="gsec" id="${g.slug}"><h2 class="hi"><span class="aic">${ART.icon('cat', g.slug, 36)}</span><span>${g.syms.length ? `<a href="${g.href}">${esc(g.label)}</a> <small>${g.syms.length} ตัว</small>` : esc(g.label)}</span></h2><p>${esc(g.desc)}</p>\n${themeList(g.themes)}</section>`).join('\n') : themeList(tagPageSlugs)) + (GROUPS.length ? SP.THEME_JS : ''),
+  style: Focus.css,
+  body: SP.findBox('ค้นหาธีม', 'ชื่อธีม ธุรกิจ หรือชื่อย่อหุ้น เช่น AI, โรงพยาบาล, PTT') +
+    Focus.hub(focusThemes, TAG_VOCAB.bySlug, ctx.today, esc) + (GROUPS.length ? `    <nav class="jump" aria-label="ไปที่หมวด">${GROUPS.filter((g) => g.themes.length).map((g) => `<a href="#${g.slug}">${ART.icon('cat', g.slug, 24)}${esc(g.label)}</a>`).join('')}</nav>\n` : '') + (GROUPS.length ? GROUPS.filter((g) => g.themes.length).map((g) => `    <section class="gsec" id="${g.slug}"><h2 class="hi"><span class="aic">${ART.icon('cat', g.slug, 36)}</span><span>${g.syms.length ? `<a href="${g.href}">${esc(g.label)}</a> <small>${g.syms.length} ตัว</small>` : esc(g.label)}</span></h2><p>${esc(g.desc)}</p>\n${themeList(g.themes)}</section>`).join('\n') : themeList(tagPageSlugs)) + (GROUPS.length ? SP.THEME_JS : ''),
 });
 // หน้าหมวด: ภาพรวม → ธีมในหมวด → หุ้นทุกตัวแยกตามธีมหลัก
 for (const g of GROUP_PAGES) {
