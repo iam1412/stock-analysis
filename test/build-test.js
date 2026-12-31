@@ -453,7 +453,10 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const fs = require('fs'), path = require('path');
   const idxPath = path.join(__dirname, '..', 'dist', 'index.html');
   const indexHtml = fs.existsSync(idxPath) ? fs.readFileSync(idxPath, 'utf8') : '';
-  const html = indexHtml.split('<body>')[1].split('</main>')[0];
+  const html = indexHtml.split(/<body\b[^>]*>/)[1].split('</main>')[0];
+  ok(!html.includes('class="snapshot"') && html.includes('href="/all/today"'), 'หน้าแรกย้ายภาพรวมออกและยังมีทางไปหน้าวันนี้');
+  ok(['dca','dividend','retire','tax'].every(slug => html.includes('action="/tools/' + slug + '"')) &&
+    indexHtml.includes('function selectTool('), 'หน้าแรกมีแท็บพร้อมฟอร์มเครื่องมือทั้งสี่');
   ok((html.match(/<h1>/g) || []).length === 1 && ['reports','finance','read'].every(id => html.includes('id="' + id + '"')), 'หน้าแรกมี H1 เดียวและส่วนรายงาน เครื่องมือ บทความใน HTML');
   ok(['/tools/dca', '/knowledge/statements', '/all/th', '/all/us'].every(h => html.includes('href="' + h + '"')), 'ลิงก์เนื้อหาหลักอ่านได้โดยไม่ต้องรัน JS');
   const graph = JSON.parse(indexHtml.match(/<script type="application\/ld\+json">([^<]+)</)[1])['@graph'];

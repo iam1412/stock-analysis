@@ -1035,7 +1035,7 @@ const sortBar = reports.length > 1 ? `
       <button type="button" class="sortbtn" data-sort="yield">Yield</button>
       <button type="button" class="sortbtn" data-sort="roe">ROE</button>
       <span class="sortsep" aria-hidden="true"></span>
-      <span id="viewtoggle" role="group" aria-label="รูปแบบการแสดงผล"><button type="button" class="viewbtn on" data-view="tiles">ไทล์</button><button type="button" class="viewbtn" data-view="table">ตาราง</button></span>
+      <span id="viewtoggle" role="group" aria-label="รูปแบบการแสดงผล"><button type="button" class="viewbtn on" data-view="tiles">รายการ</button><button type="button" class="viewbtn" data-view="table">ตาราง</button></span>
     </div>` : '';
 
 const noResult = reports.length ? `
@@ -1286,12 +1286,6 @@ const searchScript = reports.length ? `
         kind.value = q.value = tag = ''; market = 'all'; syncMarketButtons(); refreshHome();
       });
       form.addEventListener('submit', refreshHome);
-      document.querySelectorAll('[data-pick-market]').forEach(function (a) {
-        a.addEventListener('click', function (e) {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-          e.preventDefault(); market = a.dataset.pickMarket; syncMarketButtons(); refreshHome(); goReports();
-        });
-      });
       function searchOK(c) {
         var v = q.value.toLowerCase().trim();
         if (!v) return true;
@@ -1705,10 +1699,9 @@ ${FONT_LINKS}
 ${INDEX_STYLE}
 <style>${fs.readFileSync(path.join(ROOT, '_template/home.css'), 'utf8')}</style>
 </head>
-<body>
+<body class="home-v2">
   <div class="wrap"><main>
     ${home.hero}
-    ${home.summary}
     <noscript><style>#findstock,.filters,.toolbar{display:none}</style><p>เปิด JavaScript เพื่อค้นหาและเปลี่ยนหน้า หรือดูรายชื่อหุ้นทั้งหมดตามตลาดใต้รายงาน</p></noscript>
     <section id="reports" tabindex="-1" aria-labelledby="reportHeading">
     <div class="section-title"><h2 id="reportHeading">รายงานหุ้นอัปเดตล่าสุด</h2><span id="total" role="status"></span></div>
@@ -1722,6 +1715,7 @@ ${reports.length ? cards : emptyState}
     </main>
     ${footerOf('/')}
   </div>${searchScript}
+  <script type="module">${fs.readFileSync(path.join(ROOT, '_template/home-tabs.js'), 'utf8')}</script>
 </body>
 </html>
 `;
