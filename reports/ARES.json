@@ -12,12 +12,12 @@
       "Alternative Asset Management",
       "Private Credit"
     ],
-    "analysisDate": "2026-12-27",
-    "aiModel": "Claude Sonnet 5.6",
+    "analysisDate": "2026-12-31",
+    "aiModel": "Claude Opus 5.6",
     "sources": [
       "StockAnalysis.com",
       "Yahoo Finance",
-      "Ares Management Q3 2026 earnings release และ presentation (SEC 8-K)",
+      "Ares Management earnings releases FY2022, FY2023, Q1 2025–Q3 2026 (SEC 8-K)",
       "SEC 10-Q"
     ],
     "themeLegacy": {
@@ -119,17 +119,17 @@
       "inputs": {
         "multiple": 26.33,
         "multipleSource": "median5y",
-        "medianWindow": "FY2021–FY2025",
+        "medianWindow": "FY2022–FY2023, FY2025",
         "multipleRange": [
           21.56,
-          37.16
+          34.99
         ]
       },
       "override": {
         "eps": 5.24,
-        "why": "ใช้ After-tax Realized Income/share TTM ถึง Q3 2026 = 1.45+1.24+1.29+1.26 = 5.24 ดอลลาร์ แทน GAAP EPS ที่ผันผวนจากรายการ mark-to-market และส่วนแบ่งผู้ถือหุ้น รายปี FY2021–FY2025: 2.57, 3.35, 3.65, 3.97, 4.76 ดอลลาร์"
+        "why": "ใช้ After-tax Realized Income/share (Class A) TTM ถึง Q3 2026 = 1.45+1.24+1.29+1.26 = 5.24 ดอลลาร์ แทน GAAP EPS ที่ผันผวนจากรายการ mark-to-market และส่วนแบ่งผู้ถือหุ้น รายปีที่ยืนยันได้จากเอกสาร SEC: FY2022 3.35, FY2023 3.65 และ FY2025 4.76 ดอลลาร์ (FY2025 คำนวณจากผลรวม 4 ไตรมาส)"
       },
-      "note": "ตัวคูณคือมัธยฐานของ ราคาเฉลี่ยของปีงบ ÷ Realized Income/share ปีเดียวกัน (FY2021–FY2025 ได้ 25.75, 21.56, 26.33, 37.16, 34.99 เท่า) ไม่ได้อิงราคาวันนี้ และไม่ใช้มัธยฐาน P/E แบบ GAAP ที่สูงผิดปกติ"
+      "note": "ตัวคูณคือมัธยฐานของ ราคาเฉลี่ยของปีงบ ÷ Realized Income/share ปีเดียวกัน จาก 3 ปีที่มีข้อมูลยืนยัน (FY2022 21.56 เท่า, FY2023 26.33 เท่า, FY2025 34.99 เท่า) ไม่รวม FY2021 และ FY2024 เพราะข้อมูลไม่ครบ · ตัวอย่างน้อยและช่วงกว้าง ค่านี้จึงมีความไม่แน่นอนสูง · ไม่ใช้มัธยฐาน P/E แบบ GAAP เพราะคนละฐานกำไร"
     },
     {
       "method": "ddm2",
@@ -144,7 +144,7 @@
         "r": 11.5,
         "horizon": null
       },
-      "note": "D1 = ปันผลต่อปี 5.40 ดอลลาร์ × 1.10 · g ช่วงแรก 10% ต่ำกว่าการโตของ Realized Income/share FY2021–FY2025 (ราว 17% ต่อปี) เพราะปันผลต่อปีปัจจุบันสูงกว่า Realized Income/share TTM แล้ว · r 11.5% สะท้อน beta 1.5 · ผลไวต่อ r และ g มาก แทนขา Dividend Yield เดิมที่เป็นค่าพิมพ์เอง"
+      "note": "D1 = ปันผลต่อปี 5.40 ดอลลาร์ × 1.10 · g ช่วงแรก 10% ต่ำกว่าการโตของ Realized Income/share FY2022–FY2025 (ราว 12% ต่อปี) เพราะปันผลต่อปีปัจจุบันสูงกว่า Realized Income/share TTM แล้ว · r 11.5% สะท้อน beta 1.5 · ผลไวต่อสมมติฐานมาก: r เปลี่ยน ±1 จุด ค่าขานี้อยู่ราว $104–$151"
     }
   ],
   "fvWeights": null,
@@ -174,9 +174,9 @@
     ],
     "custom": [
       {
-        "label": "P/RI มัธยฐาน 5 ปี",
+        "label": "P/RI มัธยฐาน 3 ปี",
         "value": "~26.3x",
-        "note": "ราคาเฉลี่ยรายปี ÷ After-tax Realized Income/share, FY2021–FY2025",
+        "note": "ราคาเฉลี่ยรายปี ÷ After-tax Realized Income/share, FY2022, FY2023 และ FY2025",
         "tone": "neu"
       },
       {
@@ -241,13 +241,13 @@
         "growth": 10,
         "exitMultiple": 26,
         "divCum": 19.66,
-        "desc": "Realized Income โตต่ำกว่าอดีต multiple อยู่แถวมัธยฐาน 5 ปี"
+        "desc": "Realized Income โตต่ำกว่าอดีต multiple อยู่แถวมัธยฐาน 3 ปีที่วัดได้"
       },
       {
         "growth": 15,
         "exitMultiple": 32,
         "divCum": 21.56,
-        "desc": "AUM และค่าธรรมเนียมเร่งตัว multiple re-rate ขึ้นแต่ยังต่ำกว่าจุดสูงของช่วง 5 ปี"
+        "desc": "AUM และค่าธรรมเนียมเร่งตัว multiple re-rate ขึ้นแต่ยังต่ำกว่าระดับ FY2025"
       }
     ],
     "exitDp": 0,
@@ -255,23 +255,23 @@
       "value": 5.24,
       "why": "After-tax Realized Income/share TTM ถึง Q3 2026 = 1.45+1.24+1.29+1.26 ฐานเดียวกับขา P/E"
     },
-    "note": "ฐานคือ After-tax Realized Income/share TTM (เดิมใช้ FRE/share) เพื่อให้ตรงกับขา P/E · อัตราโตตั้งต่ำกว่าการโต FY2021–FY2025 ในกรณีฐาน · ผลตอบแทนรวมได้แรงหนุนจากปันผล"
+    "note": "ฐานคือ After-tax Realized Income/share TTM เพื่อให้ตรงกับขา P/E · กรณีฐานตั้งอัตราโตต่ำกว่าการโต FY2022–FY2025 (ราว 12% ต่อปี) · ผลตอบแทนรวมได้แรงหนุนจากปันผล"
   },
   "analyst": {
-    "target": 147.78,
-    "n": null,
+    "target": 149.19,
+    "n": 21,
     "rating": "Buy",
     "asOf": null
   },
   "prose": {
     "chart": "ราคาทำจุดสูงแถว $162 (ปลายเดือน ธ.ค. 2568) ก่อนร่วงแตะจุดต่ำปลายเดือนราว $109 ช่วง มี.ค. 2569 ในช่วงที่ตลาดกังวลวัฏจักรสินเชื่อเอกชน แล้วฟื้นตัวมาปิดที่ {{px}} เปลี่ยนแปลง {{chg}} กรอบ 52 สัปดาห์ {{range52w.lo}}–{{range52w.hi}} ขณะที่ AUM และ FRE ใน Q3 2026 ยังโตเป็นตัวเลขสองหลัก",
-    "valuation": "ประเมินสองวิธีคนละตระกูล: P/E บน After-tax Realized Income ที่ตัวคูณมัธยฐาน 5 ปีได้ {{leg1}} และ DDM สองช่วงได้ {{leg2}} ค่ากลาง {{fv}} เทียบกับราคา {{px}} ถือว่าใกล้เคียงกัน ฐานเปลี่ยนจากรอบก่อนซึ่งใช้ค่าที่กำหนดเอง จึงไม่ควรเทียบรายขากันตรงๆ ส่วน GAAP EPS ต่ำกว่า Realized Income มาก จึงไม่ใช้เป็นฐานประเมิน",
-    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value กลาง {{fv}} (MOS {{mos}}) อยู่ในกรอบ {{fvLow}}–{{fvHigh}} แต่ไม่มี margin of safety ส่วนเป้าหมายนักวิเคราะห์เฉลี่ย {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน) มองบวกกว่าการประเมินของเรา",
-    "mos": "MOS ติดลบเล็กน้อย — ราคาใกล้เคียงมูลค่าเหมาะสม ยังไม่ใช่จุดเข้าที่มี margin of safety",
-    "verdictHeadline": "ผู้นำ Private Credit — ธุรกิจยังโต ราคาใกล้เต็มมูลค่า",
-    "verdictBody": "Ares Management มี AUM $691B (+16% YoY) ใน Q3 2026 ระดมทุนได้ $31B ในไตรมาสเดียว FRE $524M โต 11% YoY และ FRE margin ขยับขึ้นเป็น 42.5% อย่างไรก็ตาม GAAP EPS อยู่ต่ำกว่า After-tax Realized Income มาก และปันผลต่อปีสูงกว่า Realized Income/share TTM แล้ว ราคา {{px}} ใกล้เคียง Fair Value {{fv}} (MOS {{mos}}) จึงเหมาะกับผู้ถือเดิมที่เชื่อธีม private credit ระยะยาว มากกว่าเป็นจุดเข้าใหม่ของผู้ที่เน้น margin of safety",
-    "strategy": "ผู้ที่ถืออยู่ถือต่อได้ ผู้ต้องการเข้าใหม่ควรรอโซน MOS 20% ({{mos20}}) หรือต่ำกว่า และติดตามผลประกอบการ Q4 2026 (กำหนด 4 ก.พ. 2570 ตาม StockAnalysis) ว่า Realized Income/share โตทันปันผลหรือไม่ รวมถึงคุณภาพสินเชื่อ",
-    "disclaimerSources": "ที่มา: StockAnalysis.com, Yahoo Finance, Ares Management Q3 2026 earnings release และ presentation (SEC 8-K), SEC 10-Q"
+    "valuation": "ประเมินสองวิธีคนละตระกูล: P/E บน After-tax Realized Income ({{baseEps}} ต่อหุ้น) ที่ตัวคูณมัธยฐาน {{leg1.multiple}} ได้ {{leg1}} และ DDM สองช่วงได้ {{leg2}} ค่ากลาง {{fv}} เทียบกับราคา {{px}} (MOS {{mos}}) มัธยฐานวัดได้เพียง 3 ปี (FY2022, FY2023 และ FY2025) เพราะข้อมูล FY2021 และ FY2024 ไม่ครบ ส่วน DDM ไวต่ออัตราคิดลด จึงควรอ่านเป็นกรอบ {{fvLow}}–{{fvHigh}} มากกว่าจุดเดียว ส่วน GAAP EPS ({{eps}}) เป็นกำไรคนละฐาน จึงไม่นำมาคูณกับตัวคูณนี้",
+    "gauge": "ราคาปัจจุบัน {{px}} เทียบ Fair Value กลาง {{fv}} (MOS {{mos}}) กรอบประเมิน {{fvLow}}–{{fvHigh}} ส่วนเป้าหมายเฉลี่ยของนักวิเคราะห์อยู่ที่ {{analyst.target}} ({{analyst.pct}} จากราคาปัจจุบัน)",
+    "mos": "MOS {{mos}} เทียบโซนเข้าซื้อที่ 20% ({{mos20}}) — ส่วนต่างระดับไม่กี่เปอร์เซ็นต์เล็กกว่าความคลาดเคลื่อนของสมมติฐาน",
+    "verdictHeadline": "ผู้นำ Private Credit — ธุรกิจยังโต แต่มูลค่าไวต่อสมมติฐาน",
+    "verdictBody": "Ares Management มี AUM $691B (+16% YoY) ใน Q3 2026 ระดมทุนได้ $31B ในไตรมาสเดียว FRE $524M โต 11% YoY และ FRE margin ขยับขึ้นเป็น 42.5% อย่างไรก็ตาม GAAP EPS อยู่ต่ำกว่า After-tax Realized Income มาก และปันผลต่อปี {{dps}} สูงกว่า Realized Income/share TTM ที่ {{baseEps}} แล้ว ราคา {{px}} เทียบ Fair Value {{fv}} ให้ MOS {{mos}} ความไม่แน่นอนหลักคือตัวคูณที่วัดได้เพียง 3 ปีและวัฏจักรสินเชื่อเอกชน ผู้ที่เน้น margin of safety ควรใช้โซน {{mos20}} เป็นเกณฑ์",
+    "strategy": "ผู้ที่ถืออยู่และเชื่อธีม private credit ระยะยาวถือต่อได้ ผู้ต้องการเข้าใหม่ควรรอโซน MOS 20% ({{mos20}}) หรือต่ำกว่า และติดตามผลประกอบการ Q4 2026 (กำหนด 4 ก.พ. 2570 ตาม StockAnalysis) ว่า Realized Income/share โตทันปันผลหรือไม่ รวมถึงคุณภาพสินเชื่อ",
+    "disclaimerSources": "ที่มา: StockAnalysis.com, Yahoo Finance, Ares Management earnings releases FY2022, FY2023, Q1 2025–Q3 2026 (SEC 8-K), SEC 10-Q"
   },
   "text": {
     "valHint": "เฉลี่ย 2 วิธี — P/E บน Realized Income และ DDM",
@@ -293,5 +293,5 @@
     "<b>Fee-paying AUM พึ่งพา Fundraising และการลงทุน:</b> หาก LP ชะลอการลงทุนหรือการนำเงินไปลงทุนช้า การโตของ management fee จะชะลอตาม"
   ],
   "extras": [],
-  "_sig": "sha256:c15f65efcd88acf7588c27e55de6cff3c250db3d72e516263cf5e21b5732b19e"
+  "_sig": "sha256:7a34996692a4c7fed51223067228c0d895f9c0e247edd4b4e92be63e60e4da2d"
 }
