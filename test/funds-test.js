@@ -65,7 +65,12 @@ eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่า�
   const mk = (list) => { const seen = [], waits = []; return { seen, waits, api: F.client(KEY, { gap: 0, wait: async (ms) => void waits.push(ms), fetch: async (u, o) => { seen.push([u, o]); const x = list.shift(); if (x instanceof Error) throw x; return x; } }) }; };
   let m = mk([res(429, '', { 'retry-after': '7' }), res(200, { items: [1], next_cursor: 'a b' }), res(204), res(200, { items: [9] })]);
   eq(await m.api.all('x?y=1'), [1], 'รอแล้วลองใหม่ ต่อหน้าถัดไป และ 204 = จบ');
-  ok(m.waits.includes(7000) && m.seen[2][0].endsWith('next_cursor=a%20b') && m.seen.every(([u, o]) => !u.includes(KEY) && o.headers['Ocp-Apim-Subscription-Key'] === KEY), 'กุญแจอยู่ใน header ไม่อยู่ในที่อยู่');
+  ok(m.waits.some((w) => w > 6500 && w <= 7000) && m.seen[2][0].endsWith('next_cursor=a%20b') && m.seen.every(([u, o]) => !u.includes(KEY) && o.headers['Ocp-Apim-Subscription-Key'] === KEY), 'กุญแจอยู่ใน header ไม่อยู่ในที่อยู่');
+  m = mk([...Array.from({ length: 8 }, () => res(429, '', { 'retry-after': '1' })), res(200, { items: [5] })]); eq(await m.api.all('x'), [5], 'โดนจำกัดหลายครั้งติดกันยังไม่ล้ม');
+  ok(m.waits.at(-1) > 60e3, 'ยิ่งโดนซ้ำยิ่งรอนานขึ้น');
+  m = mk(Array.from({ length: 12 }, () => res(429, ''))); await assert.rejects(m.api.all('x'), /HTTP 429 x gave up/); n++;
+  m = mk([res(429, '', { 'retry-after': '20' }), res(200, { items: [1] }), res(200, { items: [2] })]); await m.api.all('a'); await m.api.all('b');
+  ok(m.waits.at(-1) > 19e3, 'คำขออื่นหยุดรอด้วย');
   m = mk([res(400, 'bad ' + KEY)]); await assert.rejects(m.api.all('x'), (e) => !e.message.includes(KEY) && /HTTP 400/.test(e.message)); n++;
   m = mk(Array.from({ length: 5 }, () => new Error(KEY))); await assert.rejects(m.api.all('x'), (e) => !e.message.includes(KEY)); n++;
   m = mk([res(200, { items: [1], next_cursor: 'a' }), res(200, { items: [1], next_cursor: 'a' })]); await assert.rejects(m.api.all('x'), /cursor repeats/); n++;
