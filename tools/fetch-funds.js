@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * fetch-funds.js — ข้อมูลกองทุนลดหย่อนภาษี (RMF · Thai ESG · Thai ESGX) จาก SEC Open Data API
+ *   node tools/fetch-funds.js        ดึงครบชุด → funds.json + funds-nav.json (รายสัปดาห์ · ราว 6,000 คำขอ)
+ *   node tools/fetch-funds.js --nav  ดึงเฉพาะราคาต่อหน่วย → funds-nav.json (ทุกวันทำการ · 1 คำขอต่อกอง)
+ * กุญแจอ่านจาก env SEC_OPEN_DATA_KEY เท่านั้น ห้ามพิมพ์ ห้ามเขียนลงไฟล์
+ *
+ * ★ ช่องที่ต้นทางว่าง = null เสมอ ห้ามเดาหรือเติมจากช่องอื่น หน้าเว็บจะแสดง "ไม่มีข้อมูล"
+ * ★ ประเภทกอง (RMF/TESG/TESGX) อ่านจากรหัสใน specifications ราย share class · ไม่ดูจากชื่อกอง
+ *   (ช่อง fund_class_tax_incentive_type และ fund_class_aimc_group_desc ในโปรไฟล์ว่างเป็นส่วนใหญ่)
+ * ★ ผลตอบแทนเกิน 1 ปีเป็นค่าเฉลี่ยต่อปี — ตรวจกับ NAV จริงแล้ว (K-SELECTRMF, K-VIETNAMRMF · 1 ม.ค. 70)
+ * โควตา 5,000 คำขอต่อ 300 วินาที เราเว้น 80 ms ต่อคำขอ (ไม่เกิน 3,750) · 421/429 → รอตาม Retry-After
+ */
+const fs = require('node:fs'), path = require('node:path');
+const ROOT = path.join(__dirname, '..'), FUNDS = path.join(ROOT, 'funds.json'), NAV = path.join(ROOT, 'funds-nav.json');
+const API = 'https://api.sec.or.th/v2/fund/', GAP = 80, WORKERS = 6, KEEP = 0.9;
+const TYPES = ['RMF', 'TESG', 'TESGX'];
+const PERIODS = { '3 months': '3m', '6 months': '6m', 'year to date': 'ytd', '1 year': '1y', '3 years': '3y', '5 years': '5y', '10 years': '10y', 'inception date': 'inc' };
+const PERF = { 'ผลตอบแทนกองทุนรวม': 'f', 'ผลตอบแทนตัวชี้วัด': 'b', 'ค่าเฉลี่ยในกลุ่มเดียวกัน': 'g', 'ความผันผวนของกองทุนรวม': 'sf', 'ความผันผวนของตัวชี้วัด': 'sb' };
+const FEES = [['total', /Total Fee/], ['mgmt', /Management Fee/], ['front', /Front-end/], ['back', /Back-end/], ['swin', /SWITCHING IN/], ['swout', /SWITCHING OUT/]];
+const FACT = { fees: 'factsheet/fees?latest=true', perf: 'factsheet/performance?latest=true', risk: 'factsheet/risk-spectrum?latest=true', stat: 'factsheet/statistics?latest=true', bench: 'factsheet/benchmarks?latest=true', alloc: 'factsheet/asset-allocation?latest=true', top5: 'factsheet/top5-holdings?latest=true', div: 'factsheet/dividend-policy?latest=true', min: 'factsheet/subscription-redemption-minimums?latest=true', urls: 'factsheet/urls?' };
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const num = (v) => { if (v == null || String(v).trim() === '') return null; const n = Number(String(v).replace(/,/g, '')); return Number.isFinite(n) ? Math.round(n * 1e4) / 1e4 : null; };
+const text = (v) => { const s = v == null ? '' : String(v).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); return /^(-|n\/?a|ไม่มี)?$/i.test(s) ? null : s; };
+const slugOf = (abbr) => String(abbr).toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
+const amcOf = (s) => (text(s) || '').replace(/^บริษัทหลักทรัพย์จัดการกองทุน(รวม)?\s*/, '').replace(/\s*จำกัด(\s*\(มหาชน\))?$/, '').trim() || null;
+const latest = (xs, k) => xs.reduce((a, x) => (x[k] > a ? x[k] : a), '');
+const seq = (k) => (a, b) => (a[k] || 0) - (b[k] || 0);
+// เอกสารแก้ไขระหว่างเดือนมีวันที่ใหม่กว่า · เก็บเฉพาะชุดล่าสุดของแต่ละ share class ไม่ผสมสองชุด
+const newest = (rows) => { const d = latest(rows, 'start_date'); return rows.filter((r) => r.start_date === d); };
+const https = (u) => (/^https:\/\/[^\s"'<>]+$/.test(u || '') ? u : null);
+
+/** รวมข้อมูลดิบของกองเดียวเป็นรูปย่อที่หน้าเว็บใช้ */
+function compact(id, profs, specs, raw) {
+  const p = profs[0], codes = (c) => new Set(specs.filter((s) => s.fund_class_name === c).map((s) => s.spec_code));
+  const of = (k, c) => newest((raw[k] || []).filter((r) => r.fund_class_name === c)), fund = (k) => newest(raw[k] || []);
+  const cls = profs.map((q) => {
+    const t = TYPES.find((x) => codes(q.fund_class_name).has(x)); if (!t) return null;
+    const c = q.fund_class_name, fee = {}, perf = { f: {}, b: {}, g: {}, sf: {}, sb: {} };
+    for (const r of of('fees', c)) { const f = FEES.find(([, re]) => re.test(r.fee_type_desc)); if (f) fee[f[0]] = [num(r.actual_value), num(r.rate)]; }
+    for (const r of of('perf', c)) { const k = PERF[r.performance_type_desc], at = PERIODS[r.reference_period] || (/^20\d\d$/.test(r.reference_period) ? r.reference_period : null), v = num(r.performance_value); if (k && at && v !== null) perf[k][at] = v; }
+    const s = of('stat', c)[0] || {}, m = of('min', c)[0] || {}, u = (raw.urls || []).filter((r) => r.fund_class_name === c).sort((a, b) => (a.as_of_date < b.as_of_date ? 1 : -1))[0] || {}, d = of('div', c)[0];
+    return {
+      c, t, isin: text(q.fund_class_isin_code), about: text(q.fund_class_description), at: latest(of('perf', c), 'start_date') || null, fee, perf,
+      mdd: num(s.maximum_drawdown), rec: text(s.recovering_period), sharpe: num(s.sharpe_ratio), beta: num(s.beta), te: num(s.tracking_error), fx: num(s.fx_hedging), ytm: num(s.yield_to_maturity), dur: text(s.portfolio_duration_period),
+      min: m.minimum_sub == null ? null : [num(m.minimum_sub), text(m.minimum_sub_cur)], div: d ? { Y: true, N: false }[d.dividend_policy] ?? null : null, pdf: https(u.pdf_factsheet),
+    };
+  }).filter(Boolean);
+  if (!cls.length) return null;
+  const spec = new Set(cls.flatMap((x) => [...codes(x.c)])), port = (raw.port || []).filter((r) => r.period === Math.max(...raw.port.map((x) => x.period)));
+  const rs = fund('risk')[0], risk = /^RS([1-8])$/.exec((rs && rs.risk_spectrum) || '');
+  return {
+    id, s: slugOf(p.proj_abbr_name), a: text(p.proj_abbr_name), n: text(p.proj_name_th), e: text(p.proj_name_en), amc: amcOf(p.comp_name_th),
+    t: TYPES.filter((x) => cls.some((k) => k.t === x)), pol: text(p.policy_desc), at: { 1: 'out', 3: 'th', 4: 'mix' }[p.invest_country_flag] || null, idx: spec.has('IND'), complex: spec.has('HR'),
+    group: text((profs.find((q) => text(q.fund_class_aimc_group_desc)) || {}).fund_class_aimc_group_desc), since: text(p.regis_date), master: text(p.feederfund_master_fund), mc: text(p.feederfund_country),
+    risk: risk ? +risk[1] : null, riskText: text(rs && rs.risk_spectrum_desc), fact: latest(fund('top5').concat(fund('alloc'), fund('risk')), 'start_date') || null,
+    bench: [...new Set(fund('bench').sort(seq('group_seq')).map((r) => text(r.benchmark)).filter(Boolean))],
+    alloc: fund('alloc').sort(seq('asset_seq')).map((r) => [text(r.asset_name), num(r.asset_ratio)]).filter(([a, v]) => a && v !== null),
+    top: fund('top5').sort(seq('asset_seq')).map((r) => [text(r.asset_name), num(r.asset_ratio)]).filter(([a, v]) => a && v !== null),
+    // หุ้นไทยที่ถือ ณ สิ้นไตรมาส: [ชื่อย่อ, % ของ NAV] ใช้เชื่อมกับรายงานหุ้น
+    port: port.length ? { at: port[0].as_of_date, th: port.filter((r) => r.assetliab_id === '101' && /^TH/.test(r.isin_code || '') && r.issue_code && r.percent_nav > 0).map((r) => [String(r.issue_code).trim(), Math.round(r.percent_nav * 100) / 100]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)) } : null,
+    cls,
+  };
+}
+/** ราคาต่อหน่วยล่าสุดของแต่ละ class: [วันที่, NAV, มูลค่าทรัพย์สินสุทธิ] · ค่า 0 = ต้นทางยังไม่ส่ง */
+function navOf(rows, classes) {
+  const out = {};
+  for (const c of classes) { const r = rows.filter((x) => x.fund_class_name === c && x.last_val > 0).sort((a, b) => (a.nav_date < b.nav_date ? 1 : -1))[0]; if (r) out[c] = [r.nav_date, r.last_val, r.net_asset > 0 ? Math.round(r.net_asset) : null]; }
+  return out;
+}
+/** ไม่ให้ข้อมูลที่หายไปมากทับชุดเดิม · คืนข้อความเมื่อไม่ผ่าน */
+function guard(next, prev, navs) {
+  const n = next.length, out = [], share = (f) => next.filter(f).length / (n || 1);
+  if (prev && n < prev.length * KEEP) out.push(`funds ${prev.length} -> ${n}`);
+  if (share((f) => f.cls.some((c) => Object.keys(c.perf.f).length)) < KEEP) out.push('too few funds with returns');
+  if (share((f) => f.cls.some((c) => c.fee.total)) < KEEP) out.push('too few funds with fees');
+  if (navs && Object.keys(navs).length < n * KEEP) out.push(`nav for ${Object.keys(navs).length} of ${n} funds`);
+  if (new Set(next.map((f) => f.s)).size !== n || next.some((f) => !f.s)) out.push('duplicate or empty address');
+  return out;
+}
+// หนึ่งกองต่อหนึ่งบรรทัด: diff อ่านได้ และ Git เก็บส่วนที่เปลี่ยนได้เล็ก
+const dump = (fs_) => '[\n' + fs_.map((f) => JSON.stringify(f)).join(',\n') + '\n]\n';
+const dumpNav = (o) => '{\n' + Object.keys(o).sort().map((k) => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',\n') + '\n}\n';
+
+function client(key, { fetch: f = fetch, wait = sleep, gap = GAP } = {}) {
+  let next = 0; const st = { calls: 0 };
+  const hide = (s) => String(s).split(key).join('[key]').slice(0, 200);
+  async function get(p) {
+    let why = '';
+    for (let t = 0; t < 5; t++) {
+      const now = Date.now(), at = Math.max(now, next); next = at + gap; await wait(at - now); st.calls++;
+      let r; try { r = await f(API + p, { headers: { 'Ocp-Apim-Subscription-Key': key, accept: 'application/json' }, signal: AbortSignal.timeout(40e3) }); if (r.ok && r.status !== 204) return await r.json(); } catch (e) { why = e.name; await wait(2000 * (t + 1)); continue; }
+      if (r.status === 204) return { items: [] };
+      why = 'HTTP ' + r.status;
+      if (r.status === 421 || r.status === 429) { await wait(Math.min(300, +r.headers.get('retry-after') || 30) * 1000); continue; }
+      if (r.status >= 500) { await wait(3000 * (t + 1)); continue; }
+      throw new Error(`${why} ${p.split('?')[0]} ${hide(await r.text())}`);
+    }
+    throw new Error(`${why} ${p.split('?')[0]} after 5 tries`);
+  }
+  async function all(p) {
+    const out = [], seen = new Set(); let c = '';
+    do { const d = await get(p + (p.includes('?') ? '&' : '?') + 'page_size=100' + (c ? '&next_cursor=' + encodeURIComponent(c) : '')); if (!Array.isArray(d.items)) throw new Error('no items: ' + p.split('?')[0]); out.push(...d.items); c = d.next_cursor || ''; if (seen.has(c)) throw new Error('cursor repeats: ' + p.split('?')[0]); seen.add(c); } while (c);
+    return out;
+  }
+  return { all, st };
+}
+const pool = async (jobs, run) => { const q = jobs.slice(); await Promise.all(Array.from({ length: WORKERS }, async () => { for (let j; (j = q.shift());) await run(j); })); };
+const day = (ago) => new Date(Date.now() + 7 * 36e5 - ago * 864e5).toISOString().slice(0, 10);
+
+async function main() {
+  const key = process.env.SEC_OPEN_DATA_KEY; if (!key) throw new Error('SEC_OPEN_DATA_KEY is not set');
+  const api = client(key), prev = fs.existsSync(FUNDS) ? JSON.parse(fs.readFileSync(FUNDS, 'utf8')) : null, navs = {}, onlyNav = process.argv.includes('--nav');
+  const pullNav = async (id, classes) => { const n = navOf(await api.all(`daily-info/nav?proj_id=${id}&start_nav_date=${day(14)}&end_nav_date=${day(0)}`), classes); if (Object.keys(n).length) navs[id] = n; };
+  let next = prev;
+  if (onlyNav) { if (!prev) throw new Error('funds.json is missing'); await pool(prev, (f) => pullNav(f.id, f.cls.map((c) => c.c))); }
+  else {
+    const [specs, profs] = await Promise.all([api.all('general-info/specifications'), api.all('general-info/profiles?fund_status=Registered')]);
+    const by = (rows) => { const m = new Map(); for (const r of rows) (m.get(r.proj_id) || m.set(r.proj_id, []).get(r.proj_id)).push(r); return m; };
+    const S = by(specs), P = by(profs), ids = [...P.keys()].filter((id) => (S.get(id) || []).some((s) => TYPES.includes(s.spec_code) && P.get(id).some((q) => q.fund_class_name === s.fund_class_name))), ym = (ago) => day(ago).slice(0, 7).replace('-', ''), raw = {};
+    const jobs = ids.flatMap((id) => { raw[id] = {}; return Object.entries({ ...FACT, port: `outstanding/portfolio?start_period=${ym(200)}&end_period=${ym(0)}` }).map(([k, p]) => [id, k, p]); });
+    await pool(jobs, async ([id, k, p]) => { raw[id][k] = await api.all(`${p}${p.endsWith('?') ? '' : '&'}proj_id=${id}`); });
+    next = ids.map((id) => compact(id, P.get(id), S.get(id), raw[id])).filter(Boolean).sort((a, b) => (a.s < b.s ? -1 : 1));
+    await pool(next, (f) => pullNav(f.id, f.cls.map((c) => c.c)));
+  }
+  const bad = guard(next, onlyNav ? null : prev, navs); if (bad.length) throw new Error('not saved: ' + bad.join('; '));
+  if (!onlyNav) fs.writeFileSync(FUNDS, dump(next));
+  fs.writeFileSync(NAV, dumpNav(navs));
+  console.log(`funds ${next.length} · nav ${Object.keys(navs).length} · calls ${api.st.calls}`);
+}
+module.exports = { compact, navOf, guard, dump, dumpNav, client, slugOf, amcOf, num, text, TYPES };
+if (require.main === module) main().catch((e) => { console.error('fetch-funds: ' + e.message); process.exit(1); });

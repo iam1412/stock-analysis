@@ -39,8 +39,8 @@ const CONTAINER_TAGS = ['html', 'head', 'body', 'script', 'style', 'footer', 'sv
 // ---- รายชื่อไฟล์ .html ทั้งหมดใน dist/ ระดับราก + dist/tag/ (ใช้เฉพาะสแกนที่ต้องมองทั้งเว็บ เช่น dead-link/security/structure) ----
 // ★ ไม่ใช่ตัวเดียวกับ coverage check (main ข้อ 1) ซึ่งต้องมองเฉพาะไฟล์ระดับรากเป็น "รายงาน" เท่านั้น —
 //   ห้ามเอาไปแทนที่ fs.readdirSync(DIST) ตรงนั้น ไม่งั้นหน้า tag จะถูกนับเป็นรายงานค้าง (คนละชั้นกับ scan นี้)
-const SUB_DIRS = ['tag', 'group', 'all', 'rank', 'info', 'knowledge', 'tools'];   // หน้าที่ไม่ใช่รายงาน (ไม่อยู่รากของ dist)
-const NOT_REPORT = new Set(['index.html', 'tools.html']); // หน้ารากที่ไม่ใช่รายงานหุ้น
+const SUB_DIRS = ['tag', 'group', 'all', 'rank', 'info', 'knowledge', 'tools', 'funds'];   // หน้าที่ไม่ใช่รายงาน (ไม่อยู่รากของ dist)
+const NOT_REPORT = new Set(['index.html', 'tools.html', 'funds.html']); // หน้ารากที่ไม่ใช่รายงานหุ้น
 function listDistHtmlFiles(distDir) {
   const root = fs.readdirSync(distDir).filter((f) => /\.html$/i.test(f)).map((f) => ({ rel: f, abs: path.join(distDir, f) }));
   const sub = SUB_DIRS.flatMap((d) => {

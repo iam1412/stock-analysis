@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+'use strict';
+// funds-test.js — กองทุนลดหย่อนภาษี: แปลงข้อมูลดิบ กันข้อมูลหาย กุญแจไม่รั่ว และหน้าเว็บ · ข้อมูลจำลองทั้งหมด ไม่แตะเน็ต
+const assert = require('node:assert'), vm = require('node:vm');
+const F = require('../tools/fetch-funds.js'), P = require('../tools/fund-pages.js');
+let n = 0;
+const ok = (c, m) => { n++; assert.ok(c, m); }, eq = (a, b, m) => { n++; assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b, m); };
+
+const prof = (c, o = {}) => ({ proj_id: 'M1', proj_abbr_name: 'K-TEST/A RMF', proj_name_th: 'กองทุนทดสอบ', proj_name_en: 'Test', comp_name_th: 'บริษัทหลักทรัพย์จัดการกองทุน ทดสอบ จำกัด (มหาชน)', policy_desc: 'ตราสารทุน', invest_country_flag: '3', fund_class_name: c, regis_date: '2020-01-02', ...o });
+const spec = (c, s) => ({ proj_id: 'M1', fund_class_name: c, spec_code: s });
+const D = '2026-11-30', perf = (c, t, r, v, d = D) => ({ fund_class_name: c, start_date: d, performance_type_desc: t, reference_period: r, performance_value: v });
+const fee = (c, t, a, r, d = D) => ({ fund_class_name: c, start_date: d, fee_type_desc: t, actual_value: a, rate: r });
+const FUND = 'ผลตอบแทนกองทุนรวม';
+const raw = {
+  fees: [fee('main', 'รวม (Total Fee)', '1.5', '2.14'), fee('main', 'จัดการ (Management Fee)', 0, 1), fee('main', 'รับซื้อคืน (Back-end)', null, ''), fee('main', 'ออก (SWITCHING OUT)', 200, 200), fee('main', 'รวม (Total Fee)', '9', '9', '2026-10-31')],
+  perf: [perf('main', FUND, '1 year', '-1.25'), perf('main', FUND, '3 years', ''), perf('main', FUND, '2025', '1,000.5'), perf('main', 'ผลตอบแทนตัวชี้วัด', '1 year', 0), perf('main', FUND, '5 years', 7, '2026-10-31'), perf('other', FUND, '1 year', 99)],
+  risk: [{ start_date: D, risk_spectrum: 'RS6', risk_spectrum_desc: 'หุ้น' }], alloc: [{ start_date: D, asset_seq: 1, asset_name: 'หุ้น', asset_ratio: 98 }], top5: [{ start_date: D, asset_seq: 1, asset_name: '<b>PTT</b>', asset_ratio: 9 }],
+  min: [{ fund_class_name: 'main', start_date: D, minimum_sub: 0, minimum_sub_cur: 'THB' }], urls: [{ fund_class_name: 'main', as_of_date: D, pdf_factsheet: 'javascript:alert(1)' }],
+  port: [{ period: 202606, as_of_date: '2026-06-30', assetliab_id: '101', isin_code: 'TH1', issue_code: 'OLD', percent_nav: 5 }, { period: 202609, as_of_date: '2026-09-30', assetliab_id: '101', isin_code: 'TH2', issue_code: 'PTT ', percent_nav: 4.444 }, { period: 202609, as_of_date: '2026-09-30', assetliab_id: '101', isin_code: 'US1', issue_code: 'AAPL', percent_nav: 9 }],
+};
+const f = F.compact('M1', [prof('main'), prof('plain')], [spec('main', 'RMF'), spec('main', 'IND')], raw), c = f.cls[0];
+
+// ── แปลงข้อมูล: ว่าง = null ไม่ใช่ 0 · ใช้เฉพาะเอกสารล่าสุด ──
+eq([f.s, f.amc, f.t, f.at, f.idx, f.risk], ['K-TEST-A-RMF', 'ทดสอบ', ['RMF'], 'th', true, 6], 'ข้อมูลหลัก');
+eq(f.cls.map((x) => x.c), ['main'], 'หน่วยที่ไม่มีสิทธิลดหย่อนไม่ถูกนับ');
+eq(c.fee, { total: [1.5, 2.14], mgmt: [0, 1], back: [null, null], swout: [200, 200] }, 'ค่าธรรมเนียม: ว่าง = null · 0 = 0 · ไม่ปนเดือนเก่า');
+eq(c.perf.f, { '1y': -1.25, 2025: 1000.5 }, 'ผลตอบแทน: ช่องว่างหายไป ไม่กลายเป็น 0 และไม่เติมจากเอกสารเก่า'); eq(c.perf.b, { '1y': 0 }, 'ศูนย์จริงยังอยู่');
+ok(c.pdf === null, 'ลิงก์เอกสารรับเฉพาะ https'); eq(c.min, [0, 'THB'], 'ซื้อขั้นต่ำ 0');
+eq(f.port, { at: '2026-09-30', th: [['PTT', 4.44]] }, 'หุ้นไทยจากไตรมาสล่าสุดเท่านั้น');
+ok(F.compact('M1', [prof('main')], [spec('main', 'SSF')], raw) === null, 'กองที่ไม่ใช่ RMF/Thai ESG = ไม่เก็บ');
+ok(F.compact('M1', [prof('main')], [spec('main', 'TESG')], {}).cls[0].fee.total === undefined, 'ไม่มีข้อมูลดิบเลยก็ไม่พัง');
+eq([F.num(''), F.num(null), F.num('0'), F.num('x'), F.text('-'), F.text('N/A')], [null, null, 0, null, null, null], 'num / text');
+eq(F.navOf([{ fund_class_name: 'main', nav_date: '2026-12-29', last_val: 10, net_asset: 5.4 }, { fund_class_name: 'main', nav_date: '2026-12-30', last_val: 0, net_asset: 0 }, { fund_class_name: 'x', nav_date: '2026-12-30', last_val: 1 }], ['main']), { main: ['2026-12-29', 10, 5] }, 'NAV 0 = ยังไม่ส่ง ใช้วันก่อน');
+
+// ── กันข้อมูลหายทับชุดเดิม ──
+const many = Array.from({ length: 10 }, (_, i) => ({ ...f, id: 'M' + i, s: 'S' + i })), navs = Object.fromEntries(many.map((x) => [x.id, { main: ['2026-12-29', 10 + 1 / 3, 1e9] }]));
+eq(F.guard(many, many, navs), [], 'ชุดปกติผ่าน');
+ok(F.guard(many.slice(0, 8), many, navs).length === 1 && F.guard(many, many, {}).length === 1 && F.guard([], null, null).length > 0, 'กองหาย NAV หาย หรือว่าง = ไม่บันทึก');
+ok(F.guard(many.map((x) => ({ ...x, s: 'A' })), many, navs).length === 1, 'ที่อยู่ซ้ำ = ไม่บันทึก');
+eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่านกลับได้'); eq(JSON.parse(F.dumpNav(navs)), JSON.parse(JSON.stringify(navs)), 'dumpNav อ่านกลับได้');
+
+(async () => {
+  // ── ตัวเรียก API ──
+  const KEY = 'secret-key-123', res = (status, body, h = {}) => ({ ok: status < 300, status, headers: { get: (k) => h[k] }, json: async () => body, text: async () => String(body) });
+  const mk = (list) => { const seen = [], waits = []; return { seen, waits, api: F.client(KEY, { gap: 0, wait: async (ms) => void waits.push(ms), fetch: async (u, o) => { seen.push([u, o]); const x = list.shift(); if (x instanceof Error) throw x; return x; } }) }; };
+  let m = mk([res(429, '', { 'retry-after': '7' }), res(200, { items: [1], next_cursor: 'a b' }), res(204), res(200, { items: [9] })]);
+  eq(await m.api.all('x?y=1'), [1], 'รอแล้วลองใหม่ ต่อหน้าถัดไป และ 204 = จบ');
+  ok(m.waits.includes(7000) && m.seen[2][0].endsWith('next_cursor=a%20b') && m.seen.every(([u, o]) => !u.includes(KEY) && o.headers['Ocp-Apim-Subscription-Key'] === KEY), 'กุญแจอยู่ใน header ไม่อยู่ในที่อยู่');
+  m = mk([res(400, 'bad ' + KEY)]); await assert.rejects(m.api.all('x'), (e) => !e.message.includes(KEY) && /HTTP 400/.test(e.message)); n++;
+  m = mk(Array.from({ length: 5 }, () => new Error(KEY))); await assert.rejects(m.api.all('x'), (e) => !e.message.includes(KEY)); n++;
+  m = mk([res(200, { items: [1], next_cursor: 'a' }), res(200, { items: [1], next_cursor: 'a' })]); await assert.rejects(m.api.all('x'), /cursor repeats/); n++;
+  m = mk([res(200, {})]); await assert.rejects(m.api.all('x'), /no items/); n++;
+
+  // ── หน้าเว็บจากข้อมูลจำลอง ──
+  const two = { ...f, id: 'M9', s: 'ZERO', a: 'ZERO <x>', cls: [{ ...c, fee: {}, perf: { f: {}, b: {}, g: {}, sf: {}, sb: {} } }], port: null, top: [], alloc: [], risk: null };
+  const out = P.pages([...many, two], navs, new Set(['PTT'])), html = out.funds[0].body, none = out.funds[10].body;
+  ok(out.hubs.length === 3 && out.funds.length === 11 && P.pages([], {}, new Set()).hubs.length === 0, 'จำนวนหน้า · ไม่มีข้อมูล = ไม่มีหน้า');
+  ok(/200 บาท/.test(html) && !/200\.00%/.test(html), 'ค่าสับเปลี่ยน 200 = บาทต่อรายการ ไม่ใช่ 200%');
+  ok(/−1\.25%/.test(html) && /href="\/PTT"/.test(html) && /10\.3333/.test(html), 'ผลตอบแทน ลิงก์หุ้น และราคา');
+  ok((none.match(/ไม่มีข้อมูล/g) || []).length >= 6 && !/ZERO <x>/.test(none + out.hubs[0].body), 'ช่องว่างแสดง "ไม่มีข้อมูล" และหนีอักขระ');
+
+  { const z = P.pages([{ ...f, cls: [{ ...c, fee: { total: [0, 2], mgmt: [1.6, 1.6] } }] }], {}, new Set()); ok(!/รวมทุกอย่าง ต่อปี<\/th><td class="num">0\.00%/.test(z.funds[0].body) && /data-v="\|\|/.test(z.hubs[0].body), 'ค่าใช้จ่ายรวม 0 = ยังไม่สรุป ไม่ใช่ถูกที่สุด'); }
+
+  // ── หน้าเว็บจากข้อมูลจริงในคลัง ──
+  const real = require('../funds.json'), rn = require('../funds-nav.json'), R = P.pages(real, rn, new Set(['PTT'])), all = [...R.hubs, ...R.funds];
+  eq(F.guard(real, null, rn), [], 'funds.json ผ่านเกณฑ์เดียวกับตอนดึง');
+  for (const p of all) {
+    const t = [p.title, p.desc, p.lead, p.body].join('\n').replace(/data-pdf="[^"]*"/g, '').replace(/<script>[\s\S]*?<\/script>/g, '');
+    const hit = /undefined|NaN|\[object|ก\.ล\.ต|sec\.or\.th|คณะกรรมการกำกับ|\bnull\b/.exec(t); ok(!hit, `${p.href}: ${hit && hit[0]}`);
+    const wide = [...t.matchAll(/([\d.]+)%<\/td>/g)].find((x) => +x[1] >= 1000); ok(!wide, `${p.href}: ${wide && wide[0]}`);
+  }
+  ok(new Set(all.map((p) => p.href)).size === all.length && !R.funds.some((p) => ['/funds/RMF', '/funds/THAI-ESG'].includes(p.href.toUpperCase().replace('/FUNDS', '/funds'))), 'ที่อยู่ไม่ซ้ำและไม่ชนหน้ารวม');
+  ok(all.every((p) => !/กุญแจ|Subscription-Key/i.test(p.body)), 'ไม่มีเรื่องกุญแจในหน้า'); new vm.Script(P.LIST_JS); n++;
+  console.log(`funds-test: ${n} ผ่าน · ${real.length} กอง`);
+})().catch((e) => { console.error('✗ ' + (e.stack || e)); process.exit(1); });
