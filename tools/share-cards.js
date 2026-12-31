@@ -30,7 +30,34 @@ const SCENES = {
   'fund-abroad': ['#c7deff', '/funds/foreign-dividend'],   // และรูปรายกองทุน
   'rank-dividend': ['#ffd5a5', '/rank/th-dividend /rank/us-dividend'],
   'rank-value': ['#ffc5b9', '/rank/th-undervalued /rank/us-undervalued /rank/th-low-pe /rank/us-low-pe /rank/th-value-dividend /rank/us-value-dividend /rank/th-value-high-roe /rank/us-value-high-roe'],
+  'rank-roe': ['#ffd89a', '/rank/th-high-roe /rank/us-high-roe'],
+  'rank-growth': ['#c8f7b0', '/rank/th-revenue-growth /rank/us-revenue-growth'],
+  knowledge: ['#f7e6b0', '/info/knowledge /info/pe /info/mos /info/roe /info/dividend-yield'],   // และบทความทุกหมวด
+  about: ['#ffc9a8', '/info/about /info/method /info/privacy'],
+  'all-stocks': ['#cfe3ff', '/all/th /all/us /all/my /all/tags'],
+  today: ['#c4f5c8', '/all/today'],
+  // หมวดธุรกิจ: หน้าหมวด และธีมที่ใช้ไอคอนของหมวดนั้น
+  'group-aerospace-defense': ['#ffcfa3', '/group/aerospace-defense'],
+  'group-ai-chips': ['#d9c2ff', '/group/ai-chips'],
+  'group-banking-payments': ['#f6d9a8', '/group/banking-payments'],
+  'group-business-holding': ['#ffd9b8', '/group/business-holding'],
+  'group-food-beverage': ['#ffc79a', '/group/food-beverage'],
+  'group-healthcare': ['#bdeef7', '/group/healthcare'],
+  'group-industrials': ['#ffe08a', '/group/industrials'],
+  'group-insurance': ['#e9c8ff', '/group/insurance'],
+  'group-investment-markets': ['#b9f3cf', '/group/investment-markets'],
+  'group-materials': ['#ffd3a1', '/group/materials'],
+  'group-oil-gas': ['#ffc4a0', '/group/oil-gas'],
+  'group-power-utilities': ['#c9f5c2', '/group/power-utilities'],
+  'group-real-estate': ['#ffd0dc', '/group/real-estate'],
+  'group-retail-brands': ['#ffd1ea', '/group/retail-brands'],
+  'group-software-internet': ['#b0f5dc', '/group/software-internet'],
+  'group-telecom-media': ['#f3c4ff', '/group/telecom-media'],
+  'group-transport-infra': ['#ffe0a2', '/group/transport-infra'],
+  'group-travel-dining': ['#ffe2ac', '/group/travel-dining'],
 };
+// ธีมที่ใช้ไอคอนกลาง (price-drivers) → ฉากของหมวดที่ใกล้ที่สุด
+const NEAR = { 'ai-datacenter': 'software-internet', 'ai-power-demand': 'power-utilities', 'glp-1': 'healthcare', 'lng-export': 'oil-gas', 'medical-tourism': 'healthcare', 'thai-consumption': 'retail-brands', 'thai-tourism': 'travel-dining' };
 const SCENE = new Map(Object.entries(SCENES).flatMap(([k, [, at]]) => at.split(' ').map((h) => [h, k]))), LOOK = 2;   // LOOK = รุ่นของแบบที่ใช้ฉาก
 const sceneFile = (k) => path.join(ART, 'scene', k + '.jpg'), memo = new Map();
 const scene = (k) => ({ scene: k, tint: SCENES[k][0], v: memo.get(k) || memo.set(k, sha(fs.readFileSync(sceneFile(k)))).get(k), look: LOOK });
@@ -79,10 +106,16 @@ function spec({ href, label, icon, card }) {
     title: title || BREAK.get(flat(label)) || label.replace(/^(หุ้นไทย|หุ้นสหรัฐ)\s*(?=.)/, href.startsWith('/rank/') ? '$1\n' : '$&'),
     icon: ic || icon || (href.startsWith('/tag/') ? 'cat/price-drivers' : HOME.icon),
   };
-  if (!SCENE.has(href)) return s;
   const l = s.title.split('\n');   // ข้อความอยู่ใต้ภาพ จึงไม่เกิน 2 บรรทัด
-  return { ...s, title: l.length > 2 ? l[0] + ' ' + l.slice(1).join('\n') : s.title, ...scene(SCENE.get(href)) };
+  const t = l.length > 2 ? l[0] + ' ' + l.slice(1).join('\n') : s.title;
+  return { ...s, title: t, ...scene(sceneOf(href, s.icon)), ...(/[ัิีึื][่้๊๋]/.test(t.split('\n')[0]) ? { up: 1 } : {}) };   // up = วรรณยุกต์ซ้อนสระ ต้องเว้นจากบรรทัดบนเพิ่ม
 }
+const sceneOf = (href, icon = '') => {
+  if (SCENE.has(href)) return SCENE.get(href);
+  if (href.startsWith('/knowledge/')) return 'knowledge';
+  const g = 'group-' + (NEAR[href.slice(5)] || icon.replace('cat/', ''));
+  return href.startsWith('/tag/') ? (SCENES[g] ? g : 'group-investment-markets') : 'home';
+};
 const nameOf = (href) => href.slice(1).replace(/\//g, '-') || 'home';
 const fileOf = (href, s) => `${nameOf(href)}.${sha(JSON.stringify([DESIGN, s]))}.jpg`;
 
@@ -99,4 +132,4 @@ function picker(files = fs.existsSync(DIR) ? fs.readdirSync(DIR) : []) {
   };
   return { pick, used, missing };
 }
-module.exports = { spec, fileOf, picker, sizeOf, sceneFile, SCENES, PAGES, BREAKS, flat, W, H, DIR, ART };
+module.exports = { spec, sceneOf, fileOf, picker, sizeOf, sceneFile, SCENES, PAGES, BREAKS, flat, W, H, DIR, ART };
