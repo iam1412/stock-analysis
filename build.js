@@ -29,6 +29,7 @@ const KN = require('./tools/knowledge.js');     // คลังความร�
 const OGI = require('./tools/og-image.js');
 const TP = require('./tools/tool-pages.js');   // หน้าเครื่องมือทางการเงิน /tools/*
 const ART = require('./tools/art.js');
+const PV = require('./tools/privacy-page.js'); // /info/privacy
 const DP = require('./tools/daily-pages.js'); // /all/my และ /all/today
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const MP = require('./tools/method-page.js');  // หน้า /info/method
@@ -633,7 +634,7 @@ function injectRelatedStocks(html, list, all, ctx = {}) {
     rest.map((r) => `<a href="/${encodeURIComponent(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r))}</a>`).join('') +
     `<a href="${all.href}">${esc(all.label)} →</a></nav>` +
     (self ? TP.reportLinks(self.symbol, peers.slice(0, 3).map((r) => r.symbol)) : '') +
-    `<p class="how">ตัวเลขมาจากไหน: <a href="/info/method">วิธีประเมินมูลค่า</a> <a href="/info/about">เกี่ยวกับ${SP.BRAND}</a> <a href="/info/pe">P/E คืออะไร</a> <a href="/info/mos">MOS คืออะไร</a> <a href="/info/dividend-yield">อัตราปันผลคืออะไร</a> <a href="/info/roe">ROE คืออะไร</a> <a href="${KN.HUB.href}">${KN.HUB.label}</a></p></div>\n  `;
+    `<p class="how">ตัวเลขมาจากไหน: <a href="/info/method">วิธีประเมินมูลค่า</a> <a href="/info/about">เกี่ยวกับ${SP.BRAND}</a> <a href="/info/privacy">ความเป็นส่วนตัว</a> <a href="/info/pe">P/E คืออะไร</a> <a href="/info/mos">MOS คืออะไร</a> <a href="/info/dividend-yield">อัตราปันผลคืออะไร</a> <a href="/info/roe">ROE คืออะไร</a> <a href="${KN.HUB.href}">${KN.HUB.label}</a></p></div>\n  `;
   const fi = html.lastIndexOf('<footer'), hi = html.indexOf('</head>');
   if (fi === -1 || hi === -1) return html;
   return html.slice(0, hi) + RELATED_STYLE + '\n' + html.slice(hi, fi) + nav + html.slice(fi);
@@ -894,7 +895,7 @@ const GROUPS = (TAG_VOCAB.categories || []).map((c) => ({
 }));
 const GROUP_PAGES = GROUPS.filter((g) => g.syms.length);
 const groupOfTag = (slug) => GROUP_PAGES.find((g) => g.slug === TAG_VOCAB.bySlug.get(slug).category);
-const INFO_PAGES = [...SP.infoPages({ total: reports.length, th: (LISTS.find((l) => l.slug === 'th') || { items: [] }).items.length, us: (LISTS.find((l) => l.slug === 'us') || { items: [] }).items.length, email: CONTACT_EMAIL, cats: GROUP_PAGES.length, themes: tagPageSlugs.length }), MP.methodPage(reports)];
+const INFO_PAGES = [...SP.infoPages({ total: reports.length, th: (LISTS.find((l) => l.slug === 'th') || { items: [] }).items.length, us: (LISTS.find((l) => l.slug === 'us') || { items: [] }).items.length, email: CONTACT_EMAIL, cats: GROUP_PAGES.length, themes: tagPageSlugs.length }), MP.methodPage(reports), PV.page({ email: CONTACT_EMAIL, brand: SP.BRAND })];
 const LEARN_BASE = SP.learnPages(reports); // ไม่อยู่ใน HUB_LINKS — แถวเมนูรวมยาวพอแล้ว เข้าถึงจากหน้าวิธีประเมิน หน้าอันดับ และท้ายรายงาน
 const KNOW = KN.load(path.join(ROOT, 'knowledge'));
 // ค่ากลางและตัวอย่างหุ้นจริงในคลังความรู้ — คิดใหม่ทุก build
