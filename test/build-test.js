@@ -456,7 +456,10 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const html = indexHtml.split(/<body\b[^>]*>/)[1].split('</main>')[0];
   ok(!html.includes('class="snapshot"') && html.includes('href="/all/today"'), 'หน้าแรกย้ายภาพรวมออกและยังมีทางไปหน้าวันนี้');
   ok(['dca','dividend','retire','tax'].every(slug => html.includes('action="/tools/' + slug + '"')) &&
-    indexHtml.includes('function selectTool('), 'หน้าแรกมีแท็บพร้อมฟอร์มเครื่องมือทั้งสี่');
+    (html.match(/class="mini"/g) || []).length === 4 && !indexHtml.includes('role="tab"') && !indexHtml.includes('selectTool('), 'หน้าแรกมีเครื่องมือสี่กล่องพร้อมฟอร์ม ไม่ซ่อนในแท็บ');
+  const readPart = html.split('id="read"')[1];
+  ok(new Set(readPart.match(/href="\/knowledge\/[\w-]+"/g)).size === fs.readdirSync(path.join(__dirname, '../knowledge/guide')).filter(f => f.endsWith('.txt')).length, 'หน้าแรกลิงก์บทความครบทุกบท');
+  ok(!html.includes('href="/rank/') && ['th-dividend','us-dividend','th-undervalued','us-undervalued'].every(r => indexHtml.split('</main>')[1].includes('href="/rank/' + r + '"')), 'หน้าแรกมีลิงก์อันดับหุ้นที่ส่วนท้ายที่เดียว');
   ok((html.match(/<h1>/g) || []).length === 1 && ['reports','finance','read'].every(id => html.includes('id="' + id + '"')), 'หน้าแรกมี H1 เดียวและส่วนรายงาน เครื่องมือ บทความใน HTML');
   ok(['/tools/dca', '/knowledge/statements', '/all/th', '/all/us'].every(h => html.includes('href="' + h + '"')), 'ลิงก์เนื้อหาหลักอ่านได้โดยไม่ต้องรัน JS');
   const graph = JSON.parse(indexHtml.match(/<script type="application\/ld\+json">([^<]+)</)[1])['@graph'];

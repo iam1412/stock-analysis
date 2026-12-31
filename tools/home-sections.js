@@ -1,10 +1,11 @@
 'use strict';
+const ART = require('./art');
 const DP = require('./daily-pages');
 const TP = require('./tool-pages');
 const KN = require('./knowledge');
 const Focus = require('./theme-picks');
 
-module.exports = function homeSections({ esc, reports, focusThemes = [], today, digest, guides, lists, ranks, search, brand, tags }) {
+module.exports = function homeSections({ esc, reports, focusThemes = [], today, digest, guides, lists, search, brand, tags }) {
   const count = n => n.toLocaleString('en-US');
   const link = p => `<a href="${p.href}">${esc(p.label)}</a>`;
   const amount = (key, label, example, min = 1) =>
@@ -17,14 +18,14 @@ module.exports = function homeSections({ esc, reports, focusThemes = [], today, 
     retire: amount('n', 'เงินเกษียณ (บาท)', '8,000,000') + amount('m', 'ใช้ต่อเดือน (บาท)', '30,000'),
     tax: amount('inc', 'เงินเดือน (บาท)', '50,000', 0) + amount('bo', 'โบนัสต่อปี (บาท)', '0', 0).replace(' required', ''),
   };
-  const featured = (data, slugs, group) => slugs.map(slug => {
-    const p = data.find(x => x.slug === slug);
-    if (group === 'tools') return `<article class="mini">
-      <a href="${p.href}"><h3>${esc(p.label)}</h3></a>
+  const tools = ['dca','dividend','retire','tax'].map(slug => {
+    const p = TP.TOOLS.find(x => x.slug === slug);
+    return `<article class="mini">
+      <a href="${p.href}">${ART.icon('tools', slug, 56)}<h3>${esc(p.label)}</h3></a>
       <form action="${p.href}" autocomplete="off" hidden>${mini[slug]}<button type="submit">คำนวณต่อ ›</button></form>
     </article>`;
-    return `<a href="${p.href}"><img src="/static/img/site/home-v2/${slug}-320.webp" srcset="/static/img/site/home-v2/${slug}-320.webp 320w, /static/img/site/home-v2/${slug}-640.webp 640w" sizes="(max-width:759px) 100px, (max-width:1248px) 31vw, 384px" alt="" width="320" height="320" loading="lazy"><div><h3>${esc(p.title)}</h3><p>${esc(p.question)}</p></div></a>`;
   }).join('');
+  const articles = guides.map(g => `<a href="${g.href}">${ART.icon('know', g.slug, 56)}<h3>${esc(g.label)}</h3></a>`).join('');
   const nav = `<a href="#reports">รายงานหุ้น</a><a href="#finance">เครื่องมือการเงิน</a><a href="#read">บทความ</a>${digest ? link(DP.MY) : ''}`;
   const hero = `<div class="mast"><a href="/" class="wordmark"><img src="/static/icon.svg" alt="" width="34" height="34">${esc(brand)}</a>
     <nav aria-label="เมนูหลัก">${nav}</nav><details><summary>เมนู</summary><nav aria-label="เมนูมือถือ">${nav}</nav></details></div>
@@ -37,9 +38,8 @@ module.exports = function homeSections({ esc, reports, focusThemes = [], today, 
     ${focusThemes.length ? `<section id="themes"><div class="section-title"><h2>หุ้นตามธีม</h2><a href="${tags}#focus">ดูทั้ง ${focusThemes.length} ธีม ›</a></div>
     ${Focus.tiles(focusThemes.slice(0,6), today, tags, esc)}</section>` : ''}
     <section id="finance"><div class="section-title"><h2>เครื่องมือการเงิน</h2><a href="${TP.HUB.href}">ดูทั้งหมด ${TP.TOOLS.length} รายการ ›</a></div>
-    <div class="resources">${featured(TP.TOOLS, ['dca','dividend','retire','tax'], 'tools')}</div></section>
+    <div class="resources">${tools}</div></section>
     <section id="read"><div class="section-title"><h2>บทความการลงทุน</h2><a href="${KN.HUB.href}">คลังความรู้ ›</a></div>
-    <div class="resources">${featured(guides, ['statements','value','price-risk'], 'know')}</div></section>
-    ${ranks.length ? `<section><h2>อันดับหุ้นตามตัวชี้วัด</h2><nav class="directory">${ranks.filter(p => /-(dividend|undervalued|high-roe|low-pe)$/.test(p.href) && !p.href.includes('-value-')).map(link).join('')}</nav></section>` : ''}`;
+    <div class="resources">${articles}</div></section>`;
   return { hero, more };
 };
