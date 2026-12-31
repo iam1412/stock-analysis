@@ -22,7 +22,7 @@ stock-analysis/
 ├─ src/worker.js       ← Worker: route /api/* → Durable Object (ตัวนับวิว/ไลก์)
 ├─ schema.sql · migrate-votes.sql  ← D1 (mirror สำรอง)
 ├─ _headers            ← HTTP headers
-├─ static/             ← og.png / og.svg (social card)
+├─ static/             ← og.png (รูปแชร์สำรอง) · share/ (รูปแชร์ต่อหน้า — tools/share-cards.js)
 ├─ test/               ← quality gate (check-reports, build-test, engine-exec, skeleton-test, check-site)
 ├─ tools/              ← report.js, queue.js, update-prices.js ฯลฯ
 ├─ .githooks/pre-push  ← บล็อก push ถ้า gate ไม่ผ่าน (เปิดใช้: git config core.hooksPath .githooks)
