@@ -147,6 +147,7 @@ const flat = (len, v = 10) => Array(len).fill(v);
 
   // ประกันสังคมมาตรา 33: ค่าจ้างสูงสุด 17,500 × 5% × 12 = 10,500 เป็นทั้งค่าตั้งต้นและเพดาน
   ok(X.tax.caps.sso === 10500 && TP.TOOLS.find((t) => t.slug === 'tax').form.includes('data-k="ss" type="text" inputmode="decimal" autocomplete="off" value="10,500"') && uiSrc.includes('cap(o.ss, C.sso)'), 'เพดานประกันสังคม');
+  { const E = X.tax.caps.esg, f = TP.TOOLS.find((t) => t.slug === 'tax').form; ok(E[2569].max === 300000 && E[2569].hold === 5 && E[2570].max === 100000 && E[2570].hold === 8 && Object.keys(E).every((y) => f.includes(`data-k="ty" value="${y}"`)), 'Thai ESG: เพดานและปีถือแยกตามปีที่ซื้อ และเลือกได้ในฟอร์ม'); }
   // ค่าจดจำนองรีไฟแนนซ์ 1% ไม่เกิน 200,000
   ok(G.mortgageFee(2500000, 1) === 25000 && G.mortgageFee(3e7, 1) === 200000 && G.mortgageFee(3e7, 1) === G.transferCost({ price: 1, appraised: 1, loan: 3e7, years: 9 }, X.transfer).mortgage && uiSrc.includes("G.mortgageFee(P, numOf('mg'))"), 'เพดานค่าจดจำนองรีไฟแนนซ์');
 
