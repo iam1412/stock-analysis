@@ -283,7 +283,7 @@ const CSS = `
   .tt2 .h{border:2px solid var(--card);border-radius:8px;color:var(--ink)}
   .gt .up{color:#137333}.gt .dn{color:#b3261e}
   .tbody>p,.slot>p{margin-top:10px;max-width:72ch}
-  .tdoc{margin-top:26px}
+  .tdoc{margin-top:26px}${ART.FIG_CSS}  .doc .tduo{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:none;padding:0;list-style:none}.tduo li{margin:0;padding:16px 18px;border-radius:16px;background:#f3f7fe}.tduo img{display:block;margin-bottom:6px}@media(max-width:640px){.doc .tduo{grid-template-columns:1fr}}
   .fcn{color:var(--muted);font-weight:400;font-size:14px}.fcb{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fcb>div{min-width:0;padding:12px 14px;border-radius:14px;background:#f1f5fc}
   .fcb h3,#r-info h3{margin:0 0 6px;font-size:17px;color:var(--ink)}.fcb h3 small{font-weight:400;font-size:14px;color:var(--ink-2)}#r-info h3{margin-top:22px}#r-info h3:first-child{margin-top:0}
   .fcr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:8px;font-size:14.5px}.fcr>span{font-weight:600;overflow-wrap:anywhere}.fcr>b{color:var(--ink);font-variant-numeric:tabular-nums}.fcr i{grid-column:1/-1;position:relative;height:12px;border-radius:4px;background:#e1e9f6}.fcr u{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#405977;z-index:1}.fcr s{position:absolute;top:0;bottom:0;border-radius:3px}

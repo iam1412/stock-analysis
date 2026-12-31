@@ -42,7 +42,10 @@ function join(funds, navs) {
   });
 }
 const tag = (f) => [...f.t.map((x) => T[x]), f.pol, f.at && 'ลงทุนใน' + AT[f.at], f.idx && 'กองดัชนี'].filter(Boolean);
-const card = (id, h, body, sub) => `<section class="fcard" id="${id}"><h2>${h}</h2>${sub ? `<p class="fsub">${sub}</p>` : ''}${body}</section>`;
+// ไอคอนประเภทกอง และไอคอนหน้าหัวข้อ (ตาม id ของการ์ด)
+const KIND = { RMF: 'rmf', TESG: 'thaiesg', TESGX: 'thaiesg', DIV: 'paydiv', RED: 'redeem', HD: 'growdiv' };
+const ICON = { return: ['fund', 'returns'], risk: ['fund', 'risk'], fee: ['tools', 'fee'], mid: ['tools', 'fee'], hold: ['fund', 'holdings'], about: ['fund', 'info'], near: ['tools', 'fundcompare'] };
+const card = (id, h, body, sub, ic = ICON[id]) => `<section class="fcard" id="${id}"><h2>${ic ? ART.icon(...ic, 34) : ''}${h}</h2>${sub ? `<p class="fsub">${sub}</p>` : ''}${body}</section>`;
 const table = (heads, rows, cls = '') => `<table class="ftab${cls ? ' ' + cls : ''}"><thead><tr>${heads.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((v, i) => (i ? `<td class="num">${v}</td>` : `<th scope="row">${v}</th>`)).join('')}</tr>`).join('')}</tbody></table>`;
 
 const SPAN = [['3m', '3 เดือน'], ['6m', '6 เดือน'], ['1y', '1 ปี'], ['3y', '3 ปี ต่อปี'], ['5y', '5 ปี ต่อปี'], ['10y', '10 ปี ต่อปี'], ['inc', 'ตั้งแต่ตั้งกอง']];
@@ -87,8 +90,9 @@ function taxBox(f) {
   };
   const red = '<li>เงินที่ได้คือการขายหน่วยของคุณเอง จำนวนหน่วยจึงลดลงทุกครั้ง</li><li>กฎกระทรวง ฉบับที่ 126 ข้อ 2 (32) ยกเว้นภาษีกำไรจากการขายหน่วยลงทุนให้บุคคลธรรมดา</li><li>เรายังไม่พบหนังสือตอบของกรมสรรพากรที่พูดถึงการขายคืนอัตโนมัติโดยตรง ถ้าเงินก้อนใหญ่ให้ถามก่อน</li><li>จำนวนครั้งและจำนวนเงินขึ้นอยู่กับบริษัทจัดการ ไม่ได้รับประกัน</li>';
   const way = { DIV: ['เงินปันผลและภาษี', `<li>ปันผลถูกหักภาษี ${RULES.tax.abroad.fundDiv}% ตอนจ่าย</li><li>ราคาต่อหน่วยลดลงเท่ากับปันผลที่จ่ายออกมา</li><li>กำไรจากการขายหน่วยลงทุนได้รับยกเว้นภาษีสำหรับบุคคลธรรมดา</li>`], RED: ['ขายคืนอัตโนมัติและภาษี', red], HD: ['เงินระหว่างทางและภาษี', '<li>หน่วยนี้ไม่จ่ายปันผล กองเก็บเงินที่ได้ไว้ลงทุนต่อในกอง</li><li>ถ้าต้องการใช้เงิน ให้สั่งขายหน่วยเอง</li><li>กำไรจากการขายหน่วยลงทุนได้รับยกเว้นภาษีสำหรับบุคคลธรรมดา</li>'] };
-  if (abroad(f)) return f.t.map((x, i) => card('tax' + (i ? '-' + x.toLowerCase() : ''), way[x][0], `<ul class="fli">${way[x][1]}<li>กองนี้ใช้ลดหย่อนภาษีไม่ได้</li></ul>${i ? '' : `<p><a class="fbtn main" href="${JEPQ.test(f.master || '') ? '/tools/jepq' : '/tools/stockfund?f=' + codeOf(f)}">${JEPQ.test(f.master || '') ? 'เทียบกับซื้อ JEPQ เอง' : 'เทียบกับหุ้นที่คุณสนใจ'}</a></p>`}`)).join('\n');
-  return f.t.map((x) => card('tax' + (x === f.t[0] ? '' : '-' + x.toLowerCase()), `เงื่อนไขลดหย่อน ${T[x]}`, `<ul class="fli">${li[x].map((s) => `<li>${s}</li>`).join('')}</ul>${x === 'TESGX' ? '' : '<p><a class="fbtn main" href="/tools/taxfund">คำนวณสิทธิและวันที่ขายได้</a></p>'}`)).join('\n');
+  const flow = ART.fig('fund', 'redeem-flow', 'กองขายหน่วยบางส่วนแล้วโอนเงินให้ หน่วยที่เหลือจึงน้อยลง', 'ตัวอย่าง มี 4 หน่วย กองขายคืน 1 หน่วย คุณได้เงินเข้าบัญชีและเหลือ 3 หน่วย');
+  if (abroad(f)) return f.t.map((x, i) => card('tax' + (i ? '-' + x.toLowerCase() : ''), way[x][0], `${x === 'RED' ? flow : ''}<ul class="fli">${way[x][1]}<li>กองนี้ใช้ลดหย่อนภาษีไม่ได้</li></ul>${i ? '' : `<p><a class="fbtn main" href="${JEPQ.test(f.master || '') ? '/tools/jepq' : '/tools/stockfund?f=' + codeOf(f)}">${JEPQ.test(f.master || '') ? 'เทียบกับซื้อ JEPQ เอง' : 'เทียบกับหุ้นที่คุณสนใจ'}</a></p>`}`, '', ['fund', KIND[x]])).join('\n');
+  return f.t.map((x) => card('tax' + (x === f.t[0] ? '' : '-' + x.toLowerCase()), `เงื่อนไขลดหย่อน ${T[x]}`, `<ul class="fli">${li[x].map((s) => `<li>${s}</li>`).join('')}</ul>${x === 'TESGX' ? '' : '<p><a class="fbtn main" href="/tools/taxfund">คำนวณสิทธิและวันที่ขายได้</a></p>'}`, '', ['fund', KIND[x]])).join('\n');
 }
 const JEPQ = /nasdaq equity premium income/i, codeOf = (f) => slugOf(f.main.c === 'main' ? f.a : f.main.c);
 function paidCard(c) {
@@ -111,7 +115,7 @@ function fundPage(f, ctx) {
   const near = ctx.near(f);
   const info = [['บริษัทจัดการ', f.amc && 'บลจ. ' + esc(f.amc)], ['ขนาดกองทุน', has(f.size) && big(f.size)], ['ตั้งกองเมื่อ', f.since && thDate(f.since)], ['กองทุนหลัก', f.master && esc(f.master) + (f.mc ? ` (${esc(f.mc)})` : '')], ['ซื้อขั้นต่ำ', c.min && has(c.min[0]) && `${c.min[0].toLocaleString('en-US')} ${c.min[1] === 'THB' || !c.min[1] ? 'บาท' : esc(c.min[1])}`], ['จ่ายปันผล', c.div == null ? null : c.div ? 'จ่าย' : 'ไม่จ่าย']].filter(([, v]) => v);
   return {
-    href: f.href, label: f.a, h1: f.a, title: `${f.a} ผลตอบแทน ค่าธรรมเนียม ความเสี่ยง`, type: 'WebPage', style: CSS, share: shareOf(f), ...ART.headIcon('site', 'funds'), parents: [HUB],
+    href: f.href, label: f.a, h1: f.a, title: `${f.a} ผลตอบแทน ค่าธรรมเนียม ความเสี่ยง`, type: 'WebPage', style: CSS, share: shareOf(f), ...ART.headIcon('fund', KIND[f.t[0]]), parents: [HUB],
     desc: clip(`${f.a} กองทุน ${kind}${f.amc ? ' ของ บลจ. ' + f.amc : ''} ${said.join(' ').replace(/<[^>]+>/g, '') || 'ดูนโยบาย ค่าธรรมเนียม และสิ่งที่กองทุนถือ'}`),
     lead: `${esc(f.n || f.e || '')}<span class="ftags">${tag(f).map((x) => `<span>${esc(x)}</span>`).join('')}</span>`,
     body: `    <div class="fkey">${boxes.map(([l, v, s]) => `<div><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`).join('')}</div>
@@ -137,11 +141,15 @@ const NOTE = '<p class="rnote">ข้อมูลมาจากหนังส�
 // ── หน้ารวม ──
 const LISTS = [
   { ...HUB, slug: '', of: () => true, h1: 'กองทุนรวม', title: 'กองทุน RMF Thai ESG และกองหุ้นนอกปันผล เทียบค่าธรรมเนียม' },
-  { href: '/funds/rmf', slug: 'rmf', label: 'กองทุน RMF', of: (f) => f.t.includes('RMF'), h1: 'กองทุน RMF', title: 'กองทุน RMF ทั้งหมด เทียบค่าธรรมเนียมและผลตอบแทน' },
-  { href: '/funds/thai-esg', slug: 'thai-esg', label: 'กองทุน Thai ESG', of: (f) => f.t.some((x) => /^TESG/.test(x)), h1: 'กองทุน Thai ESG', title: 'กองทุน Thai ESG และ Thai ESGX เทียบค่าธรรมเนียมและผลตอบแทน' },
-  { href: '/funds/foreign-dividend', slug: 'foreign-dividend', label: 'กองหุ้นนอกปันผล', of: abroad, h1: 'กองหุ้นต่างประเทศสายปันผล', title: 'กองทุนหุ้นต่างประเทศจ่ายปันผลและขายคืนอัตโนมัติ ทั้งหมด', pay: 1 },
+  { href: '/funds/rmf', slug: 'rmf', ic: 'rmf', hint: 'เก็บเงินเกษียณ', label: 'กองทุน RMF', of: (f) => f.t.includes('RMF'), h1: 'กองทุน RMF', title: 'กองทุน RMF ทั้งหมด เทียบค่าธรรมเนียมและผลตอบแทน' },
+  { href: '/funds/thai-esg', slug: 'thai-esg', ic: 'thaiesg', hint: 'ลงทุนในไทย ลดหย่อนได้', label: 'กองทุน Thai ESG', of: (f) => f.t.some((x) => /^TESG/.test(x)), h1: 'กองทุน Thai ESG', title: 'กองทุน Thai ESG และ Thai ESGX เทียบค่าธรรมเนียมและผลตอบแทน' },
+  { href: '/funds/foreign-dividend', slug: 'foreign-dividend', ic: 'paydiv', hint: 'รับเงินระหว่างทาง', label: 'กองหุ้นนอกปันผล', of: abroad, h1: 'กองหุ้นต่างประเทศสายปันผล', title: 'กองทุนหุ้นต่างประเทศจ่ายปันผลและขายคืนอัตโนมัติ ทั้งหมด', pay: 1 },
 ];
-const WAYS = (fs) => { const n = (t) => fs.filter((f) => f.t.includes(t)).length; return card('ways', 'รับเงินจากกองได้ 3 แบบ', `<div class="fway">${[['DIV', 'กองจ่ายปันผลเข้าบัญชี', `ถูกหักภาษี ${RULES.tax.abroad.fundDiv}% ตอนจ่าย`], ['RED', 'กองขายหน่วยของคุณบางส่วนแล้วโอนเงินให้', 'กฎหมายยกเว้นภาษีกำไรจากการขายหน่วยลงทุนให้บุคคลธรรมดา แต่หน่วยลดลงทุกครั้ง'], ['HD', 'กองลงทุนในหุ้นปันผล แต่ไม่จ่ายออกมา', 'เงินอยู่ในกองต่อ อยากใช้เงินต้องสั่งขายเอง']].map(([t, a, b]) => `<div><b>${T[t]}</b><span>${a}</span><small>${b}</small><small>${n(t)} กอง</small></div>`).join('')}</div><p class="fsub">ทั้งสามแบบใช้ลดหย่อนภาษีไม่ได้ อยากรู้ว่าต่างจากซื้อหุ้นนอกเองแค่ไหน ดูตัวอย่างที่<a href="/tools/jepq">JEPQ ซื้อเองหรือผ่านกองไทย</a></p>`); };
+// เมนูบนสุดของหน้ารวม: เลือกประเภทกอง แล้วตามด้วยเครื่องมือ
+const GO = [['/tools/taxfund', 'ซื้อลดหย่อนได้อีกเท่าไร', 'taxfund'], ['/tools/fundcompare', 'เทียบกองทุน 2 ถึง 4 กอง', 'fundcompare'], ['/tools/stockfund', 'หุ้น vs กองทุน เลือกอะไรดี', 'stockfund'], ['/tools/jepq', 'JEPQ ซื้อเองหรือผ่านกองไทย', 'jepq']];
+const NAV = (l) => `    <nav class="fgo" aria-label="ประเภทกองทุน"><p>เลือกประเภทกอง</p><div class="fg3">${LISTS.filter((x) => x.href !== l.href).map((x) => `<a href="${x.href}">${x.slug ? ART.icon('fund', x.ic, 52, true) : ART.icon('site', 'funds', 52, true)}<span><b>${x.slug ? x.label : 'ทุกประเภท'}</b><small>${x.hint || 'ดูกองทั้งหมด'}</small></span></a>`).join('')}</div></nav>
+    <nav class="fgo" aria-label="เครื่องมือกองทุน"><p>เครื่องมือช่วยคิด</p><div class="fg4">${GO.map(([h, t, i]) => `<a href="${h}">${ART.icon('tools', i, 40, true)}<span><b>${t}</b></span></a>`).join('')}</div></nav>`;
+const WAYS = (fs) => { const n = (t) => fs.filter((f) => f.t.includes(t)).length; return card('ways', 'รับเงินจากกองได้ 3 แบบ', `<div class="fway">${[['DIV', 'กองจ่ายปันผลเข้าบัญชี', `ถูกหักภาษี ${RULES.tax.abroad.fundDiv}% ตอนจ่าย`], ['RED', 'กองขายหน่วยของคุณบางส่วนแล้วโอนเงินให้', 'กฎหมายยกเว้นภาษีกำไรจากการขายหน่วยลงทุนให้บุคคลธรรมดา แต่หน่วยลดลงทุกครั้ง'], ['HD', 'กองลงทุนในหุ้นปันผล แต่ไม่จ่ายออกมา', 'เงินอยู่ในกองต่อ อยากใช้เงินต้องสั่งขายเอง']].map(([t, a, b]) => `<div>${ART.icon('fund', KIND[t], 72)}<b>${T[t]}</b><span>${a}</span><small>${b}</small><small>${n(t)} กอง</small></div>`).join('')}</div><p class="fsub">ทั้งสามแบบใช้ลดหย่อนภาษีไม่ได้ อยากรู้ว่าต่างจากซื้อหุ้นนอกเองแค่ไหน ดูตัวอย่างที่<a href="/tools/jepq">JEPQ ซื้อเองหรือผ่านกองไทย</a></p>`); };
 const seg = (k, l, os) => `<div class="fseg" role="group" aria-label="${l}"><span>${l}</span>${[['', 'ทั้งหมด'], ...os].map(([v, t], i) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${!i}">${t}</button>`).join('')}</div>`;
 function hubPage(l, all) {
   const fs = all.filter(l.of).sort((a, b) => (b.size || 0) - (a.size || 0) || (a.s < b.s ? -1 : 1)), types = Object.keys(T).filter((t) => fs.some((f) => f.t.includes(t)));
@@ -149,12 +157,12 @@ function hubPage(l, all) {
   const med = (l.pay ? PAYOUT.map((t) => [T[t], (f) => f.main.t === t]) : [['กองดัชนี', (f) => f.idx], ['หุ้นไทย ผู้จัดการเลือกหุ้น', (f) => !f.idx && f.pol === 'หุ้น' && f.at === 'th'], ['หุ้นต่างประเทศ ผู้จัดการเลือกหุ้น', (f) => !f.idx && f.pol === 'หุ้น' && f.at === 'out' && !abroad(f)], ['ตราสารหนี้', (f) => f.pol === 'ตราสารหนี้']]).map(([n, of]) => { const xs = fs.filter(of); return [n, median(xs.map((f) => total(f.main))), xs.length]; }).filter(([, v, n]) => has(v) && n >= 5);
   const n = fs.length.toLocaleString('en-US');
   return {
-    href: l.href, label: l.label, h1: l.h1, title: l.title, style: CSS, ...ART.headIcon('site', 'funds'), ...(l.slug ? { parents: [HUB] } : {}),
+    href: l.href, label: l.label, h1: l.h1, title: l.title, style: CSS, ...(l.ic ? ART.headIcon('fund', l.ic) : ART.headIcon('site', 'funds')), ...(l.slug ? { parents: [HUB] } : {}),
     desc: clip(`${l.pay ? 'กองทุนหุ้นต่างประเทศที่จ่ายปันผล ขายคืนอัตโนมัติ หรือเน้นหุ้นปันผล' : l.label} ${n} กอง ค้นหาและเทียบค่าใช้จ่ายที่เก็บจริง ผลตอบแทน 1 3 และ 5 ปี ระดับความเสี่ยง และสิ่งที่กองทุนถือ`),
     lead: `<b>${n}</b>&nbsp;กอง เทียบด้วยข้อเท็จจริง ไม่มีกองแนะนำ`,
-    body: `    <nav class="flinks" aria-label="ไปต่อ">${LISTS.filter((x) => x.href !== l.href).map((x) => `<a href="${x.href}">${x.slug ? x.label : 'ดูทุกประเภท'}</a>`).join('')}<a href="/tools/taxfund">ซื้อได้อีกเท่าไร ขายได้เมื่อไร</a><a href="/tools/fundcompare">เทียบกองทุน</a><a href="/tools/stockfund">หุ้น vs กองทุน เลือกอะไรดี</a><a href="/tools/jepq">JEPQ ซื้อเองหรือผ่านกองไทย</a><a href="/knowledge/funds">วิธีอ่านข้อมูลกองทุน</a></nav>
+    body: `${NAV(l)}
     ${l.pay ? WAYS(fs) : ''}
-    ${med.length ? card('mid', 'ค่าใช้จ่ายรวมต่อปี ค่ากลางของแต่ละแบบ', `<div class="fkey fmed">${med.map(([l2, v, k]) => `<div><span>${l2}</span><b>${pct(v)}</b><small>จาก ${k} กอง</small></div>`).join('')}</div>`, 'ใช้เป็นจุดเทียบว่ากองที่สนใจเก็บแพงหรือถูกกว่ากองแบบเดียวกัน') : ''}
+    ${med.length ? card('mid', 'ค่าใช้จ่ายรวมต่อปี ค่ากลางของแต่ละแบบ', `<div class="fkey fmed">${med.map(([l2, v, k]) => `<div><span>${l2}</span><b>${pct(v)}</b><small>จาก ${k} กอง</small></div>`).join('')}</div>`, 'ใช้เป็นจุดเทียบว่ากองที่สนใจเก็บแพงหรือถูกกว่ากองแบบเดียวกัน <a href="/knowledge/funds">วิธีอ่านข้อมูลกองทุน</a>') : ''}
     <section class="fcard" id="find"><h2>ค้นหาและกรอง</h2>
     <label class="sro" for="fq">ชื่อย่อ ชื่อกองทุน หรือบริษัทจัดการ</label><input id="fq" class="fin" type="search" autocomplete="off" placeholder="${l.pay ? 'ชื่อกอง บริษัทจัดการ หรือกองหลัก เช่น JEPQ' : 'ชื่อย่อ ชื่อกองทุน หรือบริษัทจัดการ'}">
     ${types.length > 1 ? seg('t', l.pay ? 'วิธีจ่าย' : 'ประเภท', types.map((t) => [t, T[t]])) : ''}${l.pay ? '' : seg('p', 'ลงทุนใน', Object.values(POL).filter((p) => fs.some((f) => f.pol === p)).map((p) => [p, p]))}${l.pay ? '' : seg('a', 'ที่ไหน', Object.keys(AT).filter((a) => fs.some((f) => f.at === a)).map((a) => [a, { th: 'ไทย', out: 'ต่างประเทศ', mix: 'ทั้งสองแบบ' }[a]]))}
@@ -188,7 +196,9 @@ q.addEventListener('input',reset);so.addEventListener('change',reset);mo.addEven
 [].forEach.call(document.querySelectorAll('select[data-k]'),function(s){s.addEventListener('change',function(){st[s.getAttribute('data-k')]=s.value;reset()})});
 draw()})();`;
 
-const CSS = `
+const CSS = ART.FIG_CSS + `
+  .fgo{margin-top:16px}.fgo>p{margin:0 0 8px;font-size:15.5px;font-weight:700;color:var(--ink)}.fg3,.fg4{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.fg4{grid-template-columns:repeat(4,1fr)}.fgo a{display:flex;align-items:center;gap:12px;min-width:0;min-height:64px;padding:12px 14px;border:1px solid #d7e2f4;border-radius:16px;background:#fff;color:var(--ink);text-decoration:none}.fgo a:hover{border-color:#1557b0;background:#f3f7fe}.fgo a:focus-visible{outline:3px solid #1557b0;outline-offset:2px}.fgo img{flex:none}.fgo span{min-width:0}.fgo b{display:block;font-size:17px;line-height:1.4}.fg4 b{font-size:15.5px}.fgo small{display:block;font-size:14px;line-height:1.45;color:var(--ink-2)}
+  .fcard h2:has(>img){display:flex;align-items:center;gap:10px}.fcard h2 img{flex:none}.fway img{margin:0 0 4px}
   .up{color:#137333}.dn{color:#b3261e}.fno{color:var(--muted);font-size:13px;font-weight:400}.sro{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .ftags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ftags span{padding:3px 12px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:600}
   .fkey{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
@@ -205,8 +215,8 @@ const CSS = `
   .fdet{margin-top:10px}.fdet summary{min-height:44px;padding:10px 0;cursor:pointer;color:#1557b0;font-weight:600}
   .fbar{display:flex;height:16px;margin-top:12px;border-radius:99px;overflow:hidden;background:#e7effb}.fbar i{display:block;height:100%}.c0{background:#1557b0}.c1{background:#e09b1b}.c2{background:#2b8a6b}.c3{background:#8a5bb5}.c4{background:#8496b3}
   .fmix{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;padding:0;font-size:14.5px}.fmix i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.fmix b{color:var(--ink)}
-  .fchips,.flinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.flinks{margin-top:18px}.fchips a,.flinks a,.fbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid #c3d4ee;border-radius:12px;background:#eef4fd;color:#1557b0;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.fchips span{font-weight:400;color:var(--ink-2)}
-  .fchips a:hover,.flinks a:hover,.fbtn:hover{background:#dce8fb}.fbtn.main{background:#1557b0;border-color:#1557b0;color:#fff}.fbtn.main:hover{background:#0f4691}.fbtn[hidden]{display:none}.fcard p:has(>.fbtn){margin:14px 0 0}
+  .fchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fchips a,.fbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid #c3d4ee;border-radius:12px;background:#eef4fd;color:#1557b0;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.fchips span{font-weight:400;color:var(--ink-2)}
+  .fchips a:hover,.fbtn:hover{background:#dce8fb}.fbtn.main{background:#1557b0;border-color:#1557b0;color:#fff}.fbtn.main:hover{background:#0f4691}.fbtn[hidden]{display:none}.fcard p:has(>.fbtn){margin:14px 0 0}
   .fli{margin:8px 0 0;padding-left:20px}.fnote{margin:12px 4px 0;font-size:14px;line-height:1.7;color:var(--ink-2)}.fnote a{color:#1557b0}
   .fdl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 20px;margin:12px 0 0}.fdl dt{font-size:13.5px}.fdl dd{margin:0;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
   .fin{width:100%;box-sizing:border-box;min-height:46px;margin-top:6px;padding:9px 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #8496b3;border-radius:12px}
@@ -216,6 +226,7 @@ const CSS = `
   .flist{margin-top:10px}.fr{display:grid;grid-template-columns:minmax(0,1fr) 74px 92px 92px 92px 92px 104px;gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid #d7e2f4;color:var(--ink-2);text-decoration:none;font-size:15px;line-height:1.45}.fr[hidden]{display:none}.fr>span{text-align:right;font-variant-numeric:tabular-nums}.fr>span:first-child{text-align:left;min-width:0;overflow-wrap:anywhere}.fr b{display:block;color:#1557b0}.fr small{display:block;font-size:13px;color:var(--muted)}.fh{background:#e7effb;color:var(--ink);font-weight:600;font-size:14px;border-radius:8px}a.fr:hover{background:#f3f7fe}
   @media(max-width:900px){.fkey{grid-template-columns:1fr 1fr}.ftwo{grid-template-columns:1fr}.fdl{grid-template-columns:1fr 1fr}.fway{grid-template-columns:1fr}}
   @media(max-width:760px){.fh{display:none}.fr{grid-template-columns:repeat(3,1fr);gap:8px 10px;padding:14px 12px;margin-top:8px;border:1px solid #d7e2f4;border-radius:14px;background:#f6f9fe}.fr>span{text-align:left}.fr>span:first-child{grid-column:1/-1}.fr>span[data-l]::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--muted)}.fsel{grid-template-columns:1fr}.fseg span{width:100%}
+    .fg3 a{flex-direction:column;gap:6px;padding:12px 6px;text-align:center}.fg3 small{display:none}.fg3 b{font-size:14.5px}.fg4{grid-template-columns:1fr 1fr}.fg3,.fg4{gap:8px}.fg4 a{gap:9px;padding:10px}.fg4 b{font-size:14.5px}.fg4 img{width:34px;height:34px}.fway>div{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:14px}.fway>div>*{grid-column:2}.fway img{grid-column:1;grid-row:1/5;width:64px;height:64px;align-self:center}
     .fkey{gap:8px}.fkey>div{padding:13px 13px}.fkey b{font-size:24px}.fkey span{font-size:14px}.fmed b{font-size:22px}.fcard{padding:16px 14px 18px}.fcard h2{font-size:19px}.ftab{font-size:14px}.ftab th,.ftab td{padding:9px 5px}.ftab thead th{font-size:13px}.frisk{gap:2px}.frisk i{font-size:11.5px}.fno{font-size:12.5px}}
 `;
 

@@ -14,6 +14,11 @@ const icon = (group, name, n, eager) => `<img src="${src(group, name)}" alt="" w
 // ส่วนหัวของหน้า: กล่องไอคอน หรือภาพกว้าง — คืน { hd, hdClass } ให้ pageHtml
 const headIcon = (group, name) => ({ hdClass: 'hdt', hd: `<span class="hic">${icon(group, name, 96, true)}</span>` });
 const headHero = (file, h = 600) => ({ hdClass: 'hdh', hd: `<img class="hero" src="${file}" alt="" width="900" height="${h}" fetchpriority="high">` });
+// ภาพอธิบาย 960×480 พร้อมคำบรรยาย (หน้ากองทุน เครื่องมือ บทอ่าน)
+const fig = (group, name, alt, cap) => `<figure class="apic"><img src="${src(group, name)}" alt="${alt}" width="960" height="480" loading="lazy">${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
+const FIG_CSS = `
+  .apic{margin:14px 0 18px;padding:12px 16px 14px;border-radius:16px;background:#f3f7fe}.apic img{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}.apic figcaption{max-width:62ch;margin:8px auto 0;font-size:15px;line-height:1.6;color:var(--ink-2);text-align:center}
+`;
 const hero = (name) => headHero(src('site', name));
 
 const HEAD_CSS = `
@@ -33,4 +38,4 @@ const BODY_CSS = `
   .aic img{width:36px;height:36px;mix-blend-mode:multiply}
   .gsec h2.hi{display:flex;align-items:center;gap:12px}
 `;
-module.exports = { VER, src, icon, headIcon, headHero, hero, HEAD_CSS, BODY_CSS };
+module.exports = { VER, src, icon, headIcon, headHero, hero, fig, FIG_CSS, HEAD_CSS, BODY_CSS };

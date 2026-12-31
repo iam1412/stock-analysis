@@ -75,6 +75,9 @@ eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่า�
   const two = { ...f, id: 'M9', s: 'ZERO', a: 'ZERO <x>', cls: [{ ...c, fee: {}, perf: { f: {}, b: {}, g: {}, sf: {}, sb: {} } }], port: null, top: [], alloc: [], risk: null };
   const out = P.pages([...many, two], navs, new Set(['PTT'])), html = out.funds[0].body, none = out.funds[10].body;
   ok(out.hubs.length === 4 && out.funds.length === 11 && P.pages([], {}, new Set()).hubs.length === 0, 'จำนวนหน้า · ไม่มีข้อมูล = ไม่มีหน้า');
+  { const fs = require('fs'), path = require('path'), src = new Set([...out.hubs, ...out.funds].flatMap((p) => [...(p.hd + p.body).matchAll(/src="(\/static\/img\/[^"]+)"/g)].map((m) => m[1])));
+    ok(src.size > 8 && [...src].every((x) => fs.existsSync(path.join(__dirname, '..', x))), 'รูปในหน้ากองทุนมีไฟล์จริงทุกรูป');
+    ok(out.hubs[0].body.includes('href="/funds/rmf"') && ['/tools/taxfund', '/tools/fundcompare', '/tools/stockfund', '/tools/jepq', '/knowledge/funds'].every((h) => out.hubs.every((p) => p.body.includes(`href="${h}"`))), 'เมนูหน้ารวมครบทุกเครื่องมือ'); }
   ok(/200 บาท/.test(html) && !/200\.00%/.test(html), 'ค่าสับเปลี่ยน 200 = บาทต่อรายการ ไม่ใช่ 200%');
   ok(/−1\.25%/.test(html) && /href="\/PTT"/.test(html) && /10\.3333/.test(html), 'ผลตอบแทน ลิงก์หุ้น และราคา');
   ok((none.match(/ไม่มีข้อมูล/g) || []).length >= 6 && !/ZERO <x>/.test(none + out.hubs[0].body), 'ช่องว่างแสดง "ไม่มีข้อมูล" และหนีอักขระ');
