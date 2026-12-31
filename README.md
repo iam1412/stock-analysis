@@ -85,6 +85,7 @@ npm run queue -- ship --batch "AAPL"
 | งาน | เวลาที่ตั้งไว้ (ไทย) | ทำอะไร |
 |---|---|---|
 | [ราคาปิด](.github/workflows/update-prices.yml) | ทุกวัน 04:17 น. | อัปเดตราคา ตรวจครบชุด แล้วเผยแพร่ |
+| [วันประกาศงบ](.github/workflows/update-earnings-dates.yml) | อาทิตย์ 12:11 น. | อัปเดตวันประกาศงบครั้งถัดไป ใช้แสดงผลเท่านั้น |
 | [แหล่งข้อมูลงบ](.github/workflows/fundamentals-canary.yml) | จันทร์ 09:00 น. | ตรวจว่ายังดึงงบได้ครบ |
 | [หุ้นที่หยุดซื้อขาย](.github/workflows/dead-ticker-canary.yml) | จันทร์ 09:23 น. | หาหุ้นที่ถูกเพิกถอนหรือเปลี่ยนชื่อ |
 
@@ -97,7 +98,7 @@ npm run verify       # ตรวจครบชุด ต้องผ่าน�
 npm test -- AAPL     # ตรวจเฉพาะหุ้นที่ระบุ
 ```
 
-ชุดเต็มมี <!-- gen:verify-steps -->21<!-- /gen:verify-steps --> ขั้น ครอบคลุมตัวเลขในรายงาน การคำนวณ กราฟ และหน้าเว็บที่ build แล้ว ดู[รายการตรวจทั้งหมด](docs/quality-gate.md)
+ชุดเต็มมี <!-- gen:verify-steps -->22<!-- /gen:verify-steps --> ขั้น ครอบคลุมตัวเลขในรายงาน การคำนวณ กราฟ และหน้าเว็บที่ build แล้ว ดู[รายการตรวจทั้งหมด](docs/quality-gate.md)
 
 ชุดตรวจจับความไม่สอดคล้องได้ แต่ยืนยันไม่ได้ว่าราคาหรืองบตรงกับความจริง จึงต้องเทียบแหล่งข้อมูลอย่างน้อย 2 แหล่งเสมอ
 
@@ -122,6 +123,7 @@ push เข้า `main` แล้ว Cloudflare จะตรวจครบช�
 - [กฎของโปรเจกต์](CLAUDE.md) และ[ที่มาของกฎ](docs/decisions.md)
 - [หน้าตาเว็บ](DESIGN.md) และ[โครงรายงาน](docs/templates.md)
 - [กราฟ](docs/ta-chart.md) และ[ตัวนับยอดเข้าชม](docs/counters.md)
+- [หุ้นของฉันและวันนี้มีอะไรเปลี่ยน](docs/my-list.md)
 - [แหล่งข้อมูลสำรอง](docs/data-source-fallbacks.md)
 - [งานค้าง](docs/open-items.md)
 

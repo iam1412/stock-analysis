@@ -57,6 +57,7 @@ const STEP_LABELS = {
   'test/ohlc-test.js': ['📊', 'แปลง Yahoo OHLC (ohlc-test)', 'ohlc transform gate', { quiet: true }],
   'test/ta-engine-test.js': ['📈', 'นิยาม TA engine + รัน ta-chart ใน mock DOM (ta-engine-test)', 'TA engine gate', { quiet: true }],
   'test/tools-test.js': ['🧰', 'สูตรเครื่องมือทางการเงิน + แปลงราคารายสัปดาห์ (tools-test)', 'finance tools gate', { quiet: true }],
+  'test/daily-test.js': ['⭐', 'หุ้นของฉัน + วันนี้มีอะไรเปลี่ยน (daily-test)', 'my list gate', { quiet: true }],
   'build.js': ['🔧', 'build dist/ ', 'build', { quiet: true }],
   'test/build-test.js': ['🧪', 'unit-test build.js (เครดิตโมเดล + freshHash + injectTA)', 'build-test', { quiet: true }],
   'test/engine-exec.js': ['⚙️', 'รัน engine ทุกรายงานใน mock DOM (engine-exec)', 'engine execution gate', { quiet: true, pad: true }],

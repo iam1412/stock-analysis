@@ -10,7 +10,7 @@ const analysis = ({ market, _sig, ...doc }) => doc;
 
 function check() {
   for (const file of git('diff', '--cached', '--name-only', '--no-renames', '-z').split('\0').filter(Boolean)) {
-    if (file === 'price-flags.json' || file === STATE) continue;
+    if (file === 'price-flags.json' || file === STATE || file === 'price-prev.json') continue;
     if (file === 'reports.json') {
       const original = head(file).map(({ symbol, updated, hash }) => ({ symbol, updated, hash }));
       const current = staged(file).map(({ symbol, updated, hash }) => ({ symbol, updated, hash }));

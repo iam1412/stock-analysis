@@ -15,8 +15,10 @@ export PRICE_COMMIT_BODY="$RUNNER_TEMP/price-commit-body.txt"
 export PRICE_MARKET="${PRICE_MARKET:-all}"
 
 verify() {
+  # Display data only (/all/today). A failure here must not hold back the prices.
+  node tools/price-prev.js || { echo '::warning::price-prev.json was not updated.'; git checkout -- price-prev.json; }
   npm run verify
-  git add -- reports reports.json price-flags.json
+  git add -- reports reports.json price-flags.json price-prev.json
   if [[ -f price-refresh-state.json ]]; then git add -- price-refresh-state.json; fi
   node tools/check-price-cron-diff.js
 }

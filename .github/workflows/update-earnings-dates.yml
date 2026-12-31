@@ -1,0 +1,68 @@
+# Refresh the next earnings dates shown on /all/today and /all/my, verify, then push main.
+# Display data only: tools/earnings-dates.json never feeds the analysis queue.
+# tools/update-earnings-dates.js exits 1 and writes nothing when too few dates came back.
+name: earnings-dates
+
+on:
+  schedule:
+    - cron: '11 5 * * 0' # Sunday 12:11 Bangkok; clear of price-refresh (21:17 UTC) and loan-rates (03:41 UTC)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Fetch and verify only (no commit)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: earnings-dates
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DRY_RUN: ${{ inputs.dry_run || false }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+
+      - name: Update, verify and publish dates
+        run: |
+          FILE=tools/earnings-dates.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node tools/update-earnings-dates.js
+          cp "$FILE" "$RUNNER_TEMP/dates.json"
+
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin main
+            base="$(git rev-parse FETCH_HEAD)"
+            git checkout --detach --force "$base"
+            cp "$RUNNER_TEMP/dates.json" "$FILE"
+            changed="$(git status --porcelain)"
+            if [[ -z "$changed" ]]; then echo 'Nothing to publish.'; exit 0; fi
+            if [[ "$changed" != " M $FILE" ]]; then echo "::error::Unexpected changes: $changed"; exit 1; fi
+
+            npm run verify
+            git diff --stat
+            if [[ "$DRY_RUN" == 'true' ]]; then echo 'Dry run: not committing.'; exit 0; fi
+
+            git add "$FILE"
+            git commit -m "earnings: update next report dates ($(TZ=Asia/Bangkok date +%F))"
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch --no-tags origin main
+            if [[ "$(git rev-parse FETCH_HEAD)" == "$base" ]]; then
+              echo '::error::Push failed without a competing commit.'; exit 1
+            fi
+            echo "main moved; publishing again on the new head (attempt $attempt)."
+          done
+          echo '::error::main kept moving; dates not published.'
+          exit 1
