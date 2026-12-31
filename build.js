@@ -1005,25 +1005,19 @@ fs.writeFileSync(path.join(OUT, CARDS_URL), JSON.stringify({
 }));
 
 // ช่องค้นหา + ข้อความ "ไม่พบ" + สคริปต์กรอง (เฉพาะเมื่อมีรายงาน)
-// อยู่แถวเดียวกับ sortbar ชิดขวา (toolbar) — มือถือเด้งขึ้นเป็นแถวเต็มความกว้างด้วย order:-1
+// ช่องค้นหาในส่วนหัว ใช้ข้อมูลเดียวกับตัวกรองในส่วนรายงาน
 const searchBox = reports.length ? `
       <div class="search">
         <svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-        <input id="q" type="search" placeholder="ค้นหาหุ้น… ชื่อย่อ/บริษัท" autocomplete="off" spellcheck="false" aria-label="ค้นหาหุ้น ชื่อย่อ หรือ ชื่อบริษัท">
+        <input id="q" type="search" placeholder="ชื่อหุ้น บริษัท หรือธีม" autocomplete="off" spellcheck="false" aria-label="ค้นหาหุ้นด้วยชื่อย่อ บริษัท หรือธีม">
       </div>` : '';
 
-// สถิติบน header = ปุ่มกรองตลาดในตัว (แทนแถบกรองเดิมที่แสดงตัวเลขซ้ำกับสถิติ — ลบตาม feedback 12 ส.ค. 69)
-const mktCount = reports.reduce((a, r) => { const mk = r.metrics && r.metrics.market; if (mk === 'TH') a.TH++; else if (mk === 'US') a.US++; return a; }, { TH: 0, US: 0 });
-const canFilterMkt = reports.length > 1 && mktCount.TH > 0 && mktCount.US > 0;
-const hdStat = (mk, n, lab) => canFilterMkt
-  ? `<button type="button" class="hstat${mk === 'all' ? ' on' : ''}" data-market="${mk}" aria-pressed="${mk === 'all'}"><span class="n">${n}</span><span class="l">${lab}</span></button>`
-  : `<div class="hstat"><span class="n">${n}</span><span class="l">${lab}</span></div>`;
-const hdStats = `<div class="hd-stats" id="hdstats"${canFilterMkt ? ' role="group" aria-label="กรองตามตลาด"' : ''}>
-        ${hdStat('all', reports.length, 'รายงานทั้งหมด')}
-        <div class="hstat st"><span class="n">${fmtDate(nowISO)}</span><span class="l">อัปเดตล่าสุด</span></div>
-        ${hdStat('TH', mktCount.TH, '🇹🇭 ตลาดไทย')}
-        ${hdStat('US', mktCount.US, '🇺🇸 ตลาดสหรัฐ')}
-      </div>`;
+const homeFilters = reports.length ? `<div class="filters" id="hdstats" role="group" aria-label="กรองรายงาน">
+  <button type="button" data-market="all" aria-pressed="true">ทั้งหมด</button>
+  <button type="button" data-market="TH" aria-pressed="false">หุ้นไทย</button>
+  <button type="button" data-market="US" aria-pressed="false">หุ้นสหรัฐ</button>
+  <select id="kind" aria-label="ประเภทหุ้น"><option value="">ทุกประเภท</option><option value="income">หุ้นจ่ายปันผล</option><option value="value">ราคาต่ำกว่ามูลค่า</option><option value="both">ต่ำกว่ามูลค่าและจ่ายปันผล</option></select>
+  <button type="button" id="resetHome" hidden>ล้างตัวกรอง</button></div>` : '';
 
 // แถบเรียงลำดับ — ค่าเริ่มต้น "ล่าสุด" (อัปเดตล่าสุดก่อน, เรียงฝั่ง server แล้ว);
 // "ไลก์/วิว" เรียงฝั่ง client หลังโหลดยอดจาก /api/views · metric (MOS/Upside/PE/Yield/ROE) เรียงจาก data-* บนการ์ด (0 request)
@@ -1102,6 +1096,13 @@ const searchScript = reports.length ? `
     (function () {
       var q = document.getElementById('q');
       var grid = document.querySelector('.grid');
+      var menu = document.querySelector('.mast details');
+      menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.open = false; });
+      var form = document.getElementById('findstock');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        document.getElementById('reports').scrollIntoView({block:'start'});
+      });
       // โหมดตารางที่ผู้ชมเคยเลือก ใส่ก่อนโหลดการ์ดที่เหลือ หน้าจะได้ไม่กระโดด
       try { if (localStorage.getItem('idxview') === 'table') grid.classList.add('is-table'); } catch (e) {}
       function load(n) {
@@ -1232,7 +1233,28 @@ const searchScript = reports.length ? `
         });
       }
 
-      function marketOK(c) { return market === 'all' || c.mk === market; }
+      var kind = document.getElementById('kind'), resetHome = document.getElementById('resetHome');
+      function marketOK(c) {
+        if (market !== 'all' && c.mk !== market) return false;
+        var income = c.m[3] > 0, value = c.m[0] > 0;
+        return kind.value === 'income' ? income : kind.value === 'value' ? value : kind.value === 'both' ? income && value : true;
+      }
+      function goReports() {
+        var section = document.getElementById('reports');
+        section.focus({ preventScroll:true }); section.scrollIntoView({block:'start'});
+      }
+      function refreshHome() { recompute(); page = 1; render(); }
+      kind.addEventListener('change', refreshHome);
+      resetHome.addEventListener('click', function () {
+        kind.value = q.value = tag = ''; market = 'all'; syncMarketButtons(); refreshHome();
+      });
+      form.addEventListener('submit', refreshHome);
+      document.querySelectorAll('[data-pick-market]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault(); market = a.dataset.pickMarket; syncMarketButtons(); refreshHome(); goReports();
+        });
+      });
       function searchOK(c) {
         var v = q.value.toLowerCase().trim();
         if (!v) return true;
@@ -1280,31 +1302,36 @@ const searchScript = reports.length ? `
         highlightMetric();
         // "ไม่พบ" โผล่ได้จากตัวกรอง 2 แบบ: คำค้น (โชว์คำค้น) หรือ tag ที่ไม่มีสมาชิกเหลือ (โชว์ชื่อ tag แทน)
         var qv = q.value.trim();
-        var showNr = filtered.length === 0 && (qv || tag);
+        var showNr = filtered.length === 0;
+        resetHome.hidden = !(qv || tag || market !== 'all' || kind.value);
+        document.getElementById('reportHeading').textContent = orderMode === 'updated' ? 'รายงานหุ้นอัปเดตล่าสุด' : 'รายงานวิเคราะห์หุ้น';
+        document.getElementById('total').textContent = filtered.length.toLocaleString('en-US') + ' ตัว' + (tp > 1 ? ' · หน้า ' + page + ' จาก ' + tp : '');
+        document.getElementById('matches').textContent = qv ? 'พบ ' + filtered.length + ' ตัว' : '';
         nr.hidden = !showNr;
-        if (showNr) term.textContent = qv || labelOf(tag);
+        if (showNr) term.textContent = qv || (tag ? labelOf(tag) : 'ตัวกรองที่เลือก');
         drawPager(tp);
         drawTagBar();                                       // ให้ตัวเลขบนชิป tag ตรงกับที่เห็นจริงเสมอ (ค้นหา/ตลาดกรองซ้ำได้)
       }
       function drawPager(tp) {
         if (tp <= 1) { pager.innerHTML = ''; return; }
-        var h = '<button class="pg" data-go="prev"' + (page <= 1 ? ' disabled' : '') + '>\\u2039</button>';
+        var h = '<button class="pg" aria-label="หน้าก่อนหน้า" data-go="prev"' + (page <= 1 ? ' disabled' : '') + '>\\u2039</button>';
         var win = 1, nums = [];                              // แสดงเฉพาะหน้า 1, หน้าสุดท้าย, หน้าปัจจุบัน±win — ที่เหลือย่อเป็น \\u2026
-        for (var i = 1; i <= tp; i++) if (i === 1 || i === tp || (i >= page - win && i <= page + win)) nums.push(i);
+        for (var i = 1; i <= tp; i++) if (i === 1 || i === tp || (page < 3 && i <= 4) || (i >= page - win && i <= page + win)) nums.push(i);
         for (var j = 0, prev = 0; j < nums.length; j++) {
           var n = nums[j];
           if (n - prev > 1) h += '<span class="pg-gap">\\u2026</span>';
           h += '<button class="pg' + (n === page ? ' on' : '') + '" data-go="' + n + '">' + n + '</button>';
           prev = n;
         }
-        h += '<button class="pg" data-go="next"' + (page >= tp ? ' disabled' : '') + '>\\u203a</button>';
+        h += '<button class="pg" aria-label="หน้าถัดไป" data-go="next"' + (page >= tp ? ' disabled' : '') + '>\\u203a</button>';
         pager.innerHTML = h;
+        pager.querySelector('.on').setAttribute('aria-current', 'page');
       }
       pager.addEventListener('click', function (e) {
         var b = e.target.closest('[data-go]'); if (!b) return;
         var g = b.getAttribute('data-go'), tp = pages();
         page = g === 'prev' ? Math.max(1, page - 1) : g === 'next' ? Math.min(tp, page + 1) : parseInt(g, 10);
-        render(); window.scrollTo(0, 0);
+        render(); goReports();
       });
       q.addEventListener('input', function () { recompute(); page = 1; render(); });
 
@@ -1353,7 +1380,7 @@ const searchScript = reports.length ? `
           orderMode = selected.length ? 'composite' : 'updated';
         } else { orderMode = k; selected = []; }             // ล่าสุด/ไลก์/วิว = single-select + ล้าง metric
         syncSortBtns(); syncThead();
-        recompute(); page = 1; render(); window.scrollTo(0, 0);
+        recompute(); page = 1; render();
       });
       // หัวตาราง (โหมดตาราง) คลิกได้ = เรียงคอลัมน์นั้นแบบเดี่ยว (exclusive) — proxy ไปคลิกชิปเรียงจริง ไม่ fork ลอจิก
       if (thead) thead.addEventListener('click', function (e) {
@@ -1418,26 +1445,13 @@ ${CARD_HYDRATE_JS}
   </script>` : '';
 
 // แถบเลขหน้า (เฉพาะเมื่อมีรายงาน) — สคริปต์ด้านบนเติมปุ่มให้
-const pagerEl = reports.length ? `\n    <div class="pager" id="pager"></div>` : '';
+const pagerEl = reports.length ? `\n    <nav class="pager" id="pager" aria-label="หน้ารายงานหุ้น"></nav>` : '';
 
 const emptyState = `
       <div class="empty">
         <p>ยังไม่มีรายงานในโฟลเดอร์นี้</p>
         <p class="hint">เพิ่มไฟล์ <code>reports/&lt;SYMBOL&gt;.html</code> แล้ว build ใหม่</p>
       </div>`;
-
-// สเปกตรัมหัวเว็บ = สีแบรนด์จริงของทุกหุ้น เรียงตาม hue (spec §5.1) — โมโนโครมทั้งหน้า สีมาจากหุ้นเท่านั้น
-const hueOf = (hex) => {
-  const [r, g, b] = bt.hexToRgb(hex).map((v) => v / 255);
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-  if (mx === mn) return -1;
-  const d = mx - mn;
-  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return h * 60;
-};
-const _spectrumSrc = reports.map((r) => r.accent).filter(Boolean).filter((c) => hueOf(c) >= 0).sort((a, b) => hueOf(a) - hueOf(b));
-const spectrum = _spectrumSrc.filter((_, i, arr) => i % Math.max(1, Math.floor(arr.length / 96)) === 0).slice(0, 96);
-const spectrumHtml = spectrum.length ? `<div id="spectrum">${spectrum.map((c) => `<i style="background:${escAttr(c)}"></i>`).join('')}</div>` : '';
 
 // ---- 7) เขียน index.html ----
 // CSS หน้า index — แยกเป็นตัวแปรเพราะหน้า /tag/<slug> ใช้การ์ดชุดเดียวกัน
@@ -1456,20 +1470,8 @@ const INDEX_STYLE = `<style>
   .wrap{max-width:1280px;margin:0 auto;padding:22px 20px 72px}
   /* header ไล่โทนน้ำเงินเข้ม + glow มุม (feedback 12 ส.ค.: ดำสนิทจืด/อ่านยาก) + สเปกตรัมสีแบรนด์จริง */
   header{background:linear-gradient(135deg,#12141a 0%,#1a2233 52%,#27354f 100%);border-radius:26px;padding:0;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
-  #spectrum{display:flex;height:8px;width:100%}
-  #spectrum i{flex:1;height:100%}
-  .hd-in{padding:30px 34px 32px;display:flex;align-items:center;justify-content:space-between;gap:30px;background:radial-gradient(560px 320px at 92% -10%,rgba(96,141,255,.20),transparent 65%),radial-gradient(430px 280px at 2% 115%,rgba(255,158,74,.13),transparent 62%)}
   header.hd{padding:30px 34px 32px} /* หน้า tag (.crumb/.lead) ไม่มี .hd-in ห่อ ให้ padding เท่ากันตรงนี้แทน */
-  .hd-left{flex:1 1 auto;min-width:0}
-  .tag{display:inline-block;font-family:var(--monoff);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.65);margin-bottom:12px}
   h1{font-family:var(--display);font-size:38px;font-weight:800;letter-spacing:-.6px;line-height:1.15}
-  .sub{color:rgba(255,255,255,.78);font-size:14.5px;margin-top:8px;font-weight:300;max-width:64ch}
-  .hgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .hgo a{display:inline-flex;align-items:center;gap:9px;padding:5px 16px 5px 5px;border-radius:99px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;text-decoration:none}
-  .hgo a:hover{background:rgba(255,255,255,.22)}
-  .hgo i{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden}
-  .hgo img{width:25px;height:25px}
-  @media(max-width:560px){.hgo{display:grid;grid-template-columns:1fr 1fr}.hgo a{padding-right:8px;font-size:13.5px}}
   /* ★ ต้อง scope ใต้ .hd — คลาส "lead" ถูกใช้บนหน้าแรกด้วย (ป้ายจุดเด่น class="hl hl-* lead"
      = มงกุฎ "สูงสุดในกลุ่ม" 4 ใบ) กฎ .lead เปล่าจะรั่วไปโดนชิปพาสเทลเล็ก ๆ เหล่านั้น
      ทั้งสีตัวหนังสือเกือบขาว (ผิด AA บนพื้นอ่อน) · ขนาด/น้ำหนักฟอนต์ · margin · max-width
@@ -1480,16 +1482,6 @@ const INDEX_STYLE = `<style>
   .crumb{margin:0 0 12px;font-size:13.5px;color:rgba(255,255,255,.72)} /* หน้า tag: breadcrumb เหนือ h1 โทนเดียวกับ .sub */
   .crumb a{color:rgba(255,255,255,.72);text-decoration:none;font-weight:500;transition:color .14s}
   .crumb a:hover{color:#fff;text-decoration:underline}
-  /* การ์ดสถิติ = ปุ่มกรองตลาดในตัว (desktop ชิดขวา · mobile ตกลงใต้ข้อความเป็นแถวแบบเดิม) */
-  .hd-stats{flex:none;display:grid;grid-template-columns:auto auto;gap:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:12px;margin:0}
-  .hstat{display:flex;flex-direction:column;gap:3px;align-items:flex-start;background:none;border:0;border-radius:13px;padding:11px 18px;color:#fff;font:inherit;text-align:left}
-  button.hstat{cursor:pointer;transition:background .14s}
-  button.hstat:hover:not(.on){background:rgba(255,255,255,.06)}
-  button.hstat.on{background:rgba(255,255,255,.14)}
-  .hstat .n{font-family:var(--display);font-size:25px;font-weight:700;letter-spacing:-.4px;line-height:1;font-variant-numeric:tabular-nums}
-  .hstat .l{font-family:var(--monoff);font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.6);white-space:nowrap}
-  button.hstat.on .l{color:rgba(255,255,255,.8)}
-  /* toolbar = sortbar (ซ้าย) + search (ชิดขวา) แถวเดียวกัน — จอแคบ search ตกบรรทัดใหม่ชิดขวา */
   .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:18px}
   .search{position:relative;flex:1 1 220px;min-width:190px;max-width:320px;margin-left:auto}
   .search .sic{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none}
@@ -1610,13 +1602,8 @@ ${SF.CSS}
   /* ── มือถือ (spec §5.5: tap ≥44px · แถบกรองเลื่อนแถวเดียว) ── */
   @media(max-width:820px){
     .wrap{padding:16px 15px 60px}
-    .hd-in{padding:24px 22px 26px;display:block} h1{font-size:29px} header{border-radius:20px}
+    h1{font-size:29px} header{border-radius:20px}
     header.hd{padding:24px 22px 26px} /* หน้า tag (.crumb/.lead) มือถือ: padding เท่า .hd-in */
-    /* mobile: สถิติใต้เส้นคั่นแบบเดิม (เจ้าของ approve แล้ว) — grid 2×2 ตายตัวกันจอกว้างยัด 3 ช่องแถวบนแล้วสหรัฐตกไปอยู่ตัวเดียว */
-    .hd-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-items:start;gap:4px 6px;margin-top:18px;padding:14px 0 0;background:none;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0}
-    .hstat{padding:7px 10px;border-radius:11px}
-    .hstat:nth-child(odd){margin-left:-10px}
-    .hstat .n{font-size:21px}
     .grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
     .badge{font-size:20px} .ctop{padding:15px 17px 13px} .cbody{padding:13px 17px 14px}
   }
@@ -1638,11 +1625,22 @@ ${SF.CSS}
     .grid.is-table .card.alt .ctop{background:#f4f6f9}
     .grid.is-table .cflag{display:none}
   }
-  @media(max-width:480px){ .grid{grid-template-columns:1fr} h1{font-size:25px} .hd-stats{gap:2px 4px} }
+  @media(max-width:480px){ .grid{grid-template-columns:1fr} h1{font-size:25px} }
 </style>`;
-const HOME_TITLE = `${SP.BRAND} | วิเคราะห์หุ้นไทยและหุ้นสหรัฐ มูลค่าเหมาะสม จุดเข้าซื้อ`;
-const HOME_DESC = `รายงานวิเคราะห์หุ้นไทยและหุ้นสหรัฐ ${reports.length} ตัว ดูมูลค่าเหมาะสม (Fair Value) ส่วนเผื่อความปลอดภัย (MOS) จุดเข้าซื้อ ความเสี่ยง และผลตอบแทนคาดการณ์ 3 ปี`;
-const HOME_LD = SP.ldScript([SP.orgLd(SITE_ORIGIN), { '@type': 'WebSite', '@id': SITE_ORIGIN + '/#site', name: SP.BRAND, alternateName: 'gaohoon.com', url: SITE_ORIGIN + '/', description: HOME_DESC, inLanguage: 'th', publisher: { '@id': SITE_ORIGIN + '/#org' } }]);
+const E = require('./tools/update-earnings-dates.js').load();
+const ctx = { prev: require('./tools/price-prev.js').load(), earn: E.d, est: E.tv, checked: E.checked, today: nowISO.slice(0, 10) };
+const dailyPage = reports.length ? DP.todayPage(reports, ctx) : null;
+const home = require('./tools/home-sections')({
+  esc, reports, digest: dailyPage && dailyPage.digest, guides: KNOW.guides, lists: LISTS,
+  ranks: RANK_PAGES, search: searchBox, brand: SP.BRAND, tags: TAGS_HREF,
+});
+const HOME_TITLE = `วิเคราะห์หุ้นไทยและหุ้นสหรัฐ มูลค่าเหมาะสมและปันผล | ${SP.BRAND}`;
+const HOME_DESC = `ค้นหารายงานวิเคราะห์หุ้นไทยและหุ้นสหรัฐ ${reports.length} ตัว เปรียบเทียบราคา มูลค่าเหมาะสม MOS และอัตราปันผล พร้อมเครื่องมือการเงินและบทความการลงทุน`;
+const HOME_LD = SP.ldScript([SP.orgLd(SITE_ORIGIN),
+  { '@type': 'WebSite', '@id': SITE_ORIGIN + '/#site', name: SP.BRAND, alternateName: 'gaohoon.com', url: SITE_ORIGIN + '/', description: HOME_DESC, inLanguage: 'th', publisher: { '@id': SITE_ORIGIN + '/#org' } },
+  { '@type': 'CollectionPage', url: SITE_ORIGIN + '/', name: HOME_TITLE, description: HOME_DESC, inLanguage: 'th', isPartOf: { '@id': SITE_ORIGIN + '/#site' },
+    mainEntity: { '@type': 'ItemList', name: 'รายงานหุ้นอัปเดตล่าสุด', itemListElement: reports.slice(0, PAGE_SIZE).map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE_ORIGIN + '/' + r.symbol, name: r.name })) } },
+]);
 const indexHtml = `<!DOCTYPE html>
 <html lang="th">
 <head>
@@ -1668,23 +1666,22 @@ ${OLD_HOST_JS}
 ${HOME_LD}
 ${FONT_LINKS}
 ${INDEX_STYLE}
+<style>${fs.readFileSync(path.join(ROOT, '_template/home.css'), 'utf8')}</style>
 </head>
 <body>
   <div class="wrap"><main>
-    <header>${spectrumHtml}<div class="hd-in">
-      <div class="hd-left">
-        <span class="tag">Stock Analysis</span>
-        <h1>รายงานวิเคราะห์หุ้น</h1>
-        <div class="sub">Fair Value · Margin of Safety · จุดเข้าซื้อ · ผลตอบแทนคาดการณ์ 3 ปี</div>
-        <nav class="hgo" aria-label="ทางลัด">${[...(reports.length ? [[DP.TODAY.href, 'site', 'today', DP.TODAY.label], [DP.MY.href, 'site', 'my', DP.MY.label]] : []), [TP.HUB.href, 'tools', 'dca', 'เครื่องมือการเงิน'], ['/rank/th-undervalued', 'rank', 'undervalued', 'หุ้นต่ำกว่ามูลค่า'], [TAGS_HREF, 'site', 'start-group', 'หุ้นตามธีม'], [KN.HUB.href, 'site', 'start-learn', 'คลังความรู้']].map(([h, g, n, t]) => `<a href="${h}"><i>${ART.icon(g, n, 28, true)}</i>${t}</a>`).join('')}</nav>
-      </div>
-      ${hdStats}
-    </div></header>${(sortBar || searchBox) ? `<div class="toolbar">${sortBar}${searchBox}</div>` : ''}${activeTagBar}
+    ${home.hero}
+    ${home.summary}
+    <noscript><style>#findstock,.filters,.toolbar{display:none}</style><p>เปิด JavaScript เพื่อค้นหาและเปลี่ยนหน้า หรือดูรายชื่อหุ้นทั้งหมดตามตลาดใต้รายงาน</p></noscript>
+    <section id="reports" tabindex="-1" aria-labelledby="reportHeading">
+    <div class="section-title"><h2 id="reportHeading">รายงานหุ้นอัปเดตล่าสุด</h2><span id="total" role="status"></span></div>
+    ${homeFilters}${sortBar ? `<div class="toolbar">${sortBar}</div>` : ''}${activeTagBar}
     <div class="tblhint" id="tblhint" hidden>← เลื่อนตารางไปด้านข้าง เพื่อดูครบทุกคอลัมน์ →</div>
     <div class="grid">
       <div id="thead" aria-hidden="true"><span></span><span>บริษัท</span><span class="num" data-sort="mos">MOS</span><span class="num" data-sort="upside">Upside</span><span class="num" data-sort="pe">P/E</span><span class="num" data-sort="yield">Yield</span><span class="num" data-sort="roe">ROE</span><span class="num" data-sort="updated">อัปเดต</span></div>
 ${reports.length ? cards : emptyState}
     </div>${noResult}${pagerEl}
+    </section>${home.more}
     </main>
     ${footerOf('/')}
   </div>${searchScript}
@@ -1787,8 +1784,7 @@ for (const l of LISTS) writePage({
 });
 // วันนี้มีอะไรเปลี่ยน + หุ้นของฉัน
 if (reports.length) {
-  const E = require('./tools/update-earnings-dates.js').load(), ctx = { prev: require('./tools/price-prev.js').load(), earn: E.d, est: E.tv, checked: E.checked, today: nowISO.slice(0, 10) };
-  const p = DP.todayPage(reports, ctx);
+  const p = dailyPage;
   writePage(p); writePage(DP.myPage());
   fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last)));
 }
