@@ -1096,6 +1096,34 @@ const searchScript = reports.length ? `
     (function () {
       var q = document.getElementById('q');
       var grid = document.querySelector('.grid');
+      // URL fragment stays out of the HTTP request. Only submit on Enter or button click.
+      var symbols = null;
+      document.querySelectorAll('.mini form').forEach(function (mini) {
+        mini.hidden = false;
+        mini.addEventListener('input', function (e) { e.target.setCustomValidity(''); });
+        mini.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var params = new URLSearchParams(), inputs = mini.querySelectorAll('[data-field]');
+          for (var i = 0; i < inputs.length; i++) {
+            var input = inputs[i], key = input.dataset.field, val = input.value.trim();
+            if (key === 's') {
+              val = val.toUpperCase();
+              if (!val || (symbols && !symbols.has(val))) input.setCustomValidity('เลือกชื่อย่อหุ้นที่มีรายงาน');
+            } else if (input.dataset.min != null) {
+              if (!val && !input.required) val = '0';
+              if (!/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:[.][0-9]+)?$/.test(val) ||
+                  Number(val.replace(/,/g, '')) < Number(input.dataset.min)) {
+                input.setCustomValidity('ตรวจสอบตัวเลขอีกครั้ง');
+              }
+              val = val.replace(/,/g, '');
+            }
+            if (!input.reportValidity()) return;
+            if (key === 'qty') params.set('s', params.get('s') + ':' + val);
+            else params.set(key, val);
+          }
+          location.assign(mini.action + '#start?' + params.toString());
+        });
+      });
       var menu = document.querySelector('.mast details');
       menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.open = false; });
       var form = document.getElementById('findstock');
@@ -1122,6 +1150,15 @@ const searchScript = reports.length ? `
         return { s: tx('.badge'), n: tx('.cname'), d: tx('.ctitle'), mk: el.getAttribute('data-market'), t: el.getAttribute('data-tags'), el: el,
           m: ['mos', 'upside', 'pe', 'yield', 'roe'].map(function (k) { var v = parseFloat(el.getAttribute('data-' + k)); return isNaN(v) ? null : v; }) };
       }).concat(DATA.c.map(cardOf));
+      symbols = new Set(cards.map(function (c) { return c.s; }));
+      var stockList = document.getElementById('miniStocks');
+      document.querySelector('input[list=miniStocks]').addEventListener('focus', function () {
+        var batch = document.createDocumentFragment();
+        if (!symbols) return;
+        symbols.forEach(function (s) { batch.appendChild(new Option(s, s)); });
+        stockList.appendChild(batch);
+      }, { once: true });
+      if (!DATA.c.length) symbols = null; // allow the destination to check when cards failed to load
       var views = null;
       function elOf(c) {
         if (!c.el) {

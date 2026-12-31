@@ -7,9 +7,23 @@ const KN = require('./knowledge');
 module.exports = function homeSections({ esc, reports, digest, guides, lists, ranks, search, brand, tags }) {
   const count = n => n.toLocaleString('en-US');
   const link = p => `<a href="${p.href}">${esc(p.label)}</a>`;
+  const amount = (key, label, example, min = 1) =>
+    `<label>${label}<input data-field="${key}" type="text" inputmode="decimal" placeholder="${example}" data-min="${min}" maxlength="20" required></label>`;
+  const mini = {
+    dca: amount('m', 'ลงทุนต่อเดือน (บาท)', '5,000') +
+      '<label>ย้อนหลัง<select data-field="p"><option value="1">1 ปี</option><option value="3">3 ปี</option><option value="5">5 ปี</option><option value="10" selected>10 ปี</option></select></label>',
+    dividend: '<label>ชื่อย่อหุ้น<input data-field="s" placeholder="PTT" maxlength="20" list="miniStocks" required></label><datalist id="miniStocks"></datalist>' +
+      amount('qty', 'จำนวนหุ้น', '1,000', 0.000001),
+    retire: amount('n', 'เงินเกษียณ (บาท)', '8,000,000') + amount('m', 'ใช้ต่อเดือน (บาท)', '30,000'),
+    tax: amount('inc', 'เงินเดือน (บาท)', '50,000', 0) + amount('bo', 'โบนัสต่อปี (บาท)', '0', 0).replace(' required', ''),
+  };
   const featured = (data, slugs, group) => slugs.map(slug => {
     const p = data.find(x => x.slug === slug);
-    return `<a href="${p.href}">${ART.icon(group, slug, 48)}<div><h3>${esc(group === 'know' ? p.title : p.label)}</h3><p>${esc(p.question || p.card)}</p></div></a>`;
+    if (group === 'tools') return `<article class="mini">
+      <a href="${p.href}">${ART.icon(group, slug, 48)}<h3>${esc(p.label)}</h3></a>
+      <form action="${p.href}" autocomplete="off" hidden>${mini[slug]}<button type="submit">คำนวณต่อ ›</button></form>
+    </article>`;
+    return `<a href="${p.href}">${ART.icon(group, slug, 48)}<div><h3>${esc(p.title)}</h3><p>${esc(p.question)}</p></div></a>`;
   }).join('');
   const nav = `<a href="#reports">รายงานหุ้น</a><a href="#finance">เครื่องมือการเงิน</a><a href="#read">บทความ</a>${digest ? link(DP.MY) : ''}`;
   const hero = `<div class="mast"><a href="/" class="wordmark"><img src="/static/icon.svg" alt="" width="34" height="34">${esc(brand)}</a>
