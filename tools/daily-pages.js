@@ -104,7 +104,8 @@ function myPage() {
     <div id="mlist"><p class="rnote">กำลังโหลดรายการ</p></div>
     <section class="gsec" id="sync"><h2>ใช้หลายเครื่อง</h2><div id="msync" class="mcard"></div></section>
     <article class="doc"><h2>รายการของคุณเก็บไว้ที่ไหน</h2>
-<ul><li><b>ไม่ใช้รหัส sync:</b> อยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น เว็บไม่ได้รับข้อมูล แต่ถ้าล้างข้อมูลเบราว์เซอร์รายการจะหาย</li>
+<ul><li><b>ไม่ใช้รหัส sync:</b> อยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น เว็บไม่ได้รับข้อมูล แต่ถ้าล้างข้อมูลเบราว์เซอร์รายการจะหาย และ Safari บน iPhone, iPad และ Mac อาจลบรายการเองถ้าคุณไม่ได้เข้าเว็บนานเกิน 7 วัน</li>
+<li><b>กันรายการหาย:</b> สร้างรหัส sync แล้วจดไว้นอกเบราว์เซอร์ ถึงใช้เครื่องเดียวก็กู้รายการกลับมาได้</li>
 <li><b>ใช้รหัส sync:</b> เว็บเก็บเฉพาะรายชื่อหุ้น เลขรุ่นของรายการ และเวลาที่ใช้ล่าสุด ไม่เก็บชื่อ อีเมล หรือเลข IP ไว้กับรายการ</li>
 <li>ใครมีรหัสจะเห็น แก้ และลบรายการได้ จึงควรเก็บรหัสไว้เหมือนกุญแจ และกู้รหัสที่หายให้ไม่ได้</li>
 <li>รายการที่ไม่ถูกเปิดหรือแก้เลย 12 เดือนจะถูกลบเอง กดลบเองได้ทุกเมื่อ เมื่อลบแล้วรหัสจะใช้ไม่ได้ทันที แต่ข้อมูลอาจค้างในระบบสำรองของ Cloudflare ได้ถึง 30 วัน</li></ul>
@@ -119,10 +120,10 @@ ${MY_JS}</script>`,
 
 // ปุ่มดาวทุกที่ + ข้อความแจ้งผล
 const STAR_JS = `var MSG={full:'เก็บได้ไม่เกิน 200 ตัว ลบบางตัวก่อน',blocked:'เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล ลองปิดโหมดส่วนตัว',net:'ยังส่งขึ้นรหัส sync ไม่ได้ รายการในเครื่องนี้เก็บไว้แล้ว',busy:'ตอนนี้มีคำขอมากเกินไป รอสักครู่แล้วลองใหม่ รายการในเครื่องนี้ยังอยู่',gone:'รหัส sync นี้ถูกลบแล้ว รายการในเครื่องนี้ยังอยู่'};
-function say(t){var e=document.getElementById('mmsg');if(e)e.textContent=t||''}
+var sayT;function say(t,h){var e=document.getElementById('mmsg');if(!e)return;e[h?'innerHTML':'textContent']=t||'';clearTimeout(sayT);if(t)sayT=setTimeout(function(){e.textContent=''},7000)}
 function stars(){var s=GM.get().s;[].forEach.call(document.querySelectorAll('[data-my]'),function(b){var on=s.indexOf(b.getAttribute('data-my'))>=0;b.setAttribute('aria-pressed',on);b.textContent=on?'★':'☆'})}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-my]');if(!b)return;var x=b.getAttribute('data-my'),on=b.getAttribute('aria-pressed')!=='true',r=GM.set(x,on);say(r==='ok'?(on?'เก็บ '+x+' ไว้ในหุ้นของฉันแล้ว':'เอา '+x+' ออกแล้ว'):MSG[r]);document.dispatchEvent(new Event('my'));GM.sync(function(s){if(MSG[s])say(MSG[s]);document.dispatchEvent(new Event('my'))})});
-document.addEventListener('my',stars);window.addEventListener('storage',function(e){if(e.key===GM.KEY)document.dispatchEvent(new Event('my'))});stars();`;
+document.addEventListener('my',stars);window.addEventListener('storage',function(e){if(e.key===GM.KEY)document.dispatchEvent(new Event('my'))});window.addEventListener('pageshow',function(e){if(e.persisted)document.dispatchEvent(new Event('my'))});stars();`;
 
 const TODAY_JS = `(function(){var f='all',bs=[].slice.call(document.querySelectorAll('[data-f]')),n=new Date(),t=n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2);
 [].forEach.call(document.querySelectorAll('.mday'),function(d){if(d.getAttribute('data-d')<t)d.remove()});
@@ -130,7 +131,7 @@ function draw(){var my=GM.get().s;[].forEach.call(document.querySelectorAll('.ms
 [].forEach.call(document.querySelectorAll('.mday'),function(d){var c=d.querySelectorAll('a:not([hidden])').length;d.hidden=!c;d.querySelector('summary span').textContent=c+' ตัว'});
 [].forEach.call(document.querySelectorAll('.msec'),function(s){var any=s.querySelector('[data-s]:not([hidden])'),e=s.querySelector('.mempty'),has=s.querySelector('[data-s]');if(!has)return;if(!e){e=document.createElement('p');e.className='mnone mempty';e.textContent='ไม่มีหุ้นในตัวกรองนี้';s.appendChild(e)}e.hidden=!!any;var w=s.querySelector('.mtw');if(w)w.hidden=!any})}
 bs.forEach(function(b){b.addEventListener('click',function(){f=b.getAttribute('data-f');bs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});draw();say(f==='my'&&!GM.get().s.length?'ยังไม่มีหุ้นของฉัน กดดาวท้ายแถวเพื่อเก็บ':'')})});
-document.addEventListener('my',draw);draw()})();`;
+document.addEventListener('my',draw);draw();GM.sync(function(s){if(s==='ok')document.dispatchEvent(new Event('my'))})})();`;
 
 const MY_JS = `(function(){
 var D=null,by={},sort='',up=false,$=function(i){return document.getElementById(i)},E=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
@@ -146,7 +147,7 @@ h='<dl class="mtiles"><div><dt>หุ้นในรายการ</dt><dd>'+xs
 h+='<div class="mtw"><table class="mtab msort"><thead><tr>'+C.map(function(c,i){return'<th'+(i?' class="num"':'')+(sort===c[1]?' aria-sort="'+(up?'ascending':'descending')+'"':'')+'><button type="button" data-c="'+c[1]+'">'+c[0]+'</button></th>'}).join('')+'<th><span class="sro">เอาออก</span></th></tr></thead><tbody>'+xs.map(function(x){var g=function(l,v){return'<td class="num" data-l="'+l+'">'+v+'</td>'},nm='<b>'+E(x[0])+'</b> '+E(x[1]);
 return'<tr><td>'+(x[2]?'<a href="/'+encodeURIComponent(x[0])+'">'+nm+'</a>':nm)+'</td>'+g('ราคา',mn(x[3],x[2]))+g('เปลี่ยน',x[4]==null?'—':'<span class="'+cl(x[4])+'">'+sg(x[4],2)+'</span>')+g('มูลค่า',mn(x[5],x[2]))+g('MOS',x[6]==null?'—':'<span class="'+cl(x[6])+'">'+sg(x[6],1)+'</span>')+g('P/E',x[7]==null?'—':x[7].toFixed(1))+g('ปันผล',x[8]==null?'—':x[8].toFixed(2)+'%')+g('งบถัดไป',x[9]&&x[9]>=t?day(x[9]):'—')+'<td class="mst"><button type="button" class="mstar" data-del="'+E(x[0])+'" aria-label="เอา '+E(x[0])+' ออก">×</button></td></tr>'}).join('')+'</tbody></table></div><p class="rnote">ราคาปิด '+[['TH','หุ้นไทย'],['US','หุ้นสหรัฐ']].filter(function(k){return D.d[k[0]]}).map(function(k){return k[1]+' '+day(D.d[k[0]])}).join(' · ')+' วันประกาศงบมาจากปฏิทินของ Yahoo Finance และอาจเลื่อน ช่องว่างแปลว่าไม่มีข้อมูล</p>';
 $('mlist').innerHTML=h}
-var fmt=function(c){return c.replace(/(.{4})(?=.)/g,'$1-')},ST={ok:'ตรงกันทุกเครื่องแล้ว',net:'ต่อเซิร์ฟเวอร์ไม่ได้ตอนนี้ รายการในเครื่องนี้ยังอยู่ครบ',busy:MSG.busy,full:MSG.full,blocked:MSG.blocked,gone:MSG.gone,bad:'รหัสต้องมี 16 ตัว ลองตรวจอีกครั้ง',none:'ไม่พบรหัสนี้ อาจพิมพ์ผิดหรือถูกลบแล้ว',off:''};
+var fmt=function(c){return c.replace(/(.{4})(?=.)/g,'$1-')},ST={ok:'ตรงกันทุกเครื่องแล้ว',net:'ต่อเซิร์ฟเวอร์ไม่ได้ตอนนี้ รายการในเครื่องนี้ยังอยู่ครบ',busy:MSG.busy,full:MSG.full,blocked:MSG.blocked,gone:MSG.gone,bad:'รหัสต้องมี 16 ตัว ลองตรวจอีกครั้ง',daily:'วันนี้สร้างรหัสใหม่ครบจำนวนของเว็บแล้ว ลองใหม่พรุ่งนี้หลัง 7 โมงเช้า รหัสเดิมยังใช้ได้',none:'ไม่พบรหัสนี้ อาจพิมพ์ผิดหรือถูกลบแล้ว',off:''};
 function box(t){var d=GM.get(),v=$('mc')?$('mc').value:'';
 $('msync').innerHTML=d.code?'<p>รหัส sync ของคุณ</p><p class="mcode">'+fmt(d.code)+'</p><p class="mrow"><button type="button" class="mbtn main" data-do="code">คัดลอกรหัส</button><button type="button" class="mbtn" data-do="link">คัดลอกลิงก์ไปเปิดอีกเครื่อง</button></p><p>จดรหัสหรือส่งลิงก์ให้ตัวเอง ใครมีรหัสนี้จะเห็นและแก้รายการได้ ถ้ารหัสหายเรากู้ให้ไม่ได้</p><p class="mrow"><button type="button" class="mbtn" data-do="leave">เลิกเชื่อมเครื่องนี้</button><button type="button" class="mbtn red" data-do="wipe">ลบรายการออกจากเซิร์ฟเวอร์</button></p><p id="mst" role="status"></p>':
 '<p>สร้างรหัสหนึ่งครั้ง แล้วใส่รหัสเดียวกันในเครื่องอื่น รายการจะตรงกันทุกเครื่องโดยไม่ต้องสมัครสมาชิก</p><p class="mrow"><button type="button" class="mbtn main" data-do="start">สร้างรหัส sync</button></p><form id="mf"><label for="mc">มีรหัสอยู่แล้ว</label><div class="mrow"><input id="mc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="mbtn">เชื่อมเครื่องนี้</button></div></form><p id="mst" role="status"></p>';
@@ -162,7 +163,7 @@ if(k==='wipe'&&confirm('ลบรายการนี้ออกจากเ�
 function add(s){var r=GM.set(s,true);say(r==='ok'?'เก็บ '+s+' แล้ว':MSG[r]);document.dispatchEvent(new Event('my'));push()}
 function push(){GM.sync(function(s){if(s!=='off')done(s)})}
 $('mlist').addEventListener('click',function(e){var a=e.target.closest('[data-add]'),x=e.target.closest('[data-del]'),c=e.target.closest('[data-c]');if(a)add(a.getAttribute('data-add'));
-if(x){var s=x.getAttribute('data-del');GM.set(s,false);$('mmsg').innerHTML='เอา '+E(s)+' ออกแล้ว <button type="button" class="mbtn" data-undo="'+E(s)+'">เลิกทำ</button>';document.dispatchEvent(new Event('my'));push()}
+if(x){var s=x.getAttribute('data-del');GM.set(s,false);say('เอา '+E(s)+' ออกแล้ว <button type="button" class="mbtn" data-undo="'+E(s)+'">เลิกทำ</button>',1);document.dispatchEvent(new Event('my'));push()}
 if(c){var k=+c.getAttribute('data-c');if(sort===k)up=!up;else{sort=k;up=k===0||k===7||k===9}list()}});
 $('mmsg').addEventListener('click',function(e){var u=e.target.closest('[data-undo]');if(u)add(u.getAttribute('data-undo'))});
 function find(){var w=norm($('mq').value),my=GM.get().s,o=[];if(D&&w)D.s.forEach(function(x){var a=norm(x[0]),r=a===w?0:a.indexOf(w)===0?1:norm(x[1]).indexOf(w)>=0?2:9;if(r<9)o.push([r,x])});o.sort(function(a,b){return a[0]-b[0]});
@@ -170,10 +171,10 @@ $('mhit').innerHTML=!w?'':o.length?o.slice(0,8).map(function(p){var x=p[1],on=my
 $('mq').addEventListener('input',find);$('mq').addEventListener('keydown',function(e){if(e.key==='Enter'){var b=$('mhit').querySelector('button:not([disabled])');if(b)b.click()}});
 $('mhit').addEventListener('click',function(e){var b=e.target.closest('[data-hit]');if(b){add(b.getAttribute('data-hit'));$('mq').value='';find();$('mq').focus()}});
 document.addEventListener('my',function(){list();if(D)find()});
-var hash=/^#k=(.+)$/.exec(location.hash);if(hash){history.replaceState(null,'',location.pathname);var code=GM.clean(decodeURIComponent(hash[1]));
-if(code&&code!==GM.get().code){var had=GM.get(),j=$('mjoin');j.hidden=false;j.innerHTML='<b>เชื่อมเครื่องนี้กับรหัส '+fmt(code)+'</b><p>'+(had.s.length?'หุ้น '+had.s.length+' ตัวในเครื่องนี้จะถูกรวมเข้ากับรายการของรหัสนี้ คนที่มีรหัสจะเห็นด้วย ':'')+(had.code?'เครื่องนี้จะเลิกใช้รหัสเดิม ':'')+'กดเชื่อมเฉพาะเมื่อเป็นลิงก์ของคุณเอง</p><p class="mrow"><button type="button" class="mbtn main">เชื่อมเครื่องนี้</button><button type="button" class="mbtn">ไม่เชื่อม</button></p>';
-j.addEventListener('click',function(e){if(e.target.tagName!=='BUTTON')return;var yes=e.target.classList.contains('main');j.hidden=true;if(yes)GM.join(code,done)})}}
-box();fetch('/data/my.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;d.s.forEach(function(x){by[x[0]]=x});list();find()}).catch(function(){$('mlist').innerHTML='<p class="rnote">โหลดข้อมูลหุ้นไม่ได้ รายการของคุณยังอยู่ ลองเปิดหน้านี้ใหม่</p>'});
+function ask(){var hash=/^#k=(.+)$/.exec(location.hash);if(!hash)return;history.replaceState(null,'',location.pathname);var code=GM.clean(hash[1]);
+if(!code)return box(ST.bad);if(code===GM.get().code)return box('เครื่องนี้ใช้รหัสนี้อยู่แล้ว');var had=GM.get(),j=$('mjoin');j.hidden=false;j.innerHTML='<b>เชื่อมเครื่องนี้กับรหัส '+fmt(code)+'</b><p>'+(had.s.length?'หุ้น '+had.s.length+' ตัวในเครื่องนี้จะถูกรวมเข้ากับรายการของรหัสนี้ คนที่มีรหัสจะเห็นด้วย ':'')+(had.code?'เครื่องนี้จะเลิกใช้รหัสเดิม ':'')+'กดเชื่อมเฉพาะเมื่อเป็นลิงก์ของคุณเอง</p><p class="mrow"><button type="button" class="mbtn main">เชื่อมเครื่องนี้</button><button type="button" class="mbtn">ไม่เชื่อม</button></p>';
+j.onclick=function(e){if(e.target.tagName!=='BUTTON')return;var yes=e.target.classList.contains('main');j.hidden=true;if(yes)GM.join(code,done)};j.scrollIntoView({block:'center'})}
+box();ask();window.addEventListener('hashchange',ask);fetch('/data/my.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;d.s.forEach(function(x){by[x[0]]=x});list();find()}).catch(function(){$('mlist').innerHTML='<p class="rnote">โหลดข้อมูลหุ้นไม่ได้ รายการของคุณยังอยู่ ลองเปิดหน้านี้ใหม่</p>'});
 var seen=0;function pull(){if(document.visibilityState==='visible'&&Date.now()-seen>15000&&GM.get().code){seen=Date.now();push()}}document.addEventListener('visibilitychange',pull);pull();
 })();`;
 
@@ -213,7 +214,7 @@ const CSS = `
   .mcard .mcode{margin:2px 0 0;font-family:var(--monoff);font-size:clamp(19px,5vw,26px);font-weight:600;letter-spacing:.03em;color:var(--ink);user-select:all;overflow-wrap:anywhere}
   .mcard form{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.mcard label{display:block;margin-bottom:6px;font-weight:600;color:var(--ink)}
   .mcard input{flex:1 1 230px;min-width:0;max-width:340px;min-height:44px;padding:8px 14px;border:1px solid #8a94a3;border-radius:12px;background:none;font:inherit;font-size:16px;color:var(--ink)}
-  .mmsg{margin:12px 6px 0;font-size:14.5px;color:var(--ink-2)}.mmsg:empty{display:none}
+  .mmsg{position:fixed;left:50%;bottom:20px;z-index:20;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 20px;border-radius:18px;background:#13151b;box-shadow:var(--shadow-lg);font-size:14.5px;line-height:1.6;color:#fff}.mmsg .mbtn{margin-left:8px;min-height:40px;color:var(--ink)}.mmsg:empty{display:none}
   .mhit button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:44px;padding:9px 12px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:15px;text-align:left;color:var(--ink-2);cursor:pointer}
   .mhit button:first-child{margin-top:8px}.mhit b{color:var(--ink)}.mhit i{margin-left:auto;flex:none;font-style:normal;font-size:14px;color:#1557b0}.mhit button:hover{background:var(--bg)}.mhit button:disabled{opacity:.6;cursor:default}
   .mtry{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -233,6 +234,6 @@ const saveScript = (sym) => `\n<script>(function(){${LIB}
 var S=${JSON.stringify(sym)},b=document.getElementById("myBtn"),l=document.getElementById("myLink");if(!b)return;
 function d(){var o=GM.has(S);b.className="vbtn svb"+(o?" on":"");b.setAttribute("aria-pressed",o);b.firstChild.textContent=o?"★ เก็บแล้ว":"☆ เก็บหุ้นนี้";l.hidden=!o}
 b.addEventListener("click",function(){var r=GM.set(S,!GM.has(S));d();if(r!=="ok"){b.firstChild.textContent=r==="full"?"เต็ม 200 ตัวแล้ว":"เบราว์เซอร์ไม่ให้เก็บ";return}GM.sync(d)});
-window.addEventListener("storage",function(e){if(e.key===GM.KEY)d()});d()})();</script>\n`;
+window.addEventListener("storage",function(e){if(e.key===GM.KEY)d()});window.addEventListener("pageshow",d);d()})();</script>\n`;
 
 module.exports = { MY, TODAY, rows, digest, myData, todayPage, myPage, thDate, saveBtn, saveScript, LIB, SOON };

@@ -62,6 +62,9 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok(await go(A.GM.wipe) === 'ok' && !A.GM.get().code && A.GM.has('PTT') && await go(B.GM.sync) === 'gone' && B.GM.has('PTT') && !B.GM.get().code, 'ลบบนเซิร์ฟเวอร์ รายการในเครื่องยังอยู่');
   ok(await go(B.GM.join, '12') === 'bad' && await go(B.GM.join, code) === 'none', 'รหัสผิด');
 
+  { const x = device(); x.localStorage.setItem = () => { throw new Error('blocked'); }; const n0 = stores.size; ok(await go(x.GM.start) === 'blocked' && stores.size === n0, 'เบราว์เซอร์ห้ามเก็บ: ไม่สร้างรหัสกำพร้า'); }
+  { const x = device(), f = deps.takeNew; deps.takeNew = async () => false; ok(await go(x.GM.start) === 'daily', 'ครบโควตาวันมีข้อความของตัวเอง'); deps.takeNew = f; }
+
   // ── ราคาวันก่อนหน้า ──
   eq(PP.next({ B: ['2026-12-28', 5] }, { A: ['2026-12-29', 10], B: ['2026-12-29', 6] }, { A: ['2026-12-30', 11], B: ['2026-12-29', 6], C: ['2026-12-30', 1] }), { A: ['2026-12-29', 10], B: ['2026-12-28', 5] }, 'จดเฉพาะตัวที่วันขยับ');
   ok(Math.abs(PP.change(['2026-12-29', 10], '2026-12-30', 11) - 10) < 1e-9 && PP.change(['2026-12-30', 10], '2026-12-30', 11) === null && PP.change(['2026-12-01', 10], '2026-12-30', 11) === null && PP.change(['2026-12-29', 10], '2026-12-30', 5) === null && PP.change(undefined, '2026-12-30', 5) === null, 'เทียบไม่ได้ = null');
