@@ -26,7 +26,7 @@ const PAGES = {
   '/tools/fundcompare': [, 'เทียบกองทุน\n2 ถึง 4 กอง'],
   '/tools/stockfund': [, 'หุ้น vs กองทุน\nเลือกอะไรดี?'],
   '/tools/jepq': [, 'JEPQ ซื้อเอง\nหรือผ่านกองไทย'],
-  '/funds': [, 'เทียบกองทุน\nลดหย่อนภาษี'],
+  '/funds': [, 'ค้นหาและเทียบ\nกองทุนรวม'],
   '/info/about': ['site/step-gather'],
   '/info/method': ['site/method-combine', 'วิธีประเมิน\nมูลค่าหุ้น'],
   '/info/privacy': [, 'นโยบาย\nความเป็นส่วนตัว'],

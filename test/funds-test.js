@@ -33,6 +33,18 @@ ok(F.compact('M1', [prof('main')], [spec('main', 'TESG')], {}).cls[0].fee.total 
 eq([F.num(''), F.num(null), F.num('0'), F.num('x'), F.text('-'), F.text('N/A')], [null, null, 0, null, null, null], 'num / text');
 eq(F.navOf([{ fund_class_name: 'main', nav_date: '2026-12-29', last_val: 10, net_asset: 5.4 }, { fund_class_name: 'main', nav_date: '2026-12-30', last_val: 0, net_asset: 0 }, { fund_class_name: 'x', nav_date: '2026-12-30', last_val: 1 }], ['main']), { main: ['2026-12-29', 10, 5] }, 'NAV 0 = ยังไม่ส่ง ใช้วันก่อน');
 
+// ── กองหุ้นต่างประเทศ: จ่ายปันผล ขายคืนอัตโนมัติ เน้นหุ้นปันผล ──
+{ const q = (o) => ({ proj_id: 'X', proj_abbr_name: 'X', fund_class_name: 'main', policy_desc: 'ตราสารทุน', invest_country_flag: '1', proj_retail_type: 'R', proj_name_th: 'กองทดสอบ', ...o }), w = (o, codes = [], d) => F.payoutOf(q(o), new Set(codes), d);
+  eq([w({ fund_class_detail: 'ชนิดจ่ายเงินปันผล' }), w({ fund_class_detail: 'ชนิดรับซื้อคืนอัตโนมัติ' }), w({}, [], { dividend_policy: 'Y' }), w({ feederfund_master_fund: 'Global Dividend Fund' }), w({ fund_class_detail: 'ชนิดสะสมมูลค่า', proj_name_en: 'Equity Income' }), w({ proj_abbr_name: 'M-JEPQ' })], ['DIV', 'RED', 'DIV', 'HD', 'HD', 'RED'], 'วิธีจ่ายของหน่วย');
+  eq([w({}), w({ fund_class_detail: 'ชนิดสะสมมูลค่า' }), w({ fund_class_detail: 'ชนิดผู้ลงทุนสถาบันและจ่ายเงินปันผล' }), w({ fund_class_detail: 'ชนิดจ่ายเงินปันผล สำหรับนิติบุคคล (ID)' }), w({ fund_class_detail: 'ชนิดจ่ายเงินปันผล' }, ['SSF']), w({ fund_class_detail: 'ชนิดจ่ายเงินปันผล', invest_country_flag: '3' }), w({ fund_class_detail: 'ชนิดจ่ายเงินปันผล', proj_retail_type: 'A' }), w({ fund_class_detail: 'ชนิดจ่ายเงินปันผล', fund_class_name: 'X-USD-D' })], Array(8).fill(null), 'นอกขอบเขต = ไม่เก็บ');
+  eq([w({ fund_class_detail: 'ชนิดจ่ายเงินปันผลสำหรับบุคคลธรรมดาและนิติบุคคล' }), w({ fund_class_detail: 'ชนิดรับซื้อคืนอัตโนมัติและไม่มีสิทธิประโยชน์ประกัน' })], ['DIV', 'RED'], 'คนทั่วไปซื้อได้');
+  const pay = (d, v, n = 'X-D') => ({ proj_id: 'X', class_abbr_name: n, dividend_date: d + ' 00:00:00', dividend_value: v });
+  eq(F.paidOf([pay('2026-03-01', 0.1), pay('2026-03-01', 0.1), pay('2026-09-01', 0.2), pay('2026-01-01', 9), pay('2026-05-01', 9, 'X-A'), pay('2027-02-01', 9)], 'X', 'X-D', '2027-01-01'), [['2026-09-01', 0.2], ['2026-03-01', 0.1]], 'ปันผล 12 เดือน: ไม่นับซ้ำ ไม่ปนหน่วยอื่น');
+  eq(F.opened([{ id: 'X', t: ['DIV', 'RED'], cls: [{ c: 'D', t: 'DIV' }, { c: 'R', t: 'RED' }] }, { id: 'Y', t: ['RED'], cls: [{ c: 'R', t: 'RED' }] }, { id: 'Z', t: ['RMF'], cls: [{ c: 'main', t: 'RMF' }] }], { X: { D: ['2026-12-30', 1, 1] } }).map((x) => [x.id, x.t]), [['X', ['DIV']], ['Z', ['RMF']]], 'หน่วยที่ยังไม่เปิดขายไม่แสดง');
+  const g = { ...f, id: 'G', s: 'G-D', a: 'G-D', t: ['DIV'], at: 'out', cls: [{ ...c, t: 'DIV', paid: [['2026-09-01', 0.5]] }] }, z = P.pages([g], { G: { main: ['2026-12-30', 10, 1e9] } }, new Set()), h = z.funds[0].body;
+  ok(/5\.00% ของราคาล่าสุด/.test(h) && /ลดหย่อนภาษีไม่ได้/.test(h) && !/คำนวณสิทธิและวันที่ขายได้/.test(h) && /data-l="ปันผล 12 เดือน">5\.00%/.test(z.hubs[3].body), 'หน้ากองปันผล: ยอดจ่ายจริงและไม่มีเงื่อนไขลดหย่อน');
+  ok(P.toolData([g], { G: { main: ['2026-12-30', 10, 1e9] } })[0][22] === 5, 'ปันผล 12 เดือนในเครื่องมือ'); }
+
 // ── กันข้อมูลหายทับชุดเดิม ──
 const many = Array.from({ length: 10 }, (_, i) => ({ ...f, id: 'M' + i, s: 'S' + i })), navs = Object.fromEntries(many.map((x) => [x.id, { main: ['2026-12-29', 10 + 1 / 3, 1e9] }]));
 eq(F.guard(many, many, navs), [], 'ชุดปกติผ่าน');
@@ -62,7 +74,7 @@ eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่า�
   // ── หน้าเว็บจากข้อมูลจำลอง ──
   const two = { ...f, id: 'M9', s: 'ZERO', a: 'ZERO <x>', cls: [{ ...c, fee: {}, perf: { f: {}, b: {}, g: {}, sf: {}, sb: {} } }], port: null, top: [], alloc: [], risk: null };
   const out = P.pages([...many, two], navs, new Set(['PTT'])), html = out.funds[0].body, none = out.funds[10].body;
-  ok(out.hubs.length === 3 && out.funds.length === 11 && P.pages([], {}, new Set()).hubs.length === 0, 'จำนวนหน้า · ไม่มีข้อมูล = ไม่มีหน้า');
+  ok(out.hubs.length === 4 && out.funds.length === 11 && P.pages([], {}, new Set()).hubs.length === 0, 'จำนวนหน้า · ไม่มีข้อมูล = ไม่มีหน้า');
   ok(/200 บาท/.test(html) && !/200\.00%/.test(html), 'ค่าสับเปลี่ยน 200 = บาทต่อรายการ ไม่ใช่ 200%');
   ok(/−1\.25%/.test(html) && /href="\/PTT"/.test(html) && /10\.3333/.test(html), 'ผลตอบแทน ลิงก์หุ้น และราคา');
   ok((none.match(/ไม่มีข้อมูล/g) || []).length >= 6 && !/ZERO <x>/.test(none + out.hubs[0].body), 'ช่องว่างแสดง "ไม่มีข้อมูล" และหนีอักขระ');
@@ -79,7 +91,7 @@ eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่า�
     const wide = [...t.matchAll(/([\d.]+)%<\/td>/g)].find((x) => +x[1] >= 1000); ok(!wide, `${p.href}: ${wide && wide[0]}`);
   }
   { const D = P.toolData(real), hrefs = new Set(R.funds.map((p) => p.href)); ok(D.length === real.reduce((s, f) => s + f.cls.length, 0) && new Set(D.map((x) => x[0])).size === D.length && D.every((x) => /^[A-Z0-9-]{1,40}$/.test(x[0]) && x[1] && hrefs.has(x[13]) && (x[9] === null || x[9] > 0) && (x[10] === null || x[10] < 20)), 'รายชื่อกองของเครื่องมือ: รหัสไม่ซ้ำ ลิงก์มีจริง ค่าใช้จ่าย 0 = ไม่มีข้อมูล'); ok(TP_TRY.every((id) => D.some((x) => x[0] === id && x[6][5] != null)), 'คู่ตัวอย่างมีผลตอบแทนจริง'); ok(CMP_IDS.length >= 8 && CMP_IDS.every((id) => D.some((x) => x[0] === id)), 'ตัวอย่างหน้าเทียบกองทุนมีจริง'); const bad = R.funds.flatMap((p) => [...p.body.matchAll(/fundcompare\?f=([^"]+)/g)].flatMap((m) => m[1].split(','))).filter((id) => !D.some((x) => x[0] === id)); ok(!bad.length, 'ลิงก์เทียบจากหน้ารายกองชี้กองที่มีจริง ' + bad[0]); }
-  ok(new Set(all.map((p) => p.href)).size === all.length && !R.funds.some((p) => ['/funds/RMF', '/funds/THAI-ESG'].includes(p.href.toUpperCase().replace('/FUNDS', '/funds'))), 'ที่อยู่ไม่ซ้ำและไม่ชนหน้ารวม');
+  ok(new Set(all.map((p) => p.href)).size === all.length && !R.funds.some((p) => ['/funds/RMF', '/funds/THAI-ESG', '/funds/FOREIGN-DIVIDEND'].includes(p.href.toUpperCase().replace('/FUNDS', '/funds'))), 'ที่อยู่ไม่ซ้ำและไม่ชนหน้ารวม');
   ok(all.every((p) => !/กุญแจ|Subscription-Key/i.test(p.body)), 'ไม่มีเรื่องกุญแจในหน้า'); new vm.Script(P.LIST_JS); n++;
   console.log(`funds-test: ${n} ผ่าน · ${real.length} กอง`);
 })().catch((e) => { console.error('✗ ' + (e.stack || e)); process.exit(1); });
