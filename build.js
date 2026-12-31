@@ -64,11 +64,9 @@ const REPORTS_DIR = path.join(ROOT, 'reports');
 const OUT = path.join(ROOT, 'dist');
 const MANIFEST = path.join(ROOT, 'reports.json'); // committed — เก็บ hash/วันที่อัปเดตของแต่ละรายงาน
 
-const CONTACT_EMAIL = 'talk@gaohoon.com';
-// ข้อความ copyright ตามที่เจ้าของกำหนด (14 ส.ค. 69) — นำหน้าแถวแรกของ footer ทุกหน้า
-// ★ ค่าคงที่ตัวเดียวใช้ร่วม 3 ที่: หน้า index · หน้า /tag/<slug> (ผ่าน FOOTER_HTML) · หน้ารายงาน
-// (ผ่าน injectFooterCopyright ตอน build) — ห้ามพิมพ์ข้อความซ้ำเอง กันสองที่ดริฟต์กัน
-const COPYRIGHT = 'Copyright © กาวหุ้น (gaohoon.com)';
+const SF = require('./tools/site-footer.js');
+const CONTACT_EMAIL = SF.EMAIL;
+const { COPYRIGHT } = SF; // ข้อความท้ายเว็บทุกหน้าอยู่ใน tools/site-footer.js ที่เดียว ห้ามพิมพ์ซ้ำ
 const SITE_ORIGIN = 'https://gaohoon.com'; // ใช้สร้าง absolute URL ให้ og:url / og:image (social scraper ต้องการ URL เต็ม)
 // ที่อยู่เดิมก่อนมีโดเมน ยังเปิดไว้ให้ลิงก์เก่าใช้ได้ — ส่งต่อมาโดเมนหลักด้วยสคริปต์ในหน้า (ไฟล์ static เสิร์ฟก่อนถึง
 // Worker จึง 301 ใน Worker ไม่ได้ถ้าไม่เปิด run_worker_first ซึ่งจะกินโควตาทุกคลิก · _redirects แยกตาม host ไม่ได้)
@@ -874,16 +872,6 @@ const related = SL.relatedStocks(reports.map((r) => ({ symbol: r.symbol, market:
 const mainThemeOf = (r) => { const e = TAG_VOCAB.bySlug.get((TAG_DATA.tags[r.symbol] || [])[0]); return e ? { label: e.label, href: '/tag/' + e.slug, members: liveMembersOf(e.slug).map((s) => bySymbol.get(s)) } : null; };
 const RANK_PAGES = SP.rankPages(reports);
 const ranksOf = (r) => RANK_PAGES.map((p) => ({ href: p.href, label: p.label, at: p.items.indexOf(r) + 1 })).filter((x) => x.at);
-for (const r of reports) {
-  const p = path.join(OUT, r.file);
-  const all = LISTS.find((l) => r.metrics && l.market === r.metrics.market) || { href: '/', label: 'หุ้นทั้งหมด' };
-  const src = fs.readFileSync(p, 'utf8');
-  const h0 = injectRelatedStocks(src, related.get(r.symbol).map((s) => bySymbol.get(s)), all, { self: r, theme: mainThemeOf(r), more: { fin: RVW.finLine(FINANCIALS[r.symbol]), risks: risksOf(src), ranks: ranksOf(r) } });
-  const cat = tagLib.categoryOf(TAG_DATA.tags[r.symbol], TAG_VOCAB);
-  // zonesOf อ่านป้ายเดิมของ template ⇒ ใช้ src ก่อน enhance เปลี่ยนป้ายเป็นไทย
-  const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money });
-  fs.writeFileSync(p, injectTrail(h, r, all));
-}
 // แท็กที่รายงานน้อย (หน้าบาง) ยังเปิดดูได้ แต่ไม่ชวน Google เก็บ — ครบ TAG_INDEX_MIN เมื่อไรกลับเข้า sitemap เอง
 const tagIndexable = (s) => liveMembersOf(s).length >= SP.TAG_INDEX_MIN;
 // หมวด = หุ้นที่ธีมแรกอยู่ในหมวดนั้น (หุ้นหนึ่งตัวอยู่หมวดเดียว) · หมวดปัจจัยขับเคลื่อนไม่มีหุ้นตรง ๆ จึงไม่มีหน้าของตัวเอง
@@ -905,12 +893,25 @@ const LEARN_PAGES = LEARN_BASE.map((p) => ({ ...KP.enrichLearn(p, KNOW_REAL), st
 const KNOW_PAGES = KN.catPages(KNOW, Object.fromEntries(LEARN_PAGES.map((l) => [l.slug, [{ href: l.href, label: 'อ่านฉบับเต็ม' }, ...RANK_PAGES.filter((r) => r.slug.endsWith('-' + l.rank)).map((r) => ({ href: r.href, label: r.label }))]])), KNOW_REAL);
 const INFO_LINKS = [KN.HUB, ...INFO_PAGES];
 const TAGS_HREF = '/all/tags';
-// เมนูหน้ารวม — ใช้ใต้ pager หน้าแรกและท้ายหน้ารวมทุกหน้า (ห้ามย้ายเข้า footer: เจ้าของกำหนดข้อความไว้)
+// หน้ารวมทั้งหมด — ที่มาของเมนูท้ายเว็บและ sitemap
 const HUB_LINKS = [
   ...(reports.length ? [DP.TODAY, DP.MY] : []),
   ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
   ...RANK_PAGES, TP.HUB, ...INFO_LINKS,
 ].map(({ href, label }) => ({ href, label }));
+// ท้ายเว็บทุกหน้า: เมนูและข้อความอยู่ใน tools/site-footer.js ที่เดียว
+const FOOT_LINKS = [...HUB_LINKS, ...TP.NAV];
+const footerOf = (self) => SF.html(FOOT_LINKS, self);
+for (const r of reports) {
+  const p = path.join(OUT, r.file);
+  const all = LISTS.find((l) => r.metrics && l.market === r.metrics.market) || { href: '/', label: 'หุ้นทั้งหมด' };
+  const src = fs.readFileSync(p, 'utf8');
+  const h0 = injectRelatedStocks(src, related.get(r.symbol).map((s) => bySymbol.get(s)), all, { self: r, theme: mainThemeOf(r), more: { fin: RVW.finLine(FINANCIALS[r.symbol]), risks: risksOf(src), ranks: ranksOf(r) } });
+  const cat = tagLib.categoryOf(TAG_DATA.tags[r.symbol], TAG_VOCAB);
+  // zonesOf อ่านป้ายเดิมของ template ⇒ ใช้ src ก่อน enhance เปลี่ยนป้ายเป็นไทย
+  const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money });
+  fs.writeFileSync(p, SF.swap(injectTrail(h, r, all), FOOT_LINKS));
+}
 
 // ---- 4.5) sitemap.xml + robots.txt (ส่ง Google Search Console — auto จากรายการหุ้น) ----
 // URL หุ้นใช้ clean URL /<SYM> (เดียวกับ og:url) · lastmod = วันที่อัปเดตของรายงานนั้น
@@ -1059,7 +1060,7 @@ const matchTagQuerySrc = String(tagLib.matchTagQuery);
 const filterQueryStringSrc = String(tagLib.filterQueryString);
 
 // ---- เติมข้อมูลสดลงการ์ด (ES5 ล้วน — ฝังทั้งหน้าแรกและหน้า /tag/<slug>) ----
-// ★ ต้องเป็นก้อนเดียวใช้ร่วมกัน เหตุผลเดียวกับ FOOTER_HTML: การ์ดทั้งสองหน้ามาจาก cardHtml ตัวเดียวกัน
+// ★ ต้องเป็นก้อนเดียวใช้ร่วมกัน เหตุผลเดียวกับท้ายเว็บ: การ์ดทั้งสองหน้ามาจาก cardHtml ตัวเดียวกัน
 //   ⇒ ถ้าโค้ด hydrate อยู่แค่ในสคริปต์หน้าแรก หน้า tag จะเงียบ ๆ ล้าหลังทุกครั้งที่แก้ (เกิดขึ้นจริง:
 //   หน้า tag ไม่ขึ้นยอด 👁/👍 เลย และโชว์วันที่ดิบ "2026-08-12" แทน "1 วันก่อน" ต่างจากหน้าแรก)
 // ★ ห้ามมีสตริง class="card" ในก้อนนี้ — checkTagPages นับจำนวนการ์ดจากสตริงนั้นตรง ๆ ในไฟล์ HTML
@@ -1417,21 +1418,6 @@ ${CARD_HYDRATE_JS}
 
 // แถบเลขหน้า (เฉพาะเมื่อมีรายงาน) — สคริปต์ด้านบนเติมปุ่มให้
 const pagerEl = reports.length ? `\n    <div class="pager" id="pager"></div>` : '';
-// ลิงก์ไปหน้ารายชื่อเต็ม — แยกจาก footer ซึ่งเจ้าของกำหนดข้อความไว้ ห้ามแต่งเพิ่ม
-const linkRow = (lab, ls) => (ls.length ? `<p>${lab} ${ls.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join(' · ')}</p>` : '');
-const listLinks = LISTS.length ? `\n    <nav class="alllist" aria-label="หน้ารวม">` +
-  linkRow('รายชื่อเต็ม:', [...LISTS.map((l) => ({ href: l.href, label: `${l.label} ${l.items.length} ตัว` })), ...HUB_LINKS.filter((l) => l.href === TAGS_HREF)]) +
-  linkRow('จัดอันดับ:', RANK_PAGES) + linkRow('เครื่องมือ:', TP.NAV) + linkRow('ข้อมูลเว็บ:', INFO_LINKS) + '</nav>' : '';
-
-// footer หน้า index: ข้อความ 2 บรรทัดตามที่เจ้าของกำหนดเอง verbatim (12 ส.ค. 69 · เติม Copyright
-// นำหน้าแถวแรกตามคำสั่งเจ้าของ 14 ส.ค. 69) — ห้ามแต่งเพิ่ม
-// ★ ดึงเป็นค่าคงที่ตัวเดียวให้หน้า /tag/<slug> ใช้ร่วมด้วย (Fix 2 รีวิว) — หน้า tag เป็นทางเข้าจาก
-// Google ตรง ๆ (canonical + sitemap) โชว์ MOS/Upside/P-E ทุกการ์ดเหมือนหน้าแรก จึงต้องมี disclaimer
-// เดียวกัน ไม่ใช่แค่หน้าแรก — ห้ามพิมพ์ข้อความซ้ำเอง ให้ใช้ตัวแปรนี้เท่านั้นกันข้อความสองที่ดริฟต์กัน
-const FOOTER_HTML = `<footer>
-      ${COPYRIGHT} · 🤖 วิเคราะห์และจัดทำด้วย AI · <b>Claude</b> · Anthropic · ติดต่อ <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a><br>
-      เพื่อการศึกษาและเป็นข้อมูลประกอบเท่านั้น มิใช่คำแนะนำการลงทุน — การลงทุนมีความเสี่ยง โปรดใช้วิจารณญาณ
-    </footer>`;
 
 const emptyState = `
       <div class="empty">
@@ -1511,8 +1497,6 @@ const INDEX_STYLE = `<style>
   .noresult{text-align:center;color:var(--muted);padding:40px;font-size:14px}
   .tt-lab{font-size:12.5px;font-weight:700;color:var(--muted)} /* ป้ายนำหน้าแถวชิป — เหลือที่เดียวคือ .related ท้ายหน้า tag */
   .tagbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-  .alllist{text-align:center;margin-top:18px;font-size:13.5px;color:var(--muted)}
-  .alllist a{color:#1557b0;text-decoration:none;display:inline-block;padding:8px 4px}
   .tsum{margin:20px 0;background:var(--card);border-radius:18px;padding:18px 24px;box-shadow:var(--shadow);font-size:14.5px;line-height:1.7;color:var(--ink-2)}
   .tsum h2{font-size:16px;color:var(--ink)}
   .tsum a{color:#1557b0;text-decoration:none}
@@ -1620,9 +1604,7 @@ const INDEX_STYLE = `<style>
   .pg:disabled{opacity:.35;cursor:default}
   .pg:hover:not(:disabled):not(.on){color:var(--ink);transform:translateY(-1px)}
   .pg-gap{display:flex;align-items:flex-end;min-width:20px;height:38px;color:var(--muted);font-size:13px;justify-content:center}
-  footer{margin-top:40px;text-align:center;color:var(--muted);font-size:12px;line-height:1.9;font-weight:300}
-  footer a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line-2)}
-  footer b{font-weight:500;color:var(--ink-2)}
+${SF.CSS}
   /* ── มือถือ (spec §5.5: tap ≥44px · แถบกรองเลื่อนแถวเดียว) ── */
   @media(max-width:820px){
     .wrap{padding:16px 15px 60px}
@@ -1646,7 +1628,6 @@ const INDEX_STYLE = `<style>
     .search{order:-1;flex:1 1 100%;max-width:none;margin-left:0}
     .search .sic{left:17px;width:16px;height:16px}
     .search input{min-height:48px;font-size:15.5px;padding-left:44px}
-    footer a{display:inline-block;padding:12px 4px}
     .crumb a,.tsum dt a{display:inline-block;padding:7px 0}
     /* ตาราง: ชื่อย่อค้างซ้ายเวลาเลื่อนดูคอลัมน์อื่น */
     .grid.is-table{--cols:88px minmax(112px,2.2fr) repeat(5,58px) 74px}
@@ -1701,9 +1682,9 @@ ${INDEX_STYLE}
     <div class="grid">
       <div id="thead" aria-hidden="true"><span></span><span>บริษัท</span><span class="num" data-sort="mos">MOS</span><span class="num" data-sort="upside">Upside</span><span class="num" data-sort="pe">P/E</span><span class="num" data-sort="yield">Yield</span><span class="num" data-sort="roe">ROE</span><span class="num" data-sort="updated">อัปเดต</span></div>
 ${reports.length ? cards : emptyState}
-    </div>${noResult}${pagerEl}${listLinks}
+    </div>${noResult}${pagerEl}
     </main>
-    ${FOOTER_HTML}
+    ${footerOf('/')}
   </div>${searchScript}
 </body>
 </html>
@@ -1772,7 +1753,7 @@ ${cardsHtml}
     </div>
     ${related.length ? `<nav class="related"><span class="tt-lab">แท็กที่เกี่ยวข้อง:</span> ${related.map((s) => `<a class="tchip" href="/tag/${s}">${esc(TAG_VOCAB.bySlug.get(s).label)}</a>`).join(' ')}</nav>` : ''}
     </main>
-    ${FOOTER_HTML}
+    ${footerOf()}
   </div>
   <script>
     (function () {${CARD_HYDRATE_JS}
@@ -1790,13 +1771,11 @@ ${cardsHtml}
 
 // ---- 8) หน้ารวม: /all/<ตลาด> · /all/tags · /rank/* · /info/* — ไม่มีการ์ด อ่านได้ครบโดยไม่ใช้ JS (JS มีไว้ค้นและเรียงเท่านั้น) ----
 // ข้อความและโครงอยู่ใน tools/site-pages.js
-const SHELL = { origin: SITE_ORIGIN, head: [OLD_HOST_JS, FONT_LINKS, INDEX_STYLE].join('\n'), footer: FOOTER_HTML, ogImage: OG_IMAGE };
-const HUB_GROUPS = [['รายชื่อหุ้น', (h) => h.startsWith('/all/')], ['อันดับหุ้นไทย', (h) => h.startsWith('/rank/th-')], ['อันดับหุ้นสหรัฐ', (h) => h.startsWith('/rank/us-')], ['เครื่องมือ', (h) => h.startsWith('/tools')], ['ความรู้และวิธีคิด', (h) => h.startsWith('/info/')]];
-const hubNav = (self) => `    <nav class="hubn" aria-label="ดูต่อ">${HUB_GROUPS.map(([t, of]) => [t, [...HUB_LINKS, ...TP.NAV].filter((l) => of(l.href) && l.href !== self)]).filter(([, ls]) => ls.length).map(([t, ls]) => `<div><b>${t}</b>${ls.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join('')}</div>`).join('')}</nav>`;
+const SHELL = { origin: SITE_ORIGIN, head: [OLD_HOST_JS, FONT_LINKS, INDEX_STYLE].join('\n'), footer: footerOf, ogImage: OG_IMAGE };
 const writePage = (p) => {
   const abs = path.join(OUT, ...p.href.slice(1).split('/')) + '.html';
   fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, SP.pageHtml({ ...p, trail: [{ label: 'หน้าแรก', href: '/' }, ...(p.parents || []), { label: p.label, href: p.href }], body: p.body + '\n' + hubNav(p.href) }, SHELL));
+  fs.writeFileSync(abs, SP.pageHtml({ ...p, trail: [{ label: 'หน้าแรก', href: '/' }, ...(p.parents || []), { label: p.label, href: p.href }], body: p.body }, SHELL));
 };
 for (const l of LISTS) writePage({
   href: l.href, label: l.label, ...ART.headIcon('site', 'list'), title: `รายชื่อ${l.label} ${l.items.length} ตัว พร้อมมูลค่าเหมาะสม`, h1: `รายชื่อ${l.label}`,
