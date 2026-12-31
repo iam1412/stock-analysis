@@ -1,6 +1,6 @@
 // my.js — รายชื่อหุ้นของฉัน เก็บในเบราว์เซอร์ + ซิงก์ผ่าน /api/list เมื่อมีรหัส (src/lists.js)
 // ฝังในหน้ารายงาน /all/my และ /all/today · ES5 ล้วน ไม่มี dependency
-// ที่เก็บ: localStorage "my:v1" = { v, s: [ชื่อย่อ], code?, rev?, base?: [รายการตอนซิงก์ล่าสุด], old?: รหัสล่าสุดที่เลิกใช้ }
+// ที่เก็บ: localStorage "my:v1" = { v, s: [ชื่อย่อ], code?, rev?, base?: [รายการตอนซิงก์ล่าสุด], old?: รหัสที่เลิกเชื่อมแต่ยังอยู่บนเซิร์ฟเวอร์ }
 var GM = (function () {
   var K = 'my:v1', E = /^[A-Z0-9.\-]{1,10}$/, MAX = 200, busy = 0, wait = [];
   function get() {
@@ -42,7 +42,7 @@ var GM = (function () {
       if (sent.length > MAX) return end('full');
       call(dirty ? 'PUT' : 'GET', code, dirty ? { base: d.rev || 0, s: sent } : null).then(function (r) {
         var now = get(); if (now.code !== code) return end('off');
-        if (r.status === 404) { leave(); return end('gone'); }
+        if (r.status === 404) { leave(); forget(); return end('gone'); }
         if (r.status === 429) return end('busy');
         if ((r.status !== 200 && r.status !== 409) || !Array.isArray(r.s)) return end('net');
         now.s = merge(r.status === 409 ? base : sent, now.s, r.s); now.base = r.s; now.rev = r.rev;
@@ -51,15 +51,15 @@ var GM = (function () {
       }, function () { end('net'); });
     })(0);
   }
-  // จบด้วย 'back' = ได้รหัสเดิมของเบราว์เซอร์นี้ (ยังอยู่บนเซิร์ฟเวอร์ หรือเพิ่งลบวันนี้) · 'ok' = รหัสใหม่
+  // จบด้วย 'back' = ได้รหัสเดิมของเบราว์เซอร์นี้ (ยังอยู่บนเซิร์ฟเวอร์) · 'ok' = รหัสใหม่
   function start(cb) {
     var d = get(); if (!put(d)) return cb('blocked'); // เก็บรหัสไม่ได้ = อย่าสร้างรหัสที่ผู้ใช้จะไม่มีวันเห็น
-    if (d.old) join(d.old, function (s) { if (s === 'none') make(d.old, cb); else cb(s === 'ok' ? 'back' : s); }); else make(null, cb);
+    if (d.old) join(d.old, function (s) { if (s === 'none') { forget(); make(cb); } else cb(s === 'ok' ? 'back' : s); }); else make(cb);
   }
-  function make(old, cb) {
-    call('POST', old, { s: get().s }).then(function (r) {
+  function make(cb) {
+    call('POST', null, { s: get().s }).then(function (r) {
       if (r.status !== 201 || !r.code) return cb(r.error === 'daily_limit' ? 'daily' : r.error === 'ip_daily' ? 'ip' : r.status === 429 ? 'busy' : 'net');
-      var n = get(); n.code = r.code; n.rev = r.rev; n.base = r.s; delete n.old; cb(!put(n) ? 'blocked' : r.code === old ? 'back' : 'ok');
+      var n = get(); n.code = r.code; n.rev = r.rev; n.base = r.s; cb(put(n) ? 'ok' : 'blocked');
     }, function () { cb('net'); });
   }
   function clean(raw) { var c = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'); return /^[0-9A-HJKMNP-TV-Z]{16}$/.test(c) ? c : null; }
@@ -74,6 +74,6 @@ var GM = (function () {
   }
   function forget() { var d = get(); delete d.old; put(d); }
   function leave() { var d = get(); if (d.code) d.old = d.code; delete d.code; delete d.rev; delete d.base; put(d); }
-  function wipe(cb) { var c = get().code; if (!c) return cb('off'); call('DELETE', c).then(function (r) { if (r.status !== 200) return cb('net'); leave(); cb('ok'); }, function () { cb('net'); }); }
+  function wipe(cb) { var c = get().code; if (!c) return cb('off'); call('DELETE', c).then(function (r) { if (r.status !== 200) return cb('net'); leave(); forget(); cb('ok'); }, function () { cb('net'); }); }
   return { KEY: K, get: get, has: has, set: set, merge: merge, sync: sync, start: start, join: join, leave: leave, forget: forget, wipe: wipe, clean: clean };
 })();
