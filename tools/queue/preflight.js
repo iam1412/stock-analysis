@@ -357,6 +357,8 @@ function preflight(opts) {
     statementAfterOf: o.statementAfterOf || statementAfterOfWith(cal, readLite, { today, sec: secOn ? secFetcher() : null }) });
   console.log(`\nกฎ LIGHT/FULL: ${lightRule === 'legacy' ? 'legacy (EPS screen ±2% ยกเป็น UPDATE · งบออกหลังวิเคราะห์ยก flip เป็น LIGHT)' : 'ใหม่ (LIGHT ⇔ ไม่มีงบใหม่หลัง footer · ไม่รู้วันงบ = FULL · ขยับ >30% = FULL)'}`);
   console.log(`\n=== คิว price-flags ${flags.length} รายการ · ${today} ===\n${renderTable(rows)}`);
+  const due = require('./lean.js').ratesDue(today);
+  if (due.length) console.log(`⚠ อัตราใน tools/queue/market-rates.json ใกล้หมดอายุ: ${due.join(' · ')} — อัปเดตก่อนวิเคราะห์ ไม่เช่นนั้นใบใหม่จะคงอัตราคิดลดเดิม`);
   const nCal = Object.keys(cal.symbols || {}).length;
   console.log(nCal
     ? `ปฏิทินงบ: ${nCal} symbol · รู้วันประกาศครั้งล่าสุดแล้ว ${withLast} ใบ (flip ของใบที่งบออกหลังวิเคราะห์ถูกยกเป็น LIGHT)`

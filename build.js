@@ -1664,9 +1664,9 @@ ${SF.CSS}
     .badge{font-size:20px} .ctop{padding:15px 17px 13px} .cbody{padding:13px 17px 14px}
   }
   @media(max-width:760px){
-    .sortbar,.marketbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-15px;margin-right:-15px;padding-left:15px;padding-right:15px}
-    .sortbar::-webkit-scrollbar,.marketbar::-webkit-scrollbar{display:none}
-    .sortbtn,.mktbtn,.viewbtn{min-height:44px;flex:none}
+    .sortbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:-15px;margin-right:-15px;padding-left:15px;padding-right:15px}
+    .sortbar::-webkit-scrollbar{display:none}
+    .sortbtn,.viewbtn{min-height:44px;flex:none}
     .pg{min-height:44px;min-width:44px}
     /* mobile: search เด้งขึ้นเป็นแถวเต็มความกว้างเหนือ sortbar (แตะง่าย ≥48px) */
     .toolbar{gap:11px}
@@ -1693,7 +1693,7 @@ const home = require('./tools/home-sections')({
   search: searchBox, brand: SP.BRAND, tags: TAGS_HREF,
 });
 const HOME_TITLE = `วิเคราะห์หุ้นไทยและหุ้นสหรัฐ มูลค่าเหมาะสมและปันผล | ${SP.BRAND}`;
-const HOME_DESC = `ค้นหารายงานวิเคราะห์หุ้นไทยและหุ้นสหรัฐ ${reports.length} ตัว เปรียบเทียบราคา มูลค่าเหมาะสม MOS และอัตราปันผล พร้อมเครื่องมือการเงินและบทความการลงทุน`;
+const HOME_DESC = `ค้นหารายงานวิเคราะห์หุ้นไทยและหุ้นสหรัฐ ${reports.length.toLocaleString('en-US')} ตัว เปรียบเทียบราคา มูลค่าเหมาะสม MOS และอัตราปันผล พร้อมเครื่องมือการเงินและบทความการลงทุน`;
 const HOME_LD = SP.ldScript([SP.orgLd(SITE_ORIGIN),
   { '@type': 'WebSite', '@id': SITE_ORIGIN + '/#site', name: SP.BRAND, alternateName: 'gaohoon.com', url: SITE_ORIGIN + '/', description: HOME_DESC, inLanguage: 'th', publisher: { '@id': SITE_ORIGIN + '/#org' } },
   { '@type': 'CollectionPage', url: SITE_ORIGIN + '/', name: HOME_TITLE, description: HOME_DESC, inLanguage: 'th', isPartOf: { '@id': SITE_ORIGIN + '/#site' },
@@ -1835,9 +1835,9 @@ const writePage = (p) => {
   fs.writeFileSync(abs, SP.pageHtml({ ...p, trail: [{ label: 'หน้าแรก', href: '/' }, ...(p.parents || []), { label: p.label, href: p.href }], body: p.body }, SHELL));
 };
 for (const l of LISTS) writePage({
-  href: l.href, label: l.label, ...ART.headIcon('site', 'list'), title: `รายชื่อ${l.label} ${l.items.length} ตัว พร้อมมูลค่าเหมาะสม`, h1: `รายชื่อ${l.label}`,
-  desc: `รายชื่อ${l.label} ${l.items.length} ตัว เทียบราคา มูลค่าเหมาะสม (Fair Value) ส่วนเผื่อ (MOS) P/E และปันผลในตารางเดียว เรียงตามชื่อย่อ`,
-  lead: `เรียงตามชื่อย่อ · <b>${l.items.length}</b>&nbsp;รายงาน`,
+  href: l.href, label: l.label, ...ART.headIcon('site', 'list'), title: `รายชื่อ${l.label} ${l.items.length.toLocaleString('en-US')} ตัว พร้อมมูลค่าเหมาะสม`, h1: `รายชื่อ${l.label}`,
+  desc: `รายชื่อ${l.label} ${l.items.length.toLocaleString('en-US')} ตัว เทียบราคา มูลค่าเหมาะสม (Fair Value) ส่วนเผื่อ (MOS) P/E และปันผลในตารางเดียว เรียงตามชื่อย่อ`,
+  lead: `เรียงตามชื่อย่อ · <b>${l.items.length.toLocaleString('en-US')}</b>&nbsp;รายงาน`,
   body: SP.findBox('ค้นหาในตาราง', 'ชื่อย่อหรือชื่อบริษัท') + '    <p class="rnote">กดชื่อค่าที่หัวตารางเพื่อเรียงลำดับ อ่านความหมายได้ที่ <a href="/info/mos">MOS</a> <a href="/info/pe">P/E</a> และ<a href="/info/dividend-yield">อัตราปันผล</a></p>\n    ' + SP.listTable(l.items) + SP.LIST_JS,
 });
 // วันนี้มีอะไรเปลี่ยน + หุ้นของฉัน

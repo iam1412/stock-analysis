@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: earnings-dates
@@ -66,3 +67,10 @@ jobs:
           done
           echo '::error::main kept moving; dates not published.'
           exit 1
+
+      - name: Open or close the failure issue
+        if: always() && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash tools/ci-issue.sh "${{ job.status == 'success' && 'ok' || 'fail' }}" earnings-dates

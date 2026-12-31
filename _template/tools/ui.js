@@ -207,7 +207,7 @@
   // ── ตารางและการ์ด ─────────────────────────────────────────────────
   var dot = function (id) { return '<i class="d" style="background:' + color(id) + '"></i>'; };
   // cols = [ชื่อหัว], rows = [[{h, v}|string]] · sort = เรียงได้เมื่อกดหัว
-  function table(cols, rows, sort) { return '<div class="tsc"><table class="tt2"' + (sort ? ' data-sort' : '') + '><thead><tr>' + cols.map(function (c, i) { return '<th scope="col">' + (sort && i ? '<button type="button">' + c + '</button>' : c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return c && c.h !== undefined ? '<td data-v="' + c.v + '"' + (c.s ? ' class="h" style="' + c.s + '"' : '') + '>' + c.h + '</td>' : '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }
+  function table(cols, rows, sort) { return '<div class="tsc" tabindex="0" role="group" aria-label="ตาราง เลื่อนไปด้านข้างได้"><table class="tt2"' + (sort ? ' data-sort' : '') + '><thead><tr>' + cols.map(function (c, i) { return '<th scope="col">' + (sort && i && c ? '<button type="button">' + c + '</button>' : c || '<span class="vh">' + (i ? 'ตัวเลือก' : 'รายการ') + '</span>') + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return c && c.h !== undefined ? '<td data-v="' + c.v + '"' + (c.s ? ' class="h" style="' + c.s + '"' : '') + '>' + c.h + '</td>' : '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>'; }
   var heat = function (v, max) { if (!isFinite(v)) return ''; var a = Math.min(1, Math.abs(v) / max) * 0.42; return 'background:rgba(' + (v >= 0 ? '19,115,51' : '179,38,30') + ',' + a.toFixed(2) + ')'; };
   root.addEventListener('click', function (e) {
     var b = e.target.closest('[data-sort] th button'); if (!b) return; var th = b.closest('th'), tb = b.closest('table'), i = [].indexOf.call(th.parentNode.children, th), dir = th.getAttribute('aria-sort') === 'descending' ? 'ascending' : 'descending';
@@ -364,7 +364,7 @@
     return load(xs.map(function (x) { return x.id; }), 'THB').then(function (L) {
       if (!L.list.length) throw new Error(noData(L.why));
       var mon = MON.map(function () { return { t: 0, by: [] }; }), th = 0, rows = L.list.map(function (x) {
-        var q = xs.filter(function (z) { return z.id === x.id; })[0].n, hi = G.end(x.s), dv = x.s.d.filter(function (d) { return d[0] > hi - 52; }), per = dv.reduce(function (t, d) { return t + d[1]; }, 0), keep = 1 - taxOf(x) / 100, old = x.s.d.filter(function (d) { return d[0] > hi - 104 && d[0] <= hi - 52; }).reduce(function (t, d) { return t + d[1]; }, 0);
+        var q = xs.filter(function (z) { return z.id === x.id; })[0].n, hi = G.end(x.s), yr = G.lastYear(x.s.d, hi), dv = yr.now, per = dv.reduce(function (t, d) { return t + d[1]; }, 0), keep = 1 - taxOf(x) / 100, old = yr.old.reduce(function (t, d) { return t + d[1]; }, 0);
         dv.forEach(function (d) { var m = G.closeDate(d[0]).getUTCMonth(), v = d[1] * q * keep; mon[m].t += v; mon[m].by.push([x.id, v]); }); if (x.home === 'THB') th += per * q;
         return { id: x.id, q: q, val: q * G.px(x.s, hi), gross: per * q, net: per * q * keep, n: dv.length, chg: old > 0 ? per / old - 1 : NaN };
       }), sum = function (k) { return rows.reduce(function (t, r) { return t + r[k]; }, 0); }, V = sum('val'), net = sum('net'), goal = numOf('g') * 12, y = net / V;
@@ -606,17 +606,19 @@
     put('r-more', table(['ต้องดูแลอีก', 'ต้องใช้ทั้งหมด', 'ทุนที่ยังขาด'], picked([5, 10, 15, 20, 25, 30], Y).map(function (y) { return [y + ' ปี' + (y === Y ? ' (ที่เลือก)' : ''), money(total(y)), money(Math.max(0, total(y) - o.as - o.co))]; })));
   };
 
+  // The deposit formula works in whole years, so say so when the input is not one.
+  var whole = function (y, Y) { return Math.abs(y - Y) > 1e-9 ? 'คิดเป็นปีเต็ม ' + Y + ' ปี ' : ''; };
   T.deposit = function () {
     CUR = 'THB'; var one = raw('q') === 'n'; ['n', 't'].forEach(function (k) { fields[k][0].closest('.tf').hidden = !one; }); fields.m[0].closest('.tf').hidden = one;
     var o = vals(one ? 'n' : 'm', 'r', 'y', 'tx', 'inf'), Y = Math.round(o.y), go = function (r) { return one ? G.termDeposit({ now: o.n, rate: r, term: +raw('t'), years: Y, tax: o.tx }) : G.monthlyDeposit({ monthly: o.m, rate: r, years: Y, tax: o.tx }); }, z = go(o.r), got = z.end - z.put, netR = o.r * (1 - o.tx / 100), real = z.path.map(function (v, i) { return v / Math.pow(1 + o.inf / 100, i); }); if (!(z.put > 0)) throw new Error('ใส่จำนวนเงินที่ฝากก่อน');
-    say('<p>ได้ดอกเบี้ยเข้ากระเป๋า <b>' + money(got) + '</b>ใน ' + Y + ' ปี</p><p class="sm">' + (netR >= o.inf ? 'หลังภาษีเหลือปีละราว ' + p2(netR) + '% ยังไม่แพ้เงินเฟ้อที่ตั้งไว้' : 'หลังภาษีเหลือปีละราว ' + p2(netR) + '% น้อยกว่าเงินเฟ้อที่ตั้งไว้ กำลังซื้อจึงลดลง') + '</p>' + tiles([['เงินทั้งหมด', money(z.end)], ['เงินที่ฝาก', money(z.put)], ['ภาษีที่ถูกหัก', money(o.tx < 100 ? got / (1 - o.tx / 100) - got : 0)], ['คิดเป็นค่าเงินวันนี้', money(real[Y]), 'ถ้าของแพงขึ้นปีละ ' + o.inf + '%']]));
+    say('<p>ได้ดอกเบี้ยเข้ากระเป๋า <b>' + money(got) + '</b>ใน ' + Y + ' ปี</p><p class="sm">' + whole(o.y, Y) + (netR >= o.inf ? 'หลังภาษีเหลือปีละราว ' + p2(netR) + '% ยังไม่แพ้เงินเฟ้อที่ตั้งไว้' : 'หลังภาษีเหลือปีละราว ' + p2(netR) + '% น้อยกว่าเงินเฟ้อที่ตั้งไว้ กำลังซื้อจึงลดลง') + '</p>' + tiles([['เงินทั้งหมด', money(z.end)], ['เงินที่ฝาก', money(z.put)], ['ภาษีที่ถูกหัก', money(o.tx < 100 ? got / (1 - o.tx / 100) - got : 0)], ['คิดเป็นค่าเงินวันนี้', money(real[Y]), 'ถ้าของแพงขึ้นปีละ ' + o.inf + '%']]));
     put('r-table', table(['ดอกเบี้ยต่อปี', 'ดอกเบี้ยหลังภาษี', 'เงินทั้งหมด'], picked([0.5, 1, 1.5, 2, 2.5, 3], o.r).map(function (r) { var q = go(r); return [r + '%' + (r === o.r ? ' (ที่เลือก)' : ''), money(q.end - q.put), money(q.end)]; })));
     lines(slot('r-chart'), { n: Y + 1, x: yearN, zero: !one, fmt: money, axis: short, label: 'เงินในบัญชีเทียบกำลังซื้อ', series: [{ name: 'เงินในบัญชี', color: BLUE, v: z.path, wide: 1 }, { name: 'ค่าเงินวันนี้', color: AMBER, v: real, dash: 1 }] });
   };
 
   T.bond = function () {
     CUR = 'THB'; var o = vals('n', 'px', 'c', 'y', 'tx'), f = +raw('f'), N = Math.max(1, Math.round(o.y * f)), Y = N / f, ytm = G.bondYield(o.px, o.c, N, f), net = G.bondYield(o.px, o.c * (1 - o.tx / 100), N, f), units = o.n / o.px, cp = units * o.c * (1 - o.tx / 100);
-    say('<p>ถือจนครบกำหนดได้ผลตอบแทนปีละ <b>' + p2(net) + '%</b>หลังหักภาษีดอกเบี้ย</p><p class="sm">ก่อนภาษี ' + p2(ytm) + '% ต่อปี เทียบกับดอกเบี้ยหน้าตั๋ว ' + p2(o.c) + '%</p>' + tiles([['ดอกเบี้ยรับต่อปี', money(cp), 'หลังภาษี'], ['เงินคืนเมื่อครบกำหนด', money(units * 100)], ['กำไรรวมหลังภาษี', money(cp * Y + units * 100 - o.n), 'ตลอด ' + nf(Y, Y % 1 ? 2 : 0) + ' ปี']]));
+    say('<p>ถือจนครบกำหนดได้ผลตอบแทนปีละ <b>' + p2(net) + '%</b>หลังหักภาษีดอกเบี้ย</p><p class="sm">' + (Math.abs(Y - o.y) > 1e-9 ? 'คิดเป็นงวดเต็ม ' + nf(Y, 2) + ' ปี ' : '') + 'ก่อนภาษี ' + p2(ytm) + '% ต่อปี เทียบกับดอกเบี้ยหน้าตั๋ว ' + p2(o.c) + '%</p>' + tiles([['ดอกเบี้ยรับต่อปี', money(cp), 'หลังภาษี'], ['เงินคืนเมื่อครบกำหนด', money(units * 100)], ['กำไรรวมหลังภาษี', money(cp * Y + units * 100 - o.n), 'ตลอด ' + nf(Y, Y % 1 ? 2 : 0) + ' ปี']]));
     put('r-table', table(['ดอกเบี้ยตลาด', 'ราคาต่อ 100', 'เงินของคุณถ้าขายวันนี้', 'เปลี่ยน'], [-2, -1, -0.5, 0, 0.5, 1, 2, 3].map(function (d) { var p = G.bondPrice(o.c, N, f, ytm + d); return [(d > 0 ? 'ขึ้น ' + d + '%' : d < 0 ? 'ลง ' + -d + '%' : 'เท่าเดิม'), p2(p), money(units * p), pc(p / o.px - 1)]; })));
     var ys = []; for (var i = 1; i <= Math.ceil(Y); i++) { var k = Math.min(1, Y - i + 1); ys.push(['ปีที่ ' + i, cp * k + (i === Math.ceil(Y) ? units * 100 : 0), i === Math.ceil(Y) ? GREEN : BLUE, i === Math.ceil(Y) ? 'ดอกเบี้ยและเงินต้น' : 'ดอกเบี้ย']); } bars(slot('r-chart'), 'เงินที่ได้รับแต่ละปีหลังภาษี', ys);
   };

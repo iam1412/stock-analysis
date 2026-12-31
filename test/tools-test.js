@@ -125,6 +125,10 @@ const flat = (len, v = 10) => Array(len).fill(v);
 
   // เงินในชีวิตประจำวัน: เทียบเลขที่คิดมือได้
   near(G.fundFee({ now: 100, monthly: 0, years: 10, ret: 7, fee: 0 }).end, 100 * 1.07 ** 10, 1e-9, 'กองทุนไม่มีค่าธรรมเนียม'); near(G.fundFee({ now: 100, monthly: 0, years: 2, ret: 10, fee: 1, front: 2 }).end, 98 * (1.1 * 0.99) ** 2, 1e-9, 'ค่าธรรมเนียมรายปีและค่าซื้อ');
+  { const n = (d, hi) => { const r = G.lastYear(d.map((w) => [w, 1]), hi); return [r.now.length, r.old.length].join(); };
+    ok(n([0, 51, 102], 102) === '1,1' && n([0, 48, 97], 97) === '1,1', 'ปันผลปีละครั้งที่ขยับวันไม่นับซ้ำ');
+    ok(n([0, 26, 52, 78, 104], 104) === '2,2' && n([0, 13, 26, 39, 52, 65, 78, 91, 104], 104) === '4,4', 'ปันผล 2 และ 4 ครั้งต่อปีนับครบ');
+    ok(n(Array.from({ length: 25 }, (_, i) => Math.round(i * 52.18 / 12)), 104) === '12,12', 'ปันผลรายเดือนนับ 12 ครั้ง'); ok(n([0], 60) === '0,1' && n([], 60) === '0,0', 'หยุดจ่ายปันผล'); }
   near(G.termDeposit({ now: 1e5, rate: 1.5, term: 12, years: 1, tax: 15 }).end, 101275, 1e-6, 'ฝากประจำ 1 ปี'); near(G.termDeposit({ now: 1e5, rate: 4, term: 3, years: 1, tax: 0 }).end, 1e5 * 1.01 ** 4, 1e-6, 'ทบทุก 3 เดือน'); near(G.monthlyDeposit({ monthly: 1000, rate: 12, years: 1, tax: 0 }).end, 12780, 1e-6, 'ฝากทุกเดือน 12+11+…+1 เดือน');
   near(G.bondPrice(4, 6, 2, 4), 100, 1e-9, 'ดอกเบี้ยเท่าตลาด = ราคาหน้าตั๋ว'); near(G.bondPrice(0, 2, 1, 10), 100 / 1.21, 1e-9, 'ไม่มีดอกเบี้ย'); near(G.bondYield(G.bondPrice(3, 20, 2, 5.5), 3, 20, 2), 5.5, 1e-6, 'ราคาแปลงกลับเป็นผลตอบแทน');
   const tdx = { qty: 1000, buy: 30, fee: 0.16, min: 0, vat: 7 }; near(G.tradeNet(tdx, 33), 2892.144, 1e-6, 'กำไรสุทธิซื้อขาย'); near(G.tradeNet(tdx, G.tradeAt(tdx, 0)), 0, 1e-4, 'ราคาคุ้มทุน'); near(G.tradeCost(2000, { fee: 0.16, min: 50, vat: 7 }), 53.5, 1e-9, 'ค่านายหน้าขั้นต่ำ');

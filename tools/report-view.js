@@ -90,6 +90,8 @@ function readable(html) {
 // ── กล่องสรุปบนสุด ─────────────────────────────────────────────────
 const verdictOf = (mos) => (mos >= 20 ? ['good', 'ราคาต่ำกว่ามูลค่าเหมาะสมชัดเจน'] : mos >= 10 ? ['ok', 'ราคาต่ำกว่ามูลค่าเหมาะสม แต่ส่วนเผื่อยังบาง']
   : mos > -10 ? ['ok', 'ราคาใกล้เคียงมูลค่าเหมาะสม'] : ['bad', 'ราคาสูงกว่ามูลค่าเหมาะสม']);
+// บทสรุปของรายงานบอกเองว่ายังสรุปมูลค่าไม่ได้ → กล่องบนสุดต้องไม่ตัดสินสวนทาง
+const OPEN = /มูลค่ายังสรุปไม่ได้/;
 const firstLi = (html, cls) => { const m = new RegExp(`<div class="box ${cls}">[\\s\\S]*?<ul>\\s*<li>([\\s\\S]*?)</li>`).exec(html); return m ? m[1].trim() : ''; };
 function brief(li) {
   const t = plain(li); if (!t) return '';
@@ -101,7 +103,7 @@ function brief(li) {
 function summaryBox(html, { r, zones, money }) {
   const q = r.quote || {}, p = num(q.price), fv = num(q.fairValue), mos = num((r.metrics || {}).mos);
   if (r.deal || p == null || !(fv > 0) || mos == null) return '';
-  const [cls, say] = verdictOf(mos), M = (v) => money(v, q.currency), good = brief(firstLi(html, 'cat')), risk = brief(firstLi(html, 'risk'));
+  const [cls, say] = OPEN.test(plain((/<div class="verdict">\s*<h2>([\s\S]*?)<\/h2>/.exec(html) || [])[1] || '')) ? ['ok', 'มูลค่ายังสรุปไม่ได้ อ่านเหตุผลก่อนใช้ตัวเลขนี้'] : verdictOf(mos), M = (v) => money(v, q.currency), good = brief(firstLi(html, 'cat')), risk = brief(firstLi(html, 'risk'));
   const shown = (/<div class="mos-verdict[^"]*">\s*<div class="big">([^<]+)</.exec(html) || [])[1] || minus(Math.round(mos)) + '%';
   const cell = (k, v, c) => `<div><span>${k}</span><b${c ? ` class="${c}"` : ''}>${v}</b></div>`;
   // plain() ได้ข้อความที่ entity ยัง escape อยู่ ⇒ ใส่กลับตรง ๆ ห้าม esc ซ้ำ

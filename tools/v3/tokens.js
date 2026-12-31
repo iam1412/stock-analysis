@@ -20,7 +20,8 @@ const V2_TWIN = {
 function need(v, name) { if (v == null) throw new Error(`token {{${name}}} ชี้ค่าที่ไม่มีในรายงานนี้`); return v; }
 const money = (view, v) => view.d.cur + RV.fmtPrice(v);
 // ค่าต่อหุ้น — ตัวเดียวกับการ์ด/mdesc (RV.fmtPerShare: ≥ 1 เดิมทุก byte · < 1 = 3 หลักมีนัย · Plan 4c-audit)
-const perShare = (view, v) => view.d.cur + RV.fmtPerShare(v);
+// ติดลบ = "−$0.76" (U+2212 นำหน้าสัญลักษณ์ เหมือนการ์ด)
+const perShare = (view, v) => (v < 0 ? '−' : '') + view.d.cur + RV.fmtPerShare(Math.abs(v));
 const TOKENS_V3 = {};
 for (const [v3, v2] of Object.entries(V2_TWIN)) TOKENS_V3[v3] = (view) => String(RV.TOKENS[v2](view.d));
 for (let i = 1; i <= 4; i++) {
