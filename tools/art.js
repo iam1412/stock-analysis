@@ -7,7 +7,8 @@
  * ★ รูปเป็นของตกแต่ง ข้อความข้าง ๆ บอกความหมายครบแล้ว จึงใช้ alt="" ทุกที่
  */
 const VER = 1;
-const src = (group, name) => `/static/img/${group}/${name}-v${VER}.webp`;
+const NEWER = { 'tools/jepq': 2 };   // รูปที่แก้ทีหลังรูปเดียว: เลขรุ่นของตัวเอง
+const src = (group, name) => `/static/img/${group}/${name}-v${NEWER[`${group}/${name}`] || VER}.webp`;
 // n = ขนาดที่แสดง (px) · eager ใช้เฉพาะรูปในหัวหน้าเว็บ
 const icon = (group, name, n, eager) => `<img src="${src(group, name)}" alt="" width="${n}" height="${n}"${eager ? '' : ' loading="lazy"'}>`;
 // ส่วนหัวของหน้า: กล่องไอคอน หรือภาพกว้าง — คืน { hd, hdClass } ให้ pageHtml

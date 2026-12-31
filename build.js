@@ -78,7 +78,7 @@ const ogOf = (r) => (r.og ? SITE_ORIGIN + r.og : OG_IMAGE); // รูปแช�
 const OG_IMAGE = SITE_ORIGIN + '/static/og.png'; // รูปแชร์สำรอง (ขนาดเดียวกับ static/share) · รูปต่อหน้าอยู่ใน tools/share-cards.js
 const SHARE = require('./tools/share-cards.js').picker();
 const iconIn = (hd) => (/\/static\/img\/([a-z]+\/[a-z-]+)-v\d/.exec(hd || '') || [])[1];
-const shareImg = (p) => SITE_ORIGIN + SHARE.pick({ href: (p.share || p).href, label: (p.share || p).label, icon: iconIn(p.hd) }); // share = ใช้รูปของหน้ารวมแทน (หน้ารายกองทุน)
+const shareImg = (p) => SITE_ORIGIN + SHARE.pick({ href: (p.share || p).href, label: (p.share || p).label, icon: iconIn(p.hd), card: (p.share || p).card }); // share = ใช้รูปของหน้ารวมแทน หรือรูปรายกองทุน (card)
 // เครดิตโมเดลต่อรายงาน = meta ai-model ของไฟล์นั้นเสมอ (gate E28 บังคับให้มีทุกใบ)
 // ค่านี้เป็น fallback เผื่อไฟล์ไม่มี meta เท่านั้น — ห้ามใส่ชื่อรุ่นเจาะจง เพราะจะกลายเป็นเครดิตผิดรุ่นเงียบ ๆ
 const AI_MODEL = 'Claude (ไม่ระบุรุ่น)';
