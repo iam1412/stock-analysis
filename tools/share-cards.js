@@ -50,7 +50,7 @@ const flat = (t) => t.replace(/\s+/g, ''), BREAK = new Map(BREAKS.map((t) => [fl
 /** ข้อมูลหน้า { href, label, icon: 'กลุ่ม/ชื่อ', card? } → เนื้อหาบนรูป · card = รูปรายกองทุน { category, manager, note, jepq } */
 function spec({ href, label, icon, card }) {
   if (WHOLE[href]) return { whole: WHOLE[href], v: sha(fs.readFileSync(path.join(ART, WHOLE[href]))) };
-  if (card) return { title: label, card };
+  if (card) return { title: label, card, ...(card.jepq ? { look: 2 } : {}) };   // look = รุ่นของแบบกองกลุ่ม JEPQ
   if (href === '/') return { ...HOME };
   const [ic, title] = PAGES[href] || [], k = KICK.find(([a]) => href.startsWith(a)) || KICK[7];
   return {
