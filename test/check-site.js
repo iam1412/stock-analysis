@@ -576,6 +576,12 @@ function main() {
     manSyms = man.map((r) => r.symbol);
     for (const r of man) if (!r.symbol || !r.file || !r.title || !r.url) cov.errors.push(`reports.json: entry ขาดฟิลด์ (${r.symbol || '?'})`);
   } catch (e) { cov.errors.push(`อ่าน/parse dist/reports.json ไม่ได้: ${e.message}`); }
+  // symbols.json = รายชื่อที่ Worker ใช้ตรวจชื่อหุ้น — ขาดตัวไหน API ของตัวนั้นตอบ 404
+  try {
+    const sy = JSON.parse(fs.readFileSync(path.join(DIST, 'symbols.json'), 'utf8')), keys = new Set(Object.keys(sy));
+    for (const s of manSyms) if (!keys.has(s.toUpperCase())) cov.errors.push(`${s}: ไม่อยู่ใน symbols.json`);
+    if (Object.values(sy).some((m) => m !== 'TH' && m !== 'US')) cov.errors.push('symbols.json: ตลาดต้องเป็น TH หรือ US');
+  } catch (e) { cov.errors.push(`อ่าน/parse dist/symbols.json ไม่ได้: ${e.message}`); }
 
   const indexHtml = fs.existsSync(path.join(DIST, 'index.html')) ? fs.readFileSync(path.join(DIST, 'index.html'), 'utf8') : '';
   const cardsHtml = indexHtml + moreCardsOf(DIST);
