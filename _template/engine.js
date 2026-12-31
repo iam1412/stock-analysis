@@ -48,7 +48,7 @@
     const mos=(FV-p)/FV*100;
     let c,msg;
     if(mos<10){c="#c5221f";msg=mos<0?"แพงกว่ามูลค่า — ไม่ปลอดภัย":"ส่วนเผื่อบาง — ยังไม่น่าซื้อ";}
-    else if(mos<20){c="#b06000";msg="พอใช้ — ทยอยสะสมได้";}
+    else if(mos<20){c="#a55a00";msg="พอใช้ — ทยอยสะสมได้";}
     else if(mos<30){c="#137333";msg="น่าซื้อ — โซน Value Investor";}
     else{c="#137333";msg="ถูกมาก — เช็คว่าไม่ใช่ value trap";}
     out.innerHTML=`MOS = <span class="mono" style="color:${c};font-size:18px">${mos>0?'+':''}${mos.toFixed(1)}%</span> &nbsp;<span style="color:${c}">${msg}</span>`;

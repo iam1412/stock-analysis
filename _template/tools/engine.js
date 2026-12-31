@@ -10,6 +10,16 @@
   // สัปดาห์ที่ยังไม่จบใช้วันนี้ ไม่งั้นสัปดาห์คร่อมปีจะขึ้นเป็นปีหน้า
   function closeDate(w) { return new Date(Math.min((w * 7 + 1) * DAY, Date.now())); }
   function isoOf(d) { return d.toISOString().slice(0, 10); }
+  // Dividends of the last 52 weeks (now) and of the year before (old). A yearly payer's dates move by a few weeks,
+  // so the same dividend can fall in the window twice; the older one belongs to the year before.
+  function lastYear(d, hi) {
+    var pick = function (top) {
+      var x = d.filter(function (e) { return e[0] <= top && e[0] > top - 52; }), last = x.reduce(function (m, e) { return Math.max(m, e[0]); }, -Infinity), gap = x.length > 6 ? 50 : 46;
+      return x.filter(function (e) { return last - e[0] < gap; });
+    };
+    var now = pick(hi), first = now.reduce(function (m, e) { return Math.min(m, e[0]); }, Infinity), old = pick(Math.max(hi - 52, d.reduce(function (m, e) { return e[0] < first && e[0] <= hi ? Math.max(m, e[0]) : m; }, -Infinity)));
+    return { now: now, old: old.filter(function (e) { return now.indexOf(e) < 0; }) };
+  }
   function end(s) { return s.w0 + s.c.length - 1; }
   function px(s, w) { var i = w - s.w0; return i < 0 || i >= s.c.length ? NaN : s.c[i]; }
 
@@ -320,5 +330,5 @@
   /* ค่าจดจำนอง pct% ของวงเงิน ไม่เกิน 200,000 บาท (กรมที่ดิน) */
   function mortgageFee(loan, pct) { return Math.min(loan * pct / 100, 200000); }
 
-  return { mortgageFee: mortgageFee, tickIndexes: tickIndexes, tickLabels: tickLabels, YEAR_W: YEAR_W, fundFee: fundFee, termDeposit: termDeposit, monthlyDeposit: monthlyDeposit, bondPrice: bondPrice, bondYield: bondYield, tradeCost: tradeCost, tradeNet: tradeNet, tradeAt: tradeAt, needNow: needNow, provident: provident, carCost: carCost, severanceDays: severanceDays, transferCost: transferCost, weekOfDate: weekOfDate, dateOfWeek: dateOfWeek, closeDate: closeDate, isoOf: isoOf, end: end, px: px, smoothFx: smoothFx, convert: convert, deposit: deposit, totalReturn: totalReturn, divMap: divMap, schedule: schedule, xirr: xirr, drawdown: drawdown, simulate: simulate, lump: lump, rolling: rolling, quant: quant, mean: mean, sd: sd, rets: rets, corr: corr, stats: stats, yearly: yearly, windows: windows, portfolio: portfolio, future: future, solve: solve, monteCarlo: monteCarlo, retire: retire, irrOfCase: irrOfCase, impliedGrowth: impliedGrowth, thaiDividend: thaiDividend, average: average, addToReach: addToReach, sizing: sizing, pmt: pmt, loanFor: loanFor, amort: amort, upTo: upTo, refinance: refinance, flatPay: flatPay, effRate: effRate, closeEarly: closeEarly, payoff: payoff, rentBuy: rentBuy, prepay: prepay, tax: tax, salesGrowth: salesGrowth, salesReturn: salesReturn };
+  return { mortgageFee: mortgageFee, tickIndexes: tickIndexes, tickLabels: tickLabels, YEAR_W: YEAR_W, fundFee: fundFee, termDeposit: termDeposit, monthlyDeposit: monthlyDeposit, bondPrice: bondPrice, bondYield: bondYield, tradeCost: tradeCost, tradeNet: tradeNet, tradeAt: tradeAt, needNow: needNow, provident: provident, carCost: carCost, severanceDays: severanceDays, transferCost: transferCost, weekOfDate: weekOfDate, dateOfWeek: dateOfWeek, closeDate: closeDate, lastYear: lastYear, isoOf: isoOf, end: end, px: px, smoothFx: smoothFx, convert: convert, deposit: deposit, totalReturn: totalReturn, divMap: divMap, schedule: schedule, xirr: xirr, drawdown: drawdown, simulate: simulate, lump: lump, rolling: rolling, quant: quant, mean: mean, sd: sd, rets: rets, corr: corr, stats: stats, yearly: yearly, windows: windows, portfolio: portfolio, future: future, solve: solve, monteCarlo: monteCarlo, retire: retire, irrOfCase: irrOfCase, impliedGrowth: impliedGrowth, thaiDividend: thaiDividend, average: average, addToReach: addToReach, sizing: sizing, pmt: pmt, loanFor: loanFor, amort: amort, upTo: upTo, refinance: refinance, flatPay: flatPay, effRate: effRate, closeEarly: closeEarly, payoff: payoff, rentBuy: rentBuy, prepay: prepay, tax: tax, salesGrowth: salesGrowth, salesReturn: salesReturn };
 });

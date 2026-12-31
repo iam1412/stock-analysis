@@ -700,7 +700,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const P = require('../tools/knowledge-parts.js'), run = (n, o) => P.CALCS[n].fn({ ...P.calcDefaults(n), ...o }), near = (a, b, d = 0.05) => Math.abs(a - b) <= d;
   ok(Object.entries(P.CALCS).every(([n, c]) => { const r = c.fn(P.calcDefaults(n)); return r.o && r.n && r.o.length === c.out.length && r.o.every(Number.isFinite); }), 'calc: ค่าเริ่มต้นทุกชุดให้ผลครบทุกช่อง');
   const D = Object.fromEntries(Object.keys(P.CALCS).map((n) => [n, run(n).o]));
-  ok(near(D.profit[1], 1.2) && near(D.dupont[0], 25.26) && near(D.debt[0], 1.95) && near(D.debt[1], 3.13) && near(D.dcf[0], 17.61) && near(D.pe[0], 15) && near(D.pe[1], 4.95) && near(D.mos[0], 25) && near(D.mos[1], 80) && near(D.dividend[1], 58.33) && near(D.lease[1], 6.4) && D.size[0] === 3333 && near(D.compound[0], 352365, 1) && near(D.bond[0], 95.55), 'calc: ผลตรงกับที่คิดมือ');
+  ok(near(D.profit[1], 1.2) && near(D.dupont[0], 25.26) && near(D.debt[0], 1.95) && near(D.debt[1], 3.13) && near(D.dcf[0], 17.61) && near(D.pe[0], 15) && near(D.pe[1], 4.95) && near(D.mos[0], 25) && near(D.mos[1], 80) && near(D.dividend[1], 58.33) && near(D.lease[1], 6.4) && D.size[0] === 3333 && near(D.compound[0], 352365, 1) && near(D.bond[0], 95.55) && near(D.bond[3], 4.53), 'calc: ผลตรงกับที่คิดมือ');
   ok([['profit', { r: 0 }], ['dupont', { e: -1 }], ['debt', { x: 100 }], ['dcf', { g: 9 }], ['pe', { e: -1 }], ['mos', { f: 0 }], ['dividend', { e: 0 }], ['lease', { n: 0 }], ['size', { s: 18 }], ['compound', { y: 0 }], ['bond', { n: 0 }]].every(([n, o]) => { const r = run(n, o); return r.e && !r.o; }), 'calc: ตัวเลขที่คิดไม่ได้ต้องบอกสาเหตุ');
   ok(Object.keys(P.CALCS).every((n) => new Function(`return (${P.CALCS[n].fn.toString()})`)()(P.calcDefaults(n)).o[0] === D[n][0]) && Object.keys(P.CALCS).every((n) => all.split(`data-c="${n}"`).length === 2 && hub.body.includes(`#c-${n}"`)), 'calc: ฟังก์ชันรันนอกไฟล์ได้ (ไม่อ้างตัวแปรนอก) และทุกชุดอยู่ในบทเดียว มีลิงก์จากหน้ารวม');
   ok(P.fmtCalc(-0.001, 'n') === '0.00' && P.fmtCalc(-4.45, 'p').startsWith('−4.') && P.fmtCalc(1234.5, 'i') === '1,235', 'calc: รูปแบบตัวเลข');
@@ -752,6 +752,8 @@ if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด
   ok(/class="sumbox good" id="summary"/.test(a) && /\$70/.test(a) && /\$100/.test(a) && /≤ \$80/.test(a) && /1 ธ\.ค\. 2569/.test(a), 'report-view: กล่องสรุปมีราคา มูลค่า จุดที่มีส่วนเผื่อ และวันที่วิเคราะห์');
   ok(/คลาวด์ A &amp; B โต/.test(a) && !/&amp;amp;/.test(a), 'report-view: ข้อความในกล่องไม่ escape ซ้ำ');
   ok(/sumbox bad/.test(go({}, R(130, -30))) && /sumbox ok/.test(go({}, R(98, 2))), 'report-view: สีและคำตัดสินตาม MOS');
+  { const u = V.enhance(page({}).replace('<h2>สรุป</h2>', '<h2>กำไรกลับมา แต่มูลค่ายังสรุปไม่ได้</h2>'), { r: R(130, -30), zones: { m20: '$80' }, category: 'software', money });
+    ok(/sumbox ok/.test(u) && /มูลค่ายังสรุปไม่ได้ อ่านเหตุผล/.test(u) && !/ราคาสูงกว่ามูลค่าเหมาะสม</.test(u), 'report-view: รายงานที่ยังสรุปมูลค่าไม่ได้ กล่องบนสุดไม่ตัดสินสวนทาง'); }
   ok(!/id="summary"/.test(go({}, R(70, 30, { deal: true }))), 'report-view: หุ้นมีดีลค้างไม่มีกล่องสรุป');
   ok(V.enhance(a, { r: R(70, 30), money }) === a, 'report-view: เรียกซ้ำไม่แทรกซ้ำ');
   ok(/ราคาต่อมูลค่าบัญชี \((?:<[^>]+>)?P\/BV/.test(a) && (a.match(/class="gl"[^>]*>EPS</g) || []).length === 1, 'report-view: ป้ายไทยนำ + อธิบายศัพท์ครั้งเดียวต่อหน้า');

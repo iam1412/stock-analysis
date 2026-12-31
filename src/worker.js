@@ -243,7 +243,9 @@ export default {
       // พิมพ์ชื่อหุ้นตัวเล็ก (/bbl) → หน้าจริง · ไม่พบ = หน้าบอกทางกลับ แทนหน้าว่าง
       const up = p.slice(1).toUpperCase();
       if (up !== p.slice(1) && SYM_RE.test(up) && (await knownSymbols(env, url)).has(up)) return Response.redirect(new URL('/' + up, url).toString(), 301);
-      return new Response(NOT_FOUND, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex' } });
+      return new Response(NOT_FOUND, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex',
+        // _headers applies to static files only, so the Worker's own page repeats them.
+        'x-frame-options': 'SAMEORIGIN', 'referrer-policy': 'strict-origin-when-cross-origin', 'content-security-policy': "base-uri 'self'; object-src 'none'; frame-ancestors 'self'" } });
     }
 
     // GET /api/ohlc/<SYM>?cur=USD|THB&tf=D|H — proxy Yahoo สำหรับกราฟ TA (docs/ta-chart.md)

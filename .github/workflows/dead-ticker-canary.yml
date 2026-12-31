@@ -44,15 +44,22 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add price-flags.json tools/tv-tickers.json tools/tv-isins.json
-          if git diff --cached --quiet; then echo "ไม่มีอะไรเปลี่ยน — ข้าม commit"; exit 0; fi
-          n=$(node -e 'try{console.log(require("./price-flags.json").filter(f=>f.reason==="not-on-exchange").length)}catch(e){console.log(0)}')
-          git commit -m "canary: ตรวจ ticker บนกระดาน — not-on-exchange ${n} ตัว ($(TZ=Asia/Bangkok date +%Y-%m-%d))"
+          commit() {
+            git add price-flags.json tools/tv-tickers.json tools/tv-isins.json
+            if git diff --cached --quiet; then echo "ไม่มีอะไรเปลี่ยน — ข้าม commit"; exit 0; fi
+            n=$(node -e 'try{console.log(require("./price-flags.json").filter(f=>f.reason==="not-on-exchange").length)}catch(e){console.log(0)}')
+            git commit -m "canary: ตรวจ ticker บนกระดาน — not-on-exchange ${n} ตัว ($(TZ=Asia/Bangkok date +%Y-%m-%d))"
+          }
+          commit
           for i in 1 2 3; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
-            echo "push ชนกับ session อื่น — retry ($i/3)"
-            git rebase --abort 2>/dev/null || true
+            if git push origin HEAD:main; then exit 0; fi
+            echo "push ชนกับ session อื่น — ตรวจใหม่บน main ล่าสุด ($i/3)"
             sleep 20
+            # A rebase stops on a price-flags.json conflict every time. Run the check again on the new main instead.
+            git fetch --no-tags origin main
+            git reset --hard FETCH_HEAD
+            node tools/dead-ticker-canary.js --write
+            commit
           done
           echo "push ไม่สำเร็จหลัง retry 3 รอบ — รอบหน้าจัดการเอง"
           exit 1
@@ -84,3 +91,10 @@ jobs:
           else
             gh issue create --title "$TITLE" --body "$body"
           fi
+
+      - name: Open or close the failure issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash tools/ci-issue.sh "${{ job.status == 'success' && 'ok' || 'fail' }}" dead-ticker-canary

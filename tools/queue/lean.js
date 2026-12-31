@@ -31,6 +31,11 @@ function postDeal(pack, news) {
   const avg = cell(pack, 'Shares\\(wAvgDil\\)'), now = pack.ttm.shares;
   return !!(avg && now && Math.abs(now / avg - 1) > 0.1 && (news?.events || []).some((e) => e.type === 'deal' && /^(completed|closed)/i.test(e.status || '')));
 }
+/** อัตราที่หมดอายุแล้วหรือจะหมดใน 10 วัน → ข้อความเตือนของ preflight (บริสุทธิ์) */
+function ratesDue(today, rates = RATES, ahead = 10) {
+  return Object.entries(rates).flatMap(([cur, m]) => Object.keys(MAX_AGE).filter((k) => m[k]).map((k) => [cur, k, MAX_AGE[k] - Math.floor((Date.parse(today) - Date.parse(m[k].date)) / 86400000)]))
+    .filter(([, , left]) => left <= ahead).map(([cur, k, left]) => `${cur} ${k} ${left < 0 ? 'หมดอายุแล้ว' : `เหลือ ${left} วัน`}`);
+}
 /** WACC จากอัตราที่บันทึกแหล่งไว้ · ไม่มีเบตา/สกุลอื่น/อัตราหมดอายุ = null */
 function discount(doc, pack, flow, today, rates = RATES) {
   const f = doc.fundamentals, m = rates[doc.currency];
@@ -217,4 +222,4 @@ Fix every MUST FIX item. Allowed multipleSource: median5y, peer, justified, sect
 If LEGS says POST-DEAL, the statements in DATA predate a closed deal but the share count is after it: every fv leg must use pro forma combined figures from NEWS (earnings, cash flow, net debt) with the formula in override.why, or ESCALATE.
 ESCALATE with an empty patch if a DATA WARNING about conflicting EPS changes the result and cannot be explained from DATA, the company is being acquired or delisted, EPS cannot be reconciled, or a needed fact is missing (start why with NEED_WEB:).`;
 
-module.exports = { SYSTEM, epsConflict, postDeal, discount, owned, relock, closing, rateShift, fcfRow, unsupportedDcf, precheck, firstInput, retryInput, MAX_AGE };
+module.exports = { SYSTEM, epsConflict, postDeal, discount, owned, relock, closing, rateShift, fcfRow, unsupportedDcf, precheck, firstInput, retryInput, ratesDue, MAX_AGE };
