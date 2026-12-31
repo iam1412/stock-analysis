@@ -1,6 +1,6 @@
 'use strict';
 /**
- * fund-pages.js — กองทุนลดหย่อนภาษี: หน้ารวม /funds /funds/rmf /funds/thai-esg และหน้ารายกอง /funds/<ชื่อย่อ>
+ * fund-pages.js — กองทุนรวม: หน้ารวม /funds /funds/rmf /funds/thai-esg /funds/foreign-dividend และหน้ารายกอง /funds/<ชื่อย่อ>
  *   ข้อมูล: funds.json (หนังสือชี้ชวนรายเดือน) + funds-nav.json (ราคาต่อหน่วยรายวัน) จาก tools/fetch-funds.js · pure: รับข้อมูล คืนหน้า
  *
  * ★ แสดงข้อเท็จจริงเท่านั้น ไม่มีคะแนน ดาว "กองแนะนำ" หรือลิงก์ซื้อ (docs/funds.md)
@@ -9,7 +9,7 @@
  */
 const ART = require('./art.js');
 const RULES = require('./tax-rules.json');
-const HUB = { href: '/funds', label: 'กองทุนลดหย่อนภาษี' };
+const HUB = { href: '/funds', label: 'กองทุนรวม' };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const thDate = (iso) => { const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number); return `${d} ${MON[m - 1]} ${y + 543}`; };
@@ -19,13 +19,18 @@ const has = (v) => typeof v === 'number' && Number.isFinite(v);
 const pct = (v, plus) => (has(v) ? (v < 0 ? '−' : plus && v > 0 ? '+' : '') + Math.abs(v).toFixed(2) + '%' : NONE);
 const ret = (v) => (has(v) ? `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${pct(v, true)}</span>` : NONE);
 const big = (v) => (!has(v) ? NONE : v >= 1e9 ? (v / 1e9).toFixed(2) + ' พันล้านบาท' : v >= 1e5 ? (v / 1e6).toFixed(1) + ' ล้านบาท' : v.toLocaleString('en-US') + ' บาท');
-const T = { RMF: 'RMF', TESG: 'Thai ESG', TESGX: 'Thai ESGX' };
+const T = { RMF: 'RMF', TESG: 'Thai ESG', TESGX: 'Thai ESGX', DIV: 'จ่ายปันผล', RED: 'ขายคืนอัตโนมัติ', HD: 'เน้นหุ้นปันผล' };
+const PAYOUT = ['DIV', 'RED', 'HD'], abroad = (f) => PAYOUT.includes(f.t[0]);
 const POL = { 'ตราสารทุน': 'หุ้น', 'ผสม': 'ผสม', 'ตราสารหนี้': 'ตราสารหนี้', 'ทรัพย์สินทางเลือก': 'ทางเลือก' };
 const AT = { th: 'ไทย', out: 'ต่างประเทศ', mix: 'ไทยและต่างประเทศ' };
 const clsName = (c) => (c.c === 'main' ? 'หน่วยหลัก' : c.c);
 const median = (xs) => { const s = xs.filter(has).sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
 // ★ ค่าใช้จ่ายรวมที่เก็บจริง = 0 คือยังไม่สรุป (กองเพิ่งตั้ง หรือค่าจัดการไม่เป็นศูนย์แต่ยอดรวมเป็นศูนย์) → "ไม่มีข้อมูล" ไม่ใช่กองที่ถูกที่สุด
 const total = (c) => { const v = (c.fee.total || [])[0]; return has(v) && v > 0 ? v : null; };
+
+// ปันผลที่จ่ายจริงใน 12 เดือน เทียบกับราคาล่าสุดของหน่วยนั้น · ไม่มีรายการ = null (ต้นทางไม่ยืนยันว่าไม่จ่าย)
+const twin = (a, b) => !!a.master && (a.master === b.master || (JEPQ.test(a.master) && JEPQ.test(b.master || ''))); // กองหลักเดียวกัน
+const paidPct = (c) => { const s = (c.paid || []).reduce((a, [, v]) => a + v, 0); return s > 0 && c.nav && c.nav[1] > 0 ? s / c.nav[1] * 100 : null; };
 
 /** รวม NAV เข้ากับกอง · หน่วยที่ใช้แสดงบนหัวหน้า = หน่วยที่มีเงินมากที่สุด (เขียนชื่อหน่วยกำกับเสมอเมื่อมีหลายหน่วย) */
 function join(funds, navs) {
@@ -80,13 +85,22 @@ function taxBox(f) {
     TESG: [`หักได้ ${C.esgPct}% ของรายได้ ไม่เกิน ${n(E.max)} บาทต่อปี แยกจาก RMF`, `ถือ ${E.hold} ปีนับจากวันที่ซื้อแต่ละก้อน`, `เงินที่ซื้อปี 2567 ถึง 2569 ถือ ${C.esg['2569'].hold} ปี`],
     TESGX: ['ช่วงซื้อเพื่อใช้สิทธิลดหย่อนปิดไปแล้วตั้งแต่ 30 มิ.ย. 2568', 'ผู้ที่ถืออยู่ย้ายได้เฉพาะไปกอง Thai ESGX ด้วยกัน', 'ถามวันครบกำหนดของแต่ละก้อนจากบริษัทจัดการ'],
   };
+  const red = '<li>เงินที่ได้คือการขายหน่วยของคุณเอง จำนวนหน่วยจึงลดลงทุกครั้ง</li><li>กฎกระทรวง ฉบับที่ 126 ข้อ 2 (32) ยกเว้นภาษีกำไรจากการขายหน่วยลงทุนให้บุคคลธรรมดา</li><li>เรายังไม่พบหนังสือตอบของกรมสรรพากรที่พูดถึงการขายคืนอัตโนมัติโดยตรง ถ้าเงินก้อนใหญ่ให้ถามก่อน</li><li>จำนวนครั้งและจำนวนเงินขึ้นอยู่กับบริษัทจัดการ ไม่ได้รับประกัน</li>';
+  const way = { DIV: ['เงินปันผลและภาษี', `<li>ปันผลถูกหักภาษี ${RULES.tax.abroad.fundDiv}% ตอนจ่าย</li><li>ราคาต่อหน่วยลดลงเท่ากับปันผลที่จ่ายออกมา</li><li>กำไรจากการขายหน่วยลงทุนได้รับยกเว้นภาษีสำหรับบุคคลธรรมดา</li>`], RED: ['ขายคืนอัตโนมัติและภาษี', red], HD: ['เงินระหว่างทางและภาษี', '<li>หน่วยนี้ไม่จ่ายปันผล กองเก็บเงินที่ได้ไว้ลงทุนต่อในกอง</li><li>ถ้าต้องการใช้เงิน ให้สั่งขายหน่วยเอง</li><li>กำไรจากการขายหน่วยลงทุนได้รับยกเว้นภาษีสำหรับบุคคลธรรมดา</li>'] };
+  if (abroad(f)) return f.t.map((x, i) => card('tax' + (i ? '-' + x.toLowerCase() : ''), way[x][0], `<ul class="fli">${way[x][1]}<li>กองนี้ใช้ลดหย่อนภาษีไม่ได้</li></ul>${i ? '' : `<p><a class="fbtn main" href="${JEPQ.test(f.master || '') ? '/tools/jepq' : '/tools/stockfund?f=' + codeOf(f)}">${JEPQ.test(f.master || '') ? 'เทียบกับซื้อ JEPQ เอง' : 'เทียบกับหุ้นที่คุณสนใจ'}</a></p>`}`)).join('\n');
   return f.t.map((x) => card('tax' + (x === f.t[0] ? '' : '-' + x.toLowerCase()), `เงื่อนไขลดหย่อน ${T[x]}`, `<ul class="fli">${li[x].map((s) => `<li>${s}</li>`).join('')}</ul>${x === 'TESGX' ? '' : '<p><a class="fbtn main" href="/tools/taxfund">คำนวณสิทธิและวันที่ขายได้</a></p>'}`)).join('\n');
+}
+const JEPQ = /nasdaq equity premium income/i, codeOf = (f) => slugOf(f.main.c === 'main' ? f.a : f.main.c);
+function paidCard(c) {
+  if (c.t !== 'DIV') return '';
+  const xs = c.paid || [], sum = xs.reduce((a, [, v]) => a + v, 0), p = paidPct(c);
+  return card('paid', 'ปันผลที่จ่ายใน 12 เดือน', xs.length ? table(['วันที่จ่าย', 'บาทต่อหน่วย'], [...xs.map(([d, v]) => [thDate(d), v.toFixed(4)]), [`<b>รวม ${xs.length} ครั้ง</b>`, `<b>${sum.toFixed(4)}</b>`]]) + (has(p) ? `<p class="fsub">รวมเป็น ${pct(p)} ของราคาล่าสุด ก่อนหักภาษี ยอดนี้อาจรวมกำไรจากราคาที่กองแจกออกมา ปีต่อไปอาจจ่ายมากหรือน้อยกว่านี้ หรือไม่จ่าย</p>` : '') : '<p>ไม่พบรายการจ่ายใน 12 เดือนที่ผ่านมา กองนี้มีนโยบายจ่ายปันผล แต่จะจ่ายเมื่อไรขึ้นอยู่กับบริษัทจัดการ</p>');
 }
 // ปุ่มเอกสารเป็นลิงก์นอกเว็บ: สร้างด้วย JS ตามกติกาของเว็บ (check-site) · เปิดเฉพาะ https
 const PDF_JS = `<script>(function(){[].forEach.call(document.querySelectorAll('[data-pdf]'),function(e){var u=e.getAttribute('data-pdf');if(!/^https:\\/\\//.test(u))return;var a=document.createElement('a');a.className='fbtn';a.href=u;a.target='_blank';a.rel='noopener nofollow';a.textContent=e.getAttribute('data-t');e.replaceWith(a)})})();</script>`;
 
 function fundPage(f, ctx) {
-  const c = f.main, many = f.cls.length > 1, one = c.perf.f['1y'], kind = f.t.map((x) => T[x]).join(' / '), fact = c.at || f.fact;
+  const c = f.main, many = f.cls.length > 1, one = c.perf.f['1y'], kind = (abroad(f) ? 'หุ้นต่างประเทศ ' : '') + f.t.map((x) => T[x]).join(' / '), fact = c.at || f.fact;
   const said = [has(one) && `ผลตอบแทน 1 ปี ${pct(one, true)}`, has(total(c)) && `ค่าใช้จ่ายรวม ${pct(total(c))} ต่อปี`, f.risk && `ความเสี่ยงระดับ ${f.risk} จาก 8`].filter(Boolean);
   const boxes = [
     ['ราคาต่อหน่วยล่าสุด', c.nav ? c.nav[1].toFixed(4) : NONE, c.nav ? `บาท · ${thDate(c.nav[0])}` : ''],
@@ -105,54 +119,58 @@ function fundPage(f, ctx) {
     ${card('return', 'ผลตอบแทน', returns(c), `${fact ? `ณ ${thDate(fact)} ` : ''}หักค่าใช้จ่ายรายปีของกองทุนแล้ว${c.perf.g && Object.keys(c.perf.g).length ? ` กลุ่มเดียวกันคือค่าเฉลี่ยของกองที่ลงทุนคล้ายกัน` : ''}`)}
     <div class="ftwo">${card('risk', 'ความเสี่ยงที่ผ่านมา', risk(c))}${card('fee', 'ค่าธรรมเนียม', fees(c))}</div>
     ${card('hold', 'ลงทุนในอะไร', holds(f, ctx.live), f.fact ? `ณ ${thDate(f.fact)}` : '')}
+    ${paidCard(c)}
     ${taxBox(f)}
     ${many ? card('class', 'ชนิดหน่วยลงทุน', table(['หน่วย', 'ราคา', 'ค่าใช้จ่าย', '1 ปี'], f.cls.map((x) => [`${esc(clsName(x))}<small>${T[x.t]}</small>`, x.nav ? x.nav[1].toFixed(4) : NONE, pct(total(x)), ret(x.perf.f['1y'])]), 'f4')) : ''}
     ${card('about', 'ข้อมูลกองทุน', `<dl class="fdl">${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${f.bench.length ? `<details class="fdet"><summary>ตัวชี้วัดที่กองทุนใช้</summary><ul class="fli">${f.bench.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></details>` : ''}${c.pdf ? `<p><span data-pdf="${esc(c.pdf)}" data-t="เปิดหนังสือชี้ชวนฉบับเต็ม (PDF)"></span></p>` : ''}`)}
-    ${near.length ? card('near', `กองอื่นแบบเดียวกัน (${esc([f.pol, AT[f.at]].filter(Boolean).join(' '))})`, `<div class="fchips">${near.map((x) => `<a href="${x.href}">${esc(x.a)}</a>`).join('')}</div><p><a class="fbtn" href="/tools/fundcompare?f=${[f, ...near.slice(0, 3)].map((x) => slugOf(clsName(x.main) === 'หน่วยหลัก' ? x.a : x.main.c)).join(',')}">เทียบกองนี้กับ ${Math.min(3, near.length)} กองข้างบน</a> <a class="fbtn" href="${x0(f)}">ดูทั้งหมด</a></p>`, 'กองขนาดใหญ่ใกล้เคียงกัน ไม่ใช่กองแนะนำ') : ''}
+    ${near.length ? card('near', `กองอื่นแบบเดียวกัน (${esc([f.pol, AT[f.at]].filter(Boolean).join(' '))})`, `<div class="fchips">${near.map((x) => `<a href="${x.href}">${esc(x.a)}</a>`).join('')}</div><p><a class="fbtn" href="/tools/fundcompare?f=${[f, ...near.slice(0, 3)].map(codeOf).join(',')}">เทียบกองนี้กับ ${Math.min(3, near.length)} กองข้างบน</a> <a class="fbtn" href="${x0(f)}">ดูทั้งหมด</a></p>`, abroad(f) ? 'กองหลักเดียวกันมาก่อน แล้วตามด้วยขนาดใกล้เคียงกัน ไม่ใช่กองแนะนำ' : 'กองขนาดใหญ่ใกล้เคียงกัน ไม่ใช่กองแนะนำ') : ''}
     ${NOTE}
     ${PDF_JS}`,
   };
 }
-const x0 = (f) => (f.t[0] === 'RMF' ? '/funds/rmf' : '/funds/thai-esg');
+const x0 = (f) => (abroad(f) ? '/funds/foreign-dividend' : f.t[0] === 'RMF' ? '/funds/rmf' : '/funds/thai-esg');
 const clip = (s) => (s.length <= 155 ? s : s.slice(0, 154).replace(/\s+\S*$/, '') + '…');
 const NOTE = '<p class="rnote">ข้อมูลมาจากหนังสือชี้ชวนส่วนสรุปรายเดือนและราคาต่อหน่วยที่บริษัทจัดการยื่นไว้ในชุดข้อมูลเปิดของภาครัฐ ตัวเลขหน้านี้อาจช้ากว่าหน้าเว็บของบริษัทจัดการ อ่านวิธีดูแต่ละค่าได้ที่<a href="/knowledge/funds">กองทุนรวมเบื้องต้น</a> ผลตอบแทนในอดีตไม่ได้รับประกันอนาคต ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>';
 
 // ── หน้ารวม ──
 const LISTS = [
-  { ...HUB, slug: '', of: () => true, h1: 'กองทุนลดหย่อนภาษี', title: 'กองทุน RMF และ Thai ESG เทียบค่าธรรมเนียมและผลตอบแทน' },
+  { ...HUB, slug: '', of: () => true, h1: 'กองทุนรวม', title: 'กองทุน RMF Thai ESG และกองหุ้นนอกปันผล เทียบค่าธรรมเนียม' },
   { href: '/funds/rmf', slug: 'rmf', label: 'กองทุน RMF', of: (f) => f.t.includes('RMF'), h1: 'กองทุน RMF', title: 'กองทุน RMF ทั้งหมด เทียบค่าธรรมเนียมและผลตอบแทน' },
-  { href: '/funds/thai-esg', slug: 'thai-esg', label: 'กองทุน Thai ESG', of: (f) => f.t.some((x) => x !== 'RMF'), h1: 'กองทุน Thai ESG', title: 'กองทุน Thai ESG และ Thai ESGX เทียบค่าธรรมเนียมและผลตอบแทน' },
+  { href: '/funds/thai-esg', slug: 'thai-esg', label: 'กองทุน Thai ESG', of: (f) => f.t.some((x) => /^TESG/.test(x)), h1: 'กองทุน Thai ESG', title: 'กองทุน Thai ESG และ Thai ESGX เทียบค่าธรรมเนียมและผลตอบแทน' },
+  { href: '/funds/foreign-dividend', slug: 'foreign-dividend', label: 'กองหุ้นนอกปันผล', of: abroad, h1: 'กองหุ้นต่างประเทศสายปันผล', title: 'กองทุนหุ้นต่างประเทศจ่ายปันผลและขายคืนอัตโนมัติ ทั้งหมด', pay: 1 },
 ];
+const WAYS = (fs) => { const n = (t) => fs.filter((f) => f.t.includes(t)).length; return card('ways', 'รับเงินจากกองได้ 3 แบบ', `<div class="fway">${[['DIV', 'กองจ่ายปันผลเข้าบัญชี', `ถูกหักภาษี ${RULES.tax.abroad.fundDiv}% ตอนจ่าย`], ['RED', 'กองขายหน่วยของคุณบางส่วนแล้วโอนเงินให้', 'กฎหมายยกเว้นภาษีกำไรจากการขายหน่วยลงทุนให้บุคคลธรรมดา แต่หน่วยลดลงทุกครั้ง'], ['HD', 'กองลงทุนในหุ้นปันผล แต่ไม่จ่ายออกมา', 'เงินอยู่ในกองต่อ อยากใช้เงินต้องสั่งขายเอง']].map(([t, a, b]) => `<div><b>${T[t]}</b><span>${a}</span><small>${b}</small><small>${n(t)} กอง</small></div>`).join('')}</div><p class="fsub">ทั้งสามแบบใช้ลดหย่อนภาษีไม่ได้ อยากรู้ว่าต่างจากซื้อหุ้นนอกเองแค่ไหน ดูตัวอย่างที่<a href="/tools/jepq">JEPQ ซื้อเองหรือผ่านกองไทย</a></p>`); };
 const seg = (k, l, os) => `<div class="fseg" role="group" aria-label="${l}"><span>${l}</span>${[['', 'ทั้งหมด'], ...os].map(([v, t], i) => `<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${!i}">${t}</button>`).join('')}</div>`;
 function hubPage(l, all) {
   const fs = all.filter(l.of).sort((a, b) => (b.size || 0) - (a.size || 0) || (a.s < b.s ? -1 : 1)), types = Object.keys(T).filter((t) => fs.some((f) => f.t.includes(t)));
   const amcs = [...new Set(fs.map((f) => f.amc).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th')), day = fs.map((f) => (f.main.nav ? f.main.nav[0] : '')).sort().pop();
-  const med = [['กองดัชนี', (f) => f.idx], ['หุ้นไทย ผู้จัดการเลือกหุ้น', (f) => !f.idx && f.pol === 'หุ้น' && f.at === 'th'], ['หุ้นต่างประเทศ ผู้จัดการเลือกหุ้น', (f) => !f.idx && f.pol === 'หุ้น' && f.at === 'out'], ['ตราสารหนี้', (f) => f.pol === 'ตราสารหนี้']].map(([n, of]) => { const xs = fs.filter(of); return [n, median(xs.map((f) => total(f.main))), xs.length]; }).filter(([, v, n]) => has(v) && n >= 5);
+  const med = (l.pay ? PAYOUT.map((t) => [T[t], (f) => f.main.t === t]) : [['กองดัชนี', (f) => f.idx], ['หุ้นไทย ผู้จัดการเลือกหุ้น', (f) => !f.idx && f.pol === 'หุ้น' && f.at === 'th'], ['หุ้นต่างประเทศ ผู้จัดการเลือกหุ้น', (f) => !f.idx && f.pol === 'หุ้น' && f.at === 'out' && !abroad(f)], ['ตราสารหนี้', (f) => f.pol === 'ตราสารหนี้']]).map(([n, of]) => { const xs = fs.filter(of); return [n, median(xs.map((f) => total(f.main))), xs.length]; }).filter(([, v, n]) => has(v) && n >= 5);
   const n = fs.length.toLocaleString('en-US');
   return {
     href: l.href, label: l.label, h1: l.h1, title: l.title, style: CSS, ...ART.headIcon('site', 'funds'), ...(l.slug ? { parents: [HUB], share: HUB } : {}),
-    desc: clip(`${l.label} ${n} กอง ค้นหาและเทียบค่าใช้จ่ายที่เก็บจริง ผลตอบแทน 1 3 และ 5 ปี ระดับความเสี่ยง และสิ่งที่กองทุนถือ`),
+    desc: clip(`${l.pay ? 'กองทุนหุ้นต่างประเทศที่จ่ายปันผล ขายคืนอัตโนมัติ หรือเน้นหุ้นปันผล' : l.label} ${n} กอง ค้นหาและเทียบค่าใช้จ่ายที่เก็บจริง ผลตอบแทน 1 3 และ 5 ปี ระดับความเสี่ยง และสิ่งที่กองทุนถือ`),
     lead: `<b>${n}</b>&nbsp;กอง เทียบด้วยข้อเท็จจริง ไม่มีกองแนะนำ`,
     body: `    <nav class="flinks" aria-label="ไปต่อ">${LISTS.filter((x) => x.href !== l.href).map((x) => `<a href="${x.href}">${x.slug ? x.label : 'ดูทุกประเภท'}</a>`).join('')}<a href="/tools/taxfund">ซื้อได้อีกเท่าไร ขายได้เมื่อไร</a><a href="/tools/fundcompare">เทียบกองทุน</a><a href="/tools/stockfund">หุ้น vs กองทุน เลือกอะไรดี</a><a href="/tools/jepq">JEPQ ซื้อเองหรือผ่านกองไทย</a><a href="/knowledge/funds">วิธีอ่านข้อมูลกองทุน</a></nav>
+    ${l.pay ? WAYS(fs) : ''}
     ${med.length ? card('mid', 'ค่าใช้จ่ายรวมต่อปี ค่ากลางของแต่ละแบบ', `<div class="fkey fmed">${med.map(([l2, v, k]) => `<div><span>${l2}</span><b>${pct(v)}</b><small>จาก ${k} กอง</small></div>`).join('')}</div>`, 'ใช้เป็นจุดเทียบว่ากองที่สนใจเก็บแพงหรือถูกกว่ากองแบบเดียวกัน') : ''}
     <section class="fcard" id="find"><h2>ค้นหาและกรอง</h2>
-    <label class="sro" for="fq">ชื่อย่อ ชื่อกองทุน หรือบริษัทจัดการ</label><input id="fq" class="fin" type="search" autocomplete="off" placeholder="ชื่อย่อ ชื่อกองทุน หรือบริษัทจัดการ">
-    ${types.length > 1 ? seg('t', 'ประเภท', types.map((t) => [t, T[t]])) : ''}${seg('p', 'ลงทุนใน', Object.values(POL).filter((p) => fs.some((f) => f.pol === p)).map((p) => [p, p]))}${seg('a', 'ที่ไหน', Object.keys(AT).filter((a) => fs.some((f) => f.at === a)).map((a) => [a, { th: 'ไทย', out: 'ต่างประเทศ', mix: 'ทั้งสองแบบ' }[a]]))}
-    <div class="fsel"><label>บริษัทจัดการ<select class="fin" data-k="m"><option value="">ทั้งหมด</option>${amcs.map((a) => `<option>${esc(a)}</option>`).join('')}</select></label><label>ความเสี่ยง<select class="fin" data-k="r"><option value="">ทุกระดับ</option>${[1, 2, 3, 4, 5, 6, 7, 8].filter((r) => fs.some((f) => f.risk === r)).map((r) => `<option value="${r}">ระดับ ${r}</option>`).join('')}</select></label><label>เรียงตาม<select class="fin" id="fsort"><option value="z-">ขนาดใหญ่ก่อน</option><option value="n+">ชื่อ ก่อนไปหลัง</option><option value="e+">ค่าใช้จ่ายน้อยก่อน</option><option value="1-">ผลตอบแทน 1 ปี มากก่อน</option><option value="3-">ผลตอบแทน 3 ปี มากก่อน</option><option value="5-">ผลตอบแทน 5 ปี มากก่อน</option><option value="k+">ความเสี่ยงน้อยก่อน</option></select></label></div></section>
+    <label class="sro" for="fq">ชื่อย่อ ชื่อกองทุน หรือบริษัทจัดการ</label><input id="fq" class="fin" type="search" autocomplete="off" placeholder="${l.pay ? 'ชื่อกอง บริษัทจัดการ หรือกองหลัก เช่น JEPQ' : 'ชื่อย่อ ชื่อกองทุน หรือบริษัทจัดการ'}">
+    ${types.length > 1 ? seg('t', l.pay ? 'วิธีจ่าย' : 'ประเภท', types.map((t) => [t, T[t]])) : ''}${l.pay ? '' : seg('p', 'ลงทุนใน', Object.values(POL).filter((p) => fs.some((f) => f.pol === p)).map((p) => [p, p]))}${l.pay ? '' : seg('a', 'ที่ไหน', Object.keys(AT).filter((a) => fs.some((f) => f.at === a)).map((a) => [a, { th: 'ไทย', out: 'ต่างประเทศ', mix: 'ทั้งสองแบบ' }[a]]))}
+    <div class="fsel"><label>บริษัทจัดการ<select class="fin" data-k="m"><option value="">ทั้งหมด</option>${amcs.map((a) => `<option>${esc(a)}</option>`).join('')}</select></label><label>ความเสี่ยง<select class="fin" data-k="r"><option value="">ทุกระดับ</option>${[1, 2, 3, 4, 5, 6, 7, 8].filter((r) => fs.some((f) => f.risk === r)).map((r) => `<option value="${r}">ระดับ ${r}</option>`).join('')}</select></label><label>เรียงตาม<select class="fin" id="fsort"><option value="z-">ขนาดใหญ่ก่อน</option><option value="n+">ชื่อ ก่อนไปหลัง</option><option value="e+">ค่าใช้จ่ายน้อยก่อน</option><option value="1-">ผลตอบแทน 1 ปี มากก่อน</option><option value="3-">ผลตอบแทน 3 ปี มากก่อน</option>${l.pay ? '<option value="5-">ปันผล 12 เดือน มากก่อน</option>' : '<option value="5-">ผลตอบแทน 5 ปี มากก่อน</option>'}<option value="k+">ความเสี่ยงน้อยก่อน</option></select></label></div></section>
     <section class="fcard" id="list"><h2>รายชื่อกองทุน</h2><p id="fn" class="fsub" role="status">${n} กอง เรียงตามขนาด</p>
-    <div class="flist"><div class="fr fh" aria-hidden="true"><span>กองทุน</span><span>เสี่ยง</span><span>ค่าใช้จ่าย</span><span>1 ปี</span><span>3 ปี ต่อปี</span><span>5 ปี ต่อปี</span><span>ขนาด</span></div>
-${fs.map((f) => { const c = f.main, p = c.perf.f, d = (v) => (has(v) ? v : ''); return `<a class="fr" href="${f.href}" data-t="${f.t.join(' ')}" data-p="${esc(f.pol || '')}" data-a="${f.at || ''}" data-m="${esc(f.amc || '')}" data-r="${f.risk || ''}" data-s="${esc([f.n, f.e].filter(Boolean).join(' '))}" data-v="${[d(f.size), d(total(c)), d(p['1y']), d(p['3y']), d(p['5y'])].join('|')}"><span><b>${esc(f.a)}</b><small>${f.t.map((x) => T[x]).join(' / ')}${f.amc ? ' · ' + esc(f.amc) : ''}</small></span><span data-l="เสี่ยง">${f.risk ? f.risk + ' / 8' : NONE}</span><span data-l="ค่าใช้จ่าย">${pct(total(c))}</span><span data-l="1 ปี">${ret(p['1y'])}</span><span data-l="3 ปี ต่อปี">${ret(p['3y'])}</span><span data-l="5 ปี ต่อปี">${ret(p['5y'])}</span><span data-l="ขนาด">${has(f.size) ? (f.size / 1e6).toLocaleString('en-US', { maximumFractionDigits: f.size < 1e7 ? 1 : 0 }) + ' ลบ.' : NONE}</span></a>`; }).join('\n')}
+    <div class="flist"><div class="fr fh" aria-hidden="true"><span>กองทุน</span><span>เสี่ยง</span><span>ค่าใช้จ่าย</span><span>1 ปี</span><span>3 ปี ต่อปี</span><span>${l.pay ? 'ปันผล 12 เดือน' : '5 ปี ต่อปี'}</span><span>ขนาด</span></div>
+${fs.map((f) => { const c = f.main, p = c.perf.f, d = (v) => (has(v) ? v : ''); return `<a class="fr" href="${f.href}" data-t="${f.t.join(' ')}" data-p="${esc(f.pol || '')}" data-a="${f.at || ''}" data-m="${esc(f.amc || '')}" data-r="${f.risk || ''}" data-s="${esc([f.n, f.e, ...f.cls.map((x) => (x.c === 'main' ? '' : x.c)), f.master && abroad(f) ? f.master + (JEPQ.test(f.master) ? ' JEPQ' : '') : ''].filter(Boolean).join(' '))}" data-v="${[d(f.size), d(total(c)), d(p['1y']), d(p['3y']), d(l.pay ? paidPct(c) : p['5y'])].join('|')}"><span><b>${esc(f.a)}</b><small>${f.t.map((x) => T[x]).join(' / ')}${f.amc ? ' · ' + esc(f.amc) : ''}</small></span><span data-l="เสี่ยง">${f.risk ? f.risk + ' / 8' : NONE}</span><span data-l="ค่าใช้จ่าย">${pct(total(c))}</span><span data-l="1 ปี">${ret(p['1y'])}</span><span data-l="3 ปี ต่อปี">${ret(p['3y'])}</span>${l.pay ? `<span data-l="ปันผล 12 เดือน">${c.t === 'DIV' ? (has(paidPct(c)) ? pct(paidPct(c)) : 'ไม่พบ') : c.t === 'RED' ? NONE : 'ไม่จ่าย'}</span>` : `<span data-l="5 ปี ต่อปี">${ret(p['5y'])}</span>`}<span data-l="ขนาด">${has(f.size) ? (f.size / 1e6).toLocaleString('en-US', { maximumFractionDigits: f.size < 1e7 ? 1 : 0 }) + ' ลบ.' : NONE}</span></a>`; }).join('\n')}
     </div><p><button type="button" class="fbtn" id="fmore" hidden>ดูเพิ่ม</button></p></section>
-    <p class="fnote">ผลตอบแทนและค่าใช้จ่ายมาจากหนังสือชี้ชวนสิ้นเดือนล่าสุดของแต่ละกอง${day ? ` ขนาดกองทุนคิดจากราคาต่อหน่วยล่าสุดถึง ${thDate(day)}` : ''} กองที่มีหลายหน่วยแสดงหน่วยที่มีเงินมากที่สุด</p>
+    <p class="fnote">ผลตอบแทนและค่าใช้จ่ายมาจากหนังสือชี้ชวนสิ้นเดือนล่าสุดของแต่ละกอง${day ? ` ขนาดกองทุนคิดจากราคาต่อหน่วยล่าสุดถึง ${thDate(day)}` : ''} กองที่มีหลายหน่วยแสดงหน่วยที่มีเงินมากที่สุด${l.pay ? ' ปันผล 12 เดือนคือเงินที่จ่ายจริงต่อหน่วยเทียบกับราคาล่าสุดก่อนหักภาษี ไม่ใช่ผลตอบแทน ยอดที่สูงอาจรวมกำไรจากราคาที่กองแจกออกมา และปีหน้าอาจไม่จ่ายเท่าเดิม แสดงเฉพาะหน่วยที่เปิดขายแล้วและคนทั่วไปซื้อได้' : ''}</p>
     ${NOTE}
     <script>${LIST_JS}</script>`,
   };
 }
-/** รายชื่อกองแบบย่อให้เครื่องมือค้นหา (dist/data/funds.json) · [id, ชื่อย่อ, ชื่อไทย, บลจ., ประเภท, วันที่ผลตอบแทน, {ปี: % ต่อปี}, {ปี: ความผันผวน}, ขาดทุนสูงสุด, ค่าใช้จ่ายรวม, ค่าซื้อ, ค่าขาย, จ่ายปันผล, ที่อยู่หน้า, นโยบาย, th|out|mix, สัดส่วน 5 อันดับแรก, ความเสี่ยง, ขนาดหน่วย (ล้านบาท), ป้องกันค่าเงิน %, [5 อันดับแรก], กองดัชนี] */
+/** รายชื่อกองแบบย่อให้เครื่องมือค้นหา (dist/data/funds.json) · [id, ชื่อย่อ, ชื่อไทย, บลจ., ประเภท, วันที่ผลตอบแทน, {ปี: % ต่อปี}, {ปี: ความผันผวน}, ขาดทุนสูงสุด, ค่าใช้จ่ายรวม, ค่าซื้อ, ค่าขาย, จ่ายปันผล, ที่อยู่หน้า, นโยบาย, th|out|mix, สัดส่วน 5 อันดับแรก, ความเสี่ยง, ขนาดหน่วย (ล้านบาท), ป้องกันค่าเงิน %, [5 อันดับแรก], กองดัชนี, ปันผล 12 เดือน % ของราคา] · ประเภท: RMF TESG TESGX DIV RED HD */
 function toolData(funds, navs = {}) {
   const yrs = (o) => Object.fromEntries([1, 3, 5, 10].filter((y) => has(o[y + 'y'])).map((y) => [y, o[y + 'y']])), pctFee = (x) => (x && has(x[0]) && x[0] < 20 ? x[0] : null);
   const sizeOf = (f, c) => { const n = (navs[f.id] || {})[c.c]; return n && has(n[2]) ? Math.round(n[2] / 1e5) / 10 : null; };
-  return funds.flatMap((f) => f.cls.map((c) => { const a = c.c === 'main' ? f.a : c.c; return [slugOf(a), a, f.n, f.amc, c.t, c.at, yrs(c.perf.f), yrs(c.perf.sf), c.mdd, (c.fee.total || [])[0] || null, pctFee(c.fee.front), pctFee(c.fee.back), c.div, '/funds/' + f.s, f.pol, f.at, f.top.length >= 5 ? Math.round(f.top.slice(0, 5).reduce((s, x) => s + x[1], 0) * 10) / 10 : null, f.risk, sizeOf(f, c), c.fx, f.top.slice(0, 5).map((x) => x[0]), f.idx ? 1 : 0]; }));
+  return funds.flatMap((f) => f.cls.map((c) => { const a = c.c === 'main' ? f.a : c.c; return [slugOf(a), a, f.n, f.amc, c.t, c.at, yrs(c.perf.f), yrs(c.perf.sf), c.mdd, (c.fee.total || [])[0] || null, pctFee(c.fee.front), pctFee(c.fee.back), c.div, '/funds/' + f.s, f.pol, f.at, f.top.length >= 5 ? Math.round(f.top.slice(0, 5).reduce((s, x) => s + x[1], 0) * 10) / 10 : null, f.risk, sizeOf(f, c), c.fx, f.top.slice(0, 5).map((x) => x[0]), f.idx ? 1 : 0, ...(c.t === 'DIV' ? [Math.round((paidPct({ ...c, nav: (navs[f.id] || {})[c.c] }) || 0) * 100) / 100 || null] : [])]; }));
 }
 const LIST_JS = `(function(){var N=30,q=document.getElementById('fq'),so=document.getElementById('fsort'),mo=document.getElementById('fmore'),nm=document.getElementById('fn'),box=document.querySelector('.flist'),st={},lim=N;
 var norm=function(s){return s.toLowerCase().replace(/[\\s\\/.,()&'+–-]/g,'')};
@@ -180,6 +198,8 @@ const CSS = `
   .fcard h2{font-size:21px;line-height:1.4;color:var(--ink);margin:0}.fcard h3{font-size:16px;color:var(--ink);margin:18px 0 0}.fsub{margin:2px 0 0;font-size:14px;line-height:1.6}.fcard .fkey{margin-top:12px}.fmed>div{background:#f6f9fe}.fmed b{font-size:25px}
   .ftwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .ftab{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px;line-height:1.5}.ftab th,.ftab td{padding:9px 8px;text-align:left;border-bottom:1px solid #d7e2f4;font-weight:400;overflow-wrap:anywhere}.ftab thead th{background:#e7effb;color:var(--ink);font-weight:600;font-size:14px}.ftab .num{text-align:right;font-variant-numeric:tabular-nums}.ftab td.num{white-space:nowrap}.ftab.f4 td:nth-child(2){font-weight:700}.ftab th small{display:block;font-size:13px}
+  .fsub a{color:#1557b0}.fway+.fsub{margin-top:12px}
+  .fway{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.fway>div{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:14px;background:#f6f9fe}.fway b{font-size:17px;color:#1557b0}.fway span{color:var(--ink);line-height:1.5}.fway small{font-size:14px;line-height:1.55}.fway small:last-child{margin-top:auto;font-weight:600;color:var(--ink)}
   .fdet{margin-top:10px}.fdet summary{min-height:44px;padding:10px 0;cursor:pointer;color:#1557b0;font-weight:600}
   .fbar{display:flex;height:16px;margin-top:12px;border-radius:99px;overflow:hidden;background:#e7effb}.fbar i{display:block;height:100%}.c0{background:#1557b0}.c1{background:#e09b1b}.c2{background:#2b8a6b}.c3{background:#8a5bb5}.c4{background:#8496b3}
   .fmix{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;padding:0;font-size:14.5px}.fmix i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.fmix b{color:var(--ink)}
@@ -192,13 +212,13 @@ const CSS = `
   .fseg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.fseg span{width:76px;font-size:14.5px;font-weight:600;color:var(--ink)}.fseg button{min-height:44px;padding:6px 14px;border:1px solid #c3d4ee;border-radius:12px;background:#eef4fd;color:#1557b0;font:inherit;font-size:15px;cursor:pointer}.fseg button[aria-pressed=true]{background:#1557b0;border-color:#1557b0;color:#fff;font-weight:600}
   .fsel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.fsel label{font-size:14.5px;font-weight:600;color:var(--ink)}
   .flist{margin-top:10px}.fr{display:grid;grid-template-columns:minmax(0,1fr) 74px 92px 92px 92px 92px 104px;gap:8px;align-items:center;padding:10px 8px;border-bottom:1px solid #d7e2f4;color:var(--ink-2);text-decoration:none;font-size:15px;line-height:1.45}.fr[hidden]{display:none}.fr>span{text-align:right;font-variant-numeric:tabular-nums}.fr>span:first-child{text-align:left;min-width:0;overflow-wrap:anywhere}.fr b{display:block;color:#1557b0}.fr small{display:block;font-size:13px;color:var(--muted)}.fh{background:#e7effb;color:var(--ink);font-weight:600;font-size:14px;border-radius:8px}a.fr:hover{background:#f3f7fe}
-  @media(max-width:900px){.fkey{grid-template-columns:1fr 1fr}.ftwo{grid-template-columns:1fr}.fdl{grid-template-columns:1fr 1fr}}
+  @media(max-width:900px){.fkey{grid-template-columns:1fr 1fr}.ftwo{grid-template-columns:1fr}.fdl{grid-template-columns:1fr 1fr}.fway{grid-template-columns:1fr}}
   @media(max-width:760px){.fh{display:none}.fr{grid-template-columns:repeat(3,1fr);gap:8px 10px;padding:14px 12px;margin-top:8px;border:1px solid #d7e2f4;border-radius:14px;background:#f6f9fe}.fr>span{text-align:left}.fr>span:first-child{grid-column:1/-1}.fr>span[data-l]::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--muted)}.fsel{grid-template-columns:1fr}.fseg span{width:100%}
     .fkey{gap:8px}.fkey>div{padding:13px 13px}.fkey b{font-size:24px}.fkey span{font-size:14px}.fmed b{font-size:22px}.fcard{padding:16px 14px 18px}.fcard h2{font-size:19px}.ftab{font-size:14px}.ftab th,.ftab td{padding:9px 5px}.ftab thead th{font-size:13px}.frisk{gap:2px}.frisk i{font-size:11.5px}.fno{font-size:12.5px}}
 `;
 
 function pages(funds, navs, live) {
-  const all = join(funds, navs), near = (f) => all.filter((x) => x !== f && x.pol === f.pol && x.at === f.at && x.t[0] === f.t[0]).map((x) => [Math.abs(Math.log((x.size || 1) / (f.size || 1))), x]).sort((a, b) => a[0] - b[0] || (a[1].s < b[1].s ? -1 : 1)).slice(0, 6).map(([, x]) => x);
+  const all = join(funds, navs), near = (f) => all.filter((x) => x !== f && x.pol === f.pol && x.at === f.at && (x.t[0] === f.t[0] || (abroad(f) && abroad(x) && twin(f, x)))).map((x) => [(abroad(f) && twin(f, x) ? -99 : 0) + Math.abs(Math.log((x.size || 1) / (f.size || 1))), x]).sort((a, b) => a[0] - b[0] || (a[1].s < b[1].s ? -1 : 1)).slice(0, 6).map(([, x]) => x);
   return all.length ? { hubs: LISTS.map((l) => hubPage(l, all)), funds: all.map((f) => fundPage(f, { live, near })) } : { hubs: [], funds: [] };
 }
 module.exports = { toolData, HUB, LISTS: LISTS.map(({ href, label }) => ({ href, label })), pages, join, median, CSS, LIST_JS };
