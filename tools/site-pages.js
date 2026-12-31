@@ -659,7 +659,7 @@ ${sh.head}
     </header>
 ${p.body}
     </main>
-    ${sh.footer}
+    ${sh.footer(p.href)}
   </div>
 </body>
 </html>
@@ -695,12 +695,7 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   .rtab th[aria-sort] button{color:var(--ink)}
   .rtab th[aria-sort=descending] button::after{content:" ▼";font-size:10px}
   .rtab th[aria-sort=ascending] button::after{content:" ▲";font-size:10px}
-  .hubn{margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px 24px;font-size:14px;line-height:1.55}
-  .hubn b{display:block;margin-bottom:4px;color:var(--ink)}
-  .hubn a{display:block;padding:4px 0;color:var(--ink-2);text-decoration:none}
-  .hubn a:hover{color:#1557b0}
   .jump[hidden]{display:none}
-  @media(max-width:720px){.hubn{grid-template-columns:1fr 1fr}}
   .rwrap{margin-top:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow-x:auto}
   .rtab{width:100%;border-collapse:collapse;font-size:14px}
   .rtab th,.rtab td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line)}
@@ -735,7 +730,7 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
     .slist th[aria-sort] button{background:var(--ink);color:#fff;border-color:var(--ink)}
   }
   @media(max-width:360px){.rtab tr{padding:11px 12px}.rtab .num{font-size:13px}}
-  @media(max-width:760px){.hubn a{padding:10px 0}.jump{gap:0 18px}.jump a{padding:10px 0}.gsec h2 a{display:inline-block;padding:6px 0}:where(.doc li)>a:only-child{display:inline-block;padding:6px 0}}
+  @media(max-width:760px){.jump{gap:0 18px}.jump a{padding:10px 0}.gsec h2 a{display:inline-block;padding:6px 0}:where(.doc li)>a:only-child{display:inline-block;padding:6px 0}}
   .rtab a{color:var(--ink-2);text-decoration:none}
   .rtab a b{color:var(--ink)}
   .doc{margin-top:22px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:10px max(30px,calc(50% - 350px)) 26px;font-size:16px;line-height:1.8;color:var(--ink-2)}

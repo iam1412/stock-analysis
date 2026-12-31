@@ -92,6 +92,18 @@ function checkSecurityStructure(html, name, isReport) {
   return { errors, warnings };
 }
 
+// ---- ท้ายเว็บกลาง (tools/site-footer.js): ทุกหน้าใน dist ต้องมีเมนูและข้อความหนึ่งชุดพอดี ----
+function checkFooter(distDir) {
+  const bad = []; let n = 0;
+  const walk = (d) => { for (const f of fs.readdirSync(d, { withFileTypes: true })) {
+    const p = path.join(d, f.name); if (f.isDirectory()) { walk(p); continue; } if (!/\.html$/i.test(p)) continue;
+    n++; const h = fs.readFileSync(p, 'utf8'), c = (s) => h.split(s).length - 1;
+    if (c('<nav class="fnav"') !== 1 || c('<footer class="sft">') !== 1 || c('<footer') !== 1) bad.push(path.relative(distDir, p));
+  } };
+  walk(distDir);
+  return { n, errors: bad.length ? [`ท้ายเว็บกลางขาดหรือซ้ำ ${bad.length} หน้า: ${bad.slice(0, 5).join(', ')}`] : [] };
+}
+
 // ---- เครดิตโมเดล AI ในรายงาน dist (build.js แทน "stock-analyzer workflow" → 🤖 … <model> · ผู้พัฒนาโมเดล) ----
 // ตรวจ end-to-end ว่า: (1) ไม่เหลือข้อความ workflow เดิม (2) มีเครดิตโมเดล (3) โมเดลใน footer = meta ai-model ของไฟล์นั้น
 function checkModelCredit(html, name) {
@@ -584,6 +596,7 @@ function main() {
   if (indexHtml) add('site (internal links)', checkInternalLinks(DIST, distSyms));
   add('site (shared css scope)', checkSharedCssScope(DIST));
   if (indexHtml) add('site (seo)', checkSeo(DIST));
+  add('site (footer)', { errors: checkFooter(DIST).errors, warnings: [] });
 
   // 1.5) metric บนการ์ด index = stock-meta ของ report (build wiring ถูกต้อง)
   if (indexHtml) add('site (metric cards)', checkMetricsCards(cardsHtml, DIST, distSyms));

@@ -69,6 +69,15 @@ ok(cpStyled.includes(`<footer style="color:#5f6675">${b.COPYRIGHT} • ติด
 const cpNone = '<body><h1>X</h1></body>';
 ok(b.injectFooterCopyright(cpNone) === cpNone, 'injectFooterCopyright: ไม่มี <footer> → คืนค่าเดิม (ไม่พัง)');
 
+// ── ท้ายเว็บกลาง: เมนูเลือกคอลัมน์เอง ไม่ลิงก์หาตัวเอง · รายงานยกวันที่กับโมเดลของใบมา ──
+{
+  const SF = require('../tools/site-footer.js'), ls = [{ href: '/all/th', label: 'ไทย' }, { href: '/info/a', label: 'A & B' }];
+  const m = SF.menu(ls, '/all/th'); ok(!m.includes('รายชื่อหุ้น') && m.includes('<a href="/info/a">A &amp; B</a>'), 'menu: ตัดหน้าตัวเองและคอลัมน์ว่าง');
+  const pg = '<html><head></head><body><footer>x • ข้อมูล ณ 27 ธ.ค. 2569 • 🤖 วิเคราะห์และจัดทำด้วย AI · <b>GPT-6.2-SOL</b> · OpenAI<br>y</footer></body></html>', w = SF.swap(pg, ls);
+  ok(/<nav class="fnav"[\s\S]*<footer class="sft">[\s\S]*ข้อมูล ณ 27 ธ\.ค\. 2569 · 🤖 วิเคราะห์และจัดทำด้วย AI · <b>GPT-6\.2-SOL<\/b> · OpenAI · ติดต่อ/.test(w) && w.split('<footer').length === 2 && SF.swap(w, ls) === w, 'swap: วันที่และโมเดลของใบอยู่ครบ เรียกซ้ำไม่เพิ่ม');
+  ok(SF.swap('<html><head></head><body><footer>เก่า</footer></body></html>', ls).includes('<footer>เก่า</footer>'), 'swap: อ่านข้อมูลใบไม่ได้ → คงข้อความเดิม');
+}
+
 // ── decorateReport: per-report model end-to-end ──
 const rec = (html, s) => ({ symbol: s, file: s + '.html', ...b.extractMeta(html, s), updated: '2026-01-01T00:00:00Z', hash: 'x' });
 const decOpus = b.decorateReport(withOpus, rec(withOpus, 'X'));
