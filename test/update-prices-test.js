@@ -1119,7 +1119,7 @@ ok(U.commitBody([], []) === '', 'commitBody: ว่างเมื่อไม�
   }
   // IPO: suffix มาจาก values.chgSuffix (HTML เป็น {{rd:chg}} อ่านคำ IPO ไม่ได้)
   const ipo = src.replace('"chgSuffix": "รอบปี"', '"chgSuffix": "ตั้งแต่ IPO"');
-  ok(ipo !== src && /IPO/.test(U.patchReport(ipo, { newPrice: rd0.values.px, dateParts, chartData: null }).chg.text), 'v2: suffix .chg จาก values.chgSuffix');
+  ok(ipo !== src && /ตั้งแต่เข้าตลาด/.test(U.patchReport(ipo, { newPrice: rd0.values.px, dateParts, chartData: null }).chg.text), 'v2: suffix .chg จาก values.chgSuffix');
   // ราคาหลุดขอบ gauge → ขยายขอบ (ใช้ values.px)
   const big = U.patchReport(src, { newPrice: rd0.gauge.max * 1.2, dateParts, chartData: null });
   ok(RM.readReportData(big.html).data.gauge.max > rd0.gauge.max && RM.readReportData(big.html).data.gauge.cur === undefined, 'v2: gauge auto-rescale ใช้ values.px (ไม่สร้าง gauge.cur)');

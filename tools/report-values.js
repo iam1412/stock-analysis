@@ -33,7 +33,9 @@ function fmtPerShare(p) {
   return s;
 }
 // ป้าย % รอบปี จากจุดแรก→จุดท้ายของกราฟ (ย้ายจาก update-prices.js — ข้อความ/เกณฑ์เดิมเป๊ะ)
+// นับจากราคาปิดวันแรก ไม่ใช่ราคาจอง และหุ้นแยกกิจการ/ย้ายตลาดไม่มี IPO ⇒ พิมพ์ "ตั้งแต่เข้าตลาด"
 function annualChg(data, suffix) {
+  suffix = suffix.replace('ตั้งแต่ IPO', 'ตั้งแต่เข้าตลาด');
   const first = data[0][1], last = data[data.length - 1][1];
   let pct = first > 0 ? (last - first) / first * 100 : null;
   if (pct == null || Math.abs(pct) < FLAT_PP) return { text: `≈ ทรงตัว ${suffix}`, dir: 'flat', pct };

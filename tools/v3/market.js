@@ -4,8 +4,7 @@
  *   cron (tools/update-prices.js planV3) และ prep (tools/fetch-facts.js factsJson → tools/queue/sidecar.js) ใช้ตัวนี้
  *   ⇒ quote เดียวกัน = market เดียวกัน (test/v3/sidecar.test.js ยืนยัน) · ส่วนบริสุทธิ์: ไม่ยิง network ไม่อ่านไฟล์
  *   ★ ห้าม require tools/update-prices.js · build.js · test/* (กติกา cycle ของ tools/v3) — ผู้เรียกส่ง chartData ที่สร้างแล้วมาเอง
- *   นโยบายคงค่า (R3): range52w = Yahoo 52wk เมื่อใช้ได้ ไม่งั้นคงของเดิม · chgSuffix/gridFmt/dataFmt คงของเดิม
- *     (prev = null = ใบใหม่ของ prep → คำนวณ chgSuffix จากช่วงของ bars ครั้งเดียว)
+ *   นโยบายคงค่า (R3): range52w = Yahoo 52wk เมื่อใช้ได้ ไม่งั้นคงของเดิม · gridFmt/dataFmt คงของเดิม · chgSuffix ดู chgSuffixOf
  */
 const { THAI_MONTHS } = require('../price-date.js');
 
@@ -19,6 +18,15 @@ const validRange = (lo, hi) => (isNum(lo) && isNum(hi) && lo > 0 && hi >= lo ? {
 /** วันที่ราคา (ISO) = วันของ regularMarketTime ตาม tz ตลาด — วันหยุดได้วันปิดล่าสุดจริง (สูตรเดียวกับ cron v2 · factsJson เดิม) */
 const quoteDate = (q) => new Date((q.marketTime + (q.gmtoffset || 0)) * 1000).toISOString().slice(0, 10);
 const labelOf = (iso) => `${THAI_MONTHS[Number(iso.slice(5, 7)) - 1]}${iso.slice(2, 4)}`;
+
+/** ป้ายท้าย %: เข้าตลาดไม่ถึง 1 ปี = 'ตั้งแต่ IPO' (หน้าเว็บพิมพ์ "ตั้งแต่เข้าตลาด") · ครบปี = 'รอบปี'
+ *  prev = ค่าเดิมของใบ: 'รอบปี' คงไว้เสมอ (Yahoo ล้างประวัติชั่วคราวไม่ทำให้หุ้นเก่ากลายเป็นหุ้นใหม่) · 'ตั้งแต่ IPO' เปลี่ยนเองเมื่อครบปี */
+function chgSuffixOf(q, prev) {
+  if (prev && prev !== 'ตั้งแต่ IPO') return prev;
+  const bars = q.bars || [], from = q.listingTs || q.firstTradeDate;
+  const spanDays = bars.length >= 2 ? (bars[bars.length - 1].ts - bars[0].ts) / 86400 : 0;
+  return spanDays < IPO_SPAN_DAYS || (from && q.marketTime - from < 365 * 86400) ? 'ตั้งแต่ IPO' : 'รอบปี';
+}
 
 /** price-only fallback (ย้ายจาก update-prices.js patchReport — ทาง v2 เรียกตัวนี้ด้วย): Yahoo ไม่มีประวัติพอ / bad-chart + --force
  *  → คงกราฟเดิม · จุดท้ายเดือนเดียวกับวันที่ราคา = แทนค่า · คนละเดือน = ต่อจุดใหม่แล้วตัดหัวให้ ≤ MAX_PTS · กราฟเดิมใช้ไม่ได้ = throw */
@@ -46,9 +54,7 @@ function marketFromQuote(prev, q, chartData, opts) {
   const chart = { data };
   if (prev && prev.chart && prev.chart.gridFmt != null) chart.gridFmt = prev.chart.gridFmt;
   if (prev && prev.chart && prev.chart.dataFmt != null) chart.dataFmt = prev.chart.dataFmt;
-  const bars = q.bars || [];
-  const spanDays = bars.length >= 2 ? (bars[bars.length - 1].ts - bars[0].ts) / 86400 : 0;
-  const chgSuffix = prev && prev.chgSuffix ? prev.chgSuffix : spanDays < IPO_SPAN_DAYS || (q.listingTs && q.marketTime - q.listingTs < 365 * 86400) ? 'ตั้งแต่ IPO' : 'รอบปี';
+  const chgSuffix = chgSuffixOf(q, prev && prev.chgSuffix);
   const out = { px: round2(q.price), priceDate, chart, chgSuffix };
   const range = validRange(q.week52Low, q.week52High) || (prev && prev.range52w) || null;
   // ราคาปิดย้อนหลัง/กรอบเดิมที่คงไว้ อาจไม่ครอบราคาที่กำลังเขียน → ขยายให้ครอบ
@@ -56,4 +62,4 @@ function marketFromQuote(prev, q, chartData, opts) {
   return out;
 }
 
-module.exports = { marketFromQuote, priceOnlyChart, validRange, quoteDate, MAX_PTS };
+module.exports = { marketFromQuote, chgSuffixOf, priceOnlyChart, validRange, quoteDate, MAX_PTS };
