@@ -31,6 +31,8 @@ const num = (v) => { if (v == null || String(v).trim() === '') return null; cons
 const text = (v) => { const s = v == null ? '' : String(v).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); return /^(-|n\/?a|ไม่มี)?$/i.test(s) ? null : s; };
 const slugOf = (abbr) => String(abbr).toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
 const amcOf = (s) => (text(s) || '').replace(/^บริษัทหลักทรัพย์จัดการกองทุน(รวม)?\s*/, '').replace(/\s*จำกัด(\s*\(มหาชน\))?$/, '').trim() || null;
+// ต้นทางส่งแถวสลับลำดับได้ทุกครั้ง · เรียงช่องให้คงที่ เพื่อให้ diff เห็นเฉพาะค่าที่เปลี่ยนจริง
+const ordered = (o, keys) => Object.fromEntries([...keys.filter((k) => k in o), ...Object.keys(o).filter((k) => !keys.includes(k)).sort()].map((k) => [k, o[k]]));
 const latest = (xs, k) => xs.reduce((a, x) => (x[k] > a ? x[k] : a), '');
 const seq = (k) => (a, b) => (a[k] || 0) - (b[k] || 0);
 // เอกสารแก้ไขระหว่างเดือนมีวันที่ใหม่กว่า · เก็บเฉพาะชุดล่าสุดของแต่ละ share class ไม่ผสมสองชุด
@@ -84,9 +86,10 @@ function compact(id, profs, specs, raw) {
     const c = q.fund_class_name, fee = {}, perf = { f: {}, b: {}, g: {}, sf: {}, sb: {} };
     for (const r of of('fees', c)) { const f = FEES.find(([, re]) => re.test(r.fee_type_desc)); if (f) fee[f[0]] = [num(r.actual_value), num(r.rate)]; }
     for (const r of of('perf', c)) { const k = PERF[r.performance_type_desc], at = PERIODS[r.reference_period] || (/^20\d\d$/.test(r.reference_period) ? r.reference_period : null), v = num(r.performance_value); if (k && at && v) perf[k][at] = v; } // ★ 0 พอดี = ต้นทางกรอกแทนช่องว่าง (กองอายุ 1.5 ปีแต่ 5 ปี = 0) ไม่ใช่ผลตอบแทนจริง
+    for (const k of Object.keys(perf)) perf[k] = ordered(perf[k], Object.values(PERIODS));
     const s = of('stat', c)[0] || {}, m = of('min', c)[0] || {}, u = (raw.urls || []).filter((r) => r.fund_class_name === c).sort((a, b) => (a.as_of_date < b.as_of_date ? 1 : -1))[0] || {}, d = of('div', c)[0];
     return {
-      c, t, isin: text(q.fund_class_isin_code), about: text(q.fund_class_description), at: latest(of('perf', c), 'start_date') || null, fee, perf,
+      c, t, isin: text(q.fund_class_isin_code), about: text(q.fund_class_description), at: latest(of('perf', c), 'start_date') || null, fee: ordered(fee, FEES.map(([k]) => k)), perf,
       mdd: num(s.maximum_drawdown), rec: text(s.recovering_period), sharpe: num(s.sharpe_ratio), beta: num(s.beta), te: num(s.tracking_error), fx: num(s.fx_hedging), ytm: num(s.yield_to_maturity), dur: text(s.portfolio_duration_period),
       min: m.minimum_sub == null ? null : [num(m.minimum_sub), text(m.minimum_sub_cur)], div: d ? { Y: true, N: false }[d.dividend_policy] ?? null : null, pdf: https(u.pdf_factsheet), ...(raw.paid && t === 'DIV' ? { paid: paidOf(raw.paid, id, c === 'main' ? p.proj_abbr_name : c, raw.to) } : {}),
     };
