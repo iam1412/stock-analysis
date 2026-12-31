@@ -12,6 +12,7 @@
  *   %% ชื่อกราฟ  แล้วตามด้วย  % ป้าย | เริ่ม | จบ | ข้อความ | สี(e เขียว r แดง p ส้ม)
  *   ^ ชื่อ | สุดสเกล | ถึงค่า:คำอ่าน:สี(e m r), ... | ค่า | ข้อความ      แถบบอกว่าค่าอยู่ช่วงไหน
  *   >> calc:ชื่อ   >> real:ชื่อ                    เครื่องคิดเลข / ตัวเลขจากหุ้นจริง (knowledge-parts.js)
+ *   >> pic:กลุ่ม/ชื่อ | คำบอกรูป | คำบรรยาย       ภาพอธิบาย static/img/<กลุ่ม>/<ชื่อ>-v1.webp
  *   **หนา**   [[id]] ลิงก์คำศัพท์   [ข้อความ](/ลิงก์)   ~ นิพจน์=ผล ; ...  (ไม่ขึ้นเว็บ มีไว้ให้ test คิดเลขซ้ำ)
  *
  * คำศัพท์ (หนึ่งไฟล์ = หนึ่งหมวด เรียงตามเลขหน้าชื่อไฟล์):
@@ -83,6 +84,8 @@ function parseGuide(text, file = '') {
       sec.step = { t, d, n: g.sections.filter((x) => x.step).length + 1 };
       return;
     }
+    const pic = /^>> pic:([a-z]+)\/([a-z-]+) \| ([^|]+) \| ([^|]+)$/.exec(line);
+    if (pic) { g.blocks.push({ type: 'pic', group: pic[1], name: pic[2], alt: pic[3], cap: pic[4] }); return; }
     const use = /^>> (calc|real):([a-z]+)$/.exec(line);
     if (use) {
       if (!(use[1] === 'calc' ? KP.CALCS : KP.REAL)[use[2]]) throw new Error(`${file}:${i + 1} ไม่มี ${line}`);
@@ -199,6 +202,7 @@ const inline = (s, kn) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
 function blockHtml(b, kn, real) {
   const t = (v) => inline(v, kn);
   if (b.type === 'h2' || b.type === 'h3') return `<${b.type} id="${b.id}">${b.step ? b.step.n + '. ' : ''}${esc(b.text)}</${b.type}>`;
+  if (b.type === 'pic') return ART.fig(b.group, b.name, esc(b.alt), esc(b.cap));
   if (b.type === 'calc') return KP.calcHtml(b.name);
   if (b.type === 'real') return KP.realHtml(b.name, real);
   if (b.type === 'facts') return `<dl class="gf">${b.items.map((v) => { const i = v.indexOf(': '); return `<div><dt>${t(v.slice(0, i))}</dt><dd>${t(v.slice(i + 2))}</dd></div>`; }).join('')}</dl>`;
@@ -309,7 +313,7 @@ out.textContent=!on?'':n?'พบ '+n+' คำ'+(top.children.length?' ตรง�
 q.addEventListener('input',run);run();
 })();`;
 
-const CSS = `
+const CSS = ART.FIG_CSS + `
   .kr a,.kpn a,.ksec>p a{color:#1557b0}
   .kdoc{padding:22px max(34px,calc(50% - 370px)) 30px;font-size:17px;line-height:1.85}
   .kdoc h2{font-size:23px;line-height:1.45;margin:44px 0 10px;scroll-margin-top:14px}
