@@ -14,10 +14,30 @@ const DIR = path.join(__dirname, '..', 'static', 'share');
 
 // รูปที่ออกแบบทั้งภาพ (1200×630): เปลี่ยนรูป = วางไฟล์ใหม่ทับใน tools/share-art/ แล้วรัน npm run share-cards
 const ART = path.join(__dirname, 'share-art'), WHOLE = { '/tools/jepq': 'tools-jepq.jpg' };
+// ฉากหลังเต็มภาพ (Images Mother): [สีของบรรทัดเล็ก, หน้าที่ใช้] · ไฟล์ = tools/share-art/scene/<ชื่อ>.jpg · เปลี่ยนไฟล์แล้วรัน npm run share-cards รูปที่ใช้ฉากนั้นได้ชื่อใหม่เอง
+const SCENES = {
+  home: ['#b2f4e6', '/'],
+  'tools-past': ['#ffd0ad', '/tools/dca /tools/compare /tools/portfolio'],
+  'tools-plan': ['#ffe0a2', '/tools /tools/goal /tools/retire /tools/dividend /tools/inflation /tools/fee /tools/pvd'],
+  'tools-stock': ['#bcefff', '/tools/expect /tools/position /tools/trade'],
+  'tools-home': ['#ffdab8', '/tools/home /tools/refinance /tools/car /tools/afford /tools/debt /tools/rentbuy /tools/prepay /tools/ev /tools/transfer'],
+  'tools-salary': ['#ffdf99', '/tools/budget /tools/emergency /tools/networth /tools/cover /tools/deposit /tools/bond /tools/tax /tools/severance'],
+  stockfund: ['#ffe3cb', '/tools/stockfund'],
+  taxfund: ['#f8caff', '/tools/taxfund'],
+  funds: ['#bfeddf', '/funds /tools/fundcompare'],
+  'fund-rmf': ['#e6f6b0', '/funds/rmf'],
+  'fund-esg': ['#d5faa4', '/funds/thai-esg'],
+  'fund-abroad': ['#c7deff', '/funds/foreign-dividend'],   // และรูปรายกองทุน
+  'rank-dividend': ['#ffd5a5', '/rank/th-dividend /rank/us-dividend'],
+  'rank-value': ['#ffc5b9', '/rank/th-undervalued /rank/us-undervalued /rank/th-low-pe /rank/us-low-pe /rank/th-value-dividend /rank/us-value-dividend /rank/th-value-high-roe /rank/us-value-high-roe'],
+};
+const SCENE = new Map(Object.entries(SCENES).flatMap(([k, [, at]]) => at.split(' ').map((h) => [h, k]))), LOOK = 2;   // LOOK = รุ่นของแบบที่ใช้ฉาก
+const sceneFile = (k) => path.join(ART, 'scene', k + '.jpg'), memo = new Map();
+const scene = (k) => ({ scene: k, tint: SCENES[k][0], v: memo.get(k) || memo.set(k, sha(fs.readFileSync(sceneFile(k)))).get(k), look: LOOK });
 const sha = (x) => crypto.createHash('sha256').update(x).digest('hex').slice(0, 8);
 const sizeOf = (url) => (Object.values(WHOLE).some((f) => url.includes('/share/' + f.replace('.jpg', '.'))) ? [1200, 630] : [W, H]);
 
-const HOME = { kicker: 'รายงานวิเคราะห์หุ้น', title: 'หุ้นตัวนี้ถูกหรือแพง', icon: 'tools/expect' };
+const HOME = { kicker: 'รายงานวิเคราะห์หุ้น', title: 'หุ้นตัวนี้\nถูกหรือแพง?', icon: 'tools/expect' };
 // [ไอคอน?, ชื่อบนรูป?] ของหน้าที่ไม่ใช้ไอคอนหรือชื่อเมนูของตัวเอง · \n = ขึ้นบรรทัดใหม่ตรงนั้น
 const PAGES = {
   '/all/today': [, 'หุ้นวันนี้\nมีอะไรเปลี่ยน'],
@@ -50,14 +70,18 @@ const flat = (t) => t.replace(/\s+/g, ''), BREAK = new Map(BREAKS.map((t) => [fl
 /** ข้อมูลหน้า { href, label, icon: 'กลุ่ม/ชื่อ', card? } → เนื้อหาบนรูป · card = รูปรายกองทุน { category, manager, note, jepq } */
 function spec({ href, label, icon, card }) {
   if (WHOLE[href]) return { whole: WHOLE[href], v: sha(fs.readFileSync(path.join(ART, WHOLE[href]))) };
-  if (card) return { title: label, card, ...(card.jepq ? { look: 2 } : {}) };   // look = รุ่นของแบบกองกลุ่ม JEPQ
-  if (href === '/') return { ...HOME };
+  if (card && !card.jepq) return { kicker: card.category || 'กองทุนรวม', title: label, sub: card.manager, card, ...scene('fund-abroad') };
+  if (card) return { title: label, card, look: 3 };   // look = รุ่นของแบบกองกลุ่ม JEPQ
+  if (href === '/') return { ...HOME, ...scene('home') };
   const [ic, title] = PAGES[href] || [], k = KICK.find(([a]) => href.startsWith(a)) || KICK[7];
-  return {
+  const s = {
     kicker: href === '/tools' ? 'กาวหุ้น' : href === '/info/about' || href === '/info/privacy' ? 'เกี่ยวกับเว็บ' : k[1],
     title: title || BREAK.get(flat(label)) || label.replace(/^(หุ้นไทย|หุ้นสหรัฐ)\s*(?=.)/, href.startsWith('/rank/') ? '$1\n' : '$&'),
     icon: ic || icon || (href.startsWith('/tag/') ? 'cat/price-drivers' : HOME.icon),
   };
+  if (!SCENE.has(href)) return s;
+  const l = s.title.split('\n');   // ข้อความอยู่ใต้ภาพ จึงไม่เกิน 2 บรรทัด
+  return { ...s, title: l.length > 2 ? l[0] + ' ' + l.slice(1).join('\n') : s.title, ...scene(SCENE.get(href)) };
 }
 const nameOf = (href) => href.slice(1).replace(/\//g, '-') || 'home';
 const fileOf = (href, s) => `${nameOf(href)}.${sha(JSON.stringify([DESIGN, s]))}.jpg`;
@@ -75,4 +99,4 @@ function picker(files = fs.existsSync(DIR) ? fs.readdirSync(DIR) : []) {
   };
   return { pick, used, missing };
 }
-module.exports = { spec, fileOf, picker, sizeOf, PAGES, BREAKS, flat, W, H, DIR, ART };
+module.exports = { spec, fileOf, picker, sizeOf, sceneFile, SCENES, PAGES, BREAKS, flat, W, H, DIR, ART };
