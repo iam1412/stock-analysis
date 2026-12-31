@@ -20,3 +20,9 @@
 - บางกองยื่นผลตอบแทนไม่ครบช่วง เช่น มี 3 ปีแต่ไม่มี 1 ปี และ PRINCIPAL BARMF ยื่นค่าใช้จ่ายรวมที่เก็บจริงสูงกว่าเพดาน หน้าเว็บแสดงตามที่ยื่นและบอกผู้อ่าน
 - `invest_country_flag`: 3 = ไทย · 1 = ต่างประเทศ · 4 = ทั้งสอง · พอร์ตเต็มเป็นรายไตรมาส
 - ชื่อตัวเลือกของ API: NAV ใช้ `start_nav_date`/`end_nav_date` · พอร์ตใช้ `start_period`/`end_period` · `urls` ไม่รับ `latest` · โควตา 5,000 คำขอต่อ 300 วินาที
+
+## อัปเดตอัตโนมัติ
+
+- `.github/workflows/update-funds.yml`: อังคารถึงเสาร์ 12:23 น. ดึงเฉพาะราคาต่อหน่วย · อาทิตย์ 12:23 น. ดึงครบชุด · รันเองได้จาก Actions (`full`, `dry_run`)
+- กุญแจอยู่ใน Actions secret `SEC_OPEN_DATA_KEY` และส่งให้ขั้นดึงข้อมูลขั้นเดียว
+- commit เฉพาะ `funds.json` กับ `funds-nav.json` หลัง `npm run verify` ผ่าน · ล้มเหลวจะเปิด issue "Scheduled job failed: funds" และข้อมูลเดิมยังอยู่
