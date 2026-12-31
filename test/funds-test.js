@@ -28,6 +28,7 @@ eq(c.perf.f, { '1y': -1.25, 2025: 1000.5 }, 'ผลตอบแทน: ช่อ
 ok(F.compact('M1', [prof('main')], [spec('main', 'RMF')], { ...raw, stat: [{ fund_class_name: 'main', start_date: D, maximum_drawdown: 0, sharpe_ratio: 0, tracking_error: 0 }] }).cls[0].mdd === null, 'ค่าความเสี่ยง 0 พอดีในกองหุ้น = ช่องว่าง');
 ok(c.pdf === null, 'ลิงก์เอกสารรับเฉพาะ https'); eq(c.min, [0, 'THB'], 'ซื้อขั้นต่ำ 0');
 eq(f.port, { at: '2026-09-30', th: [['PTT', 4.44]] }, 'หุ้นไทยจากไตรมาสล่าสุดเท่านั้น');
+{ const a = F.compact('M1', [prof('main')], [spec('main', 'RMF')], raw), b = F.compact('M1', [prof('main')], [spec('main', 'RMF')], { ...raw, perf: [...raw.perf].reverse(), fees: [...raw.fees].reverse() }); ok(raw.perf.length > 1 && JSON.stringify(a) === JSON.stringify(b), 'ต้นทางสลับลำดับแถว ไฟล์ที่ได้ต้องเหมือนเดิม'); }
 ok(F.compact('M1', [prof('main')], [spec('main', 'SSF')], raw) === null, 'กองที่ไม่ใช่ RMF/Thai ESG = ไม่เก็บ');
 ok(F.compact('M1', [prof('main')], [spec('main', 'TESG')], {}).cls[0].fee.total === undefined, 'ไม่มีข้อมูลดิบเลยก็ไม่พัง');
 eq([F.num(''), F.num(null), F.num('0'), F.num('x'), F.text('-'), F.text('N/A')], [null, null, 0, null, null, null], 'num / text');
