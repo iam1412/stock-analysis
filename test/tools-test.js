@@ -212,6 +212,9 @@ const openTool = async (TP, slug, at = '', stocks = []) => {
     const nv = await openTool(TP, 'expect', '?s=NVDA', AAOI); ok(/NVDA/.test(nv.text()) && !/(px|eps|pe|md)=/.test(nv.url.href), 'ค่าที่ระบบเติมไม่ต้องอยู่ในลิงก์'); await nv.set('s', ''); ok(/px=180/.test(nv.url.href), 'เอาหุ้นออกแล้วราคาที่ยังใช้อยู่ต้องอยู่ในลิงก์');
     const off = await openTool(TP, 'home', '?r4=5.5&bk=GSB'); ok(off.val('r4') === '5.5', 'ลิงก์ที่ใส่ค่าตั้งต้นมาเองต้องใช้ค่านั้น'); }
 
+  { const t = (q) => openTool(TP, 'home', q).then((p) => p.text()), flat = await t('?r4=3&lp=100000');
+    ok(!/ขึ้นเป็น/.test(flat) && /หมดใน 14 ปี 2 เดือน/.test(flat), 'ดอกเบี้ยคงที่และโปะรายปี ห้ามบอกว่าค่างวดขึ้น: ' + flat.slice(0, 120)); ok(/11,384 แล้วขึ้นเป็น ฿14,981/.test(await t('')) && /13,384 แล้วขึ้นเป็น ฿16,981/.test(await t('?x=2000')), 'ดอกเบี้ยขึ้นจริงยังบอกค่างวดใหม่ รวมเงินโปะรายเดือน'); }
+  // ── จบหน้าเครื่องมือกับลิงก์ ──
   // hist.js
   const H = await import('../src/hist.js'), mon = Date.UTC(2024, 0, 1) / 1000, off = 25200;
   ok(H.weekOf(mon) === G.weekOfDate('2024-01-01'), 'เลขสัปดาห์ฝั่ง worker ตรงกับหน้าเว็บ');
