@@ -11,6 +11,7 @@ const path = require('path');
 const SP = require('./site-pages.js');
 const ART = require('./art.js');
 const PP = require('./price-prev.js');
+const PS = require('./price-sessions.js');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const MY = { href: '/all/my', label: 'หุ้นของฉัน' }, PORT = { href: '/all/port', label: 'พอร์ตของฉัน' }, TODAY = { href: '/all/today', label: 'วันนี้มีอะไรเปลี่ยน' };
 const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -34,12 +35,10 @@ const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
 /** แถวข้อมูลต่อหุ้นที่ทั้งสองหน้าใช้ร่วมกัน */
 function rows(reports, { prev, earn, est = [], today }) {
   const guess = new Set(est);   // วันคาดการณ์จาก TradingView
-  // วันก่อนหน้าของตลาด = วันที่หุ้นส่วนใหญ่ใช้ · หุ้นที่ราคาก่อนหน้าเป็นวันอื่นเทียบ "วันล่าสุด" ไม่ได้
-  const cnt = {}, mode = {}, mkt = (r) => ((r.metrics || {}).market === 'TH' ? 'TH' : 'US');
-  for (const r of reports) if (prev[r.symbol]) { const c = (cnt[mkt(r)] ||= {}), d = prev[r.symbol][0]; c[d] = (c[d] || 0) + 1; }
-  for (const k in cnt) mode[k] = Object.keys(cnt[k]).sort((a, b) => cnt[k][b] - cnt[k][a] || (a < b ? 1 : -1))[0];
+  // ราคาก่อนหน้าต้องเป็นของวันทำการก่อนหน้าจริงตามปฏิทินตลาด · รอบดึงราคาหายไปหนึ่งวัน = ไม่แสดง % เพราะเป็นการเปลี่ยนแปลงสองวัน
+  const day = {}, before = (mk, d) => (d ? (day[mk + d] ??= PS.previousSession(mk, d) || '') : '');
   return reports.map((r) => {
-    const q = r.quote || {}, m = r.metrics || {}, px = num(q.price), p = prev[r.symbol] && prev[r.symbol][0] === mode[mkt(r)] ? prev[r.symbol] : null, chg = PP.change(p, r.priceDate, px), e = earn[r.symbol];
+    const q = r.quote || {}, m = r.metrics || {}, px = num(q.price), p = prev[r.symbol] && prev[r.symbol][0] === before(m.market === 'TH' ? 'TH' : 'US', r.priceDate) ? prev[r.symbol] : null, chg = PP.change(p, r.priceDate, px), e = earn[r.symbol];
     return { s: r.symbol, n: SP.shortName(r.name, r.symbol), mk: m.market === 'TH' ? 'TH' : 'US', cur: q.currency, px, old: chg == null ? null : p[1], chg, date: r.priceDate || null, fv: r.deal ? null : num(q.fairValue), mos: r.deal ? null : num(m.mos), pe: m.pe > 0 ? m.pe : null, dy: num(m.dividendYield), earn: e && e >= today ? e : null, est: guess.has(r.symbol), updated: r.updated };
   });
 }

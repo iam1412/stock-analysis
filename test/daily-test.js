@@ -202,6 +202,9 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   const reps = [R('DN', 9.5, 10), R('UP', 10.5, 10), R('DEAL', 9, 10, undefined, { deal: { x: 1 } }), R('OLD', 9.5, 10, '2026-12-29'), R('LAG', 9.5, 10), R('FLAT', 21, 10, undefined, { u: 1 })];
   const xs = DP.rows(reps, ctx), g = DP.digest(xs, ctx.today), ids = (a) => a.map((x) => x.s);
   eq([ids(g.below), ids(g.above), ids(g.up), ids(g.down)], [['DN'], ['UP'], ['UP', 'FLAT'], ['DEAL', 'DN']], 'ข้ามมูลค่า: ไม่นับดีล ราคาค้าง และราคาก่อนหน้าคนละวันกับตลาด');
+  { const PS = require('../tools/price-sessions.js'), two = (p, d, mk) => DP.rows([R('A', 10, 20, d, { metrics: { market: mk } })], { ...ctx, prev: { A: [p, 9.5] } })[0].chg;
+    eq([PS.previousSession('TH', '2026-12-30'), PS.previousSession('TH', '2027-01-04'), PS.previousSession('US', '2026-12-28'), PS.previousSession('US', '2026-01-02')], ['2026-12-29', '2026-12-30', '2026-12-24', null], 'วันทำการก่อนหน้าตามปฏิทิน');
+    ok(two('2026-12-30', '2027-01-04', 'TH') > 0 && two('2026-12-30', '2027-01-05', 'TH') === null && two('2026-12-24', '2026-12-28', 'US') > 0 && two('2026-12-28', '2026-12-30', 'US') === null, 'ขาดรอบดึงหนึ่งวัน = ไม่แสดง % ของสองวันเป็นของวันเดียว (ทุกตัวใช้วันเดียวกันก็ตาม)'); }
   eq([...g.days].map(([d, y]) => [d, ids(y)]), [['2026-12-31', ['FLAT']], ['2027-01-14', ['DN']]], 'งบใน 14 วัน');
   { const c = { ...ctx, est: ['DN'] }, b = DP.todayPage(reps, c).body, m = DP.myData(DP.rows(reps, c), g.last).s; ok(/>DN \(คาดการณ์\)</.test(b) && />FLAT</.test(b) && m.find((x) => x[0] === 'DN')[10] === 1 && m.find((x) => x[0] === 'FLAT').length === 10, 'วันคาดการณ์มีคำกำกับทั้งสองหน้า'); }
   const p = DP.todayPage(reps, ctx), none = DP.todayPage(reps, { ...ctx, prev: {}, earn: {} });
