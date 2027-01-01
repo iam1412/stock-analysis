@@ -267,7 +267,7 @@ if(k==='wipe'){$('mdel').hidden=false;$('mdel').querySelector('button').focus()}
 if(k==='wipeok'){b.disabled=true;$('mst').textContent='กำลังลบ';GM.wipe(function(s){box(s==='ok'?'ลบถาวรแล้ว':ST[s]);if(s==='ok'&&N)N.stop(function(x){noti(x==='ok'?'ปิดแจ้งเตือนในเครื่องนี้แล้ว':N.MSG[x]||N.MSG.net)})})}});
 function wait(b,t){b.disabled=true;$('mst').textContent=t}
 // ชื่อที่เห็นในเครื่องตอนบันทึก Passkey = ชื่อเว็บ ไม่ใส่วันที่ (เจ้าของเว็บกำหนด)
-function plabel(){return'กาวหุ้น'}
+function plabel(){return'gaohoon.com'}
 function padd(ok,b){if(b)b.disabled=true;$('mst').textContent='ทำตามที่เครื่องของคุณแสดง';K.make(plabel(),function(s){K.list(function(p){pkl=p;box(s==='ok'?ok:ST[s]||ST.perr)})})}
 function add(s){var r=GM.set(s,true);say(r==='ok'?'เก็บ '+s+' แล้ว':MSG[r]);document.dispatchEvent(new Event('my'));push()}
 function push(){GM.sync(function(s){if(s!=='off')done(s)})}
