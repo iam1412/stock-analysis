@@ -431,6 +431,8 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(m.get('FFF').join() === 'CCC', 'relatedStocks: ไม่มีแท็กก็ยังได้ตัวถัดไปในตลาดเดียวกัน (วนรอบ)');
   ok(L.every((r) => !m.get(r.symbol).includes(r.symbol) && new Set(m.get(r.symbol)).size === m.get(r.symbol).length), 'relatedStocks: ไม่ลิงก์หาตัวเอง ไม่ซ้ำ');
   ok(L.every((r) => L.some((o) => m.get(o.symbol).includes(r.symbol))), 'relatedStocks: ทุกตัวมีลิงก์เข้าอย่างน้อย 1');
+  const many = [...Array(30)].map((_, i) => ({ symbol: 'S' + String(i).padStart(2, '0'), market: 'US', tags: ['t', ...(i % 7 ? [] : ['u'])] })), mm = SL.relatedStocks(many);
+  ok(many.every((r) => many.some((o) => mm.get(o.symbol).includes(r.symbol))) && [...mm.values()].every((v) => v.length === SL.RELATED_BY_TAG), 'relatedStocks: ธีมใหญ่ก็ไม่มีตัวที่ไม่มีใครลิงก์หา จำนวนต่อใบคงที่');
   ok(SL.relatedStocks([L[0]]).get('AAA').length === 0, 'relatedStocks: มีหุ้นเดียว → ว่าง ไม่พัง');
 
   const page = '<html><head><title>t</title></head><body><footer>x</footer></body></html>';
@@ -633,7 +635,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const th = { label: 'ธีม', href: '/tag/x', members: rs };
   ok(/สูงกว่าค่ากลาง.*ที่ 4 เท่า \(5 ตัว/.test(S.peerLine(a, th)) && S.peerLine(rs[1], { ...th, members: rs.slice(0, 4) }) === '', 'peerLine: ไม่นับตัวเอง/ตัวขาดทุน น้อยกว่า 3 ตัวไม่สรุป');
   const rel = b.injectRelatedStocks('<html><head></head><body><footer>x</footer></body></html>', [{ ...rs[1], tags: ['x'] }, { ...rs[2], tags: [] }], { href: '/all/th', label: 'ไทย' }, { self: { ...a, tags: ['x'] }, theme: th });
-  ok(/<table class="ptab">[\s\S]*href="\/T2"[\s\S]*<\/table>[\s\S]*href="\/T3"/.test(rel), 'injectRelatedStocks: ธีมเดียวกันเข้าตาราง ที่เหลือเป็นปุ่ม');
+  ok(/<table class="ptab">[\s\S]*href="\/T2"[\s\S]*<\/table>/.test(rel) && !rel.includes('href="/T3"') && !/class="chips"|\/info\//.test(rel) && (rel.match(/\/tools\/(dca|compare|expect|stockfund)\?s=/g) || []).length === 4, 'injectRelatedStocks: ธีมเดียวกันเข้าตาราง ปิดท้ายด้วยการ์ดเครื่องมือครบ 4 ไม่มีปุ่มอื่น');
   const lt = S.listTable([a, { ...d, quote: { price: 80, fairValue: 99, currency: 'THB' } }]);
   ok(/฿100\.00<\/td><td class="num">20%/.test(lt) && !lt.includes('฿99.00'), 'listTable: มีมูลค่าและ MOS · หุ้นมีดีลไม่แสดงมูลค่า');
   const big = [...Array(40)].flatMap((_, i) => ['TH', 'US'].map((m) => mk(m + i, m + i, { market: m, mos: i - 20, dividendYield: i / 4, pe: i + 1, roe: i + 1 })));

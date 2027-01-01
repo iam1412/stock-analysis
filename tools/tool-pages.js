@@ -193,7 +193,16 @@ const r4 = (v) => (typeof v === 'number' && isFinite(v) ? Number(v.toPrecision(5
 const rpsOf = (r, m, q, f) => { if (m.pe > 0 || !f || !(f.shares > 0 && f.revenue > 0 && q.price > 0)) return null; const v = f.revenue / f.shares, ps = q.price / v; return ps >= 0.1 && ps <= 100 ? r4(v) : null; };
 const stockData = (reports, shortName, fundOf = () => null) => reports.slice().sort((a, b) => (a.symbol < b.symbol ? -1 : 1)).map((r) => { const m = r.metrics || {}, q = r.quote || {}; return [r.symbol, shortName(r), m.market === 'TH' ? 'TH' : 'US', r4(q.price), r4(m.pe), r4(m.dividendYield), r4(r.growth), r.deal ? null : r4(q.fairValue), rpsOf(r, m, q, fundOf(r.symbol))].slice(0, m.pe > 0 ? 8 : 9); });
 // ลิงก์จากหน้ารายงาน — nofollow: ทุกลิงก์คือหน้าเดิมที่เปลี่ยนแค่ค่าเริ่มต้น ไม่ให้ Google ไล่เก็บซ้ำพันหน้า
-const reportLinks = (sym, peers) => { const s = encodeURIComponent(sym); return `<p class="how">ลองต่อกับ ${esc(sym)}: <a rel="nofollow" href="/tools/dca?s=${s}">จำลอง DCA</a> <a rel="nofollow" href="/tools/compare?s=${[sym, ...peers].map(encodeURIComponent).join(',')}">${peers.length ? 'เทียบผลตอบแทนกับหุ้นใกล้เคียง' : 'เทียบผลตอบแทน'}</a> <a rel="nofollow" href="/tools/expect?s=${s}">ราคานี้คาดหวังอะไร</a></p>`; };
+// ท้ายรายงานหุ้น: การ์ดเครื่องมือที่ใส่หุ้นตัวนั้นให้แล้ว (สไตล์ .rtool อยู่ใน build.js)
+const reportLinks = (sym, peers) => {
+  const s = encodeURIComponent(sym), S = esc(sym);
+  const card = (ic, href, name, sub) => `<a rel="nofollow" href="${href}">${ART.icon('tools', ic, 52)}<span><b>${name}</b><small>${sub}</small></span></a>`;
+  return `<h2>ลองคำนวณต่อกับ ${S}</h2><div class="rtool">` +
+    card('dca', `/tools/dca?s=${s}`, 'จำลอง DCA', `ถ้าซื้อ ${S} ทุกเดือน วันนี้จะมีเงินเท่าไร`) +
+    card('compare', `/tools/compare?s=${[sym, ...peers].map(encodeURIComponent).join(',')}`, 'เทียบผลตอบแทน', peers.length ? `${S} กับ ${peers.map(esc).join(' ')}` : `${S} กับหุ้นหรือดัชนีที่คุณเลือก`) +
+    card('expect', `/tools/expect?s=${s}`, 'ราคานี้คาดหวังอะไร', 'กำไรต้องโตแค่ไหนจึงคุ้มกับราคาตอนนี้') +
+    card('stockfund', `/tools/stockfund?s=${s}`, 'หุ้น vs กองทุน', `ซื้อ ${S} เอง หรือลงทุนผ่านกองทุน`) + '</div>';
+};
 
 const CSS = `
   .gt{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:20px;margin-top:22px;align-items:start}
