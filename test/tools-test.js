@@ -174,7 +174,7 @@ const openTool = async (TP, slug, at = '', stocks = [], today = null) => {
   const kf = (v, d) => (v / 1000).toFixed(d || 0) + 'k'; assert.deepStrictEqual(G.tickLabels([100000, 100500, 101000], kf), ['100.0k', '100.5k', '101.0k']); assert.deepStrictEqual(G.tickLabels([100000, 101000], kf), ['100k', '101k']); n += 2;
 
   // ประกันสังคมมาตรา 33: ค่าจ้างสูงสุด 17,500 × 5% × 12 = 10,500 เป็นทั้งค่าตั้งต้นและเพดาน
-  ok(X.tax.caps.sso === 10500 && TP.TOOLS.find((t) => t.slug === 'tax').form.includes('data-k="ss" type="text" inputmode="decimal" autocomplete="off" value="10,500"') && uiSrc.includes('cap(o.ss, C.sso)'), 'เพดานประกันสังคม');
+  ok(X.tax.ssoWage * 0.05 * 12 === X.tax.caps.sso && X.tax.ssoTo === 2571 && X.tax.caps.sso === 10500 && TP.TOOLS.find((t) => t.slug === 'tax').form.includes('data-k="ss" type="text" inputmode="decimal" autocomplete="off" value="10,500"') && uiSrc.includes('cap(o.ss, C.sso)'), 'เพดานประกันสังคม');
   { const E = X.tax.caps.esg, f = TP.TOOLS.find((t) => t.slug === 'tax').form; ok(E[2569].max === 300000 && E[2569].hold === 5 && E[2570].max === 100000 && E[2570].hold === 8 && Object.keys(E).every((y) => f.includes(`data-k="ty" value="${y}"`)), 'Thai ESG: เพดานและปีถือแยกตามปีที่ซื้อ และเลือกได้ในฟอร์ม'); }
   // กองทุนลดหย่อน: สิทธิที่เหลือ แผนรายเดือน และวันที่ขายได้
   { const E = G.esgRule(X.tax.caps.esg, 2570), rm = (o) => G.fundRoom({ inc: 1200000, pv: 0, rm: 0, eg: 0, od: 70500, ...o }, X.tax, E);
@@ -229,7 +229,7 @@ const openTool = async (TP, slug, at = '', stocks = [], today = null) => {
   // ปีภาษีตามวันที่ และแหล่งของเพดาน
   { const at = (q, d) => openTool(TP, 'tax', q, [], d), y69 = await at('#ty=2569&inc=90000', '2027-03-01'), y70 = await at('#ty=2570&inc=90000', '2027-03-01'), later = await at('#ty=2570&inc=90000', '2028-02-01');
     ok(/ปี 2569 จบแล้ว .*ของปี 2570/.test(y69.text('r-more')) && !/ยังไม่มีคู่มือ/.test(y69.text()), 'ปี 2569 มีคู่มือแล้ว'); ok(/ปี 2570 ยังไม่มีคู่มือ.*เกณฑ์ปี 2569/.test(y70.text()) && !/จบแล้ว/.test(y70.text('r-more')), 'ปี 2570 ต้องบอกว่าใช้เกณฑ์ปี 2569'); ok(/ปี 2570 จบแล้ว .*ของปี 2571/.test(later.text('r-more')), 'ขึ้นปีใหม่แล้วข้อความเปลี่ยนเอง');
-    ok(/คู่มือ ภ.ง.ด.91 ปีภาษี 2569 ตรวจเมื่อ 2 ม.ค. 2570/.test(y70.text('r-ded')) && /Ins91_131169/.test(X.tax.allowSrc), 'แหล่งของเพดาน');
+    ok(/คู่มือ ภ.ง.ด.91 ปีภาษี 2569 ตรวจเมื่อ 2 ม.ค. 2570/.test(y70.text('r-ded')) && /Ins91_131169/.test(X.tax.allowSrc), 'แหล่งของเพดาน'); ok(/ไม่เกินเดือนละ ฿17,500 หักได้ปีละไม่เกิน ฿10,500/.test(y70.text('r-ded')) && /Thai ESGและประกันสังคม/.test(y70.text().replace(/ESG และ/, 'ESGและ')), 'ประกันสังคมยืนยันแล้วทั้งสองปี');
     const mk = (y) => require('../tools/money-tools.js')({ num: () => '', sel: () => '', more: () => '', card: () => '', esc: String, pick: () => '', seg: (k, l, o, v) => (k === 'ty' ? JSON.stringify([o.map((x) => x[0]), v]) : '') }, X, require('../funds-jepq.json'), y).find((t) => t.slug === 'tax').form; ok(mk(2570).startsWith('[["2570","2569"],"2570"]') && mk(2571).startsWith('[["2571","2570","2569"],"2571"]'), 'ปีให้เลือกมาจากวันที่'); ok((await at('?utm_source=x')).url.href.endsWith('/tools/tax') && (await at('?inc=90000')).url.hash === '#ty=2570&inc=90000', 'ลิงก์เก่าที่ไม่ระบุปีคือปี 2570 ส่วนป้ายติดตามไม่ใช่ค่าฟอร์ม'); }
   // ── จบหน้าเครื่องมือกับลิงก์ ──
   // hist.js
