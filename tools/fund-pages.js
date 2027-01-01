@@ -272,4 +272,24 @@ function pages(funds, navs, live) {
   const ls = LISTS.filter((l) => all.some(l.of)), hubs = [...ls.map((l) => hubPage(l, all, ls)), allPage(all)];
   return { hubs, funds: all.map((f) => fundPage(f, { live, near })), data: hubs.filter((h) => h.data).map((h) => h.data) };
 }
-module.exports = { toolData, HUB, LISTS: [...LISTS, ALL].map(({ href, label }) => ({ href, label })), pages, rowHtml, rowOf, join, median, CSS, LIST_JS };
+// ── "กองไหนถือหุ้นตัวนี้" ในรายงานหุ้นไทย ──
+const HOLD = { top: 5, max: 20 };
+/** { at, of, by } · at = วันสิ้นไตรมาสล่าสุด of = จำนวนกองที่ถือหุ้นไทยในวันนั้น by = Map(ชื่อย่อหุ้น → [[กอง, % ของกอง]] มากไปน้อย) · กองที่ยังเป็นไตรมาสเก่าไม่นับ */
+function holders(funds) {
+  const own = funds.filter((f) => f.port && f.port.th.length), at = own.reduce((a, f) => (f.port.at > a ? f.port.at : a), ''), now = own.filter((f) => f.port.at === at), by = new Map();
+  for (const f of now) for (const [s, v] of f.port.th) by.set(s, [...(by.get(s) || []), [f, v]]);
+  for (const l of by.values()) l.sort((a, b) => b[1] - a[1] || (a[0].s < b[0].s ? -1 : 1));
+  return { at, of: now.length, by };
+}
+/** กล่องในรายงานหุ้น (สไตล์ .relstk อยู่ใน build.js) · ไม่มีกองถือ = ไม่มีกล่อง */
+function holdersHtml(sym, h) {
+  const l = h.by.get(sym);
+  if (!l) return '';
+  const s = esc(sym), w = (v) => (v > 0 ? v.toFixed(2) + '%' : 'ไม่ถึง 0.01%');
+  const row = ([f, v]) => `<tr><td><a href="/funds/${encodeURIComponent(f.s)}"><b>${esc(f.a)}</b><small>${esc([...kinds({ ...f, pol: POL[f.pol] || f.pol }), 'บลจ. ' + f.amc].join(' · '))}</small></a></td><td>${w(v)}</td></tr>`;
+  const tab = (x) => `<div class="ptw"><table class="ptab"><thead><tr><th>กองทุน</th><th>${s} ในกอง</th></tr></thead><tbody>${x.map(row).join('')}</tbody></table></div>`, rest = l.slice(HOLD.top, HOLD.max);
+  return `<div id="funds"><h2>กองทุนที่ถือหุ้น ${s}</h2><p>มี ${l.length} กองถือ ${s} ณ ${thDate(h.at)} จาก ${h.of} กองในเว็บนี้ที่ถือหุ้นไทยโดยตรง${l.length > 1 ? ' เรียงจากกองที่ให้น้ำหนักหุ้นนี้มากสุด' : ''}</p>${tab(l.slice(0, HOLD.top))}` +
+    (rest.length ? `<details><summary>ดูอีก ${rest.length} กอง</summary>${tab(rest)}${l.length > HOLD.max ? `<p class="how">แสดง ${HOLD.max} กองแรกจาก ${l.length} กอง</p>` : ''}</details>` : '') +
+    `<p class="how">ข้อมูลพอร์ตออกทุกไตรมาส กองอาจซื้อหรือขายไปแล้วหลังวันนั้น การที่กองถือไม่ได้แปลว่าหุ้นนี้น่าซื้อ</p><p class="how"><a href="/funds/thai-stocks">ดูกองทุนหุ้นไทยทั้งหมด</a></p></div>`;
+}
+module.exports = { holders, holdersHtml, toolData, HUB, LISTS: [...LISTS, ALL].map(({ href, label }) => ({ href, label })), pages, rowHtml, rowOf, join, median, CSS, LIST_JS };
