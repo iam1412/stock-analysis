@@ -30,7 +30,7 @@ const OGI = require('./tools/og-image.js');
 const TP = require('./tools/tool-pages.js');   // หน้าเครื่องมือทางการเงิน /tools/*
 const ART = require('./tools/art.js');
 const PV = require('./tools/privacy-page.js'); // /info/privacy
-const DP = require('./tools/daily-pages.js'); // /all/my และ /all/today
+const DP = require('./tools/daily-pages.js'), PORT = require('./tools/port-page.js'); // /all/my และ /all/today
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const IC = require('./tools/info-cards.js');   // การ์ดของหน้า /info/*
 const MP = require('./tools/method-page.js');  // หน้า /info/method
@@ -853,7 +853,7 @@ fs.writeFileSync(
 );
 // แถบบนของทุกหน้า: สคริปต์ค้นหา + รายชื่อ [ย่อ, ชื่อ] ที่โหลดเมื่อผู้อ่านแตะช่องค้นหา (ชื่อไฟล์มี hash)
 const HEAD_ASSETS = SH.assets(reports.map((r) => [r.symbol, shortName(r).replace(r.symbol + ' — ', '')]).sort((a, b) => (a[0] < b[0] ? -1 : 1))), HEAD_JS = HEAD_ASSETS.script;
-for (const [f, body] of [...HEAD_ASSETS.files, [DP.PLUS_FILE, DP.PLUS]]) fs.writeFileSync(path.join(OUT, f), body);
+for (const [f, body] of [...HEAD_ASSETS.files, [DP.PLUS_FILE, DP.PLUS], [DP.PORT_FILE, DP.PORT_LIB]]) fs.writeFileSync(path.join(OUT, f), body);
 // ฉบับย่อให้ Worker ตรวจชื่อหุ้น {SYM: ตลาด} — reports.json 1.2 MB ทำให้ isolate ใหม่ใช้ CPU เกิน 10 ms ของแพ็กเกจฟรี
 fs.writeFileSync(path.join(OUT, 'symbols.json'), JSON.stringify(Object.fromEntries(reports.map((r) => [r.symbol.toUpperCase(), (r.metrics && r.metrics.market) || 'US']))) + '\n');
 
@@ -906,7 +906,7 @@ const HOLDERS = FP.holders(readJson('funds.json', []));   // กองไหน�
 const TAGS_HREF = '/all/tags';
 // หน้ารวมทั้งหมด — ที่มาของเมนูท้ายเว็บและ sitemap
 const HUB_LINKS = [
-  ...(reports.length ? [DP.TODAY, DP.MY] : []),
+  ...(reports.length ? [DP.TODAY, DP.MY, DP.PORT] : []),
   ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
   ...RANK_PAGES, ...FUND_PAGES.hubs, TP.HUB, ...INFO_LINKS,
 ].map(({ href, label }) => ({ href, label }));
@@ -1865,7 +1865,7 @@ for (const [name, rows] of FUND_PAGES.data) fs.writeFileSync(path.join(OUT, 'dat
 // วันนี้มีอะไรเปลี่ยน + หุ้นของฉัน
 if (reports.length) {
   const p = dailyPage;
-  writePage(p); writePage(DP.myPage());
+  writePage(p); writePage(DP.myPage()); writePage(PORT.page());
   fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last, (s) => (categoryOfSym(s) || {}).label)));
 }
 // รายการธีม — ในหน้าหมวดและหน้าธีมทั้งหมด · เรียงจากกลุ่มใหญ่ไปเล็ก

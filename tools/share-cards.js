@@ -43,7 +43,7 @@ const SCENES = {
   'rank-growth': ['#c8f7b0', '/rank/th-revenue-growth /rank/us-revenue-growth'],
   knowledge: ['#f7e6b0', '/info/knowledge /info/pe /info/mos /info/roe /info/dividend-yield'],   // และบทความทุกหมวด
   about: ['#ffc9a8', '/info/about /info/method /info/privacy'],
-  'all-stocks': ['#cfe3ff', '/all/th /all/us /all/my /all/tags'],
+  'all-stocks': ['#cfe3ff', '/all/th /all/us /all/my /all/port /all/tags'],
   today: ['#c4f5c8', '/all/today'],
   // หมวดธุรกิจ: หน้าหมวด และธีมที่ใช้ไอคอนของหมวดนั้น
   'group-aerospace-defense': ['#ffcfa3', '/group/aerospace-defense'],
