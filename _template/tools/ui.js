@@ -824,13 +824,14 @@
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   // ★ แผนเก็บท้ายลิงก์เป็น ?… รูปแบบเดิมต่อไป (my-plus.js ตรวจรูปนี้ และเครื่องที่ยังเป็นรุ่นเก่าซิงก์ด้วยได้) หน้าหุ้นของฉันเปลี่ยนเป็น # ตอนสร้างลิงก์
   // เก็บแผนนี้: โหลดตัวเก็บเมื่อกดครั้งแรกเท่านั้น (GM + GMPlus)
-  var kit = null, keep = function (b) {
-    var flash = function (t) { b.textContent = t; setTimeout(function () { b.textContent = 'เก็บแผนนี้'; }, 2500); }, open = function () {
+  var kit = null, bad = 0, keep = function (b) {
+    var flash = function (t) { b.textContent = t; setTimeout(function () { if (bad < 2) b.textContent = 'เก็บแผนนี้'; }, 2500); }, open = function () {
       kit = kit || window.GMPlus(window.GM); var p = head.querySelector('p:first-child:not(.terr)'), r = p && !out.classList.contains('busy') ? p.innerText.replace(/\s+/g, ' ').trim() : '';
       kit.plan({ t: tool, n: b.dataset.n, q: query().replace(/^(?=.)/, '?'), r: r }, function () { flash('เก็บแล้ว'); $('plans').hidden = false; window.GM.sync(); });
     };
+    if (bad > 1) return location.reload(); // โหลดพลาดสองครั้ง = เว็บอัปเดตแล้วแต่หน้านี้เปิดค้างไว้
     if (window.GMPlus && window.GM) return open(); b.disabled = true; var s = document.createElement('script'); s.src = b.dataset.src;
-    s.onload = function () { b.disabled = false; open(); }; s.onerror = function () { b.disabled = false; s.remove(); flash('โหลดไม่ได้ ลองอีกครั้ง'); }; document.head.appendChild(s);
+    s.onload = function () { b.disabled = false; open(); }; s.onerror = function () { b.disabled = false; s.remove(); if (++bad > 1) b.textContent = 'หน้านี้เก่าแล้ว โหลดหน้าใหม่'; else flash('โหลดไม่ได้ ลองอีกครั้ง'); }; document.head.appendChild(s);
   };
   root.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; if (b.id === 'save') return keep(b);
