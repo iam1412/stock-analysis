@@ -1052,7 +1052,8 @@ const sortBar = reports.length > 1 ? `
     </div>` : '';
 
 const noResult = reports.length ? `
-    <div class="noresult" id="noresult" hidden>ไม่พบหุ้นที่ตรงกับ “<span id="qterm"></span>”<br><a id="qask" href="/all/ask">ขอให้เราวิเคราะห์หุ้นตัวนี้</a></div>` : '';
+    <div class="noresult" id="noresult" hidden>ไม่พบหุ้นที่ตรงกับ “<span id="qterm"></span>”<br><a id="qask" href="/all/ask">ขอให้เราวิเคราะห์หุ้นตัวนี้</a></div>
+    <div class="noresult" id="loadfail" role="status" hidden>โหลดรายชื่อไม่สำเร็จ ตอนนี้เห็นเฉพาะ ${PAGE_SIZE} ตัวแรก ผลค้นหาจึงยังไม่ครบ<br><button type="button">ลองใหม่</button></div>` : '';
 
 const activeTagBar = reports.length ? `
     <div class="tagbar" id="tagbar" hidden></div>` : '';
@@ -1151,8 +1152,7 @@ const searchScript = reports.length ? `
           .catch(function (e) { if (n) return load(n - 1); throw e; });
       }
       load(1).catch(function () {
-        if (q) q.placeholder = 'โหลดรายชื่อไม่ครบ ลองเปิดหน้านี้ใหม่';
-        return { v: [], r: {}, c: [] };
+        return { v: [], r: {}, c: [], fail: true };            // เหลือแค่ใบที่มากับหน้า: ห้ามบอกว่า "ไม่พบ" (ดู incomplete)
       }).then(start);
       ${String(HC.homeCard)}
       ${String(HC.cardOf)}
@@ -1172,7 +1172,7 @@ const searchScript = reports.length ? `
         stockList.appendChild(batch);
       }, { once: true });
       if (!DATA.c.length) symbols = null; // allow the destination to check when cards failed to load
-      var views = null;
+      var views = null, incomplete = !!DATA.fail;
       function elOf(c) {
         if (!c.el) {
           var b = document.createElement('div'); b.innerHTML = homeCard(c); c.el = b.firstChild;
@@ -1180,7 +1180,7 @@ const searchScript = reports.length ? `
         }
         return c.el;
       }
-      var nr = document.getElementById('noresult');
+      var nr = document.getElementById('noresult'), loadFail = document.getElementById('loadfail');
       var term = document.getElementById('qterm');
       var pager = document.getElementById('pager');
       var sortbar = document.getElementById('sortbar');
@@ -1249,8 +1249,17 @@ const searchScript = reports.length ? `
 
       // ลำดับเดิมจาก server = อัปเดตล่าสุดก่อน (ดัชนีน้อย = ใหม่กว่า) + ค่ายอดเริ่มต้น 0 จนกว่า /api/views จะตอบ
       // _q = ข้อความค้นหา (ชื่อย่อ ชื่อบริษัท คำโปรย)
-      cards.forEach(function (c, i) { c._ord = i; c._views = 0; c._likes = 0; c._q = (c.s + ' ' + c.n + ' ' + c.d).toLowerCase(); });
+      function prepare() { cards.forEach(function (c, i) { c._ord = i; c._views = c._views || 0; c._likes = c._likes || 0; c._q = (c.s + ' ' + c.n + ' ' + c.d).toLowerCase(); }); }
+      prepare();
       var filtered = cards.slice();
+      loadFail.querySelector('button').addEventListener('click', function (e) {
+        var btn = e.target; btn.disabled = true; btn.textContent = 'กำลังโหลด';
+        load(1).then(function (d) {
+          incomplete = false; TAG_VOCAB = d.v; if (d.r.hasOwnProperty(tag)) tag = d.r[tag];
+          cards = cards.concat(d.c.map(cardOf)); symbols = new Set(cards.map(function (c) { return c.s; }));
+          prepare(); if (views) applyViews(views); recompute(); render();
+        }).catch(function () {}).then(function () { btn.disabled = false; btn.textContent = 'ลองใหม่'; });
+      });
 
       var METRIC_KEYS = ['mos', 'upside', 'pe', 'yield', 'roe']; // ปุ่ม metric (multi-select) · GOOD_LO = ค่าน้อยยิ่งดี (P/E)
       var GOOD_LO = { pe: true };
@@ -1262,24 +1271,13 @@ const searchScript = reports.length ? `
         views:   function (a, b) { return (b._views - a._views) || (b._likes - a._likes) || (a._ord - b._ord); }
       };
 
-      // คะแนนรวม (composite): min-max normalize แต่ละ metric ที่เลือก เหนือ "ชุดที่กรองแล้ว" (0..1, มาก=ดี) แล้วบวกกัน
-      // ไม่มีค่า/ค่าเดียวกันหมด/ P/E ≤ 0 → +0 (ตกท้าย) · P/E กลับด้าน (ต่ำ=ดี → 1-n)
+      // คะแนนรวม (composite): ลำดับที่ของหุ้นในแต่ละ metric ที่เลือก (0..1, มาก=ดี) ในชุดที่กรองแล้ว แล้วบวกกัน
+      // ไม่มีค่า หรือ P/E ≤ 0 → +0 (ตกท้าย) · P/E ต่ำ=ดี · ค่าสุดโต่งตัวเดียวไม่เปลี่ยนคะแนนของตัวอื่น
+      ${String(HC.placeScores)}
       function scoreComposite(pool) {
-        var stats = {};
+        pool.forEach(function (c) { c._score = 0; });
         selected.forEach(function (k) {
-          var vals = [];
-          pool.forEach(function (c) { var v = mnum(c, k); if (v !== null && !(GOOD_LO[k] && v <= 0)) vals.push(v); });
-          stats[k] = vals.length ? { mn: Math.min.apply(null, vals), mx: Math.max.apply(null, vals) } : null;
-        });
-        pool.forEach(function (c) {
-          var s = 0;
-          selected.forEach(function (k) {
-            var st = stats[k], v = mnum(c, k);
-            if (!st || v === null || (GOOD_LO[k] && v <= 0) || st.mx === st.mn) return;
-            var n = (v - st.mn) / (st.mx - st.mn);
-            s += GOOD_LO[k] ? (1 - n) : n;
-          });
-          c._score = s;
+          placeScores(pool.map(function (c) { return mnum(c, k); }), !!GOOD_LO[k]).forEach(function (v, i) { pool[i]._score += v; });
         });
       }
 
@@ -1341,23 +1339,24 @@ const searchScript = reports.length ? `
 
       function pages() { return Math.max(1, Math.ceil(filtered.length / pageSize())); }
       function render() {
-        var tp = pages(); if (page > tp) page = tp;
-        var ps = pageSize(), show = filtered.slice((page - 1) * ps, page * ps).map(elOf);
+        var tp = pages(); if (page > tp && !incomplete) page = tp;
+        var ps = pageSize(), at = Math.min(page, tp), show = filtered.slice((at - 1) * ps, at * ps).map(elOf);
         // ในหน้ามีเฉพาะใบที่แสดง · ใบที่อยู่ตรงตำแหน่งแล้วไม่ต้องย้าย
         [].slice.call(grid.querySelectorAll('.card')).forEach(function (el) { if (show.indexOf(el) === -1) grid.removeChild(el); });
         // zebra ตาราง = สลับสีตาม "แถวที่มองเห็น"
         show.forEach(function (el, i) {
-          var at = grid.querySelectorAll('.card')[i]; if (at !== el) grid.insertBefore(el, at || null);
+          var now = grid.querySelectorAll('.card')[i]; if (now !== el) grid.insertBefore(el, now || null);
           el.classList.toggle('alt', i % 2 === 1);
         });
         highlightMetric();
         // "ไม่พบ" โผล่ได้จากตัวกรอง 2 แบบ: คำค้น (โชว์คำค้น) หรือ tag ที่ไม่มีสมาชิกเหลือ (โชว์ชื่อ tag แทน)
         var qv = q.value.trim();
-        var showNr = filtered.length === 0;
+        var showNr = filtered.length === 0 && !incomplete;
+        loadFail.hidden = !incomplete;
         resetHome.hidden = !(qv || tag || market !== 'all' || kind.value);
         document.getElementById('reportHeading').textContent = orderMode === 'updated' && !qv ? 'รายงานหุ้นอัปเดตล่าสุด' : 'รายงานวิเคราะห์หุ้น';
-        document.getElementById('total').textContent = (q.value.trim() ? '“' + q.value.trim() + '” ' : '') + filtered.length.toLocaleString('en-US') + ' ตัว' + (tp > 1 ? ' · หน้า ' + page + ' จาก ' + tp : '');
-        document.getElementById('matches').textContent = qv ? 'พบ ' + filtered.length + ' ตัว' : '';
+        document.getElementById('total').textContent = (q.value.trim() ? '“' + q.value.trim() + '” ' : '') + filtered.length.toLocaleString('en-US') + ' ตัว' + (incomplete ? ' จากรายชื่อที่โหลดได้' : '') + (tp > 1 ? ' · หน้า ' + page + ' จาก ' + tp : '');
+        document.getElementById('matches').textContent = incomplete ? 'โหลดรายชื่อไม่สำเร็จ' : qv ? 'พบ ' + filtered.length + ' ตัว' : '';
         nr.hidden = !showNr;
         var qask = document.getElementById('qask');
         qask.hidden = !qv; qask.href = '/all/ask#q=' + encodeURIComponent(qv.slice(0, 12));
@@ -1485,9 +1484,12 @@ const searchScript = reports.length ? `
       });
 
 ${CARD_HYDRATE_JS}
-      fetchViews(function (map) {
+      function applyViews(map) {
         views = map;
         cards.forEach(function (c) { var e = map[c.s] || {}; c._views = e.c || 0; c._likes = e.l || 0; if (c.el) showViews(c.el, map); });
+      }
+      fetchViews(function (map) {
+        applyViews(map);
         if (orderMode === 'likes' || orderMode === 'views') { recompute(); render(); }
       });
       hydrateDates(document);

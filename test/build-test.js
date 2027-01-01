@@ -479,6 +479,15 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   F.rmSync(tmp, { recursive: true, force: true });
 }
 
+// ── F1: เรียงหลายตัวชี้วัดตามลำดับที่ ค่าสุดโต่งตัวเดียวต้องไม่พาขึ้นอันดับหนึ่ง ──
+{
+  const PS = require('../tools/home-cards.js').placeScores, mos = [-10.6, 40, 35, 5, null], roe = [2679.6, 25, 22, 14, 30];
+  const sum = PS(mos, false).map((v, i) => v + PS(roe, false)[i]);
+  ok(sum.indexOf(Math.max(...sum)) === 1, 'placeScores: ROE 2,679% กับ MOS ติดลบ ไม่ชนะหุ้นที่ดีทั้งสองด้าน');
+  ok(PS([10, 5, 0, -3, null], true).join() === '0.5,1,0,0,0' && PS([3, 3, 3], false).join() === [1 / 3, 1 / 3, 1 / 3].join() && PS([], false).length === 0, 'placeScores: P/E ต่ำดีกว่า · ไม่มีกำไรหรือไม่มีค่า = 0 · เท่ากันได้เท่ากัน');
+  const far = PS([1, 2, 3, 1e9], false), near = PS([1, 2, 3, 4], false); ok(far.join() === near.join(), 'placeScores: ขนาดของค่าสุดโต่งไม่มีผล');
+}
+
 // ── filterQueryString ต้องถูกฝัง (String(fn)) ลง dist/index.html จริง ไม่ใช่แค่มีอยู่ใน tag-lib.js ──
 {
   const fs = require('fs'), path = require('path');
@@ -502,6 +511,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
      'dist/index.html: มีฟังก์ชัน filterQueryString ฝังอยู่ในสคริปต์หน้า index (ต้องรัน `node build.js` ก่อน)');
   ok(indexHtml.includes('filterQueryString(location.search, tag, market)'),
      'dist/index.html: recompute() เรียก filterQueryString ด้วย location.search/tag/market จริง');
+  ok(/id="loadfail"[^>]*hidden>โหลดรายชื่อไม่สำเร็จ/.test(indexHtml) && /showNr = filtered\.length === 0 && !incomplete/.test(indexHtml), 'หน้าแรก: โหลดรายชื่อไม่ได้ต้องบอกตรง ๆ และไม่บอกว่าไม่พบ');
 }
 
 // ── การ embed matchTagQuery ลงสคริปต์หน้า index ──
@@ -864,6 +874,8 @@ console.log('\n' + '─'.repeat(50));
   ok(/รายได้เพิ่มเฉลี่ยปีละ 10\.0% ใน 2 ปี/.test(ft) && /ขาดทุน 1 จาก 3 ปี/.test(ft) && /\+10\.0%/.test(ft) && /12 เดือนล่าสุด/.test(ft) && /class="neg">−4\.0/.test(ft), 'finTable: อัตราเติบโต ปีขาดทุน และแถว 12 เดือน');
   const short = V.finTable({ ...fin, ttm: null, fy: [fin.fy[0], { ...fin.fy[1], end: '2025-07-31' }, fin.fy[2]] }, {});
   ok(!/%<\/small>/.test(short) && !/เฉลี่ยปีละ/.test(short), 'finTable: รอบบัญชีไม่ครบปี = ไม่คิดอัตราเติบโต');
+  { const z = (rev) => V.finTable({ ...fin, fy: [{ ...fin.fy[0], rev, roe: -0.03 }, ...fin.fy.slice(1)] }, {}), p = fin.fy[1].rev;
+    ok(/<small>0%<\/small>/.test(z(p * 0.9997)) && /<small>0%<\/small>/.test(z(p * 1.0003)) && /class="neg">−0\.1%/.test(z(p * 0.9993)) && !/−0\.0/.test(z(p)), 'finTable: ปัดแล้วเป็นศูนย์ไม่มีเครื่องหมายลบ'); }
   ok(!/เงินสดอิสระ/.test(V.finTable(fin, { category: 'insurance' })), 'finTable: กลุ่มการเงินไม่มีช่องกระแสเงินสดอิสระ');
   ok(V.finTable({ ...fin, fy: fin.fy.slice(0, 2) }) === '' && V.finTable(undefined) === '', 'finTable: น้อยกว่า 3 ปีหรือไม่มีข้อมูล = ไม่แสดง');
 

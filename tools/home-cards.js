@@ -33,4 +33,15 @@ function homeCard(o) {
     '<span class="cdate" data-updated="' + u + '" title="อัปเดต ' + u + '">' + u + '</span></div></div></a>';
 }
 
-module.exports = { homeCard, cardOf, packCard };
+/**
+ * placeScores — คะแนน 0–1 ของค่าแต่ละตัวตาม "ลำดับที่" ในกลุ่ม ไม่ใช่ระยะห่างจากค่าสูงสุด (ROE 2,679% ตัวเดียวจึงไม่กลบตัวอื่น)
+ * low = ค่าน้อยดีกว่า (P/E) และค่าที่ไม่เกิน 0 ไม่นับ · ไม่มีค่า = 0 · ค่าเท่ากันได้คะแนนเท่ากัน
+ * ★ ES5 ไม่มี closure — ฝังลงหน้าแรกด้วย String(fn)
+ */
+function placeScores(vals, low) {
+  var ok = vals.filter(function (v) { return v !== null && !(low && v <= 0); }).sort(function (a, b) { return low ? b - a : a - b; }), at = {};
+  ok.forEach(function (v, i) { if (!(v in at)) at[v] = (i + 1) / ok.length; });
+  return vals.map(function (v) { return v === null || (low && v <= 0) ? 0 : at[v]; });
+}
+
+module.exports = { placeScores, homeCard, cardOf, packCard };
