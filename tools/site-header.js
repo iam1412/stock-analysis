@@ -53,16 +53,17 @@ function rank(rows, text, max) {
 // The list of names loads only when the reader touches the search box.
 const js = (listUrl) => `(function () {
   var form = document.querySelector('.gh-find'); if (!form) return;
-  var q = form.querySelector('input'), box = form.querySelector('.gh-hits'), menu = document.querySelector('.gh-more'), rows = null, wait = null;
+  var q = form.querySelector('input'), box = form.querySelector('.gh-hits'), menu = document.querySelector('.gh-more'), rows = null, wait = null, old = false;
   ${String(hit)}
   ${String(rank)}
   function load() {
-    if (!wait) wait = fetch(${JSON.stringify(listUrl)}).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) { rows = d; show(); }).catch(function () { wait = null; });
+    if (!wait) wait = fetch(${JSON.stringify(listUrl)}).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) { rows = d; show(); }).catch(function (e) { wait = null; if (e === 404) { old = true; show(); } }); // หน้าเปิดค้างข้ามการอัปเดตเว็บ ไฟล์รายชื่อเก่าไม่มีแล้ว
     return wait;
   }
   function all() { return '/#q=' + encodeURIComponent(q.value.trim()); }
   function show() {
     var w = q.value.trim(); box.textContent = '';
+    if (w && !rows && old) { var o = document.createElement('a'); o.href = location.href; o.textContent = 'หน้านี้เก่าแล้ว โหลดหน้าใหม่ ›'; o.addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); box.appendChild(o); box.hidden = false; return; }
     if (!w || !rows) { box.hidden = true; return; }
     var hits = rank(rows, w, 7);
     hits.forEach(function (r) { var a = document.createElement('a'), b = document.createElement('b'); a.href = '/' + encodeURIComponent(r[0]); b.textContent = r[0]; a.appendChild(b); a.appendChild(document.createTextNode(r[1])); box.appendChild(a); });
