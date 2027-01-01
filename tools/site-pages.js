@@ -585,7 +585,7 @@ function infoPages({ total, th, us, email, cats, themes }) {
       desc: `${BRAND}รวมรายงานประเมินมูลค่าหุ้นไทยและสหรัฐ ${total} ตัว อ่านที่มาของข้อมูล วิธีทำรายงาน ส่วนที่ใช้ AI และข้อจำกัดที่ควรรู้`,
       lead: 'เว็บรวมรายงานที่ตอบคำถามเดียวกันทุกหน้า: หุ้นตัวนี้ควรมีมูลค่าเท่าไร และราคาตอนนี้ถูกหรือแพง',
       style: ABOUT_CSS, ...ART.hero('about'),
-      body: `<dl class="abn"><div><dt>รายงานหุ้น</dt><dd>${total}</dd></div><div><dt><a href="/all/th">หุ้นไทย</a></dt><dd>${th}</dd></div><div><dt><a href="/all/us">หุ้นสหรัฐ</a></dt><dd>${us}</dd></div><div><dt><a href="/all/tags">หมวดธุรกิจ</a></dt><dd>${cats}</dd></div><div><dt><a href="/all/tags">ธีมหุ้น</a></dt><dd>${themes}</dd></div></dl>
+      body: `<dl class="abn"><div><dt>รายงานหุ้น</dt><dd>${total.toLocaleString('en-US')}</dd></div><div><dt><a href="/all/th">หุ้นไทย</a></dt><dd>${th.toLocaleString('en-US')}</dd></div><div><dt><a href="/all/us">หุ้นสหรัฐ</a></dt><dd>${us.toLocaleString('en-US')}</dd></div><div><dt><a href="/all/tags">หมวดธุรกิจ</a></dt><dd>${cats}</dd></div><div><dt><a href="/all/tags">ธีมหุ้น</a></dt><dd>${themes}</dd></div></dl>
 <h2>ทำเว็บนี้ขึ้นมาเพื่ออะไร</h2>
 <p>ราคาหุ้นหาดูได้ทุกที่ แต่คำถามที่ตอบยากกว่าคือราคานั้นคุ้มกับสิ่งที่ได้หรือไม่ คำตอบต้องอ่านงบหลายปี เลือกวิธีประเมินให้เหมาะกับธุรกิจ แล้วคิดเลขเอง ซึ่งใช้เวลามากถ้าต้องทำทีละตัว</p>
 <p>${BRAND}ทำขั้นตอนนั้นไว้ให้ก่อน แล้ววางผลในรูปแบบเดียวกันทุกหน้า คุณจึงเทียบหุ้นไทยกับหุ้นสหรัฐ หรือหุ้นธนาคารกับหุ้นค้าปลีกได้ และเห็นว่าตัวเลขแต่ละตัวมาจากสมมติฐานอะไร อ่านได้ทุกหน้าโดยไม่ต้องสมัครสมาชิก</p>
