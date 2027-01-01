@@ -7,11 +7,11 @@
   const cur="__RD_CURSYM__",HL=__RD_HL__;  // สัญลักษณ์สกุลเงิน ($/฿) + ดัชนีจุดที่ไฮไลต์ (ต่อหุ้น) — currency กัน '<'/'>' ที่ validateReportData แล้ว
   const el=document.getElementById("priceChart"),grid=[__RD_GRID__],mm=typeof matchMedia==="function"?matchMedia("(max-width:640px)"):null;
   const draw=()=>{
-  // จอแคบ: วาดตามความกว้างจริง 1 หน่วย = 1px ตัวหนังสือจึงไม่หดตามภาพ · วันที่ 5 ป้าย · จอกว้างเหมือนเดิม
+  // จอแคบ: วาดตามความกว้างจริง 1 หน่วย = 1px ตัวหนังสือจึงไม่หดตามภาพ · วันที่ 4–5 ป้าย · จอกว้างเหมือนเดิม
   const sm=!!(mm&&mm.matches),n=data.length,F=sm?12:11;
   const W=sm?Math.max(280,Math.round(el.getBoundingClientRect().width)||340):920,H=sm?230:300;
   const padL=sm?14+7.3*Math.max(...grid.map(v=>`${cur}${__RD_GRIDVAL__}`.length)):48,padR=16,padT=sm?24:18,padB=sm?42:34;
-  const at=sm&&n>5?[0,1,2,3,4].map(k=>Math.round(k*(n-1)/4)):null;
+  const ns=n<12?3:4,at=sm&&n>5?[0,1,2,3,4].map(k=>Math.round(k*(n-1)/ns)):null;
   const min=__RD_MIN__,max=__RD_MAX__;
   const xs=i=>padL+(W-padL-padR)*(i/(data.length-1));
   const ys=v=>padT+(H-padT-padB)*(1-(v-min)/(max-min));
@@ -30,7 +30,8 @@
     const far=i===n-1&&sm?"end":"middle",ex=x+(sm&&i===n-1?10:0);   // จอแคบ: ป้ายขวาสุดชิดขอบ ไม่ล้นภาพ
     svg+=`<circle cx="${x}" cy="${y}" r="${hi?5:3.2}" fill="${hi?'#ea4335':'__RD_ACCENT__'}" stroke="#fff" stroke-width="2"/>`;
     if(!at||at.indexOf(i)>=0)svg+=`<text x="${ex}" y="${H-12}" text-anchor="${far}" font-size="${F}" fill="#6b7383">${esc(d[0])}</text>`;
-    const low=sm&&hi&&HL.some(j=>j!==i&&Math.abs(xs(j)-x)<66&&(data[j][1]>d[1]||(data[j][1]===d[1]&&j>i)));   // จุดไฮไลต์ติดกัน: ราคาต่ำกว่าอยู่ใต้จุด
+    const near=HL.find(j=>j!==i&&Math.abs(xs(j)-x)<66);   // จอแคบ: จุดไฮไลต์ติดกัน ราคาต่ำกว่าอยู่ใต้จุด · จุดสุดท้ายที่ราคาลงมา ป้ายอยู่ใต้เส้น
+    const low=sm&&hi&&(near!=null?data[near][1]>d[1]||(data[near][1]===d[1]&&near>i):i===n-1&&i>0&&data[i-1][1]>d[1]);
     if(hi)svg+=`<text x="${sm&&!i?x-4:ex}" y="${low?y+18:y-12}" text-anchor="${sm&&!i?"start":far}" font-size="${F}" font-weight="700" fill="${i===data.length-1?'__RD_ACCENTD__':'#c5221f'}" font-family="IBM Plex Mono">${cur}${__RD_DATAVAL__}</text>`;
   });
   if(mm)el.setAttribute("viewBox",`0 0 ${W} ${H}`);

@@ -107,6 +107,8 @@ function assertPhone(doc) {
   if (texts.some((t) => t.f < 11)) e.push('จอแคบ: ตัวหนังสือเล็กกว่า 11px');
   const dates = texts.filter((t) => t.y === H - 12); if (dates.length > 5 || !dates.length) e.push(`จอแคบ: ป้ายวันที่ ${dates.length} ป้าย`);
   for (const t of texts) { const l = t.a === 'end' ? t.x - t.w : t.a === 'start' ? t.x : t.x - t.w / 2; if (l < -2 || l + t.w > 322) e.push(`จอแคบ: ป้ายล้นขอบ x=${t.x}`); }
+  const box4 = (t) => { const l = t.a === 'end' ? t.x - t.w : t.a === 'start' ? t.x : t.x - t.w / 2; return [l, l + t.w, t.y - 9, t.y]; };
+  texts.forEach((t, i) => texts.slice(i + 1).forEach((u) => { const a = box4(t), b = box4(u); if (a[0] < b[1] && b[0] < a[1] && a[2] < b[3] && b[2] < a[3]) e.push(`จอแคบ: ป้ายทับกัน (${t.x},${t.y}) (${u.x},${u.y})`); }));
   return e;
 }
 
