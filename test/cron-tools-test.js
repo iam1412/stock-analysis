@@ -78,4 +78,12 @@ ok(C.nextState({ date: '2027-01-04', missing: ['AAA'] }, day('2027-01-05', 'AAA'
   ok(sy({ A: { ...D, review: '2027-01-14' } }, '2027-01-13') === '' && sy({ A: { ...D, review: '2027-01-14' } }, '2027-01-14') === 'A' && sy({ A: { ...D, review: '2027-01-14', checked: '2027-01-14' } }, '2027-01-20') === '', 'check-deals: เตือนในวันทบทวนจนกว่าจะตรวจ');
   ok(sy({ A: D }, '2027-01-23') === '' && sy({ A: D }, '2027-01-24') === 'A' && CD.text([]) === '', 'check-deals: เตือนเมื่อไม่ได้ตรวจเกิน 30 วัน · ไม่มีอะไรต้องทำ = ว่าง');
 }
+// 7) rules every workflow must keep
+{
+  const dir = path.join(ROOT, '.github/workflows'), all = fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]);
+  const push = all.filter(([, t]) => /git push|ship-price-cron/.test(t));
+  ok(push.length >= 6 && push.every(([, t]) => /^    if: github\.ref == 'refs\/heads\/main'/m.test(t)), 'workflows: every job that pushes runs on main only');
+  const wf = all.filter(([, t]) => /^  schedule:/m.test(t) || /git push/.test(t));
+  ok(wf.length >= 7 && wf.every(([, t]) => /^concurrency:/m.test(t) && /^permissions:/m.test(t) && /ci-issue\.sh/.test(t) && /&& 'ok' \|\| 'fail'/.test(t)), `workflows: every scheduled job limits permissions, never overlaps itself, and opens and closes its failure issue ${wf.filter(([, t]) => !/&& 'ok' \|\| 'fail'/.test(t)).map((x) => x[0])}`);
+}
 process.exit(bad ? 1 : 0);
