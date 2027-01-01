@@ -7,7 +7,8 @@
  * บทอ่าน: หัวไฟล์ slug/label/title/desc/question/cats/lead แล้วตามด้วย
  *   ## หัวข้อใหญ่   ### หัวข้อย่อย {id, id}        id = คำศัพท์ที่อธิบายละเอียดตรงนี้ (ผลค้นหาจะพามาที่นี่)
  *   | ตาราง |   - รายการ   1. ลำดับ   = สูตร   ! ระวัง   * สรุป   นอกนั้นคือย่อหน้า
- *   : ป้ายสั้น | คำอธิบาย                       ใต้ ## = ขึ้นแถบขั้นตอนบนสุดของบท (หัวข้อได้เลขลำดับเอง)
+ *   : ป้ายสั้น | คำอธิบาย | กลุ่ม/ไอคอน          ใต้ ## = ขึ้นแถบขั้นตอนบนสุดของบท (หัวข้อได้เลขลำดับเอง)
+ *   + ข้อสั้น                                   ใต้บรรทัด : = กล่อง "จำแค่นี้" ของหัวข้อ 2 ถึง 4 ข้อ (ทุกหัวข้อที่มีเลขต้องมี)
  *   & ป้าย: ข้อความ                              กล่องอ่านเร็ว เช่น ดูคู่กับ / หลอกตาเมื่อ
  *   %% ชื่อกราฟ  แล้วตามด้วย  % ป้าย | เริ่ม | จบ | ข้อความ | สี(e เขียว r แดง p ส้ม)
  *   ^ ชื่อ | สุดสเกล | ถึงค่า:คำอ่าน:สี(e m r), ... | ค่า | ข้อความ      แถบบอกว่าค่าอยู่ช่วงไหน
@@ -79,11 +80,12 @@ function parseGuide(text, file = '') {
     }
     if (!sec) throw new Error(`${file}:${i + 1} ต้องอยู่ใต้หัวข้อ: ${line}`);
     if (line.startsWith(': ')) {
-      const [t, d] = line.slice(2).split(' | ');
-      if (sec.type !== 'h2' || !d || sec.raw) throw new Error(`${file}:${i + 1} ป้ายขั้นต้องอยู่ใต้ ## ทันที: ${line}`);
-      sec.step = { t, d, n: g.sections.filter((x) => x.step).length + 1 };
+      const [t, d, ic] = line.slice(2).split(' | ');
+      if (sec.type !== 'h2' || !/^[a-z]+\/[a-z-]+$/.test(ic || '') || sec.raw) throw new Error(`${file}:${i + 1} ป้ายขั้นต้องอยู่ใต้ ## ทันที: ${line}`);
+      sec.step = { t, d, ic: ic.split('/'), n: g.sections.filter((x) => x.step).length + 1 }; sec.key = [];
       return;
     }
+    if (line.startsWith('+ ')) { if (!sec.key || sec.raw) throw new Error(`${file}:${i + 1} ข้อจำแค่นี้ต้องอยู่ใต้ป้ายขั้นทันที: ${line}`); sec.key.push(line.slice(2)); return; }
     const pic = /^>> pic:([a-z]+)\/([a-z-]+) \| ([^|]+) \| ([^|]+)$/.exec(line);
     if (pic) { g.blocks.push({ type: 'pic', group: pic[1], name: pic[2], alt: pic[3], cap: pic[4] }); return; }
     const use = /^>> (calc|real):([a-z]+)$/.exec(line);
@@ -160,6 +162,7 @@ function validate(kn) {
       if (used.has(g.slug + s.id)) bad.push(`บท ${g.slug}: หัวข้อซ้ำ ${s.id}`);
       used.add(g.slug + s.id);
       for (const id of [...s.ids, ...[...s.raw.matchAll(/\[\[([a-z0-9-]+)/g)].map((m) => m[1])]) if (!kn.byId.has(id)) bad.push(`บท ${g.slug}: ไม่มีคำ ${id}`);
+      if (s.key && (s.key.length < 2 || s.key.length > 4)) bad.push(`บท ${g.slug} "${s.text}": จำแค่นี้ต้องมี 2 ถึง 4 ข้อ`);
       for (const c of s.checks) { const m = checkMath(c, s.raw); if (m) bad.push(`บท ${g.slug} "${s.text}": ${m}`); }
     }
   }
@@ -199,13 +202,32 @@ const inline = (s, kn) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
   .replace(/\[\[([a-z0-9-]+)\]\]/g, (_, id) => `<a href="${kn.byId.get(id).best}">${named(kn.byId.get(id))}</a>`)
   .replace(/\[([^\]]+)\]\((\/[a-z0-9/-]+)\)/g, '<a href="$2">$1</a>');
 
+// สีของการ์ดข้อมูลสั้น: ดี = เขียว · ต้องระวัง = ส้ม (ป้ายเขียนบอกอยู่แล้ว สีเป็นตัวช่วย)
+const tone = (s) => (/หลอกตา|สงสัย|ระวัง|ชั่วคราว|เหตุอื่น/.test(s) ? 'w' : /^(?:ดีเพราะ|ดีขึ้นเพราะ|สั้นลงเพราะ|โตแบบแข็งแรง|สูงเพราะเก่ง|สูงแบบน่าสนใจ)/.test(s) ? 'y' : '');
+const VISUAL = new Set(['pic', 'chart', 'scale', 'table', 'facts', 'formula', 'ol', 'ul']);
+// บท = การ์ดละหัวข้อใหญ่ · หัวข้อย่อยพับได้: มีภาพ ตาราง หรือรายการ = เปิดไว้, มีแต่ข้อความ = พับไว้ (ใจความอยู่ใน "จำแค่นี้" แล้ว)
+function chapterHtml(g, kn, real) {
+  const out = []; let open = false, sub = null;
+  const endSub = () => { if (!sub) return; out.push(`<details class="kh"${sub.v ? ' open' : ''}><summary>${sub.h}</summary>\n${sub.b.join('\n')}</details>`); sub = null; };
+  for (const b of g.blocks) {
+    const html = blockHtml(b, kn, real);
+    if (b.type === 'h2') { endSub(); if (open) out.push('</section>'); open = true; out.push(`<section class="ks">${b.step ? `<div class="ksh">${ART.icon(...b.step.ic, 64)}${html}</div>\n<div class="kkey"><b>จำแค่นี้</b><ul>${b.key.map((v) => `<li>${inline(v, kn)}</li>`).join('')}</ul></div>` : html}`); }
+    else if (b.type === 'h3') { endSub(); sub = { h: html, b: [], v: false }; }
+    else if (!html) continue;
+    else if (sub && b.type !== 'calc' && b.type !== 'real' && b.type !== 'sum') { sub.b.push(html); if (VISUAL.has(b.type)) sub.v = true; }
+    else { endSub(); out.push(html); }
+  }
+  endSub(); if (open) out.push('</section>');
+  return out.join('\n');
+}
+
 function blockHtml(b, kn, real) {
   const t = (v) => inline(v, kn);
   if (b.type === 'h2' || b.type === 'h3') return `<${b.type} id="${b.id}">${b.step ? b.step.n + '. ' : ''}${esc(b.text)}</${b.type}>`;
   if (b.type === 'pic') return ART.fig(b.group, b.name, esc(b.alt), esc(b.cap));
   if (b.type === 'calc') return KP.calcHtml(b.name);
   if (b.type === 'real') return KP.realHtml(b.name, real);
-  if (b.type === 'facts') return `<dl class="gf">${b.items.map((v) => { const i = v.indexOf(': '); return `<div><dt>${t(v.slice(0, i))}</dt><dd>${t(v.slice(i + 2))}</dd></div>`; }).join('')}</dl>`;
+  if (b.type === 'facts') return `<dl class="gf">${b.items.map((v) => { const i = v.indexOf(': '), k = tone(v.slice(0, i)); return `<div${k && ` class="${k}"`}><dt>${t(v.slice(0, i))}</dt><dd>${t(v.slice(i + 2))}</dd></div>`; }).join('')}</dl>`;
   if (b.type === 'chart') {
     const max = Math.max(...b.items.map((x) => x.b));
     return `<p class="gct">${t(b.title)}</p>\n<div class="mbar">${b.items.map((x) => KP.bar(esc(x.l), x.a, x.b, max, esc(x.t), x.k)).join('\n')}</div>`;
@@ -237,8 +259,8 @@ function catPages(kn, more = {}, real = null) {
       parents: [HUB], lead: `<b>บทที่ ${i + 1} จาก ${kn.guides.length}</b> · ${esc(g.lead)}`,
       ld: (origin) => ({ mainEntity: { '@type': 'DefinedTermSet', '@id': origin + g.href + '#terms', name: g.label, inLanguage: 'th', hasDefinedTerm: terms.map((t) => ({ '@type': 'DefinedTerm', '@id': origin + t.href, name: t.th, alternateName: t.en, description: t.mean })) } }),
       body: `    <article class="doc kdoc">
-    <nav aria-label="หัวข้อในบทนี้"><ol class="msteps">${g.sections.filter((s) => s.step).map((s) => `<li><a href="#${s.id}"><i>${s.step.n}</i><b>${esc(s.step.t)}</b><span>${esc(s.step.d)}</span></a></li>`).join('')}</ol></nav>
-${g.blocks.map((b) => blockHtml(b, kn, real)).filter(Boolean).join('\n')}
+    <nav aria-label="หัวข้อในบทนี้"><ol class="msteps">${g.sections.filter((s) => s.step).map((s) => `<li><a href="#${s.id}">${ART.icon(...s.step.ic, 48)}<i>${s.step.n}</i><b>${esc(s.step.t)}</b><span>${esc(s.step.d)}</span></a></li>`).join('')}</ol></nav>
+${chapterHtml(g, kn, real)}
     </article>
     <nav class="kpn" aria-label="บทก่อนหน้าและถัดไป">${prev ? `<a href="${prev.href}">← บทที่ ${i}: ${esc(prev.label)}</a>` : `<a href="${HUB.href}">← ${HUB.label}</a>`}${next ? `<a class="nx" href="${next.href}">อ่านต่อบทที่ ${i + 2}: ${esc(next.label)} →</a>` : `<a class="nx" href="${HUB.href}">กลับ${HUB.label} →</a>`}</nav>
     <section class="ksec" id="terms"><h2>คำศัพท์ของเรื่องนี้</h2>
@@ -315,9 +337,18 @@ q.addEventListener('input',run);run();
 
 const CSS = ART.FIG_CSS + `
   .kr a,.kpn a,.ksec>p a{color:#1557b0}
-  .kdoc{padding:22px max(34px,calc(50% - 370px)) 30px;font-size:17px;line-height:1.85}
-  .kdoc h2{font-size:23px;line-height:1.45;margin:44px 0 10px;scroll-margin-top:14px}
-  .kdoc h3{font-size:18.5px;line-height:1.5;color:var(--ink);margin:30px 0 6px;scroll-margin-top:14px}
+  .kdoc.doc{padding:0;background:none;box-shadow:none;border-radius:0;font-size:16.5px;line-height:1.8}
+  .ks{margin-top:16px;padding:24px max(30px,calc(50% - 410px));border-radius:20px;background:var(--card);box-shadow:var(--shadow)}
+  .ksh{display:flex;align-items:center;gap:16px;margin-bottom:14px}.ksh img{flex:none;mix-blend-mode:multiply}
+  .kdoc h2{font-size:23px;line-height:1.4;margin:0;scroll-margin-top:20px;text-wrap:balance}.ks>h2{margin-bottom:10px}
+  .kkey{padding:16px 20px;border-radius:16px;background:#eaf2fd;margin-bottom:16px}.kkey>b{display:block;margin-bottom:6px;font-size:15px;color:#1557b0}
+  .kdoc .kkey ul{list-style:none;margin:0;padding:0;max-width:none;display:grid;gap:7px}
+  .kdoc .kkey li{position:relative;margin:0;padding-left:30px;color:var(--ink);font-weight:500;line-height:1.6}
+  .kkey li::before{content:"✓";position:absolute;left:0;top:3px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#1557b0;color:#fff;font-size:12px;font-weight:700;line-height:1}
+  .kh{border-top:1px solid var(--line-2)}.kh>summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 0;cursor:pointer;list-style:none}
+  .kh>summary::-webkit-details-marker{display:none}.kh>summary::after{content:"";flex:none;width:8px;height:8px;margin:-5px 6px 0 auto;border:solid #1557b0;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .kh[open]>summary::after{transform:rotate(-135deg);margin-top:5px}.kh[open]{padding-bottom:8px}.kh>summary:hover h3{color:#1557b0}.kh>summary:focus-visible{outline:2px solid #1557b0;outline-offset:2px;border-radius:8px}
+  .kdoc h3{font-size:18px;line-height:1.5;color:var(--ink);margin:24px 0 6px;scroll-margin-top:14px}.kdoc summary h3{margin:0}
   .kdoc p,.kdoc ul,.kdoc ol{max-width:72ch;margin:0 0 14px}
   .kdoc ol{padding-left:24px}
   .kdoc li{margin-bottom:5px}
@@ -331,19 +362,19 @@ const CSS = ART.FIG_CSS + `
   .gt th{font-size:14px;font-weight:600;color:var(--muted)}
   .gt .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .gt .tot td{color:var(--ink);font-weight:600}
-  .kdoc .gw,.kdoc .gs{border-radius:12px;padding:12px 16px}
-  .gw{background:rgba(190,110,0,.09)}
-  .gs{background:rgba(21,87,176,.07)}
-  .kdoc .msteps{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));padding:0;margin:14px 0 26px}
+  .kdoc .gw,.kdoc .gs{position:relative;max-width:none;border-radius:14px;padding:13px 18px 13px 50px;font-size:15.5px;line-height:1.7}
+  .gw{background:#fff5e3;box-shadow:inset 0 0 0 1.5px #f0d9ae}.gs{background:#e6f5ea}
+  .gw::before,.gs::before{content:"!";position:absolute;left:17px;top:16px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#a35a00;color:#fff;font-size:13px;font-weight:700;line-height:1}.gs::before{content:"✓";background:#137333}.kdoc .gw b{color:#7d4400}
+  .kdoc .msteps{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));padding:0;margin:0 0 4px}.kdoc .msteps a{background:var(--card);box-shadow:var(--shadow)}
   .kdoc .msteps a:hover{text-decoration:none}
   .kdoc .mcalc p{margin-bottom:0}
   .kdoc small{font-size:14px;color:var(--muted)}
   .mbar.wide>div{grid-template-columns:200px 1fr 84px}
   .mbar .r{background:#c5493c}
   .kdoc .gct{margin:18px 0 4px;font-size:15px;font-weight:600;color:var(--ink)}
-  .gf{margin:4px 0 18px;border-top:1px solid var(--line-2);font-size:15.5px;line-height:1.7}
-  .gf>div{display:grid;grid-template-columns:168px 1fr;gap:4px 16px;padding:8px 0;border-bottom:1px solid var(--line-2)}
-  .gf dt{font-weight:600;color:var(--ink)}
+  .gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:8px 0 18px;font-size:15px;line-height:1.65}
+  .gf>div{min-width:0;padding:13px 16px;border-radius:14px;background:#f1f5fc}.gf>.y{background:#e6f5ea}.gf>.w{background:#fff5e3}
+  .gf dt{margin-bottom:2px;font-weight:700;color:var(--ink)}
   .gf dd{margin:0}
   .gsc{margin:14px 0 20px;font-size:14px;line-height:1.45}
   .kdoc .gsc p{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--ink)}
@@ -414,8 +445,8 @@ const CSS = ART.FIG_CSS + `
   .kd[hidden],.kl[hidden],.kl li[hidden]{display:none}
   @media(min-width:721px){.kdoc .msteps:has(li:nth-child(6)){grid-template-columns:repeat(3,1fr)}.kdoc .msteps:has(li:nth-child(7)){grid-template-columns:repeat(4,1fr)}}
   @media(max-width:720px){.kdoc .msteps{grid-template-columns:1fr}}
-  @media(max-width:560px){.mbar.wide>div{grid-template-columns:128px 1fr 66px}.gf>div{grid-template-columns:1fr}.gz i{padding:6px}.gz b{font-size:13px}}
-  @media(max-width:480px){.gk,.gcl{grid-template-columns:1fr 1fr;gap:10px}.gk a,.gcl a{padding:12px 13px}.kfind{padding:16px 18px}.kd{padding:0 18px}.kdoc{padding:16px 18px 20px}.kdoc h2{font-size:21px}.gch a{padding:16px 18px}.gt th,.gt td{padding-right:12px}.gt table{font-size:14.5px}.gt th{font-size:13px}.gt th.n{white-space:normal}.gt th:last-child,.gt td:last-child{padding-right:0}.gb th,.gb td{padding-right:9px}.gb table{font-size:13.5px}}
+  @media(max-width:560px){.mbar.wide>div{grid-template-columns:128px 1fr 66px}.gz i{padding:6px}.gz b{font-size:13px}}
+  @media(max-width:480px){.gk,.gcl{grid-template-columns:1fr 1fr;gap:10px}.gk a,.gcl a{padding:12px 13px}.kfind{padding:16px 18px}.kd{padding:0 18px}.ks{padding:18px 16px}.ksh{gap:12px}.ksh img{width:52px;height:52px}.kdoc h2{font-size:20px}.kkey{padding:14px 15px}.kdoc{font-size:16px}.gch a{padding:16px 18px}.gt th,.gt td{padding-right:12px}.gt table{font-size:14.5px}.gt th{font-size:13px}.gt th.n{white-space:normal}.gt th:last-child,.gt td:last-child{padding-right:0}.gb th,.gb td{padding-right:9px}.gb table{font-size:13.5px}}
 `;
 
 module.exports = { HUB, CSS, parse, parseGuide, redirects, load, validate, catPages, hubPage, norm };
