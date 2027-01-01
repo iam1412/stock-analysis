@@ -242,6 +242,7 @@ const openTool = async (TP, slug, at = '', stocks = [], today = null) => {
   { const at = async (q, d = '2027-06-30T05:00:00Z') => (await openTool(TP, 'transfer', q, [], d)), on = await at('#cut=1'), big = await at('#cut=1&pr=7000001'), edge = await at('#cut=1&pr=7000000&ap=7000000&ln=7000000'), off = await at('#cut=1', '2027-06-30T17:00:00Z'), plain = await at('');
     ok(/ค่าธรรมเนียมโอน 0.01%/.test(on.text('r-table')) && /ใช้ได้ถึง 30 มิ.ย. 2570/.test(on.text()) && /0.01%/.test(edge.text('r-table')), 'วันสุดท้ายยังใช้ได้'); ok(/ค่าธรรมเนียมโอน 2%/.test(big.text('r-table')) && /เกิน ฿7,000,000/.test(big.text()), 'เกิน 7 ล้านไม่ได้สิทธิ');
     ok(/ค่าธรรมเนียมโอน 2%/.test(off.text('r-table')) && /หมดเมื่อ 30 มิ.ย. 2570/.test(off.text()) && off.hid('cut') && !plain.hid('cut'), 'หลัง 30 มิ.ย. 2570 เวลาไทย เลิกให้เลือกเอง'); ok(!/ยืนยันไม่ได้|ยืนยันไม่/.test(TP.toolPage(TP.TOOLS.find((t) => t.slug === 'transfer'), 'a.js', {}).body), 'ข้อความเก่าหายแล้ว'); }
+  for (const s of ['dca', 'compare', 'portfolio', 'dividend', 'stockfund']) ok(/\(ADR\) อาจถูกหักอัตราอื่น/.test(TP.toolPage(TP.TOOLS.find((t) => t.slug === s), 'a.js', {}).body), 'บอกว่า ADR อัตราอาจต่าง ' + s);
   // ── จบหน้าเครื่องมือกับลิงก์ ──
   // hist.js
   const H = await import('../src/hist.js'), mon = Date.UTC(2024, 0, 1) / 1000, off = 25200;

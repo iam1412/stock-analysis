@@ -47,7 +47,7 @@ ok((P.bars([0, 1, 0, 2], 2026).match(/<rect/g) || []).length === 3 && /ปี 25
   box.value = ''; for (const ch of '100000.50') { box.value += ch; c.show(); } ok(c.amt() === 100000 && box.value === '100,000.50', 'พิมพ์ทีละตัว ' + box.value); }
 
 // หน้าเว็บ และข้อมูลจริงในไฟล์
-const pg = P.page(R, h, '1 ม.ค. 2570'); ok(!/undefined|NaN/.test(pg.body) && (pg.body.match(/data-g=/g) || []).length >= 4, 'หน้าไม่มีค่าว่าง'); new vm.Script(P.JS(2026)); n++;
+const pg = P.page(R, h, '1 ม.ค. 2570'); ok(!/undefined|NaN/.test(pg.body) && (pg.body.match(/data-g=/g) || []).length >= 4, 'หน้าไม่มีค่าว่าง'); new vm.Script(P.JS(2026)); n++; ok(/\(ADR\) อาจถูกหักอัตราอื่น/.test(pg.body), 'บอกว่าหุ้นต่างชาติในสหรัฐอัตราอาจต่าง');
 const real = U.load(), ks = Object.keys(real.d);
 ok(ks.length > 800 && ks.every((k) => { const v = real.d[k]; return v.y.length === U.YEARS && v.y.every((a) => a >= 0) && v.run <= U.CAP && v.up <= U.CAP && v.m.every((m) => m >= 1 && m <= 12); }), 'dividends.json รูปแบบครบ');
 console.log('dividend-test ผ่าน ' + n + ' ข้อ');

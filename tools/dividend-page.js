@@ -73,7 +73,7 @@ ${first.slice(0, PER).map((x) => row(x, o)).join('\n')}
     </ul></div>
     <p class="dvm"><button type="button" id="dmore"${first.length > PER ? '' : ' hidden'}>ดูเพิ่ม</button></p>
     <nav class="dvgo dvnx" aria-label="ทำอะไรต่อ"><a href="/tools/dividend">${ART.icon('tools', 'dividend', 56)}<span><b>วางแผนเงินปันผล</b><small>รวมหุ้นที่ถือ ดูเงินเข้ารายเดือน</small></span></a><a href="/funds/foreign-dividend">${ART.icon('fund', 'paydiv', 56)}<span><b>กองหุ้นนอกปันผล</b><small>รับปันผลผ่านกองทุนไทย</small></span></a><a href="/info/dividend-yield">${ART.icon('know', 'value', 56)}<span><b>อัตราปันผลคืออะไร</b><small>อ่านสั้นๆ พร้อมตัวอย่าง</small></span></a></nav>
-    <p class="rnote">ได้ต่อปี = เงินลงทุน × อัตราปันผล หักภาษีไทย ${TAX.TH}% สหรัฐ ${TAX.US}% โดยประมาณ · จ่ายจากกำไร = ปันผลเทียบกำไรต่อหุ้น · ประวัติจาก Yahoo Finance ถึงสิ้นปี ${hist.last + 543}${dateText ? ` ตรวจล่าสุด ${dateText}` : ''}</p>
+    <p class="rnote">ได้ต่อปี = เงินลงทุน × อัตราปันผล หักภาษีไทย ${TAX.TH}% สหรัฐ ${TAX.US}% โดยประมาณ หุ้นบริษัทต่างชาติที่ซื้อขายในสหรัฐ (ADR) อาจถูกหักอัตราอื่น · จ่ายจากกำไร = ปันผลเทียบกำไรต่อหุ้น · ประวัติจาก Yahoo Finance ถึงสิ้นปี ${hist.last + 543}${dateText ? ` ตรวจล่าสุด ${dateText}` : ''}</p>
     <script>${JS(hist.last)}</script>`,
   };
 }
