@@ -3,7 +3,7 @@
 > โครงสร้าง infra — ไม่ใช้ตอนวิเคราะห์หุ้นปกติ · รายละเอียด deploy อยู่ใน `DEPLOY.md`
 > `CLAUDE.md §10` มีแค่ pointer มาที่นี่
 
-นับ/แสดงยอดเข้าชม + 👍/👎 — footer ของแต่ละ report + ต่อการ์ดในหน้า index
+นับ/แสดงยอดเข้าชม + 👍/👎 — หน้ารายงานนับวิวแต่ไม่แสดงยอดและไม่มีปุ่ม 👍 👎 (2 ม.ค. 70) · API เดิมยังอยู่
 
 - **โครงสร้าง:** เว็บยังเป็น static (ไฟล์ `.html` เสิร์ฟตรงจาก edge ไม่ผ่าน Worker) มี Worker เล็ก ๆ `src/worker.js`
   ส่งต่อ `/api/*` ให้ **Durable Object `Counters` instance เดียว** (`env.COUNTERS.idFromName('global')`, SQLite-backed)

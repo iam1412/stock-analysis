@@ -84,6 +84,8 @@ const decOpus = b.decorateReport(withOpus, rec(withOpus, 'X'));
 ok(/🤖[^<]*<b>Claude Opus 4\.8<\/b>\s*·\s*Anthropic/.test(decOpus), 'decorateReport: footer โชว์โมเดลของ report (Opus)');
 ok(decOpus.includes(`<footer>${b.COPYRIGHT} • `), 'decorateReport: footer หน้ารายงานขึ้นต้นด้วย copyright');
 ok(!/สร้างด้วย\s*stock-analyzer\s*workflow/.test(decOpus), 'decorateReport: ไม่เหลือ workflow text ใน output');
+{ const h = b.decorateReport('<html><head></head><body><header><h1>X</h1></header><script type="application/json" id="report-data">{}</script></body></html>', { symbol: 'X', name: 'X', updated: '2026-12-01' });
+  ok(/id="updRel"/.test(h) && !/id="(?:viewCount|voteBar|likeBtn|dislikeBtn)"|👁|👍|👎/u.test(h) && /\/api\/views\//.test(h), 'decorateReport: ไม่แสดงยอดดูและ 👍 👎 แต่ยังนับวิว'); }
 ok(/<b>Claude Sonnet 4\.6<\/b>/.test(b.decorateReport(withSonnet, rec(withSonnet, 'Y'))), 'decorateReport: per-report — report tag=Sonnet → footer=Sonnet (ไม่ใช่ค่ากลาง)');
 ok(new RegExp('<b>' + reEsc(b.AI_MODEL) + '</b>').test(b.decorateReport(noTag, rec(noTag, 'Z'))), `decorateReport: ไม่มี tag → ใช้ค่ากลาง AI_MODEL (${b.AI_MODEL})`);
 

@@ -306,8 +306,7 @@ function parseJsonScript(html, id) {
   return s.ok ? s.data : null;
 }
 
-// การ์ดสถิติมุมขวาบน header รายงาน (feedback 12 ส.ค. 69): 👁 วิว · 👍/👎 (กดโหวตได้) · อัปเดตแบบ "1 วันก่อน"
-// ใช้ id ชุดเดิม (viewCount/voteBar/likeBtn/…) ให้ injectViewVoteScript ทำงานได้โดยไม่แก้ลอจิก
+// การ์ดมุมขวาบน header รายงาน: อัปเดตแบบ "1 วันก่อน" + ปุ่มเก็บหุ้น · ไม่แสดงยอดดูและ 👍 👎 (2 ม.ค. 70) — injectViewVoteScript ยังนับวิวที่เซิร์ฟเวอร์ตามเดิม
 // แทรกเฉพาะรายงานแบบ template (มี report-data) — legacy ใช้ votebar ใน footer แบบเดิม
 function injectHeaderStats(html, r) {
   if (!RM.REPORT_DATA_RE.test(html)) return { html, done: false };
@@ -320,14 +319,8 @@ function injectHeaderStats(html, r) {
   const updCell = /^\d{4}-\d{2}-\d{2}$/.test(upd)
     ? `<div class="hstat"><span class="n" id="updRel" data-updated="${upd}" title="อัปเดต ${upd}">${upd}</span><span class="l">อัปเดต</span></div>`
     : '';
-  // ลำดับเซลล์ = แถวบนข้อมูล (ยอดดู·อัปเดต) แถวล่างปุ่มโหวตคู่กัน (👍👎 บรรทัดเดียว — feedback 12 ส.ค. 69)
   const card =
-    `\n<div class="hstats" role="group" aria-label="สถิติรายงาน">` +
-    `<div class="hstat" id="viewCount" hidden><span class="n">👁 <b id="viewNum">0</b></span><span class="l">ยอดดู</span></div>` +
-    `${updCell}<span class="vb" id="voteBar" hidden>` +
-    `<button class="vbtn" id="likeBtn" type="button" title="ถูกใจรายงานนี้"><span class="n">👍 <b id="likeNum">0</b></span><span class="l">ถูกใจ</span></button>` +
-    `<button class="vbtn" id="dislikeBtn" type="button" title="ไม่ถูกใจรายงานนี้"><span class="n">👎 <b id="dislikeNum">0</b></span><span class="l">ไม่ถูกใจ</span></button>` +
-    `</span>${DP.saveBtn}</div>\n`;
+    `\n<div class="hstats" role="group" aria-label="วันที่อัปเดตและเก็บหุ้น">${updCell}${DP.saveBtn}</div>\n`;
   return { html: html.slice(0, hi) + card + html.slice(hi), done: true };
 }
 

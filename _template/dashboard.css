@@ -37,10 +37,9 @@ h1{font-family:var(--display);font-size:36px;font-weight:800;letter-spacing:-.5p
 .chg{font-family:var(--display);font-weight:700;font-size:15px;padding:6px 14px;border-radius:99px;background:var(--chg-bg);color:var(--chg-fg);margin-bottom:4px}
 .px-meta{font-family:var(--monoff);font-size:12px;color:var(--header-muted);margin-left:auto;text-align:right;line-height:1.8}
 
-/* ── การ์ดสถิติมุมขวาบน header (วิว/โหวต/อัปเดต — inject ตอน build) ── */
+/* ── การ์ดสถิติมุมขวาบน header (อัปเดต/ปุ่มเก็บหุ้น — inject ตอน build) ── */
 .hstats{position:absolute;top:24px;right:26px;z-index:3;display:grid;grid-template-columns:auto auto;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:8px;backdrop-filter:blur(8px)}
-.hstats .vb{display:contents}
-.hstats [hidden]{display:none!important} /* display:contents ชนะ UA [hidden] — ต้องกดทับเอง */
+.hstats [hidden]{display:none!important} /* display:flex ชนะ UA [hidden] — ต้องกดทับเอง */
 .hstats .hstat,.hstats .vbtn{display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:none;border:0;border-radius:10px;padding:7px 13px;color:#fff;font:inherit;text-align:left}
 .hstats .vbtn{cursor:pointer;transition:background .14s}
 .hstats .vbtn:hover{background:rgba(255,255,255,.09)}
