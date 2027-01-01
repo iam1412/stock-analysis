@@ -65,6 +65,16 @@ eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่า�
   const real = require('../funds-jepq.json'), txt = require('fs').readFileSync(require('path').join(__dirname, '../funds-jepq.json'), 'utf8'); ok(F.dumpJepq(real) === txt, 'รูปแบบ funds-jepq.json ตรงกับที่ตัวดึงเขียน');
   ok(real.master.y > 3 && real.master.y < 25 && real.funds.length >= 5 && real.funds.every((x) => x.c && x.amc && x.fee > 0 && x.fee < 5 && ['red', 'div', 'acc', null].includes(x.kind)) && real.funds.some((x) => x.kind === 'red') && new Set(real.funds.map((x) => x.c)).size === real.funds.length, 'ข้อมูลจริงอยู่ในช่วงที่เป็นไปได้'); }
 
+// ── กองไหนถือหุ้นตัวนี้ ──
+{ const g = (s, at, th, o = {}) => ({ s, a: s, amc: 'ก', t: ['EQ'], pol: 'ตราสารทุน', at: 'th', port: th && { at, th }, ...o }), Q = '2026-09-30';
+  const H = P.holders([g('A', Q, [['PTT', 2], ['X<', 0]]), g('B', Q, [['PTT', 9.5]], { t: ['RMF'], a: 'B <i>' }), g('OLD', '2026-06-30', [['PTT', 50]]), g('NO', Q, null), g('E', Q, []), ...Array.from({ length: 22 }, (_, i) => g('M' + String(i).padStart(2, '0'), Q, [['BIG', 1]]))]);
+  eq([H.at, H.of, H.by.get('PTT').map(([f, v]) => [f.s, v])], [Q, 24, [['B', 9.5], ['A', 2]]], 'ไตรมาสล่าสุดเท่านั้น เรียงมากไปน้อย');
+  const a = P.holdersHtml('PTT', H), b = P.holdersHtml('BIG', H), c = (s, r) => (s.match(r) || []).length;
+  ok(/มี 2 กองถือ PTT ณ 30 ก\.ย\. 2569 จาก 24 กอง/.test(a) && a.includes('B &lt;i&gt;') && a.includes('RMF · บลจ. ก') && a.includes('หุ้นไทย · บลจ. ก') && !a.includes('<details'), 'ข้อความ ประเภทกอง และหนีอักขระ');
+  ok(c(b, /href="\/funds\/M/g) === 20 && /ดูอีก 15 กอง/.test(b) && /แสดง 20 กองแรกจาก 22 กอง/.test(b), 'แสดง 5 แล้วกางได้ถึง 20');
+  ok(P.holdersHtml('ZZZ', H) === '' && P.holdersHtml('PTT', P.holders([])) === '' && /ไม่ถึง 0\.01%/.test(P.holdersHtml('X<', H)), 'ไม่มีกองถือ = ไม่มีกล่อง · สัดส่วนที่ปัดแล้วเป็นศูนย์');
+  const real = P.holders(require('../funds.json')); ok(real.of > 200 && real.by.get('PTT').length > 50 && real.by.get('PTT').every(([, v]) => v >= 0 && v < 40), 'ข้อมูลจริงใช้ได้'); }
+
 (async () => {
   // ── ตัวเรียก API ──
   const KEY = 'secret-key-123', res = (status, body, h = {}) => ({ ok: status < 300, status, headers: { get: (k) => h[k] }, json: async () => body, text: async () => String(body) });
