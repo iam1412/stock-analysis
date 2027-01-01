@@ -33,14 +33,17 @@ var GMPass = function (GM) {
   // ใช้เฉพาะกับอันที่เพิ่งสร้างแล้วผูกไม่สำเร็จ · ห้ามใช้ตอนเข้า เพราะสั่งให้เครื่องลบ Passkey ของผู้ใช้
   var unknown = function (id) { try { if (PublicKeyCredential.signalUnknownCredential) PublicKeyCredential.signalUnknownCredential({ rpId: RP, credentialId: id }).catch(function () {}); } catch (e) {} };
   // สร้าง Passkey ให้รหัสที่เครื่องนี้ใช้อยู่ · label = ชื่อที่จะเห็นในเครื่อง · บางเครื่องให้ค่าลับตอนสร้างเลย บางเครื่องต้องยืนยันอีกครั้ง
-  function make(label, cb) {
-    var c = GM.get().code; if (!c) return cb('off'); if (pc !== c) { pend = null; pc = c; } // อันที่ค้างอยู่เป็นของรหัสเดิมเท่านั้น
+  // fresh = ยังไม่มีรายการ: ให้เครื่องสร้าง Passkey ก่อนแล้วค่อยสร้างรายการ กดยกเลิกจึงไม่มีรายการค้าง และ Safari ยังนับว่าเป็นการกดของผู้ใช้
+  function make(label, cb, fresh) {
+    var c = GM.get().code || ''; if (!c && !fresh) return cb('off'); if (pc !== c) { pend = null; pc = c; } // อันที่ค้างอยู่เป็นของรหัสเดิมเท่านั้น
     var made = pend ? Promise.resolve(pend) : navigator.credentials.create({ publicKey: { rp: { id: RP, name: 'กาวหุ้น' }, user: { id: rnd(16), name: label, displayName: label }, challenge: rnd(32), timeout: 120000, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' }, extensions: ext() } });
     made.then(function (k) {
       var p = k.getClientExtensionResults().prf, v = first(k); if (v) { pend = k; return v; }
       if (!pend && p && p.enabled === false) { unknown(k.id); throw fail('noprf'); }
       pend = k; return ask(k.rawId).then(function (g) { v = first(g); if (!v) { unknown(k.id); pend = null; throw fail('noprf'); } return v; }, function (e) { throw fail(code(e) === 'cancel' ? 'again' : code(e)); });
     }).then(keys).then(function (k) {
+      return c ? k : new Promise(function (yes, no) { GM.start(function (s) { if (s === 'ok' || s === 'back') { c = pc = GM.get().code; return yes(k); } if (pend) unknown(pend.id); pend = null; no(fail(s)); }, 1); });
+    }).then(function (k) {
       var iv = rnd(12); return S.encrypt({ name: 'AES-GCM', iv: iv }, k.key, T.encode(c)).then(function (b) {
         var s = '', add = function (a) { for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); }; add(iv); add(new Uint8Array(b));
         return call('PUT', { 'x-list-token': c, 'x-pass-token': k.id }, { w: btoa(s), k: kind() });

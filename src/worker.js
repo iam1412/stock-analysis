@@ -221,7 +221,7 @@ export class Lists extends DurableObject {
   read() { return this.list.read(); }
   write(base, s, x) { return this.list.write(base, s, x); }
   wipe() { return this.list.wipe(); }
-  take(ip) { return this.list.take(ip); }
+  take(ip, pass) { return this.list.take(ip, undefined, pass); }
   alive() { return this.list.alive(); }
   passes() { return this.list.passes(); }
   addPass(id, k) { return this.list.addPass(id, k); }
@@ -344,7 +344,7 @@ export default {
           json, at, trusted: countable(request, url),
           open: async (code) => env.LISTS.get(env.LISTS.idFromName(await nameOf(code))),
           limit: async () => (await env.LIST_LIMITER.limit({ key })).success,
-          takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key),
+          takeNew: (pass) => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, pass),
           limitNew: async () => (await env.LIST_NEW_LIMITER.limit({ key })).success,
         });
       } catch {

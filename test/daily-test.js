@@ -40,6 +40,7 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok((await api('GET', a.code, undefined, { trusted: false })).status === 403 && (await api('GET', a.code, undefined, { limit: async () => false })).status === 429 && (await api('POST', null, { s: [] }, { limitNew: async () => false })).status === 429, 'ด่านหน้า');
   const made = stores.size; ok((await api('POST', null, { s: [] }, { takeNew: async () => 'daily_limit' })).status === 429 && stores.size === made, 'เต็มโควตาวัน ไม่สร้างที่เก็บ');
   { let u = 1e12; const Q = new L.ListStore(mem(), () => u); eq([await Q.take('1.1.1.1', 2), await Q.take('1.1.1.1', 2), await Q.take('2.2.2.2', 2), await Q.take('3.3.3.3', 2)], ['ok', 'ip_daily', 'ok', 'daily_limit'], 'หนึ่ง IP ต่อวัน และเพดานรวม'); u += day; ok(await Q.take('1.1.1.1', 2) === 'ok', 'วันใหม่นับใหม่');
+    eq([await Q.take('1.1.1.1', 99), ...(await Promise.all([1, 2, 3, 4, 5, 6].map(() => Q.take('1.1.1.1', 99, true)))), await Q.take('2.2.2.2', 99), await Q.take('4.4.4.4', 7, true)], ['ip_daily', 'ok', 'ok', 'ok', 'ok', 'ok', 'ip_daily', 'ok', 'daily_limit'], 'สร้างด้วย Passkey นับแยกจากรหัส sync แต่อยู่ในเพดานรวม');
     const s = mem(), R = new L.ListStore(s, () => u); s.m.set('quota', { day: Math.floor(u / day), n: 5 }); // แถวรูปแบบเดิมที่ค้างอยู่บนเว็บจริงวันที่เปลี่ยน
     eq((await Promise.all([1, 2, 3].map(() => R.take('9.9.9.9')))).sort(), ['ip_daily', 'ip_daily', 'ok'], 'ยิงพร้อมกันจาก IP เดียวได้รหัสเดียว');
     const q = s.m.get('quota'); ok(q.n === 6 && q.ips.length === 1 && !JSON.stringify(q).includes('9.9.9.9') && s.m.alarm === (q.day + 1) * day, 'ไม่เก็บ IP ตรง ๆ และตั้งเวลาลบ');
@@ -48,6 +49,8 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok((await api('DELETE', a.code)).ok && (await api('GET', a.code)).status === 404, 'ลบแล้วหาย');
   { const s = mem(), G = new L.ListStore(s); await G.create(['A']); await G.wipe(); ok(s.m.size === 0 && s.m.alarm === null, 'ลบแล้วไม่เหลืออะไรในที่เก็บ'); }
   ok((await api('POST', a.code, { s: [] }, { takeNew: async () => 'ip_daily' })).status === 429, 'แนบรหัสเก่ามาไม่ข้ามด่าน IP');
+  { const seen = [], tk = { takeNew: async (p) => { seen.push(p); return 'ok'; } }; await api('POST', null, { s: [], p: 1 }, tk); await api('POST', null, { s: [] }, tk); await api('POST', null, { s: [], p: 'x' }, tk); eq(seen, [true, false, false], 'บอกเซิร์ฟเวอร์ว่าสร้างด้วย Passkey'); }
+  ok(/Passkey ได้วันละไม่เกิน 5 ครั้ง/.test(require('../tools/privacy-page.js').page({ email: 'a', brand: 'b' }).body) && L.MAX_NEW_PASS === 5, 'โควตา Passkey ตรงกับนโยบาย');
   // ── Passkey: เก็บแค่ก้อนที่ล็อกแล้ว ผูกกับรายการที่มีจริง ถอดหรือลบรายการแล้วใช้ไม่ได้ ──
   { let u = 1e12; const objs = new Map(), at = (k) => { if (!objs.has(k)) { const s = mem(), o = new L.ListStore(s, () => u); o.raw = s; objs.set(k, o); } return objs.get(k); }, D = { ...deps, at, open: async (k) => at(await L.nameOf(k)) };
     const ps = async (m, h, body, d = {}) => { const r = await L.handlePass(new Request('https://x/api/pass', { method: m, headers: h, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }), { ...D, ...d }); return { status: r.status, ...(await r.json()) }; };
