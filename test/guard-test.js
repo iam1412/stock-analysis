@@ -85,5 +85,5 @@ module.exports = { sql, ID, run: async ({ ok, eq }) => {
   // ── เบราว์เซอร์ ──
   { const mk = (ls) => { const x = { localStorage: ls, crypto: globalThis.crypto, Uint8Array }; vm.createContext(x); vm.runInContext(require('../tools/vote-id.js').JS, x); return x; }, m = new Map(), ls = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) }, a = mk(ls).vid();
     ok(/^[0-9a-f]{32}$/.test(a) && mk(ls).vid() === a, 'เลขสุ่มอยู่ต่อเมื่อเปิดหน้าใหม่'); const no = mk({ getItem: () => { throw 1; }, setItem: () => { throw 1; } }), b = no.vid(); ok(b === no.vid() && b !== a, 'เก็บไม่ได้ก็ยังใช้ได้ในหน้าเดียว');
-    const pv = require('../tools/privacy-page.js').page({ email: 'a', brand: 'b' }).body; ok(/ตัวกันการปั่นยอด/.test(pv) && /เลขสุ่มสำหรับโหวต/.test(pv) && /ใบโหวต/.test(pv), 'อยู่ในนโยบาย'); }
+    const pv = require('../tools/privacy-page.js').page({ email: 'a', brand: 'b' }).body; ok(/ตัวกันการปั่นยอด/.test(pv) && /เลขสุ่มสำหรับโหวต/.test(pv) && /ใบโหวต/.test(pv) && /ใบถูกใจและไม่ถูกใจเก็บไว้จนกว่าคุณจะยกเลิก/.test(pv), 'อยู่ในนโยบาย'); }
 } };
