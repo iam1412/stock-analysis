@@ -3,6 +3,23 @@
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), { pathToFileURL } = require('node:url'), { DatabaseSync } = require('node:sqlite');
 const sql = () => { const db = new DatabaseSync(':memory:'); let wrote = 0; return { exec: (q, ...p) => { const r = db.prepare(q).all(...p); if (/^\s*(INSERT|UPDATE|DELETE)/i.test(q)) wrote++; return { toArray: () => r.map((x) => ({ ...x })) }; }, get wrote() { return wrote; }, rows: (t) => db.prepare('SELECT * FROM ' + t).all().map((x) => ({ ...x })) }; };
 const ID = (c) => String(c).padStart(32, '0');
+const load = (n) => import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(__dirname, '../src/worker.js'), 'utf8').replace(/^import \{ DurableObject \} from 'cloudflare:workers';/m, 'class DurableObject { constructor(c, e) { this.ctx = c; this.env = e; } }').replace(/from '\.\/([\w-]+\.js)'/g, (m, f) => `from '${pathToFileURL(path.join(__dirname, '../src', f))}'`) + '\n//' + n));
+// Worker จริงทั้งไฟล์ กับที่เก็บ ไฟล์ และ Yahoo ปลอม
+async function routes({ ok, eq }) {
+  const W = await load('routes'), objs = new Map(), cache = new Map(), lim = new Map(), oldC = globalThis.caches, oldF = globalThis.fetch, yahoo = [];
+  const mem = () => { const m = new Map(); return { m, get: async (k) => structuredClone(m.get(k)), put: async (k, v) => void m.set(k, structuredClone(v)), delete: async (k) => m.delete(k), deleteAll: async () => m.clear(), setAlarm: async () => {}, deleteAlarm: async () => {} }; };
+  const limiter = (max) => ({ limit: async ({ key }) => { const n = (lim.get(key) || 0) + 1; lim.set(key, n); return { success: n <= max }; } }), files = { '/symbols.json': '{"PTT":"TH","AAPL":"US"}' }, always = { limit: async () => ({ success: true }) };
+  const env = { VAPID_KEY: '', ASSETS: { fetch: async (u) => { const f = files[new URL(u.url || u).pathname]; return f == null ? new Response('', { status: 404 }) : new Response(f); } }, COUNTERS: { idFromName: () => 0, get: () => ({ all: async () => ({}), getOne: async (s) => ({ symbol: s, count: 0, likes: 0, dislikes: 0 }) }) }, LISTS: { idFromName: (n) => n, get: (n) => { if (!objs.has(n)) objs.set(n, new W.Lists({ storage: mem() }, env)); return objs.get(n); } }, LIST_LIMITER: limiter(40), LIST_NEW_LIMITER: always, OHLC_LIMITER: limiter(20), HIST_LIMITER: limiter(20) };
+  const call = async (m, u, h = {}, body) => { const url = u[0] === '/' ? 'https://gaohoon.com' + u : u, r = await W.default.fetch(new Request(url, { method: m, headers: h, body }), env, { waitUntil: () => {} }), t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch { /* หน้าเว็บ */ } return { ...j, st: r.status, cc: r.headers.get('cache-control') }; };
+  globalThis.caches = { default: { match: async (r) => cache.get(r.url)?.clone(), put: async (r, x) => void cache.set(r.url, x) } }; globalThis.fetch = async (u) => { yahoo.push(String(u)); return new Response('{}', { status: 502 }); };
+  try {
+    const own = { Origin: 'https://gaohoon.com', 'User-Agent': 'Mozilla/5.0' };
+    // IPv6 หนึ่งบ้านนับเป็นหนึ่ง
+    let n = 0; for (let i = 0; i < 90; i++) { n += (await call('GET', '/api/views/PTT', { 'CF-Connecting-IP': '2001:db8:1:2::' + i.toString(16) })).st === 200; } ok(n === 60, `IPv6 ช่วงเดียวกันใช้เพดานร่วมกัน (${n})`);
+    lim.clear(); n = 0; for (let i = 0; i < 60; i++) n += (await call('GET', '/api/list', { ...own, 'x-list-token': '0'.repeat(16), 'CF-Connecting-IP': '2001:db8:1:3::' + i.toString(16) })).st === 404; ok(n === 40 && lim.size === 1, `รายการของฉันก็เช่นกัน (${n})`); lim.clear();
+    //NEXT
+  } finally { globalThis.caches = oldC; globalThis.fetch = oldF; }
+}
 module.exports = { sql, ID, run: async ({ ok, eq }) => {
   const G = await import('../src/guard.js'), V = await import('../src/voice.js'), DAY = 864e5; let t = Date.UTC(2027, 0, 15, 3); const now = () => t;
   // ── วิว ──
@@ -40,6 +57,7 @@ module.exports = { sql, ID, run: async ({ ok, eq }) => {
     r = await call('POST', '/api/vote/PTT?from=like&to=dislike', { id: 2, ip: '3.3.3.3' }); eq([r.likes, r.dislikes], [1, 1], 'อ้างว่าเคยไลก์เพื่อลบยอดคนอื่นไม่ได้');
     eq([(await call('POST', '/api/vote/PTT?to=like')).st, (await call('POST', '/api/vote/PTT?to=x', { id: 1 })).st], [400, 400], 'ไม่มีเลขสุ่มหรือค่าผิด'); r = await call('POST', '/api/vote/PTT?to=none', { id: 1 }); eq([r.likes, r.dislikes], [0, 1], 'ยกเลิกของตัวเอง');
     for (const i of [11, 12, 13, 14]) r = await call('POST', '/api/vote/PTT?to=like', { id: i, ip: '4.4.4.4' }); ok(r.st === 429 && (await call('GET', '/api/views/PTT')).likes === G.BALLOT_SYM, 'ปั่นไลก์จาก IP เดียวไม่ได้'); obj.alarm(); }
+  await routes({ ok, eq });
   // ── เบราว์เซอร์ ──
   { const mk = (ls) => { const x = { localStorage: ls, crypto: globalThis.crypto, Uint8Array }; vm.createContext(x); vm.runInContext(require('../tools/vote-id.js').JS, x); return x; }, m = new Map(), ls = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) }, a = mk(ls).vid();
     ok(/^[0-9a-f]{32}$/.test(a) && mk(ls).vid() === a, 'เลขสุ่มอยู่ต่อเมื่อเปิดหน้าใหม่'); const no = mk({ getItem: () => { throw 1; }, setItem: () => { throw 1; } }), b = no.vid(); ok(b === no.vid() && b !== a, 'เก็บไม่ได้ก็ยังใช้ได้ในหน้าเดียว');

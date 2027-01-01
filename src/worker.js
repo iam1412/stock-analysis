@@ -23,7 +23,7 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { toYahoo, transformChart, OHLC_CACHE_TTL } from './ohlc.js';
-import { ListStore, handleList, handlePass, nameOf } from './lists.js';
+import { ListStore, handleList, handlePass, nameOf, ipKey } from './lists.js';
 import { PushStore, handlePush } from './push.js';
 import { VoiceStore, handleVoice } from './voice.js';
 import { GuardStore, voteId } from './guard.js';
@@ -264,6 +264,8 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
+    // คีย์ของเพดานทุกด่าน = หนึ่งเครือข่าย (IPv6 ใช้ /64 เพราะบ้านเดียวเปลี่ยนเลขท้ายเองได้ไม่จำกัด)
+    const ip = ipKey(request.headers.get('CF-Connecting-IP'));
 
     // Google Search Console — ไฟล์ยืนยันความเป็นเจ้าของเว็บ ต้องเสิร์ฟที่ราก /<ชื่อไฟล์> ตรง ๆ
     //   (วางใน static/ ไม่ได้ เพราะจะไปอยู่ /static/... · วางใน dist ราก gate จะจับเป็น "รายงาน")
@@ -304,7 +306,7 @@ export default {
       if (hit) return hit;
 
       // cache miss เท่านั้นที่กินโควตา limiter — hit จาก edge ไม่ต้องผ่าน gate นี้
-      const { success } = await env.OHLC_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || '' });
+      const { success } = await env.OHLC_LIMITER.limit({ key: ip });
       if (!success) return json({ error: 'rate limited' }, { status: 429 });
 
       try {
@@ -341,7 +343,7 @@ export default {
       const cache = caches.default;
       const hit = await cache.match(cacheKey);
       if (hit) return hit;
-      const { success } = await env.HIST_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || '' });
+      const { success } = await env.HIST_LIMITER.limit({ key: ip });
       if (!success) return json({ error: 'rate limited' }, { status: 429 });
       try {
         const y = await fetch(histUrl(ticker, Math.floor(Date.now() / 1000)), { headers: { 'User-Agent': 'Mozilla/5.0 (stock-ai chart)' }, signal: AbortSignal.timeout(8000) });
@@ -357,7 +359,7 @@ export default {
     // /api/list — รายชื่อหุ้นของผู้ใช้ ซิงก์ด้วยรหัส (header x-list-token · ห้ามรับรหัสทาง URL)
     // /api/pass — รหัส sync ที่ล็อกด้วย Passkey (_template/my-pass.js)
     if (p === '/api/list' || p === '/api/pass') {
-      const key = request.headers.get('CF-Connecting-IP') || 'anon', at = (name) => env.LISTS.get(env.LISTS.idFromName(name));
+      const key = ip, at = (name) => env.LISTS.get(env.LISTS.idFromName(name));
       try {
         if (p === '/api/pass') return await handlePass(request, { json, at, trusted: countable(request, url), limit: async () => (await env.LIST_LIMITER.limit({ key })).success });
         return await handleList(request, {
@@ -374,7 +376,7 @@ export default {
 
     // /api/push — แจ้งเตือนเมื่อราคาปิดถึงที่ตั้งไว้ (src/push.js)
     if (p === '/api/push') {
-      const key = request.headers.get('CF-Connecting-IP') || 'anon', st = env.LISTS.get(env.LISTS.idFromName('push'));
+      const key = ip, st = env.LISTS.get(env.LISTS.idFromName('push'));
       try {
         return await handlePush(request, {
           json, jwk: pushKey(env), trusted: countable(request, url), takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, 'push'), store: { put: (d, w) => st.pushPut(d, w), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
@@ -390,7 +392,7 @@ export default {
 
     // ---- เสียงผู้อ่าน: โหวตราคา + ขอหุ้น (src/voice.js) ----
     if (p === '/api/ask' || p.startsWith('/api/price-vote/')) {
-      const ip = request.headers.get('CF-Connecting-IP') || 'anon', cacheKey = new Request(new URL('/api/ask', url).toString());
+      const cacheKey = new Request(new URL('/api/ask', url).toString());
       try {
         return await handleVoice(request, url, {
           json, store: stub, known: await knownSymbols(env, url), sym: (raw) => validSym(raw, env, url), trusted: countable(request, url), ip, budget: () => doBudget(ip),
@@ -414,7 +416,7 @@ export default {
       const hit = await cache.match(cacheKey);
       if (hit) return hit;
       // cache miss เท่านั้นที่กินโควตา — all() สแกนทั้งตาราง แพงกว่า getOne()
-      if (!doBudget(request.headers.get('CF-Connecting-IP') || 'anon')) return json({ error: 'rate_limited' }, { status: 429 });
+      if (!doBudget(ip)) return json({ error: 'rate_limited' }, { status: 429 });
       let map;
       try {
         map = await stub.all();
@@ -433,7 +435,6 @@ export default {
       const { sym, err } = await validSym(mv[1], env, url);
       if (err) return err;
       // rate limit (edge, per-colo) — ด่านกัน spam ก่อนใช้โควต้า DO; ความเป๊ะของยอดมาจาก DO แล้ว
-      const ip = request.headers.get('CF-Connecting-IP') || 'anon';
       // เพดานรวมทุกหุ้นมาก่อน (sync ไม่มี I/O) — คีย์ของ VOTE_LIMITER แยกรายหุ้น จึงกันการไล่ยิงทีละ symbol ไม่ได้
       if (!doBudget(ip)) return json({ error: 'rate_limited' }, { status: 429 });
       const { success } = await env.VOTE_LIMITER.limit({ key: `${ip}:${sym}` });
@@ -461,7 +462,6 @@ export default {
       const { sym, err } = await validSym(m[1], env, url);
       if (err) return err;
       // เพดานรวมทุกหุ้น ครอบทั้ง GET/POST — GET เดิมไม่มีด่านเลยแต่ก็เรียก getOne() ทุกครั้ง
-      const ip = request.headers.get('CF-Connecting-IP') || 'anon';
       if (!doBudget(ip)) return json({ error: 'rate_limited' }, { status: 429 });
       try {
         if (request.method === 'POST') {
