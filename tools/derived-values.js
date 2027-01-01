@@ -228,6 +228,14 @@ function readSummaryCell(html) {
 const signedPct = (v, dec) => { const s = Math.abs(v).toFixed(dec); return +s === 0 ? '0%' : (v < 0 ? '−' : '+') + s + '%'; };
 /** รูป MOS แบบเดียวกับ .big ของ header (เดิมอยู่ใน update-prices.js — ย้ายมาเป็นเจ้าของเดียว · cron ใช้เขียน .big) */
 const fmtMos = (mos) => signedPct(mos, Math.abs(mos) >= 2 ? 0 : 1);
+/** ข้อความ MOS (.big · ช่องสรุป · {{mos}}) — ใกล้ขอบ −10/10/20/30 ไม่ถึงครึ่งจุด พิมพ์ทศนิยม 1 ตำแหน่ง และไม่ปัดข้ามขอบ
+ *  (ADBE 19.987 เดิมพิมพ์ "+20%" คู่กับ "ยังไม่ถึง 20%" → "+19.9%") */
+function mosText(mos) {
+  const a = Math.abs(mos), edge = Math.round(a);
+  if (edge !== 10 && (mos < 0 || (edge !== 20 && edge !== 30))) return fmtMos(mos);
+  const s = a < edge ? Math.min(+a.toFixed(1), edge - 0.1).toFixed(1) : a.toFixed(1).replace(/\.0$/, '');
+  return (mos < 0 ? '−' : '+') + s + '%';
+}
 /** regex เดียวกับที่ cron ใช้ทั้ง need() และ replace ของ .big — ย้ายมาที่นี่แล้วให้ update-prices import (เจ้าของเดียว) */
 const MOS_BIG_RE = /<div class="big">\s*([+\-−–]?)\s*([\d.]+)\s*%\s*<\/div>/;
 /** อ่าน .big ตามที่พิมพ์ — num ไม่ปัดใหม่ · sign normalize เป็น +/− · null = ไม่มี .big หรืออ่านตัวเลขไม่ออก */
@@ -1204,7 +1212,7 @@ module.exports = {
   MCAP_LABEL, PS_LABEL, SCALES, scaleOf, parseAmount, parseShares, mcapCards, psCards, nearMcap,
   fmtLikeNum, cardRe, epsBasesOf, peCards, targetCells, basisFor, nearPE, patchDerived,
   // ช่องสรุป "ส่วนต่างจากราคา" — f17/f18 ของ field-manifest · W06/W26 + ตัวเขียน patchDerived#11 (ระยะ 1 ข้อ D/3)
-  SUMMARY_RE, readSummaryCell, signedPct, fmtMos, MOS_BIG_RE, readMosBig, SUMMARY_CANON_RE, summaryOpenTag, summaryPlan,
+  SUMMARY_RE, readSummaryCell, signedPct, fmtMos, mosText, MOS_BIG_RE, readMosBig, SUMMARY_CANON_RE, summaryOpenTag, summaryPlan,
   // หมวด 6 (ผลตอบแทนฉาก 3 ปี) — W17 + ตัวซ่อม
   TOL_RET_PP, TOL_RET_REL, TOL_PY_PP, SCN_TIGHT, SCN_VOTE_RATIO, CONV_PP,
   SCN_COL_OPEN, SCN_PERYEAR_AFTER, scenarioColumns, scenarioBlock, scenarioPlan, retTokens, retOff, pyOff, retWrite, retShown,

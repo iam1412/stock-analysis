@@ -70,7 +70,7 @@ const FLAGS = path.join(__dirname, '..', 'price-flags.json');
 //   นี้ให้ throw/ไม่ match เพื่อพิสูจน์ว่าทาง v2 ไม่เรียกมัน (patchReport คืนค่าก่อนถึงจุดใช้อยู่แล้ว แต่ destructure
 //   ตอนโหลดจะจับค่าเดิมไว้ตายตัว ทำให้การแทนภายหลังไม่มีผล — ดู task-12-brief.md "ข้อควรระวัง")
 const DV = require('./derived-values.js');
-const { patchDerived, fmtMos } = DV;
+const { patchDerived } = DV;
 const { findPriceDate, findRestatedDate, parenDateAfter, allDiscDates, renderThaiDate, THAI_MONTHS } = require('./price-date.js');
 const RV = require('./report-values.js');   // ระยะ 2: format/derive มาตรฐานอยู่ที่นี่ (เจ้าของเดียว) — cron ใช้ร่วมกับ build/gate
 const { mosBand, fmtPrice, annualChg, styledRD } = RV;
@@ -670,7 +670,7 @@ function patchReport(html, p) {
   // ★ regex + รูปตัวเลข = ของ derived-values.js (MOS_BIG_RE/fmtMos) เจ้าของเดียว — W06 และ patchDerived#11
   //   อ่านช่องนี้ด้วยความรู้ก้อนเดียวกัน ⇒ ย้ายสำเนาที่เคยฝังไว้ตรงนี้ออกไปแล้ว
   need(DV.MOS_BIG_RE, 'MOS .big');
-  const mosTxt = fmtMos(mos);
+  const mosTxt = DV.mosText(mos);
   out = out.replace(DV.MOS_BIG_RE, () => '<div class="big">' + mosTxt + '</div>');
 
   // --- ช่องสรุป "ส่วนต่างจากราคา" — ตัวเขียนอยู่ที่ patchDerived#11 (ระยะ 1 ข้อ D) ---

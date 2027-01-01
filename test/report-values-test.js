@@ -127,6 +127,11 @@ const rd = () => ({
   try { RV.renderValues('{{rd:px}}', r2, sm); } catch (e) { threw = e.message; }
   assert(/priceDate/.test(threw), 'priceDate ผิดรูป → renderValues throw: ' + threw);
 }
+// ── R9: ใกล้ขอบ 10/20/30 พิมพ์ทศนิยมและไม่ปัดข้ามขอบ ──
+{
+  const T = [[19.987, '+19.9%'], [19.6, '+19.6%'], [20, '+20%'], [20.02, '+20%'], [20.3, '+20.3%'], [9.7, '+9.7%'], [29.96, '+29.9%'], [-9.98, '−9.9%'], [-10.2, '−10.2%'], [-20.3, '−20%'], [15.4, '+15%'], [20.6, '+21%'], [-0.04, '0%']];
+  for (const [v, want] of T) assert(DV.mosText(v) === want && RV.mosBand(parseFloat(want.replace('−', '-'))) === RV.mosBand(v), `mosText(${v}) = ${want}: ${DV.mosText(v)}`);
+}
 // ── R12: ปัดก่อนแล้วค่อยใส่เครื่องหมาย — ไม่มี "−0.0%" (PHM ZM) ──
 {
   assert([-0.04, 0, 0.04].every((v) => DV.fmtMos(v) === '0%') && DV.fmtMos(-0.06) === '−0.1%' && DV.fmtMos(0.06) === '+0.1%' && DV.fmtMos(-12.4) === '−12%', 'fmtMos: ปัดแล้วเป็นศูนย์ = 0%');

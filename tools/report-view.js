@@ -105,11 +105,11 @@ function brief(li) {
 }
 // ctx = { r: { quote, metrics, deal, analysisDate }, zones: {m20, m30}, fin, more: { risks, riskHref, ranks } } → หน้าตาการ์ดอยู่ใน report-qa.js
 function summaryBox(html, { r, zones, fin, more, money }) {
-  const q = r.quote || {}, p = num(q.price), fv = num(q.fairValue), mos = num((r.metrics || {}).mos);
-  if (r.deal || p == null || !(fv > 0) || mos == null) return '';
+  const q = r.quote || {}, p = num(q.price), fv = num(q.fairValue), mos = (fv - p) / fv * 100; // ค่าไม่ปัด — metrics.mos ปัด 1 ตำแหน่ง ทำให้ 19.987 กลายเป็น 20
+  if (r.deal || p == null || !(fv > 0) || num((r.metrics || {}).mos) == null) return '';
   const open = OPEN.test(plain((/<div class="verdict">\s*<h2>([\s\S]*?)<\/h2>/.exec(html) || [])[1] || ''));
   const [cls, say] = open ? ['ok', 'มูลค่ายังสรุปไม่ได้ อ่านเหตุผลก่อนใช้ตัวเลขนี้'] : verdictOf(mos);
-  const shown = (/<div class="mos-verdict[^"]*">\s*<div class="big">([^<]+)</.exec(html) || [])[1] || minus(Math.round(mos)) + '%';
+  const shown = (/<div class="mos-verdict[^"]*">\s*<div class="big">([^<]+)</.exec(html) || [])[1] || DV.mosText(mos);
   return QA.summary(r, zones, {
     ...more, cls, say, open, mos: shown.trim(), fin: finFacts(fin), stale: staleTop(r, money),
     good: brief(firstLi(html, 'cat')), risk: brief(firstLi(html, 'risk')), // ข้อความที่ entity ยัง escape อยู่ ห้าม esc ซ้ำ
