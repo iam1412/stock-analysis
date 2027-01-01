@@ -96,6 +96,12 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   eq(A.GM.get().s.slice().sort(), ['AAPL', 'AOT', 'NVDA', 'PTT'], 'ไม่มีการแก้ไขหาย'); eq(B.GM.get().s, JSON.parse(JSON.stringify(A.GM.get().s)), 'สองเครื่องตรงกัน');
   A.net = false; A.GM.set('KBANK', true); ok(await go(A.GM.sync) === 'net' && A.GM.has('KBANK'), 'ออฟไลน์ยังเก็บ'); A.net = true;
   ok(await go(A.GM.sync) === 'ok' && await go(B.GM.sync) === 'ok' && B.GM.has('KBANK'), 'กลับมาออนไลน์แล้วส่งต่อ');
+  // เซิร์ฟเวอร์บันทึกแล้วแต่คำตอบหายกลางทาง: ที่ลบหรือเก็บกลับหลังจากนั้นต้องเป็นไปตามที่ผู้ใช้ทำ
+  { const D1 = device(), real = D1.fetch, lose = async () => { D1.fetch = async (u, o) => { await real(u, o); throw new Error('lost'); }; const s = await go(D1.GM.sync); D1.fetch = real; return s; }; D1.GM.set('PTT', true); D1.GM.set('AOT', true); await go(D1.GM.start);
+    D1.GM.set('NVDA', true); ok(await lose() === 'net', 'คำตอบหาย'); D1.GM.set('NVDA', false); await go(D1.GM.sync); eq(D1.GM.get().s, ['PTT', 'AOT'], 'หุ้นที่ลบแล้วไม่กลับมา');
+    D1.GM.set('NVDA', true); await lose(); D1.GM.set('NVDA', false); D1.net = false; await go(D1.GM.sync); D1.net = true; D1.GM.set('CPN', true); await go(D1.GM.sync); eq(D1.GM.get().s, ['PTT', 'AOT', 'CPN'], 'ซิงก์ไม่ได้อีกรอบก็ยังจำว่าลบ');
+    D1.GM.set('AOT', false); await lose(); D1.GM.set('AOT', true); await go(D1.GM.sync); eq(D1.GM.get().s.slice().sort(), ['AOT', 'CPN', 'PTT'], 'หุ้นที่เก็บกลับไม่หาย');
+    D1.net = false; D1.GM.set('KBANK', true); await go(D1.GM.sync); D1.net = true; await go(D1.GM.sync); const D2 = device(); await go(D2.GM.join, D1.GM.get().code); eq(D2.GM.get().s.slice().sort(), ['AOT', 'CPN', 'KBANK', 'PTT'], 'ส่งไม่ถึงเลยก็ส่งใหม่ครบ'); ok(!('t' in D1.GM.get()), 'ซิงก์เสร็จไม่เหลือรายการค้าง'); await go(D1.GM.wipe); }
   const many = device(); for (let i = 0; i < 198; i++) many.GM.set('S' + i, true); ok(await go(many.GM.join, code) === 'full' && !many.GM.get().code, 'รวมแล้วเกิน 200 ไม่เชื่อม');
   ok(await go(A.GM.wipe) === 'ok' && !A.GM.get().code && A.GM.has('PTT') && await go(B.GM.sync) === 'gone' && B.GM.has('PTT') && !B.GM.get().code, 'ลบบนเซิร์ฟเวอร์ รายการในเครื่องยังอยู่');
   ok(await go(B.GM.join, '12') === 'bad' && await go(B.GM.join, code) === 'none', 'รหัสผิด');

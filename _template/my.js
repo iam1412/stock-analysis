@@ -1,6 +1,6 @@
 // my.js — รายชื่อหุ้นของฉัน เก็บในเบราว์เซอร์ + ซิงก์ผ่าน /api/list เมื่อมีรหัส (src/lists.js)
 // ฝังในหน้ารายงาน /all/my และ /all/today · ES5 ล้วน ไม่มี dependency
-// ที่เก็บ: localStorage "my:v1" = { v, s: [ชื่อย่อ], code?, rev?, base?: [รายการตอนซิงก์ล่าสุด], old?: รหัสที่เลิกเชื่อมแต่ยังอยู่บนเซิร์ฟเวอร์ }
+// ที่เก็บ: localStorage "my:v1" = { v, s: [ชื่อย่อ], code?, rev?, base?: [รายการตอนซิงก์ล่าสุด], t?: [หุ้นที่ส่งไปว่าเพิ่มหรือลบแต่ยังไม่ได้คำตอบ], old?: รหัสที่เลิกเชื่อมแต่ยังอยู่บนเซิร์ฟเวอร์ }
 var GM = (function () {
   var GM, K = 'my:v1', E = /^[A-Z0-9.\-]{1,10}$/, MAX = 200, busy = 0, wait = [];
   function get() {
@@ -18,9 +18,10 @@ var GM = (function () {
     return put(d) ? 'ok' : 'blocked';
   }
   // รวมสามทาง: ของล่าสุดบนเซิร์ฟเวอร์ + สิ่งที่เครื่องนี้เพิ่ม − สิ่งที่เครื่องนี้ลบ (เทียบกับ base)
-  function merge(base, mine, theirs) {
-    var out = theirs.filter(function (x) { return base.indexOf(x) < 0 || mine.indexOf(x) >= 0; });
-    mine.forEach(function (x) { if (base.indexOf(x) < 0 && out.indexOf(x) < 0) out.push(x); });
+  // t = ที่เคยส่งแล้วคำตอบหาย เซิร์ฟเวอร์อาจบันทึกไปแล้ว → ยึดสิ่งที่เครื่องนี้มีตอนนี้
+  function merge(base, mine, theirs, t) {
+    t = t || []; var out = theirs.filter(function (x) { return (base.indexOf(x) < 0 && t.indexOf(x) < 0) || mine.indexOf(x) >= 0; });
+    mine.forEach(function (x) { if ((base.indexOf(x) < 0 || t.indexOf(x) >= 0) && out.indexOf(x) < 0) out.push(x); });
     return out;
   }
   function call(method, code, body) {
@@ -41,6 +42,7 @@ var GM = (function () {
       var d = get(), code = d.code; if (!code) return end('off'); if (n > 4) return end('net');
       var base = d.base || [], sent = d.s.slice(), px = function () { return P && P.dirty() && !P.big(); }, w = !(P && P.stale(code, d.rev)) && (!same(base, sent) || px());
       if (sent.length > MAX) return end('full');
+      if (w) { d.t = (d.t || []).concat(sent.filter(function (x) { return base.indexOf(x) < 0; }), base.filter(function (x) { return sent.indexOf(x) < 0; })).filter(function (x, i, a) { return a.indexOf(x) === i; }); put(d); }
       (w && px() ? P.seal(code) : Promise.resolve({})).then(function (z) {
         return call(w ? 'PUT' : 'GET', code, w ? { base: d.rev || 0, s: sent, x: z.x } : null).then(function (r) { r.c = z.c; return r; });
       }).then(function (r) {
@@ -50,7 +52,7 @@ var GM = (function () {
         if ((r.status !== 200 && r.status !== 409) || !Array.isArray(r.s)) return end('net');
         (P ? won ? P.sent(code, r.rev, r.c) : P.got(code, r.rev, r.x) : Promise.resolve(0)).then(function (k) {
           var now = get(); if (now.code !== code) return end('off'); if (!k) P = 0;
-          now.s = merge(won ? sent : base, now.s, r.s); now.base = r.s; now.rev = r.rev;
+          now.s = won ? merge(sent, now.s, r.s) : merge(base, now.s, r.s, now.t); delete now.t; now.base = r.s; now.rev = r.rev;
           if (!put(now)) return end('blocked');
           if (same(now.s, now.base) && !px()) end(P && P.big() ? 'xfull' : 'ok'); else step(n + 1, P);
         });
@@ -76,11 +78,11 @@ var GM = (function () {
     call('GET', code).then(function (r) {
       if (r.status === 404) return cb('none'); if (r.status === 429) return cb('busy'); if (r.status !== 200) return cb('net');
       var n = get(), s = merge([], n.s, r.s); if (s.length > MAX) return cb('full');
-      n.s = s; n.code = code; delete n.old; n.rev = r.rev; n.base = r.s; if (!put(n)) return cb('blocked'); sync(cb);
+      n.s = s; n.code = code; delete n.old; delete n.t; n.rev = r.rev; n.base = r.s; if (!put(n)) return cb('blocked'); sync(cb);
     }, function () { cb('net'); });
   }
   function forget() { var d = get(); delete d.old; put(d); }
-  function leave() { var d = get(); if (d.code) d.old = d.code; delete d.code; delete d.rev; delete d.base; put(d); }
+  function leave() { var d = get(); if (d.code) d.old = d.code; delete d.code; delete d.rev; delete d.base; delete d.t; put(d); }
   function wipe(cb) { var c = get().code; if (!c) return cb('off'); call('DELETE', c).then(function (r) { if (r.status !== 200) return cb('net'); leave(); forget(); cb('ok'); }, function () { cb('net'); }); }
   return GM = { KEY: K, get: get, has: has, set: set, merge: merge, sync: sync, start: start, join: join, leave: leave, forget: forget, wipe: wipe, clean: clean };
 })();
