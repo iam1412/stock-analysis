@@ -11,6 +11,7 @@ const path = require('path');
 const SP = require('./site-pages.js');
 const ART = require('./art.js');
 const PP = require('./price-prev.js');
+const PS = require('./price-sessions.js');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const MY = { href: '/all/my', label: 'หุ้นของฉัน' }, PORT = { href: '/all/port', label: 'พอร์ตของฉัน' }, TODAY = { href: '/all/today', label: 'วันนี้มีอะไรเปลี่ยน' };
 const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -34,13 +35,11 @@ const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
 /** แถวข้อมูลต่อหุ้นที่ทั้งสองหน้าใช้ร่วมกัน */
 function rows(reports, { prev, earn, est = [], today }) {
   const guess = new Set(est);   // วันคาดการณ์จาก TradingView
-  // วันก่อนหน้าของตลาด = วันที่หุ้นส่วนใหญ่ใช้ · หุ้นที่ราคาก่อนหน้าเป็นวันอื่นเทียบ "วันล่าสุด" ไม่ได้
-  const cnt = {}, mode = {}, mkt = (r) => ((r.metrics || {}).market === 'TH' ? 'TH' : 'US');
-  for (const r of reports) if (prev[r.symbol]) { const c = (cnt[mkt(r)] ||= {}), d = prev[r.symbol][0]; c[d] = (c[d] || 0) + 1; }
-  for (const k in cnt) mode[k] = Object.keys(cnt[k]).sort((a, b) => cnt[k][b] - cnt[k][a] || (a < b ? 1 : -1))[0];
+  // ราคาก่อนหน้าต้องเป็นของวันทำการก่อนหน้าจริงตามปฏิทินตลาด · รอบดึงราคาหายไปหนึ่งวัน = ไม่แสดง % เพราะเป็นการเปลี่ยนแปลงสองวัน
+  const day = {}, before = (mk, d) => (d ? (day[mk + d] ??= PS.previousSession(mk, d) || '') : '');
   return reports.map((r) => {
-    const q = r.quote || {}, m = r.metrics || {}, px = num(q.price), p = prev[r.symbol] && prev[r.symbol][0] === mode[mkt(r)] ? prev[r.symbol] : null, chg = PP.change(p, r.priceDate, px), e = earn[r.symbol];
-    return { s: r.symbol, n: SP.shortName(r.name, r.symbol), mk: m.market === 'TH' ? 'TH' : 'US', cur: q.currency, px, old: chg == null ? null : p[1], chg, date: r.priceDate || null, fv: r.deal ? null : num(q.fairValue), mos: r.deal ? null : num(m.mos), pe: m.pe > 0 ? m.pe : null, dy: num(m.dividendYield), earn: e && e >= today ? e : null, est: guess.has(r.symbol), updated: r.updated };
+    const q = r.quote || {}, m = r.metrics || {}, px = num(q.price), p = prev[r.symbol] && prev[r.symbol][0] === before(m.market === 'TH' ? 'TH' : 'US', r.priceDate) ? prev[r.symbol] : null, chg = PP.change(p, r.priceDate, px), e = earn[r.symbol];
+    return { s: r.symbol, n: SP.shortName(r.name, r.symbol), full: String(r.name || '').replace(` (${r.symbol})`, '').replace(/^วิเคราะห์หุ้น\s+/, '').trim().replace(r.symbol + ' — ', ''), mk: m.market === 'TH' ? 'TH' : 'US', cur: q.currency, px, old: chg == null ? null : p[1], chg, date: r.priceDate || null, fv: r.deal ? null : num(q.fairValue), mos: r.deal ? null : num(m.mos), pe: m.pe > 0 ? m.pe : null, dy: num(m.dividendYield), earn: e && e >= today ? e : null, est: guess.has(r.symbol), updated: r.updated };
   });
 }
 /** สรุปของวัน — เทียบเฉพาะหุ้นที่มีราคาของวันล่าสุดของตลาดนั้น */
@@ -61,7 +60,22 @@ function digest(xs, today) {
 const r4 = (v) => (v == null ? null : Number(v.toPrecision(6))), r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
 /** /data/my.json — c = ชื่อกลุ่มธุรกิจ g = ลำดับกลุ่มของหุ้น (catOf คืนชื่อกลุ่ม) · s = [ชื่อย่อ, ชื่อ, ตลาด, ราคา, เปลี่ยน%, มูลค่า, MOS, P/E, ปันผล, วันงบ, 1 = วันงบคาดการณ์] */
 const groups = (xs, catOf) => { const c = [], g = {}; for (const x of xs) { const t = catOf(x.s); if (!t) continue; let i = c.indexOf(t); if (i < 0) i = c.push(t) - 1; g[x.s] = i; } return { c, g }; };
-const myData = (xs, last, catOf) => ({ d: last, ...(catOf ? groups(xs, catOf) : {}), s: xs.slice().sort((a, b) => (a.s < b.s ? -1 : 1)).map((x) => [x.s, x.n, x.mk, r4(x.px), r2(x.chg), r4(x.fv), r2(x.mos), r2(x.pe), r2(x.dy), x.earn, ...(x.earn && x.est ? [1] : [])]) });
+// q = ราคาที่ใช้เทียบ "ราคาที่รอ" เมื่อราคาในรายงานไม่ใช่ราคาตลาดล่าสุด: [ราคาปิดที่เห็นจริง, วันที่] · 0 = ราคายังไม่ยืนยัน (สงสัยแตกหุ้นหรือข้อมูลเสีย) ไม่เตือน
+//   ราคาในรายงานถูกค้างไว้เมื่อขยับแรงหรือทำให้บทสรุปเปลี่ยน (price-flags.json) ถ้าเทียบกับราคาที่ค้าง ผู้ใช้จะพลาดวันที่ราคาวิ่งพอดี
+const SEEN = new Set(['drift-gt-10pct', 'drift-gt-15pct', 'mos-sign-flip', 'outside-gauge-range', 'patch-failed', 'patch-rejected']);
+const flags = () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'price-flags.json'), 'utf8')); } catch { return []; } };
+const observed = (xs, last, fl) => {
+  const by = new Map(fl.map((f) => [f.symbol, f])), q = {};
+  for (const x of xs) {
+    const f = by.get(x.s);
+    if (f) q[x.s] = SEEN.has(f.reason) && f.marketPrice > 0 ? [f.marketPrice, f.marketDate || last[x.mk]] : 0;
+    else if (x.px != null && x.date && x.date < last[x.mk]) q[x.s] = [r4(x.px), x.date];
+  }
+  return Object.keys(q).length ? { q } : {};
+};
+// nk = ชื่อเรียกอื่นของหุ้น (tools/search-words.json) · fn = ชื่อเต็มเมื่อยาวกว่าชื่อที่แสดง · ให้ช่องเพิ่มหุ้นเจอตัวเดียวกับแถบบน
+const NICK = require('./search-words.json').stocks, nicks = (xs) => { const nk = {}, fn = {}; for (const x of xs) { if (NICK[x.s]) nk[x.s] = NICK[x.s].join('|'); if (x.full && x.full !== x.n) fn[x.s] = x.full; } return { nk, fn }; };
+const myData = (xs, last, catOf, fl = []) => ({ d: last, ...nicks(xs), ...(catOf ? groups(xs, catOf) : {}), ...observed(xs, last, fl), s: xs.slice().sort((a, b) => (a.s < b.s ? -1 : 1)).map((x) => [x.s, x.n, x.mk, r4(x.px), r2(x.chg), r4(x.fv), r2(x.mos), r2(x.pe), r2(x.dy), x.earn, ...(x.earn && x.est ? [1] : [])]) });
 
 const pct = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
 const star = (s) => `<button type="button" class="mstar" data-my="${esc(s)}" aria-pressed="false" aria-label="เก็บ ${esc(s)} ไว้ในหุ้นของฉัน">☆</button>`;
@@ -107,6 +121,10 @@ ${TODAY_JS}</script>`,
   };
 }
 
+/** ที่ว่างระหว่างโหลด: สูงใกล้ของจริงตามจำนวนที่เก็บไว้ในเครื่อง ส่วนข้างล่างจึงไม่กระโดดเมื่อรายการขึ้น · est = โค้ดที่คืนความสูง (px) จาก s = รายชื่อหุ้น, x = my:x1, m = จอแคบ */
+const loading = (id, text, est) => `<div id="${id}" class="mload"><p>${text}</p></div>
+    <script>(function(){var j=function(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}},s=j('my:v1').s,x=j('my:x1'),m=window.innerWidth<=760,live=function(o){return Object.keys(o||{}).filter(function(k){return o[k]&&!o[k].del&&(!Array.isArray(o[k])||o[k].length>1)})};s=Array.isArray(s)?s:[];try{document.getElementById('${id}').style.minHeight=(function(){${est}})()+'px'}catch(e){}})()</script>`;
+
 // คำอธิบายรหัส sync: ขั้นตอน · เทียบสองแบบ (ข้อดี, ข้อควรระวัง) · เรื่องที่ควรรู้ — ข้อเท็จจริงต้องตรงกับ tools/privacy-page.js
 const SYNC_STEPS = [
   ['sync-key', 'สร้างด้วย Passkey', 'สแกนหน้า นิ้ว หรือใส่รหัสเครื่อง ไม่ต้องสมัครหรือจำรหัส'],
@@ -144,7 +162,8 @@ function myPage({ lessons = 0 } = {}) {
     <p id="mmsg" class="mmsg" role="status"></p>
     <div id="mjoin" class="mcard" hidden></div>
     <div id="mhot" hidden></div>
-    <div id="mlist"><p class="rnote">กำลังโหลดรายการ</p></div>
+    ${loading('mload', 'กำลังโหลดรายการ', MY_EST)}
+    <div id="mlist" hidden></div>
     <div id="mport" hidden></div>
     <div id="msince" hidden></div>
     <section class="gsec" id="plans" hidden></section>
@@ -164,9 +183,22 @@ function myPage({ lessons = 0 } = {}) {
     <script src="/${PASS_FILE}"></script>
     <script>${LIB}
 ${STAR_JS}
+${FIND_JS}
 ${MY_JS}</script>`,
   };
 }
+
+// ค้นหุ้นแบบเดียวกับแถบบนของเว็บ (tools/site-header.js) ใช้ใน /all/my และ /all/port
+const SEARCH = require('./site-header.js');
+const FIND_JS = `${SEARCH.FIND_JS}
+${String(SEARCH.rank)}
+function findIn(d,w){var k=d.nk||{},f=d.fn||{};return rank(d.s.map(function(x){return[x[0],f[x[0]]||x[1],k[x[0]],x]}),w,1e4).map(function(r){return r[3]})}
+function more8(n){return n>8?'<p>มีอีก '+(n-8)+' ตัว พิมพ์เพิ่มเพื่อให้เหลือน้อยลง</p>':''}
+// วาดใหม่โดยไม่เสียที่ของแป้นพิมพ์: กลับไปที่ปุ่มเดิม ถ้าแถวนั้นหายไปแล้วไปปุ่มแบบเดียวกันของแถวถัดไป
+function sig(x){return[].map.call(x.attributes,function(a){return/^(data-|href)/.test(a.name)?a.name+'='+a.value:''}).join()}
+function hold(ids,draw){var a=document.activeElement,box=ids.map(function(i){return document.getElementById(i)}).filter(function(b){return b&&b!==a&&b.contains(a)})[0],all=function(q){return[].slice.call(box.querySelectorAll(q))},key,row,at,kind;if(!box)return draw();
+key=sig(a);row=a.closest('tr,li');at=row?all('tr,li').indexOf(row):-1;kind=a.hasAttribute('data-p')?'[data-p="'+a.getAttribute('data-p')+'"]':[].map.call(a.attributes,function(x){return x.name}).filter(function(n){return/^data-/.test(n)}).map(function(n){return'['+n+']'})[0]||'a';draw();if(document.contains(a))return;
+var t=all('a,button').filter(function(x){return sig(x)===key})[0],rs=all('tr,li');if(!t&&at>=0&&rs.length){row=rs[Math.min(at,rs.length-1)];t=row.querySelector(kind)||row.querySelector('button,a')}t=t||all('button,a')[0];if(t)t.focus({preventScroll:true})}`;
 
 // ปุ่มดาวทุกที่ + ข้อความแจ้งผล
 const STAR_JS = `var MSG={full:'เก็บได้ไม่เกิน 200 ตัว ลบบางตัวก่อน',blocked:'เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล ลองปิดโหมดส่วนตัว',net:'ยังซิงก์ไม่ได้ตอนนี้ รายการในเครื่องนี้เก็บไว้แล้ว',busy:'ตอนนี้มีคำขอมากเกินไป รอสักครู่แล้วลองใหม่ รายการในเครื่องนี้ยังอยู่',gone:'รายการที่ซิงก์ไว้ถูกลบแล้ว รหัส sync และ Passkey เดิมใช้ไม่ได้ รายการในเครื่องนี้ยังอยู่',xfull:'ข้อมูลรวมกันเกินที่ซิงก์ได้ ลบโน้ตหรือรายการซื้อขายเก่าบางส่วนก่อน'};
@@ -187,23 +219,28 @@ b.hidden=!left&&!(all&&vis>lim);b.setAttribute('aria-expanded',!!all);b.textCont
 bs.forEach(function(b){b.addEventListener('click',function(){f=b.getAttribute('data-f');bs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});draw();say(f==='my'&&!GM.get().s.length?'ยังไม่มีหุ้นของฉัน กดดาวท้ายแถวเพื่อเก็บ':'')})});
 document.addEventListener('my',draw);draw();GM.sync(function(s){if(s==='ok')document.dispatchEvent(new Event('my'))})})();`;
 
+// วัดจากหน้าจริงที่ 390 และ 1366 px: หน้าว่าง · ต่อหนึ่งหุ้น · กล่องสรุปและหัวตาราง
+const MY_EST = `var n=s.length,h=live(x.h).length,o=live(x.i).filter(function(k){return x.i[k].n&&s.indexOf(k)>=0}).length;return !n&&!h?(m?216:140):(n?(m?342+183*n:210+90*n):0)+(h?(m?430+48*h:265+21*h):0)+o*(m?70:60)`;
 const MY_JS = `(function(){
 var P=window.GMPlus?GMPlus(GM):null,D=null,by={},sort='',up=false,fl='',SI,$=function(i){return document.getElementById(i)},E=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var MON=${JSON.stringify(MON)},day=function(d){var p=d.split('-');return +p[2]+' '+MON[p[1]-1]},norm=function(s){return s.toLowerCase().replace(/[\\s\\/.,()&'+–-]/g,'')};
+var MON=${JSON.stringify(MON)},day=function(d){var p=d.split('-');return +p[2]+' '+MON[p[1]-1]};
 var sg=function(v,d){return(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)+'%'},cl=function(v){return v>0?'up':v<0?'dn':''},mn=function(v,m){return v==null?'—':(m==='TH'?'฿':'$')+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 var today=function(){var n=new Date();return n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2)};
 var C=[['หุ้น',0],['ราคา',3],['เปลี่ยน',4],['มูลค่าเหมาะสม',5],['MOS',6],['P/E',7],['ปันผล',8],['งบถัดไป',9]];
 var IC=${JSON.stringify({ since: ART.icon('site', 'today', 56), hit: ART.icon('site', 'step-check', 56), port: ART.icon('tools', 'portfolio', 56) })};
 var X=function(s){return P?P.get(s):null},HT={lo:function(e,x){return'ลงถึง '+mn(e.lo,x[2])+' แล้ว'},hi:function(e,x){return'ขึ้นถึง '+mn(e.hi,x[2])+' แล้ว'},m:function(e){return'MOS ถึง '+e.m+'% แล้ว'}};
-var hit=function(x){return P?P.hits(X(x[0]),x[3],x[6]):[]},lk=function(s){return'<a href="/'+encodeURIComponent(s)+'"><b>'+E(s)+'</b></a>'};
+// ราคาที่ใช้เทียบราคาที่รอ (ตรงกับที่ใช้ส่งแจ้งเตือน) · null = ราคายังไม่ยืนยัน
+var qx=function(x){var q=D&&D.q&&D.q[x[0]];return q===0?null:q?q[0]:x[3]};
+var hit=function(x){return P?P.hits(X(x[0]),qx(x),x[6]):[]},lk=function(s){return'<a href="/'+encodeURIComponent(s)+'"><b>'+E(s)+'</b></a>'};
 // ใต้ชื่อหุ้น: ป้ายที่ถึงแล้ว ราคาที่ยังรอ ชุด และโน้ต
-function extra(x){if(!P||!x[2])return'';var e=X(x[0]),b='',hs=hit(x);if(e){b+=hs.map(function(k){return'<i class="hit">'+HT[k](e,x)+'</i>'}).join('');
-if(e.lo&&hs.indexOf('lo')<0&&x[3]!=null)b+='<i>รอลงถึง '+mn(e.lo,x[2])+' ต้องลงอีก '+((1-e.lo/x[3])*100).toFixed(1)+'%</i>';if(e.hi&&hs.indexOf('hi')<0&&x[3]!=null)b+='<i>รอขึ้นถึง '+mn(e.hi,x[2])+' ต้องขึ้นอีก '+((e.hi/x[3]-1)*100).toFixed(1)+'%</i>';if(e.m&&hs.indexOf('m')<0)b+='<i>รอ MOS '+e.m+'%</i>';
+function extra(x){if(!P)return'';var e=X(x[0]),np=e&&(e.lo||e.hi)&&qx(x)==null&&x[3]==null?'<i>ไม่มีราคาของหุ้นนี้ จึงเทียบกับราคาที่รอและแจ้งเตือนไม่ได้</i>':'';if(!x[2])return np&&'<div class="mx">'+np+'</div>';var b=np,hs=hit(x),p=qx(x);if(e){b+=hs.map(function(k){return'<i class="hit">'+HT[k](e,x)+'</i>'}).join('');
+if(e.lo&&hs.indexOf('lo')<0&&p!=null)b+='<i>รอลงถึง '+mn(e.lo,x[2])+' ต้องลงอีก '+((1-e.lo/p)*100).toFixed(1)+'%</i>';if(e.hi&&hs.indexOf('hi')<0&&p!=null)b+='<i>รอขึ้นถึง '+mn(e.hi,x[2])+' ต้องขึ้นอีก '+((e.hi/p-1)*100).toFixed(1)+'%</i>';if(e.m&&hs.indexOf('m')<0)b+='<i>รอ MOS '+e.m+'%</i>';
+if(e.lo||e.hi){if(x[3]!=null&&p==null)b+=(e.lo?'<i>รอลงถึง '+mn(e.lo,x[2])+'</i>':'')+(e.hi?'<i>รอขึ้นถึง '+mn(e.hi,x[2])+'</i>':'')+'<i>ราคากำลังตรวจสอบ</i>';else if(p!=null&&p!==x[3])b+='<i>ราคาปิดล่าสุด '+mn(p,x[2])+' รายงานยังใช้ราคาเดิม</i>'}
 if(N&&(e.lo||e.hi)&&N.on(x[0]))b+='<i>แจ้งเตือนเปิดอยู่</i>';b+=(e.l||[]).map(function(l){return'<i class="ls">'+E(l)+'</i>'}).join('')}
 return own(x)+'<div class="mx">'+b+'<span class="ma"><button type="button" data-ed="'+E(x[0])+'" aria-label="'+(e?'แก้':'ตั้ง')+'ราคาที่รอและโน้ตของ '+E(x[0])+'">'+(e?'แก้ไข':'+ ราคาที่รอ / โน้ต')+'</button>'+(Q&&!HS[x[0]]?'<a href="${PORT.href}#add='+encodeURIComponent(x[0])+'">+ ใส่ในพอร์ต</a>':'')+'</span></div>'+(e&&e.n?'<p class="mn">'+E(e.n)+(e.np?'<small>ราคาตอนจด '+mn(e.np,x[2])+(e.nd?' (ราคาปิด '+day(e.nd)+')':'')+'</small>':'')+'</p>':'')}
 // ตั้งแต่ครั้งก่อน: เรียกทุกครั้งที่วาด เพื่อจดหุ้นที่เพิ่งเก็บไว้เทียบครั้งหน้า (ในรอบเดียวกันสรุปไม่เปลี่ยน)
 function sinceBox(){var el=$('msince'),ho=$('mhot'),my=GM.get().s;el.hidden=ho.hidden=true;if(!P||!D||!my.length)return;SI=P.since(by);var hs=my.map(function(s){return by[s]}).filter(function(x){return x&&hit(x).length}),h='';
-if(hs.length)h+='<div class="mcard mnews hot">'+IC.hit+'<div><h2>ถึงจุดที่คุณรอ '+hs.length+' ตัว</h2><ul>'+hs.slice(0,8).map(function(x){var e=X(x[0]);return'<li>'+lk(x[0])+' '+hit(x).map(function(k){return HT[k](e,x)}).join(' และ')+' ราคาปิด '+mn(x[3],x[2])+'</li>'}).join('')+'</ul>'+(hs.length>8?'<p>ดูทั้งหมดได้ด้วยตัวกรอง "ถึงจุดที่รอ" ด้านล่าง</p>':'')+'</div></div>';
+if(hs.length)h+='<div class="mcard mnews hot">'+IC.hit+'<div><h2>ถึงจุดที่คุณรอ '+hs.length+' ตัว</h2><ul>'+hs.slice(0,8).map(function(x){var e=X(x[0]);return'<li>'+lk(x[0])+' '+hit(x).map(function(k){return HT[k](e,x)}).join(' และ')+' ราคาปิด '+mn(qx(x),x[2])+'</li>'}).join('')+'</ul>'+(hs.length>8?'<p>ดูทั้งหมดได้ด้วยตัวกรอง "ถึงจุดที่รอ" ด้านล่าง</p>':'')+'</div></div>';
 ho.hidden=!h;ho.innerHTML=h;var head='<div class="mcard mnews">'+IC.since+'<div><h2>ตั้งแต่คุณเข้ามาครั้งก่อน</h2>';if(!SI)return;
 var r=SI.rows.filter(function(x){return my.indexOf(x.s)>=0&&by[x.s]}),mv=r.filter(function(x){return Math.abs(x.pct)>=0.005}).sort(function(a,b){return Math.abs(b.pct)-Math.abs(a.pct)}),fv=r.filter(function(x){return x.fv}),t=today(),lim=new Date(Date.now()+${SOON}*864e5).toISOString().slice(0,10),er=my.map(function(s){return by[s]}).filter(function(x){return x&&x[9]&&x[9]>=t&&x[9]<=lim}).sort(function(a,b){return a[9]<b[9]?-1:1}),dt=new Date(SI.at),li=[];
 if(mv.length)li.push('<li><b>ราคาเปลี่ยนมากสุด</b> '+mv.slice(0,4).map(function(x){return lk(x.s)+' '+(x.odd?'ราคาเปลี่ยนผิดปกติ อาจมีการแตกหรือรวมหุ้น':'<span class="'+cl(x.pct)+'">'+sg(x.pct,1)+'</span>')}).join(' · ')+'</li>');
@@ -228,19 +265,22 @@ function bkn(){var f=JSON.parse(P.backup()),n=function(m){return Object.keys(f[m
 function learn(){var a=$('glearn'),n=P?bkn().l:0,t=+a.getAttribute('data-n');if(n)a.querySelector('small').textContent='อ่านแล้ว '+(t?Math.min(n,t)+' จาก '+t:n)+' บท'}
 function bks(){if(!P)return;var no=!bkn().all,m=$('mbs');$('mbk').disabled=no;$('mbk').classList.toggle('main',!no);if(no&&!m.textContent)m.textContent=NOBK;else if(!no&&m.textContent===NOBK)m.textContent=''}
 function plans(){bks();var el=$('plans'),a=P?P.plans().filter(function(p){return TL[p.t]}):[];el.hidden=!a.length;if(!a.length){el.innerHTML='';return}
-el.innerHTML='<h2>แผนที่เก็บไว้ '+a.length+' แผน</h2><ul class="mplan">'+a.map(function(p){var t=TL[p.t],b=function(k,l){return'<button type="button"'+(k==='del'?' class="rm"':'')+' data-pl="'+k+'" data-id="'+E(p.id)+'" aria-label="'+l+' '+E(p.n)+'">'+l+'</button>'};return'<li>'+t[1]+'<div><a href="/tools/'+p.t+E(p.q)+'"><b>'+E(p.n)+'</b></a>'+(p.r?'<p>'+E(p.r)+'</p>':'')+'<small>'+(p.n===t[0]?'':E(t[0])+' · ')+(p.d?'เก็บเมื่อ '+day(p.d)+' '+(+p.d.slice(0,4)+543):'')+'</small></div><div class="mx"><a class="go" href="/tools/'+p.t+E(p.q)+'" aria-label="เปิดแผน '+E(p.n)+'">เปิดแผน</a>'+b('name','เปลี่ยนชื่อ')+b('del','ลบ')+'</div></li>'}).join('')+'</ul><p class="rnote">ผลที่เห็นคือผลตอนกดเก็บ เปิดแผนแล้วเว็บจะคำนวณใหม่ด้วยข้อมูลล่าสุด</p>'}
+el.innerHTML='<h2>แผนที่เก็บไว้ '+a.length+' แผน</h2><ul class="mplan">'+a.map(function(p){var t=TL[p.t],b=function(k,l){return'<button type="button"'+(k==='del'?' class="rm"':'')+' data-pl="'+k+'" data-id="'+E(p.id)+'" aria-label="'+l+' '+E(p.n)+'">'+l+'</button>'};return'<li>'+t[1]+'<div><a href="/tools/'+p.t+E(p.q.replace('?','#'))+'"><b>'+E(p.n)+'</b></a>'+(p.r?'<p>'+E(p.r)+'</p>':'')+'<small>'+(p.n===t[0]?'':E(t[0])+' · ')+(p.d?'เก็บเมื่อ '+day(p.d)+' '+(+p.d.slice(0,4)+543):'')+'</small></div><div class="mx"><a class="go" href="/tools/'+p.t+E(p.q.replace('?','#'))+'" aria-label="เปิดแผน '+E(p.n)+'">เปิดแผน</a>'+b('name','เปลี่ยนชื่อ')+b('del','ลบ')+'</div></li>'}).join('')+'</ul><p class="rnote">ผลที่เห็นคือผลตอนกดเก็บ เปิดแผนแล้วเว็บจะคำนวณใหม่ด้วยข้อมูลล่าสุด</p>'}
 // แจ้งเตือนราคาปิดของเครื่องนี้ (_template/my-push.js)
 var N=P&&window.GMPush?GMPush(GM,P):null,nst='',IOS=${JSON.stringify([['ios-share', 'แตะปุ่มแชร์ใน Safari', 'ถ้าใช้ iPhone รุ่นใหม่ ปุ่มอาจอยู่ในเมนูจุดสามจุด'], ['ios-add', 'เลือก เพิ่มไปยังหน้าจอโฮม', 'ถ้ามีตัวเลือก เปิดเป็นเว็บแอป ให้เปิดไว้'], ['ios-open', 'เปิดกาวหุ้นจากไอคอนใหม่', 'ถ้ารายการว่าง ให้เข้าด้วย Passkey หรือรหัส sync แล้วเปิดแจ้งเตือนในหุ้นที่ต้องการ']].map(([ic, t, d]) => [ART.icon('site', ic, 64), t, d]))};
 function noti(t){var el=$('noti'),c=N?N.can():'no',a=N?N.list():[];if(t!=null)nst=t;el.hidden=!N||(!a.length&&(c!=='ios'||!GM.get().s.length));if(el.hidden){el.innerHTML='';if(t&&t!=='lost')say(t);nst='';return}
 var h='<h2>แจ้งเตือนราคาปิด</h2>';if(c==='ios')h+='<p>iPhone และ iPad รับแจ้งเตือนได้เมื่อเปิดจากไอคอนบนหน้าจอโฮม ทำครั้งเดียว 3 ขั้น</p><ol class="sstep">'+IOS.map(function(x,i){return'<li>'+x[0]+'<div><b><i>'+(i+1)+'</i>'+x[1]+'</b><span>'+x[2]+'</span></div></li>'}).join('')+'</ol>';
-else h+='<div class="mcard mbk">${ART.icon('site', 'noti-bell', 64)}<div><h3>'+(nst==='lost'?'เครื่องนี้หยุดรับแจ้งเตือนแล้ว':'เปิดอยู่ '+a.length+' ตัวในเครื่องนี้')+'</h3><p>'+a.slice(0,12).map(lk).join(' · ')+(a.length>12?' และอีก '+(a.length-12)+' ตัว':'')+'</p><p>ส่งราว 8 โมงเช้าเมื่อราคาปิดเพิ่งถึงที่คุณตั้งไว้ หลายตัวรวมเป็นข้อความเดียว และไม่ส่งซ้ำทุกวัน</p><p class="mrow">'+(nst==='lost'?'<button type="button" class="mbtn main" data-no="redo">เปิดใหม่</button>':'<button type="button" class="mbtn main" data-no="test">ลองส่งข้อความ</button>')+'<button type="button" class="mbtn red" data-no="stop">ปิดทั้งหมด</button></p><p id="nst" role="status">'+E(nst==='lost'?'':nst)+'</p></div></div>';el.innerHTML=h}
+else h+='<div class="mcard mbk">${ART.icon('site', 'noti-bell', 64)}<div><h3>'+(nst==='lost'?'เครื่องนี้หยุดรับแจ้งเตือนแล้ว':'เปิดอยู่ '+a.length+' ตัวในเครื่องนี้')+'</h3><p>'+a.slice(0,12).map(lk).join(' · ')+(a.length>12?' และอีก '+(a.length-12)+' ตัว':'')+'</p><p>ส่งช่วง 8 โมงเช้าถึงบ่ายโมงเมื่อราคาปิดเพิ่งถึงที่คุณตั้งไว้ หลายตัวรวมเป็นข้อความเดียว และไม่ส่งซ้ำทุกวัน</p><p class="mrow">'+(nst==='lost'?'<button type="button" class="mbtn main" data-no="redo">เปิดใหม่</button>':'<button type="button" class="mbtn main" data-no="test">ลองส่งข้อความ</button>')+'<button type="button" class="mbtn red" data-no="stop">ปิดทั้งหมด</button></p><p id="nst" role="status">'+E(nst==='lost'?'':nst)+'</p></div></div>';el.innerHTML=h}
 $('noti').addEventListener('click',function(e){var b=e.target.closest('[data-no]');if(!b)return;var k=b.getAttribute('data-no'),end=function(ok){return function(s){noti(s==='ok'?ok:s==='lost'?s:N.MSG[s]||N.MSG.net);if(s==='ok'&&k!=='test')list()}},on=function(t){b.disabled=true;$('nst').textContent=t};
 if(k==='test'){on('กำลังส่ง');N.test(end('ส่งแล้ว ข้อความควรขึ้นในไม่กี่วินาที ถ้าไม่เห็น ให้ดูว่าเครื่องปิดเสียงหรือปิดแจ้งเตือนของเบราว์เซอร์อยู่ไหม'))}
 if(k==='redo')N.ask(function(s){if(s!=='ok'){nst='lost';noti();$('nst').textContent=N.MSG[s]||N.MSG.no;return}on('กำลังเปิดใหม่');N.redo(end('เปิดแจ้งเตือนแล้ว'))});
 if(k==='stop'&&confirm('ปิดแจ้งเตือนทุกตัวในเครื่องนี้ใช่ไหม ราคาที่รอยังอยู่')){on('กำลังปิด');N.stop(end('ปิดแจ้งเตือนในเครื่องนี้แล้ว'))}});
 // ส่งรายการล่าสุดให้เซิร์ฟเวอร์เมื่อหุ้นหรือราคาที่รอเปลี่ยน · เครื่องหยุดรับ = บอกในกล่อง
 var nt;function ncheck(ms){if(!N)return;clearTimeout(nt);nt=setTimeout(function(){N.check(function(s){noti(s==='lost'?s:nst==='lost'?'':null)})},ms)}
-function list(){var my=GM.get().s,h='';plans();learn();noti();if(!D)return;portBox();sinceBox();
+// ของจริงพร้อมแล้ว เอาที่ว่างระหว่างโหลดออกพร้อมกันในเฟรมเดียว
+function show(){var w=$('mload');if(w){w.parentNode.removeChild(w);$('mlist').hidden=false}}
+function list(){hold(['mlist','mport','msince','mhot','plans','noti'],draw)}
+function draw(){var my=GM.get().s,h='';plans();learn();noti();if(!D)return;show();portBox();sinceBox();
 if(!my.length){$('mlist').innerHTML='<div class="mcard mhello"><b>ยังไม่มีหุ้นในรายการ</b><p>ค้นหาด้านบน หรือกดปุ่มเก็บในหน้ารายงานของหุ้นแต่ละตัว</p><p class="mtry">ลองเริ่มจาก '+['ANT','NVDA','PTT','ADVANC'].filter(function(s){return by[s]}).map(function(s){return'<button type="button" class="mbtn" data-add="'+s+'">'+s+'</button>'}).join(' ')+'</p></div>';return}
 var xs=my.map(function(s){return by[s]||[s,'ไม่มีรายงานนี้ในเว็บแล้ว','',null,null,null,null,null,null,null]}),t=today(),lim=new Date(Date.now()+${SOON}*864e5).toISOString().slice(0,10),n=function(f){return xs.filter(f).length};
 if(sort!==''){xs.sort(function(a,b){var p=a[sort],q=b[sort];if(p===q)return 0;if(p==null)return 1;if(q==null)return -1;return(p<q?-1:1)*(up?1:-1)})}else xs.reverse();
@@ -282,25 +322,26 @@ function push(){GM.sync(function(s){if(s!=='off')done(s)})}
 $('mlist').addEventListener('click',function(e){var q=e.target.closest('[data-fl]'),w=e.target.closest('[data-ed]');
 if(q){fl=q.getAttribute('data-fl');list();[].forEach.call(document.querySelectorAll('[data-fl]'),function(b){if(b.getAttribute('data-fl')===fl)b.focus()});return}
 if(w&&P){var z=w.getAttribute('data-ed'),y=by[z];P.edit(z,{name:y[1],mk:y[2],px:y[3],date:D.d[y[2]]},function(){say('บันทึก '+z+' แล้ว');document.dispatchEvent(new Event('my'));push()});return}
-var a=e.target.closest('[data-add]'),x=e.target.closest('[data-del]'),c=e.target.closest('[data-c]');if(a)add(a.getAttribute('data-add'));
+var a=e.target.closest('[data-add]'),x=e.target.closest('[data-del]'),c=e.target.closest('[data-c]');if(a){add(a.getAttribute('data-add'));row(a.getAttribute('data-add'))}
 if(x){var s=x.getAttribute('data-del');GM.set(s,false);say('เอา '+E(s)+' ออกแล้ว <button type="button" class="mbtn" data-undo="'+E(s)+'">เลิกทำ</button>',1);document.dispatchEvent(new Event('my'));push();ncheck(9e3)}
 if(c){var k=+c.getAttribute('data-c');if(sort===k)up=!up;else{sort=k;up=k===0||k===7||k===9}var hr=document.querySelector('.msort thead tr'),hx=hr.scrollLeft;list();document.querySelector('.msort thead tr').scrollLeft=hx;var hb=document.querySelector('.msort [data-c="'+k+'"]');hb.focus();hb.scrollIntoView({block:'nearest',inline:'nearest'})}});
-$('mmsg').addEventListener('click',function(e){var u=e.target.closest('[data-undo]');if(u)add(u.getAttribute('data-undo'))});
-function find(){var w=norm($('mq').value),my=GM.get().s,o=[];if(D&&w)D.s.forEach(function(x){var a=norm(x[0]),r=a===w?0:a.indexOf(w)===0?1:norm(x[1]).indexOf(w)>=0?2:9;if(r<9)o.push([r,x])});o.sort(function(a,b){return a[0]-b[0]});
-$('mhit').innerHTML=!w?'':o.length?o.slice(0,8).map(function(p){var x=p[1],on=my.indexOf(x[0])>=0;return'<button type="button" data-hit="'+x[0]+'"'+(on?' disabled':'')+'><b>'+x[0]+'</b> '+E(x[1])+'<i>'+(on?'เก็บแล้ว':'+ เก็บ')+'</i></button>'}).join(''):D?'<p>ไม่พบหุ้นนี้ในเว็บ ลองพิมพ์ชื่อย่อ หรือ <a href="/all/ask#q='+encodeURIComponent($('mq').value.trim().slice(0,12))+'">ขอให้เราวิเคราะห์</a></p>':''}
+$('mmsg').addEventListener('click',function(e){var u=e.target.closest('[data-undo]');if(u){var s=u.getAttribute('data-undo');add(s);row(s)}});
+function row(s){var b=$('mlist').querySelector('[data-del="'+s+'"]');if(b)b.focus()}
+function find(){var w=$('mq').value.trim(),my=GM.get().s,o=D&&w?findIn(D,w):[];
+$('mhit').innerHTML=!w?'':o.length?o.slice(0,8).map(function(x){var on=my.indexOf(x[0])>=0;return'<button type="button" data-hit="'+x[0]+'"'+(on?' disabled':'')+'><b>'+x[0]+'</b> '+E(x[1])+'<i>'+(on?'เก็บแล้ว':'+ เก็บ')+'</i></button>'}).join('')+more8(o.length):D?'<p>ไม่พบหุ้นนี้ในเว็บ ลองพิมพ์ชื่อย่อ หรือ <a href="/all/ask#q='+encodeURIComponent($('mq').value.trim().slice(0,12))+'">ขอให้เราวิเคราะห์</a></p>':''}
 $('mq').addEventListener('input',find);$('mq').addEventListener('keydown',function(e){if(e.key==='Enter'){var b=$('mhit').querySelector('button');if(!b)return;if(b.disabled)say(b.getAttribute('data-hit')+' อยู่ในรายการแล้ว');else b.click()}});
 $('mhit').addEventListener('click',function(e){var b=e.target.closest('[data-hit]');if(b){add(b.getAttribute('data-hit'));$('mq').value='';find();$('mq').focus()}});
 if(P)window.addEventListener('storage',function(e){if(e.key===P.KEY)list()});else $('backup').hidden=true;
 if(P){$('mbk').addEventListener('click',function(){var n=bkn();if(!n.all){bks();return}var a=document.createElement('a'),u=URL.createObjectURL(new Blob([P.backup()],{type:'application/json'}));a.href=u;a.download='gaohoon-my-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},9e3);$('mbs').textContent='สร้างไฟล์แล้ว มี'+([n.s?'หุ้น '+n.s+' ตัว':'',n.h?'รายการในพอร์ต '+n.h+' รายการ':'',n.w?'แผน '+n.w+' แผน':'',n.l?'บทเรียนที่อ่านแล้ว '+n.l+' บท':''].filter(Boolean).join(' ')||'ราคาที่รอและโน้ต')+' เก็บไว้ในที่ที่หาเจอ'});
 $('mrs').addEventListener('click',function(){$('mrf').click()});$('mrf').addEventListener('change',function(){var f=this.files[0],t=this;if(!f)return;var R=new FileReader(),no='เปิดไฟล์นี้ไม่ได้ เลือกไฟล์สำรองที่ดาวน์โหลดจากหน้านี้';if(f.size>1e6){$('mbs').textContent=no;t.value='';return}
 R.onload=function(){var r=P.restore(R.result);$('mbs').textContent=r.st==='ok'?'กู้คืนแล้ว เพิ่มหุ้น '+r.n+' ตัว และข้อมูลอื่น '+r.x+' รายการ ของเดิมในเครื่องนี้ยังอยู่':MSG[r.st]||no;t.value='';if(r.st==='ok'){document.dispatchEvent(new Event('my'));push()}};R.onerror=function(){$('mbs').textContent=no;t.value=''};R.readAsText(f)})}
-$('plans').addEventListener('click',function(e){var b=e.target.closest('[data-pl]');if(!b)return;var id=b.getAttribute('data-id'),p=P.plans().filter(function(x){return x.id===id})[0],ok=function(t){return function(){say(t);plans();push()}};if(!p)return;if(b.getAttribute('data-pl')==='name')P.plan({id:id},ok('เปลี่ยนชื่อแล้ว'));else if(confirm('ลบแผน "'+p.n+'" ใช่ไหม')){var r=P.put([['w',id,null]]);if(r==='ok')ok('ลบแผนแล้ว')();else say(MSG[r])}});
+$('plans').addEventListener('click',function(e){var b=e.target.closest('[data-pl]');if(!b)return;var id=b.getAttribute('data-id'),p=P.plans().filter(function(x){return x.id===id})[0],ok=function(t){return function(){say(t);hold(['plans'],plans);push()}};if(!p)return;if(b.getAttribute('data-pl')==='name')P.plan({id:id},ok('เปลี่ยนชื่อแล้ว'));else if(confirm('ลบแผน "'+p.n+'" ใช่ไหม')){var r=P.put([['w',id,null]]);if(r==='ok')ok('ลบแผนแล้ว')();else say(MSG[r])}});
 plans();if(location.hash==='#plans'&&!$('plans').hidden)$('plans').scrollIntoView();
 document.addEventListener('my',function(){list();if(D)find()});
 function ask(){var hash=/^#k=(.+)$/.exec(location.hash);if(!hash)return;history.replaceState(null,'',location.pathname);var code=GM.clean(hash[1]);
 if(!code)return box(ST.bad);if(code===GM.get().code)return box('เครื่องนี้ใช้รหัสนี้อยู่แล้ว');var had=GM.get(),j=$('mjoin');j.hidden=false;j.innerHTML='<b>เชื่อมเครื่องนี้กับรหัส '+fmt(code)+'</b><p>'+(had.s.length?'หุ้น '+had.s.length+' ตัวในเครื่องนี้จะถูกรวมเข้ากับรายการของรหัสนี้ คนที่มีรหัสจะเห็นด้วย ':'')+(had.code?'เครื่องนี้จะเลิกใช้รหัสเดิม ':'')+'กดเชื่อมเฉพาะเมื่อเป็นลิงก์ของคุณเอง</p><p class="mrow"><button type="button" class="mbtn main">เชื่อมเครื่องนี้</button><button type="button" class="mbtn">ไม่เชื่อม</button></p>';
 j.onclick=function(e){if(e.target.tagName!=='BUTTON')return;var yes=e.target.classList.contains('main');j.hidden=true;if(yes)GM.join(code,done)};j.scrollIntoView({block:'center'})}
-box();ask();keys();if(K)K.ready().then(function(y){if(y){pkOk=true;box($('mst').textContent)}});window.addEventListener('hashchange',ask);fetch('/data/my.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;d.s.forEach(function(x){by[x[0]]=x});list();find();ncheck(2500)}).catch(function(){$('mlist').innerHTML='<p class="rnote">โหลดข้อมูลหุ้นไม่ได้ รายการของคุณยังอยู่ ลองเปิดหน้านี้ใหม่</p>'});
+box();ask();keys();if(K)K.ready().then(function(y){if(y){pkOk=true;box($('mst').textContent)}});window.addEventListener('hashchange',ask);if(Q)Q.early(list);fetch('/data/my.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;d.s.forEach(function(x){by[x[0]]=x});if(P)P.coin(by);list();find();ncheck(2500)}).catch(function(){show();$('mlist').innerHTML='<p class="rnote">โหลดข้อมูลหุ้นไม่ได้ รายการของคุณยังอยู่ ลองเปิดหน้านี้ใหม่</p>'});
 var seen=0;function pull(){if(document.visibilityState==='visible'&&Date.now()-seen>15000&&GM.get().code){seen=Date.now();push()}}document.addEventListener('visibilitychange',pull);pull();
 })();`;
 
@@ -362,6 +403,8 @@ const CSS = `
   .mmsg{position:fixed;left:50%;bottom:20px;z-index:20;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 20px;border-radius:18px;background:#102545;box-shadow:var(--shadow-lg);font-size:14.5px;line-height:1.6;color:#fff}.mmsg .mbtn{margin-left:8px;min-height:40px;color:var(--ink)}.mmsg:empty{display:none}
   .mhit button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:44px;padding:9px 12px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:15px;text-align:left;color:var(--ink-2);cursor:pointer}
   .mhit button:first-child{margin-top:8px}.mhit b{color:var(--ink)}.mhit i{margin-left:auto;flex:none;font-style:normal;font-size:14px;color:#1557b0}.mhit button:hover{background:var(--bg)}.mhit button:disabled{opacity:.6;cursor:default}
+  .mhit button+p{margin:0;padding:10px 12px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .mload{box-sizing:border-box;margin-top:18px;padding:18px 22px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);color:var(--ink-2)}
   #msince[hidden]{display:none}.mnews{display:flex;gap:16px;margin-top:18px}.mnews img{flex:none}.mnews>div{flex:1;min-width:0}.mnews h2{margin:0;font-family:var(--display);font-size:18px;line-height:1.45;color:var(--ink)}.mnews p{margin-top:2px;max-width:none}.mnews ul{margin:8px 0 0;padding:0;list-style:none}.mnews li{padding:6px 0;border-top:1px solid var(--line)}.mnews.hot{background:#e9f6ee}.mnews.hot img{mix-blend-mode:multiply}.mnews.hot li{border-color:#cbe6d5}.mnews li a{text-decoration:none;display:inline-block;padding:3px 0}.mnews li a b{color:#1557b0}
   .mx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.ma{display:flex;flex-wrap:wrap;align-items:center;gap:8px}@media(max-width:700px){.mtab .mx{margin-bottom:8px}.mtab .ma{flex:1 0 100%}.ma .rm{margin-left:auto}}.mx i{padding:2px 10px;border-radius:99px;background:#eef3fb;font-size:13px;font-style:normal;line-height:1.6;color:#2b4468;overflow-wrap:anywhere}.mx .hit{background:#137333;color:#fff;font-weight:600}.mx .ls{background:#fff0c9;color:#5f4700}
   .mx button,.mx a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px 14px;border:0;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line-2);font:inherit;font-size:13.5px;font-weight:600;line-height:1.4;color:#1557b0;text-decoration:none;cursor:pointer}
@@ -390,10 +433,11 @@ function d(){var o=GM.has(S);b.className="vbtn svb"+(o?" on":"");b.setAttribute(
 // มีราคาที่รอหรือโน้ตอยู่แล้ว = ปุ่มบอกว่าแก้ (อ่านจากเครื่องนี้ ไม่ต้องโหลด my-plus.js)
 function lb(){var e;try{e=JSON.parse(localStorage.getItem("my:x1")).i[S]}catch(x){}var h=!!e&&!e.del;n.textContent=h?"แก้ราคารอ / โน้ต":"ตั้งราคารอ";n.setAttribute("aria-label",h?"แก้ราคารอ / โน้ต":"ตั้งราคารอและจดโน้ต")}
 function ed(){P=P||GMPlus(GM);P.edit(S,I,function(){n.textContent="บันทึกแล้ว";setTimeout(lb,2000);d();GM.sync(d)})}
-if(n)n.addEventListener("click",function(){if(window.GMPlus)return ed();n.disabled=true;var s=document.createElement("script");s.src="/${PLUS_FILE}";s.onload=function(){n.disabled=false;ed()};s.onerror=function(){n.disabled=false;s.remove();n.textContent="โหลดไม่ได้ ลองกดอีกครั้ง"};document.head.appendChild(s)});
+// โหลดพลาดสองครั้ง = เว็บอัปเดตแล้วแต่หน้านี้เปิดค้างไว้ ชื่อไฟล์เก่าไม่มีแล้ว ปุ่มจึงโหลดหน้าใหม่ให้
+var bad=0;if(n)n.addEventListener("click",function(){if(bad>1)return location.reload();if(window.GMPlus)return ed();n.disabled=true;var s=document.createElement("script");s.src="/${PLUS_FILE}";s.onload=function(){n.disabled=false;ed()};s.onerror=function(){n.disabled=false;s.remove();n.textContent=++bad>1?"หน้านี้เก่าแล้ว โหลดหน้าใหม่":"โหลดไม่ได้ ลองกดอีกครั้ง";n.setAttribute("aria-label",n.textContent)};document.head.appendChild(s)});
 // เลิกเก็บหุ้นที่เปิดแจ้งเตือนไว้ = บอกเซิร์ฟเวอร์ให้เลิกเตือนด้วย
 function off(){var x="";try{x=localStorage.getItem("my:n1")||""}catch(e){}if(GM.has(S)||x.indexOf('"'+S+'"')<0)return;var g=function(){P=P||GMPlus(GM);GMPush(GM,P).check(function(){})};if(window.GMPush)return g();var s=document.createElement("script");s.src="/${PLUS_FILE}";s.onload=g;document.head.appendChild(s)}
 b.addEventListener("click",function(){var r=GM.set(S,!GM.has(S));d();off();if(r!=="ok"){b.firstChild.textContent=r==="full"?"เต็ม 200 ตัวแล้ว":"เบราว์เซอร์ไม่ให้เก็บ";return}GM.sync(d)});
 window.addEventListener("storage",function(e){if(e.key===GM.KEY)d();if(n&&e.key==="my:x1")lb()});window.addEventListener("pageshow",function(){d();if(n)lb()});d();if(n)lb()})();</script>\n`;
 
-module.exports = { MY, TODAY, PORT, CSS, STAR_JS, MON, PORT_LIB, PORT_FILE, rows, digest, myData, todayPage, myPage, thDate, saveBtn, saveScript, LIB, PLUS, PLUS_FILE, SW, MANIFEST, PASS_LIB, PASS_FILE, KIT, KIT_FILE, SOON };
+module.exports = { MY, TODAY, PORT, CSS, STAR_JS, FIND_JS, loading, MON, PORT_LIB, PORT_FILE, rows, digest, myData, flags, todayPage, myPage, thDate, saveBtn, saveScript, LIB, PLUS, PLUS_FILE, SW, MANIFEST, PASS_LIB, PASS_FILE, KIT, KIT_FILE, SOON };

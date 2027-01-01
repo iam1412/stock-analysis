@@ -48,6 +48,16 @@ function latestClosed(market, now) {
   }
 }
 
+/** วันทำการก่อนหน้าของตลาด ก่อนวันที่ให้มา | null เมื่อไม่มีปฏิทินปีนั้น (หน้าเว็บไม่แสดง % ดีกว่าเทียบผิดวัน) (บริสุทธิ์) */
+function previousSession(market, date) {
+  for (let cursor = Date.parse(date) - 86400000; !isNaN(cursor); cursor -= 86400000) {
+    const day = new Date(cursor), iso = day.toISOString().slice(0, 10), holidays = MARKETS[market].holidays[iso.slice(0, 4)];
+    if (!holidays) return null;
+    if (day.getUTCDay() > 0 && day.getUTCDay() < 6 && !holidays.split(' ').includes(iso.slice(5))) return iso;
+  }
+  return null;
+}
+
 /** เดือนของแท่งราคา (Date UTC ที่อ่านปี/เดือนได้) — Yahoo ให้ gmtoffset ของ "วันนี้" ค่าเดียว แท่งรายเดือนที่ประทับเที่ยงคืนช่วงเวลาออมแสง
  *  จึงเลื่อนไป 23:00 ของเดือนก่อนในฤดูหนาว (669 กราฟ ธ.ค. 2569) · เผื่อ 2 ชม. ไม่ชนแท่งปิดตลาด 16:00 ของวันสิ้นเดือน (บริสุทธิ์) */
 const barMonth = (ts, gmtoffset) => new Date((ts + (gmtoffset || 0) + 7200) * 1000);
@@ -68,4 +78,4 @@ function historicalQuote(market, date, monthly, daily) {
     bars, historical: true };
 }
 
-module.exports = { marketOf, dateAt, latestClosed, historicalQuote, barMonth, calendarGap };
+module.exports = { marketOf, dateAt, latestClosed, previousSession, historicalQuote, barMonth, calendarGap };

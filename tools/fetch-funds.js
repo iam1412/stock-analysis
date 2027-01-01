@@ -15,6 +15,7 @@
 const fs = require('node:fs'), path = require('node:path');
 const ROOT = path.join(__dirname, '..'), FUNDS = path.join(ROOT, 'funds.json'), NAV = path.join(ROOT, 'funds-nav.json');
 const API = 'https://api.sec.or.th/v2/fund/', GAP = 110, WORKERS = 6, KEEP = 0.9;
+const PS = require('./price-sessions.js'), CARRY = 30, OLD_SESSIONS = 5;
 const TYPES = ['RMF', 'TESG', 'TESGX'];
 // กองหุ้นต่างประเทศที่คนทั่วไปซื้อได้: DIV จ่ายปันผล · RED ขายคืนอัตโนมัติ · HD ชื่อกองหรือกองหลักเน้นหุ้นปันผล แต่หน่วยนี้ไม่จ่ายปันผล (docs/funds.md)
 // EQ = กองหุ้นทั่วไปที่ไม่เข้าสามแบบนั้น · กองหุ้นไทยและกองหุ้นนอกที่ไม่มีหน่วยจ่ายเงิน เก็บเฉพาะกองที่ผ่าน wanted()
@@ -134,13 +135,26 @@ function navOf(rows, classes) {
   for (const c of classes) { const r = rows.filter((x) => x.fund_class_name === c && x.last_val > 0).sort((a, b) => (a.nav_date < b.nav_date ? 1 : -1))[0]; if (r) out[c] = [r.nav_date, r.last_val, r.net_asset > 0 ? Math.round(r.net_asset) : null]; }
   return out;
 }
-/** ไม่ให้ข้อมูลที่หายไปมากทับชุดเดิม · คืนข้อความเมื่อไม่ผ่าน */
-function guard(next, prev, navs) {
+/** หน่วยที่รอบนี้ไม่มีราคา ใช้ราคาเดิมพร้อมวันที่เดิม (ไม่เกิน CARRY วัน) · หน้าเว็บแสดงวันที่ของราคาเสมอ · wanted = { รหัสกอง: [ชื่อหน่วย] } (บริสุทธิ์) */
+function carry(navs, old, wanted, today) {
+  const from = new Date(Date.parse(today) - CARRY * 864e5).toISOString().slice(0, 10), out = { ...navs };
+  for (const id of Object.keys(wanted)) for (const c of wanted[id]) { const o = ((old || {})[id] || {})[c]; if (o && o[0] >= from && !(out[id] || {})[c]) out[id] = { ...out[id], [c]: o }; }
+  return out;
+}
+/** วันกลางของราคาเก่ากว่า OLD_SESSIONS วันทำการ = ต้นทางค้าง → ข้อความ | null (บริสุทธิ์) */
+function stale(navs, today) {
+  const ds = Object.values(navs).flatMap((n) => Object.values(n).map((x) => x[0])).sort(), mid = ds[ds.length >> 1];
+  let limit = today; for (let i = 0; i < OLD_SESSIONS && limit; i++) limit = PS.previousSession('TH', limit);
+  return mid && limit && mid < limit ? `median nav date ${mid} is older than ${OLD_SESSIONS} trading days` : null;
+}
+/** ไม่ให้ข้อมูลที่หายไปมากทับชุดเดิม · navs = ราคาที่ดึงได้จริงรอบนี้ ก่อนเติมของเดิม · คืนข้อความเมื่อไม่ผ่าน */
+function guard(next, prev, navs, today) {
   const n = next.length, out = [], share = (f) => next.filter(f).length / (n || 1);
   if (prev && n < prev.length * KEEP) out.push(`funds ${prev.length} -> ${n}`);
   if (share((f) => f.cls.some((c) => Object.keys(c.perf.f).length)) < KEEP) out.push('too few funds with returns');
   if (share((f) => f.cls.some((c) => c.fee.total)) < KEEP) out.push('too few funds with fees');
   if (navs && Object.keys(navs).length < n * KEEP) out.push(`nav for ${Object.keys(navs).length} of ${n} funds`);
+  const old = navs && today && stale(navs, today); if (old) out.push(old);
   if (new Set(next.map((f) => f.s)).size !== n || next.some((f) => !f.s)) out.push('duplicate or empty address');
   return out;
 }
@@ -178,10 +192,10 @@ const day = (ago) => new Date(Date.now() + 7 * 36e5 - ago * 864e5).toISOString()
 
 async function main() {
   const key = process.env.SEC_OPEN_DATA_KEY; if (!key) throw new Error('SEC_OPEN_DATA_KEY is not set');
-  const api = client(key), prev = fs.existsSync(FUNDS) ? JSON.parse(fs.readFileSync(FUNDS, 'utf8')) : null, navs = {}, onlyNav = process.argv.includes('--nav');
-  const pullNav = async (id, classes) => { const n = navOf(await api.all(`daily-info/nav?proj_id=${id}&start_nav_date=${day(14)}&end_nav_date=${day(0)}`), classes); if (Object.keys(n).length) navs[id] = n; };
-  let next = prev, jepq = null;
-  if (onlyNav) { if (!prev) throw new Error('funds.json is missing'); await pool(prev, (f) => pullNav(f.id, f.cls.map((c) => c.c))); }
+  const api = client(key), prev = fs.existsSync(FUNDS) ? JSON.parse(fs.readFileSync(FUNDS, 'utf8')) : null, oldNavs = fs.existsSync(NAV) ? JSON.parse(fs.readFileSync(NAV, 'utf8')) : {}, got = {}, onlyNav = process.argv.includes('--nav');
+  const pullNav = async (id, classes) => { const n = navOf(await api.all(`daily-info/nav?proj_id=${id}&start_nav_date=${day(14)}&end_nav_date=${day(0)}`), classes); if (Object.keys(n).length) got[id] = n; };
+  let navs = got, next = prev, jepq = null;
+  if (onlyNav) { if (!prev) throw new Error('funds.json is missing'); await pool(prev, (f) => pullNav(f.id, f.cls.map((c) => c.c))); navs = carry(got, oldNavs, Object.fromEntries(prev.map((f) => [f.id, f.cls.map((c) => c.c)])), day(0)); }
   else {
     const [specs, profs, divAll, paid] = await Promise.all([api.all('general-info/specifications'), api.all('general-info/profiles?fund_status=Registered'), api.all(FACT.div), api.all('daily-info/dividend-history?')]);
     const by = (rows) => { const m = new Map(); for (const r of rows) (m.get(r.proj_id) || m.set(r.proj_id, []).get(r.proj_id)).push(r); return m; };
@@ -189,6 +203,7 @@ async function main() {
     const had = new Set((prev || []).map((f) => f.id)), kinds = new Map([...P].map(([id, qs]) => [id, kindsOf(qs, (c) => code(id, c), (c) => newest((V.get(id) || []).filter((r) => r.fund_class_name === c))[0])]).filter(([, k]) => Object.keys(k).length));
     // ราคาก่อน (1 คำขอต่อกอง) แล้วดึงเอกสารเฉพาะกองที่ใหญ่พอ · กองอายุไม่ถึงปียังไม่มีผลตอบแทน 1 ปี
     await pool([...kinds.keys()], (id) => pullNav(id, Object.keys(kinds.get(id))));
+    navs = carry(got, oldNavs, Object.fromEntries([...kinds].map(([id, k]) => [id, Object.keys(k)])), day(0));
     const ids = [...kinds.keys()].filter((id) => { const q = P.get(id)[0]; return isAlways(Object.values(kinds.get(id)), AT[q.invest_country_flag]) || (sizeOk(navs[id], had.has(id)) && String(q.regis_date) < day(365)); }), ym = (ago) => day(ago).slice(0, 7).replace('-', ''), raw = {};
     const jobs = ids.flatMap((id) => { raw[id] = { paid, to: day(0) }; return Object.entries({ ...FACT, port: `outstanding/portfolio?start_period=${ym(200)}&end_period=${ym(0)}` }).map(([k, p]) => [id, k, p]); });
     await pool(jobs, async ([id, k, p]) => { raw[id][k] = await api.all(`${p}${p.endsWith('?') ? '' : '&'}proj_id=${id}`); });
@@ -199,10 +214,10 @@ async function main() {
     await pool([...new Set(feeders.map((q) => q.proj_id))], async (id) => { fees.push(...await api.all(`${FACT.fees}&proj_id=${id}`)); divs.push(...await api.all(`${FACT.div}&proj_id=${id}`)); });
     jepq = { ...JSON.parse(fs.readFileSync(JEPQ, 'utf8')), funds: jepqOf(feeders, fees, divs) };
   }
-  const bad = guard(next, onlyNav ? null : prev, navs); if (jepq && jepq.funds.length < JSON.parse(fs.readFileSync(JEPQ, 'utf8')).funds.length * KEEP) bad.push(`jepq funds dropped to ${jepq.funds.length}`); if (bad.length) throw new Error('not saved: ' + bad.join('; '));
+  const fresh = Object.fromEntries(next.filter((f) => got[f.id]).map((f) => [f.id, got[f.id]])), bad = guard(next, onlyNav ? null : prev, fresh, day(0)); if (jepq && jepq.funds.length < JSON.parse(fs.readFileSync(JEPQ, 'utf8')).funds.length * KEEP) bad.push(`jepq funds dropped to ${jepq.funds.length}`); if (bad.length) throw new Error('not saved: ' + bad.join('; '));
   if (!onlyNav) { fs.writeFileSync(FUNDS, dump(next)); fs.writeFileSync(JEPQ, dumpJepq(jepq)); }
   fs.writeFileSync(NAV, dumpNav(navs));
-  console.log(`funds ${next.length} · nav ${Object.keys(navs).length} · calls ${api.st.calls} · limited ${api.st.limited}`);
+  console.log(`funds ${next.length} · nav ${Object.keys(navs).length} (fetched ${Object.keys(fresh).length}) · calls ${api.st.calls} · limited ${api.st.limited}`);
 }
-module.exports = { payoutOf, kindsOf, wanted, keep, sizeOk, paidOf, opened, PAYOUT, jepqOf, dumpJepq, compact, navOf, guard, dump, dumpNav, client, slugOf, amcOf, num, text, TYPES };
+module.exports = { payoutOf, kindsOf, wanted, keep, sizeOk, paidOf, opened, PAYOUT, jepqOf, dumpJepq, compact, navOf, carry, guard, dump, dumpNav, client, slugOf, amcOf, num, text, TYPES };
 if (require.main === module) main().catch((e) => { console.error('fetch-funds: ' + e.message); process.exit(1); });

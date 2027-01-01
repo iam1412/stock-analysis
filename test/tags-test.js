@@ -147,6 +147,16 @@ ok(T.filterQueryString('?utm_source=x&tag=ai-datacenter&market=TH', '', 'TH') ==
 ok(T.filterQueryString('?utm_source=x&tag=ai-datacenter&market=TH', 'ai-datacenter', 'all') === '?utm_source=x&tag=ai-datacenter',
    'filterQueryString: ล้าง market ตัวเดียว (กลับเป็น all) → เหลือ utm_source + tag เดิม');
 
+// B8: ประเภท การเรียง เลขหน้า และรูปแบบ อยู่ในลิงก์ และอ่านกลับได้ค่าเดิม
+{
+  const more = { kind: 'value', sort: 'mos-pe', page: '3', view: 'table' }, s = T.filterQueryString('?utm_source=x', 'ai-datacenter', 'TH', more), f = T.readFilters(s, {});
+  ok(s === '?utm_source=x&tag=ai-datacenter&market=TH&kind=value&sort=mos-pe&page=3&view=table', 'filterQueryString: เก็บตัวกรองครบ', s);
+  ok(JSON.stringify(f) === '{"tag":"ai-datacenter","market":"TH","kind":"value","order":"composite","selected":["mos","pe"],"page":3,"view":"table"}', 'readFilters: อ่านกลับได้ค่าเดิม');
+  ok(T.filterQueryString(s, '', 'all', { kind: '', sort: '', page: '', view: '' }) === '?utm_source=x' && T.filterQueryString('?page=2', '', 'all') === '?page=2', 'filterQueryString: ค่าเริ่มต้นไม่อยู่ในลิงก์ · ไม่ส่ง more = ไม่แตะ');
+  const bad = T.readFilters('?tag=<x>&market=JP&kind=hot&sort=evil-mos-mos&page=-1&view=x', {});
+  ok(bad.tag === '' && bad.market === 'all' && bad.kind === '' && bad.selected.join() === 'mos' && bad.page === 1 && bad.view === '' && T.readFilters('?tag=old', { old: 'new' }).tag === 'new' && T.readFilters('?sort=likes').order === 'likes', 'readFilters: ทิ้งค่าแปลกปลอม · ลิงก์ธีมเก่ายังใช้ได้');
+  ok(!/const |let |=>|`|\.\.\./.test(String(T.readFilters)), 'readFilters ES5-purity');
+}
 // ★ ES5-purity — เช็คว่า source text ของ filterQueryString ยังฝังลงสคริปต์เบราว์เซอร์ได้ปลอดภัย (เหมือน matchTagQuery)
 const fqsSrc = String(T.filterQueryString);
 ok(fqsSrc.indexOf('const ') === -1, 'filterQueryString ES5-purity: ไม่มี "const "');

@@ -108,19 +108,21 @@ function paidCard(f) {
 // ปุ่มเอกสารเป็นลิงก์นอกเว็บ: สร้างด้วย JS ตามกติกาของเว็บ (check-site) · เปิดเฉพาะ https
 const PDF_JS = `<script>(function(){[].forEach.call(document.querySelectorAll('[data-pdf]'),function(e){var u=e.getAttribute('data-pdf');if(!/^https:\\/\\//.test(u))return;var a=document.createElement('a');a.className='fbtn';a.href=u;a.target='_blank';a.rel='noopener nofollow';a.textContent=e.getAttribute('data-t');e.replaceWith(a)})})();</script>`;
 
+// วันของข้อมูลล่าสุดที่หน้านั้นแสดง (ราคาต่อหน่วย หนังสือชี้ชวน พอร์ต) → lastmod ใน sitemap · ไม่มีวันที่ = '' ไม่ใช้วันที่ build
+const dataDate = (fs) => fs.flatMap((f) => [f.fact, (f.port || {}).at, ...f.cls.flatMap((c) => [c.at, (c.nav || [])[0]])]).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d || '')).sort().pop() || '';
 function fundPage(f, ctx) {
   const c = f.main, many = f.cls.length > 1, one = c.perf.f['1y'], kind = (abroad(f) ? 'หุ้นต่างประเทศ ' : '') + kinds(f).join(' / '), fact = c.at || f.fact;
   const said = [has(one) && `ผลตอบแทน 1 ปี ${pct(one, true)}`, has(total(c)) && `ค่าใช้จ่ายรวม ${pct(total(c))} ต่อปี`, f.risk && `ความเสี่ยงระดับ ${f.risk} จาก 8`].filter(Boolean);
   const boxes = [
     ['ราคาต่อหน่วยล่าสุด', c.nav ? c.nav[1].toFixed(4) : NONE, c.nav ? `บาท · ${thDate(c.nav[0])}` : ''],
-    ['ค่าใช้จ่ายรวมที่เก็บจริง', pct(total(c)), 'ต่อปี หักจากราคาต่อหน่วยแล้ว'],
+    ['ค่าใช้จ่ายรวมที่เก็บจริง', pct(total(c)), has(total(c)) ? 'ต่อปี หักจากราคาต่อหน่วยแล้ว' : ''],
     ['ระดับความเสี่ยง', f.risk ? `${f.risk} <small>จาก 8</small>` : NONE, f.risk ? `<span class="frisk" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<i${i === f.risk ? ' class="on"' : ''}>${i}</i>`).join('')}</span>` : ''],
     ['ผลตอบแทน 1 ปี', ret(one), has(c.perf.b['1y']) ? `ตัวชี้วัด ${pct(c.perf.b['1y'], true)}` : fact ? `ณ ${thDate(fact)}` : ''],
   ];
   const near = ctx.near(f);
   const info = [['บริษัทจัดการ', f.amc && 'บลจ. ' + esc(f.amc)], ['ขนาดกองทุน', has(f.size) && big(f.size)], ['ตั้งกองเมื่อ', f.since && thDate(f.since)], ['กองทุนหลัก', f.master && esc(f.master) + (f.mc ? ` (${esc(f.mc)})` : '')], ['ซื้อขั้นต่ำ', c.min && has(c.min[0]) && `${c.min[0].toLocaleString('en-US')} ${c.min[1] === 'THB' || !c.min[1] ? 'บาท' : esc(c.min[1])}`], ['จ่ายปันผล', c.div == null ? null : c.div ? 'จ่าย' : 'ไม่จ่าย']].filter(([, v]) => v);
   return {
-    href: f.href, label: f.a, h1: f.a, title: `${f.a} ผลตอบแทน ค่าธรรมเนียม ความเสี่ยง`, type: 'WebPage', style: CSS, share: shareOf(f), ...(taxed(f) || abroad(f) ? ART.headIcon('fund', KIND[f.t[0]]) : iconOf(listOf(f))), parents: listOf(f).slug ? [HUB, { href: listOf(f).href, label: listOf(f).label }] : [HUB],
+    href: f.href, date: dataDate([f]), label: f.a, h1: f.a, title: `${f.a} ผลตอบแทน ค่าธรรมเนียม ความเสี่ยง`, type: 'WebPage', style: CSS, share: shareOf(f), ...(taxed(f) || abroad(f) ? ART.headIcon('fund', KIND[f.t[0]]) : iconOf(listOf(f))), parents: listOf(f).slug ? [HUB, { href: listOf(f).href, label: listOf(f).label }] : [HUB],
     desc: clip(`${f.a} กองทุน ${kind}${f.amc ? ' ของ บลจ. ' + f.amc : ''} ${said.join(' ').replace(/<[^>]+>/g, '') || 'ดูนโยบาย ค่าธรรมเนียม และสิ่งที่กองทุนถือ'}`),
     lead: `${esc(f.n || f.e || '')}<span class="ftags">${tag(f).map((x) => `<span>${esc(x)}</span>`).join('')}</span>`,
     body: `    <div class="fkey">${boxes.map(([l, v, s]) => `<div><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`).join('')}</div>
@@ -194,7 +196,7 @@ ${home ? '' : rows.slice(0, PER).map((x) => rowHtml(x, l)).join('\n')}
   const mid = med.length ? card('mid', 'ค่าใช้จ่ายรวมต่อปี ค่ากลางของแต่ละแบบ', `<div class="fkey fmed">${med.map(([l2, v, k]) => `<div><span>${l2}</span><b>${pct(v)}</b><small>จาก ${k} กอง</small></div>`).join('')}</div>`, 'ใช้เป็นจุดเทียบว่ากองที่สนใจเก็บแพงหรือถูกกว่ากองแบบเดียวกัน <a href="/knowledge/funds">วิธีอ่านข้อมูลกองทุน</a>') : '<p class="fnote"><a href="/knowledge/funds">วิธีอ่านข้อมูลกองทุน</a></p>';
   const note = `    <p class="fnote">ผลตอบแทนและค่าใช้จ่ายมาจากหนังสือชี้ชวนสิ้นเดือนล่าสุดของแต่ละกอง${day ? ` ขนาดกองทุนคิดจากราคาต่อหน่วยล่าสุดถึง ${thDate(day)}` : ''} กองที่มีหลายหน่วยแสดงหน่วยที่มีเงินมากที่สุด${l.pay ? ' ปันผล 12 เดือนคือเงินที่จ่ายจริงต่อหน่วยเทียบกับราคาล่าสุดก่อนหักภาษี ไม่ใช่ผลตอบแทน ยอดที่สูงอาจรวมกำไรจากราคาที่กองแจกออกมา และปีหน้าอาจไม่จ่ายเท่าเดิม แสดงเฉพาะหน่วยที่เปิดขายแล้วและคนทั่วไปซื้อได้' : ''}${home || l.set === 'place' || l.set === 'theme' ? ' กองหุ้นทั่วไปแสดงเฉพาะกองที่มีขนาดตั้งแต่ 100 ล้านบาทและมีผลตอบแทนอย่างน้อย 1 ปี' : ''}${l.set === 'place' || l.set === 'theme' ? ' เราจัดหมวดจากชื่อกองและกองหลัก' : ''}</p>`;
   return {
-    href: l.href, label: l.label, h1: l.h1, title: l.title, style: CSS, ...iconOf(l), ...(l.slug ? { parents: [HUB] } : {}), data: ['fundlist-' + (l.slug || 'index'), rows],
+    href: l.href, date: dataDate(fs), label: l.label, h1: l.h1, title: l.title, style: CSS, ...iconOf(l), ...(l.slug ? { parents: [HUB] } : {}), data: ['fundlist-' + (l.slug || 'index'), rows],
     desc: clip(home ? `ค้นหากองทุนรวมไทย ${n} กอง แยกตามประเทศ เป้าหมาย และธุรกิจ เทียบค่าใช้จ่ายที่เก็บจริง ผลตอบแทน และความเสี่ยง` : `${l.pay ? 'กองทุนหุ้นต่างประเทศที่จ่ายปันผล ขายคืนอัตโนมัติ หรือเน้นหุ้นปันผล' : l.label} ${n} กอง ค้นหาและเทียบค่าใช้จ่ายที่เก็บจริง ผลตอบแทน 1 3 และ 5 ปี ระดับความเสี่ยง และสิ่งที่กองทุนถือ`),
     lead: `<b>${n}</b>&nbsp;กอง เทียบด้วยข้อเท็จจริง ไม่มีกองแนะนำ`,
     body: [...(home ? [find, list, BOXES(ls, (x) => all.filter(x.of).length), TOOLNAV, mid, `    <p class="fall1"><a class="fbtn" href="${ALL.href}">${ALL.label}</a></p>`] : [l.pay ? WAYS(fs) : '', find, list, mid, TOOLNAV, CHIPS(ls, l)]), note, '    ' + NOTE, `    <script>${LIST_JS}</script>`].filter(Boolean).join('\n'),
@@ -204,7 +206,7 @@ ${home ? '' : rows.slice(0, PER).map((x) => rowHtml(x, l)).join('\n')}
 function allPage(all) {
   const by = new Map(); for (const f of all) { const k = f.amc || 'ไม่ระบุ'; (by.get(k) || by.set(k, []).get(k)).push(f); }
   const n = all.length.toLocaleString('en-US'), xs = [...by].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'th'));
-  return { ...ALL, h1: ALL.label, title: 'รายชื่อกองทุนทั้งหมด แยกตามบริษัทจัดการ', style: CSS, ...ART.headIcon('site', 'funds'), parents: [HUB], desc: clip(`รายชื่อกองทุนรวม ${n} กอง จาก ${xs.length} บริษัทจัดการ กดชื่อกองเพื่อดูค่าใช้จ่าย ผลตอบแทน ความเสี่ยง และสิ่งที่กองทุนถือ`), lead: `<b>${n}</b>&nbsp;กอง จาก ${xs.length} บริษัทจัดการ กดชื่อบริษัทเพื่อดูรายชื่อ`,
+  return { ...ALL, date: dataDate(all), h1: ALL.label, title: 'รายชื่อกองทุนทั้งหมด แยกตามบริษัทจัดการ', style: CSS, ...ART.headIcon('site', 'funds'), parents: [HUB], desc: clip(`รายชื่อกองทุนรวม ${n} กอง จาก ${xs.length} บริษัทจัดการ กดชื่อกองเพื่อดูค่าใช้จ่าย ผลตอบแทน ความเสี่ยง และสิ่งที่กองทุนถือ`), lead: `<b>${n}</b>&nbsp;กอง จาก ${xs.length} บริษัทจัดการ กดชื่อบริษัทเพื่อดูรายชื่อ`,
     body: xs.map(([k, fs]) => `    <details class="fcard fall"><summary><b>${esc(k)}</b> ${fs.length} กอง</summary><div class="fchips">${fs.sort((a, b) => (a.s < b.s ? -1 : 1)).map((f) => `<a href="${f.href}">${esc(f.a)}</a>`).join('')}</div></details>`).join('\n') + `\n${TOOLNAV}\n    ${NOTE}` };
 }
 /** รายชื่อกองแบบย่อให้เครื่องมือค้นหา (dist/data/funds.json) · [id, ชื่อย่อ, ชื่อไทย, บลจ., ประเภท, วันที่ผลตอบแทน, {ปี: % ต่อปี}, {ปี: ความผันผวน}, ขาดทุนสูงสุด, ค่าใช้จ่ายรวม, ค่าซื้อ, ค่าขาย, จ่ายปันผล, ที่อยู่หน้า, นโยบาย, th|out|mix, สัดส่วน 5 อันดับแรก, ความเสี่ยง, ขนาดหน่วย (ล้านบาท), ป้องกันค่าเงิน %, [5 อันดับแรก], กองดัชนี, ปันผล 12 เดือน % ของราคา] · ประเภท: RMF TESG TESGX DIV RED HD */
@@ -213,6 +215,7 @@ function toolData(funds, navs = {}) {
   const sizeOf = (f, c) => { const n = (navs[f.id] || {})[c.c]; return n && has(n[2]) ? Math.round(n[2] / 1e5) / 10 : null; };
   return funds.flatMap((f) => f.cls.map((c) => { const a = c.c === 'main' ? f.a : c.c; return [slugOf(a), a, f.n, f.amc, c.t, c.at, yrs(c.perf.f), yrs(c.perf.sf), c.mdd, (c.fee.total || [])[0] || null, pctFee(c.fee.front), pctFee(c.fee.back), c.div, '/funds/' + f.s, f.pol, f.at, f.top.length >= 5 ? Math.round(f.top.slice(0, 5).reduce((s, x) => s + x[1], 0) * 10) / 10 : null, f.risk, sizeOf(f, c), c.fx, f.top.slice(0, 5).map((x) => x[0]), f.idx ? 1 : 0, ...(c.t === 'DIV' ? [Math.round((paidPct({ ...c, nav: (navs[f.id] || {})[c.c] }) || 0) * 100) / 100 || null] : [])]; }));
 }
+// sync(): เบราว์เซอร์คืนค่าช่องค้นและเมนูเดิมเมื่อโหลดซ้ำหรือกดกลับ · รายชื่อต้องกรองตามค่าที่เห็น (บางตัวคืนค่าหลังสคริปต์ทำงาน จึงอ่านซ้ำตอน pageshow)
 const LIST_JS = `(function(){var N=${PER},$=function(i){return document.getElementById(i)},q=$('fq'),so=$('fsort'),mo=$('fmore'),nm=$('fn'),sec=$('list'),box=document.querySelector('.flist'),pay=box.getAttribute('data-pay'),home=sec.hidden,st={},lim=N,D=null,req=null;
 var norm=function(s){return s.toLowerCase().replace(/[\\s\\/.,()&'+–-]/g,'')},esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})},NO='<span class="fno">ไม่มีข้อมูล</span>';
 var pc=function(v,c){return v==null?NO:c?'<span class="'+(v>0?'up':v<0?'dn':'')+'">'+(v<0?'−':v>0?'+':'')+Math.abs(v).toFixed(2)+'%</span>':(v<0?'−':'')+Math.abs(v).toFixed(2)+'%'},cell=function(l,h){return'<span data-l="'+l+'">'+h+'</span>'};
@@ -228,7 +231,8 @@ function reset(){lim=N;go()}
 q.addEventListener('focus',function(){load().catch(function(){})});q.addEventListener('input',reset);so.addEventListener('change',reset);mo.addEventListener('click',function(){lim+=N;go()});
 [].forEach.call(document.querySelectorAll('.fseg button'),function(b){b.addEventListener('click',function(){st[b.getAttribute('data-k')]=b.getAttribute('data-v');[].forEach.call(b.parentNode.querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',x===b)});reset()})});
 [].forEach.call(document.querySelectorAll('select[data-k]'),function(s){s.addEventListener('change',function(){st[s.getAttribute('data-k')]=s.value;reset()})});
-if(q.value||so.selectedIndex)reset()})();`;
+function sync(){var on=q.value||so.selectedIndex>0;[].forEach.call(document.querySelectorAll('select[data-k]'),function(s){st[s.getAttribute('data-k')]=s.value;if(s.value)on=1});if(on)reset()}
+sync();window.addEventListener('pageshow',function(e){if(!e.persisted)sync()})})();`;
 
 const CSS = ART.FIG_CSS + `
   .fgo{margin-top:16px}.fother h2{margin:0 0 8px;font-size:19px;line-height:1.4;color:var(--ink)}.fgo>p{margin:0 0 8px;font-size:15.5px;font-weight:700;color:var(--ink)}.fg3,.fg4{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.fg4{grid-template-columns:repeat(4,1fr)}.fgo a{display:flex;align-items:center;gap:12px;min-width:0;min-height:64px;padding:12px 14px;border:1px solid #d7e2f4;border-radius:16px;background:#fff;color:var(--ink);text-decoration:none}.fgo a:hover{border-color:#1557b0;background:#f3f7fe}.fgo a:focus-visible{outline:3px solid #1557b0;outline-offset:2px}.fgo img{flex:none}.fgo span{min-width:0}.fgo b{display:block;font-size:17px;line-height:1.4}.fg4 b{font-size:15.5px}.fgo small{display:block;font-size:14px;line-height:1.45;color:var(--ink-2)}.fgo .fct{font-weight:600;color:#1557b0}

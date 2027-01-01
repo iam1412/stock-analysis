@@ -323,7 +323,7 @@ const doneJs = (slug, kit) => `(function(){${READ_JS}
 var S='${slug}',B=document.getElementById('kfin'),b=document.getElementById('kfb'),m=document.getElementById('kfs'),P;
 function draw(t){var on=!!rd()[S];b.setAttribute('aria-pressed',on);b.textContent=on?'✓ อ่านจบแล้ว':'อ่านบทนี้จบแล้ว';if(t)m.textContent=t}
 function go(){b.disabled=false;P=P||GMPlus(GM);var on=!!rd()[S],n=new Date(),r=P.put([['l',S,on?null:{d:n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2)}]]);draw(r==='ok'?on?'เอาออกแล้ว':'จำไว้แล้ว ดูความคืบหน้าได้ที่หน้ารวมบทเรียน':r==='xfull'?'ที่เก็บเต็ม ลบโน้ตหรือรายการซื้อขายเก่าในหน้าหุ้นของฉันก่อน':'เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล ลองปิดโหมดส่วนตัว');if(r==='ok')GM.sync(function(){})}
-b.addEventListener('click',function(){if(window.GMPlus)return go();b.disabled=true;var s=document.createElement('script');s.src='/${kit}';s.onload=go;s.onerror=function(){b.disabled=false;s.remove();m.textContent='โหลดไม่ได้ ลองกดอีกครั้ง'};document.head.appendChild(s)});
+var bad=0;b.addEventListener('click',function(){if(bad>1)return location.reload();if(window.GMPlus)return go();b.disabled=true;var s=document.createElement('script');s.src='/${kit}';s.onload=go;s.onerror=function(){b.disabled=false;s.remove();if(++bad>1){b.textContent='โหลดหน้าใหม่';m.textContent='หน้านี้เก่าแล้ว'}else m.textContent='โหลดไม่ได้ ลองกดอีกครั้ง'};document.head.appendChild(s)});
 B.hidden=false;draw()})();`;
 const PROG_JS = `(function(){${READ_JS}
 function draw(){var o=rd(),xs=[].slice.call(document.querySelectorAll('.gch li[data-l]')),n=0,nx=null,at=0;xs.forEach(function(x,i){var on=!!o[x.getAttribute('data-l')];x.classList.toggle('rd',on);if(on)n++;else if(!nx){nx=x;at=i+1}});

@@ -5,6 +5,7 @@
  *                   E27/W09 ความสดราคา · W07 ตัวเลขผิดวิสัย · W18/W25 สมอตาย (จาก inputs) · W30 lit เกิน · W31 literal เงินค้าง
  *                   W32 |MOS| > 40% ไม่มีขา fv นอกตระกูล (r,g) (§13 ข้อ 7)
  *                   W33 ใบ migrate ที่ผู้เขียน v2 ประกาศขา fv ขาเดียว (แทน E17 — Plan 4c-transcribe · ใบ NEW ยังเป็น E17)
+ *                   W34 ตัวเลขพิมพ์เองขัดกับค่าสด · W35 วันประกาศงบในข้อความผ่านไปแล้ว
  *   ผ่าน gate v2 บนหน้าที่ render (render smoke test): โค้ดที่เหลือทั้งหมด รายงานเป็น "v2:<id>" — ย้ายเป็น native ใน P7
  *   ไม่รันกติกา B (ruling R5 — กติกา B เป็นของ save · ราคาขยับทุกวันจะทำให้ "เป๊ะ" กระพริบ)
  *   ลำดับต่อใบ (ruling Task 12 a): validate (รวม {{rd:}} + TODO) → (0 schema error เท่านั้น) semanticErrors → compute → tieOut → render → gate v2
@@ -44,6 +45,8 @@ const CODES = [
   { id: 'W25', level: 'warn', label: 'ตัวคูณเป้า ≈ ตัวคูณ forward (สมอตายฝั่ง forward)' },
   { id: 'W30', level: 'warn', label: '{{lit:…}} เกิน 2 ต่อใบ' },
   { id: 'W31', level: 'warn', label: 'literal รูปเงินค้างใน prose (แก้ตอนแตะใบ)' },
+  { id: 'W34', level: 'warn', label: 'ตัวเลขที่พิมพ์เองขัดกับค่าที่คิดสดในหน้าเดียวกัน' },
+  { id: 'W35', level: 'warn', label: 'วันประกาศงบในข้อความผ่านไปแล้ว' },
   { id: 'W33', level: 'warn', label: 'ใบ migrate: ขา fv ขาเดียวตามที่ผู้เขียน v2 ประกาศ (ชั้น 0 ยังค้าง — §13 ข้อ 4 · ใบ NEW = E17)' },
   { id: 'W32', level: 'warn', label: '|MOS| > 40% ต้องมีขา fv ที่ไม่ใช่ตระกูล (r,g) ยืนยัน (ชั้น 0 · §13 ข้อ 7)' },
 ];
@@ -155,6 +158,9 @@ function checkDoc(doc, opts) {
   if (nLit > 2) add('W30', `${nLit} จุด (เกิน 2) — ถ้าต้องพิมพ์ตรงบ่อยขนาดนี้ แปลว่าสคีมาขาดช่อง`);
   const nMoney = P.countMoneyLiterals(doc);
   if (nMoney) add('W31', `${nMoney} literal รูปเงินที่ไม่ใช่ token — แทนด้วย token ตอนแตะใบ (UPDATE/LIGHT)`);
+  const stale = P.staleClaims(doc, view), past = P.passedDates(doc, today);
+  if (stale.length) addList('W34', stale);
+  if (past.length) addList('W35', past);
   const fvLegs = doc.legs.filter(isFvLeg);
   if (isNum(d.mos) && Math.abs(d.mos) > 40 && !fvLegs.some((l) => famOf(l) !== 'rg'))
     add('W32', `MOS ${d.mos.toFixed(1)}% แต่ขา fv ทุกขาเป็นตระกูล (r,g) — ต้องมีวิธีที่ไม่ใช้ (r,g) ยืนยัน (ชั้น 0 · docs/quality-gate.md)`);

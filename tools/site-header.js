@@ -31,50 +31,98 @@ function bar(href = '', report = false) {
   const links = LINKS.map(([to, label, on]) => `<a href="${to}"${on.test(href) ? ' aria-current="true"' : ''}>${label}</a>`).join('');
   return `<div class="gh-bar${report ? ' gh-rep' : ''}"><div class="gh-in"><a class="gh-logo" href="/" aria-label="${BRAND} หน้าแรก"><img src="/static/icon.svg" alt="" width="34" height="34"><span>${BRAND}</span></a>` +
     '<form class="gh-find" role="search" action="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>' +
-    '<input type="search" placeholder="ค้นหาหุ้น" aria-label="ค้นหาหุ้นด้วยชื่อย่อหรือชื่อบริษัท" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60"><div class="gh-hits" aria-live="polite" hidden></div></form>' +
+    '<input type="search" placeholder="ค้นหาทั้งเว็บ" aria-label="ค้นหาหุ้น ธีม กองทุน เครื่องมือ และบทความ" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60"><div class="gh-hits" aria-live="polite" hidden></div></form>' +
     `<nav class="gh-nav" aria-label="เมนูหลัก">${links}</nav><details class="gh-more"><summary>เมนู</summary><nav aria-label="เมนูมือถือ">${links}</nav></details></div></div>`;
 }
 
-// How well a stock matches the text: 0 exact symbol, 1 symbol starts with, 2 name starts with, 3 symbol or name contains, -1 no match.
-// "brk.b", "BRK-B" and "brk b" are the same symbol; spaces inside a name still count ("asia i…" is not "ai"). Self-contained: it is also sent to the browser.
-function hit(sym, name, text) {
-  var bare = function (x) { return x.toUpperCase().replace(/[.,'’()\/–-]/g, '').trim(); }, w = bare(text), t = w.replace(/\s/g, ''), s = bare(sym).replace(/\s/g, ''), n = bare(name);
-  return !w ? -1 : s === t ? 0 : s.indexOf(t) === 0 ? 1 : n.indexOf(w) === 0 ? 2 : s.indexOf(t) > 0 || n.indexOf(w) > 0 ? 3 : -1;
+// ── Search. These functions also run in the browser (ES5, no closures): embed FIND_JS, never one function alone. ──
+// What people paste or type around a symbol: "$AAPL", "SET:PTT", "หุ้น ptt", "PTT.BK". Nothing left = keep the text as typed.
+function tidy(text) {
+  var t = text.trim(), x = t;
+  for (var i = 0; i < 2; i++) x = x.replace(/^[$#@\s]+/, '').replace(/^(SET|MAI|BKK|NASDAQ|NYSE|NYSEARCA|AMEX)\s*:\s*/i, '').replace(/^หุ้น\s*/, '');
+  return x.replace(/[.:](BK|BKK|US|TH)$/i, '').trim() || t;
 }
-function rank(rows, text, max) {
+// How well a stock matches the text: 0 exact symbol or nickname, 1 symbol starts with, 2 name or nickname starts with, 3 contains, -1 no match.
+// "brk.b", "BRK-B" and "brk b" are the same symbol; spaces inside a name still count ("asia i…" is not "ai"). Thai tone marks are ignored.
+// nick = other names people use, joined with "|" (tools/search-words.json), may be missing.
+function hit(sym, name, text, nick) {
+  var bare = function (x) { return x.toUpperCase().replace(/[.,'’()\/–-]/g, '').replace(/[\u0E47-\u0E4C]/g, '').trim(); }, w = bare(tidy(text)), t = w.replace(/\s/g, ''), s = bare(sym).replace(/\s/g, ''), n = bare(name);
+  if (!w) return -1;
+  var also = nick ? bare(nick).replace(/\s/g, '').split('|') : [];
+  if (s === t || also.indexOf(t) >= 0) return 0;
+  if (s.indexOf(t) === 0) return 1;
+  if (n.indexOf(w) === 0 || also.some(function (x) { return x.indexOf(t) === 0; })) return 2;
+  return s.indexOf(t) > 0 || n.indexOf(w) > 0 || (t.length > 2 && also.some(function (x) { return x.indexOf(t) > 0; })) ? 3 : -1;
+}
+// rows = [[symbol, name, nicknames]] → [[score, row]], best first
+function scored(rows, text) {
   var out = [];
-  rows.forEach(function (r) {
-    var s = r[0], k = hit(s, r[1], text);
-    if (k >= 0) out.push([k, s.length, r]);
-  });
-  return out.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || (a[2][0] < b[2][0] ? -1 : 1); }).slice(0, max).map(function (x) { return x[2]; });
+  rows.forEach(function (r) { var k = hit(r[0], r[1], text, r[2]); if (k >= 0) out.push([k, r]); });
+  return out.sort(function (a, b) { return a[0] - b[0] || a[1][0].length - b[1][0].length || (a[1][0] < b[1][0] ? -1 : 1); });
 }
+function rank(rows, text, max) { return scored(rows, text).slice(0, max).map(function (x) { return x[1]; }); }
+// Everything that is not a stock. rows = [[href, label, group, "word|word"]] → [[score, row]]: 0 same as the label or a word, 1 label starts with, 2 a word starts with, 3 contains.
+// Latin text must start a word ("ev" is not in "revenue").
+function findPages(rows, text) {
+  var bare = function (x) { return x.toUpperCase().replace(/[\u0E47-\u0E4C]/g, '').replace(/[.,'’()\/&–-]+/g, ' ').replace(/\s+/g, ' ').trim(); }, one = function (x) { return x.replace(/\s/g, ''); };
+  var ws = [bare(text), bare(tidy(text))].filter(function (w, i, a) { return w && a.indexOf(w) === i; }), out = [];
+  rows.forEach(function (r, at) {
+    var c = r.c || (r.c = [r[1]].concat(r[3] ? r[3].split('|') : []).map(bare)), best = 9;
+    ws.forEach(function (w) {
+      var t = one(w), latin = /^[\x20-\x7e]+$/.test(w);
+      c.forEach(function (x, i) {
+        var k = one(x) === t ? 0 : one(x).indexOf(t) === 0 ? (i ? 2 : 1) : w.length > 1 && (latin ? (' ' + x).indexOf(' ' + w) : x.indexOf(w)) >= 0 ? 3 : 9;
+        if (k < best) best = k;
+      });
+    });
+    if (best < 9) out.push([best, at, r]);
+  });
+  return out.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return [x[0], x[2]]; });
+}
+// One short list for the search box: stocks first when equally good, at least three places for other pages. → [[score, href, bold, text]]
+function findAll(stocks, pages, text, max) {
+  var s = scored(stocks, text), p = findPages(pages, text);
+  s = s.slice(0, Math.max(max - 3, max - p.length)); p = p.slice(0, max - s.length);
+  return s.map(function (x) { return [x[0], '/' + encodeURIComponent(x[1][0]), x[1][0], x[1][1], 0]; }).concat(p.map(function (x) { return [x[0], x[1][0], x[1][1], x[1][2], 1]; }))
+    .sort(function (a, b) { return a[0] - b[0] || a[4] - b[4]; });
+}
+const FIND_JS = [tidy, hit, scored, findPages, findAll].map(String).join('\n  ');
 
-// The list of names loads only when the reader touches the search box.
-const js = (listUrl) => `(function () {
+// Nothing loads until the reader touches the search box: names, themes and tools on focus, funds and glossary words when typing starts.
+const js = (listUrl, moreUrl) => `(function () {
   var form = document.querySelector('.gh-find'); if (!form) return;
-  var q = form.querySelector('input'), box = form.querySelector('.gh-hits'), menu = document.querySelector('.gh-more'), rows = null, wait = null;
-  ${String(hit)}
-  ${String(rank)}
-  function load() {
-    if (!wait) wait = fetch(${JSON.stringify(listUrl)}).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) { rows = d; show(); }).catch(function () { wait = null; });
-    return wait;
+  var q = form.querySelector('input'), box = form.querySelector('.gh-hits'), menu = document.querySelector('.gh-more'), list = null, more = [], wait = {}, old = false;
+  ${FIND_JS}
+  function get(url, done) {
+    return wait[url] || (wait[url] = fetch(url).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) { done(d); show(); }).catch(function (e) { wait[url] = null; if (e === 404) { old = true; show(); } }));
   }
+  function load() {
+    var a = get(${JSON.stringify(listUrl)}, function (d) { list = d; });
+    return q.value.trim() ? Promise.all([a, get(${JSON.stringify(moreUrl)}, function (d) { more = d; })]) : a;
+  }
+  function find(max) { return list ? findAll(list.s, list.p.concat(more), q.value, max) : []; }
   function all() { return '/#q=' + encodeURIComponent(q.value.trim()); }
+  function link(href, text, bold) {
+    var a = document.createElement('a'), b; a.href = href;
+    if (bold) { b = document.createElement('b'); b.textContent = bold; a.appendChild(b); }
+    a.appendChild(document.createTextNode(text)); box.appendChild(a);
+  }
   function show() {
-    var w = q.value.trim(); box.textContent = '';
-    if (!w || !rows) { box.hidden = true; return; }
-    var hits = rank(rows, w, 7);
-    hits.forEach(function (r) { var a = document.createElement('a'), b = document.createElement('b'); a.href = '/' + encodeURIComponent(r[0]); b.textContent = r[0]; a.appendChild(b); a.appendChild(document.createTextNode(r[1])); box.appendChild(a); });
-    var m = document.createElement('a'); m.href = all(); m.textContent = hits.length ? 'ดูผลค้นหาทั้งหมด ›' : 'ไม่พบชื่อนี้ ลองค้นตามธีมในหน้าแรก ›'; box.appendChild(m);
-    if (!hits.length) { var k = document.createElement('a'); k.href = '/all/ask#q=' + encodeURIComponent(w.slice(0, 12)); k.textContent = 'หรือขอให้เราวิเคราะห์หุ้นตัวนี้ ›'; box.appendChild(k); }
+    var w = q.value.trim(); if (w && box.contains(document.activeElement)) return; box.textContent = '';
+    // หน้าเปิดค้างข้ามการอัปเดตเว็บ ไฟล์รายชื่อเก่าไม่มีแล้ว
+    if (w && !list && old) { link(location.href, 'หน้านี้เก่าแล้ว โหลดหน้าใหม่ ›'); box.lastChild.addEventListener('click', function (e) { e.preventDefault(); location.reload(); }); box.hidden = false; return; }
+    if (!w || !list) { box.hidden = true; return; }
+    var hits = find(8);
+    hits.forEach(function (r) { link(r[1], r[3], r[2]); });
+    link(all(), hits.length ? 'ดูผลค้นหาทั้งหมด ›' : 'ไม่พบชื่อนี้ ลองค้นตามธีมในหน้าแรก ›');
+    if (!hits.length) link('/all/ask#q=' + encodeURIComponent(tidy(w).slice(0, 12)), 'หรือขอให้เราวิเคราะห์หุ้นตัวนี้ ›');
     box.hidden = false;
   }
   q.addEventListener('focus', function () { load(); show(); });
   q.addEventListener('input', function () { load(); show(); });
   form.addEventListener('submit', function (e) {
     e.preventDefault(); if (!q.value.trim()) return;
-    Promise.resolve(load()).then(function () { var h = rows ? rank(rows, q.value, 2) : []; var one = h[0] && (hit(h[0][0], '', q.value) === 0 || h.length === 1); location.assign(one ? '/' + encodeURIComponent(h[0][0]) : all()); });
+    load().then(function () { var h = find(2); location.assign(h[0] && (h[0][0] === 0 || h.length === 1) ? h[0][1] : all()); });
   });
   form.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { box.hidden = true; q.focus(); return; }
@@ -87,10 +135,11 @@ const js = (listUrl) => `(function () {
 })();
 `;
 const hash = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 8);
-/** rows = [[symbol, name]] → files to write in dist/assets and the script tag for every page */
-function assets(rows) {
-  const list = JSON.stringify(rows), listFile = `assets/find-${hash(list)}.json`, code = js('/' + listFile), file = `assets/head-${hash(code)}.js`;
-  return { files: [[listFile, list], [file, code]], script: `<script src="/${file}" defer></script>` };
+/** rows = [[symbol, name, nicknames]] · pages and more = [[href, label, group, words]] (more = the long tail, loaded later) → files for dist/assets and the script tag for every page */
+function assets(rows, pages = [], more = []) {
+  const put = (name, x) => { const s = JSON.stringify(x); return [`assets/${name}-${hash(s)}.json`, s]; };
+  const list = put('find', { s: rows, p: pages }), rest = put('findmore', more), code = js('/' + list[0], '/' + rest[0]), file = `assets/head-${hash(code)}.js`;
+  return { list: '/' + list[0], more: '/' + rest[0], files: [list, rest, [file, code]], script: `<script src="/${file}" defer></script>` };
 }
 /** Put the bar into a finished page (report pages). Calling it twice changes nothing. */
 function inject(html, { href, script, report }) {
@@ -99,4 +148,4 @@ function inject(html, { href, script, report }) {
   const at = m.index + m[0].length;
   return html.slice(0, hi) + CSS + '\n' + script + '\n' + html.slice(hi, at) + '\n' + bar(href, report) + html.slice(at);
 }
-module.exports = { CSS, bar, hit, rank, assets, inject, LINKS };
+module.exports = { CSS, bar, tidy, hit, rank, findPages, findAll, FIND_JS, assets, inject, LINKS };

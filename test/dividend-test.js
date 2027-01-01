@@ -39,8 +39,15 @@ ok(P.row(by.UP, o).includes('class="gflag th"') && P.row(by.LOW, o).includes('cl
 const evil = by.UP.slice(); evil[1] = '<img src=x onerror=1>"'; ok(!P.row(evil, o).includes('<img') && P.row(evil, o).includes('&lt;img'), 'ชื่อบริษัทถูก escape');
 ok((P.bars([0, 1, 0, 2], 2026).match(/<rect/g) || []).length === 3 && /ปี 2568 ไม่จ่าย/.test(P.bars([0, 1, 0, 2], 2026)) && !/2566/.test(P.bars([0, 1, 0, 2], 2026)), 'แท่งรายปีมีคำอ่าน ก่อนปีแรกที่จ่ายเว้นว่าง');
 
+// ช่องเงินลงทุน: วางยอดจากแอปธนาคารแล้วต้องไม่คูณร้อย และพิมพ์จุดทศนิยมทีละตัวก็ต้องไม่เพี้ยน
+{ const js = P.JS(2026), at = (k) => js.slice(js.indexOf('function ' + k + '('), js.indexOf('\n', js.indexOf('function ' + k + '('))), box = { value: '' }, c = vm.runInNewContext(`var $=function(){return box};${at('amt')};${at('amtShow')};({amt:amt,show:amtShow})`, { box });
+  const put = (v) => { box.value = v; const a = c.amt(); c.show(); return [a, box.value, c.amt()]; };
+  eq(['100,000.00', '฿1,234,567.89', '100000', '250 000 บาท', '', 'abc', '0'].map((v) => put(v)[0]), [100000, 1234567, 100000, 250000, 0, 0, 0], 'อ่านยอดที่วางได้ถูก');
+  ok(['100,000.00', '฿1,234,567.89', '12', ''].every((v) => { const r = put(v); return r[0] === r[2]; }), 'จัดรูปแล้วค่าเท่าเดิม');
+  box.value = ''; for (const ch of '100000.50') { box.value += ch; c.show(); } ok(c.amt() === 100000 && box.value === '100,000.50', 'พิมพ์ทีละตัว ' + box.value); }
+
 // หน้าเว็บ และข้อมูลจริงในไฟล์
-const pg = P.page(R, h, '1 ม.ค. 2570'); ok(!/undefined|NaN/.test(pg.body) && (pg.body.match(/data-g=/g) || []).length >= 4, 'หน้าไม่มีค่าว่าง'); new vm.Script(P.JS(2026)); n++;
+const pg = P.page(R, h, '1 ม.ค. 2570'); ok(!/undefined|NaN/.test(pg.body) && (pg.body.match(/data-g=/g) || []).length >= 4, 'หน้าไม่มีค่าว่าง'); new vm.Script(P.JS(2026)); n++; ok(/\(ADR\) อาจถูกหักอัตราอื่น/.test(pg.body), 'บอกว่าหุ้นต่างชาติในสหรัฐอัตราอาจต่าง');
 const real = U.load(), ks = Object.keys(real.d);
 ok(ks.length > 800 && ks.every((k) => { const v = real.d[k]; return v.y.length === U.YEARS && v.y.every((a) => a >= 0) && v.run <= U.CAP && v.up <= U.CAP && v.m.every((m) => m >= 1 && m <= 12); }), 'dividends.json รูปแบบครบ');
 console.log('dividend-test ผ่าน ' + n + ' ข้อ');

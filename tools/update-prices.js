@@ -70,7 +70,7 @@ const FLAGS = path.join(__dirname, '..', 'price-flags.json');
 //   นี้ให้ throw/ไม่ match เพื่อพิสูจน์ว่าทาง v2 ไม่เรียกมัน (patchReport คืนค่าก่อนถึงจุดใช้อยู่แล้ว แต่ destructure
 //   ตอนโหลดจะจับค่าเดิมไว้ตายตัว ทำให้การแทนภายหลังไม่มีผล — ดู task-12-brief.md "ข้อควรระวัง")
 const DV = require('./derived-values.js');
-const { patchDerived, fmtMos } = DV;
+const { patchDerived } = DV;
 const { findPriceDate, findRestatedDate, parenDateAfter, allDiscDates, renderThaiDate, THAI_MONTHS } = require('./price-date.js');
 const RV = require('./report-values.js');   // ระยะ 2: format/derive มาตรฐานอยู่ที่นี่ (เจ้าของเดียว) — cron ใช้ร่วมกับ build/gate
 const { mosBand, fmtPrice, annualChg, styledRD } = RV;
@@ -670,7 +670,7 @@ function patchReport(html, p) {
   // ★ regex + รูปตัวเลข = ของ derived-values.js (MOS_BIG_RE/fmtMos) เจ้าของเดียว — W06 และ patchDerived#11
   //   อ่านช่องนี้ด้วยความรู้ก้อนเดียวกัน ⇒ ย้ายสำเนาที่เคยฝังไว้ตรงนี้ออกไปแล้ว
   need(DV.MOS_BIG_RE, 'MOS .big');
-  const mosTxt = fmtMos(mos);
+  const mosTxt = DV.mosText(mos);
   out = out.replace(DV.MOS_BIG_RE, () => '<div class="big">' + mosTxt + '</div>');
 
   // --- ช่องสรุป "ส่วนต่างจากราคา" — ตัวเขียนอยู่ที่ patchDerived#11 (ระยะ 1 ข้อ D) ---
@@ -680,7 +680,7 @@ function patchReport(html, p) {
   // และมี **ตัวเขียนเดียว** คือ `patchDerived(out, newPrice)` ข้างล่าง (เรียกหลังเขียน .big ⇒ เห็นค่าใหม่เสมอ)
 
   // --- สีกล่อง verdict `class="mos-verdict bad|ok|good"` — sync ให้ตรงโซน MOS ใหม่ (แก้ต้นเหตุ W04) ---
-  // class นี้เป็นฟังก์ชันล้วนของ MOS ไม่มีดุลพินิจ (bad <10 / ok 10–20 / good ≥20 — กติกาเดียวกับ W04 และ agent-prompt)
+  // class นี้เป็นฟังก์ชันล้วนของ MOS ไม่มีดุลพินิจ (bad ≤−10 / ok −10 ถึง 20 / good ≥20 — กติกาเดียวกับ W04 และ agent-prompt)
   // ต่างจากช่อง "ส่วนต่างจากราคา" ข้างบนที่มี "คำ" — ตรงนี้ไม่มีอะไรให้ cron ต้องเดา จึง sync ได้ทุกครั้ง
   // ★ แตะเฉพาะ 3 ค่ามาตรฐานเท่านั้น — คลาสอื่น (ถ้ามีใครตั้งใจใช้) ปล่อยไว้ให้ gate ตัดสิน
   out = out.replace(RM.VERDICT_CLASS_RE, () => `class="mos-verdict ${mosBand(mos)}"`);
@@ -921,6 +921,8 @@ function mergeFlags(prev, processed, newFlags) {
   const kept = prev.filter((f) => !processed.has(f.symbol));
   const fresh = newFlags.filter((f) => !externalSyms.has(f.symbol)).map((f) => {
     const old = prevBy.get(f.symbol);
+    // ถามราคาไม่ได้ = ยังไม่ได้ประเมินใหม่ ⇒ เหตุผลเดิม (เช่นราคาห่างมาก) ต้องอยู่ต่อ ไม่ถูกทับด้วยเรื่องเครือข่าย
+    if (f.reason === 'fetch-failed' && old && old.reason !== f.reason) return old;
     return { ...f, flaggedAt: old && old.reason === f.reason ? old.flaggedAt : today };
   });
   return kept.concat(external, fresh).sort((a, b) => a.symbol.localeCompare(b.symbol));

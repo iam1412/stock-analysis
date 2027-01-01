@@ -3,7 +3,7 @@
 // ที่เก็บ: localStorage "my:x1" = { v, c: เลขนับการแก้, sc: เลขที่ส่งแล้ว, xv: ลายนิ้วมือของรหัส+รุ่นที่รวมแล้ว, i: { ชื่อย่อ: รายการ } }
 //   รายการ = { u: เวลาแก้, lo, hi, m: MOS, n: โน้ต, np/nd: ราคาและวันที่จด, l: [ชุด] } หรือ { u, del: 1 } · สองเครื่องแก้ตัวเดียวกัน = ใช้อันที่แก้ล่าสุด
 // พอร์ต (คำนวณใน _template/my-port.js): p = { รหัสพอร์ต: { u, n } } พอร์ตหลัก = main มีเสมอ
-//   h = { "พอร์ต/ชื่อย่อ": { u, q, ac } ยอดตั้งต้น (ว่างได้ = เริ่มจากศูนย์) หรือ "พอร์ต/~รหัส": { u, n, k, c, q, ac, px, pd } สินทรัพย์ที่ผู้ใช้ใส่เอง }
+//   h = { "พอร์ต/ชื่อย่อ": { u, q, ac, c: สกุลเงิน TH | US } ยอดตั้งต้น (ว่างได้ = เริ่มจากศูนย์) หรือ "พอร์ต/~รหัส": { u, n, k, c, q, ac, px, pd } สินทรัพย์ที่ผู้ใช้ใส่เอง }
 //   t = { รหัส: { u, h, d: วันที่, k: b ซื้อ | s ขาย | x แตกพาร์, q, p: ราคา, f: ค่าธรรมเนียม } } ตอนส่งและเก็บย่อเป็น array
 // แผนจากเครื่องมือการเงิน: w = { รหัส: { u, t: เครื่องมือ, n: ชื่อ, q: ท้ายลิงก์ ?..., r: ผลตอนเก็บ, d: วันที่เก็บ } } · โหลดในหน้าเครื่องมือเมื่อกด "เก็บแผนนี้"
 // บทเรียนที่อ่านจบ: l = { ชื่อบท: { u, d: วันที่ } } · โหลดในหน้าบทเรียนเมื่อกด "อ่านบทนี้จบแล้ว"
@@ -23,7 +23,7 @@ var GMPlus = function (GM) {
     p: function (r, k) { var n = txt(r.n, 30); return !/^[a-z0-9]{1,12}$/.test(k) || (r.del && k === 'main') ? null : r.del || !n ? { u: stamp(r), del: 1 } : { u: stamp(r), n: n }; },
     h: function (r, k) {
       var m = HK.exec(k), e = { u: stamp(r) }, q = nn(r.q, 1e12), ac = nn(r.ac, 1e12); if (!m) return null; if (r.del) { e.del = 1; return e; }
-      if (m[2].charAt(0) === '~') { e.n = txt(r.n, 40); if (!e.n) return null; e.k = own(KIND, r.k) ? r.k : 'other'; e.c = r.c === 'US' ? 'US' : 'TH'; if (num(r.px, 1e12)) e.px = r.px; if (DT.test(r.pd)) e.pd = r.pd; } 
+      if (m[2].charAt(0) === '~') { e.n = txt(r.n, 40); if (!e.n) return null; e.k = own(KIND, r.k) ? r.k : 'other'; e.c = r.c === 'US' ? 'US' : 'TH'; if (num(r.px, 1e12)) e.px = r.px; if (DT.test(r.pd)) e.pd = r.pd; } else if (r.c === 'US' || r.c === 'TH') e.c = r.c;
       if (q) { e.q = q; if (ac != null) e.ac = ac; } return e;
     },
     t: function (r, k) {
@@ -60,7 +60,7 @@ var GMPlus = function (GM) {
   function tidy(d) {
     var live = function (k) { var id = k.split('/')[0], p = own(d.p, id); return id === 'main' || !!(p && !p.del); };
     Object.keys(d.h).forEach(function (k) { if (!live(k)) delete d.h[k]; });
-    Object.keys(d.t).forEach(function (k) { var e = d.t[k], h; if (e.del) return; h = own(d.h, e.h); if (!live(e.h) || (h ? h.del && e.u <= h.u : e.h.indexOf('/~') > 0)) delete d.t[k]; });
+    Object.keys(d.t).forEach(function (k) { var e = d.t[k], h; if (e.del) return; h = own(d.h, e.h); if (!live(e.h) || (e.h.indexOf('/~') > 0 ? !h || h.del : h && h.del && e.u <= h.u)) delete d.t[k]; });
     return d;
   }
   function load() { var o = read(XK), d = clean(o); d.v = 1; d.c = o.c | 0; d.sc = o.sc | 0; d.xv = o.xv || ''; return d; }
@@ -75,6 +75,13 @@ var GMPlus = function (GM) {
     xs.forEach(function (x) { var m = d[x[0]], o = own(m, x[1]), e = CLEAN[x[0]](x[2] || { del: 1 }, x[1]); if (!e || (e.del && !o && x[0] === 'i')) return; var g = e.h && own(d.h, e.h); e.u = Math.max(Date.now(), o ? o.u + 1 : 0, g && g.del ? g.u + 1 : 0); m[x[1]] = e; ch++; if (!e.del) add = 1; });
     if (!ch) return 'ok'; tidy(d); d.c++; var now = bytes(pack(d)); if (add && now > MAXB && now >= was) return 'xfull'; // เกินอยู่แล้วยังย่อโน้ตให้สั้นลงได้
     return save(d) ? 'ok' : 'blocked';
+  }
+  // จดสกุลเงินของหุ้นที่ยังไม่ได้จด (by = แถวของ /data/my.json) เผื่อวันหลังหุ้นนั้นไม่มีในเว็บแล้ว
+  // ไม่เปลี่ยนเวลาแก้ จึงไม่ทับของที่แก้ในเครื่องอื่น (merge: เวลาเท่ากันเลือกแบบที่ข้อมูลมากกว่า) และไม่สั่งซิงก์เอง
+  function coin(by) {
+    var d = load(), ks = {}, ch = 0; Object.keys(d.h).forEach(function (k) { if (!d.h[k].del) ks[k] = 1; }); Object.keys(d.t).forEach(function (k) { if (!d.t[k].del) ks[d.t[k].h] = 1; });
+    Object.keys(ks).forEach(function (k) { var s = k.split('/')[1], h = own(d.h, k), x = own(by, s); if (s.charAt(0) === '~' || !x || !x[2] || (h && (h.del || h.c))) return; if (!h) h = d.h[k] = { u: 1 }; h.c = x[2]; ch++; });
+    if (ch && bytes(pack(d)) <= MAXB) save(d);
   }
   var set = function (s, f) { return put([['i', s, f]]); };
   // ตัวเดียวกัน: เวลาแก้ล่าสุดชนะ เวลาเท่ากันเลือกแบบที่ข้อมูลมากกว่า (แท็บรุ่นเก่าตัดช่องที่ไม่รู้จักทิ้ง) และทุกเครื่องได้คำตอบเดียวกัน
@@ -158,15 +165,21 @@ var GMPlus = function (GM) {
     '.gx .gc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.gx .gc label{position:relative}.gx .gc input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.gx .gc span{display:flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:99px;box-shadow:inset 0 0 0 1px #c3ccd9;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.gx .gc input:checked+span{background:#1557b0;color:#fff;box-shadow:none}.gx .gc input:focus-visible+span,.gx button:focus-visible{outline:3px solid #1557b0;outline-offset:2px}' +
     '.gx .gn{display:flex;gap:8px;margin-top:8px}.gx .gn input{flex:1;margin:0!important;min-width:0}.gx button{min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:#eef3fb;font:inherit;font-weight:600;color:#1557b0;cursor:pointer}.gx .gb{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.gx .gb .go{background:#1557b0;color:#fff}.gx .gb .gd{margin-left:auto;background:none;color:#b3261e}.gx .ge{min-height:0;color:#b3261e;font-weight:600}.gx .ge:empty,.gx .gq:empty{display:none}.gx .gs{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:12px;padding:10px 14px;border-radius:14px;background:#f1f5fc;cursor:pointer}.gx .gs b,.gx .gs small{display:block}.gx .gs b{font-size:15px}.gx .gs small{font-size:13.5px;color:#4b5a70}.gx .gs input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:99px;background:#8a94a3;cursor:pointer}.gx .gs input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}.gx .gs input:checked{background:#1557b0}.gx .gs input:checked::after{transform:translateX(20px)}.gx .gs input:focus-visible{outline:3px solid #1557b0;outline-offset:2px}.gx button:disabled{opacity:.6;cursor:default}';
   // เปิดหน้าต่าง: คืน { g, f: ฟอร์ม, bad(ข้อความ), shut(), done(สถานะ, cb) } · ปุ่ม data-g=no และกดนอกกล่อง = ปิด
+  // กดนอกกล่องหรือ Esc ตอนกรอกค้างอยู่ = ถามก่อน · ลากจากในช่องไปปล่อยข้างนอก = ไม่ปิด · w.kept = เก็บลงเครื่องแล้ว
+  var dirty = function (f) { return [].some.call(f.elements, function (e) { return /^(radio|checkbox)$/.test(e.type) ? e.checked !== e.defaultChecked : e.options ? [].some.call(e.options, function (o, i) { return o.selected !== ([].some.call(e.options, function (x) { return x.defaultSelected; }) ? o.defaultSelected : i === 0); }) : e.defaultValue != null && e.value !== e.defaultValue; }); };
   var MS = { xfull: 'ข้อมูลรวมกันเกินที่เก็บได้ ลบโน้ตหรือรายการซื้อขายเก่าบางส่วนก่อน', blocked: 'เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล ลองปิดโหมดส่วนตัว', full: 'เก็บหุ้นได้ไม่เกิน 200 ตัว ลบบางตัวก่อน' };
   function box(title, inner) {
     if (!document.getElementById('gxcss')) { var c = document.createElement('style'); c.id = 'gxcss'; c.textContent = CSS; document.head.appendChild(c); }
-    var g = document.createElement('dialog'), w = { g: g }; g.className = 'gx'; g.setAttribute('aria-labelledby', 'gxh');
+    var g = document.createElement('dialog'), w = { g: g }, o = document.activeElement, sig = function (x) { return [].map.call(x.attributes, function (a) { return /^data-/.test(a.name) ? a.name + '=' + a.value : ''; }).join(''); }; g.className = 'gx'; g.setAttribute('aria-labelledby', 'gxh');
     g.innerHTML = '<form novalidate><h2 id="gxh">' + esc(title) + '</h2>' + inner + '</form>'; document.body.appendChild(g);
     w.f = g.querySelector('form'); w.bad = function (t) { g.querySelector('.ge').textContent = t; }; w.shut = function () { if (g.close && g.open) g.close(); else g.remove(); };
     w.done = function (r, cb) { if (r !== 'ok') return w.bad(MS[r] || MS.blocked); w.shut(); if (cb) cb(r); };
-    g.addEventListener('click', function (ev) { if (ev.target === g || (ev.target.getAttribute && ev.target.getAttribute('data-g') === 'no')) w.shut(); });
-    g.addEventListener('close', function () { g.remove(); }); if (g.showModal) g.showModal(); else g.setAttribute('open', '');
+    var from, sure = function () { return w.kept || !dirty(w.f) || window.confirm('ยังไม่ได้บันทึก ปิดหน้าต่างนี้ใช่ไหม'); };
+    w.f.addEventListener('input', function () { w.kept = 0; }); g.addEventListener('pointerdown', function (ev) { from = ev.target; });
+    g.addEventListener('click', function (ev) { var t = ev.target; if (t === g ? from === g && sure() : t.getAttribute && t.getAttribute('data-g') === 'no') w.shut(); });
+    g.addEventListener('cancel', function (ev) { if (ev.target === g && !sure()) ev.preventDefault(); });
+    // ปุ่มที่เปิดหน้าต่างถูกวาดใหม่ระหว่างเปิดอยู่ = กลับไปที่ปุ่มตัวใหม่แทน
+    g.addEventListener('close', function () { g.remove(); var n = document.activeElement; if ((n && n !== document.body) || !o || document.contains(o) || !sig(o)) return; var t = [].filter.call(document.querySelectorAll(o.tagName), function (x) { return sig(x) === sig(o); })[0]; if (t) t.focus({ preventScroll: true }); }); if (g.showModal) g.showModal(); else g.setAttribute('open', '');
     return w;
   }
   // info = { name, mk, px, date } · cb(สถานะ) เรียกเมื่อบันทึกหรือล้าง
@@ -184,11 +197,11 @@ var GMPlus = function (GM) {
     // ราคาเก็บลงเครื่องแล้ว ค่อยบอกเซิร์ฟเวอร์ · เปิดแจ้งเตือนไม่ได้ = หน้าต่างยังอยู่พร้อมเหตุผล
     var done = function (r, on) {
       if (r !== 'ok' || !N || (!on && !N.on(s))) return w.done(r, cb); var go = f.querySelector('.go'); go.disabled = true; bad(''); tip('กำลังบันทึกการแจ้งเตือน');
-      N.set(s, on, function (x) { if (x === 'ok') return w.done(r, cb); go.disabled = false; al.checked = N.on(s); tip(''); bad('บันทึกราคาแล้ว แต่' + (on ? 'เปิด' : 'ปิด') + 'แจ้งเตือนไม่สำเร็จ ' + (N.MSG[x] || N.MSG.net)); if (cb) cb(r); });
+      N.set(s, on, function (x) { if (x === 'ok') return w.done(r, cb); go.disabled = false; w.kept = 1; al.checked = N.on(s); tip(''); bad('บันทึกราคาแล้ว แต่' + (on ? 'เปิด' : 'ปิด') + 'แจ้งเตือนไม่สำเร็จ ' + (N.MSG[x] || N.MSG.net)); if (cb) cb(r); });
     };
     if (!N) al.parentNode.hidden = true;
     al.addEventListener('change', function () { tip(''); if (al.checked) N.ask(function (x) { if (x !== 'ok') { al.checked = false; tip(N.MSG[x] || N.MSG.no); } }); });
-    function addList() { var i = f.elements.nl, x = txt(i.value, LNAME), box = g.querySelector('.gc'); if (!x) return; var all = [].slice.call(box.querySelectorAll('input')), same = all.filter(function (b) { return b.value === x; })[0]; if (same) same.checked = true; else { if (all.length >= LISTS) return bad('มีชุดได้ไม่เกิน ' + LISTS + ' ชุด'); box.insertAdjacentHTML('beforeend', chip(x, true)); } i.value = ''; bad(''); return true; }
+    function addList() { var i = f.elements.nl, x = txt(i.value, LNAME), box = g.querySelector('.gc'); if (!x) return; var all = [].slice.call(box.querySelectorAll('input')), same = all.filter(function (b) { return b.value === x; })[0]; if (same) same.checked = true; else { if (all.length >= LISTS) return bad('มีชุดได้ไม่เกิน ' + LISTS + ' ชุด'); box.insertAdjacentHTML('beforeend', chip(x)); box.lastChild.firstChild.checked = true; } i.value = ''; bad(''); return true; }
     g.addEventListener('click', function (ev) { var k = ev.target.getAttribute && ev.target.getAttribute('data-g'); if (k === 'add') { addList(); f.elements.nl.focus(); } if (k === 'del' && window.confirm('ล้างราคาที่รอ โน้ต และชุดของ ' + s + ' ใช่ไหม หุ้นยังอยู่ในรายการ')) done(set(s, null), false); });
     f.elements.nl.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addList(); } });
     f.addEventListener('submit', function (ev) {
@@ -220,6 +233,6 @@ var GMPlus = function (GM) {
     });
     return w.g;
   }
-  var API = { KEY: XK, plans: plans, plan: plan, get: get, set: set, load: load, merge: merge, lists: lists, put: put, tidy: tidy, box: box, num: num, nn: nn, txt: txt, esc: esc, hits: hits, since: since, backup: backup, restore: restore, edit: edit, ok: !!C };
+  var API = { KEY: XK, plans: plans, plan: plan, get: get, set: set, load: load, merge: merge, lists: lists, put: put, coin: coin, tidy: tidy, box: box, num: num, nn: nn, txt: txt, esc: esc, hits: hits, since: since, backup: backup, restore: restore, edit: edit, ok: !!C };
   return API;
 };

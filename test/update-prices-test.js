@@ -485,12 +485,12 @@ const cellRun = (txt, price) => U.patchReport(setCell(aapl, txt), { newPrice: pr
 
 // ---------- สีกล่อง verdict `mos-verdict bad|ok|good` — sync ให้ตรงโซน MOS ใหม่ (แก้ต้นเหตุ W04) ----------
 // class เป็นฟังก์ชันล้วนของ MOS (นิยามเดียว = U.mosBand ซึ่ง W04 ก็ import ไปใช้) ⇒ cron sync ได้ทุกครั้ง ไม่ต้องเดา
-ok(U.mosBand(9.9) === 'bad' && U.mosBand(10) === 'ok' && U.mosBand(19.9) === 'ok' && U.mosBand(20) === 'good' && U.mosBand(-50) === 'bad', 'mosBand: ขอบโซน 10/20 ถูกต้อง (bad <10 · ok 10–20 · good ≥20)');
+ok(U.mosBand(-9.9) === 'ok' && U.mosBand(9.9) === 'ok' && U.mosBand(19.9) === 'ok' && U.mosBand(20) === 'good' && U.mosBand(-10) === 'bad' && U.mosBand(-50) === 'bad', 'mosBand: ขอบโซน −10/20 ถูกต้อง (bad ≤−10 · ok −10 ถึง 20 · good ≥20)');
 const setVerdict = (h, cls) => h.replace(/class="mos-verdict (?:bad|ok|good)"/, `class="mos-verdict ${cls}"`);
 const verdictOf = (h) => (h.match(/class="mos-verdict ([^"]+)"/) || [])[1];
-const pxBad = Math.round(FV * 0.95 * 100) / 100;      // MOS = +5% → โซน bad
+const pxBad = Math.round(FV * 1.15 * 100) / 100;      // MOS = −15% → โซน bad
 const pxGood = Math.round(FV * 0.70 * 100) / 100;     // MOS = +30% → โซน good
-ok(verdictOf(U.patchReport(setVerdict(aapl, 'good'), { newPrice: pxBad, dateParts: dp, chartData: null }).html) === 'bad', 'verdict: ราคาวิ่งขึ้นจน MOS เหลือ 5% → good กลายเป็น bad (เคส W04 15 ใบทั้งคลัง)');
+ok(verdictOf(U.patchReport(setVerdict(aapl, 'good'), { newPrice: pxBad, dateParts: dp, chartData: null }).html) === 'bad', 'verdict: ราคาวิ่งขึ้นจน MOS −15% → good กลายเป็น bad (เคส W04 15 ใบทั้งคลัง)');
 ok(verdictOf(U.patchReport(setVerdict(aapl, 'bad'), { newPrice: pxGood, dateParts: dp, chartData: null }).html) === 'good', 'verdict: ราคาร่วงจน MOS 30% → bad กลายเป็น good (ทางกลับ)');
 ok(verdictOf(U.patchReport(setVerdict(aapl, 'custom-zone'), { newPrice: pxBad, dateParts: dp, chartData: null }).html) === 'custom-zone', 'verdict: คลาสนอก 3 ค่ามาตรฐาน → ไม่แตะ (ปล่อยให้ gate ตัดสิน)');
 
@@ -851,6 +851,9 @@ const merged = U.mergeFlags(prev, new Set(['AAA', 'BBB']), [{ symbol: 'AAA', rea
 ok(merged.length === 2, 'flags: ตัวที่หาย freeze ถูกเคลียร์ / นอกรอบคงไว้', JSON.stringify(merged.map((f) => f.symbol)));
 ok(merged.find((f) => f.symbol === 'AAA').flaggedAt === '2026-07-01', 'flags: flaggedAt เดิมคงอยู่เมื่อเหตุผลเดิม');
 ok(merged.find((f) => f.symbol === 'ZZZ'), 'flags: symbol นอกรอบ (--only) ไม่ถูกลบ');
+
+const lost = U.mergeFlags(prev, new Set(['AAA', 'BBB']), [{ symbol: 'AAA', reason: 'fetch-failed', detail: 'HTTP 500' }, { symbol: 'BBB', reason: 'drift-gt-10pct' }]);
+ok(lost.find((f) => f.symbol === 'AAA').reason === 'drift-gt-10pct' && lost.find((f) => f.symbol === 'AAA').flaggedAt === '2026-07-01' && lost.find((f) => f.symbol === 'BBB').reason === 'drift-gt-10pct', 'flags: fetch-failed ไม่ทับเหตุผลที่รอตรวจอยู่ · เหตุผลจริงทับ fetch-failed ได้');
 
 // flag ที่ dead-ticker-canary เป็นเจ้าของ: cron รายวันไม่รู้จักเหตุผลนี้ ห้ามเคลียร์ทิ้ง
 // (ไม่งั้น canary รายสัปดาห์เขียน not-on-exchange คืนหนึ่ง เช้าวันถัดไปหายเกลี้ยง — เงียบสนิท)

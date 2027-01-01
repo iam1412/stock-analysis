@@ -33,6 +33,6 @@ ok(F.finRow(out, ['epsdil'])[0] === 1.169 && F.finRow(out, ['sharesDiluted'])[0]
 
 const html = (big, cls) => `<div class="mos-verdict ok"><div class="big">${big}</div></div><div class="vcell"><div class="k">ส่วนต่างจากราคา</div><div class="v ${cls}">MOS ~ ${big}</div></div>`;
 const colorOk = (big, cls) => DV.summaryPlan(html(big, cls)).colorOk;
-ok(colorOk('+20%', 'ok') && colorOk('+20%', 'good') && colorOk('+10%', 'bad'), 'W26: สีจาก MOS ดิบใต้ขอบที่ปัดขึ้น ไม่เตือน');
-ok(!colorOk('+20%', 'bad') && !colorOk('+15%', 'bad') && !colorOk('+21%', 'ok') && !colorOk('−10%', 'ok'), 'W26: สีผิดจริงยังเตือน');
+ok(colorOk('+20%', 'ok') && colorOk('+20%', 'good') && colorOk('−10%', 'ok') && colorOk('−10%', 'bad'), 'W26: สีจาก MOS ดิบใกล้ขอบที่ปัดเศษ ไม่เตือน');
+ok(!colorOk('+20%', 'bad') && !colorOk('+15%', 'bad') && !colorOk('+21%', 'ok') && !colorOk('−11%', 'ok') && !colorOk('+5%', 'bad'), 'W26: สีผิดจริงยังเตือน');
 if (bad) process.exitCode = 1;   // v3-test รันหลายไฟล์ใน process เดียว

@@ -200,6 +200,66 @@ function checkRuleB(doc, view) {
   return { errors, warnings };
 }
 
+// ── ตัวเลขที่พิมพ์เองแล้วขัดกับค่าที่หน้าเดียวกันคิดสด (W34) · วันประกาศงบที่ผ่านไปแล้วแต่ยังเขียนว่ารอ (W35) ──
+// กติกา B จับ "เลขที่ก๊อปค่าวันนี้" · ตัวนี้จับด้านตรงข้าม: เลขเดียวกันที่ค้างจนห่างค่าสดเกิน 10%
+const GAP_W = '(?:\\s|ตอนนี้|ปัจจุบัน|อยู่ที่|อยู่|ที่|สูง|ระดับ|ราว|ประมาณ|กว่า|[~≈=:(])*';
+const PAST_REF = /(?:เดิม|เคย|ตอนนั้น|ปีก่อน|เฉลี่ย|มัธยฐาน|ย้อนหลัง|คู่แข่ง|กลุ่ม|ถ้า|หาก|สมมติ|กรณี|ต้อง|รอ|เป้า|FCF|earnings|forward|fwd|ล่วงหน้า|(?:net|cash|÷)\s*$)[^.·•—;]{0,24}$/i;
+const CLAIMS = [
+  { name: 'P/E', re: new RegExp(`P\\/E\\s*(?:\\(?(?:GAAP\\s*)?TTM(?:\\s*GAAP)?\\)?|(?=ปัจจุบัน|ตอนนี้))${GAP_W}${NUM}\\s*(?:กว่า\\s*)?(?:x|เท่า)(?![A-Za-z])`, 'gi'),
+    live: (v) => [v.d.pe, v.d.px / ((v.doc.fundamentals.fy || {}).eps || NaN)].filter((x) => x > 0), fmt: (x) => x.toFixed(1) + 'x' },
+  { name: 'ปันผล', re: new RegExp(`(?:dividend yield|div\\.? yield|yield|อัตราปันผล|ปันผลตอบแทน)${GAP_W}${NUM}\\s*%`, 'gi'), live: (v) => (v.d.yield > 0 ? [v.d.yield] : []), fmt: (x) => x.toFixed(2) + '%' },
+  { name: 'MOS', signed: true, abs: 2, re: new RegExp(`(?:MOS|margin of safety)(?:\\s*เลย)?[\\s(]*(ติดลบ)?${GAP_W}([+\\-−]?)${NUM}\\s*%`, 'gi'), skip: (n) => n >= 0 && n % 5 === 0, live: (v) => [v.d.mos], fmt: (x) => x.toFixed(1) + '%' },
+];
+function staleClaims(doc, view) {
+  const out = [], px = view.d.px, tgt = doc.analyst && doc.analyst.target;
+  for (const { path, text } of proseFields(doc)) {
+    const plain = stripSpans(text).replace(/<[^>]*>/g, '');
+    for (const c of CLAIMS) {
+      for (const m of plain.matchAll(c.re)) {
+        const before = plain.slice(Math.max(0, m.index - 40), m.index), after = plain.slice(m.index + m[0].length, m.index + m[0].length + 12);
+        // ช่วงหลายค่า ("20–30%") และค่าที่อ้างอดีต/คนอื่น/สมมติฐาน ไม่ใช่ค่าวันนี้
+        if (PAST_REF.test(before) || /^\s*(?:→|[–\-/]\s*[~≈]?\d)/.test(after) || otherSubject('mult', before, doc.symbol, after)) continue;
+        const n = numOf(c.signed ? m[3] : m[1]) * (c.signed && (m[1] || /[-−]/.test(m[2])) ? -1 : 1), live = c.live(view).filter(isFinite);
+        if (!live.length || (c.skip && c.skip(n))) continue;
+        if (live.every((x) => Math.abs(n - x) > Math.max(c.abs || 0, 0.1 * Math.abs(x)))) out.push({ path, msg: `"${m[0].trim()}" แต่ค่าสดคือ ${c.name} ${c.fmt(live[0])}` });
+      }
+    }
+    // "MOS บาง ต่ำกว่า 10%" — ขอบที่พิมพ์ไว้ขัดกับ MOS วันนี้เกิน 1 จุด
+    for (const m of plain.matchAll(/(?:MOS|ส่วนเผื่อ(?:ความปลอดภัย)?)(?:\s|บาง|ยัง|เพียง|—)*(ต่ำกว่า|ไม่ถึง|มากกว่า|เกิน)\s*([0-9]+)\s*%/g)) {
+      if (PAST_REF.test(plain.slice(Math.max(0, m.index - 40), m.index)) || /^(?:โซน|จุด)/.test(plain.slice(0, m.index).slice(-4))) continue;
+      const below = m[1] === 'ต่ำกว่า' || m[1] === 'ไม่ถึง', n = +m[2];
+      if (below ? view.d.mos > n + 1 : view.d.mos < n - 1) out.push({ path, msg: `"${m[0].trim()}" แต่ค่าสดคือ MOS ${view.d.mos.toFixed(1)}%` });
+    }
+    if (!(tgt > 0)) continue;
+    // ทิศของราคาเทียบเป้านักวิเคราะห์ — ผิดฝั่งเมื่อห่างเกิน 1%
+    for (const m of plain.matchAll(/(เป้า|ราคา(?:ปัจจุบัน)?)((?:(?!เป้า)[^.·•—;]|\.\d){0,110}?)(สูงกว่า|ต่ำกว่า|เหนือ|ใต้)\s*(ราคา(?!เป้า)(?:ปัจจุบัน|ตลาด|ตอนนี้|หุ้น)?|เป้า(?:หมาย|เฉลี่ย|ราคา)?(?:ของ)?\s*นักวิเคราะห์)/g)) {
+      const byTgt = m[1] === 'เป้า', other = /^เป้า/.test(m[4]); if (byTgt === other || (byTgt && !/นักวิเคราะห์|เฉลี่ย|ฉันทามติ/.test(m[2]))) continue;   // เป้ารายได้/เป้ากำไรของบริษัทไม่เกี่ยว
+      if ((/มูลค่า|FV|Fair Value/i.test(m[2]) && !/(?:แต่|และ)(?:ยัง)?\s*$/.test(m[2])) || /MOS|จุดซื้อ|ถ้า|หาก|เมื่อ|ต่ำสุด|สูงสุด/i.test(m[2]) || PAST_REF.test(plain.slice(Math.max(0, m.index - 30), m.index))) continue;
+      if (!byTgt && /^เป้า/.test(m[2])) continue;   // "ราคาเป้า …" = เป้า ไม่ใช่ราคาหุ้น
+      const up = m[3] === 'สูงกว่า' || m[3] === 'เหนือ', tgtAbove = byTgt ? up : !up;
+      if (tgtAbove ? tgt < px * 0.99 : tgt > px * 1.01) out.push({ path, msg: `"${m[0].trim()}" แต่เป้าเฉลี่ย ${tgt} ${tgt > px ? 'สูงกว่า' : 'ต่ำกว่า'}ราคา ${px}` });
+    }
+  }
+  return out;
+}
+const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const DUE_RE = new RegExp(`(?:งบ|earnings|ประกาศผล|รายงานผล)((?:[^<·•—;]){0,70}?)(?:(\\d{1,2})\\s*)?(${MONTHS.map((x) => x.replace(/\./g, '\\.')).join('|')})\\s*((?:20|25)\\d\\d)?`, 'gi');
+/** วันประกาศงบที่ตอนเขียนยังไม่ถึง (หลัง analysisDate) แต่วันนี้ผ่านแล้ว — ไม่มีปี = ครั้งถัดไปหลังวันเขียน · มีแต่เดือน = สิ้นเดือน */
+function passedDates(doc, today) {
+  const from = doc.meta && doc.meta.analysisDate, out = []; if (!from) return out;
+  const iso = (y, mo, d) => new Date(Date.UTC(y, mo, d)).toISOString().slice(0, 10);
+  for (const { path, text } of proseFields(doc)) {
+    for (const m of stripSpans(text).matchAll(DUE_RE)) {
+      // มีแต่เดือนและไม่มีคำว่ารอ/คาด = พูดถึงงวดหรือข่าวที่ออกแล้ว · "ราคา/ratios ณ วันที่" = วันของข้อมูล
+      if ((!m[2] && !/ถัดไป|คาด|กำหนด/.test(m[1])) || /ราคา|ratios|ปิด|สิ้นสุด|call|คำสั่ง|\sณ\s*$/i.test(m[1])) continue;
+      const mo = MONTHS.indexOf(m[3]), at = (y) => (m[2] ? iso(y, mo, +m[2]) : iso(y, mo + 1, 0));
+      let y = m[4] ? +m[4] - (+m[4] >= 2500 ? 543 : 0) : +from.slice(0, 4); if (!m[4] && at(y) < from) y++;
+      const due = at(y); if (due > from && due < today) out.push({ path, msg: `"${m[0].trim().slice(-60)}" ผ่านไปแล้ว (${due})` });
+    }
+  }
+  return out;
+}
+
 function countMoneyLiterals(doc) {
   let n = 0;
   for (const { text } of proseFields(doc)) {
@@ -209,4 +269,4 @@ function countMoneyLiterals(doc) {
   return n;
 }
 
-module.exports = { renderProse, sanitizeErrors, proseFields, checkRuleB, countMoneyLiterals, escapeKeepAllowed, TOKEN_RE, LIT_RE, stripSpans, litsOf, countLits, malformedLitPaths, priceBound, CAND, MONEY_UNIT };   // priceBound + CAND/MONEY_UNIT (Plan 4b Task 5 fix round 1 · N-3 — same regexes, no copy) exported (Plan 4b Task 1 fix round 1) — tokens.test pins every emitted name resolves; migrator tokenise (Task 5) consumes it
+module.exports = { renderProse, sanitizeErrors, proseFields, checkRuleB, staleClaims, passedDates, countMoneyLiterals, escapeKeepAllowed, TOKEN_RE, LIT_RE, stripSpans, litsOf, countLits, malformedLitPaths, priceBound, CAND, MONEY_UNIT };   // priceBound + CAND/MONEY_UNIT (Plan 4b Task 5 fix round 1 · N-3 — same regexes, no copy) exported (Plan 4b Task 1 fix round 1) — tokens.test pins every emitted name resolves; migrator tokenise (Task 5) consumes it

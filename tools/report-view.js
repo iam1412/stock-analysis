@@ -4,12 +4,15 @@
  * report-view.js — ชั้น "อ่านง่าย" ของหน้ารายงาน ทำตอน build ใน dist/ เท่านั้น (reports/ ไม่เปลี่ยน วันที่อัปเดตจึงไม่เด้ง)
  *
  *   1) กล่องสรุปบนสุด        2) ตารางงบย้อนหลังจาก financials.json     3) ย่อหน้ายาว → ข้อ ๆ + พับรายละเอียด
- *   4) คำไทยนำศัพท์ + แตะดูความหมาย     5) เตือนเมื่อบทวิเคราะห์เขียนตอนราคาอยู่อีกฝั่งของมูลค่า
+ *   4) คำไทยนำศัพท์ + แตะดูความหมาย     5) เตือนเมื่อราคาเปลี่ยนไปมากหลังวันวิเคราะห์ (analysis-price.js)
  *
  * pure function ทั้งไฟล์ · ทุกเลขมาจาก metrics/quote/financials — ไม่มีเลขพิมพ์เอง
  */
 const QA = require('./report-qa.js');
 const RC = require('./report-cards.js');
+const AP = require('./analysis-price.js');
+const DV = require('./derived-values.js');
+const DN = require('./deal-notice.js');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
 const plain = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -17,7 +20,7 @@ const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
 const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const thDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${+m[3]} ${TH_M[+m[2] - 1]} ${+m[1] + 543}` : ''; };
 const thMonth = (iso) => { const m = /^(\d{4})-(\d{2})/.exec(iso || ''); return m ? `${TH_M[+m[2] - 1]} ${m[1]}` : ''; };
-const minus = (s) => String(s).replace('-', '−');
+const minus = (s) => String(s).replace(/^-(?=0(\.0+)?$)/, '').replace('-', '−'); // ปัดแล้วเป็นศูนย์ = ไม่มีเครื่องหมาย
 
 // ── ตัดข้อความเป็นข้อ ───────────────────────────────────────────────
 // ตัดเฉพาะจุดที่อยู่นอกวงเล็บและนอกแท็ก — ตัดกลาง <b>…</b> หรือกลางวงเล็บแล้วความหมายพัง
@@ -90,8 +93,8 @@ function readable(html) {
 }
 
 // ── กล่องสรุปบนสุด ─────────────────────────────────────────────────
-const verdictOf = (mos) => (mos >= 20 ? ['good', 'ราคาต่ำกว่ามูลค่าเหมาะสมชัดเจน'] : mos >= 10 ? ['ok', 'ราคาต่ำกว่ามูลค่าเหมาะสม แต่ส่วนเผื่อยังบาง']
-  : mos > -10 ? ['ok', 'ราคาใกล้เคียงมูลค่าเหมาะสม'] : ['bad', 'ราคาสูงกว่ามูลค่าเหมาะสม']);
+// สีใช้กติกาเดียวกับกล่อง MOS และช่องสรุปด้านล่าง (DV.mosBand)
+const verdictOf = (mos) => { const c = DV.mosBand(mos); return [c, c === 'good' ? 'ราคาต่ำกว่ามูลค่าเหมาะสมชัดเจน' : c === 'bad' ? 'ราคาสูงกว่ามูลค่าเหมาะสม' : mos >= 10 ? 'ราคาต่ำกว่ามูลค่าเหมาะสม แต่ส่วนเผื่อยังบาง' : 'ราคาใกล้เคียงมูลค่าเหมาะสม']; };
 // บทสรุปของรายงานบอกเองว่ายังสรุปมูลค่าไม่ได้ → กล่องบนสุดต้องไม่ตัดสินสวนทาง
 const OPEN = /มูลค่ายังสรุปไม่ได้/;
 const firstLi = (html, cls) => { const m = new RegExp(`<div class="box ${cls}">[\\s\\S]*?<ul>\\s*<li>([\\s\\S]*?)</li>`).exec(html); return m ? m[1].trim() : ''; };
@@ -101,17 +104,26 @@ function brief(li) {
   const cut = t.slice(0, 160), at = Math.max(cut.lastIndexOf(' · '), cut.lastIndexOf(' — '), cut.lastIndexOf(' ('));
   return (at > 60 ? cut.slice(0, at) : cut.slice(0, Math.max(60, cut.lastIndexOf(' ')))).replace(/[\s,·—(:-]+$/, '') + ' …';
 }
+/** วันประกาศงบ (earnings-dates.json) เทียบวันวิเคราะห์ → ข้อความหน้าวันที่วิเคราะห์ · ไม่รู้วัน = ไม่แสดง
+ *  ผ่านไปแล้วหลังวันวิเคราะห์ = รายงานยังไม่รวมงบใหม่ · วันที่มาจากปฏิทินภายนอก จึงบอกเสมอว่าอาจเลื่อน */
+function resultsDate(symbol, analysisDate, earn, today) {
+  const d = ((earn || {}).d || {})[symbol], past = ((earn || {}).past || {})[symbol];
+  const last = d && d < today ? d : past, out = [];
+  if (last && last < today && analysisDate && analysisDate < last) out.push(`<b>งบใหม่ออกแล้ว รอปรับรายงาน</b> (กำหนดประกาศ ${thDate(last)})`);
+  if (d && d >= today) out.push(`งบครั้งถัดไป ${thDate(d)} (${((earn || {}).tv || []).includes(symbol) ? 'วันคาดการณ์ ' : ''}อาจเลื่อน)`);
+  return out.map((x) => x + ' · ').join('');
+}
 // ctx = { r: { quote, metrics, deal, analysisDate }, zones: {m20, m30}, fin, more: { risks, riskHref, ranks } } → หน้าตาการ์ดอยู่ใน report-qa.js
-function summaryBox(html, { r, zones, fin, more }) {
-  const q = r.quote || {}, p = num(q.price), fv = num(q.fairValue), mos = num((r.metrics || {}).mos);
-  if (r.deal || p == null || !(fv > 0) || mos == null) return '';
+function summaryBox(html, { r, zones, fin, more, money }) {
+  const q = r.quote || {}, p = num(q.price), fv = num(q.fairValue), mos = (fv - p) / fv * 100; // ค่าไม่ปัด — metrics.mos ปัด 1 ตำแหน่ง ทำให้ 19.987 กลายเป็น 20
+  if (r.deal || p == null || !(fv > 0) || num((r.metrics || {}).mos) == null) return '';
   const open = OPEN.test(plain((/<div class="verdict">\s*<h2>([\s\S]*?)<\/h2>/.exec(html) || [])[1] || ''));
   const [cls, say] = open ? ['ok', 'มูลค่ายังสรุปไม่ได้ อ่านเหตุผลก่อนใช้ตัวเลขนี้'] : verdictOf(mos);
-  const shown = (/<div class="mos-verdict[^"]*">\s*<div class="big">([^<]+)</.exec(html) || [])[1] || minus(Math.round(mos)) + '%';
+  const shown = (/<div class="mos-verdict[^"]*">\s*<div class="big">([^<]+)</.exec(html) || [])[1] || DV.mosText(mos);
   return QA.summary(r, zones, {
-    ...more, cls, say, open, mos: shown.trim(), fin: finFacts(fin), stale: anyStale(html, mos),
+    ...more, cls, say, open, mos: shown.trim(), fin: finFacts(fin), stale: staleTop(r, money),
     good: brief(firstLi(html, 'cat')), risk: brief(firstLi(html, 'risk')), // ข้อความที่ entity ยัง escape อยู่ ห้าม esc ซ้ำ
-    dates: (r.published ? `เผยแพร่ครั้งแรก ${thDate(r.published)} · ` : '') + (r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''),
+    dates: ((more || {}).results || '') + (r.published ? `เผยแพร่ครั้งแรก ${thDate(r.published)} · ` : '') + (r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''),
   });
 }
 
@@ -120,22 +132,29 @@ const RICH = /(?:(?:ราคา|หุ้น)(?:[^.·•—]|\.\d){0,60}?(?:แ
 const CHEAP = /(?:(?:ราคา|หุ้น)(?:[^.·•—]|\.\d){0,60}?(?:ถูกกว่า|ต่ำกว่า)\s*(?:Fair Value|FV|fair value|มูลค่า(?!ทางบัญชี|บัญชี|ตามบัญชี|ตลาด|หุ้นทางบัญชี))|(?<!ไม่)(?<!ไม่ได้)มี\s*(?:Margin of Safety|MOS|ส่วนเผื่อ)(?:[^.·•—]{0,12}(?:ดี|สูง|กว้าง|พอ|ระดับ)))/;
 const COND = /(?:ถ้า|หาก|เมื่อ|รอ|จนกว่า|กรณี)(?:[^.·•—]|\.\d){0,45}$/;
 const says = (re, t) => { const m = re.exec(t); return !!m && !COND.test(t.slice(0, m.index)); };
-/** 'rich' | 'cheap' | null — ข้อความบอกฝั่งตรงข้ามกับ MOS ตอนนี้ (เผื่อช่วง ±10 ที่คำว่า "เล็กน้อย" ยังพอใช้ได้) */
+/** 'rich' | 'cheap' | null — ข้อความบอกฝั่งตรงข้ามกับ MOS ตอนนี้ (เผื่อช่วง ±10 ที่คำว่า "เล็กน้อย" ยังพอใช้ได้)
+ *  ใช้เลือกว่าจะแทนย่อหน้าไหนเท่านั้น จะเตือนหรือไม่ตัดสินจากราคาจริง (movedOf) */
 function contradicts(text, mos) {
   const t = plain(text); if (mos == null) return null;
   if (mos >= 10 && says(RICH, t) && !says(CHEAP, t)) return 'rich';
   if (mos <= -10 && says(CHEAP, t) && !says(RICH, t)) return 'cheap';
   return null;
 }
+const PRICES = AP.load();
+const movedOf = (r) => (r.deal || !r.quote ? null : AP.moved(r.analysisPrice || PRICES[r.symbol], { price: r.quote.price, fairValue: r.quote.fairValue, analysisDate: r.analysisDate, chart: r.chart }));
+/** คำเตือนในกล่องบนสุด พร้อมราคาวันนั้นกับวันนี้ */
+function staleTop(r, money) {
+  const m = movedOf(r); if (!m) return '';
+  const q = r.quote, M = (v) => money(v, q.currency), now = q.price < q.fairValue ? 'ต่ำกว่า' : 'สูงกว่า';
+  return `<p class="stale"><b>ราคาเปลี่ยนไปมากหลังวันวิเคราะห์</b> วันที่ ${thDate(m.date)} ราคา ${M(m.from)} ตอนนี้ ${M(q.price)} (${m.pct < 0 ? 'ลดลง' : 'เพิ่มขึ้น'} ${Math.abs(m.pct).toFixed(0)}%)${m.crossed ? ` และเปลี่ยนมาอยู่${now}มูลค่าเหมาะสม` : ''} ข้อความด้านล่างเขียนตามราคาวันนั้น ให้ยึดตัวเลขในสรุปนี้</p>`;
+}
 function staleNote(r, money) {
   const q = r.quote, mos = r.metrics.mos;
   return `<p class="stale"><b>ราคาเปลี่ยนไปมากหลังเขียนบทวิเคราะห์นี้${r.analysisDate ? ` (${thDate(r.analysisDate)})` : ''}</b> ตอนนี้ราคา ${money(q.price, q.currency)} ${mos > 0 ? 'ต่ำกว่า' : 'สูงกว่า'}มูลค่าเหมาะสม ${money(q.fairValue, q.currency)} ให้ยึดตัวเลขปัจจุบัน ส่วนใดของบทวิเคราะห์ที่บอกว่าราคา${mos > 0 ? 'แพงกว่ามูลค่าหรือไม่มีส่วนเผื่อ' : 'ต่ำกว่ามูลค่า'} คือสภาพ ณ วันที่เขียน</p>`;
 }
-// มีประโยคใดในเนื้อรายงานที่ขัดกับ MOS ตอนนี้ไหม → บอกตั้งแต่กล่องบนสุด
-const anyStale = (html, mos) => { const a = html.indexOf('<section id="sec1">'); return a >= 0 && html.slice(a, html.lastIndexOf('</section>')).split(/<\/(?:p|li|div|h2)>/).some((x) => contradicts(x, mos)); };
 function markStale(html, { r, money }) {
   const mos = num((r.metrics || {}).mos);
-  if (r.deal || mos == null || !r.quote) return html;
+  if (mos == null || !movedOf(r)) return html;
   const note = staleNote(r, money);
   // §4 §5: ข้อความสั้นที่พูดเรื่องถูก/แพงล้วน → แทนด้วยตัวเลขปัจจุบัน · §8: บทสรุปยังมีเนื้อหาธุรกิจ → เตือนไว้ข้างบน ไม่ตัด
   const at = (id, re, f) => {
@@ -167,7 +186,7 @@ function finTable(fin, { symbol, category } = {}) {
   const sg = (v) => (v != null && v < 0 ? ' class="neg"' : '');
   const row = (x, i, isT) => {
     const prev = isT ? null : fy[i + 1], g = prev && full(i) && (i + 2 >= fy.length || full(i + 1)) && prev.rev > 0 && x.rev != null ? (x.rev / prev.rev - 1) * 100 : null;
-    return `<tr><th scope="row">${isT ? '12 เดือนล่าสุด' : thMonth(x.end)}</th><td>${f(x.rev)}${g == null ? '' : `<small class="${g < 0 ? 'neg' : 'pos'}">${g < 0 ? '−' : '+'}${Math.abs(g).toFixed(1)}%</small>`}</td>` +
+    return `<tr><th scope="row">${isT ? '12 เดือนล่าสุด' : thMonth(x.end)}</th><td>${f(x.rev)}${g == null ? '' : (Math.abs(g) < 0.05 ? '<small>0%</small>' : `<small class="${g < 0 ? 'neg' : 'pos'}">${DV.signedPct(g, 1)}</small>`)}</td>` +
       `<td${sg(x.ni)}>${f(x.ni)}</td>${showF ? `<td${sg(x.fcf)}>${f(x.fcf)}</td>` : ''}${showR ? `<td${sg(x.roe)}>${x.roe == null ? '—' : minus(x.roe.toFixed(1)) + '%'}</td>` : ''}</tr>`;
   };
   const old = fy[fy.length - 1], n = fy.length - 1, bits = [];
@@ -199,7 +218,7 @@ function finFacts(fin) {
 
 // ── คำไทยนำศัพท์ ───────────────────────────────────────────────────
 const LABELS = {
-  'Market Cap': 'มูลค่าบริษัท (Market Cap)', 'P/E (TTM)': 'ราคาต่อกำไร (P/E)', 'EPS (TTM)': 'กำไรต่อหุ้น 12 เดือน (EPS)', 'รายได้ TTM': 'รายได้ 12 เดือนล่าสุด', 'กำไรสุทธิ TTM': 'กำไรสุทธิ 12 เดือนล่าสุด',
+  'Market Cap': 'มูลค่าบริษัท (Market Cap)', 'P/E (TTM)': 'ราคาต่อกำไร (P/E)', 'P/E (ปีบัญชีล่าสุด)': 'ราคาต่อกำไรปีบัญชีล่าสุด (P/E)', 'P/E (กำไรปรับปรุง)': 'ราคาต่อกำไรปรับปรุง (P/E)', 'EPS (ปีบัญชีล่าสุด)': 'กำไรต่อหุ้นปีบัญชีล่าสุด (EPS)', 'EPS (TTM)': 'กำไรต่อหุ้น 12 เดือน (EPS)', 'รายได้ TTM': 'รายได้ 12 เดือนล่าสุด', 'กำไรสุทธิ TTM': 'กำไรสุทธิ 12 เดือนล่าสุด',
   'FCF TTM': 'กระแสเงินสดอิสระ 12 เดือน (FCF)', 'P/BV': 'ราคาต่อมูลค่าบัญชี (P/BV)', BVPS: 'มูลค่าบัญชีต่อหุ้น (BVPS)', Beta: 'ความผันผวนเทียบตลาด (Beta)', 'Forward P/E': 'P/E คาดการณ์ (Forward P/E)',
   'D/E': 'หนี้ต่อทุน (D/E)', 'P/S': 'ราคาต่อยอดขาย (P/S)', Backlog: 'งานในมือ (Backlog)', 'Payout Ratio': 'สัดส่วนจ่ายปันผล (Payout)', 'EBITDA Margin': 'อัตรากำไร EBITDA', Occupancy: 'อัตราการใช้พื้นที่ (Occupancy)', 'ROE / ROA': 'ผลตอบแทนต่อทุน (ROE) / สินทรัพย์ (ROA)', ROE: 'ผลตอบแทนต่อทุน (ROE)', NIM: 'ส่วนต่างดอกเบี้ยสุทธิ (NIM)',
 };
@@ -258,10 +277,26 @@ const STYLE = `<style>${QA.CSS}${RC.CSS}
 .card .xtab{margin:12px 0;border-collapse:collapse;font-size:14.5px;line-height:1.5;font-variant-numeric:tabular-nums}.xtab th,.xtab td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}.xtab th{font-size:13px;font-weight:600;color:var(--muted);vertical-align:bottom}.xtab th:first-child,.xtab td:first-child{text-align:left;padding-left:0}.xnote{font-size:14px;line-height:1.7;color:var(--muted)}.scn li span:first-child{flex:none}
 @media(max-width:760px){.xtab th,.xtab td{padding:8px 6px}.xtab{font-size:14px}.xtab td:first-child{min-width:62px}.trail a{padding:10px 0}.tag{padding-top:8px;padding-bottom:8px}.fin{padding:16px 13px}.fin th,.fin td{padding:8px 5px;font-size:13.5px}.fin thead th{font-size:12px}}@media(max-width:480px){.fin th,.fin td{padding:8px 3px;font-size:13px}.fin thead th{font-size:12px;white-space:normal;vertical-align:bottom}}/* มือถือ: การ์ดข้อมูลสำคัญ 2 ใบต่อแถว หน้าสั้นลงเกือบหน้าจอละครึ่ง */@media(min-width:340px) and (max-width:480px){.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g4 .metric{padding:13px 13px}.g4 .metric .v{font-size:20px;letter-spacing:-.5px;overflow-wrap:anywhere}.g4 .metric .d{font-size:12.5px}}@media print{.more>*{display:block}#glb{display:none}}</style>`;
 
+// ── หน้าที่มีดีลค้าง: ตัดวลีที่เคยบอกตัวเลข MOS ออกทั้งวลี (deal-notice.js แทน token ด้วยคำว่า HIDDEN กลางประโยค) ──
+// เหลือไว้เฉพาะช่องสรุปที่ทั้งช่องคือคำนี้
+const H = DN.HIDDEN, MOS_WORD = '(?:ส่วนเผื่อความปลอดภัย|ส่วนเผื่อ|Margin of Safety|margin of safety|MOS)(?:\\s*\\d+%)?(?:ติดลบ)?';
+const DEAL_CUTS = [
+  [new RegExp(`\\s*\\([^()<>]*${H}[^()<>]*\\)`, 'g'), ''],                                            // (MOS …)
+  [new RegExp(`${MOS_WORD}\\s*${H}\\s*(?=เทียบ)`, 'g'), 'ราคา'],                                       // MOS … เทียบ FV
+  [new RegExp(`\\s*(?:⇒\\s*|(?:หรือ|และ)\\s*)?(?:โซน\\s*)?(?:คิดเป็น|ทำให้|ให้)?\\s*${MOS_WORD}\\s*(?:อยู่)?(?:ที่)?\\s*${H}(\\s*(?=[•·—⇒<])|)`, 'g'), (m, end) => (end === '' ? ' ·' : end)],
+  [new RegExp(`(?<=[>•·—⇒\\s])[^\\s<>•·—⇒=]+\\s*=\\s*${H}[^<•·—⇒]*`, 'g'), ''],                       // โซนน่าสนใจ = …
+  [new RegExp(`[^<>•·—⇒]*${H}[^<>•·—⇒]*[•·—⇒]?`, 'g'), ''],                                            // รูปอื่น: ทั้งประโยค
+];
+function dropHidden(html) {
+  const cell = `<div class="v">${H}</div>`;
+  return html.split(cell).map((s) => DEAL_CUTS.reduce((h, [re, to]) => (h.includes(H) ? h.replace(re, to) : h), s)).join(cell);
+}
+
 /** ctx = { r, zones, fin, category, money, more } — เรียกครั้งเดียวต่อหน้า (มี STYLE แล้ว = คืนเดิม) */
 function enhance(html, ctx) {
   const nav = html.indexOf('</nav>', html.indexOf('<nav id="secnav"')), hd = html.indexOf('</head>');
   if (html.includes('class="sumbox') || html.indexOf('<nav id="secnav"') < 0 || hd < 0 || !html.includes('<section id="sec1">')) return html;
+  if (ctx.r.deal) html = dropHidden(html);
   const box = summaryBox(html, ctx), fin = finTable(ctx.fin, { symbol: ctx.r.symbol, category: ctx.category });
   html = html.slice(0, nav + 6) + (box ? '\n' + box : '') + html.slice(nav + 6);
   if (fin) { const e = html.indexOf('</section>', html.indexOf('<section id="sec1">')); html = html.slice(0, e) + fin + '\n  ' + html.slice(e); }
@@ -271,4 +306,4 @@ function enhance(html, ctx) {
   return bi < 0 ? html : html.slice(0, bi) + TIP_JS + RC.JS + '\n' + html.slice(bi);
 }
 
-module.exports = { finFacts, enhance, splitPoints, noteHtml, finTable, summaryBox, contradicts, glossary, thaiLabels, brief, LABELS, TERMS, thDate };
+module.exports = { finFacts, enhance, splitPoints, noteHtml, finTable, verdictOf, dropHidden, summaryBox, resultsDate, contradicts, glossary, thaiLabels, brief, LABELS, TERMS, thDate };

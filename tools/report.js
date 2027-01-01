@@ -20,6 +20,7 @@ const IO = require('./v3/io.js');
 const TK = require('./v3/tokens.js');
 const RS = require('./report-source.js');
 const LK = require('./lockfile.js');
+const AP = require('./analysis-price.js');
 const CV = require('../test/check-v3.js');
 const { todayBangkok } = require('./queue/footer-date.js');
 
@@ -304,6 +305,7 @@ function cmdSave(c) {
   if (lines.length) { for (const l of lines) c.err(l); c.err(`❌ save ไม่ผ่าน — ${lines.length} ข้อ · ไม่ได้เขียน ${c.sym}.json`); return 1; }
   IO.write(reportFile(c), doc, { expectedSignature: c.expectedSignature });
   fs.writeFileSync(baseFile(c), baseOf(doc));
+  AP.record(c.sym, doc.meta.analysisDate, doc.market.px, c.pricesFile);
   const v = r.view;
   c.log(`✓ ${rel(reportFile(c))} — FV ${v.cur}${v.fv.toFixed(2)} · MOS ${signed1(v.sm.mos)}% (ราคา ${v.cur}${doc.market.px} · ${doc.market.priceDate})`);
   c.log('ต่อไป: คืนงาน controller (tag-apply → postcheck) — worker ไม่รัน npm test บนใบใหม่');
@@ -401,6 +403,7 @@ function run(argv, io) {
     sym, arg, log, err, force: o.force, light: o.light, today: o.today || todayBangkok(), expectedSignature: o.expectedSignature,
     reportsDir: o.reportsDir || RS.REPORTS_DIR, workDir: o.workDir || path.join(ROOT, '.work'),
     prepDir: () => o.prepDir || require('./queue/state.js').PREP_DIR,   // lazy — state.js ถาม git ตอน require
+    pricesFile: o.reportsDir && path.resolve(o.reportsDir) !== path.resolve(RS.REPORTS_DIR) ? path.resolve(o.reportsDir) + '-analysis-prices.json' : AP.FILE,   // เทส/replay ไม่แตะไฟล์จริง
     seedsFile: o.seeds || path.join(ROOT, 'tools', 'seeds.json'),
   };
   try { return CMDS[cmd](c); }

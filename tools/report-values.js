@@ -128,7 +128,7 @@ function validateValues(rd, sm) {
 function derive(rd, sm) {
   const v = rd.values, fv = rd.fv, px = v.px, cur = CUR_SYMBOL[sm.currency];
   const mos = (fv - px) / fv * 100, upside = (fv - px) / px * 100;
-  const mosText = DV.fmtMos(mos);
+  const mosText = DV.mosText(mos);
   const pd = parseIso(v.priceDate);
   const b = v.scnBasis;
   const scenarios = (v.scenarios || []).map((s) => {

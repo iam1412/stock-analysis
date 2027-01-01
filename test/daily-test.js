@@ -96,6 +96,12 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   eq(A.GM.get().s.slice().sort(), ['AAPL', 'AOT', 'NVDA', 'PTT'], 'ไม่มีการแก้ไขหาย'); eq(B.GM.get().s, JSON.parse(JSON.stringify(A.GM.get().s)), 'สองเครื่องตรงกัน');
   A.net = false; A.GM.set('KBANK', true); ok(await go(A.GM.sync) === 'net' && A.GM.has('KBANK'), 'ออฟไลน์ยังเก็บ'); A.net = true;
   ok(await go(A.GM.sync) === 'ok' && await go(B.GM.sync) === 'ok' && B.GM.has('KBANK'), 'กลับมาออนไลน์แล้วส่งต่อ');
+  // เซิร์ฟเวอร์บันทึกแล้วแต่คำตอบหายกลางทาง: ที่ลบหรือเก็บกลับหลังจากนั้นต้องเป็นไปตามที่ผู้ใช้ทำ
+  { const D1 = device(), real = D1.fetch, lose = async () => { D1.fetch = async (u, o) => { await real(u, o); throw new Error('lost'); }; const s = await go(D1.GM.sync); D1.fetch = real; return s; }; D1.GM.set('PTT', true); D1.GM.set('AOT', true); await go(D1.GM.start);
+    D1.GM.set('NVDA', true); ok(await lose() === 'net', 'คำตอบหาย'); D1.GM.set('NVDA', false); await go(D1.GM.sync); eq(D1.GM.get().s, ['PTT', 'AOT'], 'หุ้นที่ลบแล้วไม่กลับมา');
+    D1.GM.set('NVDA', true); await lose(); D1.GM.set('NVDA', false); D1.net = false; await go(D1.GM.sync); D1.net = true; D1.GM.set('CPN', true); await go(D1.GM.sync); eq(D1.GM.get().s, ['PTT', 'AOT', 'CPN'], 'ซิงก์ไม่ได้อีกรอบก็ยังจำว่าลบ');
+    D1.GM.set('AOT', false); await lose(); D1.GM.set('AOT', true); await go(D1.GM.sync); eq(D1.GM.get().s.slice().sort(), ['AOT', 'CPN', 'PTT'], 'หุ้นที่เก็บกลับไม่หาย');
+    D1.net = false; D1.GM.set('KBANK', true); await go(D1.GM.sync); D1.net = true; await go(D1.GM.sync); const D2 = device(); await go(D2.GM.join, D1.GM.get().code); eq(D2.GM.get().s.slice().sort(), ['AOT', 'CPN', 'KBANK', 'PTT'], 'ส่งไม่ถึงเลยก็ส่งใหม่ครบ'); ok(!('t' in D1.GM.get()), 'ซิงก์เสร็จไม่เหลือรายการค้าง'); await go(D1.GM.wipe); }
   const many = device(); for (let i = 0; i < 198; i++) many.GM.set('S' + i, true); ok(await go(many.GM.join, code) === 'full' && !many.GM.get().code, 'รวมแล้วเกิน 200 ไม่เชื่อม');
   ok(await go(A.GM.wipe) === 'ok' && !A.GM.get().code && A.GM.has('PTT') && await go(B.GM.sync) === 'gone' && B.GM.has('PTT') && !B.GM.get().code, 'ลบบนเซิร์ฟเวอร์ รายการในเครื่องยังอยู่');
   ok(await go(B.GM.join, '12') === 'bad' && await go(B.GM.join, code) === 'none', 'รหัสผิด');
@@ -160,6 +166,18 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
       w.P.put([['t', 'aa', { h: 'div/PTT', d: '2026-07-01', k: 'b', q: 1, p: 1 }]]); v.P.put([['t', 'bb', { h: 'div/PTT', d: '2026-07-02', k: 'b', q: 2, p: 1 }]]); await go(w.GM.sync); await go(v.GM.sync); await go(w.GM.sync); ok(one('div/PTT').q === 103 && w.P.load().t.bb, 'จดพร้อมกันสองเครื่องไม่หาย');
       const bk = w.P.backup(); w.P.put([['p', 'div', null]]); await go(w.GM.sync); await go(v.GM.sync); ok(H('div').length === 0 && !Object.keys(v.P.load().h).some((x) => x.startsWith('div/')) && !v.P.load().t.bb && one('main/NVDA'), 'ลบพอร์ตแล้วหายทุกเครื่อง'); w.P.restore(bk); ok(H('div').length === 3 && one('div/PTT').q === 103, 'กู้พอร์ตจากไฟล์');
       w.Q.remove('div/PTT'); ok(!one('div/PTT') && !w.P.load().t.bb.h, 'ลบหุ้นลบประวัติด้วย'); w.add('div/PTT', '2026-08-01', 'b', 5, 10); ok(one('div/PTT').q === 5, 'ใส่ใหม่หลังลบได้'); w.P.restore(bk); ok(one('div/PTT').q === 108, 'กู้หุ้นที่ลบ'); deps.takeNew = f;
+      { // หุ้นที่ได้มาฟรี ต้นทุน 0 = กำไรทั้งก้อน ไม่มี %
+        const a = pd(); a.add('main/PTT', '2026-01-01', 'b', 10, 0); const p = a.Q.sum(a.Q.holds(a.P.load(), by), g, null).ps[0], t = a.Q.tiles(p); ok(p.pl === 400 && p.plp === null && t.includes('+฿400') && t.includes('จากทุน ฿0') && !/NaN|Infinity|ยังไม่ได้ใส่ต้นทุน/.test(t), 'ต้นทุน 0 นับเป็นรู้ต้นทุน');
+        const b = pd(); b.P.put([['h', 'main/PTT', { q: 5 }]]); ok(b.Q.sum(b.Q.holds(b.P.load(), by), g, null).ps[0].pl === null, 'ไม่ใส่ต้นทุน ยังไม่คิดกำไร'); }
+      { // หุ้นที่ไม่มีในเว็บแล้ว ยังรู้สกุลเงินที่จดไว้ และกำไรที่ขายแล้วยังนับ
+        const a = pd(), gone = {}, K = 'main/NVDA', hs = (w, b) => w.Q.holds(w.P.load(), b); a.add(K, '2026-01-01', 'b', 1, 100); a.P.put([['h', 'main/PTT', { q: 2, ac: 30 }]]);
+        ok(hs(a, gone).every((r) => r.cur === '') && !/[฿$]/.test(a.Q.money(100, '', 1)) && a.Q.sum(hs(a, gone), g, 35).miss.length === 2, 'ข้อมูลเก่าที่ไม่รู้สกุลเงิน ไม่เดาเป็นบาท');
+        const u0 = a.P.load().h['main/PTT'].u, c0 = a.P.load().c; a.P.coin(by); eq([a.P.load().h[K], a.P.load().h['main/PTT'], a.P.load().c], [{ u: 1, c: 'US' }, { u: u0, c: 'TH', q: 2, ac: 30 }, c0], 'เติมสกุลเงินโดยไม่เปลี่ยนเวลาแก้');
+        eq(hs(a, gone).map((r) => r.cur).sort(), ['TH', 'US'], 'จำสกุลเงินได้'); a.add(K, '2026-02-01', 's', 1, 250); const q = a.Q.sum(hs(a, gone), g, 0); ok(q.ps.find((x) => x.cur === 'US').real === 150 && q.miss.map((x) => x.s).join() === 'PTT', 'ขายหมดแล้วไม่ต้องมีราคา');
+        eq(a.P.merge({ x: { u: u0 + 1, q: 9 } }, { x: { u: u0, q: 2, c: 'TH' } }).x.q, 9, 'ยอดที่แก้ใหม่กว่าชนะ'); }
+      { // ลบสินทรัพย์ในเครื่องหนึ่ง อีกเครื่องจดซื้อขายเพิ่มก่อนซิงก์ = ไม่เหลือแถวไร้ชื่อ
+        const a = pd(), b = pd(), K = 'main/~g1', f1 = deps.takeNew; deps.takeNew = async () => 'ok'; a.P.put([['h', K, { n: 'ทองคำ', k: 'gold', c: 'TH', q: 1, px: 5 }]]); await go(a.GM.start); await go(a.GM.sync); await go(b.GM.join, a.GM.get().code); eq(b.Q.holds(b.P.load(), by).length, 1, 'เครื่องที่สองเห็นทองคำ');
+        a.Q.remove(K); await go(a.GM.sync); await new Promise((r) => setTimeout(r, 5)); b.add(K, '2026-02-02', 'b', 1, 9); await go(b.GM.sync); await go(a.GM.sync); for (const w of [a, b]) ok(!w.Q.holds(w.P.load(), by).length && !w.Q.trades(w.P.load()).length, 'สินทรัพย์ที่ลบแล้วไม่กลับมาเป็นแถวไร้ชื่อ'); deps.takeNew = f1; }
       // ข้อมูลรุ่นแรก (จำนวนหุ้นอยู่ในรายการของหุ้น) และของผิดรูป
       const o = pd(); o.localStorage.setItem('my:x1', JSON.stringify({ v: 1, c: 1, sc: 1, i: { PTT: { u: 5e12, q: 10, ac: 3, lo: 2 }, KO: { u: 5e12, q: 4 } }, h: { 'main/<b>': { q: 1 }, 'main/~x': { q: 1 } }, t: { a: { h: 'main/PTT', d: 'x', k: 'b', q: 1, p: 1 }, b: 5, c: [1, 'main/PTT', '2026-01-01', 'b', 1, -1] } })); const L0 = o.P.load();
       eq([L0.h, Object.keys(L0.t), L0.i.PTT.lo], [{ 'main/PTT': { u: 5e12, q: 10, ac: 3 }, 'main/KO': { u: 5e12, q: 4 } }, [], 2], 'ย้ายข้อมูลรุ่นแรก ทิ้งของผิดรูป'); o.P.put([['h', 'main/PTT', null]]); ok(!o.Q.holds(o.P.load(), by).some((x) => x.s === 'PTT') && o.P.get('PTT').lo === 2, 'ลบแล้วไม่ย้ายกลับมา');
@@ -175,6 +193,13 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
       eq(o.P.merge({ A: { u: 5, lo: 9 } }, { A: { u: 5, lo: 9, q: 1 } }).A.q, 1, 'เวลาเท่ากันเก็บอันที่ข้อมูลครบกว่า'); eq(o.P.merge({ A: { u: 5, lo: 9, q: 1 } }, { A: { u: 5, lo: 9 } }).A.q, 1, 'สลับข้างได้ผลเดิม');
       const md = DP.myData([{ s: 'B', n: '', mk: 'US' }, { s: 'A', n: '', mk: 'US' }], {}, (s) => (s === 'A' ? 'ชิป' : null)); eq([md.c, md.g], [['ชิป'], { A: 0 }], 'กลุ่มธุรกิจของหุ้น');
       for (const x of require('../tools/port-page.js').page().body.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(x[1]); }
+    { // หน้าต่างกรอก: ลากจากในช่องไปปล่อยข้างนอกไม่ปิด · กรอกค้างอยู่ถามก่อนปิด
+      const w = device(1), on = {}, f = { elements: [{ type: 'text', defaultValue: '5', value: '5' }, { type: 'button' }, { type: 'radio', checked: true, defaultChecked: true }, { type: 'select-one', options: [{ selected: true }, { selected: false }] }], addEventListener() {} }; let open = true, asks = 0, say = false;
+      const g = { setAttribute() {}, querySelector: () => f, addEventListener: (k, fn) => { on[k] = fn; }, showModal() {}, remove: () => { open = false; } }, el = { getAttribute: () => null };
+      w.document = { getElementById: () => 1, createElement: () => g, body: { appendChild() {} } }; w.confirm = () => { asks++; return say; }; w.window.confirm = w.confirm; w.P.box('x', '');
+      on.pointerdown({ target: el }); on.click({ target: g }); ok(open, 'ลากออกนอกกล่องไม่ปิด');
+      f.elements[0].value = '50'; on.pointerdown({ target: g }); on.click({ target: g }); ok(open && asks === 1, 'กรอกค้างอยู่ถามก่อนปิด'); let stop = 0; on.cancel({ target: g, preventDefault() { stop = 1; } }); ok(stop && asks === 2, 'Esc ก็ถามก่อน');
+      f.elements[0].value = '5'; on.pointerdown({ target: g }); on.click({ target: g }); ok(!open && asks === 2, 'ไม่ได้แก้อะไร กดข้างนอกปิดเลย'); }
     // ตั้งแต่ครั้งก่อน
     const H = 36e5, T = Date.now(), row = (px, fv, mos) => ({ PTT: ['PTT', 'ปตท', 'TH', px, 0, fv, mos] }); a.P.set('PTT', { lo: 30 });
     ok(a.P.since(row(40, 35, -14), T) === null && a.P.since(row(40, 35, -14), T + H) === null, 'ครั้งแรกไม่มีอะไรเทียบ');
@@ -195,6 +220,13 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   const cal = (o) => ({ stats: { us: { dated: 95, total: 100 }, th: { dated: 1, total: 20 }, failed: 0, total: 120, ...o } });
   ok(ED.problem(cal({})) === null && ED.problem(cal({ failed: 13 })) && ED.problem(cal({ us: { dated: 50, total: 100 } })), 'ข้อมูลไม่พอไม่เขียน');
 
+  { // P5: หุ้นไทยมีวันที่น้อย · วันที่ผ่านไปแล้ว
+    const sy = [['A', 'A.BK'], ['B', 'B.BK'], ['C', 'C.BK'], ['X', 'X']], old = { d: { A: '2027-02-20', B: '2027-02-21', C: '2026-12-01', X: '2027-01-28' }, tv: ['B'] };
+    const o = { d: { X: '2027-01-28' }, tv: [] }, m = ED.thaiFloor(o, old, sy, '2027-01-02');
+    ok(/only 0 of 3 Thai/.test(m), 'หุ้นไทยไม่มีวันที่เลย = แจ้งเตือน'); eq([o.d, o.tv], [{ A: '2027-02-20', B: '2027-02-21', X: '2027-01-28' }, ['B']], 'เก็บวันเดิมที่ยังไม่ถึง ไม่เก็บวันที่ผ่านแล้ว');
+    ok(ED.thaiFloor({ d: { A: '2027-02-20', B: '2027-02-21' }, tv: [] }, old, sy, '2027-01-02') === null, 'พอแล้วไม่เตือน');
+    eq(ED.pastDates({ d: { DONE: '2027-01-28', MOVED: '2027-01-29', WAIT: '2027-02-10' }, past: { KEEP: '2026-11-10', OLD: '2026-08-01', DONE: '2026-10-28' } }, { DONE: '2027-04-28', MOVED: '2027-02-03', WAIT: '2027-02-10' }, '2027-01-31'), { DONE: '2027-01-28', KEEP: '2026-11-10' }, 'จำวันประกาศงบที่ผ่านแล้ว · เลื่อนวันไม่นับว่าประกาศแล้ว'); }
+
   // ── หน้าวันนี้ ──
   const R = (symbol, price, fairValue, priceDate = '2026-12-30', x = {}) => ({ symbol, name: symbol + ' Co', updated: '2026-12-3' + (x.u || 0), priceDate, quote: { price, fairValue, currency: 'USD' }, metrics: { market: 'US', mos: (1 - price / fairValue) * 100, pe: 10 }, ...x });
   const prev = { DN: ['2026-12-29', 11], UP: ['2026-12-29', 9], DEAL: ['2026-12-29', 11], OLD: ['2026-12-28', 11], LAG: ['2026-12-24', 11], FLAT: ['2026-12-29', 20] };
@@ -202,6 +234,9 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   const reps = [R('DN', 9.5, 10), R('UP', 10.5, 10), R('DEAL', 9, 10, undefined, { deal: { x: 1 } }), R('OLD', 9.5, 10, '2026-12-29'), R('LAG', 9.5, 10), R('FLAT', 21, 10, undefined, { u: 1 })];
   const xs = DP.rows(reps, ctx), g = DP.digest(xs, ctx.today), ids = (a) => a.map((x) => x.s);
   eq([ids(g.below), ids(g.above), ids(g.up), ids(g.down)], [['DN'], ['UP'], ['UP', 'FLAT'], ['DEAL', 'DN']], 'ข้ามมูลค่า: ไม่นับดีล ราคาค้าง และราคาก่อนหน้าคนละวันกับตลาด');
+  { const PS = require('../tools/price-sessions.js'), two = (p, d, mk) => DP.rows([R('A', 10, 20, d, { metrics: { market: mk } })], { ...ctx, prev: { A: [p, 9.5] } })[0].chg;
+    eq([PS.previousSession('TH', '2026-12-30'), PS.previousSession('TH', '2027-01-04'), PS.previousSession('US', '2026-12-28'), PS.previousSession('US', '2026-01-02')], ['2026-12-29', '2026-12-30', '2026-12-24', null], 'วันทำการก่อนหน้าตามปฏิทิน');
+    ok(two('2026-12-30', '2027-01-04', 'TH') > 0 && two('2026-12-30', '2027-01-05', 'TH') === null && two('2026-12-24', '2026-12-28', 'US') > 0 && two('2026-12-28', '2026-12-30', 'US') === null, 'ขาดรอบดึงหนึ่งวัน = ไม่แสดง % ของสองวันเป็นของวันเดียว (ทุกตัวใช้วันเดียวกันก็ตาม)'); }
   eq([...g.days].map(([d, y]) => [d, ids(y)]), [['2026-12-31', ['FLAT']], ['2027-01-14', ['DN']]], 'งบใน 14 วัน');
   { const c = { ...ctx, est: ['DN'] }, b = DP.todayPage(reps, c).body, m = DP.myData(DP.rows(reps, c), g.last).s; ok(/>DN \(คาดการณ์\)</.test(b) && />FLAT</.test(b) && m.find((x) => x[0] === 'DN')[10] === 1 && m.find((x) => x[0] === 'FLAT').length === 10, 'วันคาดการณ์มีคำกำกับทั้งสองหน้า'); }
   const p = DP.todayPage(reps, ctx), none = DP.todayPage(reps, { ...ctx, prev: {}, earn: {} });
@@ -220,6 +255,20 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   { n++; new vm.Script(DP.PASS_LIB); ok(/รหัส sync และ Passkey/.test(pv) && /ล็อกไว้ในเบราว์เซอร์ก่อนส่ง/.test(pv) && /ส่งรหัส sync มาที่เซิร์ฟเวอร์/.test(pv), 'Passkey อยู่ในนโยบาย'); }
   { n++; new vm.Script(DP.PLUS); ok(DP.saveScript('A', { name: '</script><b>' }).split('</script>').length === 2, 'ชื่อบริษัทปิดสคริปต์ไม่ได้'); ok(/เข้ารหัสส่วนนี้ด้วยรหัส sync ก่อนส่ง/.test(pv), 'การเข้ารหัสอยู่ในนโยบาย'); }
   ok(/เว้นแต่คุณกด "เก็บแผนนี้" และซิงก์ด้วย Passkey หรือรหัส sync/.test(pv) && /ชื่อชุด แผนจากเครื่องมือการเงิน และบทเรียนที่อ่านแล้ว ถูกเข้ารหัส/.test(DP.myPage().body), 'แผนที่ซิงก์ขึ้นเซิร์ฟเวอร์ต้องบอกทั้งในนโยบายและหน้าหุ้นของฉัน');
+  { // ที่ว่างระหว่างโหลดสูงตามจำนวนที่เก็บไว้ ส่วนล่างไม่กระโดด · ของเสียในเครื่องไม่ทำหน้าพัง
+    const PB = require('../tools/port-page.js').page().body, run = (body, id, ls, w) => { const st = {}, kid = { setAttribute() {}, cloneNode: () => ({ setAttribute() {} }) }, kids = [kid, kid, kid], x = { localStorage: { getItem: (k) => ls[k] ?? null }, innerWidth: w, document: { getElementById: (i) => (i === id ? { style: st } : { children: kids, removeChild() {}, insertBefore() {} }) } }; x.window = x; vm.runInNewContext(body.split(`id="${id}"`)[1].split('<script>')[1].split('</script>')[0], x); return parseInt(st.minHeight, 10); };
+    const S8 = { 'my:v1': JSON.stringify({ s: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] }), 'my:x1': JSON.stringify({ h: { 'main/A': { u: 1, q: 1 }, 'main/B': { u: 1, del: 1 } }, t: { a: [1, 'main/A', '2026-01-01', 'b', 1, 1], b: [1] } }) };
+    for (const [b, id] of [[DP.myPage().body, 'mload'], [PB, 'pload']]) for (const w of [390, 1366]) { const e = run(b, id, {}, w), f = run(b, id, S8, w); ok(e > 100 && e < 320 && f > e + 300 && run(b, id, { 'my:v1': '{"s":5}', 'my:x1': 'x' }, w) === e, 'ที่ว่างระหว่างโหลด ' + id + ' ' + w + ' ' + e + ' ' + f); }
+    ok(DP.myPage().body.includes('<div id="mlist" hidden>') && PB.includes('id="padd" hidden'), 'ของจริงซ่อนไว้จนพร้อม'); }
+  { // หน้าเปิดค้างข้ามการอัปเดตเว็บ: โหลดพลาดครั้งที่สอง = ปุ่มโหลดหน้าใหม่
+    const els = {}, mk = () => ({ on: {}, firstChild: {}, setAttribute() {}, addEventListener(k, f) { this.on[k] = f; }, remove() {} }), x = { localStorage: { getItem: () => null, setItem() {} }, n: 0, location: { reload() { x.n++; } }, addEventListener() {}, document: { getElementById: (i) => (els[i] = els[i] || mk()), createElement: () => (x.s = mk()), head: { appendChild() {} } } }; x.window = x;
+    vm.runInNewContext(DP.saveScript('PTT').replace(/<\/?script>/g, ''), x); const b = els.myNote; b.on.click(); x.s.onerror(); ok(b.textContent === 'โหลดไม่ได้ ลองกดอีกครั้ง', 'พลาดครั้งแรกให้ลองใหม่'); b.on.click(); x.s.onerror(); ok(b.textContent === 'หน้านี้เก่าแล้ว โหลดหน้าใหม่' && !x.n, 'ครั้งที่สองบอกว่าหน้าเก่า'); b.on.click(); ok(x.n === 1, 'กดแล้วโหลดหน้าใหม่');
+    const hd = require('../tools/site-header.js').assets([['A', 'a']]).files.filter((f) => /\.js$/.test(f[0]))[0][1]; new vm.Script(hd); ok(hd.includes('e === 404') && hd.includes('หน้านี้เก่าแล้ว โหลดหน้าใหม่'), 'แถบบนบอกด้วย'); }
+  { // ช่องเพิ่มหุ้นเรียงผลแบบเดียวกับแถบบน และบอกเมื่อมีมากกว่าที่แสดง
+    const R = [['AMD', 'Advanced Micro Devices'], ['INGM', 'Ingram Micro'], ['MCHP', 'Microchip Technology'], ['MICRO', 'ไมโครลิสซิ่ง'], ['MSFT', 'Microsoft'], ['MU', 'Micron Technology']], x = vm.runInNewContext(DP.FIND_JS + ';({r:findIn,m:more8})');
+    eq(x.r({ s: R }, 'micro').map((r) => r[0]).join(), 'MICRO,MU,MCHP,MSFT,AMD,INGM', 'ลำดับเหมือนแถบบน'); eq(x.r({ s: [['BUSI', 'x', 'US'], ['AMD', 'y', 'US']] }, 'us').map((r) => r[0]).join(), 'BUSI', 'ช่องตลาดไม่ถูกค้นเป็นชื่อเรียก');
+    const nd = DP.myData([{ s: 'AOT', n: 'ท่าอากาศยานไทย', full: 'ท่าอากาศยานไทย — Airports of Thailand PCL', mk: 'TH' }, { s: 'PTT', n: 'ปตท.', mk: 'TH' }], {}); for (const [t, s] of [['สนามบิน', 'AOT'], ['airports', 'AOT'], ['ptt.bk', 'PTT'], ['หุ้น ptt', 'PTT'], ['SET:AOT', 'AOT']]) eq(x.r(nd, t).map((r) => r[0]).join(), s, 'ค้นด้วย ' + t); ok(x.m(8) === '' && x.m(11).includes('มีอีก 3 ตัว'), 'บอกว่ายังมีอีก');
+    for (const b of [DP.myPage().body, require('../tools/port-page.js').page().body]) ok(b.includes(DP.FIND_JS) && b.includes("findIn(D,w)") && b.includes('more8(o.length)') && !b.includes('norm('), 'ใช้ตัวค้นเดียวกัน'); }
   { const at = (id) => DP.myPage().body.indexOf(`id="${id}"`); ok(at('mhot') < at('mlist') && at('mlist') < at('mport') && at('mport') < at('msince') && at('msince') < at('mnext'), 'รายการหุ้นมาก่อนพอร์ตและสรุป'); }
   await require('./push-test.js')({ ok, eq, mem, L });
   await require('./voice-test.js')({ ok, eq });

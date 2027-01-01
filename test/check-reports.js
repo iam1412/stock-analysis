@@ -681,7 +681,7 @@ const CHECKS = [
     const smPe = c.sm && c.sm.ok && c.sm.data ? c.sm.data.pe : null;
     // การ์ด "EPS (TTM)" = ฐาน EPS ที่หน้าประกาศเองด้วย (Plan 4c-audit · MDLZ v3: การ์ด P/E มีแค่ Forward $3.05 แต่ stock-meta.pe
     //   = ราคา ÷ EPS TTM $2.73 ที่การ์ด EPS (TTM) โชว์ — compute ของ v3 นิยาม pe = TTM เสมอ) · ใช้เฉพาะตอนมีการ์ด P/E ให้ตรวจแล้ว (bases ไม่ว่าง)
-    const smBases = bases.concat((c.cards || []).filter((k) => /^EPS\s*\(TTM\)/i.test(k.k)).map((k) => firstNum(k.v)).filter((e) => e > 0).map((e) => ({ pe: c.px / e, eps: e })));
+    const smBases = bases.concat((c.cards || []).filter((k) => /^EPS\s*\((?:TTM|ปีบัญชีล่าสุด)\)/i.test(k.k)).map((k) => firstNum(k.v)).filter((e) => e > 0).map((e) => ({ pe: c.px / e, eps: e })));
     if (isFiniteNum(smPe) && bases.length && !smBases.some((b) => DV.nearPE(b.pe, smPe)))
       bad.push(`stock-meta.pe ${smPe} ไม่ตรงฐานใดที่ไฟล์ประกาศ (ราคา ${c.px} ÷ EPS ${bases.map((b) => b.eps).join('/')} = ${bases.map((b) => b.pe.toFixed(1)).join('/')})`);
     return bad.length ? bad.join(' ; ') : null;

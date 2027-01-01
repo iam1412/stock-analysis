@@ -2,15 +2,17 @@
 'use strict';
 /**
  * update-dividends.js — ประวัติปันผลรายปีของหุ้นทุกตัว สำหรับหน้า /all/dividend
- *   node tools/update-dividends.js   → tools/dividends.json { checked, last, d: { SYM: { y, run, up, m, cut?, hi?, t } } }
+ *   node tools/update-dividends.js   → tools/dividends.json { checked, last, miss?, d: { SYM: { y, run, up, m, cut?, hi?, t } } }
  *     last = ปีเต็มล่าสุด · y = ปันผลต่อหุ้นรายปี YEARS ปีจบที่ last (0 = ไม่จ่าย) · run = จ่ายต่อเนื่องกี่ปี (สูงสุด CAP) · up = เพิ่มขึ้นติดกันกี่ปี
  *     m = เดือนที่ขึ้น XD อย่างน้อย 2 ใน 3 ปีล่าสุด · cut = ปีล่าสุดจ่ายปกติลดลงเกิน 5% · hi = ปีล่าสุดสูงกว่าค่าเฉลี่ย 3 ปีก่อนเกิน 60% · t = ปันผล 12 เดือนล่าสุด
  * ★ ต้องถามแบบรายสัปดาห์ (interval=1wk) · แบบรายไตรมาส Yahoo ทิ้งปันผลของหุ้นที่จ่ายทุกเดือน (พบกับ O และ AGNC 1 ม.ค. 2570)
  * ใช้แสดงผลอย่างเดียว ไม่มีผลต่อบทวิเคราะห์ · หุ้นที่ไม่เคยจ่ายไม่อยู่ในไฟล์
+ * ถามไม่สำเร็จ = ถามซ้ำอีกรอบท้ายงาน แล้วใช้แถวเดิม · ขึ้นปีใหม่แถวเดิมเป็นของปีก่อนทั้งแถว จึงไม่ใช้ (หน้าเว็บแสดง "ไม่มีข้อมูล") · miss = ถามไม่สำเร็จติดกันกี่รอบ
  * exit 0 = เขียนแล้ว · 1 = ได้ข้อมูลไม่พอ ไม่เขียน (ของเดิมอยู่ต่อ)
  */
 const fs = require('fs');
 const path = require('path');
+const CR = require('./ci-report.js');
 const FILE = path.join(__dirname, 'dividends.json');
 const YEARS = 10, CAP = 20, FROM = Date.UTC(2005, 11, 20) / 1000, JOBS = 4;
 
@@ -59,27 +61,34 @@ function problem(out, old, total, failed) {
 }
 async function main() {
   const { withRetry } = require('./dead-ticker-canary.js');
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }), symbols = require('./earnings-calendar.js').reportSymbols(), old = load(), got = {}, bad = [], now = Math.floor(Date.now() / 1000);
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' }), symbols = require('./earnings-calendar.js').reportSymbols(), old = load(), got = {}, bad = new Map(), now = Math.floor(Date.now() / 1000);
   const ask = async (y) => {
     const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(y)}?period1=${FROM}&period2=${now}&interval=1wk&events=div%2Csplit`, { signal: AbortSignal.timeout(20000) });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return readYahoo(await r.json());
   };
-  let i = 0;
-  const same = old.last === Number(today.slice(0, 4)) - 1;
-  await Promise.all(Array.from({ length: JOBS }, async () => {
-    while (i < symbols.length && bad.length <= symbols.length * 0.05) {
-      const [s, y] = symbols[i++];
-      try { const a = analyze(await withRetry(() => ask(y), { delays: [2000, 8000] }), today); if (a) got[s] = a; }
-      catch (e) { bad.push(s); if (same && old.d[s]) got[s] = old.d[s]; console.log(`  ✗ ${s} ${e.message}`); }   // ถามไม่ได้ = ใช้ของเดิมเมื่อปีเต็มล่าสุดยังตรงกัน
-      await new Promise((r) => setTimeout(r, 150));
-    }
-  }));
-  const err = problem(got, old.d, symbols.length, bad.length);
-  console.log(`ปันผล: ${Object.keys(got).length}/${symbols.length} ตัว · ล้ม ${bad.length}`);
+  const same = old.last === Number(today.slice(0, 4)) - 1, limit = symbols.length * 0.05;
+  const pass = async (list, delays) => {
+    let i = 0;
+    await Promise.all(Array.from({ length: JOBS }, async () => {
+      while (i < list.length && bad.size <= limit) {
+        const [s, y] = list[i++];
+        try { const a = analyze(await withRetry(() => ask(y), { delays }), today); if (a) got[s] = a; bad.delete(s); }
+        catch (e) { bad.set(s, y); console.log(`  ✗ ${s} ${e.message}`); }
+        await new Promise((r) => setTimeout(r, 150));
+      }
+    }));
+  };
+  await pass(symbols, [2000, 8000]);
+  if (bad.size && bad.size <= limit) { await new Promise((r) => setTimeout(r, 30000)); await pass([...bad], [5000]); }
+  if (same) for (const s of bad.keys()) if (old.d[s]) got[s] = old.d[s];
+  const err = problem(got, old.d, symbols.length, bad.size);
+  console.log(`ปันผล: ${Object.keys(got).length}/${symbols.length} ตัว · ล้ม ${bad.size}`);
   if (err) throw new Error(err + ' — ไม่เขียนไฟล์');
+  const miss = CR.misses(old.miss, [...bad.keys()]), gone = same ? [] : [...bad.keys()].filter((s) => old.d[s]);
+  CR.report('dividends', miss, gone.length ? [`dividends: new year and no answer, so these have no history now: ${gone.join(', ')}`] : []);
   const d = Object.keys(got).sort().map((s) => `${JSON.stringify(s)}:${JSON.stringify(got[s])}`).join(',\n');
-  fs.writeFileSync(FILE, `{"checked":"${today}","last":${Number(today.slice(0, 4)) - 1},"d":{\n${d}\n}}\n`);
+  fs.writeFileSync(FILE, `{"checked":"${today}","last":${Number(today.slice(0, 4)) - 1}${Object.keys(miss).length ? `,"miss":${JSON.stringify(miss)}` : ''},"d":{\n${d}\n}}\n`);
 }
 module.exports = { readYahoo, analyze, problem, load, FILE, YEARS, CAP };
 if (require.main === module) main().catch((e) => { console.error('✗', e.message); process.exit(1); });

@@ -8,7 +8,7 @@
 - **โครงสร้าง:** เว็บยังเป็น static (ไฟล์ `.html` เสิร์ฟตรงจาก edge ไม่ผ่าน Worker) มี Worker เล็ก ๆ `src/worker.js`
   ส่งต่อ `/api/*` ให้ **Durable Object `Counters` instance เดียว** (`env.COUNTERS.idFromName('global')`, SQLite-backed)
   = **source of truth** นับเป๊ะ strongly-consistent ทั่วโลก (single-threaded → ไม่มี per-colo divergence / lost update)
-  - `POST /api/views/<SYM>` = +1 view · `GET …/<SYM>` = อ่าน {count,likes,dislikes} · `GET /api/views` = batch `{SYM:{c,l,d}}` (แคช edge 60 วิ; cache miss = 1 RPC `all()` → page size ไม่กระทบ API)
+  - `POST /api/views/<SYM>` = +1 view · `GET …/<SYM>` = อ่าน {count,likes,dislikes} · `GET /api/views` = batch `{SYM:{c,l,d}}` (แคช edge 10 นาที + จำใน isolate 1 นาที; cache miss = 1 RPC `all()` อ่านทั้งตาราง ~1,500 แถว · API ตอบ 404 บน `stock-ai.dotent.workers.dev` เพราะที่นั่นแคชไม่ทำงาน → page size ไม่กระทบ API)
   - `POST /api/vote/<SYM>?to=` = โหวต (none|like|dislike) · header `x-vote-id` (เลขสุ่มของเบราว์เซอร์ `tools/vote-id.js`) · โหวตเดิมเซิร์ฟเวอร์จำเอง client บอกไม่ได้
 - **กันปั่นยอด (`src/guard.js`)** ใช้กับวิว ไลก์ โหวตราคา และคำขอหุ้น เทสด้วย `test/guard-test.js`
   - `ballots` หนึ่งใบต่อ (ชนิด, หุ้น, เลขสุ่ม) เก็บเป็น hash · ยกเลิกหรือเปลี่ยนได้เฉพาะใบของตัวเอง · โหวตที่กดก่อน 2 ม.ค. 2570 ไม่มีใบ จึงลบออกจากยอดไม่ได้

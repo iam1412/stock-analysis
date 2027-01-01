@@ -243,17 +243,27 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
 // ── แถบบนของทุกหน้า (tools/site-header.js) ──
 {
   const SH = require('../tools/site-header.js'), rows = [['AAPL', 'Apple Inc.'], ['AAP', 'Advance Auto Parts'], ['A', 'Agilent'], ['PTT', 'ปตท.'], ['PTTEP', 'ปตท.สผ.'], ['MU', 'Micron'], ['X-1', '<b>PTT</b>']];
-  const syms = (q, n = 7) => SH.rank(rows, q, n).map((r) => r[0]).join();
-  ok(syms('a').startsWith('A,AAP,AAPL') && syms('ptt', 2) === 'PTT,PTTEP' && syms(' ปตท') === 'PTT,PTTEP' && syms('micr') === 'MU' && syms('') === '' && syms('zzz') === '', 'site-header: ค้นด้วยชื่อย่อก่อน แล้วชื่อบริษัท');
+  const first = (q, n = 7) => SH.rank(rows, q, n).map((r) => r[0]).join();
+  ok(first('a').startsWith('A,AAP,AAPL') && first('ptt', 2) === 'PTT,PTTEP' && first(' ปตท') === 'PTT,PTTEP' && first('micr') === 'MU' && first('') === '' && first('zzz') === '', 'site-header: ค้นด้วยชื่อย่อก่อน แล้วชื่อบริษัท');
   const dot = (q) => SH.rank([['BRK-B', 'Berkshire Hathaway Inc. (Class B)'], ['SPGI', 'S&P Global Inc.'], ['AIA', 'Asia Impact']], q, 3).map((r) => r[0]).join();
-  ok(['brk.b', 'BRK-B', 'brk b', 'brkb', ' brk/b '].every((q) => dot(q) === 'BRK-B') && dot('s&p global') === 'SPGI' && dot('.') === '' && SH.hit('X', 'Asia Impact', 'ai') === -1 && SH.hit('AI', 'x', 'ai') === 0, 'site-header: จุด ขีด และช่องว่างในชื่อย่อไม่มีผลต่อการค้น');
-  ok(SH.assets(rows).files[1][1].includes('function hit(') && ((b) => b.includes('${String(SH.hit)}') && b.includes("qt && orderMode === 'updated'"))(require('fs').readFileSync(require('path').join(__dirname, '..', 'build.js'), 'utf8')), 'ค้นหุ้น: หน้าแรกและแถบบนใช้กติกาเดียวกัน ตัวที่ชื่อย่อตรงขึ้นก่อน');
+  ok(['brk.b', 'BRK-B', 'brk b', 'brkb', ' brk/b '].every((q) => dot(q) === 'BRK-B') && dot('s&p global') === 'SPGI' && dot('.') === '' && SH.tidy('$') === '$' && SH.hit('CPALL', 'CP All', 'เซเวน', 'เซเว่น|7-11') === 0 && SH.hit('CPALL', 'CP All', 'เซเว่น') === -1 && SH.hit('X', 'Asia Impact', 'ai') === -1 && SH.hit('AI', 'x', 'ai') === 0, 'site-header: จุด ขีด และช่องว่างในชื่อย่อไม่มีผลต่อการค้น');
+  ok(SH.assets(rows).files[2][1].includes(SH.FIND_JS) && ((b) => b.includes('${SH.FIND_JS}') && b.includes("qt && orderMode === 'updated'"))(require('fs').readFileSync(require('path').join(__dirname, '..', 'build.js'), 'utf8')), 'ค้นหุ้น: หน้าแรกและแถบบนใช้กติกาเดียวกัน ตัวที่ชื่อย่อตรงขึ้นก่อน');
   const A = SH.assets(rows), page = '<html><head><title>$&</title></head><body class="x"><p>1</p></body></html>', out = SH.inject(page, { href: '/tools/home', script: A.script, report: true });
   ok(/<body class="x">\n<div class="gh-bar gh-rep">/.test(out) && out.includes('<title>$&</title>') && SH.inject(out, { href: '', script: A.script }) === out, 'site-header: แทรกหลัง <body> ครั้งเดียว');
   ok((SH.bar('/tools/home').match(/href="\/tools" aria-current/g) || []).length === 2 && !SH.bar('/info/about').includes('aria-current') && ['/all/tags', '/tag/reit', '/group/ai-chips'].every((h) => SH.bar(h).includes('href="/all/tags" aria-current') && !SH.bar(h).includes('href="/#reports" aria-current')), 'site-header: เมนูบอกหมวดของหน้าที่เปิด');
   ok(SH.bar('/all/ask').split('href="/all/ask" aria-current="true">ขอหุ้น<').length === 3 && !SH.bar('/all/ask').includes('href="/all/my" aria-current') && SH.bar('/all/port').includes('href="/all/my" aria-current'), 'site-header: เมนูขอหุ้นแยกจากหุ้นของฉัน');
   ok(SH.bar('/all/dividend').split('href="/all/dividend" aria-current="true">หุ้นปันผล<').length === 3, 'site-header: เมนูหุ้นปันผล');
-  ok(A.files.length === 2 && A.files[1][1].includes(A.files[0][0]) && !A.files[1][1].includes('innerHTML') && !!new Function(A.files[1][1]), 'site-header: สคริปต์อ่านได้ และชี้รายชื่อที่มี hash');
+  ok(A.files.length === 3 && A.files[2][1].includes(A.files[0][0]) && A.files[2][1].includes(A.files[1][0]) && !A.files[2][1].includes('innerHTML') && !!new Function(A.files[2][1]), 'site-header: สคริปต์อ่านได้ และชี้รายชื่อที่มี hash');
+  // คำที่ผู้ตรวจลองแล้วไม่เจอ (F5, U4): ใช้ไฟล์จริงที่ build สร้าง ทั้งในโมดูลและในรูปที่ฝังลงเบราว์เซอร์
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../dist/assets'), W = require('../tools/search-words.json');
+  const newest = (re) => fs.readdirSync(dir).filter((f) => re.test(f)).map((f) => path.join(dir, f)), [lf] = newest(/^find-[0-9a-f]{8}\.json$/), [mf] = newest(/^findmore-[0-9a-f]{8}\.json$/);
+  const L = JSON.parse(fs.readFileSync(lf, 'utf8')), M = JSON.parse(fs.readFileSync(mf, 'utf8')), run = new Function(SH.FIND_JS + ';return findAll')(), top = (q, n = 8) => run(L.s, L.p.concat(M), q, n).map((x) => x[1]);
+  const WANT = { 'แอปเปิล': '/AAPL', 'แอปเปิ้ล': '/AAPL', 'เทสลา': '/TSLA', 'เทสล่า': '/TSLA', 'ไมโครซอฟท์': '/MSFT', 'เซเว่น': '/CPALL', 'ไทยพาณิชย์': '/SCB', 'ทองคำ': '/tag/gold-precious-metals', 'ภาษี': '/tools/tax', 'ผ่อนบ้าน': '/tools/home', 'กองทุน': '/funds', 'ปันผล': '/all/dividend', 'PTT.BK': '/PTT', 'ptt.bk': '/PTT', '$aapl': '/AAPL', 'set:ptt': '/PTT', 'หุ้น ptt': '/PTT', 'หุ้นปตท': '/PTT', 'NASDAQ:AAPL': '/AAPL', 'brk.b': '/BRK-B', 'ptt': '/PTT', 'rmf': '/funds/rmf', 'หุ้นกู้': '/tools/bond' };
+  const miss = Object.entries(WANT).filter(([q, h]) => top(q)[0] !== h); ok(!miss.length, 'ค้นหา: คำที่เคยไม่เจอต้องขึ้นเป็นตัวแรก', miss.map(([q]) => q + ' → ' + top(q, 4).join(' ')).join(' | '));
+  ok(top('es-goldrmf')[0].startsWith('/funds/ES-GOLDRMF') && top('ทองคำ').some((h) => h.startsWith('/funds/')) && top('ebitda').some((h) => h.startsWith('/knowledge/')) && !top('zzzzq').length && !top('  ').length, 'ค้นหา: กองทุนรายกองและคำศัพท์');
+  const syms = new Set(L.s.map((r) => r[0])), bare = (x) => x.toUpperCase().replace(/[^A-Z0-9]/g, ''), real = new Map([...syms].map((s) => [bare(s), s]));
+  ok(Object.keys(W.stocks).length >= 200 && Object.keys(W.stocks).every((s) => syms.has(s)) && Object.keys(W.pages).every((h) => L.p.some((r) => r[0] === h)), 'คำค้น: ทุกชื่อชี้หุ้นและหน้าที่มีจริง', [...Object.keys(W.stocks).filter((s) => !syms.has(s)), ...Object.keys(W.pages).filter((h) => !L.p.some((r) => r[0] === h))].join());
+  const clash = Object.entries(W.stocks).flatMap(([s, ws]) => ws.filter((w) => /^[\x20-\x7e]+$/.test(w) && real.has(bare(w)) && real.get(bare(w)) !== s)); ok(!clash.length, 'คำค้น: ชื่อเรียกไม่ชนชื่อย่อของหุ้นอื่น', clash.join());
 }
 // ── injectTA: $ ในค่าแทนที่ห้ามถูกตีความ (GetSubstitution) — เหตุผลเดียวกับที่ fillTokens ใช้ split/join ──
 //   ก่อนแก้: replace('</body>', `…${cfgJson}…`) ทำให้ $& กลายเป็น "</body>" และ $$ ยุบเป็น "$" → cfg เพี้ยนเงียบ ๆ
@@ -438,6 +448,11 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(L.every((r) => L.some((o) => m.get(o.symbol).includes(r.symbol))), 'relatedStocks: ทุกตัวมีลิงก์เข้าอย่างน้อย 1');
   const many = [...Array(30)].map((_, i) => ({ symbol: 'S' + String(i).padStart(2, '0'), market: 'US', tags: ['t', ...(i % 7 ? [] : ['u'])] })), mm = SL.relatedStocks(many);
   ok(many.every((r) => many.some((o) => mm.get(o.symbol).includes(r.symbol))) && [...mm.values()].every((v) => v.length === SL.RELATED_BY_TAG), 'relatedStocks: ธีมใหญ่ก็ไม่มีตัวที่ไม่มีใครลิงก์หา จำนวนต่อใบคงที่');
+  { const cap = (symbol, c, tags = ['t'], market = 'US') => ({ symbol, market, tags, cap: c }), near = SL.relatedStocks([cap('ME', 100), ...[1, 2, 4, 8, 90, 110, 120, 130, 140, 900].map((c, i) => cap('ABCDEFGHIJ'[i], c))]).get('ME');
+    ok(near.slice().sort().join() === 'E,F,G,H,I,J' && near[0] === 'F', 'relatedStocks: คะแนนเท่ากันเลือกบริษัทขนาดใกล้กัน ไม่ใช่ตามตัวอักษร');
+    const big = [...Array(SL.BIG_TAG)].map((_, i) => cap('Z' + i, 50 + i, ['wide'])), w = SL.relatedStocks([...big, cap('ME', 70, ['chip', 'wide']), cap('PAL', 9, ['chip'])]);
+    ok(w.get('ME').join() === 'PAL' && w.get('Z5').length === SL.RELATED_BY_TAG, 'relatedStocks: ไม่เติมที่ว่างจากธีมกว้างที่ไม่ใช่ธีมแรก');
+    ok(big.every((r) => [...w.values()].some((v) => v.includes(r.symbol))), 'relatedStocks: ธีมกว้างก็ยังมีลิงก์เข้าครบทุกตัว'); }
   ok(SL.relatedStocks([L[0]]).get('AAA').length === 0, 'relatedStocks: มีหุ้นเดียว → ว่าง ไม่พัง');
 
   const page = '<html><head><title>t</title></head><body><footer>x</footer></body></html>';
@@ -474,6 +489,15 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   F.rmSync(tmp, { recursive: true, force: true });
 }
 
+// ── F1: เรียงหลายตัวชี้วัดตามลำดับที่ ค่าสุดโต่งตัวเดียวต้องไม่พาขึ้นอันดับหนึ่ง ──
+{
+  const PS = require('../tools/home-cards.js').placeScores, mos = [-10.6, 40, 35, 5, null], roe = [2679.6, 25, 22, 14, 30];
+  const sum = PS(mos, false).map((v, i) => v + PS(roe, false)[i]);
+  ok(sum.indexOf(Math.max(...sum)) === 1, 'placeScores: ROE 2,679% กับ MOS ติดลบ ไม่ชนะหุ้นที่ดีทั้งสองด้าน');
+  ok(PS([10, 5, 0, -3, null], true).join() === '0.5,1,0,0,0' && PS([3, 3, 3], false).join() === [1 / 3, 1 / 3, 1 / 3].join() && PS([], false).length === 0, 'placeScores: P/E ต่ำดีกว่า · ไม่มีกำไรหรือไม่มีค่า = 0 · เท่ากันได้เท่ากัน');
+  const far = PS([1, 2, 3, 1e9], false), near = PS([1, 2, 3, 4], false); ok(far.join() === near.join(), 'placeScores: ขนาดของค่าสุดโต่งไม่มีผล');
+}
+
 // ── filterQueryString ต้องถูกฝัง (String(fn)) ลง dist/index.html จริง ไม่ใช่แค่มีอยู่ใน tag-lib.js ──
 {
   const fs = require('fs'), path = require('path');
@@ -485,7 +509,8 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
     (html.match(/class="mini"/g) || []).length === 4 && !indexHtml.includes('role="tab"') && !indexHtml.includes('selectTool('), 'หน้าแรกมีเครื่องมือสี่กล่องพร้อมฟอร์ม ไม่ซ่อนในแท็บ');
   const readPart = html.split('id="read"')[1];
   ok(new Set(readPart.match(/href="\/knowledge\/[\w-]+"/g)).size === fs.readdirSync(path.join(__dirname, '../knowledge/guide')).filter(f => f.endsWith('.txt')).length, 'หน้าแรกลิงก์บทความครบทุกบท');
-  ok(!html.includes('href="/rank/') && ['th-dividend','us-dividend','th-undervalued','us-undervalued'].every(r => indexHtml.split('</main>')[1].includes('href="/rank/' + r + '"')), 'หน้าแรกมีลิงก์อันดับหุ้นที่ส่วนท้ายที่เดียว');
+  ok([...html.matchAll(/href="(\/rank\/[^"]+)"/g)].map((m) => m[1]).join() === '/rank/th-largest,/rank/th-undervalued' && ['th-dividend','us-dividend','th-undervalued','us-undervalued'].every(r => indexHtml.split('</main>')[1].includes('href="/rank/' + r + '"')), 'หน้าแรกมีลิงก์อันดับหุ้นแค่ในปุ่มทางเข้า ที่เหลืออยู่ส่วนท้าย');
+  { const st = (html.match(/<nav class="starts"[\s\S]*?<\/nav>/) || [''])[0]; ok([...st.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).join() === '/rank/th-largest,/rank/th-undervalued,/all/dividend,/info/knowledge' && /ตามมูลค่าตลาด/.test(st) && !/แนะนำ|น่าซื้อ|ยอดนิยม/.test(st), 'หน้าแรก: ปุ่มทางเข้าสี่ปุ่ม บอกเกณฑ์ ไม่มีคำแนะนำ (U3)'); }
   ok((html.match(/<h1>/g) || []).length === 1 && ['reports','finance','read'].every(id => html.includes('id="' + id + '"')), 'หน้าแรกมี H1 เดียวและส่วนรายงาน เครื่องมือ บทความใน HTML');
   ok(['/tools/dca', '/knowledge/statements', '/all/tags'].every(h => html.includes('href="' + h + '"')), 'ลิงก์เนื้อหาหลักอ่านได้โดยไม่ต้องรัน JS');
   ok(['/all/th', '/all/us'].every(h => !html.includes('href="' + h + '"') && indexHtml.split('</main>')[1].includes('href="' + h + '"')), 'หน้าแรกมีลิงก์รายชื่อหุ้นทั้งหมดที่ส่วนท้ายที่เดียว');
@@ -493,10 +518,11 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const firstPage = Array.from(html.matchAll(/<a class="card"[^>]+href="([^"]+)"/g), m => m[1]);
   const items = graph.find(x => x['@type'] === 'CollectionPage').mainEntity.itemListElement;
   ok(firstPage.length && firstPage.join() === items.map(x => new URL(x.url).pathname).join(), 'ItemList ตรงกับรายงานที่แสดงจริงและลำดับหน้าแรก');
-  ok(indexHtml.includes('function filterQueryString(currentSearch, tag, market)'),
+  ok(indexHtml.includes('function filterQueryString(currentSearch, tag, market, more)'),
      'dist/index.html: มีฟังก์ชัน filterQueryString ฝังอยู่ในสคริปต์หน้า index (ต้องรัน `node build.js` ก่อน)');
-  ok(indexHtml.includes('filterQueryString(location.search, tag, market)'),
-     'dist/index.html: recompute() เรียก filterQueryString ด้วย location.search/tag/market จริง');
+  ok(indexHtml.includes('filterQueryString(location.search, tag, market, more)'),
+     'dist/index.html: saveUrl() เรียก filterQueryString ด้วย location.search/tag/market จริง');
+  ok(/id="loadfail"[^>]*hidden>โหลดรายชื่อไม่สำเร็จ/.test(indexHtml) && /showNr = filtered\.length === 0 && !incomplete/.test(indexHtml), 'หน้าแรก: โหลดรายชื่อไม่ได้ต้องบอกตรง ๆ และไม่บอกว่าไม่พบ');
 }
 
 // ── การ embed matchTagQuery ลงสคริปต์หน้า index ──
@@ -636,10 +662,41 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(QA.bizOf('ก • ข · ค').length === 2 && QA.bizOf('ก · ข').length === 2 && QA.bizOf('ก (ข · ค)').length === 1 && QA.bizOf('').length === 0, 'bizOf: แยกเป็นข้อ ไม่ตัดในวงเล็บ');
   const fl = (x) => { const f = require('../tools/report-view.js').finFacts(x); return f ? [f.end, ...f.rows.flatMap((y) => [y.label, y.value, y.note, y.bars.length])].join(' ') : ''; };
   ok(/ธ\.ค\. 2025 รายได้ 800\.0 ล้านบาท เพิ่ม 100\.0% จากปีก่อน 3/.test(fl(fy([800, 400, 200]))) && /ขาดทุนสุทธิ 1\.0 ล้านบาท/.test(fl(fy([800, 400, 200], -1))) && fl(null) === '', 'finFacts: เลขเทียบปีก่อน ขาดทุน ไม่มีงบ');
+  { const cap = ['TH', 'US'].flatMap((m) => [1, 2, 3, 4, 5, 6].map((i) => ({ ...mk(m + 'C' + i, m + 'C' + i, { market: m }), mcap: i === 6 ? null : i * 4e11 }))), ps = S.rankPages(cap), p = ps.find((x) => x.key === 'largest'), all = S.rankTable(p) + S.rankTop(p);
+    ok(ps.filter((x) => x.key === 'largest').length === 1 && p.slug === 'th-largest' && p.items.map((r) => r.symbol).join() === 'THC5,THC4,THC3,THC2,THC1' && /<b>2,000.0<\/b>/.test(all) && /2 ล้านล้านบาท|2\.00 ล้านล้านบาท/.test(all) && /800 พันล้านบาท/.test(S.rankTop({ ...p, items: p.items.slice(2) })) && !/undefined|NaN/.test(all) && !/rkmk/.test(S.rankNav(p, ps)) && !S.ranksOf(ps, cap[4]).length, 'rankPages: มูลค่าตลาดมีเฉพาะหุ้นไทย เรียงจากใหญ่ไปเล็ก ไม่ขึ้นเป็นป้ายในรายงาน', all.slice(0, 400)); }
   const combo = [1, 2, 3, 4, 5, 6].map((i) => mk('V' + i, 'V' + i + ' Co', { market: 'TH', mos: i === 1 ? 5 : 20 + i, dividendYield: 3 + i, roe: 20 })), cp = S.rankPages(combo);
   ok(cp.find((p) => p.slug === 'th-value-dividend').items.length === 5 && cp.find((p) => p.slug === 'th-value-high-roe').items[0].symbol === 'V6' && !cp.some((p) => p.slug.endsWith('growth')), 'rankPages: รายชื่อสองเงื่อนไขต้องผ่านทั้งคู่');
+  // R10: หน้าที่มีดีลค้างไม่เหลือเศษประโยคที่เคยบอกตัวเลข MOS
+  { const V0 = require('../tools/report-view.js'), H0 = require('../tools/deal-notice.js').HIDDEN, cut = (t) => V0.dropHidden(`<p>${t}</p>`).replace(/<\/?p>/g, ''), cell = `<div class="v">${H0}</div>`;
+    const T = [['เทียบ FV 30 (MOS ' + H0 + ') คือสูง', 'เทียบ FV 30 คือสูง'], ['FV 30 คิดเป็นส่วนเผื่อความปลอดภัย ' + H0 + ' — แต่', 'FV 30 — แต่'], ['ต่ำกว่า FV 3 หรือโซน MOS 20% ที่ ' + H0 + ' · ไว', 'ต่ำกว่า FV 3 · ไว'], ['FV 3 ให้ MOS ' + H0 + ' นักวิเคราะห์', 'FV 3 · นักวิเคราะห์'],
+      ['ดีล</b> MOS ' + H0 + ' เทียบ FV 3 จึงไม่ใช่', 'ดีล</b> ราคาเทียบ FV 3 จึงไม่ใช่'], ['ฐาน EPS โซนน่าสนใจ = ' + H0 + ' ต่ำกว่า ($55)', 'ฐาน EPS '], ['ก่อน • รูปใหม่ ' + H0 + ' ต่อ • หลัง', 'ก่อน • หลัง']];
+    ok(T.every(([a, b]) => cut(a) === b) && V0.dropHidden(cell) === cell, 'dropHidden: ตัดทั้งวลี คงช่องสรุป', JSON.stringify(T.map(([a]) => cut(a)))); }
+  // R6: MOS เดียวกันได้สีเดียวกันทั้งกล่องบนสุด กล่อง MOS และเครื่องคิดเลข
+  { const DVm = require('../tools/derived-values.js'), RVw = require('../tools/report-view.js'), calc = require('fs').readFileSync(require('path').join(__dirname, '../_template/engine.js'), 'utf8');
+    ok([-40, -10, -9.9, -0.1, 0, 9.9, 10, 19.99, 20, 45].every((m) => RVw.verdictOf(m)[0] === DVm.mosBand(m)) && RVw.verdictOf(-5)[0] === 'ok' && RVw.verdictOf(-10)[0] === 'bad', 'verdictOf: สีเดียวกับ mosBand ทุกระดับ');
+    ok(/if\(mos<=-10\)\{c="#c5221f"/.test(calc) && /else if\(mos<10\)\{c="#a55a00"/.test(calc), 'เครื่องคิดเลข MOS: แดงตั้งแต่ −10% ลงไป'); }
+  // ROE: ค่าจริงทุกแหล่ง ตัดสินทุนต่ำจากขนาดทุน (HPQ) ไม่ใช่เพดาน ±100% (NVDA)
+  const nv = S.finMarks({ ttm: { rev: 300e9, ni: 187e9, roe: 117.4 } }), hp = S.finMarks({ ttm: { rev: 57e9, ni: 2.5e9, roe: 2679.6 } });
+  ok(nv.roeFin === 117.4 && !nv.roeThin && hp.roeFin === 2679.6 && hp.roeThin && S.finMarks({ fy: [{ rev: 0, ni: 2, roe: 120 }] }).roeThin && S.finMarks(undefined).roeFin === null && !S.finMarks({ ttm: { rev: 1000, ni: 4, roe: 20 } }).roeThin, 'finMarks: ROE จริงทุกค่า กำกับเฉพาะทุนต่ำมาก');
+  const pt = S.peerTable({ ...rs[1], ...nv }, [{ ...rs[2], metrics: { ...rs[2].metrics, roe: 2679.6 }, ...hp }, { ...rs[3], roeFin: 12 }]);
+  ok(/117\.4%<\/td>/.test(pt) && /2679\.6%<small>ทุนต่ำมาก<\/small>/.test(pt), 'peerTable: ใช้กติกาเดียวกันทั้ง ROE ของรายงานและ ROE จากงบ');
+  ok(/<th>P\/E<\/th>/.test(pt) === /<\/div><p class="how">P\/E แต่ละบริษัทอาจใช้กำไรคนละแบบ/.test(pt), 'peerTable: บอกว่าฐาน P/E อาจต่างกันเมื่อมีคอลัมน์ P/E');
+  { const many = [1, 2, 3, 4, 5, 6, 7].map((i) => mk('R' + i, 'R' + i, { market: 'US', roe: i === 7 ? 2679 : i * 10 })); many[6].roeThin = true;
+    ok(S.rankPages(many).find((p) => p.key === 'high-roe').items.map((r) => r.symbol).join() === 'R6,R5,R4,R3,R2,R1', 'rankPages: ROE สูงไม่นำด้วยบริษัทที่ทุนเกือบหมด'); }
+  // กำไรผิดปกติ: อยู่ในรายชื่อ มีป้าย แต่ไม่ได้ป้าย "ติดอันดับ"
+  { const fin = (ttm, ...ys) => S.finMarks({ ttm: { rev: 100, ni: ttm, roe: 10 }, fy: ys.map((ni) => ({ ni })) }).profitOdd;
+    ok(fin(21, 10, 10, 10, 10, 10) && !fin(20, 10, 10, 10, 10, 10) && fin(5, 5, -9, -9) && !fin(-5, -9, -9, -9) && !fin(50, 10, 10), 'finMarks: กำไรเกิน 2 เท่าของค่าเฉลี่ย หรือค่าเฉลี่ยติดลบ');
+    const xs = rs.map((r) => ({ ...r, profitOdd: r.symbol === 'T2' })), ps = S.rankPages(xs), low = ps.find((p) => p.key === 'low-pe'), dv = ps.find((p) => p.key === 'dividend'), t2 = xs[1];
+    ok(low.items[0] === t2 && /T2 Co<\/span><em class="odd">กำไรสูงผิดปกติ<\/em>/.test(S.rankTable(low)) && (S.rankTable(low).match(/class="odd"/g) || []).length === 1 && /class="odd"/.test(S.rankTop(low)) && !/odd/.test(S.rankTable(dv)), 'rankTable: ป้ายกำไรสูงผิดปกติเฉพาะแถวและอันดับที่เกี่ยว');
+    ok(S.ranksOf(ps, t2).map((x) => x.label).join() === 'หุ้นไทยปันผลสูง' && S.ranksOf(ps, xs[2]).length === 3, 'ranksOf: กำไรผิดปกติไม่ได้ป้ายติดอันดับจาก P/E และ MOS'); }
+  // P/E ที่ขัดกับงบล่าสุด (DUSIT SHR BN) ไม่เข้าตารางเทียบ ค่ากลาง และอันดับ
+  { const off = (ni, v) => S.finMarks({ cur: 'THB', ttm: { rev: 100, ni, roe: 10 } }, { currency: 'THB', shares: 100, epsBasis: 'ifrs', ...v }).peOff;
+    ok(off(113, { eps: 0.02 }) && off(-45, { eps: 0.2 }) && off(-45, { eps: 2, epsBasis: 'adj-ttm' }) && off(105, { eps: 0.54 }), 'peOff: กำไรต่างจากงบเกินครึ่ง หรืองบขาดทุน');
+    ok(!off(100, { eps: 0.8 }) && !off(100, { eps: 3, epsBasis: 'adj-ttm' }) && !off(100, { eps: 4, ni: 101 }) && !off(100, { eps: 4, currency: 'USD' }) && !S.finMarks(undefined, { eps: 1 }).peOff, 'peOff: ฐานปรับปรุง หุ้นหลายชั้น หรือข้อมูลไม่พอ ไม่ตัดทิ้ง');
+    const bad = { ...rs[2], peOff: true }, xs = rs.map((r) => (r === rs[2] ? bad : r));
+    ok(S.peerVal(bad, 'pe') === null && S.tagSummary(xs).peN === 4 && !S.rankPages([...xs, mk('T7', 'T7', { market: 'TH', pe: 7 })]).find((p) => p.key === 'low-pe').items.includes(bad), 'peOff: ไม่เข้าค่ากลางธีมและอันดับ P/E ต่ำ'); }
   const th = { label: 'ธีม', href: '/tag/x', members: rs };
-  ok(/สูงกว่าค่ากลาง.*ที่ 4 เท่า \(5 ตัว/.test(S.peerLine(a, th)) && S.peerLine(rs[1], { ...th, members: rs.slice(0, 4) }) === '', 'peerLine: ไม่นับตัวเอง/ตัวขาดทุน น้อยกว่า 3 ตัวไม่สรุป');
+  ok(/สูงกว่าค่ากลาง.*ที่ 4 เท่า \(5 ตัว/.test(S.peerLine(a, th)) && S.peerLine(rs[1], { ...th, members: rs.slice(0, 5) }) === '' && S.peerLine(a, { ...th, members: rs.slice(0, 5) }) === '', 'peerLine: ไม่นับตัวเอง/ตัวขาดทุน น้อยกว่า 5 ตัวไม่สรุป');
   const rel = b.injectRelatedStocks('<html><head></head><body><footer>x</footer></body></html>', [{ ...rs[1], tags: ['x'] }, { ...rs[2], tags: [] }], { href: '/all/th', label: 'ไทย' }, { self: { ...a, tags: ['x'] }, theme: th });
   ok(/<table class="ptab">[\s\S]*href="\/T2"[\s\S]*<\/table>/.test(rel) && !rel.includes('href="/T3"') && !/class="chips"|\/info\//.test(rel) && (rel.match(/\/tools\/(dca|compare|expect|stockfund)\?s=/g) || []).length === 4, 'injectRelatedStocks: ธีมเดียวกันเข้าตาราง ปิดท้ายด้วยการ์ดเครื่องมือครบ 4 ไม่มีปุ่มอื่น');
   const lt = S.listTable([a, { ...d, quote: { price: 80, fairValue: 99, currency: 'THB' } }]);
@@ -659,6 +716,12 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(bl.every((p) => /id="spread"/.test(p.body) && !/undefined|NaN/.test(p.body) && [...p.body.matchAll(/href="#([^"]+)"/g)].every(([, id]) => p.body.includes(`id="${id}"`))), 'learnPages: กราฟกระจายครบ 4 หน้า ลิงก์ขั้นตอนมีปลายทางจริง');
   ok(/หุ้นไทย 35% มี P\/E|หุ้นไทยในเว็บ 35%/.test(tx(bl[0].body)) && !/id="spread"/.test(S.learnPages([...rs, d])[0].body), 'learnPages: สัดส่วนคิดจากข้อมูล ข้อมูลน้อยไม่แสดงกราฟ');
   ok([S.LIST_JS, S.SORT_JS, S.THEME_JS].every((h) => [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].every(([, c]) => { new Function(c); return true; })), 'สคริปต์ค้นและเรียง: ไวยากรณ์ถูก');
+  for (const [js, sel] of [[S.LIST_JS, '.slist tbody tr'], [S.THEME_JS, '.gsec']]) { // คำค้นที่เบราว์เซอร์คืนให้หลังโหลดซ้ำต้องกรองทันที (F7)
+    const row = (t) => ({ cells: [{ textContent: t }], textContent: t, hidden: false, getAttribute: () => '', querySelector: () => ({ textContent: 'กลุ่ม' }), querySelectorAll: () => [] }), a = row('PTT'), z = row('SCB'), g = { ...row('x'), querySelectorAll: () => [a, z] };
+    const ids = { lq: { value: 'ptt', addEventListener() {} }, ln: {} };
+    new Function('document', 'window', js.match(/<script>([\s\S]*?)<\/script>/)[1])({ getElementById: (i) => ids[i] || null, querySelectorAll: (s) => (s !== sel ? [] : sel === '.gsec' ? [g] : [a, z]) }, { addEventListener() {} });
+    ok(!a.hidden && z.hidden, 'คำค้นที่ค้างอยู่กรองรายชื่อตั้งแต่เปิดหน้า ' + sel);
+  }
   const lp = S.learnPages([...rs, d]);
   ok(lp.length === 4 && lp.every((p) => !/undefined|NaN/.test(p.body)) && /หุ้นไทย <b>4 เท่า<\/b> \(5 จาก \d+ ตัว\)/.test(lp[0].body), 'learnPages: ค่ากลางมาจากรายงาน ไม่นับตัวขาดทุนและหุ้นมีดีล');
   // เพิ่มหุ้น เปลี่ยนค่า หรือราคาวันใหม่ → หน้าต้องขยับเอง
@@ -769,7 +832,7 @@ console.log('\n' + '─'.repeat(50));
   ok(/class="deal-notice"/.test(out) && /Acme &lt;Co&gt;/.test(out) && !/<Co>/.test(out), 'applyDeal: มีป้ายดีล + escape ข้อความ');
   ok(/id="pxIn"/.test(out) && /id="mosOut"/.test(out), 'applyDeal: คง element ที่ engine ต้องใช้ (ซ่อนไว้)');
   const alt = DN.applyDeal(src, { ...D, headline: 'มีคำเสนอซื้อ', follow: 'ผลคำเสนอซื้อ' }, 'X');
-  ok(/มีคำเสนอซื้อ/.test(alt) && /ติดตามผลคำเสนอซื้อแทน/.test(alt) && !/กำลังถูกซื้อกิจการ|กำลังซื้อกิจการ|มติผู้ถือหุ้น/.test(alt), 'applyDeal: headline/follow แทนข้อความมาตรฐานครบทุกจุด');
+  ok(/มีคำเสนอซื้อ/.test(alt) && /ติดตามผลคำเสนอซื้อแทน/.test(alt) && /2570 แทน/.test(DN.applyDeal(src, { ...D, follow: 'ผลหลัง 6 ม.ค. 2570' }, 'X')) && !/กำลังถูกซื้อกิจการ|กำลังซื้อกิจการ|มติผู้ถือหุ้น/.test(alt), 'applyDeal: headline/follow แทนข้อความมาตรฐานครบทุกจุด');
   ok(DN.validateDeals({ X: { ...D, chip: ' ' } }).length === 1, 'validateDeals: ช่องเสริมที่ว่าง = error');
   let threw = false; try { DN.applyDeal(src.replace('mos-verdict', 'renamed'), D, 'X'); } catch { threw = true; }
   ok(threw, 'applyDeal: template เปลี่ยนจนหาจุดไม่เจอ = throw ไม่ปล่อย MOS หลุด');
@@ -805,6 +868,11 @@ console.log('\n' + '─'.repeat(50));
   ok(/sumbox bad/.test(go({}, R(130, -30))) && /sumbox ok/.test(go({}, R(98, 2))), 'report-view: สีและคำตัดสินตาม MOS');
   { const u = V.enhance(page({}).replace('<h2>สรุป</h2>', '<h2>กำไรกลับมา แต่มูลค่ายังสรุปไม่ได้</h2>'), { r: R(130, -30), zones: { m20: '$80' }, category: 'software', money });
     ok(/sumbox ok/.test(u) && /มูลค่ายังสรุปไม่ได้ อ่านเหตุผล/.test(u) && !/ยังไม่มีส่วนเผื่อความปลอดภัย/.test(u) && !/ราคาสูงกว่ามูลค่าเหมาะสม</.test(u), 'report-view: รายงานที่ยังสรุปมูลค่าไม่ได้ กล่องบนสุดไม่ตัดสินสวนทาง'); }
+  { const E = { d: { A: '2027-02-10', B: '2027-02-11', C: '2027-01-01' }, tv: ['B'], past: { A: '2026-11-05' } }, D = (s, a, e = E) => V.resultsDate(s, a, e, '2027-01-02');
+    ok(D('A', '2026-12-01') === 'งบครั้งถัดไป 10 ก.พ. 2570 (อาจเลื่อน) · ' && /วันคาดการณ์ อาจเลื่อน/.test(D('B', '2026-12-01')), 'report-view: วันประกาศงบครั้งถัดไป');
+    ok(/งบใหม่ออกแล้ว รอปรับรายงาน<\/b> \(กำหนดประกาศ 5 พ.ย. 2569\).*งบครั้งถัดไป/.test(D('A', '2026-10-01')) && /รอปรับรายงาน/.test(D('C', '2026-12-31')), 'report-view: งบออกหลังวันวิเคราะห์');
+    ok(D('C', '2027-01-01') === '' && D('C', null) === '' && D('ZZ', '2026-01-01') === '' && D('A', '2026-01-01', { checked: null, d: {} }) === '', 'report-view: ไม่รู้วันหรือวิเคราะห์หลังงบ = ไม่แสดง');
+    ok(/<p class="sb-d">งบครั้งถัดไป/.test(V.enhance(page(), { r: R(70, 30), zones: { m20: '$80' }, category: 'software', money, more: { results: D('A', '2026-12-01') } })), 'report-view: วันประกาศงบอยู่หน้าวันที่วิเคราะห์'); }
   ok(!/id="summary"/.test(go({}, R(70, 30, { deal: true }))), 'report-view: หุ้นมีดีลค้างไม่มีกล่องสรุป');
   ok(V.enhance(a, { r: R(70, 30), money }) === a, 'report-view: เรียกซ้ำไม่แทรกซ้ำ');
   ok(/ราคาต่อมูลค่าบัญชี \((?:<[^>]+>)?P\/BV/.test(a) && (a.match(/class="gl"[^>]*>EPS</g) || []).length === 1, 'report-view: ป้ายไทยนำ + อธิบายศัพท์ครั้งเดียวต่อหน้า');
@@ -812,8 +880,21 @@ console.log('\n' + '─'.repeat(50));
   ok(V.contradicts('ราคาแพงกว่า Fair Value อยู่', 25) === 'rich' && V.contradicts('ราคาต่ำกว่ามูลค่าอยู่มาก', -25) === 'cheap', 'contradicts: ข้อความอยู่คนละฝั่งกับ MOS');
   ok(V.contradicts('ราคาแพงกว่า Fair Value อยู่', -25) === null && V.contradicts('รอจนกว่าราคาต่ำกว่ามูลค่า', -25) === null && V.contradicts('ราคาแพงกว่า Fair Value', 5) === null, 'contradicts: ฝั่งเดียวกัน/มีเงื่อนไข/ใกล้มูลค่า = ไม่เตือน');
   ok(V.contradicts('ราคา $228.99 อยู่ <b>สูงกว่ามูลค่าเหมาะสม $300.00</b>', 24) === 'rich' && V.contradicts('ราคาต่ำกว่ามูลค่าทางบัญชี', -30) === null, 'contradicts: จุดทศนิยมไม่ตัดประโยค · มูลค่าบัญชีไม่ใช่มูลค่าเหมาะสม');
-  ok(/ให้ยึดตัวเลขในสรุปนี้/.test(go({ verdict: 'ราคา $70.50 สูงกว่ามูลค่าเหมาะสม' }, R(70.5, 29.5))) && !/ให้ยึดตัวเลขในสรุปนี้/.test(a), 'กล่องสรุป: บอกเมื่อเนื้อหาด้านล่างขัดราคาปัจจุบัน');
-  ok(/class="stale"/.test(go({ verdict: 'หุ้นยังไม่มีส่วนเผื่อ' }, R(70, 30))) && !/class="stale"/.test(a), 'markStale: เตือนเฉพาะบทสรุปที่ขัดราคาปัจจุบัน');
+  // เตือนจากราคาจริง (ราคาวันวิเคราะห์ → วันนี้) ไม่ใช่จากถ้อยคำ
+  const from = (px) => ({ analysisPrice: ['2026-12-01', px] }), odd = { verdict: 'ราคา $70.50 สูงกว่ามูลค่าเหมาะสม หุ้นยังไม่มีส่วนเผื่อ' };
+  const big = go(odd, R(70, 30, from(110))), calm = go(odd, R(70, 30, from(72)));
+  ok((big.match(/<p class="stale">/g) || []).length === 2 && /1 ธ\.ค\. 2569 ราคา \$110\.00 ตอนนี้ \$70\.00 \(ลดลง 36%\) และเปลี่ยนมาอยู่ต่ำกว่ามูลค่าเหมาะสม/.test(big), 'ราคาเปลี่ยนมาก: กล่องบนสุดบอกราคาวันนั้นกับวันนี้ และเตือนบทสรุปที่ขัดราคาปัจจุบัน');
+  ok(!/class="stale/.test(calm), 'ราคาไม่ได้เปลี่ยน: ถ้อยคำขัดมูลค่าอย่างเดียวต้องไม่บอกว่าราคาเปลี่ยนไปมาก');
+  ok(!/class="stale/.test(go(odd, R(70, 30))) && !/class="stale/.test(go(odd, R(70, 30, { ...from(110), analysisDate: '2026-12-15' }))), 'ไม่รู้ราคาวันวิเคราะห์: ไม่เตือน');
+  ok((go({}, R(70, 30, from(50))).match(/class="stale/g) || []).length === 1, 'ราคาเปลี่ยนมากแต่ไม่มีย่อหน้าที่ขัด: เตือนเฉพาะกล่องบนสุด');
+  { const AP = require('../tools/analysis-price.js'), fx = require('fs'), pp = require('path'), mv = (px, price, fairValue, chart) => AP.moved(['2026-12-01', px], { price, fairValue, analysisDate: '2026-12-01', chart });
+    ok(mv(100, 120, 200).pct > 19.9 && mv(100, 119, 200) === null && mv(100, 80, 50) && mv(100, 81, 50) === null, 'analysis-price: เตือนตั้งแต่ 20% ทั้งขึ้นและลง');
+    ok(mv(105, 90, 100).crossed && mv(101, 99, 100) === null, 'analysis-price: ข้ามมูลค่าต้องขยับอย่างน้อย 10%');
+    const c = (a, b) => [['พ.ย.26', a], ['ธ.ค.26', b]];
+    ok(mv(400, 102, 200, c(98, 101)) === null && Math.round(mv(400, 70, 200, c(98, 101)).from) === 100 && mv(10, 101, 200, c(98, 102)) === null, 'analysis-price: หุ้นแตกหรือรวมพาร์หลังวิเคราะห์ไม่ใช่ราคาเปลี่ยน');
+    ok(mv(25.43, 12.31, 12.23, c(24.49, 16.68)).pct < -50 && mv(170, 101, 90, c(98, 102)) === null, 'analysis-price: ราคาลงจริงยังเตือน คนละฐานที่ไม่ตรงอัตราแตกหุ้นไม่เดา');
+    const docs = fx.readdirSync(pp.join(__dirname, '..', 'reports')).filter((f) => f.endsWith('.json')).length, all = AP.load();
+    ok(Object.keys(all).length >= docs * 0.95 && Object.values(all).every(([d, v]) => /^\d{4}-\d\d-\d\d$/.test(d) && v > 0), 'analysis-prices.json: ครอบคลุมรายงานเกือบทั้งหมดและรูปแบบถูกต้อง'); }
 
   const pts = V.splitPoints(`${long} (ก · ข) · <b>x · y</b> ${long}`);
   ok(pts.length === 2 && /\(ก · ข\)/.test(pts[0]) && /<b>x · y<\/b>/.test(pts[1]), 'splitPoints: ไม่ตัดกลางวงเล็บหรือกลางแท็ก');
@@ -826,6 +907,8 @@ console.log('\n' + '─'.repeat(50));
   ok(/รายได้เพิ่มเฉลี่ยปีละ 10\.0% ใน 2 ปี/.test(ft) && /ขาดทุน 1 จาก 3 ปี/.test(ft) && /\+10\.0%/.test(ft) && /12 เดือนล่าสุด/.test(ft) && /class="neg">−4\.0/.test(ft), 'finTable: อัตราเติบโต ปีขาดทุน และแถว 12 เดือน');
   const short = V.finTable({ ...fin, ttm: null, fy: [fin.fy[0], { ...fin.fy[1], end: '2025-07-31' }, fin.fy[2]] }, {});
   ok(!/%<\/small>/.test(short) && !/เฉลี่ยปีละ/.test(short), 'finTable: รอบบัญชีไม่ครบปี = ไม่คิดอัตราเติบโต');
+  { const z = (rev) => V.finTable({ ...fin, fy: [{ ...fin.fy[0], rev, roe: -0.03 }, ...fin.fy.slice(1)] }, {}), p = fin.fy[1].rev;
+    ok(/<small>0%<\/small>/.test(z(p * 0.9997)) && /<small>0%<\/small>/.test(z(p * 1.0003)) && /class="neg">−0\.1%/.test(z(p * 0.9993)) && !/−0\.0/.test(z(p)), 'finTable: ปัดแล้วเป็นศูนย์ไม่มีเครื่องหมายลบ'); }
   ok(!/เงินสดอิสระ/.test(V.finTable(fin, { category: 'insurance' })), 'finTable: กลุ่มการเงินไม่มีช่องกระแสเงินสดอิสระ');
   ok(V.finTable({ ...fin, fy: fin.fy.slice(0, 2) }) === '' && V.finTable(undefined) === '', 'finTable: น้อยกว่า 3 ปีหรือไม่มีข้อมูล = ไม่แสดง');
 
@@ -877,6 +960,8 @@ console.log('\n' + '─'.repeat(50));
     {quote:{...base.quote,currency:'USD'}},{quote:{...base.quote,price:120}},
     ...[{mos:9.99},{roe:9.99},{pe:0},{pe:-2},{roe:null},{mos:NaN}].map(m=>({metrics:{...base.metrics,...m}}))];
   ok(!run(invalid.map(x=>({...base,...x}))).length,'theme picks: exclude stale, missing, inconsistent or ineligible data');
+  const fromFin = {...base,symbol:'N',roeFin:117.4,metrics:{...base.metrics,roe:null}};
+  ok(run([fromFin]).length === 1 && /ROE 117\.4% · P\/E/.test(F.section([fromFin],'2026-12-31',String)) && !run([{...fromFin,roeFin:5}]).length, 'theme picks: รายงานไม่ระบุ ROE ใช้ค่าจากงบเหมือนตารางเทียบ');
   const better = {...base,symbol:'X',metrics:{...base.metrics,mos:15},quote:{...base.quote,price:85}};
   ok(run([base,better])[0] === better, 'theme picks: high MOS first');
   const groups = F.collections(new Set(F.groups.flatMap(g=>g.keys)),()=>['T'],()=>base);

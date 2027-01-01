@@ -109,6 +109,9 @@ try {
     t(r.code === 0 && fs.existsSync(rf('ZZZQ')), `filled draft → save exit 0 (${r.out.slice(0, 300)})`);
     t(/ตัด v2:E40/.test(r.out), "save prints the dropped v2:E40 (stage:'save' is never silent)");
     t(/MOS \+34\.3%/.test(r.out), 'save prints FV/MOS');
+    t.eq(JSON.parse(bytes(R + '-analysis-prices.json')), { ZZZQ: ['2026-09-21', 71.33] }, 'save keeps the price of the analysis day');
+    { const AP = require('../../tools/analysis-price.js'), f = R + '-analysis-prices.json';
+      t(!AP.record('ZZZQ', '2026-09-21', 90, f) && AP.load(f).ZZZQ[1] === 71.33 && AP.record('ZZZQ', '2026-10-01', 90, f) && AP.load(f).ZZZQ[1] === 90, 'analysis price: same analysis date keeps the first price · new date replaces it'); }
     const doc = IO.read(rf('ZZZQ'));
     t(IO.verifySig(doc) && doc.market.px === 71.33 && doc.market.priceDate === '2026-09-21', 'saved file: signed, market merged from the sidecar');
     t.eq(CV.checkDoc(doc, { seeds: { ZZZQ: '#31a60d' }, today: '2026-09-21' }).errors.map((e) => e.id), ['v2:E40'], 'the real gate on the saved file: only v2:E40 (tag is applied at ship)'); }

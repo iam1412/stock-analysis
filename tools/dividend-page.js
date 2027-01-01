@@ -65,7 +65,7 @@ function page(all, hist, dateText) {
       <label>ค้นหา<input id="dq" type="search" autocomplete="off" placeholder="ชื่อย่อหรือชื่อบริษัท"></label>
       <label>เดือนที่ขึ้น XD<select id="dm"><option value="">ทุกเดือน</option>${MON.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('')}</select></label>
       <label>เรียงตาม<select id="ds">${SORTS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
-      <label>เงินลงทุน (บาท)<input id="da" type="text" inputmode="numeric" maxlength="13" value="${n(AMT)}"></label></section>
+      <label>เงินลงทุน (บาท)<input id="da" type="text" inputmode="numeric" maxlength="24" value="${n(AMT)}"></label></section>
     <div class="dvn1"><p id="dn" role="status">พบ <b>${n(first.length)}</b> ตัว</p><button type="button" id="dall">ดูทุกตัวที่จ่ายปันผล</button></div>
     <div class="dvl"><div class="dvr dvhd">${HEAD.map(([t, k]) => (k ? `<button type="button" data-s="${k}"${k === '3' ? ' aria-sort="descending"' : ''}>${t}</button>` : `<span>${t}</span>`)).join('')}</div>
     <ul id="dl">
@@ -73,7 +73,7 @@ ${first.slice(0, PER).map((x) => row(x, o)).join('\n')}
     </ul></div>
     <p class="dvm"><button type="button" id="dmore"${first.length > PER ? '' : ' hidden'}>ดูเพิ่ม</button></p>
     <nav class="dvgo dvnx" aria-label="ทำอะไรต่อ"><a href="/tools/dividend">${ART.icon('tools', 'dividend', 56)}<span><b>วางแผนเงินปันผล</b><small>รวมหุ้นที่ถือ ดูเงินเข้ารายเดือน</small></span></a><a href="/funds/foreign-dividend">${ART.icon('fund', 'paydiv', 56)}<span><b>กองหุ้นนอกปันผล</b><small>รับปันผลผ่านกองทุนไทย</small></span></a><a href="/info/dividend-yield">${ART.icon('know', 'value', 56)}<span><b>อัตราปันผลคืออะไร</b><small>อ่านสั้นๆ พร้อมตัวอย่าง</small></span></a></nav>
-    <p class="rnote">ได้ต่อปี = เงินลงทุน × อัตราปันผล หักภาษีไทย ${TAX.TH}% สหรัฐ ${TAX.US}% โดยประมาณ · จ่ายจากกำไร = ปันผลเทียบกำไรต่อหุ้น · ประวัติจาก Yahoo Finance ถึงสิ้นปี ${hist.last + 543}${dateText ? ` ตรวจล่าสุด ${dateText}` : ''}</p>
+    <p class="rnote">ได้ต่อปี = เงินลงทุน × อัตราปันผล หักภาษีไทย ${TAX.TH}% สหรัฐ ${TAX.US}% โดยประมาณ หุ้นบริษัทต่างชาติที่ซื้อขายในสหรัฐ (ADR) อาจถูกหักอัตราอื่น · จ่ายจากกำไร = ปันผลเทียบกำไรต่อหุ้น · ประวัติจาก Yahoo Finance ถึงสิ้นปี ${hist.last + 543}${dateText ? ` ตรวจล่าสุด ${dateText}` : ''}</p>
     <script>${JS(hist.last)}</script>`,
   };
 }
@@ -83,7 +83,8 @@ ${pass}
 ${bars}
 ${row}
 var norm=function(s){return s.toLowerCase().replace(/[\\s\\/.,()&'+–-]/g,'')};
-function amt(){var v=Number($('da').value.replace(/[^0-9]/g,''));return v>0?v:0}
+function amt(){var m=/([0-9][0-9,\\s]*)([.][0-9]{0,2})?/.exec($('da').value);return m?Math.min(9999999999,Number(m[1].replace(/[^0-9]/g,''))):0}
+function amtShow(){var m=/([0-9][0-9,\\s]*)([.][0-9]{0,2})?/.exec($('da').value),v=amt();$('da').value=v?v.toLocaleString('en-US')+(m[2]||''):''}
 function load(){return req||(req=fetch('/data/dividend.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d}).catch(function(e){req=null;throw e}))}
 function draw(){var w=norm($('dq').value),m=+$('dm').value,k=so.value.charAt(0),up=so.value.charAt(1)==='+',i=k==='n'?0:+k;
 var on=D.filter(function(x){return pass(x,g,F)&&(!mk||x[2]===mk)&&(!m||x[10].indexOf(m)>=0)&&(!w||norm(x[0]+x[1]).indexOf(w)>=0)});
@@ -99,7 +100,7 @@ all('.dvgo button').forEach(function(b){b.addEventListener('click',function(){va
 all('.dvseg button').forEach(function(b){b.addEventListener('click',function(){mk=b.getAttribute('data-mk');go()})});
 all('.dvhd button').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-s'),d=so.value===k+'-'?'+':so.value===k+'+'?'-':k==='n'||k==='6'?'+':'-',v=k+d;if(![].some.call(so.options,function(o){return o.value===v})){var o=document.createElement('option');o.value=v;o.textContent=b.textContent+(d==='-'?' มากก่อน':' น้อยก่อน');so.appendChild(o)}so.value=v;go()})});
 $('dq').addEventListener('input',function(){if(this.value)g='';go()});$('dm').addEventListener('change',function(){go()});so.addEventListener('change',function(){go()});
-$('da').addEventListener('input',function(){var v=amt();this.value=v?v.toLocaleString('en-US'):'';go(1)});
+$('da').addEventListener('input',function(){amtShow();go(1)});
 $('dall').addEventListener('click',function(){g='';mk='';$('dq').value='';$('dm').value='';go()});$('dmore').addEventListener('click',function(){lim+=N;go(1)});
 var h=/^#(TH|US)?-?(run|up|high|value)?$/.exec(location.hash);if(h&&(h[1]||h[2])){mk=h[1]||'';if(h[2])g=h[2];go()}else if($('dq').value||$('dm').value||so.selectedIndex>0||amt()!==${AMT})go();
 })();`;

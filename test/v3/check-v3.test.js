@@ -197,8 +197,19 @@ tagCase('ZTS-real', (d) => { d.metrics.notes.eps += ' <font>x</font>'; }, 'metri
     t.eq(CV.runCli([path.join(link, 'EQIX-real.json')], quiet), 0, 'path arg via symlink → still a fixture (expects E17)');
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
+// W34/W35 (audit R5): ตัวเลขพิมพ์เองขัดกับค่าสด · วันประกาศงบที่ผ่านแล้ว — เตือนเท่านั้น ไม่ใช่ error
+{ const has = (s, id, o) => { const d = Z(); delete d._sig; d.prose.chart = s; const r = run(signed(d), o); t(!ids(r, 'errors').includes(id), id + ' is never an error'); return ids(r, 'warnings').includes(id); };
+  const v = C.compute(Z(), { seeds: {} }), pe = v.d.pe, tgt = Z().analyst.target, px = v.d.px, up = tgt > px;
+  t(has(`P/E TTM ~${(pe * 1.3).toFixed(0)}x สูง`, 'W34'), 'W34: typed P/E 30% away from the live one');
+  t(!has(`P/E TTM ~${(pe * 1.03).toFixed(1)}x`, 'W34'), 'W34 silent: 3% away');
+  t(!has(`เฉลี่ย 5 ปี P/E TTM ~${(pe * 1.5).toFixed(0)}x`, 'W34'), 'W34 silent: a historical average');
+  t(has(`เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ${up ? 'ต่ำกว่า' : 'สูงกว่า'}ราคา`, 'W34'), 'W34: target on the wrong side of the price');
+  t(!has(`เป้าเฉลี่ยนักวิเคราะห์ {{analyst.target}} ${up ? 'สูงกว่า' : 'ต่ำกว่า'}ราคา`, 'W34'), 'W34 silent: right side');
+  const from = Z().meta.analysisDate, due = shift(from, 20), [y, m, dd] = due.split('-').map(Number), M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][m - 1];
+  const s = `รองบถัดไป ${dd} ${M} ${y + 543}`;
+  t(has(s, 'W35', { today: shift(due, 1) }), 'W35: the due date has passed'); t(!has(s, 'W35', { today: due }), 'W35 silent: on the day itself'); }
 // CODES ครบ inventory ของ ruling R4
-t.eq(CV.CODES.map((c) => c.id).sort(), ['E17', 'E27', 'E50', 'E51', 'E52', 'W07', 'W09', 'W18', 'W25', 'W30', 'W31', 'W32', 'W33'], 'CODES = native inventory (R4)');
+t.eq(CV.CODES.map((c) => c.id).sort(), ['E17', 'E27', 'E50', 'E51', 'E52', 'W07', 'W09', 'W18', 'W25', 'W30', 'W31', 'W32', 'W33', 'W34', 'W35'], 'CODES = native inventory (R4)');
 // ── final review (3) — ffoPayout หารด้วย FFO/หุ้น: 0 → "Infinity%" · ลบ → payout ติดลบ ⇒ guard > 0 + backstop E51 ถ้าหน้าหลุด NaN/Infinity/undefined
 { const d = load('EQIX-real'); delete d._sig; d.fundamentals.ffoPerShare = 0; d.metrics.cards.push('ffoPayout');
   const r = noThrow(() => run(signed(d)), '(3) EQIX ffoPerShare 0');

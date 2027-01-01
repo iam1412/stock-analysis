@@ -12,6 +12,7 @@ export const KEEP_MS = 365 * 86400000;        // ไม่ถูกใช้เ�
 export const MAX_NEW_DAY = 100;              // รหัสใหม่รวมทั้งเว็บต่อวัน (เจ้าของเว็บกำหนด) · ถูกยิงเต็มทุกวันทั้งปีก็ยังไม่เกินพื้นที่ 5 GB (~125 KB/รหัส รวมทุกอย่างแล้ว) (ด่านต่อ IP นับแยกตาม location จึงกันการยิงจากหลาย IP ไม่ได้)
 export const MAX_PASS = 10;                   // Passkey ต่อหนึ่งรหัส
 export const MAX_NEW_PASS = 5;                // รายการที่สร้างพร้อม Passkey ต่อ IP ต่อวัน นับแยกจากรหัส sync เปล่า (หนึ่งต่อวัน) แต่รวมใน MAX_NEW_DAY
+export const MAX_NEW_PUSH = 10;              // เครื่องใหม่ที่เปิดแจ้งเตือนต่อ IP ต่อวัน (src/push.js) นับแยกจากรหัสทั้งหมด · เปลี่ยนเลขแล้วแก้ tools/privacy-page.js
 export const PASS_MS = 30 * 86400000;         // ก้อนของ Passkey ตรวจทุก 30 วันว่ารายการยังอยู่ไหม ไม่อยู่แล้ว = ลบตาม
 const DAY = 86400000;                         // วันตัดที่ 00:00 UTC = 07:00 น. ไทย พร้อมโควตาของ Cloudflare
 const TOUCH_MS = 7 * 86400000;                // อ่านอย่างเดียวต่ออายุไม่เกินสัปดาห์ละครั้ง (ไม่เขียนทุกครั้งที่เปิด)
@@ -42,6 +43,11 @@ export function ipKey(ip) {
   return g.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':') + '::/64';
 }
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+// อ่านเนื้อหาคำขอ | null = ใหญ่เกิน · ดู content-length ก่อน จะได้ไม่เสีย CPU และหน่วยความจำกับก้อนใหญ่ (max นับเป็นตัวอักษร หนึ่งตัวไม่เกิน 3 ไบต์)
+export async function bodyText(request, max) {
+  if (Number(request.headers.get('content-length')) > max * 3) return null;
+  const t = await request.text(); return t.length > max ? null : t;
+}
 // รายการจากผู้ใช้ → รายการสะอาด | null (รูปแบบผิดหรือเกินจำนวน = ไม่รับทั้งก้อน ไม่ตัดทิ้งเงียบ ๆ)
 export function cleanSyms(a) {
   if (!Array.isArray(a) || a.length > MAX_SYMS || !a.every((x) => typeof x === 'string' && SYM.test(x))) return null;
@@ -88,7 +94,7 @@ export class ListStore {
   async setPass(w, l) { await this.st.put('pass', { w, l }); await this.st.setAlarm(this.now() + PASS_MS); }
   async getPass() { const d = await this.st.get('pass'); return d ? d.w : null; }
   async endPass() { if (!(await this.st.get('pass'))) return; await this.st.deleteAlarm(); await this.st.deleteAll(); }
-  // ใช้เฉพาะ object ชื่อ 'quota' (ชื่อของรหัสเป็น hex 64 ตัว ไม่มีทางชนกัน) · แถวเดียว { day, n, k, ips }
+  // ใช้เฉพาะ object ชื่อ 'quota' (ชื่อของรหัสเป็น hex 64 ตัว ไม่มีทางชนกัน) · แถวเดียว { day, n, k, ips, p: สร้างด้วย Passkey, w: เปิดแจ้งเตือน (pass = 'push') }
   // หนึ่ง IP สร้างได้วันละรหัส: เก็บ hash ของ IP + เกลือสุ่มประจำวัน (k) ไม่เก็บ IP ตรง ๆ · alarm ลบทั้งแถวเมื่อจบวัน
   // เข้าคิวทีละคำขอ เพราะช่วงรอ digest คำขออื่นแทรกได้ → สองคำขอพร้อมกันจาก IP เดียวจะผ่านทั้งคู่
   take(ip, max = MAX_NEW_DAY, pass = false) { const r = (this.line || Promise.resolve()).then(() => this._take(ip, max, pass)); this.line = r.catch(() => {}); return r; }
@@ -97,6 +103,7 @@ export class ListStore {
     const day = Math.floor(this.now() / DAY), old = await this.st.get('quota'), q = old && old.day === day ? old : { day, n: 0 };
     const fresh = !q.k; if (fresh) { q.k = hex(crypto.getRandomValues(new Uint8Array(16))); q.ips = []; }
     const h = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(q.k + ipKey(ip)))).slice(0, 24);
+    if (pass === 'push') { const w = q.w || {}; if ((w[h] || 0) >= MAX_NEW_PUSH) return 'ip_daily'; q.w = { ...w, [h]: (w[h] || 0) + 1 }; if (fresh) await this.st.setAlarm((day + 1) * DAY); await this.st.put('quota', q); return 'ok'; }
     const p = q.p || {}; if (pass ? (p[h] || 0) >= MAX_NEW_PASS : q.ips.includes(h)) return 'ip_daily';
     if (q.n >= max) return 'daily_limit';
     q.n++; if (pass) q.p = { ...p, [h]: (p[h] || 0) + 1 }; else q.ips.push(h);
@@ -124,8 +131,8 @@ export async function handleList(request, { open, at, limit, limitNew, takeNew, 
   if (!(await limit()) || (m === 'POST' && !(await limitNew()))) return out({ error: 'rate_limited' }, 429);
   let body = null;
   if (m === 'POST' || m === 'PUT') {
-    const t = await request.text();
-    if (t.length > MAX_BODY + (m === 'PUT' ? MAX_X : 0)) return out({ error: 'too large' }, 413);
+    const t = await bodyText(request, MAX_BODY + (m === 'PUT' ? MAX_X : 0));
+    if (t === null) return out({ error: 'too large' }, 413);
     try { body = JSON.parse(t); } catch { return out({ error: 'bad body' }, 400); }
     const s = cleanSyms(body && body.s);
     if (!s || (m === 'PUT' && (!Number.isInteger(body.base) || !(body.x === undefined || okX(body.x))))) return out({ error: 'bad body' }, 400);
@@ -159,7 +166,7 @@ export async function handlePass(request, { at, limit, trusted, json }) {
   if (!code || (m === 'PUT' && !tok)) return out({ error: 'bad code' }, 400);
   const l = await nameOf(code), st = at(l);
   if (m === 'GET') { const p = await st.passes(); return p ? out({ p }) : out({ error: 'not found' }, 404); }
-  const t = await request.text(); let b; if (t.length > 400) return out({ error: 'too large' }, 413);
+  const t = await bodyText(request, 400); let b; if (t === null) return out({ error: 'too large' }, 413);
   try { b = JSON.parse(t); } catch { return out({ error: 'bad body' }, 400); }
   if (m === 'DELETE') {
     if (!b || !TOKEN.test(b.id)) return out({ error: 'bad body' }, 400);

@@ -124,7 +124,8 @@ wrangler deploy        # อ่าน [assets] จาก wrangler.toml
   ทุก isolate/colo ชี้มาที่เดียวกัน → single-threaded SQLite → **นับเป๊ะ ไม่มี per-colo divergence**:
   - `POST /api/views/<SYM>` → +1 view, คืน `{count, likes, dislikes}` (report เปิดครั้งแรกของ session)
   - `GET  /api/views/<SYM>` → อ่าน `{count, likes, dislikes}`
-  - `GET  /api/views` → batch ทุกตัว `{SYM:{c,l,d}}` (index ยิงครั้งเดียว/โหลด — แคช edge 60 วิ; cache miss = 1 RPC `all()`)
+  - `GET  /api/views` → batch ทุกตัว `{SYM:{c,l,d}}` (index ยิงครั้งเดียว/โหลด — แคช edge 10 นาที; cache miss = 1 RPC `all()`)
+  - `GET  /api/health` → `{ok, data, expected, late}` วันที่ของราคาบนเว็บเทียบกับวันทำการล่าสุด (`src/health.js`) · cron `30 7 * * *` ตรวจเรื่องเดียวกันวันละครั้ง ถ้าเก่าเขียน `console.error` ชื่อ `price-data-late` (ดูใน Cloudflare Logs ไม่ส่งข้อความหาใคร)
   - `POST /api/vote/<SYM>?to=` → โหวต (to ∈ none|like|dislike) พร้อม header `x-vote-id`; **เซิร์ฟเวอร์จำโหวตเดิมเอง** (`docs/counters.md`)
 - กันนับวิวซ้ำด้วย `sessionStorage` · กันโหวตซ้ำด้วย `localStorage` (toggle/สลับได้) · กัน symbol ขยะด้วย whitelist จาก `/reports.json`
 - **rate limit** (binding `VOTE_LIMITER` 5/60วิ, `VIEW_LIMITER` 30/60วิ) ยังอยู่ที่ขอบ — เป็นด่านกัน spam ก่อนใช้โควต้า DO
@@ -156,7 +157,7 @@ npx wrangler dev          # workerd จริง + SQLite DO local → เปิ
 ```
 
 **โควต้า Free plan (เหลือเฟือ — ใช้ ~1–4%):** DO ~100,000 req/วัน · เขียน ~100,000 แถว/วัน (1 แถว/การเขียน ไม่มี amplification) ·
-อ่าน ~5M แถว/วัน · storage 5GB · compute ~13,000 GB-s/วัน — เงื่อนไขเดียวที่ต้องรักษา = **อย่าถอด edge cache 60 วิ ออกจาก `GET /api/views`**
+อ่าน ~5M แถว/วัน · storage 5GB · compute ~13,000 GB-s/วัน — เงื่อนไขเดียวที่ต้องรักษา = **อย่าถอด edge cache 10 นาที ออกจาก `GET /api/views`** (หนึ่งครั้งที่พลาดแคช = ~1,500 แถว)
 (ไฟล์ static ไม่นับโควต้า) · `npm run verify` ตรวจเฉพาะ static — ตัว Worker/DO ทดสอบผ่าน `wrangler dev`
 
 **ถอด D1 (ออปชัน — ทำเมื่อไม่อยากเก็บ backup แล้ว):** ลบโค้ด `mirrorD1()` + การเรียกใน `src/worker.js`,

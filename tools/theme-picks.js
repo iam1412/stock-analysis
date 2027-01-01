@@ -1,5 +1,6 @@
 'use strict';
 
+const { peerVal, THIN } = require('./site-pages.js');
 // Secondary tags count too. Keep the primary industry and report timestamps intact.
 const MAX_PICKS = 5;
 // สีพื้นการ์ด เรียงตามธีมด้านล่าง
@@ -37,14 +38,14 @@ function recent(date, today, days) {
 
 function screen(rows,today) {
   return rows.filter(r=>{
-    const {mos,pe,roe,market} = r.metrics || {};
+    const {mos,market} = r.metrics || {}, pe=peerVal(r,'pe'), roe=peerVal(r,'roe');
     const {price,fairValue,currency} = r.quote || {};
     return !r.deal && ((market==='TH' && currency==='THB') || (market==='US' && currency==='USD')) &&
       recent(r.analysisDate,today,90) && recent(r.priceDate,today,7) &&
       [price,fairValue,mos,roe,pe].every(Number.isFinite) && price>0 && fairValue>0 &&
       mos>=10 && mos<100 && Math.abs((1-price/fairValue)*100-mos)<=0.11 &&
       roe>=10 && pe>0;
-  }).sort((a,b)=>b.metrics.mos-a.metrics.mos || b.metrics.roe-a.metrics.roe || a.symbol.localeCompare(b.symbol));
+  }).sort((a,b)=>b.metrics.mos-a.metrics.mos || peerVal(b,'roe')-peerVal(a,'roe') || a.symbol.localeCompare(b.symbol));
 }
 
 function collections(vocab, members, lookup) {
@@ -135,15 +136,15 @@ function rules(today) {
   return `<details class="focus-rules"><summary>เกณฑ์คัดหุ้นและข้อจำกัด</summary>
   <p>คัด ณ ${today} · MOS ≥ 10% · ROE ≥ 10% · P/E เป็นบวก</p>
   <p>ใช้เฉพาะรายงานที่วิเคราะห์ภายใน 90 วันและมีราคาไม่เกิน 7 วัน ณ วันคัด ตัดหุ้นที่มีดีลซื้อกิจการค้างอยู่ ข้อมูลไม่ครบ หรือ MOS ไม่สอดคล้องกับราคาและมูลค่า เลือกสูงสุด ${MAX_PICKS} ตัวต่อธีม เรียงตาม MOS แล้วตาม ROE จากมากไปน้อย หากเท่ากันเรียงตามชื่อย่อ หุ้นหนึ่งตัวอยู่ได้หลายธีม</p>
-  <p><a href="/info/mos">MOS</a> คือส่วนต่างระหว่างมูลค่าประเมินกับราคา เทียบกับมูลค่าประเมิน ตัวเลขนี้ขึ้นกับสมมติฐาน ROE อาจสูงเพราะหนี้หรือส่วนทุนต่ำ และ P/E ต่างอุตสาหกรรมเทียบกันโดยตรงได้ยาก ผลคัดเพื่อศึกษาเพิ่มเติม ไม่ใช่คำแนะนำซื้อขาย</p></details>`;
+  <p><a href="/info/mos">MOS</a> คือส่วนต่างระหว่างมูลค่าประเมินกับราคา เทียบกับมูลค่าประเมิน ตัวเลขนี้ขึ้นกับสมมติฐาน ROE ที่รายงานไม่ได้ระบุใช้ค่า 12 เดือนจากงบ และอาจสูงเพราะหนี้หรือส่วนทุนต่ำ และ P/E ต่างอุตสาหกรรมเทียบกันโดยตรงได้ยาก ผลคัดเพื่อศึกษาเพิ่มเติม ไม่ใช่คำแนะนำซื้อขาย</p></details>`;
 }
 
 function picks(rows,today,esc) {
   const hits=screen(rows,today), top=hits.slice(0,MAX_PICKS);
   if (!top.length) return '<p>ยังไม่มีหุ้นผ่านเกณฑ์ครบในรอบนี้</p>';
   return `<div class="stock-picks">${top.map(r=>{
-      const {market,mos,roe,pe}=r.metrics;
-      return `<a class="focus-row" href="/${esc(r.symbol)}"><b>${esc(r.symbol)}<i>${market==='TH'?'ไทย':'สหรัฐ'}</i></b><small class="mos-label">ราคาต่ำกว่ามูลค่าประเมิน</small><strong class="mos-value">${mos.toFixed(1)}%</strong><span class="mos-bar" aria-hidden="true"><u style="width:${mos.toFixed(1)}%"></u></span><small class="mos-more">ROE ${roe.toFixed(1)}% · P/E ${pe.toFixed(1)} เท่า</small></a>`;
+      const {market,mos}=r.metrics, roe=peerVal(r,'roe'), pe=peerVal(r,'pe');
+      return `<a class="focus-row" href="/${esc(r.symbol)}"><b>${esc(r.symbol)}<i>${market==='TH'?'ไทย':'สหรัฐ'}</i></b><small class="mos-label">ราคาต่ำกว่ามูลค่าประเมิน</small><strong class="mos-value">${mos.toFixed(1)}%</strong><span class="mos-bar" aria-hidden="true"><u style="width:${mos.toFixed(1)}%"></u></span><small class="mos-more">ROE ${roe.toFixed(1)}%${r.roeThin?` (${THIN})`:''} · P/E ${pe.toFixed(1)} เท่า</small></a>`;
     }).join('')}</div>
     <details class="pick-dates"><summary>วันที่ของราคาและรายงาน</summary>${top.map(r=>`<p>${esc(r.symbol)} · ราคา ${r.priceDate} · วิเคราะห์ ${r.analysisDate}</p>`).join('')}</details>`;
 }

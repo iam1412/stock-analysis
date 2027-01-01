@@ -326,19 +326,19 @@ const setVcellTag = (openTag) => (h) => h.replace(/(ส่วนต่างจ�
   const big0 = DVc.readMosBig(base);
   const w26Base = setDiffCell('MOS ~ ' + big0.sign + big0.num + '%')(base);
   const pB = DVc.summaryPlan(w26Base);
-  ok(pB && pB.band === 'bad', 'ฐาน BBL MOS +0.8% → mosBand("bad")', JSON.stringify(pB));
+  ok(pB && pB.band === 'ok', 'ฐาน BBL MOS +0.8% → mosBand("ok")', JSON.stringify(pB));
   ok(pB && !pB.colorOk && /style=/.test(pB.tagOpen || ''), 'ฐานยังมี style="color:#ffd180" (placeholder เดิมของ skeleton) ค้าง → colorOk=false', JSON.stringify(pB));
   ok(allIds(checkHtml(w26Base, 'BBL.html')).has('W26'), 'ยังไม่ migrate (มี style ค้าง) → W26 ยิง (เสียงรบกวนที่ยอมรับได้ระหว่างช่วง sweep — บรรทัดฐานเดียวกับ W06)');
 
-  const goodOpen = pB.wantOpen;   // '<div class="v bad">'
+  const goodOpen = pB.wantOpen;   // '<div class="v ok">'
   const migrated = setVcellTag(goodOpen)(w26Base);
   const pM = DVc.summaryPlan(migrated);
-  ok(pM && pM.colorOk && pM.tagOpen === goodOpen, 'class="v bad" ไม่มี style เหลือ → colorOk=true', JSON.stringify(pM));
+  ok(pM && pM.colorOk && pM.tagOpen === goodOpen, 'class="v ok" ไม่มี style เหลือ → colorOk=true', JSON.stringify(pM));
   ok(!allIds(checkHtml(migrated, 'BBL.html')).has('W26'), 'migrate ถูกต้องแล้ว (ตรงโซน ไม่มี style) → W26 เงียบ');
 
-  expect('W26', 'warn', setVcellTag('<div class="v" style="color:#a5d6a7">'), 'hardcode สีเขียวทั้งที่ MOS อยู่โซน "bad" (เคส DELL/SAP) → W26', w26Base);
+  expect('W26', 'warn', setVcellTag('<div class="v" style="color:#a5d6a7">'), 'hardcode สีเขียวทั้งที่ MOS อยู่โซน "ok" (เคส DELL/SAP) → W26', w26Base);
   expect('W26', 'warn', setVcellTag('<div class="v pos">'), 'คลาสเก่า "pos" (ระบบ 2 สีของ .pos/.neg — เคส MXL) ไม่ใช่ mosBand 3 ระดับ → W26', w26Base);
-  expect('W26', 'warn', setVcellTag('<div class="v good">'), 'class ผิดโซน (good ทั้งที่ MOS อยู่โซน bad) → W26', w26Base);
+  expect('W26', 'warn', setVcellTag('<div class="v good">'), 'class ผิดโซน (good ทั้งที่ MOS อยู่โซน ok) → W26', w26Base);
   expect('W26', 'warn', setVcellTag('<div class="v">'), 'ไม่มีทั้ง style และ class สี (skeleton placeholder หลังแก้ #43 — ยังไม่ผ่าน cron รอบแรก) → W26', w26Base);
 
   // convergence: healer ต้องลบ style/class เดิมทิ้งแล้วแทนด้วย class ที่ถูกต้องเสมอ + idempotent

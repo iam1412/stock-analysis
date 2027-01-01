@@ -4,6 +4,7 @@
 // ที่เก็บมีหนึ่งแถวต่อหนึ่งเครื่องที่กดเปิดเอง: { e, p, a: ที่อยู่และกุญแจสาธารณะที่เบราว์เซอร์ให้มา, w: { ชื่อย่อ: [ลงถึง, ขึ้นถึง, บิตที่เตือนแล้ว, ราคาครั้งก่อน] }, at }
 //   ไม่มีรหัส sync ไม่มีพอร์ตหรือโน้ต ไม่มี IP และไม่เชื่อมกับรายการของรหัส sync
 // ผู้ถือที่อยู่ (endpoint) = เจ้าของแถว · ที่อยู่นี้เดาไม่ได้และรู้เฉพาะเบราว์เซอร์นั้น
+import { bodyText } from './lists.js';
 export const MAX_DEV = 3000;                  // เครื่องทั้งเว็บ
 export const MAX_DEV_DAY = 300;               // เครื่องใหม่ต่อวัน
 export const MAX_WATCH = 50;                  // หุ้นต่อเครื่อง
@@ -11,7 +12,7 @@ export const MAX_TEST = 5;                    // ข้อความทดส�
 export const BATCH = 20;                      // เครื่องต่อหนึ่งรอบ alarm · แผน Free ยิงออกได้ 50 ครั้งต่อรอบ
 export const KEEP_MS = 365 * 86400000;        // เครื่องที่ไม่ได้เปิดหน้าหุ้นของฉันเกินนี้ → ลบเอง
 const DAY = 86400000, HOUR = 3600000;
-const SEND_AT = 1 * HOUR;                     // 01:00 UTC = 08:00 น. ไทย หลังราคาปิดของทั้งสองตลาดขึ้นเว็บแล้ว (งานราคา 21:17 UTC)
+const FIRST = 1, LAST = 6;                    // ตรวจทุกชั่วโมง 01:00-06:00 UTC = 08:00-13:00 น. ไทย เพราะงานราคาขึ้นเว็บไม่ตรงเวลาทุกวัน (ส่วนใหญ่ 08:00-11:00 น.)
 const ORIGIN = 'https://gaohoon.com';
 const SYM = /^[A-Z0-9.\-]{1,10}$/;
 const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -24,32 +25,39 @@ export const unb = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g
 const cat = (...xs) => { const r = new Uint8Array(xs.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of xs) { r.set(x, i); i += x.length; } return r; };
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 export const devId = async (e) => hex(await crypto.subtle.digest('SHA-256', enc('push:' + e)));
-export const nextRun = (now) => { const t = Math.floor(now / DAY) * DAY + SEND_AT; return t > now ? t : t + DAY; };
+export const nextRun = (now) => { const d = now - (now % DAY), h = Math.max(FIRST, Math.floor((now - d) / HOUR) + 1); return h <= LAST ? d + h * HOUR : d + DAY + FIRST * HOUR; };
+// ลายนิ้วมือของราคาที่ใช้เทียบ: เหมือนรอบก่อน = ไม่ต้องอ่านทุกเครื่องซ้ำ
+export const sign = (data) => fnv(JSON.stringify([data.d, data.q, data.s.map((r) => [r[0], r[3]])]));
+function fnv(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + t.length.toString(36); }
 // กุญแจสาธารณะแบบที่ pushManager.subscribe ใช้ (จุดบนเส้นโค้งแบบไม่ย่อ 65 ไบต์)
 export const publicKey = (jwk) => b64u(cat(new Uint8Array([4]), unb(jwk.x), unb(jwk.y)));
 
 // ── ข้อความ ──
 const money = (v, m) => (m === 'TH' ? '฿' : '$') + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const day = (iso) => { const p = String(iso || '').split('-'); return p.length === 3 ? `${+p[2]} ${MON[p[1] - 1]}` : ''; };
-const wrap = (title, body, path) => ({ web_push: 8030, notification: { title, body, lang: 'th', navigate: ORIGIN + path, tag: 'price' } });   // รูปแบบ declarative ของ Safari ใช้ร่วมกับ sw.js
+const wrap = (title, body, path, tag) => ({ web_push: 8030, notification: { title, body, lang: 'th', navigate: ORIGIN + path, tag } });   // รูปแบบ declarative ของ Safari ใช้ร่วมกับ sw.js
 export function message(hits, dates) {
+  // tag เดียวกัน = เครื่องแสดงแทนของเดิม → ต่างวันหรือต่างหุ้นต้องต่างกัน จะได้ไม่ทับข้อความที่ยังไม่อ่าน · ส่งซ้ำเรื่องเดิม = tag เดิม
+  const tag = 'price-' + hits.map((h) => h.d || dates[h.m] || '').sort().pop() + '-' + fnv(hits.map((h) => h.s + h.k).join());
   const say = (h) => `${h.s} ${h.odd ? 'ราคาเปลี่ยนผิดปกติ' : `${h.k === 'lo' ? 'ลงถึง' : 'ขึ้นถึง'} ${money(h.t, h.m)} แล้ว`}`;
   if (hits.length === 1) {
     const h = hits[0];
-    return wrap(say(h), `ราคาปิด ${money(h.px, h.m)}${day(dates[h.m]) ? ' วันที่ ' + day(dates[h.m]) : ''}${h.odd ? ' อาจมีการแตกหรือรวมหุ้น ตรวจราคาที่ตั้งไว้อีกครั้ง' : ''}`, '/' + encodeURIComponent(h.s));
+    return wrap(say(h), `ราคาปิด ${money(h.px, h.m)}${day(h.d || dates[h.m]) ? ' วันที่ ' + day(h.d || dates[h.m]) : ''}${h.odd ? ' อาจมีการแตกหรือรวมหุ้น ตรวจราคาที่ตั้งไว้อีกครั้ง' : ''}`, '/' + encodeURIComponent(h.s), tag);
   }
-  return wrap(`หุ้นถึงราคาที่คุณรอ ${hits.length} ตัว`, hits.slice(0, 5).map((h) => `${say(h)} ปิด ${money(h.px, h.m)}`).join('\n') + (hits.length > 5 ? `\nและอีก ${hits.length - 5} ตัว` : ''), '/all/my');
+  return wrap(`หุ้นถึงราคาที่คุณรอ ${hits.length} ตัว`, hits.slice(0, 5).map((h) => `${say(h)} ปิด ${money(h.px, h.m)}`).join('\n') + (hits.length > 5 ? `\nและอีก ${hits.length - 5} ตัว` : ''), '/all/my', tag);
 }
-export const testMessage = () => wrap('แจ้งเตือนใช้ได้แล้ว', 'เมื่อราคาปิดถึงที่คุณตั้งไว้ ข้อความจะมาแบบนี้ตอนเช้า', '/all/my');
+export const testMessage = () => wrap('แจ้งเตือนใช้ได้แล้ว', 'เมื่อราคาปิดถึงที่คุณตั้งไว้ ข้อความจะมาแบบนี้ตอนเช้า', '/all/my', 'test');
 
 // ── เทียบราคา: คืน { hits, w ใหม่ } · เตือนตอนเพิ่งถึง ไม่เตือนซ้ำจนกว่าราคาจะออกไปแล้วกลับมาใหม่ ──
-// px: Map ชื่อย่อ → [ตลาด, ราคา]
+// px: Map ชื่อย่อ → [ตลาด, ราคา, วันที่ของราคา (ไม่มี = วันล่าสุดของตลาด)] · ไม่มีราคาหรือราคายังไม่ยืนยัน = ไม่เตือนและคงสถานะเดิม
+// data = /data/my.json · q = ราคาที่เห็นจริงของหุ้นที่ราคาในรายงานถูกค้างไว้ หรือ 0 = ยังไม่ยืนยัน (tools/daily-pages.js observed)
+export const prices = (data) => new Map(data.s.map((r) => { const q = (data.q || {})[r[0]]; return [r[0], q === 0 ? null : q ? [r[2], q[0], q[1]] : [r[2], r[3]]]; }));
 export function judge(w, px) {
   const hits = [], out = {};
   for (const [s, [lo, hi, was, last]] of Object.entries(w)) {
     const r = px.get(s); if (!r || !(r[1] > 0)) { out[s] = [lo, hi, was, last]; continue; }
-    const [m, v] = r, k = lo && v <= lo ? 1 : hi && v >= hi ? 2 : 0, odd = last > 0 && (v / last > 2 || v / last < 0.5);
-    if (k && k !== was) hits.push({ s, m, px: v, k: k === 1 ? 'lo' : 'hi', t: k === 1 ? lo : hi, ...(odd ? { odd: 1 } : {}) });
+    const [m, v, d] = r, k = lo && v <= lo ? 1 : hi && v >= hi ? 2 : 0, odd = last > 0 && (v / last > 2 || v / last < 0.5);
+    if (k && k !== was) hits.push({ s, m, px: v, k: k === 1 ? 'lo' : 'hi', t: k === 1 ? lo : hi, ...(d ? { d } : {}), ...(odd ? { odd: 1 } : {}) });
     out[s] = [lo, hi, k, v];
   }
   return { hits, w: out };
@@ -76,26 +84,30 @@ export async function token(jwk, aud, now) {
 export async function send(d, msg, jwk, { now = Date.now(), fetch: f = fetch, auth = new Map() } = {}) {
   try {
     const aud = new URL(d.e).origin; if (!auth.has(aud)) auth.set(aud, token(jwk, aud, now));
-    const r = await f(d.e, { method: 'POST', headers: { authorization: `vapid t=${await auth.get(aud)}, k=${publicKey(jwk)}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '43200', urgency: 'normal' }, body: await seal(JSON.stringify(msg), d.p, d.a), redirect: 'manual', signal: AbortSignal.timeout(10000) });
+    const r = await f(d.e, { method: 'POST', headers: { authorization: `vapid t=${await auth.get(aud)}, k=${publicKey(jwk)}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: String(3 * 86400), urgency: 'normal' }, body: await seal(JSON.stringify(msg), d.p, d.a), redirect: 'manual', signal: AbortSignal.timeout(10000) });
     return r.status >= 200 && r.status < 300 ? 'ok' : r.status === 404 || r.status === 410 ? 'gone' : 'fail';
   } catch { return 'fail'; }
 }
 
-// ── ที่เก็บ: object เดียวชื่อ 'push' · แถว 'push' = { n: จำนวนเครื่อง, day, add: เครื่องใหม่วันนี้, cur: ส่งถึงแถวไหน } และ 'd:<id>' ต่อเครื่อง ──
+// ── ที่เก็บ: object เดียวชื่อ 'push' · แถว 'push' = { n: จำนวนเครื่อง, day, add: เครื่องใหม่วันนี้, cur: ส่งถึงแถวไหน, run/v: ลายนิ้วมือราคาของรอบที่กำลังทำ/ทำจบแล้ว, on: วันที่ตรวจครบล่าสุด, redo: มีราคาที่รอใหม่หรือส่งไม่ผ่าน } และ 'd:<id>' ต่อเครื่อง ──
 // เข้าคิวทีละงาน เพราะช่วงรอส่งข้อความ คำขออื่นแทรกได้
 export class PushStore {
   constructor(storage, now = Date.now) { this.st = storage; this.now = now; this.line = Promise.resolve(); }
   _q(f) { const r = this.line.then(f); this.line = r.catch(() => {}); return r; }
   async _meta() { return (await this.st.get('push')) || { n: 0, day: 0, add: 0, cur: '' }; }
   async _drop(m, id) { if (await this.st.get('d:' + id)) { await this.st.delete('d:' + id); m.n = Math.max(0, m.n - 1); } }
-  // ตั้งรายการของเครื่องนี้ทั้งชุด · ราคาเป้าเดิม = จำว่าเตือนไปแล้ว · คืน 'ok' | 'full'
+  // เครื่องที่ยังไม่รู้จัก = คืน 'new' ก่อนโดยไม่เขียนอะไร ให้ผู้เรียกผ่านโควตาต่อเครือข่ายแล้วส่งใหม่พร้อม d.pass
+  // ตั้งรายการของเครื่องนี้ทั้งชุด · ฝั่งที่เตือนไปแล้วและราคาไม่ได้แก้ = จำไว้ ไม่เตือนซ้ำ · คืน 'ok' | 'full' | 'new'
   put(d, w) { return this._q(async () => {
     const id = await devId(d.e), old = await this.st.get('d:' + id), m = await this._meta(), today = Math.floor(this.now() / DAY);
+    if (!old && !d.pass) return m.n >= MAX_DEV || (m.day === today && m.add >= MAX_DEV_DAY) ? 'full' : 'new';
     if (!old) { if (m.day !== today) { m.day = today; m.add = 0; } if (m.n >= MAX_DEV || m.add >= MAX_DEV_DAY) return 'full'; m.n++; m.add++; }
     const keep = old ? old.w : {}, nw = {};
-    for (const [s, lo, hi] of w) { const o = keep[s]; nw[s] = o && o[0] === lo && o[1] === hi ? o : [lo, hi, 0, o ? o[3] : 0]; }
+    for (const [s, lo, hi] of w) { const o = keep[s]; nw[s] = [lo, hi, o && (o[2] === 1 ? o[0] === lo : o[2] === 2 && o[1] === hi) ? o[2] : 0, o ? o[3] : 0]; }
     await this.st.put('d:' + id, { e: d.e, p: d.p, a: d.a, w: nw, at: this.now(), ...(old && old.t ? { t: old.t } : {}) });
-    if (!old) { await this.st.put('push', m); if (m.n === 1) await this.st.setAlarm(nextRun(this.now())); }
+    const redo = !m.redo && (!old || JSON.stringify(nw) !== JSON.stringify(keep)); if (redo) m.redo = 1;   // ราคาที่รอเปลี่ยน = ชั่วโมงหน้าตรวจ แม้ราคาหุ้นเท่าเดิม
+    if (!old || redo) await this.st.put('push', m);
+    if (!old) { if (m.n === 1) await this.st.setAlarm(nextRun(this.now())); }
     return 'ok';
   }); }
   drop(e) { return this._q(async () => { const m = await this._meta(), n = m.n; await this._drop(m, await devId(e)); if (m.n !== n) await this._end(m); }); }
@@ -106,21 +118,29 @@ export class PushStore {
     const today = Math.floor(this.now() / DAY), t = d.t && d.t[0] === today ? d.t[1] : 0; if (t >= MAX_TEST) return 'busy';
     d.t = [today, t + 1]; await this.st.put('d:' + id, d); return send(d, testMessage(), jwk, { now: this.now(), ...opt });
   }); }
-  // รอบเช้า: ทีละ BATCH เครื่อง ไม่หมดก็ตั้งรอบถัดไปทันที · rows() → ข้อมูลของ /data/my.json · คืน false = object นี้ไม่ใช่ที่เก็บแจ้งเตือน
+  // ทุกชั่วโมงช่วงเช้า: ราคาเหมือนรอบก่อน = จบทันที (แต่ละวันอ่านครบอย่างน้อยหนึ่งรอบ เพื่อลบเครื่องที่หมดอายุ) · ทีละ BATCH เครื่อง ไม่หมดก็ตั้งรอบถัดไปทันที · rows() → ข้อมูลของ /data/my.json · คืน false = object นี้ไม่ใช่ที่เก็บแจ้งเตือน
   async alarm(rows, jwk, opt) {
     if (!(await this.st.get('push'))) return false;
     return this._q(async () => {
       const m = await this._meta(), now = this.now();
       await this.st.setAlarm(now + HOUR);     // ล้มกลางทาง = ลองใหม่ในหนึ่งชั่วโมง
-      const data = await rows(), px = new Map(data.s.map((r) => [r[0], [r[2], r[3]]])), auth = new Map();
+      const data = await rows(), today = Math.floor(now / DAY), v = sign(data);
+      if (!m.cur) {
+        if (m.v === v && m.on === today && !m.redo) { await this.st.setAlarm(nextRun(now)); return true; }
+        m.run = v; m.redo = 0;
+      }
+      const px = prices(data), auth = new Map();
       const part = [...(await this.st.list({ prefix: 'd:', limit: BATCH, ...(m.cur ? { startAfter: m.cur } : {}) })).entries()];
       await Promise.all(part.map(async ([k, d]) => {
         if (now - d.at > KEEP_MS) return this._drop(m, k.slice(2));
-        const r = judge(d.w, px), st = r.hits.length ? await send(d, message(r.hits, data.d || {}), jwk, { now, auth, ...opt }) : 'ok';
+        const r = judge(d.w, px), save = () => this.st.put(k, { ...d, w: r.w });
+        if (!r.hits.length) { if (JSON.stringify(r.w) !== JSON.stringify(d.w)) await save(); return; }
+        await save();                         // จดก่อนส่ง: ล้มกลางทางแล้วเริ่มใหม่ต้องไม่ส่งซ้ำ
+        const st = await send(d, message(r.hits, data.d || {}), jwk, { now, auth, ...opt });
         if (st === 'gone') return this._drop(m, k.slice(2));
-        if (st === 'ok' && JSON.stringify(r.w) !== JSON.stringify(d.w)) await this.st.put(k, { ...d, w: r.w });   // ส่งไม่ผ่าน = ไม่จำว่าเตือนแล้ว พรุ่งนี้ลองใหม่
+        if (st !== 'ok') { await this.st.put(k, d); m.redo = 1; }   // ส่งไม่ผ่าน = ไม่จำว่าเตือนแล้ว ชั่วโมงหน้าลองใหม่
       }));
-      const more = part.length === BATCH; m.cur = more ? part[part.length - 1][0] : '';
+      const more = part.length === BATCH; m.cur = more ? part[part.length - 1][0] : ''; if (!more) { m.v = m.run; m.on = today; }
       await this._end(m); if (m.n) await this.st.setAlarm(more ? now + 1000 : nextRun(now));
       return true;
     });
@@ -128,14 +148,14 @@ export class PushStore {
 }
 
 // /api/push · GET → { k: กุญแจสาธารณะ } · PUT { e, p, a, w: [[ชื่อย่อ, ลงถึง|0, ขึ้นถึง|0]] } (w ว่าง = เลิก) · POST { e } → ส่งทดสอบ · DELETE { e } → เลิก
-export async function handlePush(request, { store, jwk, limit, limitNew, trusted, json }) {
+export async function handlePush(request, { store, jwk, limit, limitNew, takeNew, trusted, json }) {
   const m = request.method, out = (o, status = 200) => json(o, { status });
   if (!['GET', 'PUT', 'POST', 'DELETE'].includes(m)) return out({ error: 'method not allowed' }, 405);
   if (!trusted) return out({ error: 'forbidden' }, 403);
   if (!(await limit())) return out({ error: 'rate_limited' }, 429);
   if (!jwk && m !== 'DELETE') return out({ error: 'off' }, 503);
   if (m === 'GET') return out({ k: publicKey(jwk) });
-  const t = await request.text(); if (t.length > 6000) return out({ error: 'too large' }, 413);
+  const t = await bodyText(request, 6000); if (t === null) return out({ error: 'too large' }, 413);
   let b, u; try { b = JSON.parse(t); u = new URL(b.e); } catch { return out({ error: 'bad body' }, 400); }
   if (typeof b.e !== 'string' || b.e.length > 1200 || u.protocol !== 'https:' || u.port || u.username || !HOSTS.test(u.hostname)) return out({ error: 'bad body' }, 400);
   if (m === 'DELETE') { await store.drop(b.e); return out({ ok: true }); }
@@ -146,6 +166,7 @@ export async function handlePush(request, { store, jwk, limit, limitNew, trusted
   const num = (v) => v === 0 || (typeof v === 'number' && isFinite(v) && v > 0 && v < 1e9);
   if (!/^B[A-Za-z0-9_-]{86}$/.test(b.p) || !/^[A-Za-z0-9_-]{22}$/.test(b.a) || !Array.isArray(b.w) || b.w.length > MAX_WATCH || !b.w.every((x) => Array.isArray(x) && x.length === 3 && typeof x[0] === 'string' && SYM.test(x[0]) && num(x[1]) && num(x[2]) && (x[1] || x[2]))) return out({ error: 'bad body' }, 400);
   if (!b.w.length) { await store.drop(b.e); return out({ ok: true }); }
-  const r = await store.put({ e: b.e, p: b.p, a: b.a }, b.w);
+  const d = { e: b.e, p: b.p, a: b.a }; let r = await store.put(d, b.w);
+  if (r === 'new') r = (await takeNew()) === 'ok' ? await store.put({ ...d, pass: 1 }, b.w) : 'full';   // เครือข่ายเดียวเปิดเครื่องใหม่ได้วันละจำกัด (src/lists.js MAX_NEW_PUSH)
   return r === 'ok' ? out({ ok: true }) : out({ error: r }, 429);
 }

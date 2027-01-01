@@ -6,10 +6,11 @@
 // เส้นทาง (route/JSON เหมือนเดิมทุกอย่าง — ฝั่ง client/อินเจกต์ไม่ต้องแก้):
 //   POST /api/views/<SYM>            → +1 view, คืน { symbol, count, likes, dislikes }
 //   GET  /api/views/<SYM>            → อ่าน { symbol, count, likes, dislikes }
-//   GET  /api/views                  → batch { "<SYM>": {c,l,d}, ... } (หน้า index — แคช edge 60 วิ)
+//   GET  /api/views                  → batch { "<SYM>": {c,l,d}, ... } (หน้า index — แคช edge 10 นาที)
 //   POST /api/vote/<SYM>?to=         → โหวต (to ∈ none|like|dislike) โหวตเดิมเซิร์ฟเวอร์จำเองจาก header x-vote-id
 //                                       คืน { symbol, likes, dislikes }
 //   /api/price-vote/<SYM> · /api/ask → โหวตราคา และหุ้นที่ผู้อ่านขอ (src/voice.js)
+//   GET /api/health                  → วันที่ของราคาบนเว็บ และควรเป็นวันไหน (src/health.js)
 //   อื่น ๆ                            → เสิร์ฟไฟล์ static ผ่าน ASSETS
 //
 // กันบอต: view/vote นับเฉพาะคำขอที่ "มาจากหน้าเว็บเราเอง (Origin/Sec-Fetch) + UA ไม่ใช่บอต" (ดู countable())
@@ -23,10 +24,11 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { toYahoo, transformChart, OHLC_CACHE_TTL } from './ohlc.js';
-import { ListStore, handleList, handlePass, nameOf } from './lists.js';
+import { ListStore, handleList, handlePass, nameOf, ipKey } from './lists.js';
 import { PushStore, handlePush } from './push.js';
 import { VoiceStore, handleVoice } from './voice.js';
 import { GuardStore, voteId } from './guard.js';
+import { check as checkPrices, CACHE as HEALTH_CACHE } from './health.js';
 import { histTicker, histUrl, transformHist, HIST_CACHE_TTL } from './hist.js';
 
 const SYM_RE = /^[A-Z0-9.\-]{1,10}$/;
@@ -38,9 +40,11 @@ h1{font-size:28px}p{color:#cfd6e2;margin:6px 0 20px}nav{display:flex;flex-wrap:w
 a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:99px;background:#1557b0}a:first-child{background:#fff;color:#102545;font-weight:600}</style>
 <main><img src="/static/img/site/notfound-v1.webp" alt="" width="900" height="600"><h1>ไม่พบหน้านี้</h1><p>ลิงก์อาจพิมพ์ผิด หรือหน้านี้ถูกย้ายไปแล้ว</p>
 <nav><a href="/">ค้นหาหุ้น</a><a href="/all/tags">หุ้นตามธีม</a><a href="/tools">เครื่องมือการเงิน</a><a href="/info/knowledge">คลังความรู้</a></nav></main></html>`;
+const OLD_HOST = 'stock-ai.dotent.workers.dev'; // ตรงกับ OLD_HOST ใน build.js
 const VOTES = new Set(['none', 'like', 'dislike']);
 let KNOWN = null, KNOWN_AT = 0; // cache รายชื่อ symbol (ต่อ isolate) + เวลาโหลด — refresh ตาม TTL กัน symbol ใหม่ 404 จน isolate รีไซเคิล
 const KNOWN_TTL_MS = 300000;    // 5 นาที
+let ALL = null;                 // ยอดรวมทุกหุ้นล่าสุดของ isolate นี้ { map, at }
 
 // ── กันบอต: นับ view/vote เฉพาะคำขอที่ "มาจากหน้าเว็บเราเอง + ไม่ใช่บอต" ──
 // บอตที่ไม่รัน JS จะไม่ยิง POST อยู่แล้ว; 2 ด่านนี้กันบอตที่ render JS + การยิง API ตรง (curl/script)
@@ -57,6 +61,11 @@ function fromOurPage(request, url) {
 // คำขอที่ "ควรนับ" = จากหน้าเว็บเราเอง และไม่ใช่บอต
 function countable(request, url) {
   return fromOurPage(request, url) && !isBot(request);
+}
+// รายการ Passkey และแจ้งเตือนของผู้ใช้ (/api/list /api/pass /api/push): ไม่ใช้ชื่อเบราว์เซอร์ตัดสิน เพราะมือถือบางรุ่นมีคำว่า bot ในชื่อ
+//   Safari ก่อน 16.4 ไม่ส่ง Origin/Sec-Fetch-Site กับ GET → รับ header เฉพาะของเราแทน · เว็บอื่นส่ง header แบบนี้ไม่ได้ถ้าเราไม่ตอบ CORS preflight (ห้ามเพิ่ม Access-Control-Allow-*)
+function ours(request, url) {
+  return fromOurPage(request, url) || ['x-list-token', 'x-pass-token', 'x-gh'].some((h) => request.headers.has(h));
 }
 
 // ── เพดานหยาบต่อ IP: จำกัด "จำนวนครั้งที่วิ่งไป DO" รวมทุกหุ้นทุกเส้นทาง ──
@@ -106,6 +115,12 @@ function json(obj, { status = 200, cache = 'no-store' } = {}) {
       'x-content-type-options': 'nosniff',
     },
   });
+}
+
+// Yahoo ตอบไม่ได้: จำที่ edge 60 วินาที ไม่ถามซ้ำทุกคนที่เปิดหน้า (เบราว์เซอร์ไม่เก็บ กดลองใหม่ได้)
+function down(ctx, key) {
+  const res = json({ error: 'upstream unavailable' }, { status: 503, cache: 'public, max-age=0, s-maxage=60' });
+  ctx.waitUntil(caches.default.put(key, res.clone())); return res;
 }
 
 // ตรวจ symbol: รูปแบบถูก + อยู่ในรายชื่อจริง (ถ้าโหลดรายชื่อได้)
@@ -260,10 +275,20 @@ export class Lists extends DurableObject {
   }
 }
 
+const priceFile = (env) => () => env.ASSETS.fetch('https://gaohoon.com/data/my.json');
 export default {
+  // วันละครั้ง (wrangler.toml [triggers]): ราคาเก่ากว่าวันทำการล่าสุด = เขียน log ให้เห็น ไม่ส่งข้อความหาใคร
+  async scheduled(event, env) {
+    const h = await checkPrices(priceFile(env), event.scheduledTime);
+    if (!h.ok) console.error(JSON.stringify({ event: 'price-data-late', ...h }));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
+    // คีย์ของเพดานทุกด่าน = หนึ่งเครือข่าย (IPv6 ใช้ /64 เพราะบ้านเดียวเปลี่ยนเลขท้ายเองได้ไม่จำกัด)
+    const ip = ipKey(request.headers.get('CF-Connecting-IP'));
+    // ที่อยู่เดิมเสิร์ฟหน้าเว็บอย่างเดียว (สคริปต์ในหน้าส่งต่อมาโดเมนหลัก) · API ที่นั่นไม่มี edge cache จึงยิงให้โควตาอ่านของทั้งเว็บหมดได้ · พรีวิว (<ชื่อ>-stock-ai...) ไม่โดน
+    if (url.hostname === OLD_HOST && p.startsWith('/api/')) return json({ error: 'not found' }, { status: 404 });
 
     // Google Search Console — ไฟล์ยืนยันความเป็นเจ้าของเว็บ ต้องเสิร์ฟที่ราก /<ชื่อไฟล์> ตรง ๆ
     //   (วางใน static/ ไม่ได้ เพราะจะไปอยู่ /static/... · วางใน dist ราก gate จะจับเป็น "รายงาน")
@@ -286,6 +311,14 @@ export default {
         'x-frame-options': 'SAMEORIGIN', 'referrer-policy': 'strict-origin-when-cross-origin', 'content-security-policy': "base-uri 'self'; object-src 'none'; frame-ancestors 'self'" } });
     }
 
+    // GET /api/health — วันที่ของราคาบนเว็บเทียบกับวันทำการล่าสุด (src/health.js) · ข้อมูลสาธารณะเท่านั้น
+    if (p === '/api/health') {
+      if (request.method !== 'GET') return json({ error: 'method not allowed' }, { status: 405 });
+      const key = new Request(new URL('/api/health', url).toString()), hit = await caches.default.match(key); if (hit) return hit;
+      const res = json(await checkPrices(priceFile(env)), { cache: `public, max-age=60, s-maxage=${HEALTH_CACHE}` });
+      ctx.waitUntil(caches.default.put(key, res.clone())); return res;
+    }
+
     // GET /api/ohlc/<SYM>?cur=USD|THB&tf=D|H — proxy Yahoo สำหรับกราฟ TA (docs/ta-chart.md)
     //   tf=D (default) = 3y/1d (warm-up EMA200) · tf=H = 1y/1h (TF 1H/4H — client resample 4H เอง)
     // ล้มเหลวฝั่งเรา/Yahoo → client fallback ไปกราฟ SVG เดิมเสมอ (สัญญา C3/C4 ใน spec)
@@ -293,7 +326,7 @@ export default {
     if (request.method === 'GET' && mOhlc) {
       const v = await validSym(mOhlc[1], env, url);
       if (v.err) return v.err;
-      const cur = url.searchParams.get('cur') === 'THB' ? 'THB' : 'USD';
+      const mk = (await knownSymbols(env, url)).get(v.sym), cur = (mk ? mk === 'TH' : url.searchParams.get('cur') === 'THB') ? 'THB' : 'USD'; // ตลาดจากรายชื่อของเรา · cur ใช้เฉพาะตอนอ่านรายชื่อไม่ได้
       const tf = url.searchParams.get('tf') === 'H' ? 'H' : 'D';
       const range = tf === 'H' ? 'range=1y&interval=1h' : 'range=3y&interval=1d';
 
@@ -304,7 +337,7 @@ export default {
       if (hit) return hit;
 
       // cache miss เท่านั้นที่กินโควตา limiter — hit จาก edge ไม่ต้องผ่าน gate นี้
-      const { success } = await env.OHLC_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || '' });
+      const { success } = await env.OHLC_LIMITER.limit({ key: ip });
       if (!success) return json({ error: 'rate limited' }, { status: 429 });
 
       try {
@@ -319,7 +352,7 @@ export default {
         return res;
       } catch (e) {
         // Yahoo ล่ม → ไม่มีอะไรเสิร์ฟ (edge cache หมดแล้ว) → 503 ให้ client อยู่กับ SVG เดิม
-        return json({ error: 'upstream unavailable' }, { status: 503 });
+        return down(ctx, cacheKey);
       }
     }
 
@@ -341,7 +374,7 @@ export default {
       const cache = caches.default;
       const hit = await cache.match(cacheKey);
       if (hit) return hit;
-      const { success } = await env.HIST_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') || '' });
+      const { success } = await env.HIST_LIMITER.limit({ key: ip });
       if (!success) return json({ error: 'rate limited' }, { status: 429 });
       try {
         const y = await fetch(histUrl(ticker, Math.floor(Date.now() / 1000)), { headers: { 'User-Agent': 'Mozilla/5.0 (stock-ai chart)' }, signal: AbortSignal.timeout(8000) });
@@ -350,18 +383,18 @@ export default {
         ctx.waitUntil(cache.put(cacheKey, res.clone()));
         return res;
       } catch (e) {
-        return json({ error: 'upstream unavailable' }, { status: 503 });
+        return down(ctx, cacheKey);
       }
     }
 
     // /api/list — รายชื่อหุ้นของผู้ใช้ ซิงก์ด้วยรหัส (header x-list-token · ห้ามรับรหัสทาง URL)
     // /api/pass — รหัส sync ที่ล็อกด้วย Passkey (_template/my-pass.js)
     if (p === '/api/list' || p === '/api/pass') {
-      const key = request.headers.get('CF-Connecting-IP') || 'anon', at = (name) => env.LISTS.get(env.LISTS.idFromName(name));
+      const key = ip, at = (name) => env.LISTS.get(env.LISTS.idFromName(name));
       try {
-        if (p === '/api/pass') return await handlePass(request, { json, at, trusted: countable(request, url), limit: async () => (await env.LIST_LIMITER.limit({ key })).success });
+        if (p === '/api/pass') return await handlePass(request, { json, at, trusted: ours(request, url), limit: async () => (await env.LIST_LIMITER.limit({ key })).success });
         return await handleList(request, {
-          json, at, trusted: countable(request, url),
+          json, at, trusted: ours(request, url),
           open: async (code) => env.LISTS.get(env.LISTS.idFromName(await nameOf(code))),
           limit: async () => (await env.LIST_LIMITER.limit({ key })).success,
           takeNew: (pass) => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, pass),
@@ -374,10 +407,10 @@ export default {
 
     // /api/push — แจ้งเตือนเมื่อราคาปิดถึงที่ตั้งไว้ (src/push.js)
     if (p === '/api/push') {
-      const key = request.headers.get('CF-Connecting-IP') || 'anon', st = env.LISTS.get(env.LISTS.idFromName('push'));
+      const key = ip, st = env.LISTS.get(env.LISTS.idFromName('push'));
       try {
         return await handlePush(request, {
-          json, jwk: pushKey(env), trusted: countable(request, url), store: { put: (d, w) => st.pushPut(d, w), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
+          json, jwk: pushKey(env), trusted: ours(request, url), takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, 'push'), store: { put: (d, w) => st.pushPut(d, w), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
           limit: async () => (await env.LIST_LIMITER.limit({ key })).success, limitNew: async () => (await env.LIST_NEW_LIMITER.limit({ key })).success,
         });
       } catch {
@@ -390,7 +423,7 @@ export default {
 
     // ---- เสียงผู้อ่าน: โหวตราคา + ขอหุ้น (src/voice.js) ----
     if (p === '/api/ask' || p.startsWith('/api/price-vote/')) {
-      const ip = request.headers.get('CF-Connecting-IP') || 'anon', cacheKey = new Request(new URL('/api/ask', url).toString());
+      const cacheKey = new Request(new URL('/api/ask', url).toString());
       try {
         return await handleVoice(request, url, {
           json, store: stub, known: await knownSymbols(env, url), sym: (raw) => validSym(raw, env, url), trusted: countable(request, url), ip, budget: () => doBudget(ip),
@@ -406,7 +439,7 @@ export default {
       }
     }
 
-    // ---- batch: ยอดวิว + likes ทุกตัว (หน้า index) — read-only + แคช 60 วิที่ edge ----
+    // ---- batch: ยอดวิว + likes ทุกตัว (หน้า index) — read-only + แคช 10 นาทีที่ edge (หนึ่งครั้งที่พลาดแคช = อ่านทั้งตาราง ~1,500 แถว) ----
     if (p === '/api/views' && request.method === 'GET') {
       const cache = caches.default;
       // cache key คงที่ — query string มั่ว ๆ ต้องไม่ทำให้หลุด cache
@@ -414,14 +447,15 @@ export default {
       const hit = await cache.match(cacheKey);
       if (hit) return hit;
       // cache miss เท่านั้นที่กินโควตา — all() สแกนทั้งตาราง แพงกว่า getOne()
-      if (!doBudget(request.headers.get('CF-Connecting-IP') || 'anon')) return json({ error: 'rate_limited' }, { status: 429 });
+      if (!doBudget(ip)) return json({ error: 'rate_limited' }, { status: 429 });
       let map;
       try {
-        map = await stub.all();
+        // จำในหน่วยความจำของ isolate ด้วย: ที่อยู่ที่ Cache API ไม่ทำงาน (พรีวิว) ก็ไม่อ่านทั้งตารางทุกคำขอ
+        if (ALL && Date.now() - ALL.at < 60000) map = ALL.map; else { map = await stub.all(); ALL = { map, at: Date.now() }; }
       } catch {
         return json({ error: 'do' }, { status: 500 });
       }
-      const res = json(map, { cache: 'public, max-age=60' });
+      const res = json(map, { cache: 'public, max-age=60, s-maxage=600' });
       ctx.waitUntil(cache.put(cacheKey, res.clone()));
       return res;
     }
@@ -433,7 +467,6 @@ export default {
       const { sym, err } = await validSym(mv[1], env, url);
       if (err) return err;
       // rate limit (edge, per-colo) — ด่านกัน spam ก่อนใช้โควต้า DO; ความเป๊ะของยอดมาจาก DO แล้ว
-      const ip = request.headers.get('CF-Connecting-IP') || 'anon';
       // เพดานรวมทุกหุ้นมาก่อน (sync ไม่มี I/O) — คีย์ของ VOTE_LIMITER แยกรายหุ้น จึงกันการไล่ยิงทีละ symbol ไม่ได้
       if (!doBudget(ip)) return json({ error: 'rate_limited' }, { status: 429 });
       const { success } = await env.VOTE_LIMITER.limit({ key: `${ip}:${sym}` });
@@ -461,7 +494,6 @@ export default {
       const { sym, err } = await validSym(m[1], env, url);
       if (err) return err;
       // เพดานรวมทุกหุ้น ครอบทั้ง GET/POST — GET เดิมไม่มีด่านเลยแต่ก็เรียก getOne() ทุกครั้ง
-      const ip = request.headers.get('CF-Connecting-IP') || 'anon';
       if (!doBudget(ip)) return json({ error: 'rate_limited' }, { status: 429 });
       try {
         if (request.method === 'POST') {

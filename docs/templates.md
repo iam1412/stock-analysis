@@ -244,7 +244,7 @@ token ที่ renderer รู้จัก (`tools/report-values.js` `TOKENS`) 
 - ไม่จ่ายปันผล → `dividendYield:0` + การ์ด `<div class="k">เงินปันผล</div><div class="v">0%</div><div class="d">ไม่จ่ายปันผล</div>` (หรือตัดการ์ดออก) + ตัดวิธี DDM
 - W10 cross-check การ์ดใน section 1 กับ stock-meta — มีการ์ดแต่ meta เป็น null (หรือกลับกัน) = warning
 
-### 5) ป้าย MOS (`mos-verdict`) — โซน `bad` <10% / `ok` 10–20% / `good` ≥20% (MOS ติดลบ = `bad`)
+### 5) ป้าย MOS (`mos-verdict`) — โซน `bad` ตั้งแต่ −10% ลงไป / `ok` ระหว่าง −10% ถึง 20% / `good` ≥20%
 
 ```html
 <div class="mos-verdict bad">
@@ -402,6 +402,7 @@ node tools/tag-suggest.js --eval               # วัดความแม่�
 
 - ช่องบังคับ: `acquirer` · `terms` · `status` · `basis` (`cash`|`stock`) · `source` (https ประกาศของบริษัทหรือเอกสาร SEC) · `checked` (วันที่ตรวจ)
 - ช่องเสริมเมื่อข้อความมาตรฐานไม่ตรงกับดีล (เช่นคำเสนอซื้อจากผู้ถือหุ้นใหญ่เดิม): `headline` (หัวป้าย) · `chip` (ป้ายการ์ดหน้าแรก) · `follow` (สิ่งที่ให้ติดตาม)
+- ช่องเสริม: `until` = วันสุดท้ายของคำเสนอซื้อ (พ้นแล้วป้ายบอกว่าหมดเวลาและกำลังตรวจผล) · `review` = วันที่ต้องกลับมาตรวจ · `.github/workflows/deals-check.yml` เปิด issue เตือนเมื่อถึงวันใดวันหนึ่ง หรือไม่ได้ตรวจเกิน 30 วัน
 - แตะเฉพาะ `dist/` ไม่เขียน `reports/` ⇒ `updated`/cron/freshHash ไม่เปลี่ยน · โค้ด = `tools/deal-notice.js`
 - ปิดดีลหรือดีลล้ม → ลบ entry (ปิดดีลแล้วหุ้นออกจากตลาด = ลบรายงานตามทาง `not-on-exchange` ด้วย)
 - template ส่วน MOS เปลี่ยนจนหาจุดไม่เจอ = build ล้มทันที (ตั้งใจ — กัน MOS หลุดกลับมาเงียบ ๆ)
