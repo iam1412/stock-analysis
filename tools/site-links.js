@@ -8,7 +8,7 @@
  */
 
 const RELATED_BY_TAG = 6; // หุ้นธีมเดียวกันสูงสุดต่อใบ
-const RELATED_RING = 2;   // ตัวถัดไปตามตัวอักษรในตลาดเดียวกัน (วนรอบ) ⇒ ทุกใบมีลิงก์เข้าอย่างน้อย 2 ลิงก์เสมอ
+const RELATED_RING = 2;   // หุ้นไม่มีธีมร่วมกับใคร: ตัวถัดไปตามตัวอักษรในตลาดเดียวกัน (วนรอบ)
 
 // list: [{ symbol, market, tags:[slug] }] → Map(symbol → [symbol ที่เกี่ยวข้อง])
 function relatedStocks(list) {
@@ -18,6 +18,14 @@ function relatedStocks(list) {
     for (const t of r.tags || []) byTag.set(t, [...(byTag.get(t) || []), r]);
     byMarket.set(r.market, [...(byMarket.get(r.market) || []), r.symbol]);
   }
+  // ทุกตัวต้องมีรายงานอื่นลิงก์มาหา: ตัวก่อนหน้าในธีมที่เล็กที่สุดของมัน (ไม่มีธีม → ในตลาดเดียวกัน) รับหน้าที่ลิงก์ให้
+  const must = new Map(sorted.map((r) => [r, new Set()]));
+  const bySym = new Map(sorted.map((r) => [r.symbol, r]));
+  for (const r of sorted) {
+    const g = (r.tags || []).map((t) => byTag.get(t)).filter((m) => m.length > 1).sort((a, b) => a.length - b.length)[0] || byMarket.get(r.market).map((x) => bySym.get(x));
+    const prev = g[(g.indexOf(r) - 1 + g.length) % g.length];
+    if (prev !== r) must.get(prev).add(r);
+  }
   const out = new Map();
   for (const r of sorted) {
     // แท็กที่สมาชิกน้อยบอกความเกี่ยวข้องได้มากกว่า (1/ขนาดกลุ่ม) · คะแนนเท่ากัน → ตลาดเดียวกันก่อน แล้วตามตัวอักษร
@@ -26,11 +34,12 @@ function relatedStocks(list) {
       const mem = byTag.get(t);
       for (const o of mem) if (o !== r) score.set(o, (score.get(o) || 0) + 1 / mem.length);
     }
-    const peers = [...score.entries()]
-      .sort((a, b) => (b[1] - a[1]) || ((b[0].market === r.market) - (a[0].market === r.market)) || (a[0].symbol < b[0].symbol ? -1 : 1))
-      .slice(0, RELATED_BY_TAG).map(([o]) => o.symbol);
+    const rank = [...score.entries()]
+      .sort((a, b) => (b[1] - a[1]) || ((b[0].market === r.market) - (a[0].market === r.market)) || (a[0].symbol < b[0].symbol ? -1 : 1)).map(([o]) => o);
+    const due = must.get(r), keep = new Set([...due, ...rank.filter((o) => !due.has(o)).slice(0, Math.max(0, RELATED_BY_TAG - due.size))]);
+    const peers = [...rank.filter((o) => keep.has(o)), ...[...due].filter((o) => !score.has(o))].map((o) => o.symbol);
     const ring = byMarket.get(r.market), at = ring.indexOf(r.symbol);
-    for (let i = 1; i <= RELATED_RING; i++) {
+    for (let i = 1; !rank.length && i <= RELATED_RING; i++) {
       const s = ring[(at + i) % ring.length];
       if (s !== r.symbol && !peers.includes(s)) peers.push(s);
     }
