@@ -58,12 +58,13 @@ var GM = (function () {
     })(0, GM.x);
   }
   // จบด้วย 'back' = ได้รหัสเดิมของเบราว์เซอร์นี้ (ยังอยู่บนเซิร์ฟเวอร์) · 'ok' = รหัสใหม่
-  function start(cb) {
+  // pass = 1: สร้างพร้อม Passkey (_template/my-pass.js) เซิร์ฟเวอร์นับโควตาต่อเครือข่ายแยกกัน
+  function start(cb, pass) {
     var d = get(); if (!put(d)) return cb('blocked'); // เก็บรหัสไม่ได้ = อย่าสร้างรหัสที่ผู้ใช้จะไม่มีวันเห็น
-    if (d.old) join(d.old, function (s) { if (s === 'none') { forget(); make(cb); } else cb(s === 'ok' ? 'back' : s); }); else make(cb);
+    if (d.old) join(d.old, function (s) { if (s === 'none') { forget(); make(cb, pass); } else cb(s === 'ok' ? 'back' : s); }); else make(cb, pass);
   }
-  function make(cb) {
-    call('POST', null, { s: get().s }).then(function (r) {
+  function make(cb, pass) {
+    call('POST', null, pass ? { s: get().s, p: 1 } : { s: get().s }).then(function (r) {
       if (r.status !== 201 || !r.code) return cb(r.error === 'daily_limit' ? 'daily' : r.error === 'ip_daily' ? 'ip' : r.status === 429 ? 'busy' : 'net');
       var n = get(); n.code = r.code; n.rev = r.rev; n.base = r.s; cb(put(n) ? 'ok' : 'blocked');
     }, function () { cb('net'); });

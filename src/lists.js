@@ -11,6 +11,7 @@ export const MAX_X = 96000;                   // ก้อนเข้ารห�
 export const KEEP_MS = 365 * 86400000;        // ไม่ถูกใช้เกินนี้ → ลบเอง
 export const MAX_NEW_DAY = 100;              // รหัสใหม่รวมทั้งเว็บต่อวัน (เจ้าของเว็บกำหนด) · ถูกยิงเต็มทุกวันทั้งปีก็ยังไม่เกินพื้นที่ 5 GB (~125 KB/รหัส รวมทุกอย่างแล้ว) (ด่านต่อ IP นับแยกตาม location จึงกันการยิงจากหลาย IP ไม่ได้)
 export const MAX_PASS = 10;                   // Passkey ต่อหนึ่งรหัส
+export const MAX_NEW_PASS = 5;                // รายการที่สร้างพร้อม Passkey ต่อ IP ต่อวัน นับแยกจากรหัส sync เปล่า (หนึ่งต่อวัน) แต่รวมใน MAX_NEW_DAY
 export const PASS_MS = 30 * 86400000;         // ก้อนของ Passkey ตรวจทุก 30 วันว่ารายการยังอยู่ไหม ไม่อยู่แล้ว = ลบตาม
 const DAY = 86400000;                         // วันตัดที่ 00:00 UTC = 07:00 น. ไทย พร้อมโควตาของ Cloudflare
 const TOUCH_MS = 7 * 86400000;                // อ่านอย่างเดียวต่ออายุไม่เกินสัปดาห์ละครั้ง (ไม่เขียนทุกครั้งที่เปิด)
@@ -90,15 +91,15 @@ export class ListStore {
   // ใช้เฉพาะ object ชื่อ 'quota' (ชื่อของรหัสเป็น hex 64 ตัว ไม่มีทางชนกัน) · แถวเดียว { day, n, k, ips }
   // หนึ่ง IP สร้างได้วันละรหัส: เก็บ hash ของ IP + เกลือสุ่มประจำวัน (k) ไม่เก็บ IP ตรง ๆ · alarm ลบทั้งแถวเมื่อจบวัน
   // เข้าคิวทีละคำขอ เพราะช่วงรอ digest คำขออื่นแทรกได้ → สองคำขอพร้อมกันจาก IP เดียวจะผ่านทั้งคู่
-  take(ip, max = MAX_NEW_DAY) { const r = (this.line || Promise.resolve()).then(() => this._take(ip, max)); this.line = r.catch(() => {}); return r; }
+  take(ip, max = MAX_NEW_DAY, pass = false) { const r = (this.line || Promise.resolve()).then(() => this._take(ip, max, pass)); this.line = r.catch(() => {}); return r; }
   // คืน 'ok' | 'ip_daily' (IP นี้สร้างไปแล้ววันนี้) | 'daily_limit' (ทั้งเว็บครบแล้ว)
-  async _take(ip, max) {
+  async _take(ip, max, pass) {
     const day = Math.floor(this.now() / DAY), old = await this.st.get('quota'), q = old && old.day === day ? old : { day, n: 0 };
     const fresh = !q.k; if (fresh) { q.k = hex(crypto.getRandomValues(new Uint8Array(16))); q.ips = []; }
     const h = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(q.k + ipKey(ip)))).slice(0, 24);
-    if (q.ips.includes(h)) return 'ip_daily';
+    const p = q.p || {}; if (pass ? (p[h] || 0) >= MAX_NEW_PASS : q.ips.includes(h)) return 'ip_daily';
     if (q.n >= max) return 'daily_limit';
-    q.n++; q.ips.push(h);
+    q.n++; if (pass) q.p = { ...p, [h]: (p[h] || 0) + 1 }; else q.ips.push(h);
     if (fresh) await this.st.setAlarm((day + 1) * DAY);
     await this.st.put('quota', q);
     return 'ok';
@@ -128,10 +129,10 @@ export async function handleList(request, { open, at, limit, limitNew, takeNew, 
     try { body = JSON.parse(t); } catch { return out({ error: 'bad body' }, 400); }
     const s = cleanSyms(body && body.s);
     if (!s || (m === 'PUT' && (!Number.isInteger(body.base) || !(body.x === undefined || okX(body.x))))) return out({ error: 'bad body' }, 400);
-    body = { s, base: body.base, x: body.x };
+    body = { s, base: body.base, x: body.x, p: body.p === 1 };
   }
   if (m === 'POST') {
-    const t = await takeNew(); if (t !== 'ok') return out({ error: t }, 429);
+    const t = await takeNew(body.p); if (t !== 'ok') return out({ error: t }, 429);
     const code = make(), r = await (await open(code)).create(body.s);
     return r ? out({ code, ...r }, 201) : out({ error: 'retry' }, 503);
   }
