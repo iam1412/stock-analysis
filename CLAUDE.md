@@ -140,7 +140,7 @@ Co-Authored-By: <ป้าย ai-model ในใบ> <noreply@anthropic.com>
 - **view/vote counters** = Worker + Durable Object (`src/worker.js`) inject ตอน build เฉพาะ `dist/` → **`docs/counters.md`** + `DEPLOY.md`
 - **กราฟ TA (TradingView-style)** = Worker route `/api/ohlc` proxy Yahoo + client engine (`_template/ta-engine.js`/`ta-chart.js`) + bundle inject ตอน build เฉพาะ `dist/` → **`docs/ta-chart.md`**
 - **เครื่องมือทางการเงิน `/tools/*`** = `tools/tool-pages.js` + `_template/tools/` + Worker route `/api/hist` → **`docs/tools.md`**
-- **กองทุนลดหย่อนภาษี `/funds/*`** = `funds.json` + `funds-nav.json` จาก `tools/fetch-funds.js` → `tools/fund-pages.js` → **`docs/funds.md`**
+- **กองทุนรวม `/funds/*`** = `funds.json` + `funds-nav.json` จาก `tools/fetch-funds.js` → `tools/fund-pages.js` → **`docs/funds.md`**
 - **ท้ายเว็บทุกหน้า (เมนู + ข้อความ)** = `tools/site-footer.js` ที่เดียว · หน้ารวมใหม่เข้าเมนูเองตามที่อยู่ · ข้อความสองบรรทัดเจ้าของกำหนด ห้ามแต่งเพิ่ม · check-site ตรวจว่าทุกหน้ามีหนึ่งชุด
 - **รูปตอนแชร์ลิงก์** (ทุกหน้ายกเว้นรายงานหุ้น) = คำและไอคอนใน `tools/share-cards.js` → `npm run share-cards` (ต้องมี Chrome) แล้ว commit `static/share/` · หน้าใหม่ที่ยังไม่มีรูปใช้รูปหน้าแรกแทน และ build เตือน · ห้ามใส่ตัวเลขที่ขยับ
 - **หุ้นของฉัน + วันนี้มีอะไรเปลี่ยน** = `tools/daily-pages.js` + `src/lists.js` (Durable Object `Lists`) · ⚠️ ห้ามลบ class หรือ migration `v2` เพราะรายการของผู้ใช้จะหายถาวร → **`docs/my-list.md`** · เก็บข้อมูลผู้อ่านเพิ่ม ใส่คุกกี้ ตัววัดผล หรือโฆษณา = แก้ `tools/privacy-page.js` ในงานเดียวกัน

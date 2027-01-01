@@ -907,7 +907,7 @@ const TAGS_HREF = '/all/tags';
 const HUB_LINKS = [
   ...(reports.length ? [DP.TODAY, DP.MY] : []),
   ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
-  ...RANK_PAGES, ...(FUND_PAGES.hubs.length ? FP.LISTS : []), TP.HUB, ...INFO_LINKS,
+  ...RANK_PAGES, ...FUND_PAGES.hubs, TP.HUB, ...INFO_LINKS,
 ].map(({ href, label }) => ({ href, label }));
 // ท้ายเว็บทุกหน้า: เมนูและข้อความอยู่ใน tools/site-footer.js ที่เดียว
 const FOOT_LINKS = [...HUB_LINKS, ...TP.NAV];
@@ -1860,6 +1860,7 @@ for (const l of LISTS) writePage({
   body: SP.findBox('ค้นหาในตาราง', 'ชื่อย่อหรือชื่อบริษัท') + '    <p class="rnote">กดชื่อค่าที่หัวตารางเพื่อเรียงลำดับ อ่านความหมายได้ที่ <a href="/info/mos">MOS</a> <a href="/info/pe">P/E</a> และ<a href="/info/dividend-yield">อัตราปันผล</a></p>\n    ' + SP.listTable(l.items) + SP.LIST_JS,
 });
 for (const p of [...FUND_PAGES.hubs, ...FUND_PAGES.funds]) writePage(p);
+for (const [name, rows] of FUND_PAGES.data) fs.writeFileSync(path.join(OUT, 'data', name + '.json'), JSON.stringify(rows)); // รายชื่อเต็มของหน้าหมวด โหลดเมื่อค้นหา กรอง หรือกดดูเพิ่ม
 // วันนี้มีอะไรเปลี่ยน + หุ้นของฉัน
 if (reports.length) {
   const p = dailyPage;
