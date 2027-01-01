@@ -29,7 +29,7 @@ var GMPort = function (P) {
     var keys = {}, ts = {}; Object.keys(d.h).forEach(function (k) { if (!d.h[k].del) keys[k] = 1; }); trades(d).forEach(function (t) { keys[t.h] = 1; (ts[t.h] = ts[t.h] || []).push(t); });
     return Object.keys(keys).map(function (k) {
       var i = k.indexOf('/'), s = k.slice(i + 1), h = own(d.h, k), c = s.charAt(0) === '~'; if (c && (!h || h.del)) return null; var x = c ? null : own(by, s), r = calc(h && !h.del ? h : null, ts[k] || []); r.key = k; r.pid = k.slice(0, i); r.s = s; r.own = c;
-      if (c) { r.kind = h.k; r.name = h.n; r.cur = h.c; r.px = h.k === 'cash' ? 1 : h.px || null; r.pd = h.pd || null; if (h.k === 'cash') { r.cost = null; r.ac = null; } } else { r.name = x ? x[1] : ''; r.cur = x ? x[2] : ''; r.px = x && num(x[3], 1e12); r.dy = x ? x[8] : null; }
+      if (c) { r.kind = h.k; r.name = h.n; r.cur = h.c; r.px = h.k === 'cash' ? 1 : h.px || null; r.pd = h.pd || null; if (h.k === 'cash') { r.cost = null; r.ac = null; } } else { r.name = x ? x[1] : ''; r.cur = x ? x[2] : (h && h.c) || ''; r.px = x && num(x[3], 1e12); r.dy = x ? x[8] : null; }
       r.label = c ? h.n : s; r.v = r.px ? r.q * r.px : null; return r;
     }).filter(function (r) { return r && (!pid || r.pid === pid) && (r.q > 0 || r.n); });
   }
@@ -69,7 +69,7 @@ var GMPort = function (P) {
   var portPick = function (pid, show) { var ps = ports(); return show && ps.length > 1 ? '<fieldset><label class="gt">ใส่ในพอร์ตไหน' + pick('pid', ps.map(function (p) { return [p.id, p.n]; }), pid) + '</label></fieldset>' : ''; };
   // อ่านช่องตัวเลข: ว่าง = undefined · ผิด = บอกแล้วคืน null · zero = รับ 0
   function val(w, n, label, zero) { var t = w.f.elements[n].value.replace(/[,\s฿$]/g, ''), v; if (!t) return undefined; v = /^\d*\.?\d+$|^\d+\.$/.test(t) ? +t : NaN; if ((zero && v === 0) || num(v, 1e12)) return v; w.f.elements[n].focus(); w.bad('ช่อง ' + label + ' ต้องเป็นตัวเลข' + (zero ? '' : 'มากกว่า 0')); return null; }
-  var unit = function (c) { return c === 'US' ? '$' : '฿'; };
+  var unit = function (c) { return c === 'US' ? '$' : c === 'TH' ? '฿' : ''; }, per = function (c) { return c ? ' (' + unit(c) + ')' : ''; }; // ไม่ทราบสกุลเงิน = ไม่ใส่เครื่องหมาย
   var pidOf = function (w, pid) { return w.f.elements.pid ? w.f.elements.pid.value : pid; };
   function start(w, fn) { w.f.addEventListener('submit', function (ev) { ev.preventDefault(); w.bad(''); fn(); }); }
 
@@ -77,22 +77,22 @@ var GMPort = function (P) {
   function opening(pid, s, o, cb) {
     var d = P.load(), e = own(d.h, pid + '/' + s) || {}, n = trades(d, pid + '/' + s).length, w = P.box(s + (n ? ' ยอดก่อนรายการซื้อขายแรก' : ' ที่ถืออยู่ตอนนี้'),
       '<p>' + (o.px ? 'ราคาปิดล่าสุด ' + unit(o.mk) + o.px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'ไม่มีข้อมูลราคาล่าสุด') + '</p>' + portPick(pid, o.add) +
-      '<fieldset><div class="g3 g2">' + inp('q', 'จำนวนหุ้น', e.q) + inp('ac', 'ต้นทุนเฉลี่ยต่อหุ้น (' + unit(o.mk) + ')', e.ac) + '</div><p>ดูได้จากแอปโบรกเกอร์ของคุณ ถ้าไม่รู้ต้นทุนให้เว้นว่าง ระบบจะคิดมูลค่าให้แต่ไม่คิดกำไร</p></fieldset>' +
+      '<fieldset><div class="g3 g2">' + inp('q', 'จำนวนหุ้น', e.q) + inp('ac', 'ต้นทุนเฉลี่ยต่อหุ้น' + per(o.mk), e.ac) + '</div>' + (o.mk ? '' : '<div class="g3 g1"><label>สกุลเงิน' + pick('c', [['', 'ไม่ทราบ'], ['TH', 'บาท'], ['US', 'ดอลลาร์']], '') + '</label></div>') + '<p>ดูได้จากแอปโบรกเกอร์ของคุณ ถ้าไม่รู้ต้นทุนให้เว้นว่าง ระบบจะคิดมูลค่าให้แต่ไม่คิดกำไร</p></fieldset>' +
       (o.add ? '<p><button type="button" data-g="tr">บันทึกทีละครั้งที่ซื้อแทน</button></p>' : '') + foot());
     w.g.addEventListener('click', function (ev) { if (ev.target.getAttribute && ev.target.getAttribute('data-g') === 'tr') { var p = pidOf(w, pid); w.shut(); trade(p, s, { mk: o.mk, px: o.px, add: 1 }, cb); } });
     start(w, function () {
       var q = val(w, 'q', 'จำนวนหุ้น'), ac = val(w, 'ac', 'ต้นทุนเฉลี่ย', 1), k = pidOf(w, pid) + '/' + s; if (q === null || ac === null) return;
       if (!q && !(n && ac === undefined)) { w.f.elements.q.focus(); return w.bad('ใส่จำนวนหุ้นก่อน'); }
-      var dd = P.load(), had = own(dd.h, k); if (o.add && ((had && !had.del) || trades(dd, k).length)) return w.bad('มีหุ้นนี้ในพอร์ตที่เลือกแล้ว ใช้ปุ่ม "ซื้อ / ขาย" หรือ "แก้ยอดตั้งต้น" ในตารางแทน');
+      var dd = P.load(), had = own(dd.h, k); if (o.add && ((had && !had.del && had.q) || trades(dd, k).length)) return w.bad('มีหุ้นนี้ในพอร์ตที่เลือกแล้ว ใช้ปุ่ม "ซื้อ / ขาย" หรือ "แก้ยอดตั้งต้น" ในตารางแทน');
       var bad = calc({ q: q, ac: ac }, trades(dd, k)).over; if (bad) return w.bad('ยอดนี้น้อยกว่าที่ขายไปเมื่อ ' + thai(bad.d));
-      w.done(P.put([['h', k, { q: q, ac: ac }]]), cb);
+      w.done(P.put([['h', k, { q: q, ac: ac, c: o.mk || w.f.elements.c.value }]]), cb);
     });
     return w.g;
   }
   // ซื้อ ขาย แตกพาร์ · tid = แก้รายการเดิม · o = { mk, px, name, add }
   function trade(pid, s, o, cb, tid) {
     var d = P.load(), e = tid ? d.t[tid] : { k: 'b', d: today() }, r = function (k, t) { return '<label><input type="radio" name="k" value="' + k + '"' + (e.k === k ? ' checked' : '') + '><span>' + t + '</span></label>'; };
-    var w = P.box((tid ? 'แก้รายการ ' : 'บันทึกซื้อขาย ') + (o.name || s), portPick(pid, o.add) + '<fieldset><div class="gc">' + r('b', 'ซื้อ') + r('s', 'ขาย') + r('x', 'แตกพาร์') + '</div></fieldset><fieldset><div class="g3 g2"><label>วันที่<input type="date" name="d" max="' + today() + '" value="' + e.d + '"></label>' + inp('q', '<i data-q></i>', e.q) + '</div><div class="g3 g2" data-pf>' + inp('p', 'ราคาต่อหน่วย (' + unit(o.mk) + ')', e.p) + inp('f', 'ค่าธรรมเนียมรวม (' + unit(o.mk) + ')', e.f) + '</div><p data-h></p></fieldset>' + foot(tid ? 'ลบรายการนี้' : ''));
+    var w = P.box((tid ? 'แก้รายการ ' : 'บันทึกซื้อขาย ') + (o.name || s), portPick(pid, o.add) + '<fieldset><div class="gc">' + r('b', 'ซื้อ') + r('s', 'ขาย') + r('x', 'แตกพาร์') + '</div></fieldset><fieldset><div class="g3 g2"><label>วันที่<input type="date" name="d" max="' + today() + '" value="' + e.d + '"></label>' + inp('q', '<i data-q></i>', e.q) + '</div><div class="g3 g2" data-pf>' + inp('p', 'ราคาต่อหน่วย' + per(o.mk), e.p) + inp('f', 'ค่าธรรมเนียมรวม' + per(o.mk), e.f) + '</div><p data-h></p></fieldset>' + foot(tid ? 'ลบรายการนี้' : ''));
     var kind = function () { return w.f.querySelector('[name=k]:checked').value; }, draw = function () { var k = kind(); w.f.querySelector('[data-q]').textContent = k === 'x' ? '1 หุ้นเดิมกลายเป็นกี่หุ้น' : 'จำนวน'; w.f.querySelector('[data-pf]').hidden = k === 'x'; w.f.querySelector('[data-h]').textContent = k === 'b' ? 'ค่าธรรมเนียมจะรวมเข้าไปในต้นทุน' : k === 's' ? 'กำไรที่ขายแล้วคิดจากต้นทุนเฉลี่ยก่อนขาย' : 'เช่น แตกพาร์ 1 เป็น 10 ให้ใส่ 10 ต้นทุนรวมเท่าเดิม'; };
     w.f.addEventListener('change', draw); draw();
     w.g.addEventListener('click', function (ev) { if (ev.target.getAttribute && ev.target.getAttribute('data-g') === 'del' && window.confirm('ลบรายการนี้ใช่ไหม ยอดของ ' + (o.name || s) + ' จะคิดใหม่')) { var t = trades(P.load(), pid + '/' + s).filter(function (x) { return x.id !== tid; }), b = calc(own(P.load().h, pid + '/' + s), t).over; if (b) return w.bad('ลบไม่ได้ เพราะจำนวนจะไม่พอกับที่ขายเมื่อ ' + thai(b.d)); w.done(P.put([['t', tid, null]]), cb); } });

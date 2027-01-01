@@ -3,7 +3,7 @@
 // ที่เก็บ: localStorage "my:x1" = { v, c: เลขนับการแก้, sc: เลขที่ส่งแล้ว, xv: ลายนิ้วมือของรหัส+รุ่นที่รวมแล้ว, i: { ชื่อย่อ: รายการ } }
 //   รายการ = { u: เวลาแก้, lo, hi, m: MOS, n: โน้ต, np/nd: ราคาและวันที่จด, l: [ชุด] } หรือ { u, del: 1 } · สองเครื่องแก้ตัวเดียวกัน = ใช้อันที่แก้ล่าสุด
 // พอร์ต (คำนวณใน _template/my-port.js): p = { รหัสพอร์ต: { u, n } } พอร์ตหลัก = main มีเสมอ
-//   h = { "พอร์ต/ชื่อย่อ": { u, q, ac } ยอดตั้งต้น (ว่างได้ = เริ่มจากศูนย์) หรือ "พอร์ต/~รหัส": { u, n, k, c, q, ac, px, pd } สินทรัพย์ที่ผู้ใช้ใส่เอง }
+//   h = { "พอร์ต/ชื่อย่อ": { u, q, ac, c: สกุลเงิน TH | US } ยอดตั้งต้น (ว่างได้ = เริ่มจากศูนย์) หรือ "พอร์ต/~รหัส": { u, n, k, c, q, ac, px, pd } สินทรัพย์ที่ผู้ใช้ใส่เอง }
 //   t = { รหัส: { u, h, d: วันที่, k: b ซื้อ | s ขาย | x แตกพาร์, q, p: ราคา, f: ค่าธรรมเนียม } } ตอนส่งและเก็บย่อเป็น array
 // แผนจากเครื่องมือการเงิน: w = { รหัส: { u, t: เครื่องมือ, n: ชื่อ, q: ท้ายลิงก์ ?..., r: ผลตอนเก็บ, d: วันที่เก็บ } } · โหลดในหน้าเครื่องมือเมื่อกด "เก็บแผนนี้"
 // บทเรียนที่อ่านจบ: l = { ชื่อบท: { u, d: วันที่ } } · โหลดในหน้าบทเรียนเมื่อกด "อ่านบทนี้จบแล้ว"
@@ -23,7 +23,7 @@ var GMPlus = function (GM) {
     p: function (r, k) { var n = txt(r.n, 30); return !/^[a-z0-9]{1,12}$/.test(k) || (r.del && k === 'main') ? null : r.del || !n ? { u: stamp(r), del: 1 } : { u: stamp(r), n: n }; },
     h: function (r, k) {
       var m = HK.exec(k), e = { u: stamp(r) }, q = nn(r.q, 1e12), ac = nn(r.ac, 1e12); if (!m) return null; if (r.del) { e.del = 1; return e; }
-      if (m[2].charAt(0) === '~') { e.n = txt(r.n, 40); if (!e.n) return null; e.k = own(KIND, r.k) ? r.k : 'other'; e.c = r.c === 'US' ? 'US' : 'TH'; if (num(r.px, 1e12)) e.px = r.px; if (DT.test(r.pd)) e.pd = r.pd; } 
+      if (m[2].charAt(0) === '~') { e.n = txt(r.n, 40); if (!e.n) return null; e.k = own(KIND, r.k) ? r.k : 'other'; e.c = r.c === 'US' ? 'US' : 'TH'; if (num(r.px, 1e12)) e.px = r.px; if (DT.test(r.pd)) e.pd = r.pd; } else if (r.c === 'US' || r.c === 'TH') e.c = r.c;
       if (q) { e.q = q; if (ac != null) e.ac = ac; } return e;
     },
     t: function (r, k) {
@@ -75,6 +75,13 @@ var GMPlus = function (GM) {
     xs.forEach(function (x) { var m = d[x[0]], o = own(m, x[1]), e = CLEAN[x[0]](x[2] || { del: 1 }, x[1]); if (!e || (e.del && !o && x[0] === 'i')) return; var g = e.h && own(d.h, e.h); e.u = Math.max(Date.now(), o ? o.u + 1 : 0, g && g.del ? g.u + 1 : 0); m[x[1]] = e; ch++; if (!e.del) add = 1; });
     if (!ch) return 'ok'; tidy(d); d.c++; var now = bytes(pack(d)); if (add && now > MAXB && now >= was) return 'xfull'; // เกินอยู่แล้วยังย่อโน้ตให้สั้นลงได้
     return save(d) ? 'ok' : 'blocked';
+  }
+  // จดสกุลเงินของหุ้นที่ยังไม่ได้จด (by = แถวของ /data/my.json) เผื่อวันหลังหุ้นนั้นไม่มีในเว็บแล้ว
+  // ไม่เปลี่ยนเวลาแก้ จึงไม่ทับของที่แก้ในเครื่องอื่น (merge: เวลาเท่ากันเลือกแบบที่ข้อมูลมากกว่า) และไม่สั่งซิงก์เอง
+  function coin(by) {
+    var d = load(), ks = {}, ch = 0; Object.keys(d.h).forEach(function (k) { if (!d.h[k].del) ks[k] = 1; }); Object.keys(d.t).forEach(function (k) { if (!d.t[k].del) ks[d.t[k].h] = 1; });
+    Object.keys(ks).forEach(function (k) { var s = k.split('/')[1], h = own(d.h, k), x = own(by, s); if (s.charAt(0) === '~' || !x || !x[2] || (h && (h.del || h.c))) return; if (!h) h = d.h[k] = { u: 1 }; h.c = x[2]; ch++; });
+    if (ch && bytes(pack(d)) <= MAXB) save(d);
   }
   var set = function (s, f) { return put([['i', s, f]]); };
   // ตัวเดียวกัน: เวลาแก้ล่าสุดชนะ เวลาเท่ากันเลือกแบบที่ข้อมูลมากกว่า (แท็บรุ่นเก่าตัดช่องที่ไม่รู้จักทิ้ง) และทุกเครื่องได้คำตอบเดียวกัน
@@ -220,6 +227,6 @@ var GMPlus = function (GM) {
     });
     return w.g;
   }
-  var API = { KEY: XK, plans: plans, plan: plan, get: get, set: set, load: load, merge: merge, lists: lists, put: put, tidy: tidy, box: box, num: num, nn: nn, txt: txt, esc: esc, hits: hits, since: since, backup: backup, restore: restore, edit: edit, ok: !!C };
+  var API = { KEY: XK, plans: plans, plan: plan, get: get, set: set, load: load, merge: merge, lists: lists, put: put, coin: coin, tidy: tidy, box: box, num: num, nn: nn, txt: txt, esc: esc, hits: hits, since: since, backup: backup, restore: restore, edit: edit, ok: !!C };
   return API;
 };

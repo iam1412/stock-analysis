@@ -169,6 +169,12 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
       { // หุ้นที่ได้มาฟรี ต้นทุน 0 = กำไรทั้งก้อน ไม่มี %
         const a = pd(); a.add('main/PTT', '2026-01-01', 'b', 10, 0); const p = a.Q.sum(a.Q.holds(a.P.load(), by), g, null).ps[0], t = a.Q.tiles(p); ok(p.pl === 400 && p.plp === null && t.includes('+฿400') && t.includes('จากทุน ฿0') && !/NaN|Infinity|ยังไม่ได้ใส่ต้นทุน/.test(t), 'ต้นทุน 0 นับเป็นรู้ต้นทุน');
         const b = pd(); b.P.put([['h', 'main/PTT', { q: 5 }]]); ok(b.Q.sum(b.Q.holds(b.P.load(), by), g, null).ps[0].pl === null, 'ไม่ใส่ต้นทุน ยังไม่คิดกำไร'); }
+      { // หุ้นที่ไม่มีในเว็บแล้ว ยังรู้สกุลเงินที่จดไว้ และกำไรที่ขายแล้วยังนับ
+        const a = pd(), gone = {}, K = 'main/NVDA', hs = (w, b) => w.Q.holds(w.P.load(), b); a.add(K, '2026-01-01', 'b', 1, 100); a.P.put([['h', 'main/PTT', { q: 2, ac: 30 }]]);
+        ok(hs(a, gone).every((r) => r.cur === '') && !/[฿$]/.test(a.Q.money(100, '', 1)) && a.Q.sum(hs(a, gone), g, 35).miss.length === 2, 'ข้อมูลเก่าที่ไม่รู้สกุลเงิน ไม่เดาเป็นบาท');
+        const u0 = a.P.load().h['main/PTT'].u, c0 = a.P.load().c; a.P.coin(by); eq([a.P.load().h[K], a.P.load().h['main/PTT'], a.P.load().c], [{ u: 1, c: 'US' }, { u: u0, c: 'TH', q: 2, ac: 30 }, c0], 'เติมสกุลเงินโดยไม่เปลี่ยนเวลาแก้');
+        eq(hs(a, gone).map((r) => r.cur).sort(), ['TH', 'US'], 'จำสกุลเงินได้'); a.add(K, '2026-02-01', 's', 1, 250); const q = a.Q.sum(hs(a, gone), g, 0); ok(q.ps.find((x) => x.cur === 'US').real === 150 && q.miss.map((x) => x.s).join() === 'PTT', 'ขายหมดแล้วไม่ต้องมีราคา');
+        eq(a.P.merge({ x: { u: u0 + 1, q: 9 } }, { x: { u: u0, q: 2, c: 'TH' } }).x.q, 9, 'ยอดที่แก้ใหม่กว่าชนะ'); }
       { // ลบสินทรัพย์ในเครื่องหนึ่ง อีกเครื่องจดซื้อขายเพิ่มก่อนซิงก์ = ไม่เหลือแถวไร้ชื่อ
         const a = pd(), b = pd(), K = 'main/~g1', f1 = deps.takeNew; deps.takeNew = async () => 'ok'; a.P.put([['h', K, { n: 'ทองคำ', k: 'gold', c: 'TH', q: 1, px: 5 }]]); await go(a.GM.start); await go(a.GM.sync); await go(b.GM.join, a.GM.get().code); eq(b.Q.holds(b.P.load(), by).length, 1, 'เครื่องที่สองเห็นทองคำ');
         a.Q.remove(K); await go(a.GM.sync); await new Promise((r) => setTimeout(r, 5)); b.add(K, '2026-02-02', 'b', 1, 9); await go(b.GM.sync); await go(a.GM.sync); for (const w of [a, b]) ok(!w.Q.holds(w.P.load(), by).length && !w.Q.trades(w.P.load()).length, 'สินทรัพย์ที่ลบแล้วไม่กลับมาเป็นแถวไร้ชื่อ'); deps.takeNew = f1; }
