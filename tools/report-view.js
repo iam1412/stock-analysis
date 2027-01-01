@@ -9,6 +9,7 @@
  * pure function ทั้งไฟล์ · ทุกเลขมาจาก metrics/quote/financials — ไม่มีเลขพิมพ์เอง
  */
 const QA = require('./report-qa.js');
+const RC = require('./report-cards.js');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
 const plain = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -249,7 +250,7 @@ function glossary(html) {
 // แตะ → แถบความหมายล่างจอ (title ใช้ไม่ได้บนมือถือ) · การ์ดหลายใบ overflow:hidden จึงลอยติดคำไม่ได้
 const TIP_JS = `<script>(function(){var b;function hide(){if(b)b.hidden=true}function show(e){if(!b){b=document.createElement('div');b.id='glb';b.setAttribute('role','status');document.body.appendChild(b)}b.textContent='';var s=document.createElement('b');s.textContent=e.textContent;b.appendChild(s);b.appendChild(document.createTextNode(' '+(e.getAttribute('data-t')||e.title)));b.hidden=false}document.addEventListener('click',function(ev){var g=ev.target.closest&&ev.target.closest('.gl');g?show(g):hide()});document.addEventListener('keydown',function(ev){var g=document.activeElement;if(ev.key==='Escape')hide();else if((ev.key==='Enter'||ev.key===' ')&&g&&g.classList.contains('gl')){ev.preventDefault();show(g)}})})();</script>`;
 
-const STYLE = `<style>${QA.CSS}
+const STYLE = `<style>${QA.CSS}${RC.CSS}
 .note{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.7}.pts{margin:12px 0 0 20px;font-size:14px;color:var(--muted);line-height:1.7}.pts li{margin-bottom:6px}.pts b,.note b{color:var(--ink)}.txt .pts{margin-top:0;color:inherit}.more{margin-top:8px;font-size:14px;color:var(--muted)}.more summary{cursor:pointer;color:var(--blue-d);font-weight:600;padding:8px 0;min-height:40px}.more p{margin-top:4px;line-height:1.7}.zone p{margin-bottom:8px;color:inherit;font-size:inherit}.zone p:last-child{margin-bottom:0}
 .stale{font-size:14px;line-height:1.65;background:var(--amber-soft);border-radius:12px;padding:11px 15px;margin-bottom:16px;color:var(--ink)}.stale.low{margin:18px 0 0}.metric .k{display:block}
 .fin{margin-top:14px}.fin h3{font-family:var(--display);font-size:16.5px;font-weight:700}.fin .note{margin-top:4px}.fin-w{overflow-x:auto;margin-top:10px}.fin table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}.fin th,.fin td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.fin th:first-child{text-align:left;font-weight:600}.fin thead th{font-size:13px;color:var(--muted);font-weight:600}.fin td small{display:block;font-size:12px;line-height:1.3}.fin .src{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
@@ -264,10 +265,10 @@ function enhance(html, ctx) {
   const box = summaryBox(html, ctx), fin = finTable(ctx.fin, { symbol: ctx.r.symbol, category: ctx.category });
   html = html.slice(0, nav + 6) + (box ? '\n' + box : '') + html.slice(nav + 6);
   if (fin) { const e = html.indexOf('</section>', html.indexOf('<section id="sec1">')); html = html.slice(0, e) + fin + '\n  ' + html.slice(e); }
-  html = glossary(thaiLabels(readable(markStale(html, ctx))));
+  html = RC.cards(glossary(thaiLabels(readable(markStale(html, ctx)))));
   html = html.replace('</head>', () => STYLE + '\n</head>');
   const bi = html.lastIndexOf('</body>');
-  return bi < 0 ? html : html.slice(0, bi) + TIP_JS + '\n' + html.slice(bi);
+  return bi < 0 ? html : html.slice(0, bi) + TIP_JS + RC.JS + '\n' + html.slice(bi);
 }
 
 module.exports = { finFacts, enhance, splitPoints, noteHtml, finTable, summaryBox, contradicts, glossary, thaiLabels, brief, LABELS, TERMS, thDate };
