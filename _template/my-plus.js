@@ -6,6 +6,7 @@
 //   h = { "พอร์ต/ชื่อย่อ": { u, q, ac } ยอดตั้งต้น (ว่างได้ = เริ่มจากศูนย์) หรือ "พอร์ต/~รหัส": { u, n, k, c, q, ac, px, pd } สินทรัพย์ที่ผู้ใช้ใส่เอง }
 //   t = { รหัส: { u, h, d: วันที่, k: b ซื้อ | s ขาย | x แตกพาร์, q, p: ราคา, f: ค่าธรรมเนียม } } ตอนส่งและเก็บย่อเป็น array
 // แผนจากเครื่องมือการเงิน: w = { รหัส: { u, t: เครื่องมือ, n: ชื่อ, q: ท้ายลิงก์ ?..., r: ผลตอนเก็บ, d: วันที่เก็บ } } · โหลดในหน้าเครื่องมือเมื่อกด "เก็บแผนนี้"
+// บทเรียนที่อ่านจบ: l = { ชื่อบท: { u, d: วันที่ } } · โหลดในหน้าบทเรียนเมื่อกด "อ่านบทนี้จบแล้ว"
 // ขึ้นเซิร์ฟเวอร์เป็นก้อนที่เข้ารหัสด้วยรหัส sync ในเบราว์เซอร์นี้ (AES-GCM) ที่เก็บข้อมูลมีแค่ก้อนนั้น (Worker ได้รับรหัสในทุกคำขอ จึงไม่ใช่การเข้ารหัสแบบที่เซิร์ฟเวอร์เปิดไม่ได้เลย)
 var GMPlus = function (GM) {
   var XK = 'my:x1', SK = 'my:seen1', SYM = /^[A-Z0-9.\-]{1,10}$/, NOTE = 300, LNAME = 20, LISTS = 10, MAXB = 68000, KEEP = 180 * 864e5, PRE = ['รอซื้อ', 'ถืออยู่', 'หุ้นปันผล'];
@@ -14,7 +15,7 @@ var GMPlus = function (GM) {
   var txt = function (v, n) { return typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').slice(0, n).trim() : ''; };
   var read = function (k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var HK = /^([a-z0-9]{1,12})\/(~[a-z0-9]{1,12}|[A-Z0-9.\-]{1,10})$/, DT = /^\d{4}-\d\d-\d\d$/, KIND = { cash: 1, fund: 1, gold: 1, coin: 1, stock: 1, other: 1 }, MAPS = ['i', 'p', 'h', 't', 'w'], PLANS = 30, PQ = 600;
+  var HK = /^([a-z0-9]{1,12})\/(~[a-z0-9]{1,12}|[A-Z0-9.\-]{1,10})$/, DT = /^\d{4}-\d\d-\d\d$/, KIND = { cash: 1, fund: 1, gold: 1, coin: 1, stock: 1, other: 1 }, MAPS = ['i', 'p', 'h', 't', 'w', 'l'], PLANS = 30, PQ = 600;
   var nn = function (v, top) { return v === 0 ? 0 : num(v, top); }, own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined; };
   var stamp = function (r) { return r.u > 0 && r.u < 1e14 ? Math.floor(r.u) : 1; };
   var CLEAN = {
@@ -37,6 +38,7 @@ var GMPlus = function (GM) {
     var e = { u: stamp(r), t: r.t, n: txt(r.n, 40), q: r.q || '' }, s = txt(r.r, 160); if (!/^[a-z]{2,20}$/.test(r.t) || !e.n || typeof e.q !== 'string' || e.q.length > PQ || !/^(\?[^\s<>"\\#]+)?$/.test(e.q)) return null;
     if (s) e.r = s; if (DT.test(r.d)) e.d = r.d; return e;
   };
+  CLEAN.l = function (r, k) { var e = { u: stamp(r) }; if (!/^[a-z0-9-]{2,30}$/.test(k)) return null; if (r.del || !DT.test(r.d)) e.del = 1; else e.d = r.d; return e; };
   function entry(r) {
     if (!r || typeof r !== 'object') return null;
     var e = { u: stamp(r) };
@@ -62,7 +64,7 @@ var GMPlus = function (GM) {
     return d;
   }
   function load() { var o = read(XK), d = clean(o); d.v = 1; d.c = o.c | 0; d.sc = o.sc | 0; d.xv = o.xv || ''; return d; }
-  function slim(d, o) { o.i = d.i; o.p = d.p; o.h = d.h; o.w = d.w; o.t = {}; Object.keys(d.t).forEach(function (k) { var e = d.t[k]; o.t[k] = e.del ? [e.u] : e.k === 'x' ? [e.u, e.h, e.d, e.k, e.q] : e.f ? [e.u, e.h, e.d, e.k, e.q, e.p, e.f] : [e.u, e.h, e.d, e.k, e.q, e.p]; }); return JSON.stringify(o); }
+  function slim(d, o) { o.i = d.i; o.p = d.p; o.h = d.h; o.w = d.w; o.l = d.l; o.t = {}; Object.keys(d.t).forEach(function (k) { var e = d.t[k]; o.t[k] = e.del ? [e.u] : e.k === 'x' ? [e.u, e.h, e.d, e.k, e.q] : e.f ? [e.u, e.h, e.d, e.k, e.q, e.p, e.f] : [e.u, e.h, e.d, e.k, e.q, e.p]; }); return JSON.stringify(o); }
   function save(d) { try { localStorage.setItem(XK, slim(d, { v: 1, c: d.c, sc: d.sc, xv: d.xv })); return true; } catch (e) { return false; } }
   var pack = function (d) { return slim(d, { v: 1 }); };
   var bytes = function (s) { return unescape(encodeURIComponent(s.replace(/[\ud800-\udfff]/g, '??'))).length; };
@@ -206,7 +208,7 @@ var GMPlus = function (GM) {
   // x = { t, n: ชื่อเริ่มต้น, q, r } แผนใหม่ หรือ { id } เปลี่ยนชื่อ · ชื่อซ้ำในเครื่องมือเดียวกัน = ถามก่อนทับ
   function plan(x, cb) {
     var me = x.id && plans().filter(function (p) { return p.id === x.id; })[0], sure = ''; if (x.id && !me) return;
-    var w = box(me ? 'เปลี่ยนชื่อแผน' : 'เก็บแผนนี้', (me || !x.r ? '' : '<p>' + esc(x.r) + '</p>') + '<fieldset><div class="g3 g1"><label>ชื่อแผน<input type="text" name="n" maxlength="40" autocomplete="off" value="' + esc((me || x).n) + '"></label></div><p>เก็บในเครื่องนี้ เปิดดูได้ที่หน้าหุ้นของฉัน ถ้าใช้รหัส sync จะเห็นในเครื่องอื่นของคุณด้วย</p></fieldset><p class="ge" role="alert"></p><div class="gb"><button type="submit" class="go">บันทึก</button><button type="button" data-g="no">ยกเลิก</button></div>');
+    var w = box(me ? 'เปลี่ยนชื่อแผน' : 'เก็บแผนนี้', (me || !x.r ? '' : '<p>' + esc(x.r) + '</p>') + '<fieldset><div class="g3 g1"><label>ชื่อแผน<input type="text" name="n" maxlength="40" autocomplete="off" value="' + esc((me || x).n) + '"></label></div><p>เก็บในเครื่องนี้ เปิดดูได้ที่หน้าหุ้นของฉัน ถ้าซิงก์ด้วย Passkey หรือรหัส sync จะเห็นในเครื่องอื่นของคุณด้วย</p></fieldset><p class="ge" role="alert"></p><div class="gb"><button type="submit" class="go">บันทึก</button><button type="button" data-g="no">ยกเลิก</button></div>');
     w.f.elements.n.select();
     w.f.addEventListener('submit', function (ev) {
       ev.preventDefault(); var n = txt(w.f.elements.n.value, 40), all = plans(), t = (me || x).t, old = all.filter(function (p) { return p.t === t && p.n === n && p.id !== x.id; })[0], a = new Date();

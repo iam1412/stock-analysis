@@ -3,7 +3,7 @@
 // Colours and class names are fixed and start with "gh-" because report pages bring their own theme CSS.
 const crypto = require('crypto');
 const BRAND = 'กาวหุ้น';
-const LINKS = [['/#reports', 'รายงานหุ้น', /^\/(all\/(th|us|today)$|rank\/)/], ['/all/tags', 'ธีมหุ้น', /^\/(all\/tags$|tag\/|group\/)/], ['/funds', 'กองทุน', /^\/funds(\/|$)/], ['/tools', 'เครื่องมือการเงิน', /^\/tools(\/|$)/], ['/info/knowledge', 'บทความ', /^\/(knowledge\/|info\/knowledge$)/], ['/all/my', 'หุ้นของฉัน', /^\/all\/(my|port)$/]];
+const LINKS = [['/#reports', 'รายงานหุ้น', /^\/(all\/(th|us|today)$|rank\/)/], ['/all/tags', 'ธีมหุ้น', /^\/(all\/tags$|tag\/|group\/)/], ['/funds', 'กองทุน', /^\/funds(\/|$)/], ['/tools', 'เครื่องมือการเงิน', /^\/tools(\/|$)/], ['/info/knowledge', 'บทความ', /^\/(knowledge\/|info\/knowledge$)/], ['/all/my', 'หุ้นของฉัน', /^\/all\/(my|port|ask)$/]];
 
 const CSS = `<style>.gh-bar{max-width:1264px;margin:0 auto;padding:8px 32px 0;position:relative;z-index:90;font:400 16px/1.5 'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T',system-ui,sans-serif;color:#102545}
 .gh-in{display:flex;align-items:center;gap:20px;min-height:54px}
@@ -62,6 +62,7 @@ const js = (listUrl) => `(function () {
     var hits = rank(rows, w, 7);
     hits.forEach(function (r) { var a = document.createElement('a'), b = document.createElement('b'); a.href = '/' + encodeURIComponent(r[0]); b.textContent = r[0]; a.appendChild(b); a.appendChild(document.createTextNode(r[1])); box.appendChild(a); });
     var m = document.createElement('a'); m.href = all(); m.textContent = hits.length ? 'ดูผลค้นหาทั้งหมด ›' : 'ไม่พบชื่อนี้ ลองค้นตามธีมในหน้าแรก ›'; box.appendChild(m);
+    if (!hits.length) { var k = document.createElement('a'); k.href = '/all/ask#q=' + encodeURIComponent(w.slice(0, 12)); k.textContent = 'หรือขอให้เราวิเคราะห์หุ้นตัวนี้ ›'; box.appendChild(k); }
     box.hidden = false;
   }
   q.addEventListener('focus', function () { load(); show(); });

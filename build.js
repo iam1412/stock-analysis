@@ -30,7 +30,7 @@ const OGI = require('./tools/og-image.js');
 const TP = require('./tools/tool-pages.js');   // หน้าเครื่องมือทางการเงิน /tools/*
 const ART = require('./tools/art.js');
 const PV = require('./tools/privacy-page.js'); // /info/privacy
-const DP = require('./tools/daily-pages.js'), PORT = require('./tools/port-page.js'); // /all/my และ /all/today
+const DP = require('./tools/daily-pages.js'), PORT = require('./tools/port-page.js'), ASK = require('./tools/ask-page.js'), PVOTE = require('./tools/price-vote.js'); // /all/my และ /all/today
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const IC = require('./tools/info-cards.js');   // การ์ดของหน้า /info/*
 const MP = require('./tools/method-page.js');  // หน้า /info/method
@@ -842,10 +842,12 @@ reports.sort((a, b) =>
 
 // ---- 4) เขียน manifest ----
 // ตัวที่ root (committed): มี hash ไว้ตรวจการเปลี่ยนแปลงรอบหน้า
+// เขียนแล้วค่อยสลับชื่อ: verify รัน build พร้อมเทสอื่น ใครอ่านอยู่ต้องไม่เจอไฟล์ครึ่งเดียว
 fs.writeFileSync(
-  MANIFEST,
+  MANIFEST + '.tmp-' + process.pid,
   JSON.stringify(reports.map(({ symbol, file, name, title, desc, published, updated, hash, metrics, tags }) => ({ symbol, file, name, title, desc, ...(published ? { published } : {}), updated, hash, metrics, tags })), null, 2) + '\n'
 );
+fs.renameSync(MANIFEST + '.tmp-' + process.pid, MANIFEST);
 // ตัว public ใน dist (เสิร์ฟที่ /reports.json) — ไม่ใส่ hash, เพิ่ม url + metrics (สำหรับเรียงฝั่ง client)
 fs.writeFileSync(
   path.join(OUT, 'reports.json'),
@@ -897,7 +899,7 @@ const KNOW = KN.load(path.join(ROOT, 'knowledge'));
 const KNOW_REAL = KP.facts(reports.map((r) => { const c = categoryOfSym(r.symbol), v = r.val || {}, m = r.metrics || {}; return { symbol: r.symbol, market: m.market, cat: c && c.slug, catLabel: c && c.label, deal: r.deal, pe: m.pe, roe: typeof m.roe === 'number' ? m.roe : r.roeFin, yield: m.dividendYield, px: v.px, eps: v.eps, dps: v.dps, bvps: v.bvps, beta: v.beta, fx: v.fx, fin: FINANCIALS[r.symbol] }; }));
 // หน้าบทความรู้ไม่อยู่ใน HUB_LINKS เช่นกัน เข้าถึงจากหน้ารวม /info/knowledge
 const LEARN_PAGES = LEARN_BASE.map((p) => ({ ...KP.enrichLearn(p, KNOW_REAL), style: MP.CSS + KN.CSS + p.style }));
-const KNOW_PAGES = KN.catPages(KNOW, Object.fromEntries(LEARN_PAGES.map((l) => [l.slug, [{ href: l.href, label: 'อ่านฉบับเต็ม' }, ...RANK_PAGES.filter((r) => r.slug.endsWith('-' + l.rank)).map((r) => ({ href: r.href, label: r.label }))]])), KNOW_REAL);
+const KNOW_PAGES = KN.catPages(KNOW, Object.fromEntries(LEARN_PAGES.map((l) => [l.slug, [{ href: l.href, label: 'อ่านฉบับเต็ม' }, ...RANK_PAGES.filter((r) => r.slug.endsWith('-' + l.rank)).map((r) => ({ href: r.href, label: r.label }))]])), KNOW_REAL, DP.KIT_FILE);
 const INFO_LINKS = [KN.HUB, ...INFO_PAGES];
 // กองทุน: ไม่มีไฟล์ข้อมูล = ไม่มีหน้าและไม่มีเมนู
 const readJson = (f, d) => { const p = path.join(ROOT, f); return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : d; };
@@ -906,7 +908,7 @@ const HOLDERS = FP.holders(readJson('funds.json', []));   // กองไหน�
 const TAGS_HREF = '/all/tags';
 // หน้ารวมทั้งหมด — ที่มาของเมนูท้ายเว็บและ sitemap
 const HUB_LINKS = [
-  ...(reports.length ? [DP.TODAY, DP.MY, DP.PORT] : []),
+  ...(reports.length ? [DP.TODAY, DP.MY, DP.PORT, ASK.ASK] : []),
   ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
   ...RANK_PAGES, ...FUND_PAGES.hubs, TP.HUB, ...INFO_LINKS,
 ].map(({ href, label }) => ({ href, label }));
@@ -921,7 +923,8 @@ for (const r of reports) {
   const cat = tagLib.categoryOf(TAG_DATA.tags[r.symbol], TAG_VOCAB);
   // zonesOf อ่านป้ายเดิมของ template ⇒ ใช้ src ก่อน enhance เปลี่ยนป้ายเป็นไทย
   const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money, more: { risks: risksOf(src), riskHref: riskHref(src), ranks: ranksOf(r) } });
-  fs.writeFileSync(p, SH.inject(SF.swap(injectTrail(h, r, all), FOOT_LINKS), { href: '', script: HEAD_JS, report: true }));
+  const q = r.quote || {}, hv = PVOTE.inject(h, r.symbol, q.price > 0 ? SP.money(q.price, q.currency) : '');
+  fs.writeFileSync(p, SH.inject(SF.swap(injectTrail(hv, r, all), FOOT_LINKS), { href: '', script: HEAD_JS, report: true }));
 }
 
 // ---- 4.5) sitemap.xml + robots.txt (ส่ง Google Search Console — auto จากรายการหุ้น) ----
@@ -1049,7 +1052,7 @@ const sortBar = reports.length > 1 ? `
     </div>` : '';
 
 const noResult = reports.length ? `
-    <div class="noresult" id="noresult" hidden>ไม่พบหุ้นที่ตรงกับ “<span id="qterm"></span>”</div>` : '';
+    <div class="noresult" id="noresult" hidden>ไม่พบหุ้นที่ตรงกับ “<span id="qterm"></span>”<br><a id="qask" href="/all/ask">ขอให้เราวิเคราะห์หุ้นตัวนี้</a></div>` : '';
 
 const activeTagBar = reports.length ? `
     <div class="tagbar" id="tagbar" hidden></div>` : '';
@@ -1349,6 +1352,8 @@ const searchScript = reports.length ? `
         document.getElementById('total').textContent = (q.value.trim() ? '“' + q.value.trim() + '” ' : '') + filtered.length.toLocaleString('en-US') + ' ตัว' + (tp > 1 ? ' · หน้า ' + page + ' จาก ' + tp : '');
         document.getElementById('matches').textContent = qv ? 'พบ ' + filtered.length + ' ตัว' : '';
         nr.hidden = !showNr;
+        var qask = document.getElementById('qask');
+        qask.hidden = !qv; qask.href = '/all/ask#q=' + encodeURIComponent(qv.slice(0, 12));
         if (showNr) term.textContent = qv || (tag ? labelOf(tag) : 'ตัวกรองที่เลือก');
         drawPager(tp);
         drawTagBar();                                       // ให้ตัวเลขบนชิป tag ตรงกับที่เห็นจริงเสมอ (ค้นหา/ตลาดกรองซ้ำได้)
@@ -1561,7 +1566,7 @@ const INDEX_STYLE = `<style>
   .search input{width:100%;font-family:'Sarabun',sans-serif;font-size:14px;color:var(--ink);background:var(--card);border:0;border-radius:99px;padding:9px 18px 10px 40px;box-shadow:var(--shadow);outline:none;-webkit-appearance:none;transition:box-shadow .14s}
   .search input:focus{box-shadow:var(--shadow),0 0 0 3px rgba(19,21,27,.14)}
   .search input::placeholder{color:var(--muted)}
-  .noresult{text-align:center;color:var(--muted);padding:40px;font-size:14px}
+  .noresult{text-align:center;color:var(--muted);padding:40px;font-size:14px}.noresult a{display:inline-block;padding:12px;font-weight:600;color:#1557b0}.noresult a[hidden]{display:none}
   .tt-lab{font-size:12.5px;font-weight:700;color:var(--muted)} /* ป้ายนำหน้าแถวชิป — เหลือที่เดียวคือ .related ท้ายหน้า tag */
   .tagbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
   .tsum{margin:20px 0;background:var(--card);border-radius:18px;padding:18px 24px;box-shadow:var(--shadow);font-size:14.5px;line-height:1.7;color:var(--ink-2)}
@@ -1865,7 +1870,7 @@ for (const [name, rows] of FUND_PAGES.data) fs.writeFileSync(path.join(OUT, 'dat
 // วันนี้มีอะไรเปลี่ยน + หุ้นของฉัน
 if (reports.length) {
   const p = dailyPage;
-  writePage(p); writePage(DP.myPage()); writePage(PORT.page());
+  writePage(p); writePage(DP.myPage({ lessons: KNOW.guides.length })); writePage(PORT.page()); writePage(ASK.page());
   fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last, (s) => (categoryOfSym(s) || {}).label)));
 }
 // รายการธีม — ในหน้าหมวดและหน้าธีมทั้งหมด · เรียงจากกลุ่มใหญ่ไปเล็ก

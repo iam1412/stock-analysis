@@ -18,23 +18,27 @@ function ok(cond, label, detail) {
 const ROOT = path.join(__dirname, '..');
 process.env.QUEUE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'queue-'));   // state.js อ่านตอน require — ต้องตั้งก่อน require ทุก module ใน tools/queue
 
-// ── 0) verify: package.json ↔ .githooks/pre-push ต้องเป็นลำดับเดียวกัน และป้าย N/N ตรงจำนวนจริง ──
-{
-  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  const steps = pkg.scripts.verify.split('&&').map((s) => s.trim().replace(/^node /, ''));
-  const hook = fs.readFileSync(path.join(ROOT, '.githooks', 'pre-push'), 'utf8');
-  const hookSteps = [...hook.matchAll(/^node (\S+)/gm)].map((m) => m[1]);
-  ok(steps.length === hookSteps.length && steps.every((s, i) => s === hookSteps[i]), 'verify: ลำดับขั้นใน package.json = .githooks/pre-push', `pkg=${steps.join(' ')} · hook=${hookSteps.join(' ')}`);
-  const n = steps.length;
-  const labels = [...hook.matchAll(/pre-push (\d+)\/(\d+):/g)];
-  ok(labels.length === n && labels.every((m, i) => +m[1] === i + 1 && +m[2] === n), 'verify: ป้าย i/N ใน pre-push ไล่เลขถูกและ N = จำนวนขั้นจริง', `n=${n} labels=${labels.map((m) => m[1] + '/' + m[2]).join(' ')}`);
-  ok(steps.includes('test/queue-test.js'), 'verify: มี test/queue-test.js อยู่ในชุด');
-}
+// ── 0) verify: รันทุกขั้นของ verify:serial แบบพร้อมกัน · hook ใช้ตัวเดียวกัน ──
+const verifyRun = (async () => {
+  const V = require('../tools/verify.js'), pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')), steps = V.stepsOf(pkg.scripts['verify:serial']);
+  ok(pkg.scripts.verify === 'node tools/verify.js' && /^node tools\/verify\.js \|\| block /m.test(fs.readFileSync(path.join(ROOT, '.githooks', 'pre-push'), 'utf8')), 'verify: npm run verify และ pre-push ใช้ tools/verify.js');
+  ok(steps.length === new Set(steps).size && steps.every((s) => fs.existsSync(path.join(ROOT, s))) && steps.includes('test/queue-test.js') && [V.BUILD, ...V.AFTER].every((s) => steps.includes(s)), 'verify: ทุกขั้นมีไฟล์จริง ไม่ซ้ำ');
+  const reads = steps.filter((s) => s.startsWith('test/') && /\bdist['"/]/.test(fs.readFileSync(path.join(ROOT, s), 'utf8').replace(/^\s*(\/\/|\*).*$/gm, '')));
+  ok(reads.every((s) => V.AFTER.has(s)), 'verify: เทสที่อ่าน dist ต้องรอ build', reads.filter((s) => !V.AFTER.has(s)).join(' '));
+  for (const jobs of [1, 3, 8]) {
+    const log = []; let live = 0, top = 0;
+    const r = await V.runAll(steps, jobs, async (s) => { live++; top = Math.max(top, live); log.push('+' + s); await new Promise((d) => setTimeout(d, s === V.BUILD ? 6 : 1)); log.push('-' + s); live--; return s === 'test/tags-test.js' ? 1 : 0; });
+    ok(r.length === steps.length && top <= jobs && new Set(r.map((x) => x.step)).size === steps.length && r.filter((x) => x.code).map((x) => x.step).join() === 'test/tags-test.js', `verify: รันครบทุกขั้นและจำขั้นที่ล้ม (พร้อมกัน ${jobs})`);
+    ok([...V.AFTER].every((s) => log.indexOf('+' + s) > log.indexOf('-' + V.BUILD)), 'verify: ขั้นที่ใช้ dist เริ่มหลัง build เสร็จ');
+  }
+  const r = await V.runAll(steps, 4, async (s) => { if (s === V.BUILD) throw new Error('x'); return 0; });
+  ok(r.length === steps.length && r.filter((x) => x.code !== 0).length === 1 + V.AFTER.size, 'verify: build ล้ม = ไม่ผ่าน และไม่ตรวจ dist เก่า');
+})();
 
 // ── 0b) verify:cron (ประตู cron · spec WS2 ข้อ 2) ⊂ verify เต็ม ลำดับเดิม · cron ใช้ตัวนี้ ──
 {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  const full = pkg.scripts.verify.split('&&').map((s) => s.trim());
+  const full = pkg.scripts['verify:serial'].split('&&').map((s) => s.trim());
   const cron = String(pkg.scripts['verify:cron'] || '').split('&&').map((s) => s.trim()).filter(Boolean);
   ok(cron.length === 6, 'verify:cron: 6 ขั้น (check-reports · check-v3 · build · build-test · engine-exec · check-site — check-v3 เพิ่มใน Plan 3 · #61)', pkg.scripts['verify:cron']);
   ok(cron.every((s) => full.includes(s)), 'verify:cron: ทุกขั้นอยู่ใน verify เต็ม', cron.filter((s) => !full.includes(s)).join(' '));
@@ -2259,7 +2263,7 @@ const fastPromise = (async () => {
 ok(require('node:child_process').spawnSync(process.execPath, [require('node:path').join(__dirname, 'news-facts-test.js')], { stdio: 'inherit' }).status === 0, 'news-facts-test ผ่าน');
 
 // ─────────────────────────── (Task 10–14 แทรกเทสเหนือบรรทัดนี้) ───────────────────────────
-Promise.all([Promise.resolve(pending), applyEditsRacePromise, Promise.resolve(v3PrepatchPromise), fastPromise])
+Promise.all([verifyRun, Promise.resolve(pending), applyEditsRacePromise, Promise.resolve(v3PrepatchPromise), fastPromise])
   .catch((e) => { nFail++; console.error('✗ earnings-calendar-test/apply-edits-race ระเบิด (async) — ' + (e && e.message)); })
   .then(() => {
     console.log(`queue-test: ${nOK}/${nOK + nFail} ผ่าน`);
