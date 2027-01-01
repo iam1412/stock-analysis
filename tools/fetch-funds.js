@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * fetch-funds.js — กองทุนลดหย่อนภาษี (RMF · Thai ESG · Thai ESGX) และกองหุ้นต่างประเทศที่จ่ายเงินระหว่างทาง จาก SEC Open Data API
- *   node tools/fetch-funds.js        ดึงครบชุด → funds.json + funds-nav.json + funds-jepq.json (รายสัปดาห์ · ราว 9,000 คำขอ)
+ * fetch-funds.js — กองทุนลดหย่อนภาษี (RMF · Thai ESG · Thai ESGX) และกองหุ้นไทยและต่างประเทศที่คนทั่วไปซื้อได้ จาก SEC Open Data API
+ *   node tools/fetch-funds.js        ดึงครบชุด → funds.json + funds-nav.json + funds-jepq.json (รายสัปดาห์ · ราว 17,000 คำขอ 35 นาที)
  *   node tools/fetch-funds.js --nav  ดึงเฉพาะราคาต่อหน่วย → funds-nav.json (ทุกวันทำการ · 1 คำขอต่อกอง)
  * กุญแจอ่านจาก env SEC_OPEN_DATA_KEY เท่านั้น ห้ามพิมพ์ ห้ามเขียนลงไฟล์
  *
@@ -17,7 +17,8 @@ const ROOT = path.join(__dirname, '..'), FUNDS = path.join(ROOT, 'funds.json'), 
 const API = 'https://api.sec.or.th/v2/fund/', GAP = 110, WORKERS = 6, KEEP = 0.9;
 const TYPES = ['RMF', 'TESG', 'TESGX'];
 // กองหุ้นต่างประเทศที่คนทั่วไปซื้อได้: DIV จ่ายปันผล · RED ขายคืนอัตโนมัติ · HD ชื่อกองหรือกองหลักเน้นหุ้นปันผล แต่หน่วยนี้ไม่จ่ายปันผล (docs/funds.md)
-const PAYOUT = ['DIV', 'RED', 'HD'], NOT_RETAIL = /สถาบัน|กลุ่ม|พิเศษ|เฉพาะ|ประกัน|สำรองเลี้ยงชีพ|พนักงาน/, YIELD = /ปันผล|dividend|income|อินคัม/i;
+// EQ = กองหุ้นทั่วไปที่ไม่เข้าสามแบบนั้น · กองหุ้นไทยและกองหุ้นนอกที่ไม่มีหน่วยจ่ายเงิน เก็บเฉพาะกองที่ผ่าน wanted()
+const PAYOUT = ['DIV', 'RED', 'HD'], OPEN = [...PAYOUT, 'EQ'], MIN_SIZE = 1e8, KEEP_SIZE = 5e7, NOT_RETAIL = /สถาบัน|กลุ่ม|พิเศษ|เฉพาะ|ประกัน|สำรองเลี้ยงชีพ|พนักงาน|เงินลงทุนเดิม|ปี 20\d\d|ทางภาษี|ชนิด I$/, CLOSED = /ผู้ลงทุนที่เป็นกองทุนรวม|นายจ้าง|ก่อนวันที่ \d+ \S+ พ\.ศ\. \d{4} เท่านั้น/, YIELD = /ปันผล|dividend|income|อินคัม/i;
 const PERIODS = { '3 months': '3m', '6 months': '6m', 'year to date': 'ytd', '1 year': '1y', '3 years': '3y', '5 years': '5y', '10 years': '10y', 'inception date': 'inc' };
 const PERF = { 'ผลตอบแทนกองทุนรวม': 'f', 'ผลตอบแทนตัวชี้วัด': 'b', 'ค่าเฉลี่ยในกลุ่มเดียวกัน': 'g', 'ความผันผวนของกองทุนรวม': 'sf', 'ความผันผวนของตัวชี้วัด': 'sb' };
 const FEES = [['total', /Total Fee/], ['mgmt', /Management Fee/], ['front', /Front-end/], ['back', /Back-end/], ['swin', /SWITCHING IN/], ['swout', /SWITCHING OUT/]];
@@ -29,6 +30,7 @@ const JEPQ = path.join(ROOT, 'funds-jepq.json'), MASTER = /nasdaq equity premium
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const num = (v) => { if (v == null || String(v).trim() === '') return null; const n = Number(String(v).replace(/,/g, '')); return Number.isFinite(n) ? Math.round(n * 1e4) / 1e4 : null; };
 const text = (v) => { const s = v == null ? '' : String(v).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim(); return /^(-|n\/?a|ไม่มี)?$/i.test(s) ? null : s; };
+const AT = { 1: 'out', 3: 'th', 4: 'mix' };
 const slugOf = (abbr) => String(abbr).toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
 const amcOf = (s) => (text(s) || '').replace(/^บริษัทหลักทรัพย์จัดการกองทุน(รวม)?\s*/, '').replace(/\s*จำกัด(\s*\(มหาชน\))?$/, '').trim() || null;
 // ต้นทางส่งแถวสลับลำดับได้ทุกครั้ง · เรียงช่องให้คงที่ เพื่อให้ diff เห็นเฉพาะค่าที่เปลี่ยนจริง
@@ -51,38 +53,51 @@ function jepqOf(profs, fees, divs) {
 }
 const dumpJepq = (o) => JSON.stringify({ ...o, funds: undefined }, null, 1).replace(/\n}$/, ',\n "funds": [\n' + o.funds.map((f) => '  ' + JSON.stringify(f)).join(',\n') + '\n ]\n}\n');
 
-/** ชนิดหน่วยของกองหุ้นต่างประเทศ (DIV | RED | HD) หรือ null = ไม่อยู่ในขอบเขต · div = แถวนโยบายปันผลล่าสุดของหน่วย
+/** ชนิดหน่วยของกองหุ้น (DIV | RED | HD | EQ) หรือ null = ไม่อยู่ในขอบเขต · div = แถวนโยบายปันผลล่าสุดของหน่วย
  *  อ่านจากชื่อชนิดหน่วยก่อน แล้วคำอธิบายหน่วย แล้วช่องนโยบายปันผล · หน่วยลดหย่อนภาษี หน่วยที่คนทั่วไปซื้อไม่ได้ และหน่วยเงินตราต่างประเทศ = null */
 function payoutOf(q, codes, div) {
   const d = text(q.fund_class_detail) || '', c = q.fund_class_name, name = c === 'main' ? q.proj_abbr_name : c;
-  if (q.policy_desc !== 'ตราสารทุน' || String(q.invest_country_flag) !== '1' || q.proj_retail_type !== 'R') return null;
+  if (q.policy_desc !== 'ตราสารทุน' || q.proj_retail_type !== 'R' || q.proj_term_flag === 'Y') return null;
   if ([...TYPES, 'SSF', 'LTF'].some((x) => codes.has(x)) || /เพื่อการออม|เลี้ยงชีพ/.test(d + q.proj_name_th) || /SSF|RMF/.test(name)) return null;
   if (NOT_RETAIL.test(d.replace(/ไม่มีสิทธิประโยชน์ประกัน/, "")) || (/นิติบุคคล/.test(d) && !/บุคคลธรรมดา/.test(d)) || /ดอลลาร์|USD/i.test(d + ' ' + name)) return null;
+  if (CLOSED.test(text(q.fund_class_description) || '')) return null; // หน่วยของกองทุนด้วยกัน กองทุนนายจ้าง หรือหน่วยที่ปิดรับเงินใหม่
   if (PAYS[name] === 'red') return 'RED';
   for (const t of [d, text(q.fund_class_description) || '']) {
     if (/อัตโนมัติ/.test(t)) return 'RED';
-    if (/สะสมมูลค่า|ไม่(จ่าย|รับ)(เงิน)?ปันผล|ไม่มีนโยบายจ่าย(เงิน)?ปันผล/.test(t)) return YIELD.test([q.proj_name_th, q.proj_name_en, q.feederfund_master_fund].join(' ')) ? 'HD' : null;
+    if (/สะสมมูลค่า|ไม่(จ่าย|รับ)(เงิน)?ปันผล|ไม่มีนโยบายจ่าย(เงิน)?ปันผล/.test(t)) return YIELD.test([q.proj_name_th, q.proj_name_en, q.feederfund_master_fund].join(' ')) ? 'HD' : 'EQ';
     if (/ปันผล/.test(t)) return 'DIV';
   }
   if (div && div.dividend_policy === 'Y') return 'DIV';
-  return (!d || c === 'main') && YIELD.test([q.proj_name_th, q.proj_name_en, q.feederfund_master_fund].join(' ')) ? 'HD' : null;
+  return (!d || c === 'main') && YIELD.test([q.proj_name_th, q.proj_name_en, q.feederfund_master_fund].join(' ')) ? 'HD' : 'EQ';
 }
+/** ชนิดของแต่ละหน่วยในกอง: { ชื่อหน่วย: ชนิด } · กองที่มีหน่วยลดหย่อนภาษีเก็บเฉพาะหน่วยลดหย่อน */
+function kindsOf(profs, codes, div) {
+  const tax = (c) => TYPES.find((x) => codes(c).has(x)), taxed = profs.some((q) => tax(q.fund_class_name)), out = {};
+  for (const q of profs) { const c = q.fund_class_name, t = tax(c) || (taxed ? null : payoutOf(q, codes(c), div(c))); if (t) out[c] = t; }
+  return out;
+}
+const isAlways = (ts, at) => ts.some((t) => TYPES.includes(t)) || (at === 'out' && ts.some((t) => PAYOUT.includes(t)));
+/** กองหุ้นทั่วไปเก็บเมื่อขนาดถึง 100 ล้านบาทและมีผลตอบแทนอย่างน้อย 1 ปี · กองที่เก็บอยู่แล้วตัดออกเมื่อต่ำกว่า 50 ล้านบาท (กันเข้าออกทุกสัปดาห์) */
+const sizeOk = (n, had) => Object.values(n || {}).reduce((a, x) => a + (x[2] || 0), 0) >= (had ? KEEP_SIZE : MIN_SIZE);
+const wanted = (f, n, had) => isAlways(f.t, f.at) || (sizeOk(n, had) && f.cls.some((c) => ['1y', '3y', '5y', '10y'].some((k) => k in c.perf.f)));
 /** ปันผลที่จ่ายจริงใน 12 เดือนก่อนวันที่ to ต่อหน่วย: [[วันที่จ่าย, จำนวน], …] ใหม่ก่อน · จับคู่ด้วยรหัสกองและชื่อหน่วยตรงกันเท่านั้น */
 function paidOf(rows, id, name, to) {
   const from = `${+to.slice(0, 4) - 1}${to.slice(4)}`, seen = new Map();
   for (const r of rows) { const d = String(r.dividend_date || '').slice(0, 10), v = num(r.dividend_value); if (r.proj_id === id && r.class_abbr_name === name && v > 0 && d > from && d <= to) seen.set(`${d}|${v}`, [d, v]); }
   return [...seen.values()].sort((a, b) => (a[0] < b[0] ? 1 : -1));
 }
-/** หน่วยที่ยังไม่มีราคา = จดทะเบียนไว้แต่ยังไม่เปิดขาย ไม่แสดง (เฉพาะกองหุ้นต่างประเทศ หน่วยลดหย่อนภาษีคงไว้เหมือนเดิม) */
-const opened = (fs_, navs) => fs_.map((f) => ({ ...f, cls: f.cls.filter((c) => !PAYOUT.includes(c.t) || (navs[f.id] || {})[c.c]) })).filter((f) => f.cls.length).map((f) => ({ ...f, t: [...TYPES, ...PAYOUT].filter((x) => f.cls.some((c) => c.t === x)) }));
+/** หน่วยที่ยังไม่มีราคา = จดทะเบียนไว้แต่ยังไม่เปิดขาย ไม่แสดง (หน่วยลดหย่อนภาษีคงไว้เหมือนเดิม) */
+const opened = (fs_, navs) => fs_.map((f) => ({ ...f, cls: f.cls.filter((c) => !OPEN.includes(c.t) || (navs[f.id] || {})[c.c]) })).filter((f) => f.cls.length).map((f) => ({ ...f, t: [...TYPES, ...OPEN].filter((x) => f.cls.some((c) => c.t === x)) }));
+// ★ ตัดหน่วยที่ยังไม่เปิดขายก่อน แล้วค่อยดูเกณฑ์ · กองที่เหลือแต่หน่วยทั่วไปต้องผ่านเกณฑ์ขนาดและอายุเหมือนกองหุ้นทั่วไป
+const keep = (fs_, navs, had = new Set()) => opened(fs_, navs).filter((f) => wanted(f, navs[f.id], had.has(f.id)));
 
 /** รวมข้อมูลดิบของกองเดียวเป็นรูปย่อที่หน้าเว็บใช้ */
 function compact(id, profs, specs, raw) {
   const p = profs[0], codes = (c) => new Set(specs.filter((s) => s.fund_class_name === c).map((s) => s.spec_code));
   const of = (k, c) => newest((raw[k] || []).filter((r) => r.fund_class_name === c)), fund = (k) => newest(raw[k] || []);
-  const taxed = profs.some((q) => TYPES.some((x) => codes(q.fund_class_name).has(x)));
+  const kinds = kindsOf(profs, codes, (c) => of('div', c)[0]);
   const cls = profs.map((q) => {
-    const t = TYPES.find((x) => codes(q.fund_class_name).has(x)) || (taxed ? null : payoutOf(q, codes(q.fund_class_name), of('div', q.fund_class_name)[0])); if (!t) return null;
+    const t = kinds[q.fund_class_name]; if (!t) return null;
     const c = q.fund_class_name, fee = {}, perf = { f: {}, b: {}, g: {}, sf: {}, sb: {} };
     for (const r of of('fees', c)) { const f = FEES.find(([, re]) => re.test(r.fee_type_desc)); if (f) fee[f[0]] = [num(r.actual_value), num(r.rate)]; }
     for (const r of of('perf', c)) { const k = PERF[r.performance_type_desc], at = PERIODS[r.reference_period] || (/^20\d\d$/.test(r.reference_period) ? r.reference_period : null), v = num(r.performance_value); if (k && at && v) perf[k][at] = v; } // ★ 0 พอดี = ต้นทางกรอกแทนช่องว่าง (กองอายุ 1.5 ปีแต่ 5 ปี = 0) ไม่ใช่ผลตอบแทนจริง
@@ -102,7 +117,7 @@ function compact(id, profs, specs, raw) {
   const rs = fund('risk')[0], risk = /^RS([1-8])$/.exec((rs && rs.risk_spectrum) || '');
   return {
     id, s: slugOf(p.proj_abbr_name), a: text(p.proj_abbr_name), n: text(p.proj_name_th), e: text(p.proj_name_en), amc: amcOf(p.comp_name_th),
-    t: [...TYPES, ...PAYOUT].filter((x) => cls.some((k) => k.t === x)), pol: text(p.policy_desc), at: { 1: 'out', 3: 'th', 4: 'mix' }[p.invest_country_flag] || null, idx: spec.has('IND'), complex: spec.has('HR'),
+    t: [...TYPES, ...OPEN].filter((x) => cls.some((k) => k.t === x)), pol: text(p.policy_desc), at: AT[p.invest_country_flag] || null, idx: spec.has('IND'), complex: spec.has('HR'),
     group: text((profs.find((q) => text(q.fund_class_aimc_group_desc)) || {}).fund_class_aimc_group_desc), since: text(p.regis_date), master: text(p.feederfund_master_fund), mc: text(p.feederfund_country),
     risk: risk ? +risk[1] : null, riskText: text(rs && rs.risk_spectrum_desc), fact: latest(fund('top5').concat(fund('alloc'), fund('risk')), 'start_date') || null,
     bench: [...new Set(fund('bench').sort(seq('group_seq')).map((r) => text(r.benchmark)).filter(Boolean))],
@@ -171,12 +186,15 @@ async function main() {
     const [specs, profs, divAll, paid] = await Promise.all([api.all('general-info/specifications'), api.all('general-info/profiles?fund_status=Registered'), api.all(FACT.div), api.all('daily-info/dividend-history?')]);
     const by = (rows) => { const m = new Map(); for (const r of rows) (m.get(r.proj_id) || m.set(r.proj_id, []).get(r.proj_id)).push(r); return m; };
     const S = by(specs), P = by(profs), V = by(divAll), code = (id, c) => new Set((S.get(id) || []).filter((s) => s.fund_class_name === c).map((s) => s.spec_code));
-    const ids = [...P.keys()].filter((id) => P.get(id).some((q) => { const k = code(id, q.fund_class_name); return TYPES.some((t) => k.has(t)) || payoutOf(q, k, newest((V.get(id) || []).filter((r) => r.fund_class_name === q.fund_class_name))[0]); })), ym = (ago) => day(ago).slice(0, 7).replace('-', ''), raw = {};
+    const had = new Set((prev || []).map((f) => f.id)), kinds = new Map([...P].map(([id, qs]) => [id, kindsOf(qs, (c) => code(id, c), (c) => newest((V.get(id) || []).filter((r) => r.fund_class_name === c))[0])]).filter(([, k]) => Object.keys(k).length));
+    // ราคาก่อน (1 คำขอต่อกอง) แล้วดึงเอกสารเฉพาะกองที่ใหญ่พอ · กองอายุไม่ถึงปียังไม่มีผลตอบแทน 1 ปี
+    await pool([...kinds.keys()], (id) => pullNav(id, Object.keys(kinds.get(id))));
+    const ids = [...kinds.keys()].filter((id) => { const q = P.get(id)[0]; return isAlways(Object.values(kinds.get(id)), AT[q.invest_country_flag]) || (sizeOk(navs[id], had.has(id)) && String(q.regis_date) < day(365)); }), ym = (ago) => day(ago).slice(0, 7).replace('-', ''), raw = {};
     const jobs = ids.flatMap((id) => { raw[id] = { paid, to: day(0) }; return Object.entries({ ...FACT, port: `outstanding/portfolio?start_period=${ym(200)}&end_period=${ym(0)}` }).map(([k, p]) => [id, k, p]); });
     await pool(jobs, async ([id, k, p]) => { raw[id][k] = await api.all(`${p}${p.endsWith('?') ? '' : '&'}proj_id=${id}`); });
     next = ids.map((id) => compact(id, P.get(id), S.get(id) || [], raw[id])).filter(Boolean).sort((a, b) => (a.s < b.s ? -1 : 1));
-    await pool(next, (f) => pullNav(f.id, f.cls.map((c) => c.c)));
-    next = opened(next, navs);
+    next = keep(next, navs, had);
+    for (const id of Object.keys(navs)) if (!next.some((f) => f.id === id)) delete navs[id];
     const feeders = profs.filter((q) => MASTER.test(`${q.proj_name_en} ${q.feederfund_master_fund}`)), fees = [], divs = [];
     await pool([...new Set(feeders.map((q) => q.proj_id))], async (id) => { fees.push(...await api.all(`${FACT.fees}&proj_id=${id}`)); divs.push(...await api.all(`${FACT.div}&proj_id=${id}`)); });
     jepq = { ...JSON.parse(fs.readFileSync(JEPQ, 'utf8')), funds: jepqOf(feeders, fees, divs) };
@@ -186,5 +204,5 @@ async function main() {
   fs.writeFileSync(NAV, dumpNav(navs));
   console.log(`funds ${next.length} · nav ${Object.keys(navs).length} · calls ${api.st.calls} · limited ${api.st.limited}`);
 }
-module.exports = { payoutOf, paidOf, opened, PAYOUT, jepqOf, dumpJepq, compact, navOf, guard, dump, dumpNav, client, slugOf, amcOf, num, text, TYPES };
+module.exports = { payoutOf, kindsOf, wanted, keep, sizeOk, paidOf, opened, PAYOUT, jepqOf, dumpJepq, compact, navOf, guard, dump, dumpNav, client, slugOf, amcOf, num, text, TYPES };
 if (require.main === module) main().catch((e) => { console.error('fetch-funds: ' + e.message); process.exit(1); });

@@ -18,7 +18,8 @@ const GROUPS = [
   { title: 'เครื่องมือ', at: '/tools' },
   { title: 'ความรู้และวิธีคิด', at: '/info/' },
 ];
-const HIDE = [];
+// หมวดย่อยของกองทุนเข้าจาก /funds · ไม่ให้ท้ายเว็บยาวเกินไป
+const HIDE = ['/funds/all', ...['japan', 'vietnam', 'india', 'asia', 'europe', 'tech', 'health', 'world'].map((x) => '/funds/' + x + '-stocks')];
 
 const CSS = `  .fnav{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px 24px;font-size:14px;line-height:1.55}
   .fnav b{display:block;margin-bottom:4px;color:var(--ink);font-weight:700}
