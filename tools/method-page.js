@@ -41,7 +41,7 @@ function valuationOf(view) {
   return {
     legs: view.legs.map((l) => ({ method: l.method, label: l.label, value: l.value, role: l.role, weight: l.weight, inputs: l.inputs, override: l.override })),
     fv: view.sm.fairValue, px: view.sm.price, mos: view.sm.mos, upside: view.sm.upside, currency: doc.currency,
-    priceDate: doc.market.priceDate, eps: f.eps, dps: f.dps, bvps: f.bvps, beta: f.beta, fx: f.fx, shares: f.shares, ni: f.netIncome, epsBasis: f.epsBasis, reportCurrency: f.reportCurrency, authored: !!doc.v2Display,
+    priceDate: doc.market.priceDate, eps: f.eps, dps: f.dps, bvps: f.bvps, beta: f.beta, fx: f.fx, shares: f.shares, ni: f.netIncome, epsBasis: f.epsBasis, reportCurrency: f.reportCurrency, de: f.debtToEquity, netDebt: f.netDebt, authored: !!doc.v2Display,
     scn: { driver: s.driver, exit: s.exitMetric, years: s.years, div: s.divIncluded, cases: view.scn.map((c, i) => ({ growth: c.growth, multiple: c.exitMultiple, start: c.driverStart, tgt: view.d.scenarios[i].tgt, total: view.d.scenarios[i].total })) },
   };
 }

@@ -183,6 +183,7 @@ const PICKS = [['ANT เทียบ NVDA และ S&amp;P 500', '/tools/compar
 // หน้าที่ไม่ใช่เครื่องคิดเลขแต่ใช้ก่อนซื้อหุ้นเหมือนกัน (อยู่ใน /all/)
 const LIST_TOOLS = [
   { ...require('./screener-page.js').PAGE, group: 'ก่อนซื้อหุ้น', ic: 'step-analyse', card: 'ตั้ง MOS P/E ปันผล ROE หรือธุรกิจที่ต้องการ แล้วดูว่าหุ้นตัวไหนตรงบ้าง' },
+  { ...require('./versus-page.js').PAGE, group: 'ก่อนซื้อหุ้น', ic: 'step-compare', card: 'วางหุ้น 2 ถึง 4 ตัวข้างกัน ดูราคา มูลค่าเหมาะสม P/E ปันผล การเติบโต และหนี้' },
 ];
 function hubPage() {
   return {

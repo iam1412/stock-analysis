@@ -97,6 +97,7 @@ function page(o) {
     <div class="scw" id="scw" hidden></div>
     <div class="scx" id="scx" hidden><button type="button" class="scbt">ดูเพิ่ม</button></div>
     <p class="rnote" id="scq"></p>
+    <p class="rnote">อยากดูสองสามตัวให้ละเอียดขึ้น วางตัวเลขข้างกันได้ที่<a href="/all/compare">เทียบหุ้นตัวต่อตัว</a></p>
     <p class="rnote">รายชื่อนี้มาจากตัวเลขที่คุณเลือกเท่านั้น ไม่ใช่คำแนะนำให้ซื้อหรือขาย ตัวเลขที่ดูดีอาจมาจากกำไรครั้งเดียวหรือราคาที่ตกแรง อ่านรายงานของหุ้นนั้นก่อนตัดสินใจ อ่านความหมายได้ที่ <a href="/info/mos">MOS</a> <a href="/info/pe">P/E</a> <a href="/info/roe">ROE</a> และ<a href="/info/dividend-yield">อัตราปันผล</a></p>
     <script>${JS}</script>`,
   };

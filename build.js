@@ -30,7 +30,7 @@ const OGI = require('./tools/og-image.js');
 const TP = require('./tools/tool-pages.js');   // หน้าเครื่องมือทางการเงิน /tools/*
 const ART = require('./tools/art.js');
 const PV = require('./tools/privacy-page.js'); // /info/privacy
-const DP = require('./tools/daily-pages.js'), PORT = require('./tools/port-page.js'), ASK = require('./tools/ask-page.js'), PVOTE = require('./tools/price-vote.js'), VOTE_ID = require('./tools/vote-id.js'), DIV = require('./tools/dividend-page.js'), SCR = require('./tools/screener-page.js'), SD = require('./tools/screen-data.js'); // /all/my และ /all/today
+const DP = require('./tools/daily-pages.js'), PORT = require('./tools/port-page.js'), ASK = require('./tools/ask-page.js'), PVOTE = require('./tools/price-vote.js'), VOTE_ID = require('./tools/vote-id.js'), DIV = require('./tools/dividend-page.js'), SCR = require('./tools/screener-page.js'), VS = require('./tools/versus-page.js'), SD = require('./tools/screen-data.js'); // /all/my และ /all/today
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const IC = require('./tools/info-cards.js');   // การ์ดของหน้า /info/*
 const MP = require('./tools/method-page.js');  // หน้า /info/method
@@ -899,7 +899,7 @@ const TAGS_HREF = '/all/tags';
 // หน้ารวมทั้งหมด — ที่มาของเมนูท้ายเว็บและ sitemap
 const HUB_LINKS = [
   ...(reports.length ? [DP.TODAY, DIV.PAGE, DP.MY, DP.PORT, ASK.ASK] : []),
-  ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(reports.length ? [SCR.PAGE] : []), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
+  ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(reports.length ? [SCR.PAGE, VS.PAGE] : []), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
   ...RANK_PAGES, ...FUND_PAGES.hubs, TP.HUB, ...INFO_LINKS,
 ].map(({ href, label }) => ({ href, label }));
 // ท้ายเว็บทุกหน้า: เมนูและข้อความอยู่ใน tools/site-footer.js ที่เดียว
@@ -1901,12 +1901,14 @@ if (reports.length) {
   writePage(DIV.page(dr, dh, dh.checked && DP.thDate ? DP.thDate(dh.checked) : '')); fs.writeFileSync(path.join(OUT, 'data', 'dividend.json'), JSON.stringify(dr));
   fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last, (s) => (categoryOfSym(s) || {}).label, DP.flags())));
 }
-// คัดกรองหุ้น: ตัวเลือกอยู่ใน HTML ตัวเลขทุกหุ้นอยู่ใน /data/screen.json
+// คัดกรองหุ้นและเทียบหุ้น: ตัวเลือกอยู่ใน HTML ตัวเลขทุกหุ้นอยู่ใน /data/screen.json และ /data/compare.json
 if (reports.length) {
   const themes = tagPageSlugs.map((s) => ({ slug: s, label: TAG_VOCAB.bySlug.get(s).label, category: TAG_VOCAB.bySlug.get(s).category, n: liveMembersOf(s).length })).sort((a, b) => b.n - a.n || (a.slug < b.slug ? -1 : 1));
   const cats = GROUP_PAGES.map((g) => ({ slug: g.slug, label: g.label, n: g.syms.length }));
   writePage(SCR.page({ total: reports.length, cats, themes }));
   fs.writeFileSync(path.join(OUT, 'data', 'screen.json'), JSON.stringify(SD.screenData(reports, { cats, themes, retired: TAG_VOCAB.retired, catOf: (s) => (categoryOfSym(s) || {}).slug })));
+  writePage(VS.page({ has: (s) => bySymbol.has(s), cats: Object.fromEntries(cats.map((c) => [c.slug, c.label])), list: HEAD_ASSETS.list }));
+  fs.writeFileSync(path.join(OUT, 'data', 'compare.json'), JSON.stringify(SD.compareData(reports, FINANCIALS)));
 }
 // รายการธีม — ในหน้าหมวดและหน้าธีมทั้งหมด · เรียงจากกลุ่มใหญ่ไปเล็ก
 const themeList = (slugs) => `    <ul class="tlist">\n${slugs.slice().sort((a, b) => (liveMembersOf(b).length - liveMembersOf(a).length) || (a < b ? -1 : 1))

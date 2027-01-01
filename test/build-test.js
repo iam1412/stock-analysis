@@ -965,6 +965,23 @@ console.log('\n' + '─'.repeat(50));
   ok((new Function(SCR.JS), !/const |let |=>|`/.test(SCR.JS)), 'screen: สคริปต์ไวยากรณ์ถูกและเป็น ES5');
 }
 
+// เทียบหุ้นตัวต่อตัว: อ่านที่อยู่หน้า คิดการเติบโต และไม่เอาค่าที่คำนวณไม่ได้มาแสดงเป็นตัวเลข
+{
+  const SD = require('../tools/screen-data.js'), VS = require('../tools/versus-page.js'), FIN = (ni, rev = [200, 180, 150, 120, 100]) => ({ fy: rev.map((v, i) => ({ end: `${2025 - i}-12-31`, rev: v, ni: ni[i] })) });
+  const read = new Function(`${SD.readCompare}\nreturn readCompare`)(), has = (s) => ['PTT', 'AOT', 'BRK-B', 'KO', 'V'].includes(s);
+  ok(JSON.stringify(read('?s=ptt.bk, brk.b,ZZ,PTT,AOT,KO,V', has)) === '{"ok":["PTT","BRK-B","AOT","KO"],"no":["ZZ"],"more":1}' && !read('?s=', has).ok.length && !read('', has).no.length, 'compare: อ่านชื่อจากที่อยู่หน้า ตัดซ้ำ ไม่เกิน 4 บอกชื่อที่ไม่พบ', JSON.stringify(read('?s=ptt.bk, brk.b,ZZ,PTT,AOT,KO,V', has)));
+  const g = (ni, rev) => SD.growth(FIN(ni, rev));
+  ok(g([20, 1, 1, 1, 10]).rev === 18.9 && g([20, 1, 1, 1, 10]).ni === 18.9 && g([-1, 1, 1, 1, 10]).ni === 'a' && g([5, 1, 1, 1, -10]).ni === 'b' && g([-5, 1, 1, 1, -10]).ni === 'c' && g([null, 1, 1, 1, 10]).ni === null, 'compare: เติบโตเฉลี่ยต่อปี ขาดทุนต้นหรือปลายไม่คิดเป็น %');
+  const gap = FIN([1, 1, 1, 1, 1]); gap.fy.splice(2, 1);
+  ok(SD.growth(gap).rev === null && SD.growth({ fy: FIN([1, 1, 1, 1, 1]).fy.slice(0, 3) }).rev === null && SD.growth(undefined).rev === null, 'compare: งบไม่ติดกันหรือน้อยกว่า 4 ปี = ไม่มีข้อมูล');
+  const row = (val) => SD.compareData([{ symbol: 'A', quote: { price: 10 }, val }], {}).A;
+  ok(row({ bvps: -1, de: -3, eps: 1, epsBasis: 'ifrs' }).slice(0, 2).join() === 'ifrs,neg' && row({ de: -3 })[6] === 'neg' && row({ bvps: 4 })[1] === 2.5 && row({ netDebt: 2e6, reportCurrency: 'EUR', currency: 'USD', fx: 1.5 })[7] === 3 && row({ netDebt: 2e6, reportCurrency: 'EUR', currency: 'USD' })[7] === null && row({}).slice(0, 9).every((x) => x == null || x === ''), 'compare: ทุนติดลบ แปลงสกุลเงินของหนี้ และไม่มีข้อมูล');
+  const pg = VS.page({ has: () => true, cats: { fin: 'เงิน' }, list: '/assets/x.json' }), code = VS.js({ cats: {}, list: '/x' });
+  ok((new Function(code), !/const |let |=>|`/.test(code)) && !/แนะนำ|น่าซื้อ|คะแนน|ผู้ชนะ/.test(pg.body) && VS.SETS.every(([, s]) => s.length > 1 && s.length < 5), 'compare: สคริปต์เป็น ES5 และไม่มีคำตัดสิน');
+  const fs = require('fs'), D = (f) => JSON.parse(fs.readFileSync(require('path').join(__dirname, '../dist/data', f), 'utf8')), C = D('compare.json');
+  ok(D('screen.json').rows.every((r) => (C[r[0]] || []).length === SD.CMP_COL.length), 'compare: ทุกหุ้นในตารางคัดกรองมีแถวเทียบ');
+}
+
 // รูปแชร์: ชื่อไฟล์ตามเนื้อหา และหน้าใหม่ที่ยังไม่มีรูปไม่ทำให้ build พัง
 {
   const SC = require('../tools/share-cards.js'), fs = require('fs'), path = require('path');

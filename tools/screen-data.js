@@ -1,10 +1,10 @@
 'use strict';
 /**
- * screen-data.js — ข้อมูลและกติกากรองของหน้าคัดกรองหุ้น (/all/screen)
+ * screen-data.js — ข้อมูลและกติกาของหน้าคัดกรองหุ้น (/all/screen) และหน้าเทียบหุ้น (/all/compare)
  *
  * ไฟล์ /data/screen.json: แถวละหนึ่งหุ้น ตัวเลขปัดเท่าที่แสดงบนหน้า ตัวกรองจึงตรงกับเลขที่ผู้อ่านเห็นเสมอ
  * ไม่มีค่า = null เสมอ ห้ามแทนด้วยศูนย์ · เหตุผลที่ไม่มีค่าอยู่ใน x: L ขาดทุน · O กำไรในรายงานไม่ตรงกับงบล่าสุด · D กำลังถูกซื้อกิจการ · T ทุนต่ำมาก (ค่า ROE ยังแสดง)
- * ★ readScreen, runScreen และ screenQuery ฝังลงหน้าเว็บด้วย String(fn) ต้องเป็น ES5 และไม่มีตัวแปรนอกฟังก์ชัน
+ * ★ readScreen, runScreen, screenQuery และ readCompare ฝังลงหน้าเว็บด้วย String(fn) ต้องเป็น ES5 และไม่มีตัวแปรนอกฟังก์ชัน
  */
 const SP = require('./site-pages.js');
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
@@ -82,4 +82,35 @@ function runScreen(rows, f) {
   return out;
 }
 
-module.exports = { COL, screenData, readScreen, screenQuery, runScreen };
+// ── หน้าเทียบหุ้น (/all/compare) ── /data/compare.json = { ชื่อย่อ: แถวตาม CMP_COL } ใช้คู่กับ screen.json
+const CMP_COL = ['basis', 'pbv', 'rev', 'ni', 'from', 'to', 'de', 'nd', 'fyEnd', 'cur'];
+/** โตเฉลี่ยต่อปีจากงบปีที่มี (สูงสุด 5 ปี อย่างน้อย 4 ปีติดกัน) · กำไรที่เริ่มหรือจบด้วยขาดทุนคิดเป็น % ไม่ได้ จึงคืนรหัส: a กลายเป็นขาดทุน · b พ้นขาดทุน · c ขาดทุนทั้งต้นและปลาย */
+function growth(fin) {
+  const fy = ((fin && fin.fy) || []).slice(0, 5), n = fy.length - 1, none = { rev: null, ni: null, from: null, to: fy[0] ? fy[0].end : null };
+  if (n < 3) return none;
+  for (let i = 0; i < n; i++) { const d = (Date.parse(fy[i].end) - Date.parse(fy[i + 1].end)) / 864e5; if (!(d > 330 && d < 400)) return none; }
+  const last = fy[0], old = fy[n], rate = (a, b) => at((Math.pow(a / b, 1 / n) - 1) * 100, 1), L = num(last.ni), O = num(old.ni);
+  return { rev: last.rev > 0 && old.rev > 0 ? rate(last.rev, old.rev) : null, ni: L == null || O == null ? null : L > 0 && O > 0 ? rate(L, O) : L <= 0 && O <= 0 ? 'c' : L <= 0 ? 'a' : 'b', from: old.end, to: last.end };
+}
+function compareData(reports, fin) {
+  return Object.fromEntries(reports.map((r) => {
+    const v = r.val || {}, g = growth(fin[r.symbol]), bv = num(v.bvps), q = (r.quote || {}).price;
+    const fx = v.reportCurrency && v.reportCurrency !== v.currency ? num(v.fx) : 1;   // งบคนละสกุลแต่ไม่มีอัตราแลก = แปลงไม่ได้
+    return [r.symbol, [num(v.eps) == null ? '' : v.epsBasis || '', bv == null ? null : bv <= 0 ? 'neg' : q > 0 ? at(q / bv, 2) : null, g.rev, g.ni, g.from, g.to, num(v.de) == null ? null : v.de < 0 ? 'neg' : at(v.de, 2),
+      num(v.netDebt) == null || !fx ? null : Math.round(v.netDebt * fx / 1e6), g.to, v.reportCurrency && v.reportCurrency !== v.currency ? v.reportCurrency : '']];
+  }));
+}
+
+/** ?s=PTT,AOT → { ok ชื่อที่มีรายงาน ไม่เกิน 4, no ชื่อที่ไม่พบ, more จำนวนที่เกิน } */
+function readCompare(search, has) {
+  var out = { ok: [], no: [], more: 0 }, seen = {};
+  (new URLSearchParams(search || '').get('s') || '').split(',').slice(0, 30).forEach(function (x) {
+    var s = x.trim().toUpperCase().slice(0, 12); if (!s) return;
+    if (!has(s)) s = s.replace(/\.BK$/, '').replace(/[.\s\/]/g, '-');
+    if (seen['$' + s]) return; seen['$' + s] = 1;
+    if (!has(s)) out.no.push(s); else if (out.ok.length < 4) out.ok.push(s); else out.more++;
+  });
+  return out;
+}
+
+module.exports = { CMP_COL, growth, compareData, readCompare, COL, screenData, readScreen, screenQuery, runScreen };
