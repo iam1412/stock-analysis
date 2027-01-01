@@ -169,14 +169,15 @@ function themeCards(xs) {
 // ── ท้ายรายงาน: เทียบกับหุ้นธีมเดียวกัน (การ์ดสรุปบนสุดอยู่ใน report-qa.js) ─────────────────────
 // ตัวเลขทุกตัวมาจากข้อมูลชุดเดียวกับรายงานและการ์ด (metrics/quote) ไม่มีเลขที่พิมพ์เอง ⇒ ราคาอัปเดตเมื่อไรก็ขยับตาม
 const peerVal = (x, k) => { const v = num((x.metrics || {})[k]); return v == null && k === 'roe' ? num(x.roeFin) : k === 'pe' && v <= 0 ? null : v; };
-const THIN = 'ทุนต่ำมาก';
+const THIN = 'ทุนต่ำมาก', ODD = 'กำไรสูงผิดปกติ';
 /** ข้อสังเกตจากงบ (แถวของ financials.json) ที่ใช้กับตารางเทียบ อันดับ และธีม — in-memory ไม่ลง metrics เพราะการ์ดต้องตรง stock-meta
- *  roeFin = ROE 12 เดือนจากงบ · roeThin = ทุนต่ำกว่า 5% ของรายได้ จน ROE สูงเกินจริง (HPQ 2,680%) — ตัดสินจากขนาดทุน ใช้กับ ROE ทุกแหล่ง */
+ *  roeFin = ROE 12 เดือนจากงบ · roeThin = ทุนต่ำกว่า 5% ของรายได้ จน ROE สูงเกินจริง (HPQ 2,680%) — ตัดสินจากขนาดทุน ใช้กับ ROE ทุกแหล่ง *  profitOdd = กำไร 12 เดือนเกิน 2 เท่าของค่าเฉลี่ยงบปี (สูงสุด 5 ปี) หรือค่าเฉลี่ยติดลบ — P/E ต่ำ ROE สูง และ MOS อาจมาจากกำไรครั้งเดียวหรือช่วงขาขึ้นของรอบธุรกิจ */
 function finMarks(fin) {
   const t = fin && (fin.ttm || (fin.fy || [])[0]);
-  if (!t) return { roeFin: null, roeThin: false };
+  if (!t) return { roeFin: null, roeThin: false, profitOdd: false };
+  const past = (fin.fy || []).slice(0, 5).map((y) => num(y.ni)).filter((v) => v != null), avg = past.reduce((a, b) => a + b, 0) / past.length;
   const roe = num(t.roe), equity = roe && num(t.ni) != null ? t.ni / (roe / 100) : null;
-  return { roeFin: roe, roeThin: equity != null && Math.abs(roe) >= 50 && (t.rev > 0 ? equity / t.rev < 0.05 : Math.abs(roe) > 100) };
+  return { roeFin: roe, roeThin: equity != null && Math.abs(roe) >= 50 && (t.rev > 0 ? equity / t.rev < 0.05 : Math.abs(roe) > 100), profitOdd: past.length >= 3 && t.ni > 0 && (avg <= 0 || t.ni / avg > 2) };
 }
 const PEER_COLS = [['pe', 'P/E', r2], ['dividendYield', 'ปันผล', pct], ['roe', 'ROE', (v) => pct(Math.round(v * 10) / 10)], ['mos', 'MOS', pct]];
 function peerTable(r, peers) {
@@ -242,6 +243,10 @@ function growthOf(fin) {
   for (let i = 0; i < n; i++) { const d = (Date.parse(fy[i].end) - Date.parse(fy[i + 1].end)) / 864e5; if (!(d > 330 && d < 400)) return null; }
   return Math.round((Math.pow(last.rev / old.rev, 1 / n) - 1) * 1000) / 10;
 }
+// อันดับที่กำไรปีเดียวพาขึ้นมาได้ → ติดป้ายในแถวและไม่ให้ป้าย "ติดอันดับ" ในหน้ารายงาน แต่ยังอยู่ในรายชื่อ
+const ODD_RANKS = new Set(['low-pe', 'undervalued', 'high-roe', 'value-high-roe']);
+const isOdd = (p, r) => !!r.profitOdd && ODD_RANKS.has(p.key);
+const ranksOf = (pages, r) => pages.map((p) => ({ href: p.href, label: p.label, at: p.items.indexOf(r) + 1, p })).filter((x) => x.at && !isOdd(x.p, r)).map(({ p, ...x }) => x);
 const rankVal = (r, k) => (k === 'growth' ? num(r.growth) : k === 'roe' ? peerVal(r, 'roe') : num((r.metrics || {})[k]));
 function rankPages(reports) {
   const out = [];
@@ -262,9 +267,9 @@ function rankTable(p) {
   return `<div class="rwrap rk"><table class="rtab"><thead><tr>${th('หุ้น', '')}<th class="num" aria-sort="${dir}">${NAME[p.metric]}</th>${cols.map((k) => th(NAME[k])).join('')}${th('ราคา')}${th('มูลค่าเหมาะสม')}</tr></thead><tbody>\n` +
     p.items.map((r, i) => {
       const m = r.metrics, q = r.quote || {}, v = vals[i], M = (x) => esc(money(x, q.currency));
-      return `<tr><td><a href="${symHref(r.symbol)}"><b>${esc(r.symbol)}</b><span>${esc(plainName(r))}</span></a></td><td class="num key" data-l="${NAME[p.metric]}"><b>${(F[p.metric] || pct)(v)}</b><i style="width:${Math.max(4, Math.round((v / top) * 100))}%"></i></td>` +
+      return `<tr><td><a href="${symHref(r.symbol)}"><b>${esc(r.symbol)}</b><span>${esc(plainName(r))}</span>${isOdd(p, r) ? `<em class="odd">${ODD}</em>` : ''}</a></td><td class="num key" data-l="${NAME[p.metric]}"><b>${(F[p.metric] || pct)(v)}</b><i style="width:${Math.max(4, Math.round((v / top) * 100))}%"></i></td>` +
         cols.map((k) => td(k, k === 'roe' ? rankVal(r, k) : num(m[k]), k === 'roe' && r.roeThin ? (x) => `${pct(x)} <small>${THIN}</small>` : F[k] || pct)).join('') + td('ราคา', num(q.price), M) + td('มูลค่า', num(q.fairValue), M) + '</tr>';
-    }).join('\n') + '\n</tbody></table></div>';
+    }).join('\n') + '\n</tbody></table></div>' + (p.items.some((r) => isOdd(p, r)) ? `\n    <p class="oddn"><b>${ODD}</b> หมายถึงกำไร 12 เดือนล่าสุดเกิน 2 เท่าของค่าเฉลี่ยงบปีย้อนหลัง หรือค่าเฉลี่ยนั้นติดลบ อาจมาจากรายการครั้งเดียวหรือกำไรช่วงขาขึ้น ควรดูกำไรหลายปีก่อนใช้ตัวเลขนี้</p>` : '');
 }
 // แถบเลือกตลาดและแบบของอันดับ อยู่เหนือรายชื่อ
 function rankNav(p, pages) {
@@ -279,7 +284,7 @@ function rankTop(p) {
   const [label, f] = RANK_LABEL[p.metric], rest = ['mos', 'pe', 'dividendYield'].filter((k) => k !== p.metric).slice(0, 2), SUB = { mos: 'MOS', pe: 'P/E', dividendYield: 'ปันผล' };
   return `<ol class="rtop" aria-label="3 ตัวแรกของรายชื่อ">${p.items.slice(0, 3).map((r, i) => {
     const q = r.quote || {}, sub = [['ราคา', num(q.price) == null ? '—' : esc(money(q.price, q.currency))], ...rest.map((k) => { const v = num(r.metrics[k]); return [SUB[k], v == null || (k === 'pe' && v <= 0) ? '—' : k === 'pe' ? r2(v) : pct(v)]; })];
-    return `<li><a href="${symHref(r.symbol)}"><span class="rth"><i>${i + 1}</i><span><b>${esc(r.symbol)}</b>${esc(plainName(r))}</span></span><span class="rtv"><b>${f(rankVal(r, p.metric))}</b>${label}</span><span class="rts">${sub.map(([l, v]) => `<span>${l}<b>${v}</b></span>`).join('')}</span></a></li>`;
+    return `<li><a href="${symHref(r.symbol)}"><span class="rth"><i>${i + 1}</i><span><b>${esc(r.symbol)}</b>${esc(plainName(r))}${isOdd(p, r) ? `<em class="odd">${ODD}</em>` : ''}</span></span><span class="rtv"><b>${f(rankVal(r, p.metric))}</b>${label}</span><span class="rts">${sub.map(([l, v]) => `<span>${l}<b>${v}</b></span>`).join('')}</span></a></li>`;
   }).join('')}</ol>`;
 }
 
@@ -736,6 +741,7 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   .rtab th[aria-sort=ascending] button::after{content:" ▲";font-size:10px}
   .jump[hidden]{display:none}
   .rwrap{margin-top:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow-x:auto}
+  .odd{display:block;width:max-content;margin-top:3px;padding:1px 8px;border-radius:99px;background:#fff1d6;color:#8a3d05;font-style:normal;font-size:12.5px;font-weight:600;line-height:1.5}.oddn{margin:10px 6px 0;font-size:14px;line-height:1.7;color:var(--muted)}
   .rtab{width:100%;border-collapse:collapse;font-size:14px}
   .rtab th,.rtab td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line)}
   .rtab th{font-size:12.5px;color:var(--muted);white-space:nowrap}
@@ -774,4 +780,4 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   @media(max-width:480px){.doc{padding:6px 20px 20px}}
 `;
 
-module.exports = { peerVal, finMarks, THIN, rankNav, plainName, pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, rankPages, rankTable, rankTop, themeCards, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };
+module.exports = { ranksOf, peerVal, finMarks, THIN, rankNav, plainName, pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, rankPages, rankTable, rankTop, themeCards, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };

@@ -645,6 +645,12 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(/117\.4%<\/td>/.test(pt) && /2679\.6%<small>ทุนต่ำมาก<\/small>/.test(pt), 'peerTable: ใช้กติกาเดียวกันทั้ง ROE ของรายงานและ ROE จากงบ');
   { const many = [1, 2, 3, 4, 5, 6, 7].map((i) => mk('R' + i, 'R' + i, { market: 'US', roe: i === 7 ? 2679 : i * 10 })); many[6].roeThin = true;
     ok(S.rankPages(many).find((p) => p.key === 'high-roe').items.map((r) => r.symbol).join() === 'R6,R5,R4,R3,R2,R1', 'rankPages: ROE สูงไม่นำด้วยบริษัทที่ทุนเกือบหมด'); }
+  // กำไรผิดปกติ: อยู่ในรายชื่อ มีป้าย แต่ไม่ได้ป้าย "ติดอันดับ"
+  { const fin = (ttm, ...ys) => S.finMarks({ ttm: { rev: 100, ni: ttm, roe: 10 }, fy: ys.map((ni) => ({ ni })) }).profitOdd;
+    ok(fin(21, 10, 10, 10, 10, 10) && !fin(20, 10, 10, 10, 10, 10) && fin(5, 5, -9, -9) && !fin(-5, -9, -9, -9) && !fin(50, 10, 10), 'finMarks: กำไรเกิน 2 เท่าของค่าเฉลี่ย หรือค่าเฉลี่ยติดลบ');
+    const xs = rs.map((r) => ({ ...r, profitOdd: r.symbol === 'T2' })), ps = S.rankPages(xs), low = ps.find((p) => p.key === 'low-pe'), dv = ps.find((p) => p.key === 'dividend'), t2 = xs[1];
+    ok(low.items[0] === t2 && /T2 Co<\/span><em class="odd">กำไรสูงผิดปกติ<\/em>/.test(S.rankTable(low)) && (S.rankTable(low).match(/class="odd"/g) || []).length === 1 && /class="odd"/.test(S.rankTop(low)) && !/odd/.test(S.rankTable(dv)), 'rankTable: ป้ายกำไรสูงผิดปกติเฉพาะแถวและอันดับที่เกี่ยว');
+    ok(S.ranksOf(ps, t2).map((x) => x.label).join() === 'หุ้นไทยปันผลสูง' && S.ranksOf(ps, xs[2]).length === 3, 'ranksOf: กำไรผิดปกติไม่ได้ป้ายติดอันดับจาก P/E และ MOS'); }
   const th = { label: 'ธีม', href: '/tag/x', members: rs };
   ok(/สูงกว่าค่ากลาง.*ที่ 4 เท่า \(5 ตัว/.test(S.peerLine(a, th)) && S.peerLine(rs[1], { ...th, members: rs.slice(0, 4) }) === '', 'peerLine: ไม่นับตัวเอง/ตัวขาดทุน น้อยกว่า 3 ตัวไม่สรุป');
   const rel = b.injectRelatedStocks('<html><head></head><body><footer>x</footer></body></html>', [{ ...rs[1], tags: ['x'] }, { ...rs[2], tags: [] }], { href: '/all/th', label: 'ไทย' }, { self: { ...a, tags: ['x'] }, theme: th });

@@ -880,7 +880,7 @@ const LISTS = [
 const related = SL.relatedStocks(reports.map((r) => ({ symbol: r.symbol, market: (r.metrics && r.metrics.market) || null, tags: r.tags })));
 const mainThemeOf = (r) => { const e = TAG_VOCAB.bySlug.get((TAG_DATA.tags[r.symbol] || [])[0]); return e ? { label: e.label, href: '/tag/' + e.slug, members: liveMembersOf(e.slug).map((s) => bySymbol.get(s)) } : null; };
 const RANK_PAGES = SP.rankPages(reports);
-const ranksOf = (r) => RANK_PAGES.map((p) => ({ href: p.href, label: p.label, at: p.items.indexOf(r) + 1 })).filter((x) => x.at);
+const ranksOf = (r) => SP.ranksOf(RANK_PAGES, r);
 // แท็กที่รายงานน้อย (หน้าบาง) ยังเปิดดูได้ แต่ไม่ชวน Google เก็บ — ครบ TAG_INDEX_MIN เมื่อไรกลับเข้า sitemap เอง
 const tagIndexable = (s) => liveMembersOf(s).length >= SP.TAG_INDEX_MIN;
 // หมวด = หุ้นที่ธีมแรกอยู่ในหมวดนั้น (หุ้นหนึ่งตัวอยู่หมวดเดียว) · หมวดปัจจัยขับเคลื่อนไม่มีหุ้นตรง ๆ จึงไม่มีหน้าของตัวเอง
