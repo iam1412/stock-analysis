@@ -21,7 +21,7 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { toYahoo, transformChart, OHLC_CACHE_TTL } from './ohlc.js';
-import { ListStore, handleList, nameOf } from './lists.js';
+import { ListStore, handleList, handlePass, nameOf } from './lists.js';
 import { histTicker, histUrl, transformHist, HIST_CACHE_TTL } from './hist.js';
 
 const SYM_RE = /^[A-Z0-9.\-]{1,10}$/;
@@ -219,7 +219,14 @@ export class Lists extends DurableObject {
   write(base, s, x) { return this.list.write(base, s, x); }
   wipe() { return this.list.wipe(); }
   take(ip) { return this.list.take(ip); }
-  alarm() { return this.list.alarm(); }
+  alive() { return this.list.alive(); }
+  passes() { return this.list.passes(); }
+  addPass(id, k) { return this.list.addPass(id, k); }
+  dropPass(id) { return this.list.dropPass(id); }
+  setPass(w, l) { return this.list.setPass(w, l); }
+  getPass() { return this.list.getPass(); }
+  endPass() { return this.list.endPass(); }
+  alarm() { return this.list.alarm((l) => this.env.LISTS.get(this.env.LISTS.idFromName(l)).alive()); }
 }
 
 export default {
@@ -317,11 +324,13 @@ export default {
     }
 
     // /api/list — รายชื่อหุ้นของผู้ใช้ ซิงก์ด้วยรหัส (header x-list-token · ห้ามรับรหัสทาง URL)
-    if (p === '/api/list') {
-      const key = request.headers.get('CF-Connecting-IP') || 'anon';
+    // /api/pass — รหัส sync ที่ล็อกด้วย Passkey (_template/my-pass.js)
+    if (p === '/api/list' || p === '/api/pass') {
+      const key = request.headers.get('CF-Connecting-IP') || 'anon', at = (name) => env.LISTS.get(env.LISTS.idFromName(name));
       try {
+        if (p === '/api/pass') return await handlePass(request, { json, at, trusted: countable(request, url), limit: async () => (await env.LIST_LIMITER.limit({ key })).success });
         return await handleList(request, {
-          json, trusted: countable(request, url),
+          json, at, trusted: countable(request, url),
           open: async (code) => env.LISTS.get(env.LISTS.idFromName(await nameOf(code))),
           limit: async () => (await env.LIST_LIMITER.limit({ key })).success,
           takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key),

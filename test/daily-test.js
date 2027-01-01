@@ -48,6 +48,24 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok((await api('DELETE', a.code)).ok && (await api('GET', a.code)).status === 404, 'ลบแล้วหาย');
   { const s = mem(), G = new L.ListStore(s); await G.create(['A']); await G.wipe(); ok(s.m.size === 0 && s.m.alarm === null, 'ลบแล้วไม่เหลืออะไรในที่เก็บ'); }
   ok((await api('POST', a.code, { s: [] }, { takeNew: async () => 'ip_daily' })).status === 429, 'แนบรหัสเก่ามาไม่ข้ามด่าน IP');
+  // ── Passkey: เก็บแค่ก้อนที่ล็อกแล้ว ผูกกับรายการที่มีจริง ถอดหรือลบรายการแล้วใช้ไม่ได้ ──
+  { let u = 1e12; const objs = new Map(), at = (k) => { if (!objs.has(k)) { const s = mem(), o = new L.ListStore(s, () => u); o.raw = s; objs.set(k, o); } return objs.get(k); }, D = { ...deps, at, open: async (k) => at(await L.nameOf(k)) };
+    const ps = async (m, h, body, d = {}) => { const r = await L.handlePass(new Request('https://x/api/pass', { method: m, headers: h, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }), { ...D, ...d }); return { status: r.status, ...(await r.json()) }; };
+    const li = (m, k, b) => api(m, k, b, D), k = (await li('POST', null, { s: ['PTT'] })).code, T = (c) => c.repeat(64), w = 'A'.repeat(59) + '=', own = { 'x-list-token': k };
+    ok((await ps('PUT', { ...own, 'x-pass-token': T('a') }, { w, k: 'iphone' })).ok && (await ps('GET', { 'x-pass-token': T('a') })).w === w, 'ผูกแล้วเปิดได้');
+    const p = (await ps('GET', own)).p; ok(p.length === 1 && p[0].k === 'iphone' && /^\d{4}-\d\d-\d\d$/.test(p[0].d) && p[0].id === await L.passName(T('a')) && p[0].id !== T('a'), 'รายชื่อ Passkey ไม่มีค่าที่ใช้เปิด');
+    ok(!JSON.stringify([...objs].map(([n, o]) => [n, [...o.raw.m]])).match(new RegExp(k + '|' + T('a'))), 'ที่เก็บไม่มีรหัสและค่าจาก Passkey ตรง ๆ');
+    ok((await ps('PUT', { 'x-list-token': '0'.repeat(16), 'x-pass-token': T('b') }, { w, k: 'mac' })).status === 404 && (await ps('GET', { 'x-pass-token': T('b') })).status === 404 && at(await L.passName(T('b'))).raw.m.size === 0, 'รหัสที่ไม่มีผูกไม่ได้และไม่เขียนอะไร');
+    for (const [h, b] of [[own, { w, k: 'mac' }], [{ ...own, 'x-pass-token': 'zz' }, { w, k: 'mac' }], [{ ...own, 'x-pass-token': T('c') }, { w: '<b>', k: 'mac' }], [{ ...own, 'x-pass-token': T('c') }, { w, k: 'x' }], [{ ...own, 'x-pass-token': T('c') }, '{'], [{ ...own, 'x-pass-token': T('c') }, 'null']]) ok((await ps('PUT', h, b)).status === 400, 'คำขอ Passkey ผิดรูป');
+    ok((await ps('PUT', { ...own, 'x-pass-token': T('c') }, 'x'.repeat(500))).status === 413 && (await ps('POST', own, '{}')).status === 405 && (await ps('GET', own, undefined, { trusted: false })).status === 403 && (await ps('GET', own, undefined, { limit: async () => false })).status === 429 && (await ps('GET', {})).status === 400, 'ด่านหน้าของ Passkey');
+    for (let i = 1; i < L.MAX_PASS; i++) ok((await ps('PUT', { ...own, 'x-pass-token': T('a').slice(1) + i }, { w, k: 'mac' })).ok, 'เพิ่มได้ถึงเพดาน');
+    ok((await ps('PUT', { ...own, 'x-pass-token': T('d') }, { w, k: 'mac' })).status === 409, 'เกินเพดาน');
+    ok((await li('PUT', k, { base: 1, s: ['PTT', 'ANT'] })).rev === 2 && (await ps('GET', own)).p.length === L.MAX_PASS, 'แก้รายการแล้ว Passkey ยังอยู่');
+    ok((await ps('DELETE', own, { id: p[0].id })).ok && (await ps('GET', { 'x-pass-token': T('a') })).status === 404 && (await ps('GET', own)).p.length === L.MAX_PASS - 1 && (await ps('DELETE', own, { id: p[0].id })).status === 404, 'ถอดแล้วใช้ไม่ได้');
+    const other = (await li('POST', null, { s: [] })).code, t1 = T('a').slice(1) + 1; ok((await ps('DELETE', { 'x-list-token': other }, { id: await L.passName(t1) })).status === 404 && (await ps('GET', { 'x-pass-token': t1 })).w === w, 'ถอดของรายการอื่นไม่ได้');
+    const o1 = at(await L.passName(t1)), alive = (l) => at(l).alive(); u += L.PASS_MS; await o1.alarm(alive); ok(o1.raw.m.size === 1 && o1.raw.m.alarm === u + L.PASS_MS, 'รายการยังอยู่ ก้อนอยู่ต่อ');
+    await li('DELETE', k); ok([...objs.values()].reduce((a, o) => a + o.raw.m.size, 0) === 1, 'ลบรายการแล้วก้อนของ Passkey หายหมด');
+    ok((await ps('PUT', { 'x-list-token': other, 'x-pass-token': T('e') }, { w, k: 'other' })).ok, 'ผูกรายการที่สอง'); const o2 = at(await L.passName(T('e'))); await at(await L.nameOf(other)).raw.deleteAll(); await o2.alarm(alive); ok(o2.raw.m.size === 0, 'รายการหมดอายุ ก้อนถูกลบตาม'); }
   // ── /api/views: query string ต้องไม่ข้าม edge cache ──
   { const src = fs.readFileSync(path.join(__dirname, '../src/worker.js'), 'utf8')
       .replace(/^import \{ DurableObject \} from 'cloudflare:workers';/m, 'class DurableObject {}')
@@ -194,6 +212,7 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   const used = [...all.matchAll(/(?:local|session)Storage\.setItem\(\s*([^,]+),/g)].map((m) => m[1].trim()), names = { K: 'my:v1', XK: 'my:x1', SK: 'my:seen1', 'GM.KEY': 'my:v1', lk: 'vote:', vk: 'vc:', "'idxview'": 'idxview' };
   ok(used.length >= 4 && used.every((k) => PV.KEYS[names[k]]) && Object.values(PV.KEYS).every(([t]) => pv.includes(t)), `ที่เก็บในเบราว์เซอร์ที่ยังไม่อยู่ในนโยบาย: ${used.filter((k) => !PV.KEYS[names[k]])}`);
   ok(L.KEEP_MS === 365 * day && /12 เดือน/.test(pv), 'อายุรายการตรงกับนโยบาย'); ok(/หนึ่ง IP สร้างได้วันละหนึ่งรหัส/.test(pv), 'การเก็บร่องรอย IP อยู่ในนโยบาย'); ok(/ไม่เกิน 30 วันตามนโยบายของ Cloudflare/.test(pv), 'ประวัติ 30 วันของ Cloudflare อยู่ในนโยบาย');
+  { n++; new vm.Script(DP.PASS_LIB); ok(/รหัส sync และ Passkey/.test(pv) && /ล็อกไว้ในเบราว์เซอร์ก่อนส่ง/.test(pv) && /ส่งรหัส sync มาที่เซิร์ฟเวอร์/.test(pv), 'Passkey อยู่ในนโยบาย'); }
   { n++; new vm.Script(DP.PLUS); ok(DP.saveScript('A', { name: '</script><b>' }).split('</script>').length === 2, 'ชื่อบริษัทปิดสคริปต์ไม่ได้'); ok(/เข้ารหัสส่วนนี้ด้วยรหัส sync ก่อนส่ง/.test(pv), 'การเข้ารหัสอยู่ในนโยบาย'); }
   ok(/เว้นแต่คุณกด "เก็บแผนนี้" และใช้รหัส sync/.test(pv) && /ชื่อชุด และแผนจากเครื่องมือการเงิน ถูกเข้ารหัส/.test(DP.myPage().body), 'แผนที่ซิงก์ขึ้นเซิร์ฟเวอร์ต้องบอกทั้งในนโยบายและหน้าหุ้นของฉัน');
   console.log(`✅ daily-test ผ่าน ${n} ข้อ`);

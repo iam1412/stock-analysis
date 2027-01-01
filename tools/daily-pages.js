@@ -23,6 +23,8 @@ const PLUS_FILE = `assets/my-plus-${require('crypto').createHash('sha256').updat
 const KIT = LIB + '\n' + PLUS, KIT_FILE = `assets/my-kit-${require('crypto').createHash('sha256').update(KIT).digest('hex').slice(0, 8)}.js`;
 const PORT_LIB = fs.readFileSync(path.join(__dirname, '..', '_template', 'my-port.js'), 'utf8').replace(/^\s*\/\/.*\n/gm, '').replace(/\n\s+/g, '\n').trim() + '\n';
 const PORT_FILE = `assets/my-port-${require('crypto').createHash('sha256').update(PORT_LIB).digest('hex').slice(0, 8)}.js`;
+const PASS_LIB = fs.readFileSync(path.join(__dirname, '..', '_template', 'my-pass.js'), 'utf8').replace(/^\s*\/\/.*\n/gm, '').replace(/\n\s+/g, '\n').trim() + '\n';
+const PASS_FILE = `assets/my-pass-${require('crypto').createHash('sha256').update(PASS_LIB).digest('hex').slice(0, 8)}.js`;
 const SOON = 14, MOVERS = 8, FRESH = 12;
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
 
@@ -104,28 +106,29 @@ ${TODAY_JS}</script>`,
 
 // คำอธิบายรหัส sync: ขั้นตอน · เทียบสองแบบ (ข้อดี, ข้อควรระวัง) · เรื่องที่ควรรู้ — ข้อเท็จจริงต้องตรงกับ tools/privacy-page.js
 const SYNC_STEPS = [
-  ['sync-key', 'สร้างรหัส', 'กดปุ่มครั้งเดียว ได้รหัส 16 ตัว'],
-  ['sync-note', 'จดเก็บไว้', 'จดไว้นอกเบราว์เซอร์ ถ้าหายเรากู้ให้ไม่ได้'],
-  ['sync-devices', 'ใส่ในเครื่องอื่น', 'ใช้รหัสเดียวกัน รายการจะตรงกันทุกเครื่อง'],
+  ['sync-key', 'สร้างด้วย Passkey', 'สแกนหน้า นิ้ว หรือใส่รหัสเครื่อง ไม่ต้องสมัครหรือจำรหัส'],
+  ['sync-note', 'เก็บรหัส sync ไว้สำรอง', 'ใช้เข้าได้ถ้าเปลี่ยนค่ายมือถือหรือลบ Passkey ไปแล้ว'],
+  ['sync-devices', 'เปิดในเครื่องอื่น', 'เข้าด้วย Passkey หรือใส่รหัส sync รายการจะตรงกัน'],
 ];
 const SYNC_COMPARE = [
-  ['sync-local', 'ไม่ใช้รหัส', 'เก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น',
+  ['sync-local', 'ไม่ซิงก์', 'เก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น',
     ['เว็บไม่ได้รับข้อมูลรายการของคุณ', 'เริ่มใช้ได้ทันที'],
     ['ล้างข้อมูลเบราว์เซอร์แล้วรายการจะหาย', 'Safari บน iPhone, iPad และ Mac อาจลบรายการเอง ถ้าไม่ได้เข้าเว็บนานเกิน 7 วัน']],
-  ['sync-cloud', 'ใช้รหัส sync', 'เก็บในเครื่องนี้ และบนเซิร์ฟเวอร์ของเว็บ',
-    ['เปิดรายการเดียวกันได้หลายเครื่อง', 'กู้รายการกลับมาได้ด้วยรหัส ถึงใช้เครื่องเดียว', 'พอร์ต รายการซื้อขาย ราคาที่รอ โน้ต ชื่อชุด และแผนจากเครื่องมือการเงิน ถูกเข้ารหัสด้วยรหัสของคุณก่อนส่ง เปิดอ่านจากที่เก็บข้อมูลของเว็บไม่ได้', 'นอกนั้นเว็บเก็บแค่รายชื่อหุ้น เลขรุ่นของรายการ และเวลาที่ใช้ล่าสุด ไม่เก็บชื่อ อีเมล หรือเลข IP ไว้กับรายการ'],
-    ['ต้องเก็บรหัสเอง']],
+  ['sync-cloud', 'ซิงก์ด้วย Passkey หรือรหัส', 'เก็บในเครื่องนี้ และบนเซิร์ฟเวอร์ของเว็บ',
+    ['เปิดรายการเดียวกันได้หลายเครื่อง', 'เข้าด้วย Passkey หรือรหัส sync ก็ได้ ไม่ต้องบอกชื่อหรืออีเมล', 'กู้รายการกลับมาได้ ถึงใช้เครื่องเดียว', 'พอร์ต รายการซื้อขาย ราคาที่รอ โน้ต ชื่อชุด และแผนจากเครื่องมือการเงิน ถูกเข้ารหัสด้วยรหัสของคุณก่อนส่ง เปิดอ่านจากที่เก็บข้อมูลของเว็บไม่ได้', 'นอกนั้นเว็บเก็บแค่รายชื่อหุ้น เลขรุ่นของรายการ เวลาที่ใช้ล่าสุด และชนิดเครื่องกับวันที่เพิ่ม Passkey ไม่เก็บชื่อ อีเมล หรือเลข IP ไว้กับรายการ'],
+    ['ต้องเก็บรหัส sync ไว้เป็นกุญแจสำรอง ถ้าหายทั้งรหัสและ Passkey เรากู้ให้ไม่ได้']],
 ];
 const SYNC_KNOW = [
-  ['sync-key', 'รหัสเหมือนกุญแจบ้าน', 'ใครมีรหัสจะเห็น แก้ และลบรายการได้ อย่าโพสต์หรือส่งให้คนอื่น'],
+  ['sync-key', 'รหัส sync เหมือนกุญแจบ้าน', 'ใครมีรหัสจะเห็น แก้ และลบรายการได้ อย่าโพสต์หรือส่งให้คนอื่น'],
+  ['sync-local', 'Passkey ไม่ได้บอกว่าคุณเป็นใคร', 'ใบหน้าและลายนิ้วมือไม่ออกจากเครื่อง เว็บรู้แค่ว่าเป็นกุญแจดอกเดิม และใช้กับเว็บอื่นหรือเว็บปลอมไม่ได้'],
   ['sync-clock', 'ไม่ใช้ 12 เดือนจะลบเอง', 'นับจากครั้งสุดท้ายที่รายการถูกเปิดหรือแก้'],
-  ['step-check', 'ลบเองได้ทุกเมื่อ', 'รหัสจะใช้ไม่ได้ทันทีและกู้คืนไม่ได้ ส่วน Cloudflare ผู้ให้บริการที่เก็บข้อมูล เก็บประวัติไว้อัตโนมัติไม่เกิน 30 วัน ซึ่งเราปิดไม่ได้'],
+  ['step-check', 'ลบเองได้ทุกเมื่อ', 'รหัสและ Passkey จะใช้ไม่ได้ทันทีและกู้คืนไม่ได้ ส่วน Cloudflare ผู้ให้บริการที่เก็บข้อมูล เก็บประวัติไว้อัตโนมัติไม่เกิน 30 วัน ซึ่งเราปิดไม่ได้'],
 ];
 
 function myPage() {
   return {
     ...MY, ...ART.headIcon('site', 'my'), style: CSS, h1: MY.label, title: 'หุ้นของฉัน ดูพอร์ต ราคา มูลค่า และ MOS ในหน้าเดียว', type: 'WebPage',
-    desc: 'บันทึกหุ้นที่สนใจโดยไม่ต้องสมัครสมาชิก ดูกำไรขาดทุนของพอร์ต ตั้งราคาที่รอ จดโน้ต และดูว่าตั้งแต่ครั้งก่อนมีอะไรเปลี่ยน ใช้รหัส sync เปิดรายการเดียวกันได้หลายเครื่อง',
+    desc: 'บันทึกหุ้นที่สนใจโดยไม่ต้องสมัครสมาชิก ดูกำไรขาดทุนของพอร์ต ตั้งราคาที่รอ จดโน้ต และดูว่าตั้งแต่ครั้งก่อนมีอะไรเปลี่ยน ใช้ Passkey หรือรหัส sync เปิดรายการเดียวกันได้หลายเครื่อง',
     lead: 'เก็บหุ้นที่สนใจ ดูกำไรขาดทุนของพอร์ต ตั้งราคาที่รอ และจดโน้ตได้ โดยไม่ต้องสมัครสมาชิก',
     body: `    <noscript><p class="rnote">หน้านี้ต้องเปิด JavaScript เพราะรายชื่อหุ้นเก็บอยู่ในเบราว์เซอร์ของคุณ</p></noscript>
     <div class="lfind madd"><label for="mq">เพิ่มหุ้น</label><input id="mq" type="search" autocomplete="off" placeholder="ชื่อย่อหรือชื่อบริษัท เช่น PTT, NVDA" aria-controls="mhit"><div id="mhit" class="mhit"></div></div>
@@ -146,6 +149,7 @@ function myPage() {
     <section class="gsec" id="read"><h2>อ่านตารางนี้อย่างไร</h2><div class="mcard"><p>ราคาเป็นราคาปิดล่าสุด ไม่ใช่ราคาระหว่างวัน <a href="/info/mos">MOS</a> เป็นบวกแปลว่าราคาต่ำกว่ามูลค่าเหมาะสมในรายงาน กดชื่อหุ้นเพื่ออ่านเหตุผล ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p></div></section>
     <script src="/${PLUS_FILE}"></script>
     <script src="/${PORT_FILE}"></script>
+    <script src="/${PASS_FILE}"></script>
     <script>${LIB}
 ${STAR_JS}
 ${MY_JS}</script>`,
@@ -223,20 +227,30 @@ h+='<div class="mtw"><table class="mtab msort"><thead><tr>'+C.map(function(c,i){
 return'<tr><td>'+(x[2]?'<a href="/'+encodeURIComponent(x[0])+'">'+nm+'</a>':nm)+extra(x)+'</td>'+g('ราคา',mn(x[3],x[2]))+g('เปลี่ยน',x[4]==null?'—':'<span class="'+cl(x[4])+'">'+sg(x[4],2)+'</span>')+g('มูลค่า',mn(x[5],x[2]))+g('MOS',x[6]==null?'—':'<span class="'+cl(x[6])+'">'+sg(x[6],1)+'</span>')+g('P/E',x[7]==null?'—':x[7].toFixed(1))+g('ปันผล',x[8]==null?'—':x[8].toFixed(2)+'%')+g('งบถัดไป',x[9]&&x[9]>=t?day(x[9])+(x[10]?' (คาดการณ์)':''):'—')+'<td class="mst"><button type="button" class="mstar" data-del="'+E(x[0])+'" aria-label="เอา '+E(x[0])+' ออก">×</button></td></tr>'}).join('')+'</tbody></table></div><p class="rnote">ราคาปิด '+[['TH','หุ้นไทย'],['US','หุ้นสหรัฐ']].filter(function(k){return D.d[k[0]]}).map(function(k){return k[1]+' '+day(D.d[k[0]])}).join(' · ')+' วันประกาศงบมาจากปฏิทินของ Yahoo Finance และ TradingView (คาดการณ์) และอาจเลื่อน ช่องว่างแปลว่าไม่มีข้อมูล</p>';
 $('mlist').innerHTML=h}
 var fmt=function(c){return c.replace(/(.{4})(?=.)/g,'$1-')},ST={xfull:MSG.xfull,ok:'ตรงกันทุกเครื่องแล้ว',net:'ต่อเซิร์ฟเวอร์ไม่ได้ตอนนี้ รายการในเครื่องนี้ยังอยู่ครบ',busy:MSG.busy,full:MSG.full,blocked:MSG.blocked,gone:MSG.gone,bad:'รหัสต้องมี 16 ตัว ลองตรวจอีกครั้ง',daily:'วันนี้สร้างรหัสใหม่ครบจำนวนของเว็บแล้ว ลองใหม่พรุ่งนี้หลัง 7 โมงเช้า รหัสเดิมยังใช้ได้',ip:'วันนี้มีการสร้างรหัสจากอินเทอร์เน็ตที่คุณใช้อยู่แล้ว สร้างใหม่ได้หลัง 7 โมงเช้า ถ้ามีรหัสแล้วใช้รหัสเดิมเชื่อมเครื่องนี้ได้เลย',none:'ไม่พบรหัสนี้ อาจพิมพ์ผิดหรือถูกลบแล้ว',back:'กลับมาใช้รหัสเดิมแล้ว รายการตรงกันทุกเครื่อง',off:''};
-function box(t){var d=GM.get(),v=$('mc')?$('mc').value:'';
-$('msync').innerHTML=d.code?'<h3>รหัส sync ของคุณ</h3><p class="mcode">'+fmt(d.code)+'</p><p class="mrow"><button type="button" class="mbtn main" data-do="code">คัดลอกรหัส</button><button type="button" class="mbtn" data-do="link">คัดลอกลิงก์ไปเปิดอีกเครื่อง</button></p><p>จดรหัสหรือส่งลิงก์ให้ตัวเอง ใครมีรหัสนี้จะเห็นและแก้รายการได้ ถ้ารหัสหายเรากู้ให้ไม่ได้</p><p class="mrow"><button type="button" class="mbtn" data-do="leave">เลิกเชื่อมเครื่องนี้</button><button type="button" class="mbtn red" data-do="wipe">ลบรายการออกจากเซิร์ฟเวอร์</button></p><div id="mdel" class="mdel" role="alertdialog" aria-labelledby="mdelh" hidden><b id="mdelh">ลบถาวร กู้คืนไม่ได้</b><p>รายการบนเซิร์ฟเวอร์จะถูกลบทันที รหัส '+fmt(d.code)+' จะใช้ไม่ได้อีก ทุกเครื่องจะหยุด sync และเรากู้คืนให้ไม่ได้ หุ้นที่เก็บในแต่ละเครื่องยังอยู่</p><p>ถ้าวันนี้มีการสร้างรหัสจากอินเทอร์เน็ตนี้แล้ว จะสร้างรหัสใหม่ได้หลัง 7 โมงเช้าพรุ่งนี้</p><p class="mrow"><button type="button" class="mbtn" data-do="keep">ยกเลิก</button><button type="button" class="mbtn del" data-do="wipeok">ยืนยันลบถาวร</button></p></div><p id="mst" role="status"></p>':
-'<div class="stwo"><div><h3>เริ่มใช้ครั้งแรก</h3><p>สร้างรหัสในเครื่องที่มีรายการของคุณ</p><p class="mrow"><button type="button" class="mbtn main" data-do="start">สร้างรหัส sync</button></p>'+(d.old?'<p>เครื่องนี้จำรหัสล่าสุดที่ลงท้ายด้วย <b>'+E(String(d.old).slice(-4))+'</b> ไว้ ถ้ารหัสยังใช้ได้ กดสร้างแล้วจะได้รหัสเดิม ถ้าใช้เครื่องร่วมกับคนอื่นหรือมีคนอื่นรู้รหัสนี้ ให้กดลืม</p><p class="mrow"><button type="button" class="mbtn" data-do="forget">ลืมรหัสนี้</button></p>':'')+'</div><form id="mf"><h3><label for="mc">มีรหัสอยู่แล้ว</label></h3><p>ใส่รหัสจากเครื่องเดิมเพื่อใช้รายการเดียวกัน</p><div class="mrow"><input id="mc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="mbtn">เชื่อมเครื่องนี้</button></div></form></div><p id="mst" role="status"></p>';
+var K=window.GMPass?GMPass(GM):null,pkOk=false,pkl,KN={iphone:'iPhone',ipad:'iPad',android:'Android',mac:'Mac',windows:'Windows',other:'เครื่องอื่น'};
+ST.cancel='ยังไม่ได้ใช้ Passkey อาจกดยกเลิกหรือหมดเวลา ลองใหม่ได้';ST.again='สร้าง Passkey แล้ว เหลือยืนยันอีกครั้งเดียว กดปุ่มเพิ่ม Passkey เพื่อยืนยัน';ST.noprf='เครื่องหรือเบราว์เซอร์นี้ยังใช้ Passkey กับเว็บเราไม่ได้ ใช้รหัส sync แทนได้เลย';ST.perr='ใช้ Passkey ไม่สำเร็จ ลองใหม่หรือใช้รหัส sync';ST.pnone='Passkey นี้ถูกถอดไปแล้ว หรือรายการถูกลบแล้ว ใช้รหัส sync หรือสร้างใหม่ได้';ST.pmax='มี Passkey ครบ 10 อันแล้ว ถอดอันที่ไม่ใช้ก่อน';
+function keys(){if(!K||!GM.get().code)return;K.list(function(p){pkl=p;var e=$('pkl');if(e)e.innerHTML=pks()})}
+function pks(){return pkl&&pkl.length?'<ul class="pkl">'+pkl.map(function(p){var n=KN[p.k]||KN.other;return'<li><span><b>'+n+'</b><small>เพิ่มเมื่อ '+day(p.d)+' '+(+p.d.slice(0,4)+543)+'</small></span><div class="mx"><button type="button" class="rm" data-do="pdrop" data-id="'+E(p.id)+'" aria-label="ถอด Passkey ของ '+n+'">ถอด</button></div></li>'}).join('')+'</ul>':pkl===null?'<p>อ่านรายการ Passkey ไม่ได้ตอนนี้</p>':''}
+function box(t){var d=GM.get(),v=$('mc')?$('mc').value:'',some=pkl&&pkl.length;
+$('msync').innerHTML=d.code?'<div class="stwo"><div><h3>Passkey</h3><p>'+(pkOk?'เข้าเครื่องอื่นด้วยหน้า นิ้ว หรือรหัสเครื่อง เครื่องที่ใช้บัญชี Apple หรือ Google เดียวกันมักใช้อันเดิมได้เลย':'เบราว์เซอร์นี้เพิ่ม Passkey ให้เว็บเราไม่ได้ ลองเปิดใน Safari หรือ Chrome รุ่นล่าสุด หรือใช้รหัส sync')+'</p><div id="pkl">'+pks()+'</div>'+(pkOk?'<p class="mrow"><button type="button" class="mbtn'+(some?'':' main')+'" data-do="padd">เพิ่ม Passkey</button></p>':'')+'</div><div class="sdiv"><h3>รหัส sync สำรอง</h3><p class="mcode">'+fmt(d.code)+'</p><p>จดรหัสหรือส่งลิงก์ให้ตัวเอง ใครมีรหัสนี้จะเห็นและแก้รายการได้ ถ้ารหัสหายเรากู้ให้ไม่ได้</p><p class="mrow"><button type="button" class="mbtn'+(pkOk&&!some?'':' main')+'" data-do="code">คัดลอกรหัส</button><button type="button" class="mbtn" data-do="link">คัดลอกลิงก์ไปเปิดอีกเครื่อง</button></p></div></div><p id="mst" role="status"></p><p class="mrow sfoot"><button type="button" class="mbtn" data-do="leave">เลิกเชื่อมเครื่องนี้</button><button type="button" class="mbtn red" data-do="wipe">ลบรายการออกจากเซิร์ฟเวอร์</button></p><div id="mdel" class="mdel" role="alertdialog" aria-labelledby="mdelh" hidden><b id="mdelh">ลบถาวร กู้คืนไม่ได้</b><p>รายการบนเซิร์ฟเวอร์จะถูกลบทันที รหัส '+fmt(d.code)+' และ Passkey ทุกอันจะใช้ไม่ได้อีก ทุกเครื่องจะหยุด sync และเรากู้คืนให้ไม่ได้ หุ้นที่เก็บในแต่ละเครื่องยังอยู่</p><p>ถ้าวันนี้มีการสร้างรหัสจากอินเทอร์เน็ตนี้แล้ว จะสร้างรหัสใหม่ได้หลัง 7 โมงเช้าพรุ่งนี้</p><p class="mrow"><button type="button" class="mbtn" data-do="keep">ยกเลิก</button><button type="button" class="mbtn del" data-do="wipeok">ยืนยันลบถาวร</button></p></div>':
+'<div class="stwo"><div><h3>'+(pkOk?'ใช้ Passkey':'เริ่มใช้ครั้งแรก')+'</h3><p>'+(pkOk?'สแกนหน้า นิ้ว หรือใส่รหัสเครื่อง ไม่ต้องบอกชื่อหรืออีเมล':'สร้างรหัสในเครื่องที่มีรายการของคุณ')+'</p><p class="mrow">'+(pkOk?'<button type="button" class="mbtn main" data-do="pnew">สร้างด้วย Passkey</button><button type="button" class="mbtn" data-do="pin">เข้าด้วย Passkey</button>':'<button type="button" class="mbtn main" data-do="start">สร้างรหัส sync</button>')+'</p>'+(pkOk?'<p>เคยสร้างแล้วในเครื่องอื่น กดเข้าด้วย Passkey ได้เลย</p>':'')+(d.old?'<p>เครื่องนี้จำรหัสล่าสุดที่ลงท้ายด้วย <b>'+E(String(d.old).slice(-4))+'</b> ไว้ ถ้ารหัสยังใช้ได้ กดสร้างแล้วจะได้รหัสเดิม ถ้าใช้เครื่องร่วมกับคนอื่นหรือมีคนอื่นรู้รหัสนี้ ให้กดลืม</p><p class="mrow"><button type="button" class="mbtn" data-do="forget">ลืมรหัสนี้</button></p>':'')+'</div><form id="mf" class="sdiv"><h3><label for="mc">'+(pkOk?'ใช้รหัส sync':'มีรหัสอยู่แล้ว')+'</label></h3><p>ใส่รหัสจากเครื่องเดิมเพื่อใช้รายการเดียวกัน</p><div class="mrow"><input id="mc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="mbtn">เชื่อมเครื่องนี้</button></div>'+(pkOk?'<p class="mrow"><button type="button" class="mbtn" data-do="start">สร้างรหัส sync โดยไม่ใช้ Passkey</button></p>':'')+'</form></div><p id="mst" role="status"></p>';
 if($('mc'))$('mc').value=v;$('mst').textContent=t||''}
 function done(s){box(ST[s]);document.dispatchEvent(new Event('my'))}
 function copy(t,ok){var bad=function(){window.prompt('คัดลอกข้อความนี้',t)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$('mst').textContent=ok},bad);else bad()}
 $('msync').addEventListener('submit',function(e){e.preventDefault();$('mst').textContent='กำลังเชื่อม';GM.join($('mc').value,done)});
 $('msync').addEventListener('click',function(e){var b=e.target.closest('[data-do]');if(!b)return;var k=b.getAttribute('data-do'),c=GM.get().code;
+if(k==='pnew'){wait(b,'กำลังสร้างรายการ');GM.start(function(s){done(s);if(s!=='ok'&&s!=='back')return;GM.sync(function(){});padd('สร้างแล้ว จดรหัส sync ไว้สำรองด้วย')})}
+if(k==='padd'){padd('เพิ่ม Passkey แล้ว',b)}
+if(k==='pin'){wait(b,'ทำตามที่เครื่องของคุณแสดง');K.login(function(s){if(s==='ok')pkl=undefined;done(s);if(s==='ok'){$('mst').textContent='เข้าด้วย Passkey แล้ว รายการตรงกันทุกเครื่อง';keys()}})}
+if(k==='pdrop'&&confirm('ถอด Passkey นี้ใช่ไหม จะใช้เข้ารายการนี้ไม่ได้อีก เครื่องที่เชื่อมอยู่แล้วยังใช้ต่อได้จนกว่าจะกดเลิกเชื่อมในเครื่องนั้น')){b.disabled=true;K.drop(b.getAttribute('data-id'),function(s){$('mst').textContent=s==='ok'?'ถอดแล้ว ลบ Passkey ที่ค้างในเครื่องได้จากหน้าตั้งค่ารหัสผ่านของเครื่อง':ST[s]||ST.net;keys()})}
 if(k==='start'){b.disabled=true;$('mst').textContent='กำลังสร้างรหัส';GM.start(function(s){done(s);if(s==='ok'){$('mst').textContent='สร้างแล้ว เก็บรหัสนี้ไว้ให้ดี';GM.sync(function(r){if(r!=='ok'&&MSG[r])say(MSG[r])})}})}
 if(k==='code')copy(fmt(c),'คัดลอกรหัสแล้ว');if(k==='link')copy(location.origin+'${MY.href}#k='+c,'คัดลอกลิงก์แล้ว ลิงก์นี้มีรหัสอยู่ข้างใน อย่าโพสต์สาธารณะ');
 if(k==='leave'&&confirm('เลิกเชื่อมเครื่องนี้ใช่ไหม รายการในเครื่องนี้และเครื่องอื่นยังอยู่ เครื่องนี้จะจำรหัสไว้จนกว่าคุณจะกดลืมรหัส')){GM.leave();box('เลิกเชื่อมแล้ว')}
 if(k==='forget'&&confirm('ลืมรหัสนี้ใช่ไหม ถ้าไม่ได้จดไว้จะกลับมาใช้รหัสเดิมไม่ได้ และอาจสร้างรหัสใหม่ได้อีกครั้งหลัง 7 โมงเช้าพรุ่งนี้')){GM.forget();box('ลืมรหัสแล้ว')}
 if(k==='wipe'){$('mdel').hidden=false;$('mdel').querySelector('button').focus()}if(k==='keep'){$('mdel').hidden=true;$('msync').querySelector('[data-do=wipe]').focus()}
 if(k==='wipeok'){b.disabled=true;$('mst').textContent='กำลังลบ';GM.wipe(function(s){box(s==='ok'?'ลบถาวรแล้ว':ST[s])})}});
+function wait(b,t){b.disabled=true;$('mst').textContent=t}
+function padd(ok,b){if(b)b.disabled=true;$('mst').textContent='ทำตามที่เครื่องของคุณแสดง';K.make('หุ้นของฉัน '+new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}),function(s){K.list(function(p){pkl=p;box(s==='ok'?ok:ST[s]||ST.perr)})})}
 function add(s){var r=GM.set(s,true);say(r==='ok'?'เก็บ '+s+' แล้ว':MSG[r]);document.dispatchEvent(new Event('my'));push()}
 function push(){GM.sync(function(s){if(s!=='off')done(s)})}
 $('mlist').addEventListener('click',function(e){var q=e.target.closest('[data-fl]'),w=e.target.closest('[data-ed]');
@@ -260,7 +274,7 @@ document.addEventListener('my',function(){list();if(D)find()});
 function ask(){var hash=/^#k=(.+)$/.exec(location.hash);if(!hash)return;history.replaceState(null,'',location.pathname);var code=GM.clean(hash[1]);
 if(!code)return box(ST.bad);if(code===GM.get().code)return box('เครื่องนี้ใช้รหัสนี้อยู่แล้ว');var had=GM.get(),j=$('mjoin');j.hidden=false;j.innerHTML='<b>เชื่อมเครื่องนี้กับรหัส '+fmt(code)+'</b><p>'+(had.s.length?'หุ้น '+had.s.length+' ตัวในเครื่องนี้จะถูกรวมเข้ากับรายการของรหัสนี้ คนที่มีรหัสจะเห็นด้วย ':'')+(had.code?'เครื่องนี้จะเลิกใช้รหัสเดิม ':'')+'กดเชื่อมเฉพาะเมื่อเป็นลิงก์ของคุณเอง</p><p class="mrow"><button type="button" class="mbtn main">เชื่อมเครื่องนี้</button><button type="button" class="mbtn">ไม่เชื่อม</button></p>';
 j.onclick=function(e){if(e.target.tagName!=='BUTTON')return;var yes=e.target.classList.contains('main');j.hidden=true;if(yes)GM.join(code,done)};j.scrollIntoView({block:'center'})}
-box();ask();window.addEventListener('hashchange',ask);fetch('/data/my.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;d.s.forEach(function(x){by[x[0]]=x});list();find()}).catch(function(){$('mlist').innerHTML='<p class="rnote">โหลดข้อมูลหุ้นไม่ได้ รายการของคุณยังอยู่ ลองเปิดหน้านี้ใหม่</p>'});
+box();ask();keys();if(K)K.ready().then(function(y){if(y){pkOk=true;box($('mst').textContent)}});window.addEventListener('hashchange',ask);fetch('/data/my.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;d.s.forEach(function(x){by[x[0]]=x});list();find()}).catch(function(){$('mlist').innerHTML='<p class="rnote">โหลดข้อมูลหุ้นไม่ได้ รายการของคุณยังอยู่ ลองเปิดหน้านี้ใหม่</p>'});
 var seen=0;function pull(){if(document.visibilityState==='visible'&&Date.now()-seen>15000&&GM.get().code){seen=Date.now();push()}}document.addEventListener('visibilitychange',pull);pull();
 })();`;
 
@@ -304,8 +318,9 @@ const CSS = `
   .mcard .mrow{display:flex;flex-wrap:wrap;gap:8px}
   .mcard .mcode{margin:2px 0 0;font-family:var(--monoff);font-size:clamp(19px,5vw,26px);font-weight:600;letter-spacing:.03em;color:var(--ink);user-select:all;overflow-wrap:anywhere}
   .mcard h3{margin:0;font-family:var(--display);font-size:16.5px;line-height:1.45;color:var(--ink)}
-  .stwo{display:grid;grid-template-columns:1fr 1fr;gap:28px}.stwo form{padding-left:28px;border-left:1px solid var(--line)}.stwo p{margin-top:4px}.stwo .mrow{margin-top:12px}
-  .sstep,.scmp,.sknow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0;padding:0;list-style:none}.scmp{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stwo{display:grid;grid-template-columns:1fr 1fr;gap:28px}.stwo .sdiv{padding-left:28px;border-left:1px solid var(--line)}.stwo p{margin-top:4px}.stwo .mrow{margin-top:12px}
+  .sstep,.scmp,.sknow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0;padding:0;list-style:none}.scmp,.sknow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pkl{margin:12px 0 0;padding:0;list-style:none}.pkl li{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}.pkl li span{flex:1;min-width:0}.pkl small{display:block;font-size:13px;color:var(--muted)}.pkl .mx{margin:0}.mcard p.sfoot{max-width:none;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.stwo form .mbtn{margin-top:0}
   .sstep li{position:relative;display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
   .sstep img,.shd img,.sknow img{flex:none}.sstep b{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:16.5px;color:var(--ink)}
   .sstep i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1557b0;font-size:14px;font-style:normal;color:#fff}
@@ -327,7 +342,7 @@ const CSS = `
   .mn{max-width:52ch;margin:2px 0 4px;padding:8px 12px;border-radius:12px;background:var(--bg);font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere}.mn small{display:block;font-size:12.5px;color:var(--muted)}
   .mbk{display:flex;gap:18px;align-items:flex-start}.mbk img{flex:none}#mrf[hidden]{display:none}
   .mtry{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-  @media(max-width:900px){.sstep,.sknow,.scmp,.stwo{grid-template-columns:minmax(0,1fr)}.stwo{gap:18px}.stwo form{padding:18px 0 0;border:0;border-top:1px solid var(--line)}.sstep li{padding:14px 18px}}
+  @media(max-width:900px){.sstep,.sknow,.scmp,.stwo{grid-template-columns:minmax(0,1fr)}.stwo{gap:18px}.stwo .sdiv{padding:18px 0 0;border:0;border-top:1px solid var(--line)}.sstep li{padding:14px 18px}}
   @media(max-width:760px){.mnews,.mbk{gap:12px;padding:16px 18px}.mnews img,.mbk img{width:40px;height:40px}.mtiles{grid-template-columns:1fr 1fr;gap:10px}.mtiles>*{padding:14px 16px}.mtiles b,.mtiles dd{font-size:24px}
     .mtab,.mtab tbody{display:block}.mtab thead{display:none}
     .mtab tbody tr{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px;padding:12px 16px;border-bottom:1px solid var(--line)}.mtab tbody tr:last-child{border:0}
@@ -351,4 +366,4 @@ if(n)n.addEventListener("click",function(){if(window.GMPlus)return ed();n.disabl
 b.addEventListener("click",function(){var r=GM.set(S,!GM.has(S));d();if(r!=="ok"){b.firstChild.textContent=r==="full"?"เต็ม 200 ตัวแล้ว":"เบราว์เซอร์ไม่ให้เก็บ";return}GM.sync(d)});
 window.addEventListener("storage",function(e){if(e.key===GM.KEY)d();if(n&&e.key==="my:x1")lb()});window.addEventListener("pageshow",function(){d();if(n)lb()});d();if(n)lb()})();</script>\n`;
 
-module.exports = { MY, TODAY, PORT, CSS, STAR_JS, MON, PORT_LIB, PORT_FILE, rows, digest, myData, todayPage, myPage, thDate, saveBtn, saveScript, LIB, PLUS, PLUS_FILE, KIT, KIT_FILE, SOON };
+module.exports = { MY, TODAY, PORT, CSS, STAR_JS, MON, PORT_LIB, PORT_FILE, rows, digest, myData, todayPage, myPage, thDate, saveBtn, saveScript, LIB, PLUS, PLUS_FILE, PASS_LIB, PASS_FILE, KIT, KIT_FILE, SOON };
