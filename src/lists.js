@@ -10,6 +10,8 @@ export const MAX_BODY = 4096;                 // 200 ตัว × ชื่อ�
 export const MAX_X = 96000;                   // ก้อนเข้ารหัส (base64) ต่อรหัส · คู่กับ MAXB และ big() ใน _template/my-plus.js
 export const KEEP_MS = 365 * 86400000;        // ไม่ถูกใช้เกินนี้ → ลบเอง
 export const MAX_NEW_DAY = 100;              // รหัสใหม่รวมทั้งเว็บต่อวัน (เจ้าของเว็บกำหนด) · ถูกยิงเต็มทุกวันทั้งปีก็ยังไม่เกินพื้นที่ 5 GB (~125 KB/รหัส รวมทุกอย่างแล้ว) (ด่านต่อ IP นับแยกตาม location จึงกันการยิงจากหลาย IP ไม่ได้)
+export const MAX_PASS = 10;                   // Passkey ต่อหนึ่งรหัส
+export const PASS_MS = 30 * 86400000;         // ก้อนของ Passkey ตรวจทุก 30 วันว่ารายการยังอยู่ไหม ไม่อยู่แล้ว = ลบตาม
 const DAY = 86400000;                         // วันตัดที่ 00:00 UTC = 07:00 น. ไทย พร้อมโควตาของ Cloudflare
 const TOUCH_MS = 7 * 86400000;                // อ่านอย่างเดียวต่ออายุไม่เกินสัปดาห์ละครั้ง (ไม่เขียนทุกครั้งที่เปิด)
 const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford: ไม่มี I L O U ที่อ่านสับสน
@@ -23,8 +25,11 @@ export function cleanCode(raw) {
   const c = String(raw || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
   return c.length === 16 && [...c].every((x) => ABC.includes(x)) ? c : null;
 }
-export async function nameOf(code) {
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('list:' + code));
+export const nameOf = (code) => nameFor('list:' + code);
+// ค่าหาก้อนของ Passkey (hex 64 ตัวที่แตกจากค่าลับใน Passkey · _template/my-pass.js) → ชื่อ object · ตัวค่าเองไม่เก็บ
+export const passName = (t) => nameFor('pass:' + t);
+async function nameFor(v) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 // IP → คีย์สำหรับนับ "หนึ่งเครือข่าย" · IPv6 ใช้ /64 เพราะบ้านเดียวได้ทั้งช่วงและเปลี่ยนเลขท้ายเองได้
@@ -67,7 +72,21 @@ export class ListStore {
   }
   // รหัสที่ไม่มีจริงต้องไม่เขียนอะไร (deleteAll/deleteAlarm นับเป็นการเขียน)
   // ลบทั้งหมดทันที ไม่เหลืออะไรไว้ (เจ้าของเว็บกำหนด)
-  async wipe() { if (!(await this.st.get('list'))) return; await this.st.deleteAlarm(); await this.st.deleteAll(); }
+  // คืนชื่อ object ของ Passkey ที่ผูกไว้ ให้ผู้เรียกลบตาม
+  async wipe() { if (!(await this.st.get('list'))) return []; const p = (await this.passes()).map((x) => x.id); await this.st.deleteAlarm(); await this.st.deleteAll(); return p; }
+  // ── Passkey · แถว 'pk' ในรายการ = [{ id: ชื่อ object ของก้อน, d: วันที่เพิ่ม, k: ชนิดเครื่อง }] · null = ไม่มีรายการนี้ ──
+  async alive() { return !!(await this.st.get('list')); }
+  async passes() { return (await this.st.get('list')) ? (await this.st.get('pk')) || [] : null; }
+  async addPass(id, k) {
+    const p = await this.passes(); if (!p) return 'none';
+    if (p.some((x) => x.id === id)) return 'ok'; if (p.length >= MAX_PASS) return 'full';
+    await this.st.put('pk', [...p, { id, d: new Date(this.now() + 7 * 3600000).toISOString().slice(0, 10), k }]); return 'ok';
+  }
+  async dropPass(id) { const p = await this.passes(); if (!p || !p.some((x) => x.id === id)) return false; await this.st.put('pk', p.filter((x) => x.id !== id)); return true; }
+  // ใช้เฉพาะ object ของก้อน (ชื่อจาก passName): { w: รหัส sync ที่ล็อกด้วย Passkey มาแล้ว, l: ชื่อ object ของรายการ }
+  async setPass(w, l) { await this.st.put('pass', { w, l }); await this.st.setAlarm(this.now() + PASS_MS); }
+  async getPass() { const d = await this.st.get('pass'); return d ? d.w : null; }
+  async endPass() { if (!(await this.st.get('pass'))) return; await this.st.deleteAlarm(); await this.st.deleteAll(); }
   // ใช้เฉพาะ object ชื่อ 'quota' (ชื่อของรหัสเป็น hex 64 ตัว ไม่มีทางชนกัน) · แถวเดียว { day, n, k, ips }
   // หนึ่ง IP สร้างได้วันละรหัส: เก็บ hash ของ IP + เกลือสุ่มประจำวัน (k) ไม่เก็บ IP ตรง ๆ · alarm ลบทั้งแถวเมื่อจบวัน
   // เข้าคิวทีละคำขอ เพราะช่วงรอ digest คำขออื่นแทรกได้ → สองคำขอพร้อมกันจาก IP เดียวจะผ่านทั้งคู่
@@ -84,7 +103,10 @@ export class ListStore {
     await this.st.put('quota', q);
     return 'ok';
   }
-  async alarm() {
+  // alive(ชื่อ object) → รายการนั้นยังอยู่ไหม (worker.js ส่งมา)
+  async alarm(alive) {
+    const w = await this.st.get('pass');
+    if (w) { if (await alive(w.l)) await this.st.setAlarm(this.now() + PASS_MS); else await this.st.deleteAll(); return; }
     const q = await this.st.get('quota');
     if (q) { if (this.now() >= (q.day + 1) * DAY) await this.st.deleteAll(); else await this.st.setAlarm((q.day + 1) * DAY); return; }
     const d = await this.st.get('list'), left = d ? d.at + KEEP_MS - this.now() : 0;
@@ -94,7 +116,7 @@ export class ListStore {
 
 // /api/list · open(code) → stub ของรหัสนั้น · deps ฉีดได้เพื่อเทส
 //   POST {s} → สร้างรหัส · GET → อ่าน · PUT {base,s,x?} → เขียน (409 = มีของใหม่กว่า) · DELETE → ลบถาวร
-export async function handleList(request, { open, limit, limitNew, takeNew, trusted, json, make = newCode }) {
+export async function handleList(request, { open, at, limit, limitNew, takeNew, trusted, json, make = newCode }) {
   const m = request.method, out = (o, status = 200) => json(o, { status });
   if (!['GET', 'POST', 'PUT', 'DELETE'].includes(m)) return out({ error: 'method not allowed' }, 405);
   if (!trusted) return out({ error: 'forbidden' }, 403);
@@ -116,8 +138,35 @@ export async function handleList(request, { open, limit, limitNew, takeNew, trus
   const code = cleanCode(request.headers.get('x-list-token'));
   if (!code) return out({ error: 'bad code' }, 400);
   const st = await open(code);
-  if (m === 'DELETE') { await st.wipe(); return out({ ok: true }); }
+  if (m === 'DELETE') { for (const id of await st.wipe()) await at(id).endPass(); return out({ ok: true }); }
   const r = m === 'GET' ? await st.read() : await st.write(body.base, body.s, body.x);
   if (!r) return out({ error: 'not found' }, 404);
   return out({ rev: r.rev, s: r.s, x: r.x }, r.conflict ? 409 : 200);
+}
+
+const KINDS = ['iphone', 'ipad', 'android', 'mac', 'windows', 'other'];
+const TOKEN = /^[0-9a-f]{64}$/;
+// /api/pass · at(ชื่อ object) → stub · รหัส sync ใน x-list-token = เจ้าของรายการ · ค่าจาก Passkey ใน x-pass-token = เปิดก้อนได้
+//   GET + x-pass-token → { w } · GET + x-list-token → { p } · PUT + ทั้งสอง {w,k} → ผูก · DELETE + x-list-token {id} → ถอด
+export async function handlePass(request, { at, limit, trusted, json }) {
+  const m = request.method, out = (o, status = 200) => json(o, { status }), h = (k) => request.headers.get(k);
+  if (!['GET', 'PUT', 'DELETE'].includes(m)) return out({ error: 'method not allowed' }, 405);
+  if (!trusted) return out({ error: 'forbidden' }, 403);
+  if (!(await limit())) return out({ error: 'rate_limited' }, 429);
+  const tok = TOKEN.test(h('x-pass-token') || '') ? h('x-pass-token') : null, code = cleanCode(h('x-list-token'));
+  if (m === 'GET' && tok) { const w = await at(await passName(tok)).getPass(); return w ? out({ w }) : out({ error: 'not found' }, 404); }
+  if (!code || (m === 'PUT' && !tok)) return out({ error: 'bad code' }, 400);
+  const l = await nameOf(code), st = at(l);
+  if (m === 'GET') { const p = await st.passes(); return p ? out({ p }) : out({ error: 'not found' }, 404); }
+  const t = await request.text(); let b; if (t.length > 400) return out({ error: 'too large' }, 413);
+  try { b = JSON.parse(t); } catch { return out({ error: 'bad body' }, 400); }
+  if (m === 'DELETE') {
+    if (!b || !TOKEN.test(b.id)) return out({ error: 'bad body' }, 400);
+    if (!(await st.dropPass(b.id))) return out({ error: 'not found' }, 404);
+    await at(b.id).endPass(); return out({ ok: true });
+  }
+  if (!b || typeof b.w !== 'string' || !/^[A-Za-z0-9+/]{56,60}={0,2}$/.test(b.w) || !KINDS.includes(b.k)) return out({ error: 'bad body' }, 400);
+  const id = await passName(tok), r = await st.addPass(id, b.k);
+  if (r !== 'ok') return r === 'full' ? out({ error: 'full' }, 409) : out({ error: 'not found' }, 404);
+  await at(id).setPass(b.w, l); return out({ ok: true });
 }

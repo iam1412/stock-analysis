@@ -68,7 +68,7 @@ const NOTES = {
     'สรุปสั้นๆ': { ic: ['know', 'safety'], cards: [[['site', 'my'], 'ไม่ต้องสมัคร'], [['fund', 'pool'], 'ไม่มีโฆษณา ไม่ขายข้อมูล'], [['site', 'sync-local'], 'หุ้นที่เก็บอยู่ในเครื่องคุณ'], [['tools', 'budget'], 'ตัวเลขที่กรอก เก็บเมื่อคุณสั่ง']] },
     'สิ่งที่เก็บในเบราว์เซอร์ของคุณ': { ic: ['site', 'sync-local'] },
     'สิ่งที่เก็บบนเซิร์ฟเวอร์': { ic: ['site', 'sync-cloud'] },
-    'รหัส sync': { ic: ['site', 'sync-key'] },
+    'รหัส sync และ Passkey': { ic: ['site', 'sync-key'] },
     'ตัวเลขที่กรอกในเครื่องมือการเงิน': { ic: ['site', 'method-data'], ul: 1 },
     'เลข IP และข้อมูลทางเทคนิค': { ic: ['site', 'sync-devices'] },
     'ผู้ให้บริการที่เกี่ยวข้อง': { ic: ['site', 'method-methods'] },
