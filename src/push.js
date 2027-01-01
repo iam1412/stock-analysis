@@ -38,20 +38,22 @@ export function message(hits, dates) {
   const say = (h) => `${h.s} ${h.odd ? 'ราคาเปลี่ยนผิดปกติ' : `${h.k === 'lo' ? 'ลงถึง' : 'ขึ้นถึง'} ${money(h.t, h.m)} แล้ว`}`;
   if (hits.length === 1) {
     const h = hits[0];
-    return wrap(say(h), `ราคาปิด ${money(h.px, h.m)}${day(dates[h.m]) ? ' วันที่ ' + day(dates[h.m]) : ''}${h.odd ? ' อาจมีการแตกหรือรวมหุ้น ตรวจราคาที่ตั้งไว้อีกครั้ง' : ''}`, '/' + encodeURIComponent(h.s));
+    return wrap(say(h), `ราคาปิด ${money(h.px, h.m)}${day(h.d || dates[h.m]) ? ' วันที่ ' + day(h.d || dates[h.m]) : ''}${h.odd ? ' อาจมีการแตกหรือรวมหุ้น ตรวจราคาที่ตั้งไว้อีกครั้ง' : ''}`, '/' + encodeURIComponent(h.s));
   }
   return wrap(`หุ้นถึงราคาที่คุณรอ ${hits.length} ตัว`, hits.slice(0, 5).map((h) => `${say(h)} ปิด ${money(h.px, h.m)}`).join('\n') + (hits.length > 5 ? `\nและอีก ${hits.length - 5} ตัว` : ''), '/all/my');
 }
 export const testMessage = () => wrap('แจ้งเตือนใช้ได้แล้ว', 'เมื่อราคาปิดถึงที่คุณตั้งไว้ ข้อความจะมาแบบนี้ตอนเช้า', '/all/my');
 
 // ── เทียบราคา: คืน { hits, w ใหม่ } · เตือนตอนเพิ่งถึง ไม่เตือนซ้ำจนกว่าราคาจะออกไปแล้วกลับมาใหม่ ──
-// px: Map ชื่อย่อ → [ตลาด, ราคา]
+// px: Map ชื่อย่อ → [ตลาด, ราคา, วันที่ของราคา (ไม่มี = วันล่าสุดของตลาด)] · ไม่มีราคาหรือราคายังไม่ยืนยัน = ไม่เตือนและคงสถานะเดิม
+// data = /data/my.json · q = ราคาที่เห็นจริงของหุ้นที่ราคาในรายงานถูกค้างไว้ หรือ 0 = ยังไม่ยืนยัน (tools/daily-pages.js observed)
+export const prices = (data) => new Map(data.s.map((r) => { const q = (data.q || {})[r[0]]; return [r[0], q === 0 ? null : q ? [r[2], q[0], q[1]] : [r[2], r[3]]]; }));
 export function judge(w, px) {
   const hits = [], out = {};
   for (const [s, [lo, hi, was, last]] of Object.entries(w)) {
     const r = px.get(s); if (!r || !(r[1] > 0)) { out[s] = [lo, hi, was, last]; continue; }
-    const [m, v] = r, k = lo && v <= lo ? 1 : hi && v >= hi ? 2 : 0, odd = last > 0 && (v / last > 2 || v / last < 0.5);
-    if (k && k !== was) hits.push({ s, m, px: v, k: k === 1 ? 'lo' : 'hi', t: k === 1 ? lo : hi, ...(odd ? { odd: 1 } : {}) });
+    const [m, v, d] = r, k = lo && v <= lo ? 1 : hi && v >= hi ? 2 : 0, odd = last > 0 && (v / last > 2 || v / last < 0.5);
+    if (k && k !== was) hits.push({ s, m, px: v, k: k === 1 ? 'lo' : 'hi', t: k === 1 ? lo : hi, ...(d ? { d } : {}), ...(odd ? { odd: 1 } : {}) });
     out[s] = [lo, hi, k, v];
   }
   return { hits, w: out };
@@ -121,7 +123,7 @@ export class PushStore {
         if (m.v === v && m.on === today && !m.redo) { await this.st.setAlarm(nextRun(now)); return true; }
         m.run = v; m.redo = 0;
       }
-      const px = new Map(data.s.map((r) => [r[0], [r[2], r[3]]])), auth = new Map();
+      const px = prices(data), auth = new Map();
       const part = [...(await this.st.list({ prefix: 'd:', limit: BATCH, ...(m.cur ? { startAfter: m.cur } : {}) })).entries()];
       await Promise.all(part.map(async ([k, d]) => {
         if (now - d.at > KEEP_MS) return this._drop(m, k.slice(2));

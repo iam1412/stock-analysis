@@ -60,7 +60,20 @@ function digest(xs, today) {
 const r4 = (v) => (v == null ? null : Number(v.toPrecision(6))), r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
 /** /data/my.json — c = ชื่อกลุ่มธุรกิจ g = ลำดับกลุ่มของหุ้น (catOf คืนชื่อกลุ่ม) · s = [ชื่อย่อ, ชื่อ, ตลาด, ราคา, เปลี่ยน%, มูลค่า, MOS, P/E, ปันผล, วันงบ, 1 = วันงบคาดการณ์] */
 const groups = (xs, catOf) => { const c = [], g = {}; for (const x of xs) { const t = catOf(x.s); if (!t) continue; let i = c.indexOf(t); if (i < 0) i = c.push(t) - 1; g[x.s] = i; } return { c, g }; };
-const myData = (xs, last, catOf) => ({ d: last, ...(catOf ? groups(xs, catOf) : {}), s: xs.slice().sort((a, b) => (a.s < b.s ? -1 : 1)).map((x) => [x.s, x.n, x.mk, r4(x.px), r2(x.chg), r4(x.fv), r2(x.mos), r2(x.pe), r2(x.dy), x.earn, ...(x.earn && x.est ? [1] : [])]) });
+// q = ราคาที่ใช้เทียบ "ราคาที่รอ" เมื่อราคาในรายงานไม่ใช่ราคาตลาดล่าสุด: [ราคาปิดที่เห็นจริง, วันที่] · 0 = ราคายังไม่ยืนยัน (สงสัยแตกหุ้นหรือข้อมูลเสีย) ไม่เตือน
+//   ราคาในรายงานถูกค้างไว้เมื่อขยับแรงหรือทำให้บทสรุปเปลี่ยน (price-flags.json) ถ้าเทียบกับราคาที่ค้าง ผู้ใช้จะพลาดวันที่ราคาวิ่งพอดี
+const SEEN = new Set(['drift-gt-10pct', 'drift-gt-15pct', 'mos-sign-flip', 'outside-gauge-range', 'patch-failed', 'patch-rejected']);
+const flags = () => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'price-flags.json'), 'utf8')); } catch { return []; } };
+const observed = (xs, last, fl) => {
+  const by = new Map(fl.map((f) => [f.symbol, f])), q = {};
+  for (const x of xs) {
+    const f = by.get(x.s);
+    if (f) q[x.s] = SEEN.has(f.reason) && f.marketPrice > 0 ? [f.marketPrice, f.marketDate || last[x.mk]] : 0;
+    else if (x.px != null && x.date && x.date < last[x.mk]) q[x.s] = [r4(x.px), x.date];
+  }
+  return Object.keys(q).length ? { q } : {};
+};
+const myData = (xs, last, catOf, fl = []) => ({ d: last, ...(catOf ? groups(xs, catOf) : {}), ...observed(xs, last, fl), s: xs.slice().sort((a, b) => (a.s < b.s ? -1 : 1)).map((x) => [x.s, x.n, x.mk, r4(x.px), r2(x.chg), r4(x.fv), r2(x.mos), r2(x.pe), r2(x.dy), x.earn, ...(x.earn && x.est ? [1] : [])]) });
 
 const pct = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
 const star = (s) => `<button type="button" class="mstar" data-my="${esc(s)}" aria-pressed="false" aria-label="เก็บ ${esc(s)} ไว้ในหุ้นของฉัน">☆</button>`;
@@ -194,15 +207,18 @@ var today=function(){var n=new Date();return n.getFullYear()+'-'+('0'+(n.getMont
 var C=[['หุ้น',0],['ราคา',3],['เปลี่ยน',4],['มูลค่าเหมาะสม',5],['MOS',6],['P/E',7],['ปันผล',8],['งบถัดไป',9]];
 var IC=${JSON.stringify({ since: ART.icon('site', 'today', 56), hit: ART.icon('site', 'step-check', 56), port: ART.icon('tools', 'portfolio', 56) })};
 var X=function(s){return P?P.get(s):null},HT={lo:function(e,x){return'ลงถึง '+mn(e.lo,x[2])+' แล้ว'},hi:function(e,x){return'ขึ้นถึง '+mn(e.hi,x[2])+' แล้ว'},m:function(e){return'MOS ถึง '+e.m+'% แล้ว'}};
-var hit=function(x){return P?P.hits(X(x[0]),x[3],x[6]):[]},lk=function(s){return'<a href="/'+encodeURIComponent(s)+'"><b>'+E(s)+'</b></a>'};
+// ราคาที่ใช้เทียบราคาที่รอ (ตรงกับที่ใช้ส่งแจ้งเตือน) · null = ราคายังไม่ยืนยัน
+var qx=function(x){var q=D&&D.q&&D.q[x[0]];return q===0?null:q?q[0]:x[3]};
+var hit=function(x){return P?P.hits(X(x[0]),qx(x),x[6]):[]},lk=function(s){return'<a href="/'+encodeURIComponent(s)+'"><b>'+E(s)+'</b></a>'};
 // ใต้ชื่อหุ้น: ป้ายที่ถึงแล้ว ราคาที่ยังรอ ชุด และโน้ต
-function extra(x){if(!P||!x[2])return'';var e=X(x[0]),b='',hs=hit(x);if(e){b+=hs.map(function(k){return'<i class="hit">'+HT[k](e,x)+'</i>'}).join('');
-if(e.lo&&hs.indexOf('lo')<0&&x[3]!=null)b+='<i>รอลงถึง '+mn(e.lo,x[2])+' ต้องลงอีก '+((1-e.lo/x[3])*100).toFixed(1)+'%</i>';if(e.hi&&hs.indexOf('hi')<0&&x[3]!=null)b+='<i>รอขึ้นถึง '+mn(e.hi,x[2])+' ต้องขึ้นอีก '+((e.hi/x[3]-1)*100).toFixed(1)+'%</i>';if(e.m&&hs.indexOf('m')<0)b+='<i>รอ MOS '+e.m+'%</i>';
+function extra(x){if(!P||!x[2])return'';var e=X(x[0]),b='',hs=hit(x),p=qx(x);if(e){b+=hs.map(function(k){return'<i class="hit">'+HT[k](e,x)+'</i>'}).join('');
+if(e.lo&&hs.indexOf('lo')<0&&p!=null)b+='<i>รอลงถึง '+mn(e.lo,x[2])+' ต้องลงอีก '+((1-e.lo/p)*100).toFixed(1)+'%</i>';if(e.hi&&hs.indexOf('hi')<0&&p!=null)b+='<i>รอขึ้นถึง '+mn(e.hi,x[2])+' ต้องขึ้นอีก '+((e.hi/p-1)*100).toFixed(1)+'%</i>';if(e.m&&hs.indexOf('m')<0)b+='<i>รอ MOS '+e.m+'%</i>';
+if(e.lo||e.hi){if(x[3]!=null&&p==null)b+=(e.lo?'<i>รอลงถึง '+mn(e.lo,x[2])+'</i>':'')+(e.hi?'<i>รอขึ้นถึง '+mn(e.hi,x[2])+'</i>':'')+'<i>ราคากำลังตรวจสอบ</i>';else if(p!=null&&p!==x[3])b+='<i>ราคาปิดล่าสุด '+mn(p,x[2])+' รายงานยังใช้ราคาเดิม</i>'}
 if(N&&(e.lo||e.hi)&&N.on(x[0]))b+='<i>แจ้งเตือนเปิดอยู่</i>';b+=(e.l||[]).map(function(l){return'<i class="ls">'+E(l)+'</i>'}).join('')}
 return own(x)+'<div class="mx">'+b+'<span class="ma"><button type="button" data-ed="'+E(x[0])+'" aria-label="'+(e?'แก้':'ตั้ง')+'ราคาที่รอและโน้ตของ '+E(x[0])+'">'+(e?'แก้ไข':'+ ราคาที่รอ / โน้ต')+'</button>'+(Q&&!HS[x[0]]?'<a href="${PORT.href}#add='+encodeURIComponent(x[0])+'">+ ใส่ในพอร์ต</a>':'')+'</span></div>'+(e&&e.n?'<p class="mn">'+E(e.n)+(e.np?'<small>ราคาตอนจด '+mn(e.np,x[2])+(e.nd?' (ราคาปิด '+day(e.nd)+')':'')+'</small>':'')+'</p>':'')}
 // ตั้งแต่ครั้งก่อน: เรียกทุกครั้งที่วาด เพื่อจดหุ้นที่เพิ่งเก็บไว้เทียบครั้งหน้า (ในรอบเดียวกันสรุปไม่เปลี่ยน)
 function sinceBox(){var el=$('msince'),ho=$('mhot'),my=GM.get().s;el.hidden=ho.hidden=true;if(!P||!D||!my.length)return;SI=P.since(by);var hs=my.map(function(s){return by[s]}).filter(function(x){return x&&hit(x).length}),h='';
-if(hs.length)h+='<div class="mcard mnews hot">'+IC.hit+'<div><h2>ถึงจุดที่คุณรอ '+hs.length+' ตัว</h2><ul>'+hs.slice(0,8).map(function(x){var e=X(x[0]);return'<li>'+lk(x[0])+' '+hit(x).map(function(k){return HT[k](e,x)}).join(' และ')+' ราคาปิด '+mn(x[3],x[2])+'</li>'}).join('')+'</ul>'+(hs.length>8?'<p>ดูทั้งหมดได้ด้วยตัวกรอง "ถึงจุดที่รอ" ด้านล่าง</p>':'')+'</div></div>';
+if(hs.length)h+='<div class="mcard mnews hot">'+IC.hit+'<div><h2>ถึงจุดที่คุณรอ '+hs.length+' ตัว</h2><ul>'+hs.slice(0,8).map(function(x){var e=X(x[0]);return'<li>'+lk(x[0])+' '+hit(x).map(function(k){return HT[k](e,x)}).join(' และ')+' ราคาปิด '+mn(qx(x),x[2])+'</li>'}).join('')+'</ul>'+(hs.length>8?'<p>ดูทั้งหมดได้ด้วยตัวกรอง "ถึงจุดที่รอ" ด้านล่าง</p>':'')+'</div></div>';
 ho.hidden=!h;ho.innerHTML=h;var head='<div class="mcard mnews">'+IC.since+'<div><h2>ตั้งแต่คุณเข้ามาครั้งก่อน</h2>';if(!SI)return;
 var r=SI.rows.filter(function(x){return my.indexOf(x.s)>=0&&by[x.s]}),mv=r.filter(function(x){return Math.abs(x.pct)>=0.005}).sort(function(a,b){return Math.abs(b.pct)-Math.abs(a.pct)}),fv=r.filter(function(x){return x.fv}),t=today(),lim=new Date(Date.now()+${SOON}*864e5).toISOString().slice(0,10),er=my.map(function(s){return by[s]}).filter(function(x){return x&&x[9]&&x[9]>=t&&x[9]<=lim}).sort(function(a,b){return a[9]<b[9]?-1:1}),dt=new Date(SI.at),li=[];
 if(mv.length)li.push('<li><b>ราคาเปลี่ยนมากสุด</b> '+mv.slice(0,4).map(function(x){return lk(x.s)+' '+(x.odd?'ราคาเปลี่ยนผิดปกติ อาจมีการแตกหรือรวมหุ้น':'<span class="'+cl(x.pct)+'">'+sg(x.pct,1)+'</span>')}).join(' · ')+'</li>');
@@ -395,4 +411,4 @@ function off(){var x="";try{x=localStorage.getItem("my:n1")||""}catch(e){}if(GM.
 b.addEventListener("click",function(){var r=GM.set(S,!GM.has(S));d();off();if(r!=="ok"){b.firstChild.textContent=r==="full"?"เต็ม 200 ตัวแล้ว":"เบราว์เซอร์ไม่ให้เก็บ";return}GM.sync(d)});
 window.addEventListener("storage",function(e){if(e.key===GM.KEY)d();if(n&&e.key==="my:x1")lb()});window.addEventListener("pageshow",function(){d();if(n)lb()});d();if(n)lb()})();</script>\n`;
 
-module.exports = { MY, TODAY, PORT, CSS, STAR_JS, MON, PORT_LIB, PORT_FILE, rows, digest, myData, todayPage, myPage, thDate, saveBtn, saveScript, LIB, PLUS, PLUS_FILE, SW, MANIFEST, PASS_LIB, PASS_FILE, KIT, KIT_FILE, SOON };
+module.exports = { MY, TODAY, PORT, CSS, STAR_JS, MON, PORT_LIB, PORT_FILE, rows, digest, myData, flags, todayPage, myPage, thDate, saveBtn, saveScript, LIB, PLUS, PLUS_FILE, SW, MANIFEST, PASS_LIB, PASS_FILE, KIT, KIT_FILE, SOON };

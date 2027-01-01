@@ -19,6 +19,12 @@ module.exports = async ({ ok, eq, mem, L }) => {
   r = j(r.w, { PTT: 30 }); ok(r.hits.length === 1 && r.hits[0].k === 'lo' && r.hits[0].t === 30, 'เท่ากับราคาที่ตั้ง = ถึง'); ok(!j(r.w, { PTT: 29 }).hits.length, 'ไม่เตือนซ้ำทุกวัน');
   r = j(j(r.w, { PTT: 32 }).w, { PTT: 29.5 }); ok(r.hits.length === 1, 'ออกไปแล้วกลับมาใหม่เตือนอีก'); ok(j(r.w, { PTT: 41 }).hits[0].k === 'hi', 'ขึ้นถึง');
   ok(!j({ X: [30, 0, 0, 0] }, {}).hits.length && !j({ X: [30, 0, 0, 0] }, { X: null }).hits.length, 'ไม่มีราคา = ไม่เดา'); ok(j({ X: [30, 0, 0, 100] }, { X: 25 }).hits[0].odd === 1, 'ราคาเปลี่ยนเกินครึ่งบอกว่าอาจแตกหุ้น');
+  // ราคาในรายงานถูกค้างไว้ (price-flags.json): เทียบกับราคาตลาดที่เห็นจริง ยกเว้นที่สงสัยแตกหุ้นหรือไม่มีราคา
+  { const DP = require('../tools/daily-pages.js'), x = (s, mk, v, date) => ({ s, n: s, mk, px: v, date }), last = { US: '2026-12-31', TH: '2026-12-30' }, fl = [{ symbol: 'FCX', reason: 'mos-sign-flip', marketPrice: 56.3 }, { symbol: 'KTOS', reason: 'patch-rejected', marketPrice: 31.8 }, { symbol: 'SPLT', reason: 'suspect-split-or-data', marketPrice: 10 }, { symbol: 'GONE', reason: 'fetch-failed', marketPrice: null }, { symbol: 'OUT', reason: 'mos-sign-flip', marketPrice: 1 }];
+    const d = DP.myData([x('FCX', 'US', 50.03, last.US), x('KTOS', 'US', 32.87, '2026-12-29'), x('SPLT', 'US', 100, last.US), x('GONE', 'US', 9, last.US), x('NVDA', 'US', 190, last.US), x('SLOW', 'TH', 5, '2026-12-28')], last, null, fl);
+    eq(d.q, { FCX: [56.3, last.US], KTOS: [31.8, last.US], SPLT: 0, GONE: 0, SLOW: [5, '2026-12-28'] }, 'ราคาที่ใช้เทียบ'); ok(!('q' in DP.myData([x('NVDA', 'US', 190, last.US)], last, null, fl)), 'ไม่มีหุ้นที่ค้าง = ไม่มีช่องเพิ่ม');
+    const g = W.judge({ FCX: [0, 53.16, 0, 50], KTOS: [32.34, 0, 0, 33], SPLT: [60, 0, 0, 100], GONE: [10, 0, 0, 11], SLOW: [5, 0, 0, 6] }, W.prices(d)); eq(g.hits.map((h) => [h.s, h.px]), [['FCX', 56.3], ['KTOS', 31.8], ['SLOW', 5]], 'หุ้นที่ราคาวิ่งแรงยังเตือน'); eq(g.w.SPLT, [60, 0, 0, 100], 'สงสัยแตกหุ้น = ไม่เตือนและไม่จำ');
+    ok(/วันที่ 28 ธ\.ค\./.test(W.message([g.hits[2]], last).notification.body) && /\$56\.30 วันที่ 31 ธ\.ค\./.test(W.message([g.hits[0]], last).notification.body), 'วันที่ในข้อความเป็นของราคาตัวนั้น'); }
   // ── ข้อความ ──
   const H = (s, k, t, p, m = 'TH') => ({ s, k, t, px: p, m }), m1 = W.message([H('PTT', 'lo', 30, 29.75)], { TH: '2026-12-30' }).notification;
   eq([m1.title, m1.body, m1.navigate], ['PTT ลงถึง ฿30.00 แล้ว', 'ราคาปิด ฿29.75 วันที่ 30 ธ.ค.', 'https://gaohoon.com/PTT'], 'ข้อความหุ้นตัวเดียว');
