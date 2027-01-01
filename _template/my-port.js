@@ -53,6 +53,8 @@ var GMPort = function (P) {
 
   // ค่าเงินล่าสุด (ดึงครั้งเดียว): cb เมื่อได้ผล · rate() = null ยังไม่รู้ | 0 ดึงไม่ได้ | บาทต่อดอลลาร์
   var FX = null, asked = 0; function askFx(cb) { if (asked) return; asked = 1; fetch('/api/hist/~USD').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { var v = j && j.c && j.c[j.c.length - 1]; if (!(v > 10 && v < 100)) throw 0; FX = v; }).catch(function () { FX = 0; }).then(cb); }
+  // มีทั้งบาทและดอลลาร์อยู่แล้ว = ขอค่าเงินพร้อมกับโหลดราคา ไม่ต้องรอสองรอบ
+  function early(cb) { var h = P.load().h, c = {}; Object.keys(h).forEach(function (k) { if (!h[k].del) c[h[k].c] = 1; }); if (c.TH && c.US) askFx(cb); }
   // ── ข้อความและตัวเลขสรุป (ใช้ทั้ง /all/my และ /all/port) ──
   var cls = function (v) { return v > 0 ? 'up' : v < 0 ? 'dn' : ''; }, pc = function (v, k) { return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(k) + '%'; };
   var money = function (v, c, full) { var a = Math.abs(v), o = full || a < 1000 ? { minimumFractionDigits: full ? 2 : 0, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 }; return (v < 0 ? '−' : '') + unit(c) + a.toLocaleString('en-US', o); };
@@ -129,5 +131,5 @@ var GMPort = function (P) {
     return w.g;
   }
   var remove = function (key) { var d = P.load(), xs = [['h', key, null]]; trades(d, key).forEach(function (t) { xs.push(['t', t.id, null]); }); return P.put(xs); };
-  return { KINDS: KINDS, ports: ports, trades: trades, calc: calc, holds: holds, sum: sum, opening: opening, trade: trade, asset: asset, portEdit: portEdit, remove: remove, today: today, askFx: askFx, rate: function () { return FX; }, tiles: tiles, money: money, pc: pc, cls: cls, some: some };
+  return { KINDS: KINDS, ports: ports, trades: trades, calc: calc, holds: holds, sum: sum, opening: opening, trade: trade, asset: asset, portEdit: portEdit, remove: remove, today: today, askFx: askFx, early: early, rate: function () { return FX; }, tiles: tiles, money: money, pc: pc, cls: cls, some: some };
 };

@@ -8,7 +8,7 @@ const ART = require('./art.js');
 
 const CSS = `${DP.CSS}
   .pbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.pbar button[aria-pressed=true]{background:#1557b0;color:#fff;box-shadow:none}
-  .padd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}.padd .lfind{flex:1 1 320px}.padd>.mbtn{margin-bottom:14px}
+  .padd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}.padd .lfind{flex:1 1 320px}.padd>.mbtn{margin-bottom:14px}.padd[hidden]{display:none}
   .pmt td:first-child{min-width:230px}.pmt .mx{margin-top:8px}.pmt .old{color:#a04a00}.psold td{background:#f7f9fc}
   .phis{margin:0;padding:0;list-style:none}.phis li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;padding:8px 0;border-top:1px solid var(--line)}.phis li:first-child{border:0}.phis time{flex:none;width:104px;color:var(--muted);font-variant-numeric:tabular-nums}.phis span{flex:1 1 220px}.phis .mx{margin:0}
   .mcard p.pbig{margin-top:14px}.phow ul{margin:0;padding-left:20px}
@@ -20,8 +20,9 @@ function page() {
     desc: 'บันทึกพอร์ตจริงของคุณโดยไม่ต้องสมัครสมาชิก ใส่ต้นทุนเองหรือจดซื้อขายทีละครั้ง แยกได้หลายพอร์ต ดูกำไรขาดทุน ปันผลต่อปี และสัดส่วนการลงทุน',
     lead: 'ใส่หุ้นและต้นทุนของคุณเอง แล้วดูกำไรขาดทุน ปันผล และสัดส่วนในที่เดียว',
     body: `    <noscript><p class="rnote">หน้านี้ต้องเปิด JavaScript เพราะพอร์ตเก็บอยู่ในเบราว์เซอร์ของคุณ</p></noscript>
-    <div id="ptab" class="pbar" role="group" aria-label="เลือกพอร์ต"></div>
-    <div id="psum"><p class="rnote">กำลังโหลดพอร์ต</p></div>
+    <div id="ptab" class="pbar" role="group" aria-label="เลือกพอร์ต"><button type="button" class="mbtn" aria-pressed="true">พอร์ตหลัก</button><button type="button" class="mbtn">+ เพิ่มพอร์ต</button><button type="button" class="mbtn">ตั้งค่าพอร์ตนี้</button></div>
+    ${DP.loading('pload', 'กำลังโหลดพอร์ต', PORT_EST)}
+    <div id="psum"></div>
     <div class="padd" id="padd" hidden><div class="lfind madd"><label for="mq">เพิ่มหุ้นเข้าพอร์ต</label><input id="mq" type="search" autocomplete="off" placeholder="ชื่อย่อหรือชื่อบริษัท เช่น PTT, NVDA" aria-controls="mhit"><div id="mhit" class="mhit"></div></div><button type="button" class="mbtn" data-p="asset">+ กองทุน ทองคำ เงินสด และอื่นๆ</button></div>
     <p id="mmsg" class="mmsg" role="status"></p>
     <div id="plist"></div>
@@ -43,14 +44,21 @@ ${PORT_JS}</script>`,
   };
 }
 
+// วัดจากหน้าจริงที่ 390 และ 1366 px · มีหลายพอร์ต = ใส่ชื่อปุ่มให้ครบก่อน แถวปุ่มจึงสูงเท่าเดิม
+const PORT_EST = `var h={},ps=live(x.p).filter(function(k){return k!=='main'}),T=x.t||{},P=x.p||{};live(x.h).forEach(function(k){h[k]=1});live(T).forEach(function(k){h[T[k].h||T[k][1]]=1});var n=Object.keys(h).length,t=document.getElementById('ptab'),b=t.children;if(P.main&&P.main.n)b[0].textContent=P.main.n;if(ps.length){t.removeChild(b[2]);b[0].setAttribute('aria-pressed','false');ps.map(function(k){return String(P[k].n)}).sort().concat('').forEach(function(nm){var c=b[0].cloneNode();c.textContent=nm||'ทุกพอร์ต';c.setAttribute('aria-pressed',String(!nm));t.insertBefore(c,nm?b[b.length-1]:b[0])})}
+var c=Math.min(live(T).length,10);return !n?(m?300:224):(m?764+260*n+167*c:518+114*(n+c))`;
 const PORT_JS = `(function(){
-var P=window.GMPlus?GMPlus(GM):null,Q=P&&window.GMPort?GMPort(P):null,D=null,by={},cur='',more=0,sk=4,up=false,$=function(i){return document.getElementById(i)};if(!Q){$('psum').innerHTML='<p class="mnone">โหลดหน้านี้ไม่ครบ ลองรีเฟรชอีกครั้ง</p>';return}
+var P=window.GMPlus?GMPlus(GM):null,Q=P&&window.GMPort?GMPort(P):null,D=null,by={},cur='',more=0,sk=4,up=false,late=0,$=function(i){return document.getElementById(i)};if(!Q){$('psum').innerHTML='<p class="mnone">โหลดหน้านี้ไม่ครบ ลองรีเฟรชอีกครั้ง</p>';return}
 var E=P.esc,MON=${JSON.stringify(DP.MON)},IC=${JSON.stringify(ART.icon('tools', 'portfolio', 56))},day=function(d){var p=d.split('-');return +p[2]+' '+MON[p[1]-1]+' '+(+p[0]+543)},nq=function(v){return v.toLocaleString('en-US',{maximumFractionDigits:6})};
 var pname=function(id){var a=Q.ports().filter(function(p){return p.id===id})[0];return a?a.n:''},split=function(k){var i=k.indexOf('/');return[k.slice(0,i),k.slice(i+1)]};
 function bars(t,a){var m=6,top=a.slice(0,a.length>m+1?m:m+1),rest=a.slice(top.length),w=rest.reduce(function(n,o){return n+o.w},0),row=function(n,k){return'<li><span>'+n+'</span><b>'+k.toFixed(1)+'%</b><i><u style="width:'+Math.max(k,.5).toFixed(1)+'%"></u></i></li>'};return'<div><h3>'+t+'</h3><ul class="mbar">'+top.map(function(o){return row(E(o.s),o.w)}).join('')+(rest.length?row('อีก '+rest.length+' รายการ',w):'')+'</ul></div>'}
 function tabs(){var ps=Q.ports(),b=function(id,n){return'<button type="button" class="mbtn" data-tab="'+id+'" aria-pressed="'+(cur===id)+'">'+E(n)+'</button>'};if(cur&&!ps.some(function(p){return p.id===cur}))cur='';if(ps.length<2)cur='main';
 $('ptab').innerHTML=(ps.length>1?b('','ทุกพอร์ต'):'')+ps.map(function(p){return b(p.id,p.n)}).join('')+'<button type="button" class="mbtn" data-p="new">+ เพิ่มพอร์ต</button>'+(cur?'<button type="button" class="mbtn" data-p="name">ตั้งค่าพอร์ตนี้</button>':'')}
-function draw(){tabs();if(!D)return;$('padd').hidden=false;var d=P.load(),rs=Q.holds(d,by,cur),R=Q.sum(rs,D,Q.rate()),many=Q.ports().length>1,head=function(t){return'<div class="mcard mnews mpf">'+IC+'<div><h2>'+t+'</h2>'},nm=cur?E(pname(cur)):'รวมทุกพอร์ต';
+function draw(){hold(['ptab','psum','plist','phist'],paint)}
+function show(){var w=$('pload');if(w)w.parentNode.removeChild(w);$('padd').hidden=false}
+function paint(){tabs();if(!D)return;var d=P.load(),rs=Q.holds(d,by,cur),R=Q.sum(rs,D,Q.rate()),many=Q.ports().length>1,head=function(t){return'<div class="mcard mnews mpf">'+IC+'<div><h2>'+t+'</h2>'},nm=cur?E(pname(cur)):'รวมทุกพอร์ต';
+// ครั้งแรกรอค่าเงินก่อนวาด หน้าจึงไม่กระโดดสองรอบ (ไม่เกิน 3 วินาที)
+if(R.mixed&&Q.rate()===null&&$('pload')&&!late){Q.askFx(draw);setTimeout(function(){if(!late){late=1;draw()}},3000);return}show();
 if(!rs.length){$('psum').innerHTML=head(nm)+'<p>ยังไม่มีอะไรในพอร์ต ค้นหาหุ้นด้านล่าง แล้วใส่จำนวนกับต้นทุนจากแอปโบรกเกอร์ของคุณ</p></div></div>';$('plist').innerHTML='';$('phist').innerHTML='';return}
 if(R.mixed&&Q.rate()===null){Q.askFx(draw);$('psum').innerHTML=head(nm)+'<p>กำลังดึงค่าเงินเพื่อรวมเป็นบาท</p></div></div>'}
 else $('psum').innerHTML=R.ps.map(function(p){var b=p.rows[0],q=p.cats[0];return head(nm+(R.ps.length>1?(p.cur==='TH'?' ส่วนที่เป็นบาท':' ส่วนที่เป็นดอลลาร์'):''))+Q.tiles(p)+(p.n>1?'<p class="pbig">ใหญ่สุดในพอร์ตคือ <b>'+E(b.s)+'</b> '+b.w.toFixed(1)+'% กลุ่มที่ใหญ่สุดคือ <b>'+E(q.s)+'</b> '+q.w.toFixed(1)+'%</p>':'')+(p.n?'<div class="mps">'+bars('สัดส่วนแต่ละรายการ',p.rows)+bars('สัดส่วนตามกลุ่ม',p.cats)+'</div>':'')+(R.mixed?'<p class="pbig">'+(R.ps.length>1?'ดึงค่าเงินไม่ได้ตอนนี้ จึงแยกเป็นสองส่วน':'คิดที่ 1 ดอลลาร์ เท่ากับ '+Q.rate().toFixed(2)+' บาท')+'</p>':'')+'</div></div>'}).join('');
@@ -66,17 +74,17 @@ var ts=Q.trades(d).filter(function(t){return!cur||split(t.h)[0]===cur}).reverse(
 $('phist').innerHTML=ts.length?'<section class="gsec"><h2>ประวัติซื้อขาย '+ts.length+' ครั้ง</h2><div class="mcard"><ul class="phis">'+ts.slice(0,more?1e4:10).map(function(t){var r=lab[t.h]||{label:split(t.h)[1],cur:''},m=function(v){return Q.money(v,r.cur,1)};return'<li><time datetime="'+t.d+'">'+day(t.d)+'</time><span><b>'+E(r.label)+'</b> '+(t.k==='x'?'แตกพาร์ 1 เป็น '+nq(t.q):(t.k==='b'?'ซื้อ ':'ขาย ')+nq(t.q)+' ที่ '+m(t.p)+' รวม '+m(t.q*t.p)+(t.f?' ค่าธรรมเนียม '+m(t.f):''))+(many&&!cur?' · '+E(pname(split(t.h)[0])):'')+'</span><div class="mx"><button type="button" data-p="tedit" data-k="'+E(t.h)+'" data-t="'+t.id+'" aria-label="แก้รายการ '+E(r.label)+' '+day(t.d)+'">แก้ไข</button></div></li>'}).join('')+'</ul>'+(ts.length>10?'<p><button type="button" class="mbtn" data-p="more">'+(more?'ย่อรายการ':'ดูทั้งหมด '+ts.length+' ครั้ง')+'</button></p>':'')+'</div></section>':''}
 function info(k){var s=split(k)[1],h=P.load().h[k],x=by[s];return s.charAt(0)==='~'?{mk:h&&h.c,px:h&&h.px,name:h&&h.n}:{mk:x?x[2]:h&&h.c||'',px:x?x[3]:null}}
 function saved(){P.coin(by);draw();say('บันทึกแล้ว');GM.sync(function(s){if(MSG[s])say(MSG[s]);draw()})}
-function addStock(s){var x=by[s];if(!x)return;Q.opening(cur||'main',s,{mk:x[2],px:x[3],add:1},function(){if(!GM.has(s))GM.set(s,true);saved()})}
+function addStock(s){var x=by[s];if(!x)return;Q.opening(cur||'main',s,{mk:x[2],px:x[3],add:1},function(){if(!GM.has(s))GM.set(s,true);saved();var b=$('plist').querySelector('[data-p=edit][data-k$="/'+s+'"]');if(b)b.focus()})}
 document.addEventListener('click',function(e){if(!e.target.closest)return;var t=e.target.closest('[data-tab]'),b=e.target.closest('[data-p]'),c=e.target.closest('[data-c]');if(c){var n=+c.getAttribute('data-c');if(sk===n)up=!up;else{sk=n;up=n===0}var bar=document.querySelector('.pmt thead tr'),x=bar.scrollLeft;draw();document.querySelector('.pmt thead tr').scrollLeft=x;var hb=document.querySelector('.pmt [data-c="'+n+'"]');hb.focus();hb.scrollIntoView({block:'nearest',inline:'nearest'});return}if(t){cur=t.getAttribute('data-tab');draw();var z=document.querySelector('[data-tab="'+cur+'"]');if(z)z.focus();return}if(!b)return;
 var a=b.getAttribute('data-p'),k=b.getAttribute('data-k'),q=k&&split(k);if(a==='new')Q.portEdit('',function(id){cur=id;saved()});if(a==='name')Q.portEdit(cur,function(id){cur=id||'';saved()});if(a==='asset')Q.asset(cur||'main','',saved);if(a==='more'){more=!more;draw()}
 if(a==='trade')Q.trade(q[0],q[1],info(k),saved);if(a==='tedit')Q.trade(q[0],q[1],info(k),saved,b.getAttribute('data-t'));if(a==='edit'){if(q[1].charAt(0)==='~')Q.asset(q[0],q[1],saved);else Q.opening(q[0],q[1],info(k),saved)}
 if(a==='del'){var n=Q.trades(P.load(),k).length,nm=info(k).name||q[1];if(confirm('ลบ '+nm+' ออกจากพอร์ตนี้ใช่ไหม'+(n?' ประวัติซื้อขาย '+n+' ครั้งจะหายไปด้วย':'')+' ถ้าขายหุ้นไปแล้ว ให้ใช้ปุ่มซื้อ / ขายแทน')){var r=Q.remove(k);if(r==='ok')saved();else say(MSG[r])}}});
-function find(){var w=$('mq').value.trim(),o=D&&w?rank(D.s,w,1e4):[];
+function find(){var w=$('mq').value.trim(),o=D&&w?findIn(D.s,w):[];
 $('mhit').innerHTML=!w?'':o.length?o.slice(0,8).map(function(x){return'<button type="button" data-hit="'+E(x[0])+'"><b>'+E(x[0])+'</b> '+E(x[1])+'<i>+ ใส่ในพอร์ต</i></button>'}).join('')+more8(o.length):D?'<p>ไม่พบหุ้นนี้ในเว็บ ใช้ปุ่มเพิ่มสินทรัพย์อื่นแล้วใส่ราคาเองได้</p>':''}
 $('mq').addEventListener('input',find);$('mq').addEventListener('keydown',function(e){if(e.key==='Enter'){var b=$('mhit').querySelector('button');if(b)b.click()}});$('mhit').addEventListener('click',function(e){var b=e.target.closest('[data-hit]');if(b){$('mq').value='';find();addStock(b.getAttribute('data-hit'))}});
 window.addEventListener('storage',function(e){if(e.key===P.KEY)draw()});
 function hash(){var m=/^#add=([A-Z0-9.\\-]{1,10})$/.exec(decodeURIComponent(location.hash));if(!m)return;history.replaceState(null,'',location.pathname);addStock(m[1])}
 function where(){if(!GM.get().code)return;$('pwh').textContent='ซิงก์อยู่แล้ว';$('pwt').textContent='พอร์ตนี้เก็บในเครื่องนี้ และเก็บแบบเข้ารหัสบนเซิร์ฟเวอร์ของเว็บ เปิดในเครื่องอื่นได้ด้วย Passkey ที่เพิ่มไว้ หรือรหัส sync';$('pwa').textContent='จัดการ Passkey และรหัส sync'}
-where();tabs();fetch('/data/my.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;j.s.forEach(function(x){by[x[0]]=x});P.coin(by);draw();hash();GM.sync(function(s){if(s!=='off')draw()})}).catch(function(){$('psum').innerHTML='<p class="mnone">โหลดราคาไม่ได้ตอนนี้ ลองรีเฟรชอีกครั้ง ข้อมูลพอร์ตของคุณยังอยู่ครบ</p>'})})();`;
+where();tabs();Q.early(draw);fetch('/data/my.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;j.s.forEach(function(x){by[x[0]]=x});P.coin(by);draw();hash();GM.sync(function(s){if(s!=='off')draw()})}).catch(function(){show();$('psum').innerHTML='<p class="mnone">โหลดราคาไม่ได้ตอนนี้ ลองรีเฟรชอีกครั้ง ข้อมูลพอร์ตของคุณยังอยู่ครบ</p>'})})();`;
 
 module.exports = { page };

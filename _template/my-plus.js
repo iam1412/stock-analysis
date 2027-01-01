@@ -170,7 +170,7 @@ var GMPlus = function (GM) {
   var MS = { xfull: 'ข้อมูลรวมกันเกินที่เก็บได้ ลบโน้ตหรือรายการซื้อขายเก่าบางส่วนก่อน', blocked: 'เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล ลองปิดโหมดส่วนตัว', full: 'เก็บหุ้นได้ไม่เกิน 200 ตัว ลบบางตัวก่อน' };
   function box(title, inner) {
     if (!document.getElementById('gxcss')) { var c = document.createElement('style'); c.id = 'gxcss'; c.textContent = CSS; document.head.appendChild(c); }
-    var g = document.createElement('dialog'), w = { g: g }; g.className = 'gx'; g.setAttribute('aria-labelledby', 'gxh');
+    var g = document.createElement('dialog'), w = { g: g }, o = document.activeElement, sig = function (x) { return [].map.call(x.attributes, function (a) { return /^data-/.test(a.name) ? a.name + '=' + a.value : ''; }).join(''); }; g.className = 'gx'; g.setAttribute('aria-labelledby', 'gxh');
     g.innerHTML = '<form novalidate><h2 id="gxh">' + esc(title) + '</h2>' + inner + '</form>'; document.body.appendChild(g);
     w.f = g.querySelector('form'); w.bad = function (t) { g.querySelector('.ge').textContent = t; }; w.shut = function () { if (g.close && g.open) g.close(); else g.remove(); };
     w.done = function (r, cb) { if (r !== 'ok') return w.bad(MS[r] || MS.blocked); w.shut(); if (cb) cb(r); };
@@ -178,7 +178,8 @@ var GMPlus = function (GM) {
     w.f.addEventListener('input', function () { w.kept = 0; }); g.addEventListener('pointerdown', function (ev) { from = ev.target; });
     g.addEventListener('click', function (ev) { var t = ev.target; if (t === g ? from === g && sure() : t.getAttribute && t.getAttribute('data-g') === 'no') w.shut(); });
     g.addEventListener('cancel', function (ev) { if (ev.target === g && !sure()) ev.preventDefault(); });
-    g.addEventListener('close', function () { g.remove(); }); if (g.showModal) g.showModal(); else g.setAttribute('open', '');
+    // ปุ่มที่เปิดหน้าต่างถูกวาดใหม่ระหว่างเปิดอยู่ = กลับไปที่ปุ่มตัวใหม่แทน
+    g.addEventListener('close', function () { g.remove(); var n = document.activeElement; if ((n && n !== document.body) || !o || document.contains(o) || !sig(o)) return; var t = [].filter.call(document.querySelectorAll(o.tagName), function (x) { return sig(x) === sig(o); })[0]; if (t) t.focus({ preventScroll: true }); }); if (g.showModal) g.showModal(); else g.setAttribute('open', '');
     return w;
   }
   // info = { name, mk, px, date } · cb(สถานะ) เรียกเมื่อบันทึกหรือล้าง
