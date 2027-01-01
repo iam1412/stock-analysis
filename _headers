@@ -16,6 +16,10 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# ตัวรับแจ้งเตือน — ชื่อไฟล์คงที่ ต้องได้รุ่นล่าสุดเสมอ
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
 # ฟอนต์ self-host — ชื่อไฟล์มีเวอร์ชัน (เช่น sarabun-v17-*) เปลี่ยนไฟล์ = เปลี่ยนชื่อ → immutable ได้
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,65 @@
+'use strict';
+// push-test.js — แจ้งเตือนราคาปิด (src/push.js) · เรียกจาก test/daily-test.js · ไม่แตะเน็ตเวิร์ก
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+module.exports = async ({ ok, eq, mem, L }) => {
+  const W = await import('../src/push.js'), day = 864e5, CU = { name: 'ECDH', namedCurve: 'P-256' };
+  // ── เข้ารหัสตามตัวอย่างใน RFC 8291 ภาคผนวก A ──
+  { const pub = 'BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8', b = W.unb(pub), jwk = { kty: 'EC', crv: 'P-256', x: W.b64u(b.slice(1, 33)), y: W.b64u(b.slice(33)), d: 'yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw' };
+    const pair = { privateKey: await crypto.subtle.importKey('jwk', jwk, CU, true, ['deriveBits']), publicKey: await crypto.subtle.importKey('raw', b, CU, true, []) };
+    const r = await W.seal('When I grow up, I want to be a watermelon', 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4', 'BTBZMqHH6r4Tts7J_aSIgg', { pair, salt: W.unb('DGv6ra1nlYgDCS1FRnbzlw') });
+    ok(W.b64u(r) === 'DGv6ra1nlYgDCS1FRnbzlwAAEABBBP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A_yl95bQpu6cVPTpK4Mqgkf1CXztLVBSt2Ks3oZwbuwXPXLWyouBWLVWGNWQexSgSxsj_Qulcy4a-fN', 'เข้ารหัสตรงกับ RFC 8291'); }
+  // ── กุญแจและลายเซ็น ──
+  const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']), jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+  { const [a, b, c] = (await W.token(jwk, 'https://fcm.googleapis.com', 1e12)).split('.'), o = JSON.parse(Buffer.from(b, 'base64url'));
+    ok(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, kp.publicKey, W.unb(c), new TextEncoder().encode(a + '.' + b)) && o.aud === 'https://fcm.googleapis.com' && o.exp - 1e9 <= 86400 && o.sub === 'https://gaohoon.com', 'ลายเซ็น VAPID ถูกต้อง อายุไม่เกินวัน ไม่มีอีเมล');
+    ok(W.b64u(await crypto.subtle.exportKey('raw', kp.publicKey)) === W.publicKey(jwk), 'กุญแจสาธารณะ'); }
+  // ── เทียบราคา ──
+  const px = (o) => new Map(Object.entries(o).map(([s, v]) => [s, ['TH', v]])), j = (w, o) => W.judge(w, px(o));
+  let w = { PTT: [30, 40, 0, 0] }, r = j(w, { PTT: 31 }); ok(!r.hits.length && r.w.PTT[2] === 0, 'ยังไม่ถึงไม่เตือน');
+  r = j(r.w, { PTT: 30 }); ok(r.hits.length === 1 && r.hits[0].k === 'lo' && r.hits[0].t === 30, 'เท่ากับราคาที่ตั้ง = ถึง'); ok(!j(r.w, { PTT: 29 }).hits.length, 'ไม่เตือนซ้ำทุกวัน');
+  r = j(j(r.w, { PTT: 32 }).w, { PTT: 29.5 }); ok(r.hits.length === 1, 'ออกไปแล้วกลับมาใหม่เตือนอีก'); ok(j(r.w, { PTT: 41 }).hits[0].k === 'hi', 'ขึ้นถึง');
+  ok(!j({ X: [30, 0, 0, 0] }, {}).hits.length && !j({ X: [30, 0, 0, 0] }, { X: null }).hits.length, 'ไม่มีราคา = ไม่เดา'); ok(j({ X: [30, 0, 0, 100] }, { X: 25 }).hits[0].odd === 1, 'ราคาเปลี่ยนเกินครึ่งบอกว่าอาจแตกหุ้น');
+  // ── ข้อความ ──
+  const H = (s, k, t, p, m = 'TH') => ({ s, k, t, px: p, m }), m1 = W.message([H('PTT', 'lo', 30, 29.75)], { TH: '2026-12-30' }).notification;
+  eq([m1.title, m1.body, m1.navigate], ['PTT ลงถึง ฿30.00 แล้ว', 'ราคาปิด ฿29.75 วันที่ 30 ธ.ค.', 'https://gaohoon.com/PTT'], 'ข้อความหุ้นตัวเดียว');
+  const m9 = W.message(Array.from({ length: 50 }, (_, i) => H('ABCDEFGH' + i, 'hi', 123456789, 123456789.12, 'US')), {}); ok(/50 ตัว/.test(m9.notification.title) && /และอีก 45 ตัว/.test(m9.notification.body) && Buffer.byteLength(JSON.stringify(m9)) < 3900, 'หลายตัวรวมเป็นข้อความเดียวและไม่เกินขนาดที่ส่งได้');
+  ok(m9.web_push === 8030, 'รูปแบบของ Safari');
+  // ── ที่เก็บและ API ──
+  const ua = await crypto.subtle.generateKey(CU, true, ['deriveBits']), p = W.b64u(await crypto.subtle.exportKey('raw', ua.publicKey)), a = W.b64u(crypto.getRandomValues(new Uint8Array(16))), E = (i) => 'https://fcm.googleapis.com/fcm/send/' + i;
+  const store = () => { const s = mem(); s.delete = async (k) => s.m.delete(k); s.list = async ({ prefix, limit, startAfter }) => new Map([...s.m].filter(([k]) => k.startsWith(prefix) && (!startAfter || k > startAfter)).sort((x, y) => (x[0] < y[0] ? -1 : 1)).slice(0, limit).map(([k, v]) => [k, structuredClone(v)])); return s; };
+  let t = Date.UTC(2027, 0, 1, 12), st = store(), S = new W.PushStore(st, () => t), sent = [], code = 201; const f = async (u, o) => { sent.push([u, o]); return { status: typeof code === 'function' ? code(u) : code }; }, opt = { fetch: f };
+  const D = { store: { put: (d, x) => S.put(d, x), drop: (e) => S.drop(e), test: (e) => S.test(e, jwk, opt) }, jwk, trusted: true, limit: async () => true, limitNew: async () => true, json: (o, i) => new Response(JSON.stringify(o), i) };
+  const api = async (m, b, d = {}) => { const q = await W.handlePush(new Request('https://x/api/push', { method: m, body: b === undefined ? undefined : typeof b === 'string' ? b : JSON.stringify(b) }), { ...D, ...d }); return { status: q.status, ...(await q.json()) }; };
+  const good = { e: E(1), p, a, w: [['PTT', 30, 0], ['NVDA', 0, 200]] };
+  eq(await api('GET'), { status: 200, k: W.publicKey(jwk) }, 'ให้เฉพาะกุญแจสาธารณะ'); ok((await api('PUT', good)).ok && st.m.size === 2 && st.m.alarm === Date.UTC(2027, 0, 2, 1), 'เปิดแจ้งเตือน: ตั้งรอบ 8 โมงเช้าไทย');
+  const row = [...st.m].find(([k]) => k.startsWith('d:'))[1]; eq([Object.keys(row).sort().join(), Object.keys(row.w).join()], ['a,at,e,p,w', 'PTT,NVDA'], 'เก็บแค่ที่อยู่รับข้อความ หุ้น และราคาที่ตั้ง');
+  for (const b of ['{', { ...good, e: 'http://fcm.googleapis.com/x' }, { ...good, e: 'https://evil.com/x' }, { ...good, e: 'https://fcm.googleapis.com.evil.com/x' }, { ...good, e: 'https://a@fcm.googleapis.com/x' }, { ...good, e: 'https://fcm.googleapis.com:8443/x' }, { ...good, p: 'x' }, { ...good, a: '' }, { ...good, w: [['ptt', 1, 0]] }, { ...good, w: [['PTT', 0, 0]] }, { ...good, w: [['PTT', -1, 0]] }, { ...good, w: Array(51).fill(['PTT', 1, 0]) }, { ...good, w: 'x' }, {}]) ok((await api('PUT', b)).status === 400, 'คำขอผิดรูป ' + JSON.stringify(b).slice(0, 60));
+  ok((await api('PUT', 'x'.repeat(6001))).status === 413 && (await api('PATCH')).status === 405 && (await api('GET', undefined, { trusted: false })).status === 403 && (await api('GET', undefined, { limit: async () => false })).status === 429 && (await api('PUT', good, { jwk: null })).status === 503, 'ด่านหน้า');
+  for (const h of ['web.push.apple.com/Q', 'updates.push.services.mozilla.com/wpush/v2/x', 'sg2p.notify.windows.com/w/?token=x']) ok((await api('PUT', { ...good, e: 'https://' + h })).ok, h); for (const h of ['web.push.apple.com/Q', 'updates.push.services.mozilla.com/wpush/v2/x', 'sg2p.notify.windows.com/w/?token=x']) await api('DELETE', { e: 'https://' + h });
+  ok(st.m.get('push').n === 1, 'นับเครื่องตรง');
+  // รอบเช้า
+  const data = (o) => async () => ({ d: { TH: '2027-01-04', US: '2027-01-01' }, s: Object.entries(o).map(([s, v]) => [s, s, s === 'NVDA' ? 'US' : 'TH', v]) });
+  ok(await S.alarm(data({ PTT: 31, NVDA: 190 }), jwk, opt) && !sent.length, 'ยังไม่ถึงไม่ส่ง'); t += day;
+  code = 500; await S.alarm(data({ PTT: 29, NVDA: 201 }), jwk, opt); ok(sent.length === 1 && st.m.get([...st.m.keys()].find((k) => k.startsWith('d:'))).w.PTT[2] === 0, 'ส่งไม่ผ่าน = ไม่จำว่าเตือนแล้ว');
+  code = 201; t += day; await S.alarm(data({ PTT: 29, NVDA: 201 }), jwk, opt); ok(sent.length === 2, 'วันต่อมาลองใหม่'); const o = sent[1][1]; ok(o.headers['content-encoding'] === 'aes128gcm' && /^vapid t=.+, k=B/.test(o.headers.authorization) && !Buffer.from(o.body).toString().includes('PTT'), 'ข้อความเข้ารหัสแล้ว');
+  { // เครื่องผู้ใช้เปิดอ่านได้จริง
+    const b = o.body, as = b.slice(21, 86), hk = async (salt, ikm, info, n) => new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']), n * 8)), T = (s) => Buffer.from(s);
+    const ikm = await hk(W.unb(a), new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: await crypto.subtle.importKey('raw', as, CU, false, []) }, ua.privateKey, 256)), Buffer.concat([T('WebPush: info\0'), W.unb(p), as]), 32);
+    const key = await crypto.subtle.importKey('raw', await hk(b.slice(0, 16), ikm, T('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['decrypt']), x = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: await hk(b.slice(0, 16), ikm, T('Content-Encoding: nonce\0'), 12) }, key, b.slice(86)));
+    const msg = JSON.parse(Buffer.from(x.slice(0, -1)).toString()); ok(/2 ตัว/.test(msg.notification.title) && /PTT ลงถึง ฿30.00/.test(msg.notification.body) && /NVDA ขึ้นถึง \$200.00/.test(msg.notification.body), 'เปิดอ่านข้อความได้'); }
+  t += day; await S.alarm(data({ PTT: 28, NVDA: 205 }), jwk, opt); ok(sent.length === 2 && st.m.alarm === W.nextRun(t), 'วันถัดไปไม่ส่งซ้ำ');
+  await api('PUT', good); t += day; await S.alarm(data({ PTT: 28, NVDA: 205 }), jwk, opt); ok(sent.length === 2, 'ส่งรายการเดิมซ้ำไม่ทำให้เตือนใหม่'); await api('PUT', { ...good, w: [['PTT', 28.5, 0]] }); await S.alarm(data({ PTT: 28 }), jwk, opt); ok(sent.length === 3, 'เปลี่ยนราคาที่รอแล้วเตือนตามราคาใหม่');
+  // ทดสอบส่ง
+  eq([await S.test(E(1), jwk, opt), (await api('POST', { e: E(9) })).status], ['ok', 404], 'ลองส่ง'); for (let i = 0; i < 4; i++) await S.test(E(1), jwk, opt); ok((await api('POST', { e: E(1) })).status === 429, 'ลองส่งจำกัดต่อวัน');
+  // หลายเครื่อง: แบ่งรอบ ครบทุกเครื่อง เครื่องที่เลิกรับถูกลบ
+  for (let i = 2; i <= 45; i++) ok((await api('PUT', { ...good, e: E(i) })).ok, 'เครื่อง ' + i); sent = []; code = (u) => (u.endsWith('/7') ? 410 : 201); let runs = 0; do { await S.alarm(data({ PTT: 20, NVDA: 1 }), jwk, opt); runs++; } while (st.m.alarm === t + 1000 && runs < 9);
+  ok(runs === 3 && new Set(sent.map((x) => x[0])).size === 44 && st.m.get('push').n === 44 && st.m.get('push').cur === '', `แบ่งรอบครบทุกเครื่อง (${runs} ${sent.length})`);
+  { const keep = st.m.get('push'); st.m.set('push', { ...keep, n: W.MAX_DEV }); ok((await api('PUT', { ...good, e: E('new') })).error === 'full' && (await api('PUT', good)).ok, 'เต็มแล้วไม่รับเครื่องใหม่ แต่เครื่องเดิมแก้ได้'); st.m.set('push', keep); }
+  await S.alarm(async () => { throw new Error('x'); }, jwk, opt).catch(() => {}); ok(st.m.alarm === t + 36e5, 'อ่านราคาไม่ได้ = ลองใหม่ในหนึ่งชั่วโมง');
+  t += W.KEEP_MS + day; for (let i = 0; i < 4 && st.m.size; i++) await S.alarm(data({}), jwk, opt); ok(st.m.size === 0 && st.m.alarm === null, 'ไม่ถูกใช้ 12 เดือนลบหมด');
+  ok(await S.alarm(data({}), jwk, opt) === false && st.m.size === 0, 'object อื่นของ Lists ไม่ถูกแตะ'); await api('PUT', good); await api('DELETE', { e: E(1) }, { jwk: null }); ok(st.m.size === 0, 'ปิดแล้วลบทันที ถึงระบบส่งปิดอยู่');
+  { const s = store(), G = new L.ListStore(s, () => t); await G.create(['A']); ok(await new W.PushStore(s, () => t).alarm(data({}), jwk, opt) === false && s.m.has('list'), 'รายการของรหัส sync ไม่ใช่ที่เก็บแจ้งเตือน'); }
+  // ── ตัวรับและนโยบาย ──
+  const src = (x) => fs.readFileSync(path.join(__dirname, '..', x), 'utf8'), sw = src('_template/sw.js'); new vm.Script(sw); ok(!/addEventListener\(\s*'fetch'|caches\./.test(sw), 'ตัวรับแจ้งเตือนต้องไม่ดักหน้าเว็บ'); ok(!/"d"\s*:|VAPID_KEY\s*=/.test(src('src/push.js') + src('wrangler.toml')), 'ไม่มีกุญแจลับในโค้ด');
+  const pv = require('../tools/privacy-page.js').page({ email: 'a@b.c', brand: 'X' }).body; ok(/<h2>แจ้งเตือนราคาปิด<\/h2>/.test(pv) && /เซิร์ฟเวอร์ต้องอ่านได้/.test(pv) && W.KEEP_MS === 365 * day && /12 เดือนจะถูกลบอัตโนมัติ/.test(pv), 'แจ้งเตือนอยู่ในนโยบาย');
+};

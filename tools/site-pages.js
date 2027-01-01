@@ -654,7 +654,7 @@ function pageHtml(p, sh) {
 ${shareTags({ url, title, desc: p.desc, image: sh.ogImage(p) })}
 ${ldScript([orgLd(sh.origin), crumbLd(sh.origin, p.trail), { '@type': type, '@id': url, url, name: p.title, description: p.desc, inLanguage: 'th', publisher: { '@id': sh.origin + '/#org' }, ...(p.items && p.dir === 'rank' ? { mainEntity: listLd(sh.origin, p.items) } : {}), ...(p.ld ? p.ld(sh.origin) : {}) }])}
 ${sh.head}
-<style>${PAGE_CSS}${p.style || ''}</style>
+<style>${PAGE_CSS}${p.style || ''}</style>${p.head || ''}
 </head>
 <body>
   ${sh.bar ? sh.bar(p.href) : ''}

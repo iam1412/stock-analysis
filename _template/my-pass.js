@@ -3,7 +3,7 @@
 //   id  = ชื่อสำหรับหาก้อนบนเซิร์ฟเวอร์ (/api/pass) · key = กุญแจ AES-GCM ที่ล็อกรหัส sync ไว้
 // เซิร์ฟเวอร์เก็บแค่ก้อนที่ล็อกแล้ว ค่าลับและ key ไม่ถูกส่งออก · เครื่องที่ไม่มี prf ใช้รหัส sync ตามเดิม
 var GMPass = function (GM) {
-  var W = window, H = location.hostname, RP = H === 'localhost' ? H : /(^|\.)gaohoon\.com$/.test(H) ? 'gaohoon.com' : '', T = W.TextEncoder ? new TextEncoder() : null, S = W.crypto && W.crypto.subtle, pend = null;
+  var W = window, H = location.hostname, RP = H === 'localhost' ? H : /(^|\.)gaohoon\.com$/.test(H) ? 'gaohoon.com' : '', T = W.TextEncoder ? new TextEncoder() : null, S = W.crypto && W.crypto.subtle, pend = null, pc = '';
   var can = !!(RP && S && T && W.PublicKeyCredential && navigator.credentials && navigator.credentials.create), rnd = function (n) { return W.crypto.getRandomValues(new Uint8Array(n)); };
   var ext = function () { return { prf: { eval: { first: T.encode('gaohoon-sync-v1') } } }; };
   var fail = function (c) { var e = new Error(c); e.c = c; return e; };
@@ -34,7 +34,7 @@ var GMPass = function (GM) {
   var unknown = function (id) { try { if (PublicKeyCredential.signalUnknownCredential) PublicKeyCredential.signalUnknownCredential({ rpId: RP, credentialId: id }).catch(function () {}); } catch (e) {} };
   // สร้าง Passkey ให้รหัสที่เครื่องนี้ใช้อยู่ · label = ชื่อที่จะเห็นในเครื่อง · บางเครื่องให้ค่าลับตอนสร้างเลย บางเครื่องต้องยืนยันอีกครั้ง
   function make(label, cb) {
-    var c = GM.get().code; if (!c) return cb('off');
+    var c = GM.get().code; if (!c) return cb('off'); if (pc !== c) { pend = null; pc = c; } // อันที่ค้างอยู่เป็นของรหัสเดิมเท่านั้น
     var made = pend ? Promise.resolve(pend) : navigator.credentials.create({ publicKey: { rp: { id: RP, name: 'กาวหุ้น' }, user: { id: rnd(16), name: label, displayName: label }, challenge: rnd(32), timeout: 120000, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { residentKey: 'required', requireResidentKey: true, userVerification: 'required' }, extensions: ext() } });
     made.then(function (k) {
       var p = k.getClientExtensionResults().prf, v = first(k); if (v) { pend = k; return v; }
