@@ -773,14 +773,6 @@ console.log('\n' + '─'.repeat(50));
   ok(DN.validateDeals({ X: { ...D, chip: ' ' } }).length === 1, 'validateDeals: ช่องเสริมที่ว่าง = error');
   let threw = false; try { DN.applyDeal(src.replace('mos-verdict', 'renamed'), D, 'X'); } catch { threw = true; }
   ok(threw, 'applyDeal: template เปลี่ยนจนหาจุดไม่เจอ = throw ไม่ปล่อย MOS หลุด');
-  // P3: วันสิ้นสุดของคำเสนอซื้อ
-  const E = { ...D, until: '2027-01-06', headline: 'มีคำเสนอซื้อหุ้น', follow: 'ผลคำเสนอซื้อ' }, late = DN.applyDeal(src, DN.asOf(E, '2027-01-07'), 'X');
-  ok(DN.asOf(E, '2027-01-06') === E && /สิ้นสุดระยะเวลาแล้วเมื่อ 6 ม\.ค\. 2570 กำลังตรวจผล/.test(late) && !/มีคำเสนอซื้อหุ้น/.test(late) && !/ราคาที่ผู้ซื้อเสนอ|สำเร็จ|ปิดดีลแล้ว/.test(late), 'deals: พ้นวันสุดท้าย → บอกว่าหมดเวลา กำลังตรวจผล ไม่อ้างผล');
-  ok(DN.validateDeals({ X: { ...D, until: '2027-02-30' } }).length === 1 && DN.validateDeals({ X: { ...D, review: 'ต้นปี' } }).length === 1 && !DN.validateDeals({ X: E }).length, 'validateDeals: until/review ต้องเป็นวันที่จริง');
-  const CD = require('../tools/check-deals.js'), sy = (x, t) => CD.due(x, t).map((y) => y.sym).join();
-  ok(sy({ A: E }, '2027-01-06') === '' && sy({ A: E }, '2027-01-07') === 'A', 'check-deals: เตือนเมื่อพ้นวันสิ้นสุด');
-  ok(sy({ A: { ...D, review: '2027-01-14' } }, '2027-01-13') === '' && sy({ A: { ...D, review: '2027-01-14' } }, '2027-01-14') === 'A' && sy({ A: { ...D, review: '2027-01-14', checked: '2027-01-14' } }, '2027-01-20') === '', 'check-deals: เตือนในวันทบทวนจนกว่าจะตรวจ');
-  ok(sy({ A: D }, '2027-01-23') === '' && sy({ A: D }, '2027-01-24') === 'A' && CD.text([]) === '', 'check-deals: เตือนเมื่อไม่ได้ตรวจเกิน 30 วัน · ไม่มีอะไรต้องทำ = ว่าง');
   const cm = b.extractMetrics(DN.clearMeta(doc('Claude Opus 4.8', WF, SM), 'X'));
   ok(cm && cm.mos === null && cm.upside === null && cm.pe === 15, 'clearMeta: mos/upside = null · metric อื่นคงเดิม');
 }

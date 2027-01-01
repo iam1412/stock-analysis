@@ -56,4 +56,26 @@ ok(C.nextState({ date: '2027-01-04', missing: ['AAA'] }, day('2027-01-05', 'AAA'
   const { ratesDue } = require('../tools/queue/lean.js'), R = { USD: { riskFree: { date: '2026-12-24' }, erp: { date: '2026-12-01' } } };
   ok(!ratesDue('2027-01-10', R).length && /erp เหลือ 9 วัน/.test(ratesDue('2027-01-23', R).join()) && /riskFree หมดอายุแล้ว/.test(ratesDue('2027-02-20', R).join()), 'rates: warned 10 days ahead and after expiry');
 }
+// 5) the reusable to-do issue (fake gh: no network)
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cron-note-')), log = path.join(dir, 'log'), body = path.join(dir, 'body.md');
+  fs.writeFileSync(path.join(dir, 'gh'), '#!/usr/bin/env bash\necho "$1 $2" >> "$GH_LOG"\nif [[ "$2" == list ]]; then echo "$GH_NUM"; fi\nif [[ "$2" == view ]]; then printf "%s\\n" "$GH_BODY"; fi\n', { mode: 0o755 });
+  const run = (text, num, old) => { fs.writeFileSync(body, text); fs.writeFileSync(log, ''); const r = spawnSync('bash', [path.join(ROOT, 'tools/ci-note.sh'), 'Title', body], { encoding: 'utf8', env: { ...process.env, PATH: dir + ':' + process.env.PATH, GH_LOG: log, GH_NUM: num, GH_BODY: old } }); return r.status + ':' + fs.readFileSync(log, 'utf8').trim().split('\n').map((x) => x.replace('issue ', '')).join(); };
+  try {
+    ok(run('a\n', '', '') === '0:list,create' && run('a\n', '7', 'a') === '0:list,view' && run('b\n', '7', 'a') === '0:list,view,edit,comment' && run('', '7', 'a') === '0:list,close' && run('', '', '') === '0:list', 'to-do issue: opened once, edited only when the list changes, closed when empty');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+}
+// 6) deals.json: end date, review day, age
+{
+  const DN = require('../tools/deal-notice.js'), D = { acquirer: 'Acme', terms: 'เงินสด $10', status: 'ประกาศแล้ว', basis: 'cash', source: 'https://example.com/a', checked: '2026-12-24' };
+  const src = '<header>h</header><div class="mos-verdict {{rd:mosClass}}">\n<div class="big">{{rd:mos}}</div>\n<div class="txt">x</div>\n</div>\n<div class="grid g3">\n<div class="metric"><div class="k">x</div></div>\n</div>\n<div class="calc"></div><div class="vcell"><div class="k">ส่วนต่างจากราคา</div><div class="v {{rd:mosClass}}">{{rd:mos}}</div></div><div class="zone">x</div>';
+  // P3: วันสิ้นสุดของคำเสนอซื้อ
+  const E = { ...D, until: '2027-01-06', headline: 'มีคำเสนอซื้อหุ้น', follow: 'ผลคำเสนอซื้อ' }, late = DN.applyDeal(src, DN.asOf(E, '2027-01-07'), 'X');
+  ok(DN.asOf(E, '2027-01-06') === E && /สิ้นสุดระยะเวลาแล้วเมื่อ 6 ม\.ค\. 2570 กำลังตรวจผล/.test(late) && !/มีคำเสนอซื้อหุ้น/.test(late) && !/ราคาที่ผู้ซื้อเสนอ|สำเร็จ|ปิดดีลแล้ว/.test(late), 'deals: พ้นวันสุดท้าย → บอกว่าหมดเวลา กำลังตรวจผล ไม่อ้างผล');
+  ok(DN.validateDeals({ X: { ...D, until: '2027-02-30' } }).length === 1 && DN.validateDeals({ X: { ...D, review: 'ต้นปี' } }).length === 1 && !DN.validateDeals({ X: E }).length, 'validateDeals: until/review ต้องเป็นวันที่จริง');
+  const CD = require('../tools/check-deals.js'), sy = (x, t) => CD.due(x, t).map((y) => y.sym).join();
+  ok(sy({ A: E }, '2027-01-06') === '' && sy({ A: E }, '2027-01-07') === 'A', 'check-deals: เตือนเมื่อพ้นวันสิ้นสุด');
+  ok(sy({ A: { ...D, review: '2027-01-14' } }, '2027-01-13') === '' && sy({ A: { ...D, review: '2027-01-14' } }, '2027-01-14') === 'A' && sy({ A: { ...D, review: '2027-01-14', checked: '2027-01-14' } }, '2027-01-20') === '', 'check-deals: เตือนในวันทบทวนจนกว่าจะตรวจ');
+  ok(sy({ A: D }, '2027-01-23') === '' && sy({ A: D }, '2027-01-24') === 'A' && CD.text([]) === '', 'check-deals: เตือนเมื่อไม่ได้ตรวจเกิน 30 วัน · ไม่มีอะไรต้องทำ = ว่าง');
+}
 process.exit(bad ? 1 : 0);

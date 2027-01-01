@@ -6,12 +6,25 @@
  * แสดงที่มาเป็นชื่อโดเมน ไม่ใช่ลิงก์ (check-site ห้าม URL ภายนอกในหน้า)
  * แตะเฉพาะ dist/ — ไม่เขียน reports/ (freshHash/`updated`/cron ไม่เปลี่ยน)
  * ปิดดีล/ดีลล้ม = ลบ entry ใน deals.json
+ * until = วันสุดท้ายของคำเสนอซื้อ: พ้นแล้วป้ายบอกว่าหมดระยะเวลาและกำลังตรวจผล ห้ามบอกผลเอง
+ * review = วันที่ต้องกลับมาตรวจดีล (เช่นวันครบกำหนดสัญญาที่ขยายได้) ใช้เตือนใน tools/check-deals.js เท่านั้น ไม่เปลี่ยนหน้า
  * จุดที่ต้องแทนทุกจุดต้องเจอ ไม่เจอ = throw (กัน MOS หลุดกลับมาเงียบ ๆ เมื่อ template เปลี่ยน)
  */
 const fs = require('fs');
 const path = require('path');
 const FILE = path.join(__dirname, '..', 'deals.json');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0, 10) === s;
+const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+const thDate = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${MON[m - 1]} ${y + 543}`; };
+const thaiToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+
+/** ดีลที่พ้นวันสุดท้ายแล้ว: ข้อความบนหน้าต้องไม่พูดเหมือนยังรับซื้ออยู่ และไม่เดาผล (บริสุทธิ์) */
+function asOf(d, today) {
+  if (!d.until || d.until >= today) return d;
+  return { ...d, ended: true, headline: `คำเสนอซื้อจาก ${d.acquirer} สิ้นสุดระยะเวลาแล้วเมื่อ ${thDate(d.until)} กำลังตรวจผล`, chip: 'หมดเวลาเสนอซื้อ รอผล' };
+}
 
 function validateDeals(deals) {
   const errs = [];
@@ -21,20 +34,22 @@ function validateDeals(deals) {
     if (!['cash', 'stock'].includes(d.basis)) errs.push(`${sym}.basis ต้องเป็น cash|stock`);
     if (!/^https:\/\/[^\s"<>]+$/.test(d.source || '')) errs.push(`${sym}.source ต้องเป็น https`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d.checked || '')) errs.push(`${sym}.checked ต้องเป็น YYYY-MM-DD`);
+    for (const k of ['until', 'review']) if (d[k] !== undefined && !isDay(d[k])) errs.push(`${sym}.${k} ต้องเป็นวันที่จริงแบบ YYYY-MM-DD`);
   }
   return errs;
 }
-function loadDeals(file) {
+function loadDeals(file, today = thaiToday()) {
   let raw;
   try { raw = fs.readFileSync(file || FILE, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return {}; throw e; }
   const deals = JSON.parse(raw);
   const errs = validateDeals(deals);
   if (errs.length) throw new Error('deals.json: ' + errs.join(' · '));
-  return deals;
+  return Object.fromEntries(Object.entries(deals).map(([s, d]) => [s, asOf(d, today)]));
 }
 
 const HIDDEN = 'ไม่แสดงระหว่างมีดีล';
-const why = (d) => d.basis === 'cash'
+const why = (d) => d.ended ? 'ยังไม่มีผลอย่างเป็นทางการในหน้านี้ ราคาหุ้นอาจยังขึ้นกับผลของดีล'
+  : d.basis === 'cash'
   ? 'ราคาหุ้นตอนนี้ขึ้นกับราคาที่ผู้ซื้อเสนอและโอกาสที่ดีลจะสำเร็จ'
   : `ราคาหุ้นตอนนี้ขึ้นกับราคาหุ้นของ ${d.acquirer} และโอกาสที่ดีลจะสำเร็จ`;
 
@@ -79,4 +94,4 @@ function clearMeta(html, sym) {
 }
 const clearMetrics = (m) => (m ? { ...m, mos: null, upside: null } : m);
 
-module.exports = { loadDeals, validateDeals, applyDeal, clearMeta, clearMetrics };
+module.exports = { loadDeals, asOf, thaiToday, thDate, validateDeals, applyDeal, clearMeta, clearMetrics };
