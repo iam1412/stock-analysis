@@ -197,7 +197,7 @@ function peerTable(r, peers) {
   const all = [r, ...peers], cols = PEER_COLS.filter(([k]) => all.filter((x) => peerVal(x, k) != null).length * 2 >= all.length);
   const row = (x, self) => `<tr${self ? ' class="me"' : ''}><td>${self ? `<b>${esc(x.symbol)}</b> ${esc(shortName(x.name, x.symbol))}` : `<a href="${symHref(x.symbol)}"><b>${esc(x.symbol)}</b> ${esc(shortName(x.name, x.symbol))}</a>`}</td>` +
     cols.map(([k, , f]) => { const v = peerVal(x, k); return `<td>${v == null ? '—' : f(v)}${k === 'roe' && v != null && x.roeThin ? `<small>${THIN}</small>` : ''}</td>`; }).join('') + '</tr>';
-  return `<div class="ptw"><table class="ptab"><thead><tr><th>หุ้น</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${row(r, true)}${peers.map((p) => row(p)).join('')}</tbody></table></div>`;
+  return `<div class="ptw"><table class="ptab"><thead><tr><th>หุ้น</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${row(r, true)}${peers.map((p) => row(p)).join('')}</tbody></table></div>${cols.some(([k]) => k === 'pe') ? '<p class="how">P/E แต่ละบริษัทอาจใช้กำไรคนละแบบ เช่น กำไรตามงบ กำไรปรับปรุง หรือกำไรปีบัญชีล่าสุด ดูแบบที่ใช้ได้ในรายงานของแต่ละหุ้น</p>' : ''}`;
 }
 // theme = { label, href, members:[r] } ธีมหลักของหุ้น · ต้องมีหุ้นอื่นที่มีกำไรอย่างน้อย 5 ตัว ค่ากลางจึงมีความหมาย (ไม่นับตัวเอง)
 function peerLine(r, theme) {

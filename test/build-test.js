@@ -648,6 +648,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(nv.roeFin === 117.4 && !nv.roeThin && hp.roeFin === 2679.6 && hp.roeThin && S.finMarks({ fy: [{ rev: 0, ni: 2, roe: 120 }] }).roeThin && S.finMarks(undefined).roeFin === null && !S.finMarks({ ttm: { rev: 1000, ni: 4, roe: 20 } }).roeThin, 'finMarks: ROE จริงทุกค่า กำกับเฉพาะทุนต่ำมาก');
   const pt = S.peerTable({ ...rs[1], ...nv }, [{ ...rs[2], metrics: { ...rs[2].metrics, roe: 2679.6 }, ...hp }, { ...rs[3], roeFin: 12 }]);
   ok(/117\.4%<\/td>/.test(pt) && /2679\.6%<small>ทุนต่ำมาก<\/small>/.test(pt), 'peerTable: ใช้กติกาเดียวกันทั้ง ROE ของรายงานและ ROE จากงบ');
+  ok(/<th>P\/E<\/th>/.test(pt) === /<\/div><p class="how">P\/E แต่ละบริษัทอาจใช้กำไรคนละแบบ/.test(pt), 'peerTable: บอกว่าฐาน P/E อาจต่างกันเมื่อมีคอลัมน์ P/E');
   { const many = [1, 2, 3, 4, 5, 6, 7].map((i) => mk('R' + i, 'R' + i, { market: 'US', roe: i === 7 ? 2679 : i * 10 })); many[6].roeThin = true;
     ok(S.rankPages(many).find((p) => p.key === 'high-roe').items.map((r) => r.symbol).join() === 'R6,R5,R4,R3,R2,R1', 'rankPages: ROE สูงไม่นำด้วยบริษัทที่ทุนเกือบหมด'); }
   // กำไรผิดปกติ: อยู่ในรายชื่อ มีป้าย แต่ไม่ได้ป้าย "ติดอันดับ"

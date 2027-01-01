@@ -76,11 +76,14 @@ function ptbvCalc(view) {
   const raw = view.d.px / b; return { raw, text: raw.toFixed(2) + 'x' };
 }
 
+// ป้าย P/E และ EPS พูดตามฐานจริง (epsBasis) · ใบที่ผู้เขียนตรึงการ์ด P/E ไว้เอง (v2Display.cards.pe — GOOGL) ใช้ฐานของผู้เขียน ⇒ คงป้ายกลาง
+const epsKind = (view) => { const fz = (view.doc.v2Display || {}).cards; return fz && fz.pe ? '' : f(view).epsBasis; };
+
 const CATALOGUE = {
   mcap: { label: () => 'Market Cap', value: (v) => big(v, priceBoundOrThrow('mcap', v.d.mcap)), d: (v) => sharesText(v, need(v, 'shares')), cls: '' },
-  pe: { label: () => 'P/E (TTM)', cls: 'neu',
+  pe: { label: (v) => ({ fy: 'P/E (ปีบัญชีล่าสุด)', 'adj-ttm': 'P/E (กำไรปรับปรุง)' }[epsKind(v)] || 'P/E (TTM)'), cls: 'neu',
     value: (v) => { const e = need(v, 'eps'); if (!(e > 0)) throw new Error('metrics.cards: pe — EPS ≤ 0 (ขาดทุน) P/E ไม่มีความหมาย ถอดการ์ดออก'); return v.d.pe.toFixed(1) + 'x'; },
-    d: (v) => `EPS TTM ${perShare(v, need(v, 'eps'))}` },
+    d: (v) => `${{ fy: 'EPS ปีบัญชีล่าสุด', 'adj-ttm': 'EPS ปรับปรุง 12 เดือน' }[epsKind(v)] || 'EPS TTM'} ${perShare(v, need(v, 'eps'))}` },
   // ป้ายจำนวนปี = ช่วง medianWindow ของขา fv ที่ใช้มัธยฐาน (FY2022–FY2025 → 4 ปี · ICC 24 ก.ย. 69 ตัด FY2021 ทิ้ง) · ไม่มีขา/ไม่มี window → 5 ตามชื่อคีย์
   peAvg5y: { label: (v) => { const n = medianYears(v); return n ? `P/E มัธยฐาน ~${n} ปี` : 'P/E มัธยฐาน'; }, value: (v) => need(v, 'peAvg5y').toFixed(1) + 'x', d: () => 'มัธยฐานย้อนหลัง', cls: '' },
   pbv: { label: () => 'P/BV', cls: 'neu', value: (v) => priceBoundOrThrow('pbv', v.d.pbv).toFixed(2) + 'x', d: (v) => `BVPS ${perShare(v, need(v, 'bvps'))}` },
@@ -88,7 +91,7 @@ const CATALOGUE = {
   ps: { label: () => 'P/S', cls: 'neu', value: (v) => priceBoundOrThrow('ps', v.d.ps).toFixed(1) + 'x',
     d: (v) => { need(v, 'revenue'); return `รายได้ TTM ${signedBig(v.cur, fq(v).revenue)}`; } },
   netIncome: { label: () => 'กำไรสุทธิ TTM', value: (v) => stmt(v, need(v, 'netIncome')), d: () => 'รอบ 12 เดือนล่าสุด', cls: '' },
-  eps: { label: () => 'EPS (TTM)', value: (v) => '~' + signedPerShare(v, need(v, 'eps')), d: (v) => ({ 'gaap-ttm': 'GAAP', 'adj-ttm': 'Adjusted', fy: 'ปีบัญชีล่าสุด', ifrs: 'IFRS' }[f(v).epsBasis] || ''), cls: '' },
+  eps: { label: (v) => (f(v).epsBasis === 'fy' ? 'EPS (ปีบัญชีล่าสุด)' : 'EPS (TTM)'), value: (v) => '~' + signedPerShare(v, need(v, 'eps')), d: (v) => ({ 'gaap-ttm': 'GAAP', 'adj-ttm': 'กำไรปรับปรุง (Adjusted)', fy: 'กำไรเต็มปีจากงบประจำปี', ifrs: 'IFRS' }[f(v).epsBasis] || ''), cls: '' },
   bvps: { label: () => 'BVPS', value: (v) => '~' + signedPerShare(v, need(v, 'bvps')), d: () => 'มูลค่าทางบัญชีต่อหุ้น', cls: '' },
   roe: { label: () => 'ROE / ROA', cls: 'pos', value: (v) => `~${need(v, 'roe').toFixed(1)}%` + (f(v).roa != null ? ` / ${f(v).roa.toFixed(1)}%` : ''), d: () => 'ผลตอบแทนต่อทุน / สินทรัพย์' },
   revenue: { label: () => 'รายได้ TTM', cls: 'neu', value: (v) => stmt(v, need(v, 'revenue')), d: () => 'รอบ 12 เดือนล่าสุด' },

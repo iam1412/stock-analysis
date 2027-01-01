@@ -14,6 +14,16 @@ const pe = K.renderCard('pe', view, 'หมายเหตุ');
 t.eq(pe.v, view.d.pe.toFixed(1) + 'x', 'pe value from compute');
 t(/EPS/.test(pe.d) && DV.epsBasesOf(pe.d).includes(6.13), 'pe base line declares EPS so the E41 parser reads it');
 t(/หมายเหตุ/.test(pe.d), 'note appended to base line');
+// R4 — ป้ายบอกฐานจริงของ EPS · บรรทัดฐานยังอ่านได้ด้วย E41 (เลข 12 ใน "12 เดือน" ไม่ถูกนับเป็น EPS)
+for (const [basis, label, dRe] of [['gaap-ttm', 'P/E (TTM)', /^EPS TTM /], ['ifrs', 'P/E (TTM)', /^EPS TTM /], ['fy', 'P/E (ปีบัญชีล่าสุด)', /^EPS ปีบัญชีล่าสุด /], ['adj-ttm', 'P/E (กำไรปรับปรุง)', /^EPS ปรับปรุง 12 เดือน /]]) {
+  const d = load(); d.fundamentals.epsBasis = basis; const c = K.renderCard('pe', C.compute(d, { seeds: { ZTS: '#e8731a' } }));
+  t.eq(c.k, label, `pe label (${basis})`); t(dRe.test(c.d), `pe base line (${basis}): ${c.d}`);
+  t.eq(DV.epsBasesOf(c.d), [6.13], `E41 reads one EPS (${basis})`);
+  t.eq(DV.peCards(`<div class="metric"><div class="k">${c.k}</div><div class="v">${c.v}</div><div class="d">${c.d}</div></div>`).length, 1, `E41 still checks the card (${basis})`);
+}
+{ const d = load(); d.fundamentals.epsBasis = 'fy'; t.eq(K.renderCard('eps', C.compute(d, { seeds: { ZTS: '#e8731a' } })).k, 'EPS (ปีบัญชีล่าสุด)', 'eps label follows the basis'); }
+{ const d = load(); d.fundamentals.epsBasis = 'adj-ttm'; const v = C.compute(d, { seeds: { ZTS: '#e8731a' } }); v.doc.v2Display = { cards: { pe: { v: '~14.6x', d: 'EPS GAAP TTM $19.12' } } };
+  t.eq(K.renderCard('pe', v).k, 'P/E (TTM)', 'author-fixed P/E card keeps the neutral label (GOOGL)'); }
 const mc = K.renderCard('mcap', view);
 t.near(DV.parseShares(mc.d), 443e6, 1e6, 'mcap base line parses back to shares (E43)');
 const y = K.renderCard('yield', view);
