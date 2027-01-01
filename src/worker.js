@@ -377,7 +377,7 @@ export default {
       const key = request.headers.get('CF-Connecting-IP') || 'anon', st = env.LISTS.get(env.LISTS.idFromName('push'));
       try {
         return await handlePush(request, {
-          json, jwk: pushKey(env), trusted: countable(request, url), store: { put: (d, w) => st.pushPut(d, w), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
+          json, jwk: pushKey(env), trusted: countable(request, url), takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, 'push'), store: { put: (d, w) => st.pushPut(d, w), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
           limit: async () => (await env.LIST_LIMITER.limit({ key })).success, limitNew: async () => (await env.LIST_NEW_LIMITER.limit({ key })).success,
         });
       } catch {

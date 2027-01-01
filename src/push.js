@@ -92,9 +92,11 @@ export class PushStore {
   _q(f) { const r = this.line.then(f); this.line = r.catch(() => {}); return r; }
   async _meta() { return (await this.st.get('push')) || { n: 0, day: 0, add: 0, cur: '' }; }
   async _drop(m, id) { if (await this.st.get('d:' + id)) { await this.st.delete('d:' + id); m.n = Math.max(0, m.n - 1); } }
-  // ตั้งรายการของเครื่องนี้ทั้งชุด · ฝั่งที่เตือนไปแล้วและราคาไม่ได้แก้ = จำไว้ ไม่เตือนซ้ำ · คืน 'ok' | 'full'
+  // เครื่องที่ยังไม่รู้จัก = คืน 'new' ก่อนโดยไม่เขียนอะไร ให้ผู้เรียกผ่านโควตาต่อเครือข่ายแล้วส่งใหม่พร้อม d.pass
+  // ตั้งรายการของเครื่องนี้ทั้งชุด · ฝั่งที่เตือนไปแล้วและราคาไม่ได้แก้ = จำไว้ ไม่เตือนซ้ำ · คืน 'ok' | 'full' | 'new'
   put(d, w) { return this._q(async () => {
     const id = await devId(d.e), old = await this.st.get('d:' + id), m = await this._meta(), today = Math.floor(this.now() / DAY);
+    if (!old && !d.pass) return m.n >= MAX_DEV || (m.day === today && m.add >= MAX_DEV_DAY) ? 'full' : 'new';
     if (!old) { if (m.day !== today) { m.day = today; m.add = 0; } if (m.n >= MAX_DEV || m.add >= MAX_DEV_DAY) return 'full'; m.n++; m.add++; }
     const keep = old ? old.w : {}, nw = {};
     for (const [s, lo, hi] of w) { const o = keep[s]; nw[s] = [lo, hi, o && (o[2] === 1 ? o[0] === lo : o[2] === 2 && o[1] === hi) ? o[2] : 0, o ? o[3] : 0]; }
@@ -142,7 +144,7 @@ export class PushStore {
 }
 
 // /api/push · GET → { k: กุญแจสาธารณะ } · PUT { e, p, a, w: [[ชื่อย่อ, ลงถึง|0, ขึ้นถึง|0]] } (w ว่าง = เลิก) · POST { e } → ส่งทดสอบ · DELETE { e } → เลิก
-export async function handlePush(request, { store, jwk, limit, limitNew, trusted, json }) {
+export async function handlePush(request, { store, jwk, limit, limitNew, takeNew, trusted, json }) {
   const m = request.method, out = (o, status = 200) => json(o, { status });
   if (!['GET', 'PUT', 'POST', 'DELETE'].includes(m)) return out({ error: 'method not allowed' }, 405);
   if (!trusted) return out({ error: 'forbidden' }, 403);
@@ -160,6 +162,7 @@ export async function handlePush(request, { store, jwk, limit, limitNew, trusted
   const num = (v) => v === 0 || (typeof v === 'number' && isFinite(v) && v > 0 && v < 1e9);
   if (!/^B[A-Za-z0-9_-]{86}$/.test(b.p) || !/^[A-Za-z0-9_-]{22}$/.test(b.a) || !Array.isArray(b.w) || b.w.length > MAX_WATCH || !b.w.every((x) => Array.isArray(x) && x.length === 3 && typeof x[0] === 'string' && SYM.test(x[0]) && num(x[1]) && num(x[2]) && (x[1] || x[2]))) return out({ error: 'bad body' }, 400);
   if (!b.w.length) { await store.drop(b.e); return out({ ok: true }); }
-  const r = await store.put({ e: b.e, p: b.p, a: b.a }, b.w);
+  const d = { e: b.e, p: b.p, a: b.a }; let r = await store.put(d, b.w);
+  if (r === 'new') r = (await takeNew()) === 'ok' ? await store.put({ ...d, pass: 1 }, b.w) : 'full';   // เครือข่ายเดียวเปิดเครื่องใหม่ได้วันละจำกัด (src/lists.js MAX_NEW_PUSH)
   return r === 'ok' ? out({ ok: true }) : out({ error: r }, 429);
 }

@@ -34,7 +34,7 @@ module.exports = async ({ ok, eq, mem, L }) => {
   const ua = await crypto.subtle.generateKey(CU, true, ['deriveBits']), p = W.b64u(await crypto.subtle.exportKey('raw', ua.publicKey)), a = W.b64u(crypto.getRandomValues(new Uint8Array(16))), E = (i) => 'https://fcm.googleapis.com/fcm/send/' + i;
   const store = () => { const s = mem(); s.delete = async (k) => s.m.delete(k); s.list = async ({ prefix, limit, startAfter }) => new Map([...s.m].filter(([k]) => k.startsWith(prefix) && (!startAfter || k > startAfter)).sort((x, y) => (x[0] < y[0] ? -1 : 1)).slice(0, limit).map(([k, v]) => [k, structuredClone(v)])); return s; };
   let t = Date.UTC(2027, 0, 1, 12), st = store(), S = new W.PushStore(st, () => t), sent = [], code = 201; const f = async (u, o) => { sent.push([u, o]); return { status: typeof code === 'function' ? code(u) : code }; }, opt = { fetch: f };
-  const D = { store: { put: (d, x) => S.put(d, x), drop: (e) => S.drop(e), test: (e) => S.test(e, jwk, opt) }, jwk, trusted: true, limit: async () => true, limitNew: async () => true, json: (o, i) => new Response(JSON.stringify(o), i) };
+  const D = { store: { put: (d, x) => S.put(d, x), drop: (e) => S.drop(e), test: (e) => S.test(e, jwk, opt) }, jwk, trusted: true, limit: async () => true, limitNew: async () => true, takeNew: async () => 'ok', json: (o, i) => new Response(JSON.stringify(o), i) };
   const api = async (m, b, d = {}) => { const q = await W.handlePush(new Request('https://x/api/push', { method: m, body: b === undefined ? undefined : typeof b === 'string' ? b : JSON.stringify(b) }), { ...D, ...d }); return { status: q.status, ...(await q.json()) }; };
   const good = { e: E(1), p, a, w: [['PTT', 30, 0], ['NVDA', 0, 200]] };
   eq(await api('GET'), { status: 200, k: W.publicKey(jwk) }, 'ให้เฉพาะกุญแจสาธารณะ'); ok((await api('PUT', good)).ok && st.m.size === 2 && st.m.alarm === Date.UTC(2027, 0, 2, 1), 'เปิดแจ้งเตือน: ตั้งรอบ 8 โมงเช้าไทย');
@@ -58,16 +58,16 @@ module.exports = async ({ ok, eq, mem, L }) => {
   // ราคาขึ้นเว็บสาย: ตรวจทุกชั่วโมง 08:00-13:00 น. ไทย ราคาเท่าเดิมไม่อ่านทุกเครื่อง ไม่ส่งซ้ำ ส่งไม่ผ่านลองใหม่ชั่วโมงหน้า
   eq([0, 1, 1.5, 5.9, 6, 12].map((h) => new Date(W.nextRun(Date.UTC(2027, 0, 5, 0) + h * 36e5)).toISOString().slice(8, 13)), ['05T01', '05T02', '05T02', '05T06', '06T01', '06T01'], 'รอบตรวจ');
   { let u = Date.UTC(2027, 0, 5, 1), scans = 0, got = [], st2 = 201; const s2 = store(), list = s2.list, Q = new W.PushStore(s2, () => u), o2 = { fetch: async (x) => { got.push(x); return { status: st2 }; } }, run = (o) => Q.alarm(data(o), jwk, o2);
-    s2.list = async (x) => { scans++; return list(x); }; await Q.put({ e: E(1), p, a }, [['PTT', 40, 0]]); await run({ PTT: 45 }); eq([got.length, s2.m.alarm], [0, Date.UTC(2027, 0, 5, 2)], 'ราคาใหม่ยังไม่ขึ้นเว็บ: ตรวจอีกในหนึ่งชั่วโมง');
+    s2.list = async (x) => { scans++; return list(x); }; await Q.put({ e: E(1), p, a, pass: 1 }, [['PTT', 40, 0]]); await run({ PTT: 45 }); eq([got.length, s2.m.alarm], [0, Date.UTC(2027, 0, 5, 2)], 'ราคาใหม่ยังไม่ขึ้นเว็บ: ตรวจอีกในหนึ่งชั่วโมง');
     u += 36e5; await run({ PTT: 45 }); ok(scans === 1 && s2.m.alarm === u + 36e5, 'ราคาเท่าเดิม = ไม่อ่านทุกเครื่องซ้ำ'); u += 36e5; await run({ PTT: 39 }); ok(got.length === 1 && scans === 2, 'ราคาขึ้นเว็บสาย เตือนในเช้าเดียวกัน');
     u += 36e5; await run({ PTT: 39 }); u += 36e5; await run({ PTT: 38 }); ok(got.length === 1, 'ชั่วโมงต่อมาไม่ส่งซ้ำ');
-    await Q.put({ e: E(1), p, a }, [['PTT', 38.5, 0]]); u += 36e5; st2 = 500; await run({ PTT: 38 }); u += 19 * 36e5; st2 = 201; await run({ PTT: 38 }); eq([got.length, s2.m.alarm], [3, u + 36e5], 'ราคาที่รอเปลี่ยน หรือส่งไม่ผ่าน = ตรวจใหม่แม้ราคาเท่าเดิม');
+    await Q.put({ e: E(1), p, a, pass: 1 }, [['PTT', 38.5, 0]]); u += 36e5; st2 = 500; await run({ PTT: 38 }); u += 19 * 36e5; st2 = 201; await run({ PTT: 38 }); eq([got.length, s2.m.alarm], [3, u + 36e5], 'ราคาที่รอเปลี่ยน หรือส่งไม่ผ่าน = ตรวจใหม่แม้ราคาเท่าเดิม');
     u += 36e5; await run({ PTT: 38 }); ok(got.length === 3 && !s2.m.get('push').redo, 'สำเร็จแล้วหยุด');
     // ล้มหลังส่งสำเร็จ แล้วเริ่มรอบใหม่
-    const put = s2.put; let sentOnce = 0; s2.put = async (k, v) => { if (sentOnce && k === 'push') { sentOnce = 0; throw new Error('crash'); } return put(k, v); }; await Q.put({ e: E(1), p, a }, [['PTT', 37, 0]]); const o3 = { fetch: async (x) => { got.push(x); sentOnce = 1; return { status: 201 }; } };
+    const put = s2.put; let sentOnce = 0; s2.put = async (k, v) => { if (sentOnce && k === 'push') { sentOnce = 0; throw new Error('crash'); } return put(k, v); }; await Q.put({ e: E(1), p, a, pass: 1 }, [['PTT', 37, 0]]); const o3 = { fetch: async (x) => { got.push(x); sentOnce = 1; return { status: 201 }; } };
     await Q.alarm(data({ PTT: 36 }), jwk, o3).catch(() => {}); u += 36e5; await Q.alarm(data({ PTT: 36 }), jwk, o2); ok(got.length === 4, 'ล้มหลังส่งแล้ว เริ่มใหม่ไม่ส่งซ้ำ'); }
   // แก้ราคาที่รอฝั่งเดียว: ฝั่งที่เตือนไปแล้วและไม่ได้แก้ต้องไม่เตือนซ้ำ
-  { const s3 = store(), Q = new W.PushStore(s3, () => t), got = [], o3 = { fetch: async (x) => { got.push(x); return { status: 201 }; } }, dev = { e: E(1), p, a }, run = (v) => Q.alarm(data({ PTT: v }), jwk, o3);
+  { const s3 = store(), Q = new W.PushStore(s3, () => t), got = [], o3 = { fetch: async (x) => { got.push(x); return { status: 201 }; } }, dev = { e: E(1), p, a, pass: 1 }, run = (v) => Q.alarm(data({ PTT: v }), jwk, o3);
     await Q.put(dev, [['PTT', 30, 40]]); await run(29); await Q.put(dev, [['PTT', 30, 45]]); await run(29); ok(got.length === 1, 'แก้ฝั่งขึ้น ฝั่งลงไม่เตือนซ้ำ'); await run(45); await Q.put(dev, [['PTT', 20, 45]]); await run(46); ok(got.length === 2, 'แก้ฝั่งลง ฝั่งขึ้นไม่เตือนซ้ำ');
     await Q.put(dev, [['PTT', 20, 45.5]]); await run(46); ok(got.length === 3, 'แก้ฝั่งที่ถึงแล้ว = เตือนตามราคาใหม่'); }
   // ทดสอบส่ง
@@ -80,7 +80,11 @@ module.exports = async ({ ok, eq, mem, L }) => {
   t += W.KEEP_MS + day; for (let i = 0; i < 4 && st.m.size; i++) await S.alarm(data({}), jwk, opt); ok(st.m.size === 0 && st.m.alarm === null, 'ไม่ถูกใช้ 12 เดือนลบหมด');
   ok(await S.alarm(data({}), jwk, opt) === false && st.m.size === 0, 'object อื่นของ Lists ไม่ถูกแตะ'); await api('PUT', good); await api('DELETE', { e: E(1) }, { jwk: null }); ok(st.m.size === 0, 'ปิดแล้วลบทันที ถึงระบบส่งปิดอยู่');
   { const s = store(), G = new L.ListStore(s, () => t); await G.create(['A']); ok(await new W.PushStore(s, () => t).alarm(data({}), jwk, opt) === false && s.m.has('list'), 'รายการของรหัส sync ไม่ใช่ที่เก็บแจ้งเตือน'); }
+  // เครือข่ายเดียวเปิดเครื่องใหม่ได้วันละจำกัด เครื่องเดิมแก้ได้เสมอ และไม่กินโควตารหัส sync
+  { const s4 = store(), Q = new W.PushStore(s4, () => t), Z = new L.ListStore(mem(), () => t), net = (ip) => ({ store: { put: (d, x) => Q.put(d, x) }, takeNew: () => Z.take(ip, undefined, 'push') }), far = (i, ip) => api('PUT', { e: E('z' + i), p, a, w: [['PTT', 1, 0]] }, net(ip));
+    let good1 = 0; for (let i = 0; i < 40; i++) good1 += (await far(i, '9.9.9.9')).status === 200; ok(good1 === L.MAX_NEW_PUSH && s4.m.get('push').n === good1, 'เครือข่ายเดียวแย่งที่ทั้งหมดไม่ได้'); eq(await far(99, '9.9.9.9'), { status: 429, error: 'full' }, 'เกินโควตาต่อเครือข่าย');
+    ok((await far(0, '9.9.9.9')).ok && (await far('b', '8.8.8.8')).ok, 'เครื่องเดิมแก้ได้ คนอื่นยังเปิดได้'); eq([await Z.take('9.9.9.9'), (await Z.st.get('quota')).n], ['ok', 1], 'ไม่กินโควตารหัส sync'); ok(!JSON.stringify([...Z.st.m]).includes('9.9.9.9'), 'ไม่เก็บ IP ตรง ๆ'); }
   // ── ตัวรับและนโยบาย ──
   const src = (x) => fs.readFileSync(path.join(__dirname, '..', x), 'utf8'), sw = src('_template/sw.js'); new vm.Script(sw); ok(!/addEventListener\(\s*'fetch'|caches\./.test(sw), 'ตัวรับแจ้งเตือนต้องไม่ดักหน้าเว็บ'); ok(!/"d"\s*:|VAPID_KEY\s*=/.test(src('src/push.js') + src('wrangler.toml')), 'ไม่มีกุญแจลับในโค้ด');
-  const pv = require('../tools/privacy-page.js').page({ email: 'a@b.c', brand: 'X' }).body; ok(/<h2>แจ้งเตือนราคาปิด<\/h2>/.test(pv) && /เซิร์ฟเวอร์ต้องอ่านได้/.test(pv) && W.KEEP_MS === 365 * day && /12 เดือนจะถูกลบอัตโนมัติ/.test(pv), 'แจ้งเตือนอยู่ในนโยบาย');
+  const pv = require('../tools/privacy-page.js').page({ email: 'a@b.c', brand: 'X' }).body; ok(/<h2>แจ้งเตือนราคาปิด<\/h2>/.test(pv) && /เซิร์ฟเวอร์ต้องอ่านได้/.test(pv) && W.KEEP_MS === 365 * day && /12 เดือนจะถูกลบอัตโนมัติ/.test(pv), 'แจ้งเตือนอยู่ในนโยบาย'); ok(new RegExp('เปิดแจ้งเตือนในเครื่องใหม่ได้วันละไม่เกิน ' + L.MAX_NEW_PUSH + ' เครื่อง').test(pv), 'โควตาเปิดแจ้งเตือนต่อเครือข่ายอยู่ในนโยบาย');
 };
