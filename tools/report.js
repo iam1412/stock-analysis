@@ -305,7 +305,7 @@ function cmdSave(c) {
   if (lines.length) { for (const l of lines) c.err(l); c.err(`❌ save ไม่ผ่าน — ${lines.length} ข้อ · ไม่ได้เขียน ${c.sym}.json`); return 1; }
   IO.write(reportFile(c), doc, { expectedSignature: c.expectedSignature });
   fs.writeFileSync(baseFile(c), baseOf(doc));
-  AP.record(c.sym, doc.meta.analysisDate, doc.market.px, c.pricesFile);
+  AP.record(c.sym, doc.meta.analysisDate, doc.market.px, c.pricesFile, c.light);
   const v = r.view;
   c.log(`✓ ${rel(reportFile(c))} — FV ${v.cur}${v.fv.toFixed(2)} · MOS ${signed1(v.sm.mos)}% (ราคา ${v.cur}${doc.market.px} · ${doc.market.priceDate})`);
   c.log('ต่อไป: คืนงาน controller (tag-apply → postcheck) — worker ไม่รัน npm test บนใบใหม่');

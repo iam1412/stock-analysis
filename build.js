@@ -1922,7 +1922,7 @@ if (reports.length) {
   writePage(p); writePage(DP.myPage({ lessons: KNOW.guides.length })); writePage(PORT.page()); writePage(ASK.page());
   const dh = require('./tools/update-dividends.js').load(), dr = DIV.rows(reports, dh, { name: SP.plainName, noPayout: (r) => (r.tags || []).some((t) => /^reit-/.test(t)) });
   writePage(DIV.page(dr, dh, dh.checked && DP.thDate ? DP.thDate(dh.checked) : '')); fs.writeFileSync(path.join(OUT, 'data', 'dividend.json'), JSON.stringify(dr));
-  fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last, (s) => (categoryOfSym(s) || {}).label, DP.flags())));
+  fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last, (s) => (categoryOfSym(s) || {}).label, DP.flags(), ctx.today)));
 }
 // รายการธีม — ในหน้าหมวดและหน้าธีมทั้งหมด · เรียงจากกลุ่มใหญ่ไปเล็ก
 const themeList = (slugs) => `    <ul class="tlist">\n${slugs.slice().sort((a, b) => (liveMembersOf(b).length - liveMembersOf(a).length) || (a < b ? -1 : 1))

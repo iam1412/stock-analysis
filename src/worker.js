@@ -265,12 +265,12 @@ export class Lists extends DurableObject {
   getPass() { return this.list.getPass(); }
   endPass() { return this.list.endPass(); }
   // object ชื่อ 'push' = ที่เก็บของแจ้งเตือนราคาปิด (src/push.js)
-  pushPut(d, w) { return this.push.put(d, w); }
+  async rows() { const r = await this.env.ASSETS.fetch('https://gaohoon.com/data/my.json'); if (!r.ok) throw new Error('my.json ' + r.status); return r.json(); }
+  pushPut(d, w, n) { return this.push.put(d, w, n, () => this.rows()); }
   pushDrop(e) { return this.push.drop(e); }
   pushTest(e) { return this.push.test(e, pushKey(this.env)); }
   async alarm() {
-    const rows = async () => { const r = await this.env.ASSETS.fetch('https://gaohoon.com/data/my.json'); if (!r.ok) throw new Error('my.json ' + r.status); return r.json(); };
-    if (await this.push.alarm(rows, pushKey(this.env))) return;
+    if (await this.push.alarm(() => this.rows(), pushKey(this.env))) return;
     return this.list.alarm((l) => this.env.LISTS.get(this.env.LISTS.idFromName(l)).alive());
   }
 }
@@ -410,7 +410,7 @@ export default {
       const key = ip, st = env.LISTS.get(env.LISTS.idFromName('push'));
       try {
         return await handlePush(request, {
-          json, jwk: pushKey(env), trusted: ours(request, url), takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, 'push'), store: { put: (d, w) => st.pushPut(d, w), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
+          json, jwk: pushKey(env), trusted: ours(request, url), takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, 'push'), store: { put: (d, w, n) => st.pushPut(d, w, n), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
           limit: async () => (await env.LIST_LIMITER.limit({ key })).success, limitNew: async () => (await env.LIST_NEW_LIMITER.limit({ key })).success,
         });
       } catch {

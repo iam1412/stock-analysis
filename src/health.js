@@ -11,6 +11,10 @@ export function expected(now) {
   const day = Math.floor((now - DUE) / DAY) * DAY, job = day - DAY + JOB;
   return { TH: PS.latestClosed('TH', job), US: PS.latestClosed('US', job) };
 }
+/** ราคาของรอบเมื่อคืนขึ้นเว็บแล้วหรือยัง (ไม่รอจนเลยกำหนดแบบ expected) · ไม่รู้ = ยัง · src/push.js ใช้ก่อนส่งข่าวรวมกับราคา */
+export function fresh(data, now) {
+  try { const job = Math.floor(now / DAY) * DAY - DAY + JOB; return ['TH', 'US'].every((m) => data && data[m] >= PS.latestClosed(m, job)); } catch { return false; }
+}
 /** data = { TH, US } จาก /data/my.json → { ok, data, expected, late: [ตลาดที่เก่ากว่ากำหนด] } (บริสุทธิ์) */
 export function judge(data, now) {
   const want = expected(now), late = Object.keys(want).filter((m) => !(data && data[m] >= want[m]));
