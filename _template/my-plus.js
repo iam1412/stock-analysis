@@ -154,7 +154,7 @@ var GMPlus = function (GM) {
     '.gx form{padding:20px 22px;margin:0}.gx h2{margin:0;padding:0;border:0;background:none;font-size:20px;line-height:1.4;font-weight:700;color:#13243a}.gx p{margin:2px 0 0;font-size:14px;color:#4b5a70}.gx fieldset{margin:16px 0 0;padding:0;border:0;min-width:0}.gx legend,.gx .gt{padding:0;font-size:15px;font-weight:700;color:#13243a}' +
     '.gx .g3{display:grid;align-items:end;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}.gx .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.gx .g3 label{font-size:13.5px;color:#4b5a70}.gx .g1{grid-template-columns:minmax(0,1fr)}.gx [hidden]{display:none!important}.gx i{font-style:normal}.gx input[type=text],.gx input[type=date],.gx select,.gx textarea{display:block;width:100%;min-height:44px;margin:2px 0 0;padding:8px 12px;border:1px solid #8a94a3;border-radius:12px;background:#fff;font:inherit;font-size:16px;color:#13243a}.gx textarea{min-height:88px;resize:vertical}' +
     '.gx .gc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.gx .gc label{position:relative}.gx .gc input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.gx .gc span{display:flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:99px;box-shadow:inset 0 0 0 1px #c3ccd9;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.gx .gc input:checked+span{background:#1557b0;color:#fff;box-shadow:none}.gx .gc input:focus-visible+span,.gx button:focus-visible{outline:3px solid #1557b0;outline-offset:2px}' +
-    '.gx .gn{display:flex;gap:8px;margin-top:8px}.gx .gn input{flex:1;margin:0!important;min-width:0}.gx button{min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:#eef3fb;font:inherit;font-weight:600;color:#1557b0;cursor:pointer}.gx .gb{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.gx .gb .go{background:#1557b0;color:#fff}.gx .gb .gd{margin-left:auto;background:none;color:#b3261e}.gx .ge{min-height:0;color:#b3261e;font-weight:600}.gx .ge:empty{display:none}';
+    '.gx .gn{display:flex;gap:8px;margin-top:8px}.gx .gn input{flex:1;margin:0!important;min-width:0}.gx button{min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:#eef3fb;font:inherit;font-weight:600;color:#1557b0;cursor:pointer}.gx .gb{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.gx .gb .go{background:#1557b0;color:#fff}.gx .gb .gd{margin-left:auto;background:none;color:#b3261e}.gx .ge{min-height:0;color:#b3261e;font-weight:600}.gx .ge:empty,.gx .gq:empty{display:none}.gx .gs{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:12px;padding:10px 14px;border-radius:14px;background:#f1f5fc;cursor:pointer}.gx .gs b,.gx .gs small{display:block}.gx .gs b{font-size:15px}.gx .gs small{font-size:13.5px;color:#4b5a70}.gx .gs input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:99px;background:#8a94a3;cursor:pointer}.gx .gs input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}.gx .gs input:checked{background:#1557b0}.gx .gs input:checked::after{transform:translateX(20px)}.gx .gs input:focus-visible{outline:3px solid #1557b0;outline-offset:2px}.gx button:disabled{opacity:.6;cursor:default}';
   // เปิดหน้าต่าง: คืน { g, f: ฟอร์ม, bad(ข้อความ), shut(), done(สถานะ, cb) } · ปุ่ม data-g=no และกดนอกกล่อง = ปิด
   var MS = { xfull: 'ข้อมูลรวมกันเกินที่เก็บได้ ลบโน้ตหรือรายการซื้อขายเก่าบางส่วนก่อน', blocked: 'เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล ลองปิดโหมดส่วนตัว', full: 'เก็บหุ้นได้ไม่เกิน 200 ตัว ลบบางตัวก่อน' };
   function box(title, inner) {
@@ -171,23 +171,33 @@ var GMPlus = function (GM) {
   function edit(s, info, cb) {
     var e = get(s) || {}, unit = info.mk === 'TH' ? '฿' : '$', sign = info.mk === 'TH' ? '฿' : '$', v = function (x) { return x == null ? '' : x; };
     var chip = function (x, on) { return '<label><input type="checkbox" name="l" value="' + esc(x) + '"' + (on ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; };
+    var N = window.GMPush ? GMPush(GM, API) : null;
     var w = box(s + ' ราคาที่รอและโน้ต', '<p>' + (info.px != null ? 'ราคาปิดล่าสุด ' + sign + info.px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'ไม่มีข้อมูลราคาล่าสุด') + '</p>' +
       '<fieldset><legend>อยู่ในชุดไหน</legend><div class="gc">' + lists().map(function (x) { return chip(x, (e.l || []).indexOf(x) >= 0); }).join('') + '</div><div class="gn"><input type="text" name="nl" maxlength="' + LNAME + '" placeholder="ตั้งชื่อชุดเอง" aria-label="ตั้งชื่อชุดเอง" autocomplete="off"><button type="button" data-g="add">เพิ่มชุด</button></div></fieldset>' +
-      '<fieldset><legend>ขึ้นป้ายเมื่อ</legend><div class="g3"><label>ราคาลงถึง (' + unit + ')<input type="text" inputmode="decimal" name="lo" autocomplete="off" value="' + v(e.lo) + '"></label><label>ราคาขึ้นถึง (' + unit + ')<input type="text" inputmode="decimal" name="hi" autocomplete="off" value="' + v(e.hi) + '"></label><label>MOS ตั้งแต่ (%)<input type="text" inputmode="decimal" name="m" autocomplete="off" value="' + v(e.m) + '"></label></div><p>เทียบกับราคาปิด ป้ายจะขึ้นในหน้าหุ้นของฉันเมื่อคุณเปิดเว็บ</p></fieldset>' +
+      '<fieldset><legend>ขึ้นป้ายเมื่อ</legend><div class="g3"><label>ราคาลงถึง (' + unit + ')<input type="text" inputmode="decimal" name="lo" autocomplete="off" value="' + v(e.lo) + '"></label><label>ราคาขึ้นถึง (' + unit + ')<input type="text" inputmode="decimal" name="hi" autocomplete="off" value="' + v(e.hi) + '"></label><label>MOS ตั้งแต่ (%)<input type="text" inputmode="decimal" name="m" autocomplete="off" value="' + v(e.m) + '"></label></div><p>เทียบกับราคาปิด ป้ายจะขึ้นในหน้าหุ้นของฉันเมื่อคุณเปิดเว็บ</p>' +
+      '<label class="gs"><input type="checkbox" role="switch" name="al"' + (N && N.on(s) ? ' checked' : '') + '><span><b>แจ้งเตือนมาที่เครื่องนี้</b><small>ส่งตอนเช้าเมื่อราคาปิดถึงที่ตั้งไว้ ไม่รวม MOS</small></span></label><p class="gq" role="status"></p></fieldset>' +
       '<fieldset><label class="gt" for="gxn">โน้ต</label><textarea id="gxn" name="n" maxlength="' + NOTE + '" placeholder="เช่น ทำไมถึงสนใจหุ้นตัวนี้ รออะไรอยู่">' + esc(e.n || '') + '</textarea></fieldset><p class="ge" role="alert"></p>' +
       '<div class="gb"><button type="submit" class="go">บันทึก</button><button type="button" data-g="no">ยกเลิก</button>' + (get(s) ? '<button type="button" class="gd" data-g="del">ล้างทั้งหมด</button>' : '') + '</div>');
-    var g = w.g, f = w.f, bad = w.bad, done = function (r) { w.done(r, cb); };
+    var g = w.g, f = w.f, bad = w.bad, al = f.elements.al, tip = function (t) { g.querySelector('.gq').textContent = t; };
+    // ราคาเก็บลงเครื่องแล้ว ค่อยบอกเซิร์ฟเวอร์ · เปิดแจ้งเตือนไม่ได้ = หน้าต่างยังอยู่พร้อมเหตุผล
+    var done = function (r, on) {
+      if (r !== 'ok' || !N || (!on && !N.on(s))) return w.done(r, cb); var go = f.querySelector('.go'); go.disabled = true; bad(''); tip('กำลังบันทึกการแจ้งเตือน');
+      N.set(s, on, function (x) { if (x === 'ok') return w.done(r, cb); go.disabled = false; al.checked = N.on(s); tip(''); bad('บันทึกราคาแล้ว แต่' + (on ? 'เปิด' : 'ปิด') + 'แจ้งเตือนไม่สำเร็จ ' + (N.MSG[x] || N.MSG.net)); if (cb) cb(r); });
+    };
+    if (!N) al.parentNode.hidden = true;
+    al.addEventListener('change', function () { tip(''); if (al.checked) N.ask(function (x) { if (x !== 'ok') { al.checked = false; tip(N.MSG[x] || N.MSG.no); } }); });
     function addList() { var i = f.elements.nl, x = txt(i.value, LNAME), box = g.querySelector('.gc'); if (!x) return; var all = [].slice.call(box.querySelectorAll('input')), same = all.filter(function (b) { return b.value === x; })[0]; if (same) same.checked = true; else { if (all.length >= LISTS) return bad('มีชุดได้ไม่เกิน ' + LISTS + ' ชุด'); box.insertAdjacentHTML('beforeend', chip(x, true)); } i.value = ''; bad(''); return true; }
-    g.addEventListener('click', function (ev) { var k = ev.target.getAttribute && ev.target.getAttribute('data-g'); if (k === 'add') { addList(); f.elements.nl.focus(); } if (k === 'del' && window.confirm('ล้างราคาที่รอ โน้ต และชุดของ ' + s + ' ใช่ไหม หุ้นยังอยู่ในรายการ')) done(set(s, null)); });
+    g.addEventListener('click', function (ev) { var k = ev.target.getAttribute && ev.target.getAttribute('data-g'); if (k === 'add') { addList(); f.elements.nl.focus(); } if (k === 'del' && window.confirm('ล้างราคาที่รอ โน้ต และชุดของ ' + s + ' ใช่ไหม หุ้นยังอยู่ในรายการ')) done(set(s, null), false); });
     f.elements.nl.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addList(); } });
     f.addEventListener('submit', function (ev) {
       ev.preventDefault(); if (f.elements.nl.value.trim() && !addList()) return;
       var o = {}, wrong = ''; [['lo', 1e9, 'ราคาลงถึง'], ['hi', 1e9, 'ราคาขึ้นถึง'], ['m', 100, 'MOS']].forEach(function (k) { var t = f.elements[k[0]].value.replace(/[,\s฿$%]/g, ''); if (!t) return; var n = num(/^\d*\.?\d+$|^\d+\.$/.test(t) ? +t : NaN, k[1]); if (n) o[k[0]] = n; else if (!wrong) { wrong = k[2]; f.elements[k[0]].focus(); } });
       if (wrong) return bad('ช่อง ' + wrong + ' ต้องเป็นตัวเลขมากกว่า 0' + (wrong === 'MOS' ? ' และไม่ถึง 100' : ''));
       if (o.lo && o.hi && o.lo >= o.hi) return bad('ราคาลงถึงต้องต่ำกว่าราคาขึ้นถึง');
+      if (al.checked && !o.lo && !o.hi) { f.elements.lo.focus(); return bad('ใส่ราคาลงถึงหรือขึ้นถึงก่อน จึงจะแจ้งเตือนได้'); }
       o.l = [].map.call(f.querySelectorAll('.gc input:checked'), function (b) { return b.value; }); o.n = f.elements.n.value;
       if (txt(o.n, NOTE) === (e.n || '')) { o.np = e.np; o.nd = e.nd; } else { o.np = info.px; o.nd = info.date; }
-      var on = GM.has(s) ? 'ok' : GM.set(s, true); done(on === 'ok' ? set(s, o) : on);
+      var on = GM.has(s) ? 'ok' : GM.set(s, true); done(on === 'ok' ? set(s, o) : on, al.checked);
     });
     return g;
   }
@@ -208,5 +218,6 @@ var GMPlus = function (GM) {
     });
     return w.g;
   }
-  return { KEY: XK, plans: plans, plan: plan, get: get, set: set, load: load, merge: merge, lists: lists, put: put, tidy: tidy, box: box, num: num, nn: nn, txt: txt, esc: esc, hits: hits, since: since, backup: backup, restore: restore, edit: edit, ok: !!C };
+  var API = { KEY: XK, plans: plans, plan: plan, get: get, set: set, load: load, merge: merge, lists: lists, put: put, tidy: tidy, box: box, num: num, nn: nn, txt: txt, esc: esc, hits: hits, since: since, backup: backup, restore: restore, edit: edit, ok: !!C };
+  return API;
 };

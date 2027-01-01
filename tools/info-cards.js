@@ -69,6 +69,7 @@ const NOTES = {
     'สิ่งที่เก็บในเบราว์เซอร์ของคุณ': { ic: ['site', 'sync-local'] },
     'สิ่งที่เก็บบนเซิร์ฟเวอร์': { ic: ['site', 'sync-cloud'] },
     'รหัส sync และ Passkey': { ic: ['site', 'sync-key'] },
+    'แจ้งเตือนราคาปิด': { ic: ['site', 'noti-bell'] },
     'ตัวเลขที่กรอกในเครื่องมือการเงิน': { ic: ['site', 'method-data'], ul: 1 },
     'เลข IP และข้อมูลทางเทคนิค': { ic: ['site', 'sync-devices'] },
     'ผู้ให้บริการที่เกี่ยวข้อง': { ic: ['site', 'method-methods'] },

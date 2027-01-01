@@ -22,6 +22,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { toYahoo, transformChart, OHLC_CACHE_TTL } from './ohlc.js';
 import { ListStore, handleList, handlePass, nameOf } from './lists.js';
+import { PushStore, handlePush } from './push.js';
 import { histTicker, histUrl, transformHist, HIST_CACHE_TTL } from './hist.js';
 
 const SYM_RE = /^[A-Z0-9.\-]{1,10}$/;
@@ -212,8 +213,10 @@ export class Counters extends DurableObject {
 
 // ───────────────────────── Durable Object: รายชื่อหุ้นของผู้ใช้ (หนึ่ง object ต่อหนึ่งรหัส sync) ─────────────────────────
 // ไม่มีตารางรวมทุกรหัส → ไล่ดูรายการของคนอื่นไม่ได้ · ตรรกะและกติกาข้อมูลอยู่ใน src/lists.js
+// กุญแจเซ็นข้อความแจ้งเตือน = secret VAPID_KEY (JWK) ตั้งใน Cloudflare ไม่อยู่ในโค้ด · ไม่มี = ปิดระบบแจ้งเตือน
+const pushKey = (env) => { try { return JSON.parse(env.VAPID_KEY); } catch { return null; } };
 export class Lists extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.list = new ListStore(ctx.storage); }
+  constructor(ctx, env) { super(ctx, env); this.list = new ListStore(ctx.storage); this.push = new PushStore(ctx.storage); }
   create(s) { return this.list.create(s); }
   read() { return this.list.read(); }
   write(base, s, x) { return this.list.write(base, s, x); }
@@ -226,7 +229,15 @@ export class Lists extends DurableObject {
   setPass(w, l) { return this.list.setPass(w, l); }
   getPass() { return this.list.getPass(); }
   endPass() { return this.list.endPass(); }
-  alarm() { return this.list.alarm((l) => this.env.LISTS.get(this.env.LISTS.idFromName(l)).alive()); }
+  // object ชื่อ 'push' = ที่เก็บของแจ้งเตือนราคาปิด (src/push.js)
+  pushPut(d, w) { return this.push.put(d, w); }
+  pushDrop(e) { return this.push.drop(e); }
+  pushTest(e) { return this.push.test(e, pushKey(this.env)); }
+  async alarm() {
+    const rows = async () => { const r = await this.env.ASSETS.fetch('https://gaohoon.com/data/my.json'); if (!r.ok) throw new Error('my.json ' + r.status); return r.json(); };
+    if (await this.push.alarm(rows, pushKey(this.env))) return;
+    return this.list.alarm((l) => this.env.LISTS.get(this.env.LISTS.idFromName(l)).alive());
+  }
 }
 
 export default {
@@ -335,6 +346,19 @@ export default {
           limit: async () => (await env.LIST_LIMITER.limit({ key })).success,
           takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key),
           limitNew: async () => (await env.LIST_NEW_LIMITER.limit({ key })).success,
+        });
+      } catch {
+        return json({ error: 'do' }, { status: 500 });
+      }
+    }
+
+    // /api/push — แจ้งเตือนเมื่อราคาปิดถึงที่ตั้งไว้ (src/push.js)
+    if (p === '/api/push') {
+      const key = request.headers.get('CF-Connecting-IP') || 'anon', st = env.LISTS.get(env.LISTS.idFromName('push'));
+      try {
+        return await handlePush(request, {
+          json, jwk: pushKey(env), trusted: countable(request, url), store: { put: (d, w) => st.pushPut(d, w), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
+          limit: async () => (await env.LIST_LIMITER.limit({ key })).success, limitNew: async () => (await env.LIST_NEW_LIMITER.limit({ key })).success,
         });
       } catch {
         return json({ error: 'do' }, { status: 500 });
