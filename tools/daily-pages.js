@@ -211,7 +211,7 @@ var X=function(s){return P?P.get(s):null},HT={lo:function(e,x){return'ลงถ�
 var qx=function(x){var q=D&&D.q&&D.q[x[0]];return q===0?null:q?q[0]:x[3]};
 var hit=function(x){return P?P.hits(X(x[0]),qx(x),x[6]):[]},lk=function(s){return'<a href="/'+encodeURIComponent(s)+'"><b>'+E(s)+'</b></a>'};
 // ใต้ชื่อหุ้น: ป้ายที่ถึงแล้ว ราคาที่ยังรอ ชุด และโน้ต
-function extra(x){if(!P||!x[2])return'';var e=X(x[0]),b='',hs=hit(x),p=qx(x);if(e){b+=hs.map(function(k){return'<i class="hit">'+HT[k](e,x)+'</i>'}).join('');
+function extra(x){if(!P)return'';var e=X(x[0]),np=e&&(e.lo||e.hi)&&qx(x)==null&&x[3]==null?'<i>ไม่มีราคาของหุ้นนี้ จึงเทียบกับราคาที่รอและแจ้งเตือนไม่ได้</i>':'';if(!x[2])return np&&'<div class="mx">'+np+'</div>';var b=np,hs=hit(x),p=qx(x);if(e){b+=hs.map(function(k){return'<i class="hit">'+HT[k](e,x)+'</i>'}).join('');
 if(e.lo&&hs.indexOf('lo')<0&&p!=null)b+='<i>รอลงถึง '+mn(e.lo,x[2])+' ต้องลงอีก '+((1-e.lo/p)*100).toFixed(1)+'%</i>';if(e.hi&&hs.indexOf('hi')<0&&p!=null)b+='<i>รอขึ้นถึง '+mn(e.hi,x[2])+' ต้องขึ้นอีก '+((e.hi/p-1)*100).toFixed(1)+'%</i>';if(e.m&&hs.indexOf('m')<0)b+='<i>รอ MOS '+e.m+'%</i>';
 if(e.lo||e.hi){if(x[3]!=null&&p==null)b+=(e.lo?'<i>รอลงถึง '+mn(e.lo,x[2])+'</i>':'')+(e.hi?'<i>รอขึ้นถึง '+mn(e.hi,x[2])+'</i>':'')+'<i>ราคากำลังตรวจสอบ</i>';else if(p!=null&&p!==x[3])b+='<i>ราคาปิดล่าสุด '+mn(p,x[2])+' รายงานยังใช้ราคาเดิม</i>'}
 if(N&&(e.lo||e.hi)&&N.on(x[0]))b+='<i>แจ้งเตือนเปิดอยู่</i>';b+=(e.l||[]).map(function(l){return'<i class="ls">'+E(l)+'</i>'}).join('')}

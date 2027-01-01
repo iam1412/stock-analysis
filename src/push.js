@@ -27,23 +27,26 @@ const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, 
 export const devId = async (e) => hex(await crypto.subtle.digest('SHA-256', enc('push:' + e)));
 export const nextRun = (now) => { const d = now - (now % DAY), h = Math.max(FIRST, Math.floor((now - d) / HOUR) + 1); return h <= LAST ? d + h * HOUR : d + DAY + FIRST * HOUR; };
 // ลายนิ้วมือของราคาที่ใช้เทียบ: เหมือนรอบก่อน = ไม่ต้องอ่านทุกเครื่องซ้ำ
-export const sign = (data) => { const t = JSON.stringify([data.d, data.q, data.s.map((r) => [r[0], r[3]])]); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + t.length.toString(36); };
+export const sign = (data) => fnv(JSON.stringify([data.d, data.q, data.s.map((r) => [r[0], r[3]])]));
+function fnv(t) { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + t.length.toString(36); }
 // กุญแจสาธารณะแบบที่ pushManager.subscribe ใช้ (จุดบนเส้นโค้งแบบไม่ย่อ 65 ไบต์)
 export const publicKey = (jwk) => b64u(cat(new Uint8Array([4]), unb(jwk.x), unb(jwk.y)));
 
 // ── ข้อความ ──
 const money = (v, m) => (m === 'TH' ? '฿' : '$') + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const day = (iso) => { const p = String(iso || '').split('-'); return p.length === 3 ? `${+p[2]} ${MON[p[1] - 1]}` : ''; };
-const wrap = (title, body, path) => ({ web_push: 8030, notification: { title, body, lang: 'th', navigate: ORIGIN + path, tag: 'price' } });   // รูปแบบ declarative ของ Safari ใช้ร่วมกับ sw.js
+const wrap = (title, body, path, tag) => ({ web_push: 8030, notification: { title, body, lang: 'th', navigate: ORIGIN + path, tag } });   // รูปแบบ declarative ของ Safari ใช้ร่วมกับ sw.js
 export function message(hits, dates) {
+  // tag เดียวกัน = เครื่องแสดงแทนของเดิม → ต่างวันหรือต่างหุ้นต้องต่างกัน จะได้ไม่ทับข้อความที่ยังไม่อ่าน · ส่งซ้ำเรื่องเดิม = tag เดิม
+  const tag = 'price-' + hits.map((h) => h.d || dates[h.m] || '').sort().pop() + '-' + fnv(hits.map((h) => h.s + h.k).join());
   const say = (h) => `${h.s} ${h.odd ? 'ราคาเปลี่ยนผิดปกติ' : `${h.k === 'lo' ? 'ลงถึง' : 'ขึ้นถึง'} ${money(h.t, h.m)} แล้ว`}`;
   if (hits.length === 1) {
     const h = hits[0];
-    return wrap(say(h), `ราคาปิด ${money(h.px, h.m)}${day(h.d || dates[h.m]) ? ' วันที่ ' + day(h.d || dates[h.m]) : ''}${h.odd ? ' อาจมีการแตกหรือรวมหุ้น ตรวจราคาที่ตั้งไว้อีกครั้ง' : ''}`, '/' + encodeURIComponent(h.s));
+    return wrap(say(h), `ราคาปิด ${money(h.px, h.m)}${day(h.d || dates[h.m]) ? ' วันที่ ' + day(h.d || dates[h.m]) : ''}${h.odd ? ' อาจมีการแตกหรือรวมหุ้น ตรวจราคาที่ตั้งไว้อีกครั้ง' : ''}`, '/' + encodeURIComponent(h.s), tag);
   }
-  return wrap(`หุ้นถึงราคาที่คุณรอ ${hits.length} ตัว`, hits.slice(0, 5).map((h) => `${say(h)} ปิด ${money(h.px, h.m)}`).join('\n') + (hits.length > 5 ? `\nและอีก ${hits.length - 5} ตัว` : ''), '/all/my');
+  return wrap(`หุ้นถึงราคาที่คุณรอ ${hits.length} ตัว`, hits.slice(0, 5).map((h) => `${say(h)} ปิด ${money(h.px, h.m)}`).join('\n') + (hits.length > 5 ? `\nและอีก ${hits.length - 5} ตัว` : ''), '/all/my', tag);
 }
-export const testMessage = () => wrap('แจ้งเตือนใช้ได้แล้ว', 'เมื่อราคาปิดถึงที่คุณตั้งไว้ ข้อความจะมาแบบนี้ตอนเช้า', '/all/my');
+export const testMessage = () => wrap('แจ้งเตือนใช้ได้แล้ว', 'เมื่อราคาปิดถึงที่คุณตั้งไว้ ข้อความจะมาแบบนี้ตอนเช้า', '/all/my', 'test');
 
 // ── เทียบราคา: คืน { hits, w ใหม่ } · เตือนตอนเพิ่งถึง ไม่เตือนซ้ำจนกว่าราคาจะออกไปแล้วกลับมาใหม่ ──
 // px: Map ชื่อย่อ → [ตลาด, ราคา, วันที่ของราคา (ไม่มี = วันล่าสุดของตลาด)] · ไม่มีราคาหรือราคายังไม่ยืนยัน = ไม่เตือนและคงสถานะเดิม
@@ -81,7 +84,7 @@ export async function token(jwk, aud, now) {
 export async function send(d, msg, jwk, { now = Date.now(), fetch: f = fetch, auth = new Map() } = {}) {
   try {
     const aud = new URL(d.e).origin; if (!auth.has(aud)) auth.set(aud, token(jwk, aud, now));
-    const r = await f(d.e, { method: 'POST', headers: { authorization: `vapid t=${await auth.get(aud)}, k=${publicKey(jwk)}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '43200', urgency: 'normal' }, body: await seal(JSON.stringify(msg), d.p, d.a), redirect: 'manual', signal: AbortSignal.timeout(10000) });
+    const r = await f(d.e, { method: 'POST', headers: { authorization: `vapid t=${await auth.get(aud)}, k=${publicKey(jwk)}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: String(3 * 86400), urgency: 'normal' }, body: await seal(JSON.stringify(msg), d.p, d.a), redirect: 'manual', signal: AbortSignal.timeout(10000) });
     return r.status >= 200 && r.status < 300 ? 'ok' : r.status === 404 || r.status === 410 ? 'gone' : 'fail';
   } catch { return 'fail'; }
 }
