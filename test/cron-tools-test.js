@@ -81,9 +81,18 @@ ok(C.nextState({ date: '2027-01-04', missing: ['AAA'] }, day('2027-01-05', 'AAA'
 // 7) rules every workflow must keep
 {
   const dir = path.join(ROOT, '.github/workflows'), all = fs.readdirSync(dir).filter((f) => /\.ya?ml$/.test(f)).map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8')]);
-  const push = all.filter(([, t]) => /git push|ship-price-cron/.test(t));
+  const code = (t) => t.replace(/^\s*#.*$/gm, ''), push = all.filter(([, t]) => /git push|ship-price-cron/.test(code(t)));
   ok(push.length >= 6 && push.every(([, t]) => /^    if: github\.ref == 'refs\/heads\/main'/m.test(t)), 'workflows: every job that pushes runs on main only');
-  const wf = all.filter(([, t]) => /^  schedule:/m.test(t) || /git push/.test(t));
+  // loan-rates keeps its own issue, because it also lists banks that need a check by hand
+  const wf = all.filter(([f, t]) => /^  schedule:/m.test(code(t)) && f !== 'update-loan-rates.yml');
   ok(wf.length >= 7 && wf.every(([, t]) => /^concurrency:/m.test(t) && /^permissions:/m.test(t) && /ci-issue\.sh/.test(t) && /&& 'ok' \|\| 'fail'/.test(t)), `workflows: every scheduled job limits permissions, never overlaps itself, and opens and closes its failure issue ${wf.filter(([, t]) => !/&& 'ok' \|\| 'fail'/.test(t)).map((x) => x[0])}`);
+}
+// 8) repeated failures in the weekly data jobs
+{
+  const R = require('../tools/ci-report.js'), m = R.misses({ AAA: 2, BBB: 5 }, ['CCC', 'AAA']);
+  ok(m.AAA === 3 && m.CCC === 1 && !('BBB' in m) && /for AAA$/.test(R.alarms('x', m).join()) && !R.alarms('x', { AAA: 2 }).length, 'weekly jobs: alarm after 3 runs in a row, forgotten after one good answer');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cron-alarm-')), f = path.join(dir, 'a');
+  try { process.env.DATA_ALARM = f; R.report('x', { AAA: 1 }); const quiet = fs.readFileSync(f, 'utf8'); R.report('x', { AAA: 3 }, ['low']); ok(quiet === '' && /^low\nx: no answer/.test(fs.readFileSync(f, 'utf8')), 'weekly jobs: the alarm file is empty unless something needs a person'); } finally { delete process.env.DATA_ALARM; fs.rmSync(dir, { recursive: true, force: true }); }
+  for (const w of ['update-dividends.yml', 'update-earnings-dates.yml']) ok(/DATA_ALARM: /.test(fs.readFileSync(path.join(ROOT, '.github/workflows', w), 'utf8')), w + ' reads the alarm file');
 }
 process.exit(bad ? 1 : 0);

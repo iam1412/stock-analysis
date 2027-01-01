@@ -195,6 +195,13 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   const cal = (o) => ({ stats: { us: { dated: 95, total: 100 }, th: { dated: 1, total: 20 }, failed: 0, total: 120, ...o } });
   ok(ED.problem(cal({})) === null && ED.problem(cal({ failed: 13 })) && ED.problem(cal({ us: { dated: 50, total: 100 } })), 'ข้อมูลไม่พอไม่เขียน');
 
+  { // P5: หุ้นไทยมีวันที่น้อย · วันที่ผ่านไปแล้ว
+    const sy = [['A', 'A.BK'], ['B', 'B.BK'], ['C', 'C.BK'], ['X', 'X']], old = { d: { A: '2027-02-20', B: '2027-02-21', C: '2026-12-01', X: '2027-01-28' }, tv: ['B'] };
+    const o = { d: { X: '2027-01-28' }, tv: [] }, m = ED.thaiFloor(o, old, sy, '2027-01-02');
+    ok(/only 0 of 3 Thai/.test(m), 'หุ้นไทยไม่มีวันที่เลย = แจ้งเตือน'); eq([o.d, o.tv], [{ A: '2027-02-20', B: '2027-02-21', X: '2027-01-28' }, ['B']], 'เก็บวันเดิมที่ยังไม่ถึง ไม่เก็บวันที่ผ่านแล้ว');
+    ok(ED.thaiFloor({ d: { A: '2027-02-20', B: '2027-02-21' }, tv: [] }, old, sy, '2027-01-02') === null, 'พอแล้วไม่เตือน');
+    eq(ED.pastDates({ d: { DONE: '2027-01-28', MOVED: '2027-01-29', WAIT: '2027-02-10' }, past: { KEEP: '2026-11-10', OLD: '2026-08-01', DONE: '2026-10-28' } }, { DONE: '2027-04-28', MOVED: '2027-02-03', WAIT: '2027-02-10' }, '2027-01-31'), { DONE: '2027-01-28', KEEP: '2026-11-10' }, 'จำวันประกาศงบที่ผ่านแล้ว · เลื่อนวันไม่นับว่าประกาศแล้ว'); }
+
   // ── หน้าวันนี้ ──
   const R = (symbol, price, fairValue, priceDate = '2026-12-30', x = {}) => ({ symbol, name: symbol + ' Co', updated: '2026-12-3' + (x.u || 0), priceDate, quote: { price, fairValue, currency: 'USD' }, metrics: { market: 'US', mos: (1 - price / fairValue) * 100, pe: 10 }, ...x });
   const prev = { DN: ['2026-12-29', 11], UP: ['2026-12-29', 9], DEAL: ['2026-12-29', 11], OLD: ['2026-12-28', 11], LAG: ['2026-12-24', 11], FLAT: ['2026-12-29', 20] };
