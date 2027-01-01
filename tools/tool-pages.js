@@ -152,12 +152,12 @@ const HIST = new Set(['dca', 'compare', 'portfolio', 'dividend']);
 const LIMITS = `<h2>ข้อมูลและข้อจำกัด</h2>
 <ul><li>ใช้ราคาปิดรายสัปดาห์จาก Yahoo Finance ปรับการแตกพาร์แล้ว ปันผลนับในสัปดาห์ที่ขึ้นเครื่องหมาย XD ซื้อได้เศษหุ้น</li><li>ค่าเงินใช้อัตราของสัปดาห์นั้น มีข้อมูลตั้งแต่ปลายปี 2546 การเทียบข้ามสกุลจึงย้อนได้ไม่เกินนั้น</li><li>ไม่รวมสิทธิจองซื้อหุ้นเพิ่มทุนและหุ้นที่ได้จากการแยกบริษัท ข้อมูลหุ้นไทยเก่าบางช่วงอาจขาดปันผลบางครั้ง</li><li>หุ้นที่เลือกได้คือหุ้นที่ยังซื้อขายอยู่วันนี้ บริษัทที่ล้มหายไปไม่อยู่ในรายการ ผลย้อนหลังโดยรวมจึงดูดีกว่าความจริง</li><li>ภาษี ค่าธรรมเนียม ดอกเบี้ย และเงินเฟ้อเป็นค่าสมมติที่แก้ได้</li></ul>`;
 const FORWARD = '<h2>ข้อจำกัด</h2>\n<p>ผลขึ้นกับตัวเลขที่ใส่ทั้งหมด ไม่รวมภาษีและค่าธรรมเนียมเว้นแต่มีช่องให้กรอก การจำลองถือว่าผลตอบแทนแต่ละเดือนไม่ขึ้นต่อกัน ตลาดจริงมีช่วงวิกฤตที่รุนแรงกว่านี้ได้</p>';
-const NOTE = '<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย ผลในอดีตไม่ได้รับประกันอนาคต</p>\n<p>ตัวเลขที่กรอกคำนวณในเบราว์เซอร์ของคุณ เราไม่บันทึกไว้ แต่ตัวเลขอยู่ในลิงก์ของหน้านี้ คนที่ได้ลิงก์จึงเห็นด้วย อ่านเพิ่มที่ <a href="/info/privacy">นโยบายความเป็นส่วนตัว</a></p>';
+const NOTE = '<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย ผลในอดีตไม่ได้รับประกันอนาคต</p>\n<p>ตัวเลขที่กรอกคำนวณในเบราว์เซอร์ของคุณ เราไม่บันทึกไว้ เว้นแต่คุณกด "เก็บแผนนี้" แผนจะอยู่ในเครื่องของคุณ และถ้าใช้รหัส sync จะถูกเข้ารหัสแล้วส่งไปเก็บบนเซิร์ฟเวอร์ด้วย ตัวเลขอยู่ในลิงก์ของหน้านี้ด้วย คนที่ได้ลิงก์จึงเห็น อ่านเพิ่มที่ <a href="/info/privacy">นโยบายความเป็นส่วนตัว</a></p>';
 
 const tcard = (t) => `<li><a class="${toneOf(t)}" href="${t.href}"><i>${icon(t, 72)}</i><span><b>${t.label}</b>${t.card}</span></a></li>`;
 const FWD = new Set(['goal', 'retire']);
 const articleOf = (t) => TN.render(t.slug, `${t.article}\n${HIST.has(t.slug) ? LIMITS : FWD.has(t.slug) ? FORWARD : ''}`, HIST.has(t.slug) ? '*hist' : FWD.has(t.slug) ? '*forward' : null);
-function toolPage(t, asset, assets) {
+function toolPage(t, asset, assets, kit) {
   const mates = TOOLS.filter((x) => x.group === t.group), others = [...mates.filter((x) => x !== t), ...TOOLS.filter((x) => x.group !== t.group)].slice(0, 6);
   return {
     href: t.href, label: t.label, title: t.title, h1: t.label, desc: t.desc, lead: esc(t.lead), type: 'WebPage', parents: [HUB], style: CSS, ...ART.headIcon('tools', t.slug),
@@ -165,7 +165,7 @@ function toolPage(t, asset, assets) {
     body: `    <nav class="tnav" aria-label="เครื่องมือในกลุ่มเดียวกัน">${mates.map((x) => `<a href="${x.href}"${x === t ? ' aria-current="page"' : ''}>${icon(x, 28)}${x.label}</a>`).join('')}<a href="/tools">ทั้งหมด</a></nav>
     <div class="gt ${toneOf(t)}" id="gt" data-tool="${t.slug}">
       <div class="ttry" role="group" aria-label="ตัวอย่าง"><span>ลองตัวอย่าง</span>${t.try.map(([n, q]) => `<button type="button" data-try="${esc(q)}">${n}</button>`).join('')}</div>
-      <form class="tform" id="tform" autocomplete="off" aria-label="ตั้งค่า">${t.form}<div class="tact"><button type="button" id="share">คัดลอกลิงก์ผลนี้</button><button type="button" id="reset">เริ่มใหม่</button></div></form>
+      <form class="tform" id="tform" autocomplete="off" aria-label="ตั้งค่า">${t.form}<div class="tact"><button type="button" id="save" data-n="${esc(t.label)}" data-src="/${kit}">เก็บแผนนี้</button><button type="button" id="share">คัดลอกลิงก์ผลนี้</button><button type="button" id="reset">เริ่มใหม่</button><a id="plans" href="/all/my#plans" hidden>ดูแผนที่เก็บไว้</a></div></form>
       <div class="tout"><div class="thead" id="head" role="status" aria-live="polite"><p>กำลังเตรียมข้อมูล</p></div><noscript><p class="terr">หน้านี้ต้องเปิด JavaScript จึงคำนวณได้</p></noscript>${t.out}</div>
       <button type="button" class="tbarm" id="tgo"><b id="tbarm"><span></span></b><i>ดูผล</i></button>
     </div>
@@ -248,9 +248,9 @@ const CSS = `
   .tmore .tg{margin-top:8px}
   .tact{display:flex;flex-wrap:wrap;gap:8px}
   .tact button,.tpre button,.tbtn{font:inherit;font-size:14px;min-height:42px;padding:8px 15px;border:1px solid var(--line-2);border-radius:99px;background:#fff;color:var(--ink);cursor:pointer}
-  .tact button:hover,.tpre button:hover,.tbtn:hover{border-color:#8a94a3}
+  .tact #save{background:#1557b0;border-color:#1557b0;color:#fff;font-weight:600}.tact a{display:inline-flex;align-items:center;min-height:42px;padding:0 6px;font-size:14px;font-weight:600;color:#1557b0}.tact a[hidden]{display:none}
+  .tact #save:hover{background:#0f4590}.tact #share:hover,.tact #reset:hover,.tpre button:hover,.tbtn:hover{border-color:#8a94a3}
   .tbtn[aria-pressed=true]{background:#1557b0;border-color:#1557b0;color:#fff}
-  #share{background:#1557b0;border-color:#1557b0;color:#fff}
   .tpre{display:flex;flex-wrap:wrap;gap:6px}.tpre span{width:100%;color:var(--ink-2)}
   .tfh{font-size:16px;color:var(--ink)}
   .twt{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:8px 12px;align-items:center}

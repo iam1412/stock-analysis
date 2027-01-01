@@ -141,6 +141,13 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
       const o = pd(); o.localStorage.setItem('my:x1', JSON.stringify({ v: 1, c: 1, sc: 1, i: { PTT: { u: 5e12, q: 10, ac: 3, lo: 2 }, KO: { u: 5e12, q: 4 } }, h: { 'main/<b>': { q: 1 }, 'main/~x': { q: 1 } }, t: { a: { h: 'main/PTT', d: 'x', k: 'b', q: 1, p: 1 }, b: 5, c: [1, 'main/PTT', '2026-01-01', 'b', 1, -1] } })); const L0 = o.P.load();
       eq([L0.h, Object.keys(L0.t), L0.i.PTT.lo], [{ 'main/PTT': { u: 5e12, q: 10, ac: 3 }, 'main/KO': { u: 5e12, q: 4 } }, [], 2], 'ย้ายข้อมูลรุ่นแรก ทิ้งของผิดรูป'); o.P.put([['h', 'main/PTT', null]]); ok(!o.Q.holds(o.P.load(), by).some((x) => x.s === 'PTT') && o.P.get('PTT').lo === 2, 'ลบแล้วไม่ย้ายกลับมา');
       { const z = pd(), xs = []; for (let j = 0; j < 700; j++) xs.push(['h', 'main/Z' + j, { q: 1 }]); ok(z.P.put(xs) === 'ok' && Object.keys(z.P.load().h).length === 700, 'เกิน 600 รายการไม่หายเงียบ'); }
+      { // แผนจากเครื่องมือการเงิน
+        const a = pd(), b = pd(), f0 = deps.takeNew; deps.takeNew = async () => 'ok'; const pl = (w, id, o) => w.P.put([['w', id, o]]), H1 = { t: 'home', n: 'บ้าน <b>', q: '?pr=3000000&a=1,2:3%20x', r: 'กู้ 1', d: '2027-01-01' };
+        ok(pl(a, 'x1', H1) === 'ok' && a.P.plans()[0].q === H1.q && a.P.plans()[0].n === 'บ้าน <b>', 'เก็บแผน');
+        for (const bad of [{ ...H1, t: '../x' }, { ...H1, q: 'javascript:1' }, { ...H1, q: '?a="><b>' }, { ...H1, q: '?' + 'a'.repeat(600) }, { ...H1, n: ' ' }]) { pl(a, 'bad', bad); ok(a.P.plans().length === 1, 'แผนผิดรูปไม่เก็บ'); }
+        await go(a.GM.start); await go(a.GM.sync); await go(b.GM.join, a.GM.get().code); ok(JSON.stringify(b.P.plans()) === JSON.stringify(a.P.plans()), 'แผนซิงก์'); pl(b, 'x2', { ...H1, n: 'สอง' }); pl(a, 'x3', { ...H1, n: 'สาม' }); await go(a.GM.sync); await go(b.GM.sync); await go(a.GM.sync); ok(a.P.plans().length === 3 && b.P.plans().length === 3, 'เก็บพร้อมกันสองเครื่อง');
+        const bk2 = a.P.backup(); pl(a, 'x1', null); await go(a.GM.sync); await go(b.GM.sync); ok(b.P.plans().length === 2, 'ลบแผนแล้วหายทุกเครื่อง'); ok(a.P.restore(bk2).st === 'ok' && a.P.plans().length === 3, 'กู้แผนจากไฟล์'); deps.takeNew = f0;
+        ok(/^var GM = /.test(DP.KIT) && DP.KIT.includes('var GMPlus = '), 'ตัวเก็บแผนมีครบทั้งสองส่วน'); vm.runInContext(DP.KIT, device(3)); }
       let m = 0; for (let i = 0; i < 900; i += 50) { const xs = []; for (let j = 0; j < 50; j++) xs.push(['t', 'n' + (i + j), { h: 'main/PTT', d: '2026-01-01', k: 'b', q: 123.45, p: 38.75, f: 12.5 }]); if (o.P.put(xs) !== 'ok') break; m += 50; } ok(m >= 800, 'จดได้อย่างน้อย 800 ครั้ง ' + m);
       eq(o.P.merge({ A: { u: 5, lo: 9 } }, { A: { u: 5, lo: 9, q: 1 } }).A.q, 1, 'เวลาเท่ากันเก็บอันที่ข้อมูลครบกว่า'); eq(o.P.merge({ A: { u: 5, lo: 9, q: 1 } }, { A: { u: 5, lo: 9 } }).A.q, 1, 'สลับข้างได้ผลเดิม');
       const md = DP.myData([{ s: 'B', n: '', mk: 'US' }, { s: 'A', n: '', mk: 'US' }], {}, (s) => (s === 'A' ? 'ชิป' : null)); eq([md.c, md.g], [['ชิป'], { A: 0 }], 'กลุ่มธุรกิจของหุ้น');
@@ -188,5 +195,6 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok(used.length >= 4 && used.every((k) => PV.KEYS[names[k]]) && Object.values(PV.KEYS).every(([t]) => pv.includes(t)), `ที่เก็บในเบราว์เซอร์ที่ยังไม่อยู่ในนโยบาย: ${used.filter((k) => !PV.KEYS[names[k]])}`);
   ok(L.KEEP_MS === 365 * day && /12 เดือน/.test(pv), 'อายุรายการตรงกับนโยบาย'); ok(/หนึ่ง IP สร้างได้วันละหนึ่งรหัส/.test(pv), 'การเก็บร่องรอย IP อยู่ในนโยบาย'); ok(/ไม่เกิน 30 วันตามนโยบายของ Cloudflare/.test(pv), 'ประวัติ 30 วันของ Cloudflare อยู่ในนโยบาย');
   { n++; new vm.Script(DP.PLUS); ok(DP.saveScript('A', { name: '</script><b>' }).split('</script>').length === 2, 'ชื่อบริษัทปิดสคริปต์ไม่ได้'); ok(/เข้ารหัสส่วนนี้ด้วยรหัส sync ก่อนส่ง/.test(pv), 'การเข้ารหัสอยู่ในนโยบาย'); }
+  ok(/เว้นแต่คุณกด "เก็บแผนนี้" และใช้รหัส sync/.test(pv) && /ชื่อชุด และแผนจากเครื่องมือการเงิน ถูกเข้ารหัส/.test(DP.myPage().body), 'แผนที่ซิงก์ขึ้นเซิร์ฟเวอร์ต้องบอกทั้งในนโยบายและหน้าหุ้นของฉัน');
   console.log(`✅ daily-test ผ่าน ${n} ข้อ`);
 })().catch((e) => { console.error('✗', e.message); process.exit(1); });
