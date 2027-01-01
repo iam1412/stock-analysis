@@ -83,7 +83,7 @@ function foldLists(html) {
 }
 
 const CSS = `
-.sec-a{display:block;scroll-margin-top:62px}.zn .grid{margin-bottom:14px}.zn .txt{font-size:14px;line-height:1.7;color:var(--ink);margin-top:10px}.zn>.stale,.zn>.stale.low{margin:10px 0 0}.zn .gauge{margin-top:44px}.zn .more .metric{margin-top:14px}
+.sec-a{display:block;scroll-margin-top:62px}.zn .grid{margin-bottom:14px}.zn .txt{font-size:14px;line-height:1.7;color:var(--ink);margin-top:10px}.zn>.stale,.zn>.stale.low{margin:10px 0 0}.zn .gauge{margin-top:16px}.zn .more .metric{margin-top:14px}
 .more.btn{margin-top:10px}.more.btn>summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid var(--line-2);border-radius:14px;background:var(--card);color:var(--blue-d);font-size:14.5px;list-style:none}.more.btn>summary::-webkit-details-marker{display:none}.more.btn>summary::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.more.btn[open]>summary::after{margin-top:4px;transform:rotate(225deg)}.more.btn[open]>summary{margin-bottom:10px}.more>summary:focus-visible{outline:3px solid var(--blue-d);outline-offset:2px}
 @media(min-width:761px){.g4.kf{grid-template-columns:repeat(3,1fr)}}@media(max-width:480px){.zn .g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.zn .g2 .metric{padding:13px}.zn .g2 .v{font-size:20px;overflow-wrap:anywhere}}@media print{details.more::details-content{display:block;content-visibility:visible}}
 `;
