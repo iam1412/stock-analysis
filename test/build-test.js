@@ -943,6 +943,28 @@ console.log('\n' + '─'.repeat(50));
   ok(['TH', 'US'].every((mk) => HC.homeCard({ ...bare, mk }).includes('class="cflag gflag ' + mk.toLowerCase() + '"')) && !/[\u{1F1E6}-\u{1F1FF}]/u.test(HC.homeCard({ ...bare, mk: 'TH' })), 'homeCard: ธงวาดด้วย CSS ตรงกับตลาด ไม่ใช้อีโมจิ');
 }
 
+// คัดกรองหุ้น: ที่อยู่หน้าอ่านกลับได้ค่าเดิม ไม่มีข้อมูลไม่ใช่ศูนย์ หุ้นมีดีลเว้นไว้
+{
+  const SD = require('../tools/screen-data.js'), SCR = require('../tools/screener-page.js');
+  const mk = (symbol, metrics, more = {}) => ({ symbol, name: symbol + ' Co', metrics: { market: 'TH', mos: null, pe: null, dividendYield: null, roe: null, ...metrics }, quote: { price: 10, fairValue: 12 }, val: { px: 10, shares: 5e8, eps: 1 }, tags: ['bank'], priceDate: '2026-12-30', ...more });
+  const rs = [mk('A', { mos: 20, pe: 9.996, dividendYield: 0, roe: 12 }), mk('B', { mos: -5, pe: 30 }), mk('C', { mos: 50, pe: 5 }, { deal: true }), mk('D', { mos: 30 }, { val: { px: 10, shares: 0, eps: -2 } }), mk('E', { mos: 40, pe: 8, dividendYield: 6, market: 'US' }, { tags: ['chip'], priceDate: '2026-12-31', peOff: true, roeFin: 9 }), mk('F', { mos: 19.96, dividendYield: 3 }, { priceDate: '2026-12-29' })];
+  const D = JSON.parse(JSON.stringify(SD.screenData(rs, { cats: [{ slug: 'fin' }, { slug: 'tech' }], themes: [{ slug: 'bank' }, { slug: 'chip' }], retired: { 'old-bank': 'bank' }, catOf: (s) => (s === 'E' ? 'tech' : 'fin') })));
+  const { read, query, run } = new Function(`${SD.readScreen}\n${SD.screenQuery}\n${SD.runScreen}\nreturn { read: readScreen, query: screenQuery, run: runScreen }`)();   // ฝังด้วย String(fn) ต้องทำงานได้เอง
+  const hit = (q) => run(D.rows, read(q, D)), syms = (q) => hit(q).hit.map((r) => r[0]).join();
+  ok(syms('') === 'A,B,D,E,F' && hit('').deals === 1 && syms('?deal=1') === 'A,B,C,D,E,F', 'screen: หุ้นมีดีลเว้นไว้และบอกจำนวน');
+  ok(D.rows[2][5] === null && D.rows[2][4] === null && hit('?deal=1&mos=..100').miss.mos === 1, 'screen: หุ้นมีดีลไม่มี MOS และมูลค่า');
+  ok(syms('?yield=..1') === 'A' && hit('?yield=..1').miss.yield === 2 && syms('?pe=..10') === 'A' && hit('?pe=..10').miss.pe === 3, 'screen: ไม่มีข้อมูลไม่ใช่ศูนย์ · ไม่จ่ายปันผลคือศูนย์ · ขาดทุนและ P/E ที่ใช้ไม่ได้ไม่ผ่าน', syms('?pe=..10'));
+  ok(syms('?mos=20..&sort=-mos') === 'E,D,A,F' && D.rows[3][12] === 'L' && D.rows[4][12] === 'O' && D.rows[4][8] === 9, 'screen: กรองจากเลขที่แสดง (19.96 แสดงเป็น 20.0) เรียงแล้ว และบอกเหตุผลที่ไม่มีค่า');
+  ok(syms('?tag=old-bank&market=TH') === 'A,B,D,F' && syms('?group=tech') === 'E' && syms('?sort=-yield') === 'E,F,A,B,D' && syms('?market=TH&cap=5000..') === 'A,B,F', 'screen: ธีมเก่า หมวด มูลค่าตลาด · ไม่มีค่าไปท้ายเสมอ');
+  const q = '?utm=x&market=TH&tag=bank&mos=-5..&pe=..15.5&cap=1000..90000&deal=1&sort=-cap&n=100', f = read(q, D);
+  ok(!f.bad && JSON.stringify(read(query(q, f, D), D)) === JSON.stringify(f) && query(q, read('', D), D) === '?utm=x', 'screen: ที่อยู่หน้าอ่านกลับได้ค่าเดิม', query(q, f, D));
+  ok(['?pe=abc', '?pe=..', '?mos=1;2', '?cap=5..', '?tag=<x>', '?group=zz', '?market=JP', '?sort=evil', '?tag=constructor'].every((x) => { const o = read(x, D); return o.bad && !Object.keys(o.r).length && run(D.rows, o).hit.length === 5; }), 'screen: ค่าแปลกปลอมถูกข้ามและบอกผู้อ่าน');
+  ok(JSON.stringify(D.d) === '{"TH":"2026-12-30","US":"2026-12-31"}' && D.rows[5][13] === '2026-12-29' && D.rows[0][13] === 0, 'screen: วันที่ราคาต่อตลาด ตัวที่เก่ากว่ามีวันที่ของตัวเอง');
+  const real = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../dist/data/screen.json'), 'utf8')), pg = SCR.page({ total: 9, cats: [{ slug: 'fin', label: 'เงิน', n: 2 }], themes: [{ slug: 'bank', label: 'ธนาคาร', category: 'fin', n: 2 }, { slug: 'x', label: 'อื่น', category: 'no', n: 1 }] });
+  ok(SCR.PRESETS.every(([, p]) => { const o = read('?' + p, real); return !o.bad && run(real.rows, o).hit.length > 0; }) && !/แนะนำ(?!ให้ซื้อหรือขาย)|น่าซื้อ|คุ้มค่า/.test(pg.body) && /value="t:x"/.test(pg.body), 'screen: ตัวกรองสำเร็จรูปใช้ได้และมีผลจริง ไม่มีคำแนะนำ');
+  ok((new Function(SCR.JS), !/const |let |=>|`/.test(SCR.JS)), 'screen: สคริปต์ไวยากรณ์ถูกและเป็น ES5');
+}
+
 // รูปแชร์: ชื่อไฟล์ตามเนื้อหา และหน้าใหม่ที่ยังไม่มีรูปไม่ทำให้ build พัง
 {
   const SC = require('../tools/share-cards.js'), fs = require('fs'), path = require('path');

@@ -180,13 +180,17 @@ ${articleOf(t)}
   };
 }
 const PICKS = [['ANT เทียบ NVDA และ S&amp;P 500', '/tools/compare?s=ANT,NVDA,MSFT,~SPX&amp;p=max'], ['ผ่อนบ้าน 3 ล้าน', '/tools/home'], ['DCA บิตคอยน์ 5 ปี', '/tools/dca?s=~BTC,~SPX,~GOLD&amp;f=week&amp;m=1000&amp;p=5'], ['ANT รายได้ต้องโตเท่าไร', '/tools/expect?s=ANT'], ['ปลดหนี้บัตรเครดิต', '/tools/debt'], ['ภาษีเงินเดือน 50,000', '/tools/tax'], ['เกษียณมี 8 ล้านพอไหม', '/tools/retire']];
+// หน้าที่ไม่ใช่เครื่องคิดเลขแต่ใช้ก่อนซื้อหุ้นเหมือนกัน (อยู่ใน /all/)
+const LIST_TOOLS = [
+  { ...require('./screener-page.js').PAGE, group: 'ก่อนซื้อหุ้น', ic: 'step-analyse', card: 'ตั้ง MOS P/E ปันผล ROE หรือธุรกิจที่ต้องการ แล้วดูว่าหุ้นตัวไหนตรงบ้าง' },
+];
 function hubPage() {
   return {
     ...HUB, h1: HUB.label, title: 'เครื่องมือทางการเงิน จำลอง DCA ผ่อนบ้าน ผ่อนรถ และวางแผนเกษียณ', style: CSS, ...ART.headHero(ART.src('tools', 'hero'), 534),
     desc: `เครื่องมือการเงินฟรี ${TOOLS.length} ตัว จำลอง DCA เปรียบเทียบหุ้น บิตคอยน์ ทองคำ คำนวณผ่อนบ้าน รีไฟแนนซ์ ผ่อนรถ ปลดหนี้ ภาษีเงินได้ เงินฝาก และวางแผนเกษียณ`,
     lead: `${TOOLS.length} เครื่องมือสำหรับลงทุน ผ่อนบ้าน ผ่อนรถ และวางแผนเงิน ปรับตัวเลขแล้วเห็นผลทันที ส่งลิงก์ผลให้คนอื่นเปิดต่อได้`,
     body: `    <div class="ttry thub"><span>ลองเลย</span>${PICKS.map(([n, h]) => `<a rel="nofollow" href="${h}">${n}</a>`).join('')}</div>\n` + GROUPS.map(([g, c, d]) => `    <section class="gsec"><h2>${g}</h2><p>${d}</p>
-    <ul class="tcs">${TOOLS.filter((t) => t.group === g).map(tcard).join('')}</ul></section>`).join('\n') + `\n    <p class="rnote">ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อ ขาย หรือกู้ ผลในอดีตไม่ได้รับประกันอนาคต</p>`,
+    <ul class="tcs">${TOOLS.filter((t) => t.group === g).map(tcard).join('')}${LIST_TOOLS.filter((t) => t.group === g).map((t) => `<li><a class="${toneOf(t)}" href="${t.href}"><i>${ART.icon('site', t.ic, 72)}</i><span><b>${t.label}</b>${t.card}</span></a></li>`).join('')}</ul></section>`).join('\n') + `\n    <p class="rnote">ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อ ขาย หรือกู้ ผลในอดีตไม่ได้รับประกันอนาคต</p>`,
   };
 }
 // ข้อมูลหุ้นสำหรับช่องค้นหาและค่าเริ่มต้นของหน้า /tools/expect: [ชื่อย่อ, ชื่อ, ตลาด, ราคา, P/E, ปันผล%, รายได้โตต่อปี%, มูลค่าเหมาะสม, รายได้ต่อหุ้น (เฉพาะหุ้นที่ไม่มี P/E)]
