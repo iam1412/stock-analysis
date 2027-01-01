@@ -56,7 +56,7 @@ function cards(r, zones, more = {}) {
   if (v) out.push({ k: 'value', q: more.say || `${S} มูลค่าเหมาะสมเท่าไร`, html: v });
   if (biz.length) out.push({ k: 'biz', q: `${S} ทำธุรกิจอะไร`, html: `<p class="qh">${esc(SP.shortName(r.name || '', r.symbol))}</p>` + (biz.length > 1 ? `<ul class="ql">${biz.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p>${esc(biz[0])}</p>`) + good });
   // 0% แยกไม่ออกว่า "ไม่จ่าย" หรือ "รายงานไม่ได้ระบุ" ⇒ ไม่ตอบ
-  if (y > 0) out.push({ k: 'yield', q: `${S} ปันผลเท่าไร`, html: `<p class="qn"><b>${r2(y)}%</b> ต่อปี</p><p>เงินลงทุน 10,000 บาท จะได้ปันผลราว <b>${Math.round(y * 100).toLocaleString('en-US')} บาท</b> ก่อนหักภาษี</p><p class="qs">คิดจากปันผลย้อนหลังเทียบราคาล่าสุด ปีต่อไปอาจจ่ายไม่เท่าเดิม</p>` });
+  if (y > 0) out.push({ k: 'yield', q: `${S} ปันผลเท่าไร`, html: `<p class="qn"><b>${r2(y)}%</b> ต่อปี</p><p>เงินลงทุน 10,000 บาท จะได้ปันผลราว <b>${Math.round(y * 100).toLocaleString('en-US')} บาท</b> ก่อนหักภาษี</p><p class="qs">คิดจากปันผลย้อนหลังเทียบราคาล่าสุด ปีต่อไปอาจจ่ายไม่เท่าเดิม <a href="/all/dividend">ดูหุ้นปันผลทั้งหมด</a></p>` });
   if (more.fin) out.push({ k: 'fin', q: `${more.fin.rows.length > 1 ? 'รายได้และกำไร' : 'กำไร'}ของ ${S}`, html: fin(more.fin) });
   // หัวข้อความเสี่ยงตั้งแต่ 2 เรื่อง → เป็นข้อ · น้อยกว่านั้นใช้ประโยคความเสี่ยงข้อแรกของรายงาน
   const bad = risks.length > 1 ? `<ol class="ql">${risks.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : more.risk ? `<p class="qw">${more.risk}</p>` : '';

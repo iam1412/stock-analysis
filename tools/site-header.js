@@ -1,9 +1,9 @@
 'use strict';
-// Top bar of every page except the home page: logo, stock search, main menu (same seven links as the home page).
+// Top bar of every page except the home page: logo, stock search, main menu (same eight links as the home page).
 // Colours and class names are fixed and start with "gh-" because report pages bring their own theme CSS.
 const crypto = require('crypto');
 const BRAND = 'กาวหุ้น';
-const LINKS = [['/#reports', 'รายงานหุ้น', /^\/(all\/(th|us|today)$|rank\/)/], ['/all/tags', 'ธีมหุ้น', /^\/(all\/tags$|tag\/|group\/)/], ['/funds', 'กองทุน', /^\/funds(\/|$)/], ['/tools', 'เครื่องมือการเงิน', /^\/tools(\/|$)/], ['/info/knowledge', 'บทความ', /^\/(knowledge\/|info\/knowledge$)/], ['/all/ask', 'ขอหุ้น', /^\/all\/ask$/], ['/all/my', 'หุ้นของฉัน', /^\/all\/(my|port)$/]];
+const LINKS = [['/#reports', 'รายงานหุ้น', /^\/(all\/(th|us|today)$|rank\/)/], ['/all/tags', 'ธีมหุ้น', /^\/(all\/tags$|tag\/|group\/)/], ['/all/dividend', 'หุ้นปันผล', /^\/all\/dividend$/], ['/funds', 'กองทุน', /^\/funds(\/|$)/], ['/tools', 'เครื่องมือการเงิน', /^\/tools(\/|$)/], ['/info/knowledge', 'บทความ', /^\/(knowledge\/|info\/knowledge$)/], ['/all/ask', 'ขอหุ้น', /^\/all\/ask$/], ['/all/my', 'หุ้นของฉัน', /^\/all\/(my|port)$/]];
 
 const CSS = `<style>.gh-bar{max-width:1264px;margin:0 auto;padding:8px 32px 0;position:relative;z-index:90;font:400 16px/1.5 'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T',system-ui,sans-serif;color:#102545}
 .gh-in{display:flex;align-items:center;gap:20px;min-height:54px}
@@ -21,8 +21,8 @@ const CSS = `<style>.gh-bar{max-width:1264px;margin:0 auto;padding:8px 32px 0;po
 .gh-more{display:none;position:relative}.gh-more summary{cursor:pointer;list-style:none;color:#102545}.gh-more summary::-webkit-details-marker{display:none}.gh-more summary:after{content:"▾";margin-left:5px}
 .gh-more nav{position:absolute;right:0;top:100%;display:grid;gap:2px;padding:10px 22px;background:#fff;border:1px solid #d2dff4;border-radius:14px;box-shadow:0 14px 40px #10254533;white-space:nowrap}
 .gh-rep{max-width:1152px}@media(max-width:1024px){.gh-rep{max-width:952px}}
-@media(max-width:1100px){.gh-nav{gap:16px}.gh-in{gap:14px}}
-@media(max-width:980px){.gh-nav{display:none}.gh-more{display:block}.gh-find{max-width:none;margin:0}}
+@media(max-width:1180px){.gh-nav{gap:16px}.gh-in{gap:14px}}
+@media(max-width:1060px){.gh-nav{display:none}.gh-more{display:block}.gh-find{max-width:none;margin:0}}
 @media(max-width:820px){.gh-bar{padding:4px 15px 0}.gh-in{gap:12px}.gh-bar .gh-logo{font-size:21px;gap:7px}.gh-hits{position:fixed;left:15px;right:15px;top:auto;width:auto;margin-top:6px}}
 @media(max-width:350px){.gh-logo span{display:none}}
 @media print{.gh-bar{display:none}}</style>`;

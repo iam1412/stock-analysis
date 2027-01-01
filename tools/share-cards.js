@@ -37,7 +37,7 @@ const SCENES = {
   'fund-europe': ['#e6d5fa', '/funds/europe-stocks'],
   'fund-world': ['#c0e5ff', '/funds/world-stocks'],
   'fund-abroad': ['#c7deff', '/funds/foreign-dividend'],   // และรูปรายกองทุน
-  'rank-dividend': ['#ffd5a5', '/rank/th-dividend /rank/us-dividend'],
+  'rank-dividend': ['#ffd5a5', '/rank/th-dividend /rank/us-dividend /all/dividend'],
   'rank-value': ['#ffc5b9', '/rank/th-undervalued /rank/us-undervalued /rank/th-low-pe /rank/us-low-pe /rank/th-value-dividend /rank/us-value-dividend /rank/th-value-high-roe /rank/us-value-high-roe'],
   'rank-roe': ['#ffd89a', '/rank/th-high-roe /rank/us-high-roe'],
   'rank-growth': ['#c8f7b0', '/rank/th-revenue-growth /rank/us-revenue-growth'],

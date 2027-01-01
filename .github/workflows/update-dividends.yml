@@ -1,0 +1,76 @@
+# Refresh the yearly dividend history shown on /all/dividend, verify, then push main.
+# Display data only: tools/dividends.json never feeds the analysis queue.
+# tools/update-dividends.js exits 1 and writes nothing when too few stocks came back.
+name: dividends
+
+on:
+  schedule:
+    - cron: '7 6 * * 6' # Saturday 13:07 Bangkok; clear of funds (05:23 UTC), loan-rates (03:41) and price-refresh (21:17)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Fetch and verify only (no commit)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: dividends
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DRY_RUN: ${{ inputs.dry_run || false }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Update, verify and publish dividends
+        run: |
+          FILE=tools/dividends.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node tools/update-dividends.js
+          cp "$FILE" "$RUNNER_TEMP/dividends.json"
+
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin main
+            base="$(git rev-parse FETCH_HEAD)"
+            git checkout --detach --force "$base"
+            cp "$RUNNER_TEMP/dividends.json" "$FILE"
+            changed="$(git status --porcelain)"
+            if [[ -z "$changed" ]]; then echo 'Nothing to publish.'; exit 0; fi
+            if [[ "$changed" != " M $FILE" ]]; then echo "::error::Unexpected changes: $changed"; exit 1; fi
+
+            npm run verify
+            git diff --stat
+            if [[ "$DRY_RUN" == 'true' ]]; then echo 'Dry run: not committing.'; exit 0; fi
+
+            git add "$FILE"
+            git commit -m "dividends: update yearly history ($(TZ=Asia/Bangkok date +%F))"
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch --no-tags origin main
+            if [[ "$(git rev-parse FETCH_HEAD)" == "$base" ]]; then
+              echo '::error::Push failed without a competing commit.'; exit 1
+            fi
+            echo "main moved; publishing again on the new head (attempt $attempt)."
+          done
+          echo '::error::main kept moving; dividends not published.'
+          exit 1
+
+      - name: Open or close the failure issue
+        if: always() && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash tools/ci-issue.sh "${{ job.status == 'success' && 'ok' || 'fail' }}" dividends

@@ -41,6 +41,8 @@ const width = (t) => String(t).replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/g, ''
 const TITLE_MAX = 60, DESC_MAX = 155;
 const LEGAL_PRE = /^(\S+ )(?:บมจ\.\s*|บริษัท\s+)/;
 const LEGAL_SUF = /(?:\s+จำกัด(?:\s*\(มหาชน\))?|,?\s+(?:Public Company Limited|PCL|Co\.,? Ltd\.?|Incorporated|Inc\.?|Corporation|Corp\.?|Limited|Ltd\.?|plc|p\.l\.c\.|N\.V\.|S\.A\.|SE|AG))$/i;
+// ชื่อในตาราง: ไม่มีคำนิติบุคคล (Public Company Limited, Inc., จำกัด) ให้อ่านง่ายและไม่ยาวเกินช่อง
+const plainName = (r) => shortName(r.name, r.symbol).replace(/^(?:บมจ\.\s*|บริษัท\s+)/, '').replace(LEGAL_SUF, '').replace(LEGAL_SUF, '').trim() || r.symbol;
 const EXTRA_SUF = /,?\s+(?:Holdings?|Group|Company)$/i;
 
 // ── title / description ของรายงาน ─────────────────────────────────
@@ -191,43 +193,36 @@ const RANKS = [
     key: 'dividend', metric: 'dividendYield', min: 0,
     title: (mk, n) => `${mk}ปันผลสูง ${n} ตัว`, short: (mk) => `${mk}ปันผลสูง`,
     lead: 'เรียงตามอัตราปันผลย้อนหลังเทียบราคาล่าสุดในรายงาน',
-    note: 'อัตราปันผลสูงอาจเกิดจากราคาที่ลดลงแรงหรือปันผลที่ไม่จ่ายซ้ำ ควรดูกำไรและความสม่ำเสมอของปันผลในรายงานก่อนเสมอ',
   },
   {
     key: 'undervalued', metric: 'mos', min: 0,
     title: (mk, n) => `${mk}ราคาต่ำกว่ามูลค่าเหมาะสม ${n} ตัว (MOS สูงสุด)`, short: (mk) => `${mk}ต่ำกว่ามูลค่า`,
     lead: 'เรียงตามส่วนเผื่อความปลอดภัย (MOS) ที่คำนวณจากมูลค่าเหมาะสมในรายงาน',
-    note: 'MOS สูงแปลว่าราคาต่ำกว่ามูลค่าที่เราประเมินมาก ไม่ได้แปลว่าราคาจะขึ้น ตัวเลขขึ้นกับสมมติฐาน และหุ้นที่ถูกมากมักมีความเสี่ยงเฉพาะตัว',
   },
   {
     key: 'low-pe', metric: 'pe', min: 0, asc: true,
     title: (mk, n) => `${mk} P/E ต่ำ ${n} ตัว`, short: (mk) => `${mk} P/E ต่ำ`,
     lead: 'เรียงจากราคาต่อกำไร (P/E) น้อยไปมาก เฉพาะบริษัทที่มีกำไร',
-    note: 'P/E ต่ำอาจมาจากกำไรพิเศษครั้งเดียวหรือกำไรช่วงบนของรอบธุรกิจ ซึ่งอาจลดลงในปีถัดไป ควรดูที่มาของกำไรและ MOS ในรายงานควบคู่กัน',
   },
   {
     key: 'high-roe', metric: 'roe', min: 0,
     title: (mk, n) => `${mk} ROE สูง ${n} ตัว`, short: (mk) => `${mk} ROE สูง`,
     lead: 'เรียงตามผลตอบแทนต่อส่วนผู้ถือหุ้น (ROE) จากมากไปน้อย',
-    note: 'ROE สูงมากอาจเกิดจากส่วนทุนที่เหลือน้อย เพราะซื้อหุ้นคืนหรือมีหนี้มาก ไม่ได้มาจากธุรกิจที่ดีเสมอไป ควรดูระดับหนี้ในรายงานด้วย รายงานที่ไม่ได้ระบุ ROE ใช้ค่า 12 เดือนล่าสุดจากงบ',
   },
   {
     key: 'value-dividend', metric: 'dividendYield', min: 0, floor: { TH: 4, US: 3 }, pass: (r, mk, d) => r.metrics.dividendYield >= d.floor[mk] && num(r.metrics.mos) >= 10,
     title: (mk, n) => `${mk}ปันผลสูง ราคาต่ำกว่ามูลค่า ${n} ตัว`, short: (mk) => `${mk}ปันผลสูงและต่ำกว่ามูลค่า`,
     lead: (mk, d) => `อัตราปันผลย้อนหลังตั้งแต่ ${d.floor[mk]}% และ MOS ตั้งแต่ 10% เรียงตามอัตราปันผล`,
-    note: 'ผ่านสองเงื่อนไขพร้อมกันไม่ได้แปลว่าปลอดภัย ราคาที่ลดลงแรงทำให้ทั้งปันผลและส่วนเผื่อดูดีขึ้นพร้อมกันได้ ควรดูว่ากำไรและกระแสเงินสดพอจ่ายปันผลระดับเดิมหรือไม่',
   },
   {
     key: 'value-high-roe', metric: 'mos', min: 0, pass: (r) => peerVal(r, 'roe') >= 15 && num(r.metrics.mos) >= 10,
     title: (mk, n) => `${mk} ROE สูง ราคาต่ำกว่ามูลค่า ${n} ตัว`, short: (mk) => `${mk} ROE สูงและต่ำกว่ามูลค่า`,
     lead: () => 'ROE ตั้งแต่ 15% และ MOS ตั้งแต่ 10% เรียงตามส่วนเผื่อความปลอดภัย',
-    note: 'รายชื่อนี้รวมธุรกิจที่ทำกำไรเทียบเงินทุนได้ดีและราคายังต่ำกว่ามูลค่าที่เราประเมิน ROE อาจสูงเพราะหนี้หรือกำไรช่วงบนของรอบธุรกิจ จึงควรดู ROE ย้อนหลังหลายปีในรายงานก่อน',
   },
   {
     key: 'revenue-growth', metric: 'growth', min: 0, pass: (r) => num(r.growth) != null, read: { href: '/knowledge/business', label: 'ดูว่าธุรกิจดีไหม' },
     title: (mk, n) => `${mk}รายได้โตเร็ว ${n} ตัว`, short: (mk) => `${mk}รายได้โตเร็ว`,
     lead: () => 'เรียงตามการเติบโตของรายได้เฉลี่ยต่อปีจากงบ 4 ถึง 5 ปีล่าสุด เฉพาะบริษัทที่มีกำไรในปีล่าสุด',
-    note: 'รายได้อาจโตจากการซื้อกิจการ หรือจากปีเริ่มต้นที่ต่ำผิดปกติ ไม่ได้มาจากธุรกิจเดิมเสมอไป และการเติบโตในอดีตไม่ได้บอกว่าปีต่อไปจะโตเท่าเดิม',
   },
 ];
 // รายได้โตเฉลี่ยต่อปี (%) จากงบปีเต็มติดกันอย่างน้อย 4 งวด · ปีล่าสุดขาดทุน หรือรอบบัญชีไม่ครบปี = null
@@ -244,21 +239,28 @@ function rankPages(reports) {
     const items = reports.filter((r) => !r.deal && r.metrics && r.metrics.market === mk && rankVal(r, d.metric) != null && rankVal(r, d.metric) > d.min && (!d.pass || d.pass(r, mk, d)))
       .sort((a, b) => ((d.asc ? -1 : 1) * (rankVal(b, d.metric) - rankVal(a, d.metric))) || (a.symbol < b.symbol ? -1 : 1)).slice(0, RANK_SIZE);
     if (items.length < 5) continue;
-    out.push({ dir: 'rank', slug: `${MK[mk].slug}-${d.key}`, href: `/rank/${MK[mk].slug}-${d.key}`, ...ART.headIcon('rank', d.key), label: d.short(MK[mk].name), title: d.title(MK[mk].name, items.length), lead: typeof d.lead === 'function' ? d.lead(mk, d) : d.lead, note: d.note, metric: d.metric, read: d.read, items });
+    out.push({ dir: 'rank', slug: `${MK[mk].slug}-${d.key}`, href: `/rank/${MK[mk].slug}-${d.key}`, ...ART.headIcon('rank', d.key), label: d.short(MK[mk].name), title: d.title(MK[mk].name, items.length), lead: typeof d.lead === 'function' ? d.lead(mk, d) : d.lead, key: d.key, mk, metric: d.metric, read: d.read, items });
   }
   return out;
 }
+// ตารางอันดับ: ค่าที่ใช้จัดอันดับเป็นช่องเด่นพร้อมแถบเทียบกับตัวแรก · กดหัวตารางเพื่อเรียง (มือถือเป็นปุ่ม "เรียงตาม")
 function rankTable(p) {
-  const cell = (v, f) => `<td class="num">${v == null ? '—' : f(v)}</td>`;
-  const g = p.metric === 'growth';
-  const on = (k) => (p.metric === k ? ' class="num on"' : ' class="num"');
-  return `<div class="rwrap"><table class="rtab"><thead><tr><th>#</th><th>หุ้น</th>${g ? '<th class="num on">รายได้โต/ปี</th>' : ''}<th${on('dividendYield')}>ปันผล</th><th${on('mos')}>MOS</th><th${on('pe')}>P/E</th><th${on('roe')}>ROE</th><th class="num">ราคา</th><th class="num">มูลค่าเหมาะสม</th></tr></thead><tbody>\n` +
+  const cols = ['dividendYield', 'mos', 'pe', 'roe'].filter((k) => k !== p.metric), NAME = { dividendYield: 'ปันผล', mos: 'MOS', pe: 'P/E', roe: 'ROE', growth: 'รายได้โต/ปี' }, F = { pe: r2 };
+  const vals = p.items.map((r) => rankVal(r, p.metric)), top = Math.max(...vals), dir = p.metric === 'pe' ? 'ascending' : 'descending';
+  const tone = (k, v) => (k === 'mos' && v != null ? (v >= 0 ? ' up' : ' dn') : ''), th = (t, c = 'num') => `<th class="${c}">${t}</th>`;
+  const td = (k, v, f) => `<td class="num${tone(k, v)}" data-l="${NAME[k] || k}">${v == null || (k === 'pe' && v <= 0) ? '—' : f(v)}</td>`;
+  return `<div class="rwrap rk"><table class="rtab"><thead><tr>${th('หุ้น', '')}<th class="num" aria-sort="${dir}">${NAME[p.metric]}</th>${cols.map((k) => th(NAME[k])).join('')}${th('ราคา')}${th('มูลค่าเหมาะสม')}</tr></thead><tbody>\n` +
     p.items.map((r, i) => {
-      const m = r.metrics, q = r.quote || {};
-      return `<tr><td>${i + 1}</td><td><a href="${symHref(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r.name, r.symbol))}</a></td>` +
-        (g ? cell(num(r.growth), pct) : '') + cell(num(m.dividendYield), pct) + cell(num(m.mos), pct) + cell(num(m.pe), r2) + cell(rankVal(r, 'roe'), pct) +
-        cell(num(q.price), (v) => esc(money(v, q.currency))) + cell(num(q.fairValue), (v) => esc(money(v, q.currency))) + '</tr>';
+      const m = r.metrics, q = r.quote || {}, v = vals[i], M = (x) => esc(money(x, q.currency));
+      return `<tr><td><a href="${symHref(r.symbol)}"><b>${esc(r.symbol)}</b><span>${esc(plainName(r))}</span></a></td><td class="num key" data-l="${NAME[p.metric]}"><b>${(F[p.metric] || pct)(v)}</b><i style="width:${Math.max(4, Math.round((v / top) * 100))}%"></i></td>` +
+        cols.map((k) => td(k, k === 'roe' ? rankVal(r, k) : num(m[k]), F[k] || pct)).join('') + td('ราคา', num(q.price), M) + td('มูลค่า', num(q.fairValue), M) + '</tr>';
     }).join('\n') + '\n</tbody></table></div>';
+}
+// แถบเลือกตลาดและแบบของอันดับ อยู่เหนือรายชื่อ
+function rankNav(p, pages) {
+  const other = pages.filter((x) => x.key === p.key), same = pages.filter((x) => x.mk === p.mk), short = { dividend: 'ปันผลสูง', undervalued: 'ต่ำกว่ามูลค่า', 'low-pe': 'P/E ต่ำ', 'high-roe': 'ROE สูง', 'value-dividend': 'ปันผลสูง ราคาต่ำกว่ามูลค่า', 'value-high-roe': 'ROE สูง ราคาต่ำกว่ามูลค่า', 'revenue-growth': 'รายได้โตเร็ว' };
+  const link = (x, t) => `<a href="${x.href}"${x === p ? ' aria-current="page"' : ''}>${t}</a>`;
+  return `<nav class="rknav" aria-label="เลือกอันดับ"><div class="rkmk">${other.map((x) => link(x, MK[x.mk].name)).join('')}</div><div class="rkch">${same.map((x) => link(x, short[x.key])).join('')}</div></nav>`;
 }
 
 // 3 ตัวแรกของรายชื่อเป็นการ์ดตัวเลขใหญ่ · ค่าชุดเดียวกับตารางด้านล่าง
@@ -267,7 +269,7 @@ function rankTop(p) {
   const [label, f] = RANK_LABEL[p.metric], rest = ['mos', 'pe', 'dividendYield'].filter((k) => k !== p.metric).slice(0, 2), SUB = { mos: 'MOS', pe: 'P/E', dividendYield: 'ปันผล' };
   return `<ol class="rtop" aria-label="3 ตัวแรกของรายชื่อ">${p.items.slice(0, 3).map((r, i) => {
     const q = r.quote || {}, sub = [['ราคา', num(q.price) == null ? '—' : esc(money(q.price, q.currency))], ...rest.map((k) => { const v = num(r.metrics[k]); return [SUB[k], v == null || (k === 'pe' && v <= 0) ? '—' : k === 'pe' ? r2(v) : pct(v)]; })];
-    return `<li><a href="${symHref(r.symbol)}"><span class="rth"><i>${i + 1}</i><span><b>${esc(r.symbol)}</b>${esc(shortName(r.name, r.symbol))}</span></span><span class="rtv"><b>${f(rankVal(r, p.metric))}</b>${label}</span><span class="rts">${sub.map(([l, v]) => `<span>${l}<b>${v}</b></span>`).join('')}</span></a></li>`;
+    return `<li><a href="${symHref(r.symbol)}"><span class="rth"><i>${i + 1}</i><span><b>${esc(r.symbol)}</b>${esc(plainName(r))}</span></span><span class="rtv"><b>${f(rankVal(r, p.metric))}</b>${label}</span><span class="rts">${sub.map(([l, v]) => `<span>${l}<b>${v}</b></span>`).join('')}</span></a></li>`;
   }).join('')}</ol>`;
 }
 
@@ -277,7 +279,7 @@ function listTable(rs) {
   return `<div class="rwrap slist"><table class="rtab"><thead><tr><th>หุ้น</th><th class="num">ราคา</th><th class="num">มูลค่าเหมาะสม</th><th class="num">MOS</th><th class="num">P/E</th><th class="num">ปันผล</th></tr></thead><tbody>\n` +
     rs.map((r) => {
       const m = r.metrics || {}, q = r.quote || {}, pe = num(m.pe), M = (v) => esc(money(v, q.currency));
-      return `<tr><td><a href="${symHref(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r.name, r.symbol))}</a></td>` +
+      return `<tr><td><a href="${symHref(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(plainName(r))}</a></td>` +
         td(num(q.price), M) + td(r.deal ? null : num(q.fairValue), M) + td(r.deal ? null : num(m.mos), pct) + td(pe > 0 ? pe : null, r2) + td(num(m.dividendYield), pct) + '</tr>';
     }).join('\n') + '\n</tbody></table></div>';
 }
@@ -286,9 +288,9 @@ function listTable(rs) {
 const findBox = (label, ph) => `    <div class="lfind"><label for="lq">${label}</label><input id="lq" type="search" autocomplete="off" placeholder="${ph}"><p id="ln" role="status"></p></div>\n`;
 const NORM_JS = `function norm(s){return s.toLowerCase().replace(/[\\s\\/.,()&'+–-]/g,'')}`;
 const SORT_JS = `<script>(function(){
-[].forEach.call(document.querySelectorAll('.slist table'),function(t){var b=t.tBodies[0],hs=[].slice.call(t.tHead.rows[0].cells);
+[].forEach.call(document.querySelectorAll('.slist table,.rk table'),function(t){var b=t.tBodies[0],hs=[].slice.call(t.tHead.rows[0].cells);
 hs.forEach(function(h,i){var x=document.createElement('button');x.type='button';x.textContent=h.textContent;h.textContent='';h.appendChild(x);
-x.addEventListener('click',function(){var d=h.getAttribute('aria-sort'),up=i?d==='descending':d!=='ascending',v=function(r){var s=r.cells[i].textContent;if(!i)return s;s=parseFloat(s.replace(/[−–]/g,'-').replace(/[^0-9.-]/g,''));return isNaN(s)?null:s};
+x.addEventListener('click',function(){var d=h.getAttribute('aria-sort'),up=i?d==='descending':d!=='ascending',v=function(r){var c=r.cells[i],s=(c.querySelector('b')||c).textContent;if(!i)return s;s=parseFloat(s.replace(/[−–]/g,'-').replace(/[^0-9.-]/g,''));return isNaN(s)?null:s};
 hs.forEach(function(o){o.removeAttribute('aria-sort')});h.setAttribute('aria-sort',up?'ascending':'descending');
 [].slice.call(b.rows).map(function(r){return[v(r),r]}).sort(function(p,q){var a=p[0],c=q[0];if(a===c)return 0;if(a===null)return 1;if(c===null)return -1;return(a<c?-1:1)*(up?1:-1)}).forEach(function(p){b.appendChild(p[1])})})})})
 })();</script>`;
@@ -686,8 +688,12 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   .rth{display:flex;align-items:center;gap:12px}.rth>i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1557b0;color:#fff;font-style:normal;font-size:16px;font-weight:700}.rth>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rth b{display:block;font-size:18px;line-height:1.3;color:var(--ink)}
   .rtv{display:block;margin:12px 0;padding:12px 16px;border-radius:14px;background:#eaf2fd}.rtv b{display:block;font-size:30px;line-height:1.2;color:#1557b0;font-variant-numeric:tabular-nums}
   .rts{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.rts b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
-  .rwarn{position:relative;margin-top:18px;padding:14px 20px 14px 54px;border-radius:16px;background:#fff5e3;box-shadow:inset 0 0 0 1.5px #f0d9ae;font-size:15px;line-height:1.7;color:var(--ink-2)}.rwarn b{color:#7d4400}.rwarn a{color:#1557b0}
-  .rwarn::before{content:"!";position:absolute;left:19px;top:16px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#a35a00;color:#fff;font-size:14px;font-weight:700;line-height:1}
+  .rknav{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px}.rknav a{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;padding:6px 15px;border-radius:12px;font-size:15px;font-weight:600;color:#29446a;text-decoration:none;white-space:nowrap}.rkmk{display:flex;padding:3px;border-radius:15px;background:#e0e9f7}.rkch{display:flex;flex-wrap:wrap;gap:8px}.rkch a{background:var(--card);box-shadow:inset 0 0 0 1px #c9d6ea}.rknav a[aria-current]{background:#1557b0;box-shadow:none;color:#fff}.rknav a:focus-visible,.rkgo:focus-visible{outline:3px solid #1557b0;outline-offset:2px}
+  .rkgo{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 20px;border-radius:18px;background:#e3eefd;color:var(--ink-2);font-size:14.5px;line-height:1.5;text-decoration:none}.rkgo img{mix-blend-mode:multiply}.rkgo b{display:block;font-size:17px;color:#1557b0}.rkgo::after{content:"›";margin-left:auto;font-size:26px;color:#1557b0}
+  .hdt .lead a{color:#cfe2ff;text-underline-offset:3px}.hdt .lead a:hover{color:#fff}
+  .rk td{padding:7px 14px;font-size:15px;line-height:1.4}.rk th{padding:10px 14px;font-size:13.5px;background:#e7effb;color:#29446a}.rk .rtab button::after{content:" ↕";color:#566580;font-weight:400}.rk .rtab th[aria-sort] button{color:#1557b0}.rk .rtab th[aria-sort=descending] button::after{content:" ▼";color:inherit}.rk .rtab th[aria-sort=ascending] button::after{content:" ▲";color:inherit}
+  .rk td a{display:block;max-width:300px;padding:0;line-height:1.4}.rk td a b{display:block;font-size:16.5px}.rk td a span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}.rk tbody tr:hover{background:#f3f7fe}.rk .up{color:#137333}.rk .dn{color:#b3261e}
+  .rk .key{width:120px}.rk .key b{font-size:18px;color:#1557b0}.rk .key i{display:block;height:4px;margin:3px 0 0 auto;border-radius:4px;background:#9dbce8}
   .gfold{margin-top:14px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}.gfold>summary{display:flex;align-items:center;min-height:60px;box-sizing:border-box;padding:12px 20px;cursor:pointer;list-style:none}.gfold>summary::-webkit-details-marker{display:none}
   .gfold>summary::after{content:"";flex:none;width:8px;height:8px;margin:-5px 4px 0 auto;border:solid #1557b0;border-width:0 2px 2px 0;transform:rotate(45deg)}.gfold[open]>summary::after{transform:rotate(-135deg);margin-top:5px}.gfold h2{margin:0}.gfold>summary:hover h2{color:#1557b0}
   .gfold .rwrap{margin-top:4px;box-shadow:none}.gsec.gfold>p{margin:0 20px 6px}.gfold>p a{color:#1557b0}
@@ -725,8 +731,6 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   .rtab th{font-size:12.5px;color:var(--muted);white-space:nowrap}
   .rtab .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   .rtab th.on{color:var(--ink)}
-  .rtab td:nth-child(2){min-width:170px}
-  .slist td:nth-child(2){min-width:0}
   .slist td:first-child{min-width:170px}
   .gsec .slist{margin-top:12px}
   /* จอมือถือ: หนึ่งหุ้นต่อหนึ่งบล็อก ชื่อเต็มแถว ตัวเลขพร้อมป้ายอยู่ข้างล่าง ไม่ต้องเลื่อนข้าง */
@@ -736,21 +740,17 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
     .rtab td{display:block;padding:0;border:0;min-width:0!important}
     .rtab .num{text-align:left;font-size:14px;line-height:1.4}
     .rtab td.num::before{display:block;font-size:12px;color:var(--muted)}
-    .rwrap:not(.slist) td.num:nth-last-child(1)::before{content:"มูลค่า"}.rwrap:not(.slist) td.num:nth-last-child(2)::before{content:"ราคา"}.rwrap:not(.slist) td.num:nth-last-child(3)::before{content:"ROE"}.rwrap:not(.slist) td.num:nth-last-child(4)::before{content:"P/E"}.rwrap:not(.slist) td.num:nth-last-child(5)::before{content:"MOS"}.rwrap:not(.slist) td.num:nth-last-child(6)::before{content:"ปันผล"}.rwrap:not(.slist) td.num:nth-last-child(7)::before{content:"โต/ปี"}
-    .rwrap:not(.slist) thead{display:none}
-    .rtab tr:has(td:nth-child(9)){grid-template-columns:repeat(4,1fr)}
-    .rwrap:not(.slist) td:first-child{grid-row:1;grid-column:1;position:absolute;font-size:15px;line-height:1.5;color:var(--muted)}
-    .rwrap:not(.slist) td:nth-child(2){grid-column:1/-1;padding-left:28px}
     .rtab td a{display:block;font-size:15px;line-height:1.5;padding:2px 0}
     .slist tbody tr{grid-template-columns:1.25fr 1.25fr 1.1fr .9fr .9fr;gap:4px 6px}
     .slist td:first-child{grid-column:1/-1}
     .slist td:nth-child(2)::before{content:"ราคา"}.slist td:nth-child(3)::before{content:"มูลค่า"}.slist td:nth-child(4)::before{content:"MOS"}.slist td:nth-child(5)::before{content:"P/E"}.slist td:nth-child(6)::before{content:"ปันผล"}
-    .slist thead{display:block}
-    .slist thead tr{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
-    .slist thead tr::before{content:"เรียงตาม";width:100%;font-size:13px;color:var(--muted)}
-    .slist th{display:block;padding:0;border:0}
-    .slist th button{display:block;padding:9px 13px;border:1px solid var(--line-2);border-radius:99px;font-size:14px;line-height:1.4;color:var(--ink-2)}
-    .slist th[aria-sort] button{background:#1557b0;color:#fff;border-color:#1557b0}
+    :is(.slist,.rk) thead{display:block}
+    :is(.slist,.rk) thead tr{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
+    :is(.slist,.rk) thead tr::before{content:"เรียงตาม";width:100%;font-size:13px;color:var(--muted)}
+    :is(.slist,.rk) th{display:block;padding:0;border:0}
+    :is(.slist,.rk) th button{display:block;padding:9px 13px;border:1px solid var(--line-2);border-radius:99px;font-size:14px;line-height:1.4;color:var(--ink-2)}
+    :is(.slist,.rk) th[aria-sort] button{background:#1557b0!important;color:#fff!important;border-color:#1557b0}
+    .rk th{background:none}.rk th button{background:#fff}.rk tbody tr{grid-template-columns:repeat(3,minmax(0,1fr)) repeat(2,minmax(0,1.2fr));gap:6px;padding:12px 16px}.rk td:first-child{grid-column:1/5}.rk td.key{grid-column:5;grid-row:1;text-align:right;width:auto}.rk td.key b{font-size:20px}.rk td.num:not(.key)::before{content:attr(data-l)}.rk td.num:not(.key){font-size:13.5px;white-space:nowrap}.rtop{display:none}.rkgo{padding:12px 14px}.rkmk{width:100%}.rkmk a{flex:1;justify-content:center}.rknav a{font-size:14.5px;padding:6px 12px}
   }
   @media(max-width:360px){.rtab tr{padding:11px 12px}.rtab .num{font-size:13px}}
   @media(max-width:760px){.jump{gap:0 18px}.jump a{padding:10px 0}.gsec h2 a{display:inline-block;padding:6px 0}:where(.doc li)>a:only-child{display:inline-block;padding:6px 0}}
@@ -764,4 +764,4 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   @media(max-width:480px){.doc{padding:6px 20px 20px}}
 `;
 
-module.exports = { pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, rankPages, rankTable, rankTop, themeCards, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };
+module.exports = { rankNav, plainName, pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, rankPages, rankTable, rankTop, themeCards, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };

@@ -26,7 +26,7 @@ module.exports = function homeSections({ esc, reports, focusThemes = [], today, 
     </article>`;
   }).join('');
   const articles = guides.map(g => `<a href="${g.href}">${ART.icon('know', g.slug, 56)}<h3>${esc(g.label)}</h3></a>`).join('');
-  const nav = `<a href="#reports">รายงานหุ้น</a><a href="${tags}">ธีมหุ้น</a><a href="/funds">กองทุน</a><a href="#finance">เครื่องมือการเงิน</a><a href="#read">บทความ</a>${digest ? '<a href="/all/ask">ขอหุ้น</a>' + link(DP.MY) : ''}`;
+  const nav = `<a href="#reports">รายงานหุ้น</a><a href="${tags}">ธีมหุ้น</a>${digest ? '<a href="/all/dividend">หุ้นปันผล</a>' : ''}<a href="/funds">กองทุน</a><a href="#finance">เครื่องมือการเงิน</a><a href="#read">บทความ</a>${digest ? '<a href="/all/ask">ขอหุ้น</a>' + link(DP.MY) : ''}`;
   const hero = `<div class="mast"><a href="/" class="wordmark"><img src="/static/icon.svg" alt="" width="34" height="34">${esc(brand)}</a>
     <nav aria-label="เมนูหลัก">${nav}</nav><details><summary>เมนู</summary><nav aria-label="เมนูมือถือ">${nav}</nav></details></div>
     <header class="intro"><div><h1>หุ้นตัวนี้ถูกหรือแพง?</h1>
