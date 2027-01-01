@@ -24,6 +24,10 @@ for (const [basis, label, dRe] of [['gaap-ttm', 'P/E (TTM)', /^EPS TTM /], ['ifr
 { const d = load(); d.fundamentals.epsBasis = 'fy'; t.eq(K.renderCard('eps', C.compute(d, { seeds: { ZTS: '#e8731a' } })).k, 'EPS (ปีบัญชีล่าสุด)', 'eps label follows the basis'); }
 { const d = load(); d.fundamentals.epsBasis = 'adj-ttm'; const v = C.compute(d, { seeds: { ZTS: '#e8731a' } }); v.doc.v2Display = { cards: { pe: { v: '~14.6x', d: 'EPS GAAP TTM $19.12' } } };
   t.eq(K.renderCard('pe', v).k, 'P/E (TTM)', 'author-fixed P/E card keeps the neutral label (GOOGL)'); }
+// R13 — ชื่อการ์ดพูดถึง ROA เฉพาะเมื่อมีค่า ROA
+{ const d = load(); d.fundamentals.roe = 20; delete d.fundamentals.roa; let c = K.renderCard('roe', C.compute(d, { seeds: { ZTS: '#e8731a' } }));
+  t.eq([c.k, c.v, c.d], ['ROE', '~20.0%', 'ผลตอบแทนต่อทุน'], 'no ROA → ROE only');
+  d.fundamentals.roa = 3; c = K.renderCard('roe', C.compute(d, { seeds: { ZTS: '#e8731a' } })); t.eq([c.k, c.v], ['ROE / ROA', '~20.0% / 3.0%'], 'with ROA → both'); }
 const mc = K.renderCard('mcap', view);
 t.near(DV.parseShares(mc.d), 443e6, 1e6, 'mcap base line parses back to shares (E43)');
 const y = K.renderCard('yield', view);

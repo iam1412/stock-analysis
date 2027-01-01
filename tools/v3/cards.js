@@ -93,7 +93,7 @@ const CATALOGUE = {
   netIncome: { label: () => 'กำไรสุทธิ TTM', value: (v) => stmt(v, need(v, 'netIncome')), d: () => 'รอบ 12 เดือนล่าสุด', cls: '' },
   eps: { label: (v) => (f(v).epsBasis === 'fy' ? 'EPS (ปีบัญชีล่าสุด)' : 'EPS (TTM)'), value: (v) => '~' + signedPerShare(v, need(v, 'eps')), d: (v) => ({ 'gaap-ttm': 'GAAP', 'adj-ttm': 'กำไรปรับปรุง (Adjusted)', fy: 'กำไรเต็มปีจากงบประจำปี', ifrs: 'IFRS' }[f(v).epsBasis] || ''), cls: '' },
   bvps: { label: () => 'BVPS', value: (v) => '~' + signedPerShare(v, need(v, 'bvps')), d: () => 'มูลค่าทางบัญชีต่อหุ้น', cls: '' },
-  roe: { label: () => 'ROE / ROA', cls: 'pos', value: (v) => `~${need(v, 'roe').toFixed(1)}%` + (f(v).roa != null ? ` / ${f(v).roa.toFixed(1)}%` : ''), d: () => 'ผลตอบแทนต่อทุน / สินทรัพย์' },
+  roe: { label: (v) => (f(v).roa != null ? 'ROE / ROA' : 'ROE'), cls: 'pos', value: (v) => `~${need(v, 'roe').toFixed(1)}%` + (f(v).roa != null ? ` / ${f(v).roa.toFixed(1)}%` : ''), d: (v) => (f(v).roa != null ? 'ผลตอบแทนต่อทุน / สินทรัพย์' : 'ผลตอบแทนต่อทุน') },
   revenue: { label: () => 'รายได้ TTM', cls: 'neu', value: (v) => stmt(v, need(v, 'revenue')), d: () => 'รอบ 12 เดือนล่าสุด' },
   grossMargin: { label: () => 'อัตรากำไรขั้นต้น', value: (v) => pct1(need(v, 'grossMargin')), d: () => 'Gross margin', cls: '' },
   netMargin: { label: () => 'อัตรากำไรสุทธิ', value: (v) => pct1(need(v, 'netMargin')), d: () => 'Net margin', cls: '' },
