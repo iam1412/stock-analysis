@@ -470,8 +470,10 @@ function elementSignatures(html) {
 // ไปสร้าง element ด้วย createElement/textContent แทน homeUsed จะกลายเป็น 0 แล้วเช็คจะ `continue` ข้าม
 // `.tchip` เงียบ ๆ ทั้งที่หน้าแรกยังเรนเดอร์มันจริง ⇒ pin ไว้ + ให้คลาสที่ pin ข้ามเงื่อนไข homeUsed
 const SHARED_CLASS_PIN = ['lead', 'tchip'];
-// การ์ดหน้าแรก = 12 ใบใน index.html + ที่เหลือเป็นข้อมูลใน data/cards.json ที่เบราว์เซอร์สร้างด้วย homeCard ตัวเดียวกันนี้
-function moreCardsOf(DIST) { const f = path.join(DIST, 'data', 'cards.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).c.map((a) => HC.homeCard(HC.cardOf(a))).join('') : ''; }
+// การ์ดหน้าแรก = 12 ใบใน index.html + ที่เหลือเป็นข้อมูลใน data/cards.json กับ data/card-text.json ที่เบราว์เซอร์สร้างด้วย homeCard ตัวเดียวกันนี้
+function moreCardsOf(DIST) { const f = path.join(DIST, 'data', 'cards.json'); if (!fs.existsSync(f)) return '';
+  const text = JSON.parse(fs.readFileSync(path.join(DIST, 'data', 'card-text.json'), 'utf8'));
+  return JSON.parse(fs.readFileSync(f, 'utf8')).c.map((a) => { const o = HC.cardOf(a); if (typeof text[o.s] !== 'string') throw new Error('data/card-text.json: ไม่มีคำโปรยของ ' + o.s); o.d = text[o.s]; return HC.homeCard(o); }).join(''); }
 function checkSharedCssScope(DIST) {
   const r = { errors: [], warnings: [] };
   const idx = path.join(DIST, 'index.html');

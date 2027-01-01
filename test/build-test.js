@@ -525,7 +525,9 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
      'dist/index.html: มีฟังก์ชัน filterQueryString ฝังอยู่ในสคริปต์หน้า index (ต้องรัน `node build.js` ก่อน)');
   ok(indexHtml.includes('filterQueryString(location.search, tag, market, more)'),
      'dist/index.html: saveUrl() เรียก filterQueryString ด้วย location.search/tag/market จริง');
-  ok(/id="loadfail"[^>]*hidden>โหลดรายชื่อไม่สำเร็จ/.test(indexHtml) && /showNr = filtered\.length === 0 && !incomplete/.test(indexHtml), 'หน้าแรก: โหลดรายชื่อไม่ได้ต้องบอกตรง ๆ และไม่บอกว่าไม่พบ');
+  ok(/id="loadfail"[^>]*hidden>โหลดรายชื่อไม่สำเร็จ/.test(indexHtml) && /showNr = filtered\.length === 0 && !incomplete && !\(qv && text === 'wait'\)/.test(indexHtml), 'หน้าแรก: โหลดรายชื่อไม่ได้ต้องบอกตรง ๆ และไม่บอกว่าไม่พบ');
+  { const dir = path.join(__dirname, '../dist/data/'), C = JSON.parse(fs.readFileSync(dir + 'cards.json', 'utf8')).c, T = JSON.parse(fs.readFileSync(dir + 'card-text.json', 'utf8'));
+    ok(fs.statSync(dir + 'cards.json').size < 340e3 && C.length === Object.keys(T).length && C.every((a) => a.length === 9 && typeof T[a[0]] === 'string'), 'หน้าแรก: ตัวเลขแยกจากคำโปรย และคำโปรยมีครบทุกใบ (P2)', fs.statSync(dir + 'cards.json').size); }
   { const sorts = [...html.matchAll(/class="sortbtn[^"]*" data-sort="([^"]+)"/g)].map((m) => m[1]).join(), tg = fs.readFileSync(path.join(__dirname, '../dist/tag/ai-datacenter.html'), 'utf8');
     ok(sorts === 'updated,mos,pe,yield,roe,mos-roe,yield-pe' && [indexHtml, tg].every((x) => !/api\/views|data-upside|cviews/.test(x)), 'การ์ดหน้าแรกและหน้าธีม: ไม่มี Upside ยอดวิว ไลก์ · มีปุ่มเรียงสองค่ารวมกันสองแบบ', sorts); }
 }
@@ -931,13 +933,13 @@ console.log('\n' + '─'.repeat(50));
   const HC = require('../tools/home-cards');
   const o = { s: 'BF-B', n: 'A & "B" <c>', d: 'คำโปรย', c: '#111', k: '#222', m: [12.345, null, 0, 8], mk: 'US', t: 'x-y z', u: '2026-12-29', h: ['val lead', 'MOS 12%', 'ถูก'] };
   // ฝังลงหน้าเว็บด้วย String(fn) → ต้องทำงานได้โดยไม่มีตัวแปรนอกฟังก์ชัน
-  const inPage = new Function('a', `${HC.homeCard}\n${HC.cardOf}\nreturn homeCard(cardOf(a))`);
+  const inPage = new Function('a', `${HC.homeCard}\n${HC.cardOf}\nvar o = cardOf(a[0]); o.d = a[1]; return homeCard(o)`);
   const h = HC.homeCard(o);
-  ok(inPage(JSON.parse(JSON.stringify(HC.packCard(o)))) === h, 'homeCard: ข้อมูลย่อ → การ์ดเหมือนที่ build สร้างทุกตัวอักษร');
+  ok(inPage(JSON.parse(JSON.stringify([HC.packCard(o), o.d]))) === h, 'homeCard: ข้อมูลย่อ → การ์ดเหมือนที่ build สร้างทุกตัวอักษร');
   ok(h.includes('A &amp; &quot;B&quot; &lt;c&gt;') && h.includes('data-mos="12.345"') && h.includes('MOS <b>12.35%</b>') && !h.includes('data-pe=') && h.includes('P/E <b>—</b>'), 'homeCard: escape ครบ ค่าว่างไม่มี data-*');
   ok((h.match(/class="cm[ "]/g) || []).length === 4 && !/upside|cviews|👁|👍/i.test(h), 'homeCard: สี่ค่า ไม่มี Upside ยอดวิว หรือไลก์');
   const bare = { ...o, m: null, mk: undefined, h: null, t: '' };
-  ok(inPage(JSON.parse(JSON.stringify(HC.packCard(bare)))) === HC.homeCard(bare) && !/cmetrics|cflag|class="hl/.test(HC.homeCard(bare)), 'homeCard: ไม่มีตัวเลข ตลาด หรือป้าย = ไม่แสดงช่องนั้น');
+  ok(inPage(JSON.parse(JSON.stringify([HC.packCard(bare), bare.d]))) === HC.homeCard(bare) && !/cmetrics|cflag|class="hl/.test(HC.homeCard(bare)), 'homeCard: ไม่มีตัวเลข ตลาด หรือป้าย = ไม่แสดงช่องนั้น');
   ok(['TH', 'US'].every((mk) => HC.homeCard({ ...bare, mk }).includes('class="cflag gflag ' + mk.toLowerCase() + '"')) && !/[\u{1F1E6}-\u{1F1FF}]/u.test(HC.homeCard({ ...bare, mk: 'TH' })), 'homeCard: ธงวาดด้วย CSS ตรงกับตลาด ไม่ใช้อีโมจิ');
 }
 

@@ -1017,12 +1017,13 @@ const cardHtml = cardData.map((o) => '      ' + HC.homeCard(o));
 // การ์ดหน้า 2 เป็นต้นไปเป็นข้อมูลล้วนใน /data/cards.json (c = การ์ด, v = คลังแท็กสำหรับช่องค้นหา, r = ธีมที่เลิกใช้)
 // เบราว์เซอร์สร้างเฉพาะใบที่กำลังแสดง มือถือจึงไม่ต้องถือการ์ดทั้งเว็บไว้ในหน้า · ชื่อไฟล์คงที่ + revalidate เสมอ
 // no-JS หรือโหลดไม่ได้ เห็นเฉพาะหน้าแรก — ลิงก์ <a> ครบทุกตัวอยู่ที่ /all/th และ /all/us (ลิงก์ใต้ pager)
-const CARDS_URL = '/data/cards.json';
+const CARDS_URL = '/data/cards.json', CARD_TEXT_URL = '/data/card-text.json';
 const cards = cardHtml.slice(0, PAGE_SIZE).join('\n');
 fs.writeFileSync(path.join(OUT, CARDS_URL), JSON.stringify({
   v: TAG_VOCAB.list.map((e) => ({ slug: e.slug, label: e.label, aliases: e.aliases || [] })), r: TAG_VOCAB.retired || {},
   c: cardData.slice(PAGE_SIZE).map(HC.packCard),
 }));
+fs.writeFileSync(path.join(OUT, CARD_TEXT_URL), JSON.stringify(Object.fromEntries(cardData.slice(PAGE_SIZE).map((o) => [o.s, o.d]))));
 
 // ช่องค้นหา + ข้อความ "ไม่พบ" + สคริปต์กรอง (เฉพาะเมื่อมีรายงาน)
 // ช่องค้นหาในส่วนหัว ใช้ข้อมูลเดียวกับตัวกรองในส่วนรายงาน
@@ -1139,16 +1140,26 @@ const searchScript = reports.length ? `
       });
       // โหมดตารางที่ผู้ชมเคยเลือก ใส่ก่อนโหลดการ์ดที่เหลือ หน้าจะได้ไม่กระโดด
       try { if (localStorage.getItem('idxview') === 'table') grid.classList.add('is-table'); } catch (e) {}
-      function load(n) {
-        return fetch(${JSON.stringify(CARDS_URL)}).then(function (r) { if (!r.ok) throw r.status; return r.json(); })
-          .catch(function (e) { if (n) return load(n - 1); throw e; });
+      function load(n, u) {
+        return fetch(u || ${JSON.stringify(CARDS_URL)}).then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+          .catch(function (e) { if (n) return load(n - 1, u); throw e; });
       }
+      // ระหว่างรอข้อมูล: บอกว่ากำลังโหลด และจำปุ่มล่าสุดที่กดไว้ทำให้เมื่อข้อมูลมาครบ
+      var zone = document.getElementById('reports'), total = document.getElementById('total'), early = null;
+      function keep(e) {
+        early = e.target.closest('#kind, [data-market], .sortbtn, .viewbtn') || early;
+        if (early) total.textContent = 'กำลังโหลดรายชื่อ แล้วจะกรองให้ทันที';
+      }
+      zone.addEventListener('click', keep); zone.addEventListener('change', keep);
+      zone.setAttribute('aria-busy', 'true'); total.textContent = 'กำลังโหลดรายชื่อหุ้น';
       load(1).catch(function () {
         return { v: [], r: {}, c: [], fail: true };            // เหลือแค่ใบที่มากับหน้า: ห้ามบอกว่า "ไม่พบ" (ดู incomplete)
       }).then(start);
       ${String(HC.homeCard)}
       ${String(HC.cardOf)}
       function start(DATA) {
+      var wantKind = document.getElementById('kind').value;   // อ่านก่อน readUrl() ทับ
+      zone.removeEventListener('click', keep); zone.removeEventListener('change', keep); zone.removeAttribute('aria-busy');
       // cards = ข้อมูลของทุกหุ้น · el = การ์ดบนหน้า (สร้างเมื่อถึงคราวแสดง) · 12 ใบแรกอ่านจาก HTML ที่มากับหน้า
       var cards = [].slice.call(document.querySelectorAll('.card')).map(function (el) {
         function tx(k) { return el.querySelector(k).textContent; }
@@ -1170,6 +1181,7 @@ const searchScript = reports.length ? `
           var b = document.createElement('div'); b.innerHTML = homeCard(c); c.el = b.firstChild;
           hydrateDates(b);
         }
+        if (c.d == null && !grid.classList.contains('is-table')) loadText();   // ตารางไม่แสดงคำโปรย
         return c.el;
       }
       var nr = document.getElementById('noresult'), loadFail = document.getElementById('loadfail');
@@ -1236,15 +1248,32 @@ const searchScript = reports.length ? `
 
       // ลำดับเดิมจาก server = อัปเดตล่าสุดก่อน (ดัชนีน้อย = ใหม่กว่า)
       // _q = ข้อความค้นหา (ชื่อย่อ ชื่อบริษัท คำโปรย)
-      function prepare() { cards.forEach(function (c, i) { c._ord = i; c._q = (c.s + ' ' + c.n + ' ' + c.d).toLowerCase(); }); }
+      function prepare() { cards.forEach(function (c, i) { c._ord = i; c._q = (c.s + ' ' + c.n + ' ' + (c.d || '')).toLowerCase(); }); }
       prepare();
+      // คำโปรยมาทีหลัง: '' ยังไม่ขอ · wait กำลังโหลด · ok · bad ไม่สำเร็จ (again() = ผู้ใช้กดหรือพิมพ์อีกครั้ง จึงลองใหม่ ไม่วนเอง)
+      var text = '', texts = null;
+      function addText() {
+        cards.forEach(function (c) {
+          if (c.d != null || !texts.hasOwnProperty(c.s)) return;
+          c.d = texts[c.s]; c._q += ' ' + c.d.toLowerCase();
+          if (c.el) { var t = c.el.querySelector('.ctitle'); t.textContent = t.title = c.d; }
+        });
+      }
+      function again() { if (text === 'bad') text = ''; }
+      function loadText() {
+        if (text) return;
+        text = 'wait';
+        load(1, ${JSON.stringify(CARD_TEXT_URL)}).then(function (d) { texts = d; text = 'ok'; addText(); }, function () { text = 'bad'; })
+          .then(function () { if (q.value.trim()) { recompute(); render(); } });
+      }
+      q.addEventListener('focus', loadText);                // แตะช่องค้นหา = กำลังจะค้น เตรียมไว้ก่อน
       var filtered = cards.slice();
       loadFail.querySelector('button').addEventListener('click', function (e) {
         var btn = e.target; btn.disabled = true; btn.textContent = 'กำลังโหลด';
         load(1).then(function (d) {
           incomplete = false; TAG_VOCAB = d.v; if (d.r.hasOwnProperty(tag)) tag = d.r[tag];
           cards = cards.concat(d.c.map(cardOf)); symbols = new Set(cards.map(function (c) { return c.s; }));
-          prepare(); recompute(); render();
+          prepare(); if (texts) addText(); recompute(); render();
         }).catch(function () {}).then(function () { btn.disabled = false; btn.textContent = 'ลองใหม่'; });
       });
 
@@ -1273,7 +1302,7 @@ const searchScript = reports.length ? `
         var section = document.getElementById('reports');
         section.focus({ preventScroll:true }); section.scrollIntoView({block:'start'});
       }
-      function refreshHome() { page = 1; recompute(); render(); saveUrl(); }
+      function refreshHome() { page = 1; again(); recompute(); render(); saveUrl(); }
       kind.addEventListener('change', refreshHome);
       resetHome.addEventListener('click', function () {
         kind.value = q.value = tag = ''; market = 'all'; syncMarketButtons(); refreshHome();
@@ -1368,14 +1397,17 @@ const searchScript = reports.length ? `
           el.classList.toggle('alt', i % 2 === 1);
         });
         highlightMetric();
-        // "ไม่พบ" โผล่ได้จากตัวกรอง 2 แบบ: คำค้น (โชว์คำค้น) หรือ tag ที่ไม่มีสมาชิกเหลือ (โชว์ชื่อ tag แทน)
+        // ยังค้นในคำโปรยไม่ครบ = ยังสรุปไม่ได้ว่าไม่พบ
         var qv = q.value.trim();
-        var showNr = filtered.length === 0 && !incomplete;
+        if (qv) loadText();
+        var half = qv && text !== 'ok' ? (text === 'bad' ? 'ค้นได้เฉพาะชื่อและธีม' : 'กำลังค้นในคำอธิบายหุ้น') : '';
+        // "ไม่พบ" โผล่ได้จากตัวกรอง 2 แบบ: คำค้น (โชว์คำค้น) หรือ tag ที่ไม่มีสมาชิกเหลือ (โชว์ชื่อ tag แทน)
+        var showNr = filtered.length === 0 && !incomplete && !(qv && text === 'wait');
         loadFail.hidden = !incomplete;
         resetHome.hidden = !(qv || tag || market !== 'all' || kind.value);
         document.getElementById('reportHeading').textContent = orderMode === 'updated' && !qv ? 'รายงานหุ้นอัปเดตล่าสุด' : 'รายงานวิเคราะห์หุ้น';
-        document.getElementById('total').textContent = (q.value.trim() ? '“' + q.value.trim() + '” ' : '') + filtered.length.toLocaleString('en-US') + ' ตัว' + (incomplete ? ' จากรายชื่อที่โหลดได้' : '') + (tp > 1 ? ' · หน้า ' + page + ' จาก ' + tp : '');
-        document.getElementById('matches').textContent = incomplete ? 'โหลดรายชื่อไม่สำเร็จ' : qv ? 'พบ ' + filtered.length + ' ตัว' : '';
+        total.textContent = (q.value.trim() ? '“' + q.value.trim() + '” ' : '') + filtered.length.toLocaleString('en-US') + ' ตัว' + (incomplete ? ' จากรายชื่อที่โหลดได้' : '') + (tp > 1 ? ' · หน้า ' + page + ' จาก ' + tp : '') + (half ? ' · ' + half : '');
+        document.getElementById('matches').textContent = incomplete ? 'โหลดรายชื่อไม่สำเร็จ' : qv ? half && !filtered.length ? half : 'พบ ' + filtered.length + ' ตัว' : '';
         nr.hidden = !showNr;
         var qask = document.getElementById('qask');
         drawAlso(qv); qask.hidden = !qv || !also.hidden; qask.href = '/all/ask#q=' + encodeURIComponent(tidy(qv).slice(0, 12));
@@ -1402,9 +1434,9 @@ const searchScript = reports.length ? `
         var b = e.target.closest('[data-go]'); if (!b) return;
         var g = b.getAttribute('data-go'), tp = pages();
         page = g === 'prev' ? Math.max(1, page - 1) : g === 'next' ? Math.min(tp, page + 1) : parseInt(g, 10);
-        render(); saveUrl(); goReports();
+        again(); render(); saveUrl(); goReports();
       });
-      q.addEventListener('input', function () { page = 1; recompute(); render(); saveUrlSoon(); });
+      q.addEventListener('input', function () { page = 1; again(); recompute(); render(); saveUrlSoon(); });
       window.addEventListener('popstate', function () { readUrl(); syncHint(); });
 
       function highlightMetric() {                           // ไฮไลต์ค่า metric ทุกตัวที่เลือก (composite) บนการ์ดที่แสดง
@@ -1513,6 +1545,7 @@ ${CARD_HYDRATE_JS}
       // มาจากช่องค้นหาของหน้าอื่น = เลื่อนไปที่ผล · กด Back หรือโหลดซ้ำ = ให้เบราว์เซอร์คืนตำแหน่งเดิม
       if (readUrl() && !typed && !(nav && nav.type !== 'navigate')) document.getElementById('reports').scrollIntoView({ block: 'start' });
       syncHint();
+      if (early && early.id === 'kind') { kind.value = wantKind; refreshHome(); } else if (early) early.click();
       }
     })();
   </script>` : '';
@@ -1747,7 +1780,7 @@ ${INDEX_STYLE}
     ${home.hero}
     <noscript><style>#findstock,.filters,.toolbar{display:none}</style><p>เปิด JavaScript เพื่อค้นหาและเปลี่ยนหน้า หรือดูรายชื่อหุ้นทั้งหมดตามตลาดใต้รายงาน</p></noscript>
     <section id="reports" tabindex="-1" aria-labelledby="reportHeading">
-    <div class="section-title"><h2 id="reportHeading">รายงานหุ้นอัปเดตล่าสุด</h2><span id="total" role="status"></span></div>
+    <div class="section-title"><h2 id="reportHeading">รายงานหุ้นอัปเดตล่าสุด</h2><span id="total" role="status">${reports.length.toLocaleString('en-US')} ตัว</span></div>
     ${homeFilters}${sortBar ? `<div class="toolbar">${sortBar}</div>` : ''}${activeTagBar}
     <div class="tblhint" id="tblhint" hidden>← เลื่อนตารางไปด้านข้าง เพื่อดูครบทุกคอลัมน์ →</div>
     <div class="grid">
