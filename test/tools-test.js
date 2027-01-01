@@ -25,6 +25,7 @@ const openTool = async (TP, slug, at = '', stocks = [], today = null) => {
   require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../_template/tools/ui.js'), 'utf8'), box); await settle();
   const fire = (t) => { const k = t.type === 'radio' || t.tagName === 'SELECT' ? 'change' : 'input'; root.on[k].forEach((f) => f({ target: t })); };
   return { url, asked, text: (id = 'head') => { ok(!errs.length, 'สคริปต์หน้า ' + slug + ' พัง ' + errs[0]); const e = ids[id] || el(), b = ['.slot', '.tbody'].map((q) => e.innerHTML || e.querySelector(q).innerHTML).find(Boolean) || ''; return b.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); },
+    hid: (k) => inputs.find((x) => x.dataset.k === k).closest('.tf').hidden,
     val: (k) => { const f = inputs.filter((x) => x.dataset.k === k); return (f[0].type === 'radio' ? f.find((x) => x.checked) : f[0]).value; },
     set: async (k, v) => { const f = inputs.filter((x) => x.dataset.k === k); let t = f[0]; if (t.type === 'radio') f.forEach((x) => { x.checked = x.value === v; if (x.checked) t = x; }); else t.value = v; fire(t); await settle(); },
     go: async (hash) => { move(hash); if (win.on.hashchange) win.on.hashchange(); await settle(); } };
@@ -238,6 +239,9 @@ const openTool = async (TP, slug, at = '', stocks = [], today = null) => {
     const f = await t('taxfund', '#inc=150000&pf=400000'), g = await t('taxfund', '#inc=150000&pf=270000'), old = await t('taxfund', '#inc=150000&pv=270000'); ok(/จึงใช้ได้ ฿270,000/.test(f.text()) && f.text('r-room') === g.text('r-room') && /RMF ฿500,000 ฿230,000/.test(g.text('r-room')) && old.text('r-room') === g.text('r-room'), 'สิทธิที่เหลือใช้เพดานเดียวกัน และลิงก์เก่าได้ผลเดิม ' + g.text('r-room')); }
   { const Z = X.tax.caps.esgx; assert.deepStrictEqual([[500000, 2569], [500000, 2572], [900000, 2570], [420000, 2570], [300000, 2570], [500000, 2568], [500000, 2573]].map(([m, y]) => G.esgxYear(m, y, Z)), [50000, 50000, 50000, 30000, 0, 0, 0]); n++;
     const a = await openTool(TP, 'tax', '#ty=2570&inc=100000&ex=500000'), b = await openTool(TP, 'tax', '#ty=2570&inc=100000'); ok(/LTF ที่ย้าย ฿50,000/.test(a.text('r-ded')) && /ไม่ได้บอกว่าส่วนของ Thai ESGX นับรวม/.test(a.text('r-ded')) && !/ESGX/.test(b.text('r-ded') + b.text()), 'Thai ESGX จาก LTF: ปีละไม่เกิน 50,000 และบอกสิ่งที่ยังไม่ชัด'); ok(/ใช้สิทธิได้เฉพาะปี 2568/.test((await openTool(TP, 'tax', '#ty=2570&ex=200000')).text()), 'ย้ายไม่เกิน 300,000 ไม่เหลือสิทธิ'); }
+  { const at = async (q, d = '2027-06-30T05:00:00Z') => (await openTool(TP, 'transfer', q, [], d)), on = await at('#cut=1'), big = await at('#cut=1&pr=7000001'), edge = await at('#cut=1&pr=7000000&ap=7000000&ln=7000000'), off = await at('#cut=1', '2027-06-30T17:00:00Z'), plain = await at('');
+    ok(/ค่าธรรมเนียมโอน 0.01%/.test(on.text('r-table')) && /ใช้ได้ถึง 30 มิ.ย. 2570/.test(on.text()) && /0.01%/.test(edge.text('r-table')), 'วันสุดท้ายยังใช้ได้'); ok(/ค่าธรรมเนียมโอน 2%/.test(big.text('r-table')) && /เกิน ฿7,000,000/.test(big.text()), 'เกิน 7 ล้านไม่ได้สิทธิ');
+    ok(/ค่าธรรมเนียมโอน 2%/.test(off.text('r-table')) && /หมดเมื่อ 30 มิ.ย. 2570/.test(off.text()) && off.hid('cut') && !plain.hid('cut'), 'หลัง 30 มิ.ย. 2570 เวลาไทย เลิกให้เลือกเอง'); ok(!/ยืนยันไม่ได้|ยืนยันไม่/.test(TP.toolPage(TP.TOOLS.find((t) => t.slug === 'transfer'), 'a.js', {}).body), 'ข้อความเก่าหายแล้ว'); }
   // ── จบหน้าเครื่องมือกับลิงก์ ──
   // hist.js
   const H = await import('../src/hist.js'), mon = Date.UTC(2024, 0, 1) / 1000, off = 25200;
