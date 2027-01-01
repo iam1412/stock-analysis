@@ -2,7 +2,7 @@
 // ฝังในหน้ารายงาน /all/my และ /all/today · ES5 ล้วน ไม่มี dependency
 // ที่เก็บ: localStorage "my:v1" = { v, s: [ชื่อย่อ], code?, rev?, base?: [รายการตอนซิงก์ล่าสุด], old?: รหัสที่เลิกเชื่อมแต่ยังอยู่บนเซิร์ฟเวอร์ }
 var GM = (function () {
-  var K = 'my:v1', E = /^[A-Z0-9.\-]{1,10}$/, MAX = 200, busy = 0, wait = [];
+  var GM, K = 'my:v1', E = /^[A-Z0-9.\-]{1,10}$/, MAX = 200, busy = 0, wait = [];
   function get() {
     var d = null; try { d = JSON.parse(localStorage.getItem(K)); } catch (e) {}
     if (!d || !Array.isArray(d.s)) d = { v: 1, s: [] };
@@ -25,7 +25,8 @@ var GM = (function () {
   }
   function call(method, code, body) {
     var h = {}; if (code) h['x-list-token'] = code; if (body) h['content-type'] = 'application/json';
-    return fetch('/api/list', { method: method, headers: h, body: body ? JSON.stringify(body) : undefined, keepalive: true, cache: 'no-store' }).then(function (r) {
+    var b = body ? JSON.stringify(body) : undefined; // keepalive รับได้ไม่เกิน 64 KB
+    return fetch('/api/list', { method: method, headers: h, body: b, keepalive: !b || b.length < 6e4, cache: 'no-store' }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; });
     });
   }
@@ -36,20 +37,25 @@ var GM = (function () {
     if (busy) { wait.push(cb); return; }
     busy = 1;
     var end = function (st) { busy = 0; cb(st); if (wait.length) { var w = wait; wait = []; sync(function (s) { w.forEach(function (f) { f(s); }); }); } };
-    (function step(n) {
+    (function step(n, P) { // P = GM.x จาก my-plus.js (ราคาที่รอ โน้ต ชุด) · หน้าที่ไม่ได้โหลดจะซิงก์แค่รายชื่อ เซิร์ฟเวอร์เก็บส่วนเสริมไว้เหมือนเดิม
       var d = get(), code = d.code; if (!code) return end('off'); if (n > 4) return end('net');
-      var base = d.base || [], dirty = !same(base, d.s), sent = d.s.slice();
+      var base = d.base || [], sent = d.s.slice(), w = !(P && P.stale(code, d.rev)) && (!same(base, sent) || (P && P.dirty()));
       if (sent.length > MAX) return end('full');
-      call(dirty ? 'PUT' : 'GET', code, dirty ? { base: d.rev || 0, s: sent } : null).then(function (r) {
-        var now = get(); if (now.code !== code) return end('off');
+      (w && P && P.dirty() ? P.seal(code) : Promise.resolve({})).then(function (z) {
+        return call(w ? 'PUT' : 'GET', code, w ? { base: d.rev || 0, s: sent, x: z.x } : null).then(function (r) { r.c = z.c; return r; });
+      }).then(function (r) {
+        var won = w && r.status === 200; if (get().code !== code) return end('off');
         if (r.status === 404) { leave(); forget(); return end('gone'); }
-        if (r.status === 429) return end('busy');
+        if (r.status === 429) return end('busy'); if (r.status === 413) return end('xfull');
         if ((r.status !== 200 && r.status !== 409) || !Array.isArray(r.s)) return end('net');
-        now.s = merge(r.status === 409 ? base : sent, now.s, r.s); now.base = r.s; now.rev = r.rev;
-        if (!put(now)) return end('blocked');
-        if (same(now.s, now.base)) end('ok'); else step(n + 1);
+        (P ? won ? P.sent(code, r.rev, r.c) : P.got(code, r.rev, r.x) : Promise.resolve(0)).then(function (k) {
+          var now = get(); if (now.code !== code) return end('off'); if (!k) P = 0;
+          now.s = merge(won ? sent : base, now.s, r.s); now.base = r.s; now.rev = r.rev;
+          if (!put(now)) return end('blocked');
+          if (same(now.s, now.base) && !(P && P.dirty())) end('ok'); else step(n + 1, P);
+        });
       }, function () { end('net'); });
-    })(0);
+    })(0, GM.x);
   }
   // จบด้วย 'back' = ได้รหัสเดิมของเบราว์เซอร์นี้ (ยังอยู่บนเซิร์ฟเวอร์) · 'ok' = รหัสใหม่
   function start(cb) {
@@ -75,5 +81,5 @@ var GM = (function () {
   function forget() { var d = get(); delete d.old; put(d); }
   function leave() { var d = get(); if (d.code) d.old = d.code; delete d.code; delete d.rev; delete d.base; put(d); }
   function wipe(cb) { var c = get().code; if (!c) return cb('off'); call('DELETE', c).then(function (r) { if (r.status !== 200) return cb('net'); leave(); forget(); cb('ok'); }, function () { cb('net'); }); }
-  return { KEY: K, get: get, has: has, set: set, merge: merge, sync: sync, start: start, join: join, leave: leave, forget: forget, wipe: wipe, clean: clean };
+  return GM = { KEY: K, get: get, has: has, set: set, merge: merge, sync: sync, start: start, join: join, leave: leave, forget: forget, wipe: wipe, clean: clean };
 })();

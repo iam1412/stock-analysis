@@ -3,11 +3,13 @@
 //
 // ผู้ถือรหัส = เจ้าของรายการ: อ่าน แก้ ลบได้ทั้งหมด กู้รหัสไม่ได้ ⇒ รหัสต้องเดาไม่ได้ (80 บิต) และห้ามโผล่ใน URL/log
 //   - รหัสส่งใน header x-list-token เท่านั้น · ฝั่งเก็บใช้ SHA-256 ของรหัสเป็นชื่อ object ไม่เก็บตัวรหัส
-//   - เก็บแค่ { s: ชื่อย่อหุ้น, rev, at } ห้ามเพิ่ม IP / UA / ข้อมูลส่วนตัว (ตัวนับ IP ต่อวันอยู่คนละ object ไม่เชื่อมกับรายการ)
+//   - เก็บแค่ { s: ชื่อย่อหุ้น, rev, at, x? } · x = ราคาที่รอ โน้ต และชุด ที่เบราว์เซอร์เข้ารหัสด้วยรหัส sync มาแล้ว (_template/my-plus.js) ฝั่งนี้เปิดอ่านไม่ได้และไม่ตรวจเนื้อใน
+//     ห้ามเพิ่ม IP / UA / ข้อมูลส่วนตัว (ตัวนับ IP ต่อวันอยู่คนละ object ไม่เชื่อมกับรายการ)
 export const MAX_SYMS = 200;
 export const MAX_BODY = 4096;                 // 200 ตัว × ชื่อยาวสุด 10 ตัวอักษร + เครื่องหมาย
+export const MAX_X = 64000;                   // ก้อนเข้ารหัส (base64) ต่อรหัส
 export const KEEP_MS = 365 * 86400000;        // ไม่ถูกใช้เกินนี้ → ลบเอง
-export const MAX_NEW_DAY = 100;              // รหัสใหม่รวมทั้งเว็บต่อวัน (เจ้าของเว็บกำหนด) · ถูกยิงเต็มทุกวันทั้งปีก็ยังไม่เกินพื้นที่ 5 GB (~20 KB/รหัส) (ด่านต่อ IP นับแยกตาม location จึงกันการยิงจากหลาย IP ไม่ได้)
+export const MAX_NEW_DAY = 100;              // รหัสใหม่รวมทั้งเว็บต่อวัน (เจ้าของเว็บกำหนด) · ถูกยิงเต็มทุกวันทั้งปีก็ยังไม่เกินพื้นที่ 5 GB (~85 KB/รหัส) (ด่านต่อ IP นับแยกตาม location จึงกันการยิงจากหลาย IP ไม่ได้)
 const DAY = 86400000;                         // วันตัดที่ 00:00 UTC = 07:00 น. ไทย พร้อมโควตาของ Cloudflare
 const TOUCH_MS = 7 * 86400000;                // อ่านอย่างเดียวต่ออายุไม่เกินสัปดาห์ละครั้ง (ไม่เขียนทุกครั้งที่เปิด)
 const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford: ไม่มี I L O U ที่อ่านสับสน
@@ -40,6 +42,8 @@ export function cleanSyms(a) {
   return [...new Set(a)];
 }
 
+const okX = (x) => typeof x === 'string' && x.length <= MAX_X && /^[A-Za-z0-9+/]+={0,2}$/.test(x);
+
 // ตรรกะของหนึ่งรายการ · storage = ctx.storage ของ Durable Object (get/put/deleteAll/setAlarm/deleteAlarm)
 export class ListStore {
   constructor(storage, now = Date.now) { this.st = storage; this.now = now; }
@@ -49,14 +53,17 @@ export class ListStore {
     const d = await this.st.get('list');
     if (!d) return null;                      // รหัสที่ไม่มีจริงต้องไม่เขียนอะไรลงที่เก็บ
     if (this.now() - d.at > TOUCH_MS) await this._save(d);
-    return { rev: d.rev, s: d.s };
+    return this._all(d);
   }
+  _all(d) { return d.x ? { rev: d.rev, s: d.s, x: d.x } : { rev: d.rev, s: d.s }; }
   // base = เลขรุ่นที่เครื่องนั้นเห็นล่าสุด · ไม่ตรง = อีกเครื่องแก้ไปแล้ว → คืนของล่าสุดให้เครื่องนั้นรวมเองแล้วส่งใหม่
-  async write(base, s) {
+  // x ไม่ส่งมา = หน้าที่ไม่รู้จักส่วนเสริม → เก็บของเดิมไว้
+  async write(base, s, x) {
     const d = await this.st.get('list');
     if (!d) return null;
-    if (d.rev !== base) return { conflict: true, rev: d.rev, s: d.s };
-    return this._save({ s, rev: d.rev + 1 });
+    if (d.rev !== base) return { conflict: true, ...this._all(d) };
+    const k = x === undefined ? d.x : x;
+    return this._save({ s, rev: d.rev + 1, ...(k ? { x: k } : {}) });
   }
   // รหัสที่ไม่มีจริงต้องไม่เขียนอะไร (deleteAll/deleteAlarm นับเป็นการเขียน)
   // ลบทั้งหมดทันที ไม่เหลืออะไรไว้ (เจ้าของเว็บกำหนด)
@@ -86,7 +93,7 @@ export class ListStore {
 }
 
 // /api/list · open(code) → stub ของรหัสนั้น · deps ฉีดได้เพื่อเทส
-//   POST {s} → สร้างรหัส · GET → อ่าน · PUT {base,s} → เขียน (409 = มีของใหม่กว่า) · DELETE → ลบถาวร
+//   POST {s} → สร้างรหัส · GET → อ่าน · PUT {base,s,x?} → เขียน (409 = มีของใหม่กว่า) · DELETE → ลบถาวร
 export async function handleList(request, { open, limit, limitNew, takeNew, trusted, json, make = newCode }) {
   const m = request.method, out = (o, status = 200) => json(o, { status });
   if (!['GET', 'POST', 'PUT', 'DELETE'].includes(m)) return out({ error: 'method not allowed' }, 405);
@@ -95,11 +102,11 @@ export async function handleList(request, { open, limit, limitNew, takeNew, trus
   let body = null;
   if (m === 'POST' || m === 'PUT') {
     const t = await request.text();
-    if (t.length > MAX_BODY) return out({ error: 'too large' }, 413);
+    if (t.length > MAX_BODY + (m === 'PUT' ? MAX_X : 0)) return out({ error: 'too large' }, 413);
     try { body = JSON.parse(t); } catch { return out({ error: 'bad body' }, 400); }
     const s = cleanSyms(body && body.s);
-    if (!s || (m === 'PUT' && !Number.isInteger(body.base))) return out({ error: 'bad body' }, 400);
-    body = { s, base: body.base };
+    if (!s || (m === 'PUT' && (!Number.isInteger(body.base) || !(body.x === undefined || okX(body.x))))) return out({ error: 'bad body' }, 400);
+    body = { s, base: body.base, x: body.x };
   }
   if (m === 'POST') {
     const t = await takeNew(); if (t !== 'ok') return out({ error: t }, 429);
@@ -110,7 +117,7 @@ export async function handleList(request, { open, limit, limitNew, takeNew, trus
   if (!code) return out({ error: 'bad code' }, 400);
   const st = await open(code);
   if (m === 'DELETE') { await st.wipe(); return out({ ok: true }); }
-  const r = m === 'GET' ? await st.read() : await st.write(body.base, body.s);
+  const r = m === 'GET' ? await st.read() : await st.write(body.base, body.s, body.x);
   if (!r) return out({ error: 'not found' }, 404);
-  return out({ rev: r.rev, s: r.s }, r.conflict ? 409 : 200);
+  return out({ rev: r.rev, s: r.s, x: r.x }, r.conflict ? 409 : 200);
 }

@@ -216,7 +216,7 @@ export class Lists extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.list = new ListStore(ctx.storage); }
   create(s) { return this.list.create(s); }
   read() { return this.list.read(); }
-  write(base, s) { return this.list.write(base, s); }
+  write(base, s, x) { return this.list.write(base, s, x); }
   wipe() { return this.list.wipe(); }
   take(ip) { return this.list.take(ip); }
   alarm() { return this.list.alarm(); }
