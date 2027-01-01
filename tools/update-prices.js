@@ -921,6 +921,8 @@ function mergeFlags(prev, processed, newFlags) {
   const kept = prev.filter((f) => !processed.has(f.symbol));
   const fresh = newFlags.filter((f) => !externalSyms.has(f.symbol)).map((f) => {
     const old = prevBy.get(f.symbol);
+    // ถามราคาไม่ได้ = ยังไม่ได้ประเมินใหม่ ⇒ เหตุผลเดิม (เช่นราคาห่างมาก) ต้องอยู่ต่อ ไม่ถูกทับด้วยเรื่องเครือข่าย
+    if (f.reason === 'fetch-failed' && old && old.reason !== f.reason) return old;
     return { ...f, flaggedAt: old && old.reason === f.reason ? old.flaggedAt : today };
   });
   return kept.concat(external, fresh).sort((a, b) => a.symbol.localeCompare(b.symbol));

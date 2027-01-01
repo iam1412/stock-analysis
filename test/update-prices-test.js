@@ -852,6 +852,9 @@ ok(merged.length === 2, 'flags: ตัวที่หาย freeze ถูกเ�
 ok(merged.find((f) => f.symbol === 'AAA').flaggedAt === '2026-07-01', 'flags: flaggedAt เดิมคงอยู่เมื่อเหตุผลเดิม');
 ok(merged.find((f) => f.symbol === 'ZZZ'), 'flags: symbol นอกรอบ (--only) ไม่ถูกลบ');
 
+const lost = U.mergeFlags(prev, new Set(['AAA', 'BBB']), [{ symbol: 'AAA', reason: 'fetch-failed', detail: 'HTTP 500' }, { symbol: 'BBB', reason: 'drift-gt-10pct' }]);
+ok(lost.find((f) => f.symbol === 'AAA').reason === 'drift-gt-10pct' && lost.find((f) => f.symbol === 'AAA').flaggedAt === '2026-07-01' && lost.find((f) => f.symbol === 'BBB').reason === 'drift-gt-10pct', 'flags: fetch-failed ไม่ทับเหตุผลที่รอตรวจอยู่ · เหตุผลจริงทับ fetch-failed ได้');
+
 // flag ที่ dead-ticker-canary เป็นเจ้าของ: cron รายวันไม่รู้จักเหตุผลนี้ ห้ามเคลียร์ทิ้ง
 // (ไม่งั้น canary รายสัปดาห์เขียน not-on-exchange คืนหนึ่ง เช้าวันถัดไปหายเกลี้ยง — เงียบสนิท)
 const withExternal = [
