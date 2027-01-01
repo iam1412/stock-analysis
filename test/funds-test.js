@@ -67,8 +67,10 @@ eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่า�
 
 // ── กองไหนถือหุ้นตัวนี้ ──
 { const g = (s, at, th, o = {}) => ({ s, a: s, amc: 'ก', t: ['EQ'], pol: 'ตราสารทุน', at: 'th', port: th && { at, th }, ...o }), Q = '2026-09-30';
-  const H = P.holders([g('A', Q, [['PTT', 2], ['X<', 0]]), g('B', Q, [['PTT', 9.5]], { t: ['RMF'], a: 'B <i>' }), g('OLD', '2026-06-30', [['PTT', 50]]), g('NO', Q, null), g('E', Q, []), ...Array.from({ length: 22 }, (_, i) => g('M' + String(i).padStart(2, '0'), Q, [['BIG', 1]]))]);
-  eq([H.at, H.of, H.by.get('PTT').map(([f, v]) => [f.s, v])], [Q, 24, [['B', 9.5], ['A', 2]]], 'ไตรมาสล่าสุดเท่านั้น เรียงมากไปน้อย');
+  const H = P.holders([g('A', Q, [['PTT', 2], ['X<', 0]]), g('B', Q, [['PTT', 9.5]], { t: ['RMF'], a: 'B <i>' }), g('OLD', '2026-03-31', [['PTT', 50]]), g('NO', Q, null), g('E', Q, []), ...Array.from({ length: 22 }, (_, i) => g('M' + String(i).padStart(2, '0'), Q, [['BIG', 1]]))]);
+  eq([H.at, H.of, H.by.get('PTT').map(([f, v]) => [f.s, v])], [Q, 24, [['B', 9.5], ['A', 2]]], 'ไม่นับพอร์ตที่เก่ากว่าสองไตรมาส เรียงมากไปน้อย');
+  { const M = P.holders([g('N', Q, [['PTT', 1]]), g('P', '2026-06-30', [['PTT', 3], ['AOT', 1]]), g('SOLD', Q, [['AOT', 2]])]), x = P.holdersHtml('PTT', M);
+    ok(/มี 2 กองถือ PTT ตามข้อมูลล่าสุดของแต่ละกอง จาก 3 กอง/.test(x) && (x.match(/ข้อมูล 30 มิ\.ย\. 2569/g) || []).length === 1 && !x.includes('SOLD'), 'ช่วงเปลี่ยนไตรมาส: กองที่ยังไม่ส่งไม่หาย กองที่ขายหมดแล้วหลุดออก'); }
   const a = P.holdersHtml('PTT', H), b = P.holdersHtml('BIG', H), c = (s, r) => (s.match(r) || []).length;
   ok(/มี 2 กองถือ PTT ณ 30 ก\.ย\. 2569 จาก 24 กอง/.test(a) && a.includes('B &lt;i&gt;') && a.includes('RMF · บลจ. ก') && a.includes('หุ้นไทย · บลจ. ก') && !a.includes('<details'), 'ข้อความ ประเภทกอง และหนีอักขระ');
   ok(c(b, /href="\/funds\/M/g) === 20 && /ดูอีก 15 กอง/.test(b) && /แสดง 20 กองแรกจาก 22 กอง/.test(b), 'แสดง 5 แล้วกางได้ถึง 20');
