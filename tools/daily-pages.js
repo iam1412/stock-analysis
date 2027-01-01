@@ -93,6 +93,26 @@ ${TODAY_JS}</script>`,
   };
 }
 
+// คำอธิบายรหัส sync: ขั้นตอน · เทียบสองแบบ (ข้อดี, ข้อควรระวัง) · เรื่องที่ควรรู้ — ข้อเท็จจริงต้องตรงกับ tools/privacy-page.js
+const SYNC_STEPS = [
+  ['sync-key', 'สร้างรหัส', 'กดปุ่มครั้งเดียว ได้รหัส 16 ตัว'],
+  ['sync-note', 'จดเก็บไว้', 'จดไว้นอกเบราว์เซอร์ ถ้าหายเรากู้ให้ไม่ได้'],
+  ['sync-devices', 'ใส่ในเครื่องอื่น', 'ใช้รหัสเดียวกัน รายการจะตรงกันทุกเครื่อง'],
+];
+const SYNC_COMPARE = [
+  ['sync-local', 'ไม่ใช้รหัส', 'เก็บในเบราว์เซอร์ของเครื่องนี้เท่านั้น',
+    ['เว็บไม่ได้รับข้อมูลรายการของคุณ', 'เริ่มใช้ได้ทันที'],
+    ['ล้างข้อมูลเบราว์เซอร์แล้วรายการจะหาย', 'Safari บน iPhone, iPad และ Mac อาจลบรายการเอง ถ้าไม่ได้เข้าเว็บนานเกิน 7 วัน']],
+  ['sync-cloud', 'ใช้รหัส sync', 'เก็บในเครื่องนี้ และบนเซิร์ฟเวอร์ของเว็บ',
+    ['เปิดรายการเดียวกันได้หลายเครื่อง', 'กู้รายการกลับมาได้ด้วยรหัส ถึงใช้เครื่องเดียว', 'เว็บเก็บแค่รายชื่อหุ้น เลขรุ่นของรายการ และเวลาที่ใช้ล่าสุด ไม่เก็บชื่อ อีเมล หรือเลข IP ไว้กับรายการ'],
+    ['ต้องเก็บรหัสเอง']],
+];
+const SYNC_KNOW = [
+  ['sync-key', 'รหัสเหมือนกุญแจบ้าน', 'ใครมีรหัสจะเห็น แก้ และลบรายการได้ อย่าโพสต์หรือส่งให้คนอื่น'],
+  ['sync-clock', 'ไม่ใช้ 12 เดือนจะลบเอง', 'นับจากครั้งสุดท้ายที่รายการถูกเปิดหรือแก้'],
+  ['step-check', 'ลบเองได้ทุกเมื่อ', 'รหัสจะใช้ไม่ได้ทันทีและกู้คืนไม่ได้ ส่วน Cloudflare ผู้ให้บริการที่เก็บข้อมูล เก็บประวัติไว้อัตโนมัติไม่เกิน 30 วัน ซึ่งเราปิดไม่ได้'],
+];
+
 function myPage() {
   return {
     ...MY, ...ART.headIcon('site', 'my'), style: CSS, h1: MY.label, title: 'หุ้นของฉัน ดูราคา มูลค่า และ MOS ในหน้าเดียว', type: 'WebPage',
@@ -103,16 +123,14 @@ function myPage() {
     <p id="mmsg" class="mmsg" role="status"></p>
     <div id="mjoin" class="mcard" hidden></div>
     <div id="mlist"><p class="rnote">กำลังโหลดรายการ</p></div>
-    <section class="gsec" id="sync"><h2>ใช้หลายเครื่อง</h2><div id="msync" class="mcard"></div></section>
-    <article class="doc"><h2>รายการของคุณเก็บไว้ที่ไหน</h2>
-<ul><li><b>ไม่ใช้รหัส sync:</b> อยู่ในเบราว์เซอร์ของเครื่องนี้เท่านั้น เว็บไม่ได้รับข้อมูล แต่ถ้าล้างข้อมูลเบราว์เซอร์รายการจะหาย และ Safari บน iPhone, iPad และ Mac อาจลบรายการเองถ้าคุณไม่ได้เข้าเว็บนานเกิน 7 วัน</li>
-<li><b>กันรายการหาย:</b> สร้างรหัส sync แล้วจดไว้นอกเบราว์เซอร์ ถึงใช้เครื่องเดียวก็กู้รายการกลับมาได้</li>
-<li><b>ใช้รหัส sync:</b> เว็บเก็บเฉพาะรายชื่อหุ้น เลขรุ่นของรายการ และเวลาที่ใช้ล่าสุด ไม่เก็บชื่อ อีเมล หรือเลข IP ไว้กับรายการ</li>
-<li>ใครมีรหัสจะเห็น แก้ และลบรายการได้ จึงควรเก็บรหัสไว้เหมือนกุญแจ และกู้รหัสที่หายให้ไม่ได้</li>
-<li>รายการที่ไม่ถูกเปิดหรือแก้เลย 12 เดือนจะถูกลบเอง กดลบเองได้ทุกเมื่อ เมื่อลบแล้วรหัสจะใช้ไม่ได้ทันทีและกู้คืนไม่ได้ ส่วน Cloudflare ผู้ให้บริการที่เก็บข้อมูล เก็บประวัติไว้อัตโนมัติไม่เกิน 30 วันตามนโยบายของเขา ซึ่งเราปิดไม่ได้</li></ul>
-<p>อ่านทั้งหมดได้ที่ <a href="/info/privacy">นโยบายความเป็นส่วนตัว</a></p>
-<h2>อ่านตารางนี้อย่างไร</h2>
-<p>ราคาเป็นราคาปิดล่าสุด ไม่ใช่ราคาระหว่างวัน <a href="/info/mos">MOS</a> เป็นบวกแปลว่าราคาต่ำกว่ามูลค่าเหมาะสมในรายงาน กดชื่อหุ้นเพื่ออ่านเหตุผล ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p></article>
+    <section class="gsec" id="sync"><h2>ใช้หลายเครื่อง</h2><p>ดูรายการเดียวกันได้ทั้งมือถือและคอม ไม่ต้องสมัครสมาชิก</p>
+    <ol class="sstep">${SYNC_STEPS.map(([ic, t, d], n) => `<li>${ART.icon('site', ic, 64)}<div><b><i>${n + 1}</i>${t}</b><span>${d}</span></div></li>`).join('')}</ol>
+    <div id="msync" class="mcard"></div></section>
+    <section class="gsec" id="store"><h2>รายการของคุณเก็บไว้ที่ไหน</h2>
+    <div class="scmp">${SYNC_COMPARE.map(([ic, t, d, ok, no]) => `<div class="mcard"><div class="shd">${ART.icon('site', ic, 64)}<div><h3>${t}</h3><span>${d}</span></div></div><ul>${ok.map((x) => `<li class="y">${x}</li>`).join('')}${no.map((x) => `<li class="w"><span class="sro">ข้อควรระวัง </span>${x}</li>`).join('')}</ul></div>`).join('')}</div>
+    <div class="sknow">${SYNC_KNOW.map(([ic, t, d]) => `<div class="mcard">${ART.icon('site', ic, 48)}<div><h3>${t}</h3><p>${d}</p></div></div>`).join('')}</div>
+    <p class="rnote">อ่านทั้งหมดได้ที่ <a href="/info/privacy">นโยบายความเป็นส่วนตัว</a></p></section>
+    <section class="gsec" id="read"><h2>อ่านตารางนี้อย่างไร</h2><div class="mcard"><p>ราคาเป็นราคาปิดล่าสุด ไม่ใช่ราคาระหว่างวัน <a href="/info/mos">MOS</a> เป็นบวกแปลว่าราคาต่ำกว่ามูลค่าเหมาะสมในรายงาน กดชื่อหุ้นเพื่ออ่านเหตุผล ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p></div></section>
     <script>${LIB}
 ${STAR_JS}
 ${MY_JS}</script>`,
@@ -150,8 +168,8 @@ return'<tr><td>'+(x[2]?'<a href="/'+encodeURIComponent(x[0])+'">'+nm+'</a>':nm)+
 $('mlist').innerHTML=h}
 var fmt=function(c){return c.replace(/(.{4})(?=.)/g,'$1-')},ST={ok:'ตรงกันทุกเครื่องแล้ว',net:'ต่อเซิร์ฟเวอร์ไม่ได้ตอนนี้ รายการในเครื่องนี้ยังอยู่ครบ',busy:MSG.busy,full:MSG.full,blocked:MSG.blocked,gone:MSG.gone,bad:'รหัสต้องมี 16 ตัว ลองตรวจอีกครั้ง',daily:'วันนี้สร้างรหัสใหม่ครบจำนวนของเว็บแล้ว ลองใหม่พรุ่งนี้หลัง 7 โมงเช้า รหัสเดิมยังใช้ได้',ip:'วันนี้มีการสร้างรหัสจากอินเทอร์เน็ตที่คุณใช้อยู่แล้ว สร้างใหม่ได้หลัง 7 โมงเช้า ถ้ามีรหัสแล้วใช้รหัสเดิมเชื่อมเครื่องนี้ได้เลย',none:'ไม่พบรหัสนี้ อาจพิมพ์ผิดหรือถูกลบแล้ว',back:'กลับมาใช้รหัสเดิมแล้ว รายการตรงกันทุกเครื่อง',off:''};
 function box(t){var d=GM.get(),v=$('mc')?$('mc').value:'';
-$('msync').innerHTML=d.code?'<p>รหัส sync ของคุณ</p><p class="mcode">'+fmt(d.code)+'</p><p class="mrow"><button type="button" class="mbtn main" data-do="code">คัดลอกรหัส</button><button type="button" class="mbtn" data-do="link">คัดลอกลิงก์ไปเปิดอีกเครื่อง</button></p><p>จดรหัสหรือส่งลิงก์ให้ตัวเอง ใครมีรหัสนี้จะเห็นและแก้รายการได้ ถ้ารหัสหายเรากู้ให้ไม่ได้</p><p class="mrow"><button type="button" class="mbtn" data-do="leave">เลิกเชื่อมเครื่องนี้</button><button type="button" class="mbtn red" data-do="wipe">ลบรายการออกจากเซิร์ฟเวอร์</button></p><div id="mdel" class="mdel" role="alertdialog" aria-labelledby="mdelh" hidden><b id="mdelh">ลบถาวร กู้คืนไม่ได้</b><p>รายการบนเซิร์ฟเวอร์จะถูกลบทันที รหัส '+fmt(d.code)+' จะใช้ไม่ได้อีก ทุกเครื่องจะหยุด sync และเรากู้คืนให้ไม่ได้ หุ้นที่เก็บในแต่ละเครื่องยังอยู่</p><p>ถ้าวันนี้มีการสร้างรหัสจากอินเทอร์เน็ตนี้แล้ว จะสร้างรหัสใหม่ได้หลัง 7 โมงเช้าพรุ่งนี้</p><p class="mrow"><button type="button" class="mbtn" data-do="keep">ยกเลิก</button><button type="button" class="mbtn del" data-do="wipeok">ยืนยันลบถาวร</button></p></div><p id="mst" role="status"></p>':
-'<p>สร้างรหัสหนึ่งครั้ง แล้วใส่รหัสเดียวกันในเครื่องอื่น รายการจะตรงกันทุกเครื่องโดยไม่ต้องสมัครสมาชิก</p><p class="mrow"><button type="button" class="mbtn main" data-do="start">สร้างรหัส sync</button></p>'+(d.old?'<p>เครื่องนี้จำรหัสล่าสุดที่ลงท้ายด้วย <b>'+E(String(d.old).slice(-4))+'</b> ไว้ ถ้ารหัสยังใช้ได้ กดสร้างแล้วจะได้รหัสเดิม ถ้าใช้เครื่องร่วมกับคนอื่นหรือมีคนอื่นรู้รหัสนี้ ให้กดลืม</p><p class="mrow"><button type="button" class="mbtn" data-do="forget">ลืมรหัสนี้</button></p>':'')+'<form id="mf"><label for="mc">มีรหัสอยู่แล้ว</label><div class="mrow"><input id="mc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="mbtn">เชื่อมเครื่องนี้</button></div></form><p id="mst" role="status"></p>';
+$('msync').innerHTML=d.code?'<h3>รหัส sync ของคุณ</h3><p class="mcode">'+fmt(d.code)+'</p><p class="mrow"><button type="button" class="mbtn main" data-do="code">คัดลอกรหัส</button><button type="button" class="mbtn" data-do="link">คัดลอกลิงก์ไปเปิดอีกเครื่อง</button></p><p>จดรหัสหรือส่งลิงก์ให้ตัวเอง ใครมีรหัสนี้จะเห็นและแก้รายการได้ ถ้ารหัสหายเรากู้ให้ไม่ได้</p><p class="mrow"><button type="button" class="mbtn" data-do="leave">เลิกเชื่อมเครื่องนี้</button><button type="button" class="mbtn red" data-do="wipe">ลบรายการออกจากเซิร์ฟเวอร์</button></p><div id="mdel" class="mdel" role="alertdialog" aria-labelledby="mdelh" hidden><b id="mdelh">ลบถาวร กู้คืนไม่ได้</b><p>รายการบนเซิร์ฟเวอร์จะถูกลบทันที รหัส '+fmt(d.code)+' จะใช้ไม่ได้อีก ทุกเครื่องจะหยุด sync และเรากู้คืนให้ไม่ได้ หุ้นที่เก็บในแต่ละเครื่องยังอยู่</p><p>ถ้าวันนี้มีการสร้างรหัสจากอินเทอร์เน็ตนี้แล้ว จะสร้างรหัสใหม่ได้หลัง 7 โมงเช้าพรุ่งนี้</p><p class="mrow"><button type="button" class="mbtn" data-do="keep">ยกเลิก</button><button type="button" class="mbtn del" data-do="wipeok">ยืนยันลบถาวร</button></p></div><p id="mst" role="status"></p>':
+'<div class="stwo"><div><h3>เริ่มใช้ครั้งแรก</h3><p>สร้างรหัสในเครื่องที่มีรายการของคุณ</p><p class="mrow"><button type="button" class="mbtn main" data-do="start">สร้างรหัส sync</button></p>'+(d.old?'<p>เครื่องนี้จำรหัสล่าสุดที่ลงท้ายด้วย <b>'+E(String(d.old).slice(-4))+'</b> ไว้ ถ้ารหัสยังใช้ได้ กดสร้างแล้วจะได้รหัสเดิม ถ้าใช้เครื่องร่วมกับคนอื่นหรือมีคนอื่นรู้รหัสนี้ ให้กดลืม</p><p class="mrow"><button type="button" class="mbtn" data-do="forget">ลืมรหัสนี้</button></p>':'')+'</div><form id="mf"><h3><label for="mc">มีรหัสอยู่แล้ว</label></h3><p>ใส่รหัสจากเครื่องเดิมเพื่อใช้รายการเดียวกัน</p><div class="mrow"><input id="mc" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"><button class="mbtn">เชื่อมเครื่องนี้</button></div></form></div><p id="mst" role="status"></p>';
 if($('mc'))$('mc').value=v;$('mst').textContent=t||''}
 function done(s){box(ST[s]);document.dispatchEvent(new Event('my'))}
 function copy(t,ok){var bad=function(){window.prompt('คัดลอกข้อความนี้',t)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$('mst').textContent=ok},bad);else bad()}
@@ -192,7 +210,7 @@ const CSS = `
   .mfil button[aria-pressed=true],.mbtn.main{background:#1557b0;color:#fff;box-shadow:none}
   .mbtn.red{color:#b3261e}.mdel{margin-top:14px;padding:14px 16px;border:1px solid #b3261e;border-radius:14px}.mdel b{color:#b3261e}.mdel .mbtn.del{background:#b3261e;border-color:#b3261e;color:#fff}.mbtn:disabled{opacity:.5}
   .mfil a{color:#1557b0;padding:10px 6px}
-  .mtw{margin-top:12px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);overflow-x:auto}
+  .mtw{position:relative;margin-top:12px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);overflow-x:auto}
   .mtab{width:100%;border-collapse:collapse;font-size:14.5px}
   .mtab th,.mtab td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
   .mtab tbody tr:last-child td{border-bottom:0}
@@ -215,12 +233,24 @@ const CSS = `
   .mcard p{margin-top:8px;max-width:72ch}.mcard p:first-child{margin-top:0}.mcard p:empty{display:none}.mcard b{color:var(--ink)}
   .mcard .mrow{display:flex;flex-wrap:wrap;gap:8px}
   .mcard .mcode{margin:2px 0 0;font-family:var(--monoff);font-size:clamp(19px,5vw,26px);font-weight:600;letter-spacing:.03em;color:var(--ink);user-select:all;overflow-wrap:anywhere}
-  .mcard form{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.mcard label{display:block;margin-bottom:6px;font-weight:600;color:var(--ink)}
+  .mcard h3{margin:0;font-family:var(--display);font-size:16.5px;line-height:1.45;color:var(--ink)}
+  .stwo{display:grid;grid-template-columns:1fr 1fr;gap:28px}.stwo form{padding-left:28px;border-left:1px solid var(--line)}.stwo p{margin-top:4px}.stwo .mrow{margin-top:12px}
+  .sstep,.scmp,.sknow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0;padding:0;list-style:none}.scmp{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sstep li{position:relative;display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+  .sstep img,.shd img,.sknow img{flex:none}.sstep b{display:flex;align-items:center;gap:8px;font-family:var(--display);font-size:16.5px;color:var(--ink)}
+  .sstep i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1557b0;font-size:14px;font-style:normal;color:#fff}
+  .sstep span{display:block;margin-top:4px;font-size:14.5px;line-height:1.6;color:var(--ink-2)}
+  .scmp .mcard,.sknow .mcard{margin:0}.shd{display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}.shd h3{font-size:18px}
+  .scmp ul{margin:14px 0 0;padding:0;list-style:none}.scmp li{position:relative;padding-left:32px}.scmp li+li{margin-top:9px}
+  .scmp li::before{position:absolute;left:0;top:2px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;font-size:12.5px;font-weight:700;line-height:1}
+  .scmp .y::before{content:"✓";background:#e0f2e6;color:#137333}.scmp .w::before{content:"!";background:#fff0c9;color:#7a5a00}
+  .sknow .mcard{display:flex;gap:14px}.sknow p{margin-top:4px}.mcard a{color:#1557b0}#store .rnote{margin-top:14px}#read p{max-width:none}
   .mcard input{flex:1 1 230px;min-width:0;max-width:340px;min-height:44px;padding:8px 14px;border:1px solid #8a94a3;border-radius:12px;background:none;font:inherit;font-size:16px;color:var(--ink)}
   .mmsg{position:fixed;left:50%;bottom:20px;z-index:20;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 20px;border-radius:18px;background:#102545;box-shadow:var(--shadow-lg);font-size:14.5px;line-height:1.6;color:#fff}.mmsg .mbtn{margin-left:8px;min-height:40px;color:var(--ink)}.mmsg:empty{display:none}
   .mhit button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:44px;padding:9px 12px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:15px;text-align:left;color:var(--ink-2);cursor:pointer}
   .mhit button:first-child{margin-top:8px}.mhit b{color:var(--ink)}.mhit i{margin-left:auto;flex:none;font-style:normal;font-size:14px;color:#1557b0}.mhit button:hover{background:var(--bg)}.mhit button:disabled{opacity:.6;cursor:default}
   .mtry{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  @media(max-width:900px){.sstep,.sknow,.scmp,.stwo{grid-template-columns:minmax(0,1fr)}.stwo{gap:18px}.stwo form{padding:18px 0 0;border:0;border-top:1px solid var(--line)}.sstep li{padding:14px 18px}}
   @media(max-width:760px){.mtiles{grid-template-columns:1fr 1fr;gap:10px}.mtiles>*{padding:14px 16px}.mtiles b,.mtiles dd{font-size:24px}
     .mtab,.mtab tbody{display:block}.mtab thead{display:none}
     .mtab tbody tr{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px;padding:12px 16px;border-bottom:1px solid var(--line)}.mtab tbody tr:last-child{border:0}
