@@ -124,7 +124,7 @@ function summaryBox(html, { r, zones, fin, more, money }) {
   const [cls, say] = open ? ['ok', 'มูลค่ายังสรุปไม่ได้ อ่านเหตุผลก่อนใช้ตัวเลขนี้'] : verdictOf(mos), inside = !open && RL.range(r);
   const shown = (/<div class="mos-verdict[^"]*">\s*<div class="big">([^<]+)</.exec(html) || [])[1] || DV.mosText(mos);
   return QA.summary(r, zones, {
-    ...more, cls, say: inside ? 'ราคาอยู่ในกรอบมูลค่า' : say, open, lines: open ? '' : RL.rangeLine(r) + RL.implied(r), mos: shown.trim(), fin: finFacts(fin), stale: staleTop(r, money),
+    ...more, cls, say: inside ? 'ราคาอยู่ในกรอบมูลค่า' : say, open, lines: open ? '' : RL.rangeLine(r) + RL.implied(r) + RL.history(r, r.analysisBefore || BEFORE[r.symbol], r.analysisPrice || PRICES[r.symbol], thDate), mos: shown.trim(), fin: finFacts(fin), stale: staleTop(r, money),
     good: brief(firstLi(html, 'cat')), risk: brief(firstLi(html, 'risk')), // ข้อความที่ entity ยัง escape อยู่ ห้าม esc ซ้ำ
     dates: ((more || {}).results || '') + (r.published ? `เผยแพร่ครั้งแรก ${thDate(r.published)} · ` : '') + (r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''),
   });
@@ -143,7 +143,7 @@ function contradicts(text, mos) {
   if (mos <= -10 && says(CHEAP, t) && !says(RICH, t)) return 'cheap';
   return null;
 }
-const PRICES = AP.load();
+const PRICES = AP.load(), BEFORE = require('./analysis-history.js').load();   // ราคาวันวิเคราะห์ · มูลค่าของการวิเคราะห์ครั้งก่อน
 const movedOf = (r) => (r.deal || !r.quote ? null : AP.moved(r.analysisPrice || PRICES[r.symbol], { price: r.quote.price, fairValue: r.quote.fairValue, analysisDate: r.analysisDate, chart: r.chart }));
 /** คำเตือนในกล่องบนสุด พร้อมราคาวันนั้นกับวันนี้ */
 function staleTop(r, money) {

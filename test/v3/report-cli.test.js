@@ -115,6 +115,27 @@ try {
     const doc = IO.read(rf('ZZZQ'));
     t(IO.verifySig(doc) && doc.market.px === 71.33 && doc.market.priceDate === '2026-09-21', 'saved file: signed, market merged from the sidecar');
     t.eq(CV.checkDoc(doc, { seeds: { ZZZQ: '#31a60d' }, today: '2026-09-21' }).errors.map((e) => e.id), ['v2:E40'], 'the real gate on the saved file: only v2:E40 (tag is applied at ship)'); }
+  { // earlier analysis: recorded only when a new analysis is saved (tools/analysis-history.js)
+    const AP = require('../../tools/analysis-price.js'), AH = require('../../tools/analysis-history.js'), f = R + '-analysis-history.json', keep = [rf('ZZZQ'), R + '-analysis-prices.json', wf('ZZZQ'), wf('ZZZQ') + '.base'].filter((x) => fs.existsSync(x)).map((x) => [x, fs.readFileSync(x)]);
+    fs.writeFileSync(R + '-analysis-prices.json', JSON.stringify({ ZZZQ: ['2026-08-01', 71.33] }));
+    const again = (date, pe, ...more) => { cli(['export', 'ZZZQ', '--force']); const d = readW('ZZZQ'); d.meta.analysisDate = date; d.legs[0].inputs.multiple = pe; writeW('ZZZQ', d); return cli(['save', 'ZZZQ', ...more]); };
+    const a = again('2026-08-01', 25);
+    t(a.code === 0 && !fs.existsSync(f), `history: saving without a later analysis date records nothing (${a.out.slice(0, 200)})`);
+    const b = again('2026-09-15', 30, '--why', 'กำไรปีล่าสุดโตกว่าคาด'), h = AH.load(f).ZZZQ;
+    t(b.code === 0 && h && h.to === '2026-09-15' && h.d === '2026-08-01' && Math.abs(h.fv - 108.576) < 0.01 && h.px === 71.33 && h.why === 'กำไรปีล่าสุดโตกว่าคาด', `history: new analysis keeps the earlier value, date, price and reason (${JSON.stringify(h)} ${b.out.slice(0, 200)})`);
+    const c = again('2026-09-21', 31), h2 = AH.load(f).ZZZQ;
+    t(c.code === 0 && h2.to === '2026-09-21' && h2.d === '2026-08-01' && h2.fv === h.fv, 'history: a correction within 7 days is the same analysis, still compared with the earlier one');
+    t(cli(['save', 'ZZZQ', '--why', 'ก'.repeat(161)]).code === 2 && cli(['show', 'ZZZQ', '--why', 'x']).code === 2, '--why: save only, 160 characters at most');
+    const nx = (o) => ({ to: '2026-12-20', now: 30, chart: [['ก.ย.26', 33], ['ธ.ค.26', 30]], currency: 'USD', ...o }), pv = { d: '2026-09-21', fv: 120, px: 99, currency: 'USD' };
+    t.eq(AH.entry(pv, nx()), { to: '2026-12-20', d: '2026-09-21', fv: 40, px: 33 }, 'history: a 3-for-1 split puts the earlier value on today\'s shares');
+    t.eq(AH.entry({ ...pv, fv: 40 }, nx()), { to: '2026-12-20', d: '2026-09-21', fv: 40 }, 'history: a value already moved to the new shares is not divided twice');
+    t(AH.entry({ ...pv, px: null }, nx()) === null && AH.entry({ ...pv, currency: 'THB' }, nx()) === null && AH.entry({ ...pv, d: '2026-12-15' }, nx()) === null, 'history: unknown price, other currency or the same round = nothing');
+    const L = require('../../tools/report-lines.js'), r = { analysisDate: '2026-12-20', chart: nx().chart, quote: { price: 30, fairValue: 50, currency: 'USD' } }, e = { to: '2026-12-20', d: '2026-09-21', fv: 40, px: 33 }, now = ['2026-12-20', 30], say = (x, y = e) => L.history({ ...r, ...x }, y, now, (i) => i).replace(/<[^>]+>/g, '');
+    t.eq(say(), 'เปลี่ยนจากครั้งก่อน มูลค่าเหมาะสม $40.00 (2026-09-21) เป็น $50.00 (2026-12-20) เพิ่มขึ้น 25%', 'history line: old to new value with dates, no made-up reason');
+    t(/เหตุผล: a &lt;b&gt;$/.test(say({}, { ...e, why: 'a <b>' })) && /เท่าเดิม \$50\.00/.test(say({}, { ...e, fv: 50 })), 'history line: recorded reason is escaped · unchanged value says so');
+    t(say({ deal: true }) === '' && say({ analysisDate: '2026-12-29' }) === '' && say({}, null) === '', 'history line: pending deal, other analysis or no earlier analysis = nothing');
+    { const all = AH.load(); t(Object.keys(all).length > 800 && Object.values(all).every((x) => x.d < x.to && x.fv > 0 && (x.px === undefined || x.px > 0) && !('why' in x && !x.why)), 'analysis-history.json: shape'); }
+    for (const [x, buf] of keep) fs.writeFileSync(x, buf); fs.rmSync(f, { force: true }); }
   { const r = cli(['show', 'ZZZQ', 'fv']); t(r.code === 0 && Math.abs(parseFloat(r.out) - 108.576) < 0.01, `show ZZZQ fv → 108.576 (${r.out})`); }
   { const r = cli(['show', 'ZZZQ']); t(r.code === 0 && r.out.includes('{{fv}} = $108.58') && r.out.includes('{{leg1}} = $153.25') && !r.out.includes('{{leg3}}'), 'show: FV line + token table (only tokens that resolve)'); }
   t.eq(cli(['show', 'ZZZQ', 'nope.path']).code, 1, 'show with an unknown path → exit 1');

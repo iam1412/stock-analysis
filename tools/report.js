@@ -21,6 +21,7 @@ const TK = require('./v3/tokens.js');
 const RS = require('./report-source.js');
 const LK = require('./lockfile.js');
 const AP = require('./analysis-price.js');
+const AH = require('./analysis-history.js');
 const CV = require('../test/check-v3.js');
 const { todayBangkok } = require('./queue/footer-date.js');
 
@@ -29,6 +30,7 @@ const SYM_RE = /^[A-Z0-9][A-Z0-9.\-]*$/;
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MINUS = '−';
 const USAGE = 'ใช้: node tools/report.js <init|export|save|show|diff> <SYMBOL> [path] [--light] [--force]\n'
+  + '    save --why "เหตุผลสั้น ๆ ที่มูลค่าเปลี่ยน" → แสดงในบรรทัด "เปลี่ยนจากครั้งก่อน" ของหน้ารายงาน (ไม่ใส่ = ไม่แสดงเหตุผล)\n'
   + '    (เทส/replay: --reports-dir <dir> --work-dir <dir> --prep-dir <dir> --seeds <file> --today YYYY-MM-DD)';
 const PROSE_HINT = { chart: 'อ่านกราฟราคา ~1 ปี', valuation: 'สรุปวิธีประเมินมูลค่าและน้ำหนัก', gauge: 'ตำแหน่งราคาเทียบ FV', mos: 'ส่วนเผื่อความปลอดภัย',
   verdictHeadline: 'หัวข้อคำตัดสิน', verdictBody: 'เนื้อคำตัดสิน', strategy: 'กลยุทธ์ตามโซนราคา', disclaimerSources: 'แหล่งข้อมูลท้ายรายงาน' };
@@ -167,7 +169,7 @@ function getPath(obj, p) {
 }
 
 function parseArgs(argv) {
-  const VAL = { '--reports-dir': 'reportsDir', '--work-dir': 'workDir', '--prep-dir': 'prepDir', '--seeds': 'seeds', '--today': 'today', '--expected-signature': 'expectedSignature' };
+  const VAL = { '--reports-dir': 'reportsDir', '--work-dir': 'workDir', '--prep-dir': 'prepDir', '--seeds': 'seeds', '--today': 'today', '--expected-signature': 'expectedSignature', '--why': 'why' };
   const o = { _: [], force: false, light: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -305,6 +307,10 @@ function cmdSave(c) {
   if (lines.length) { for (const l of lines) c.err(l); c.err(`❌ save ไม่ผ่าน — ${lines.length} ข้อ · ไม่ได้เขียน ${c.sym}.json`); return 1; }
   IO.write(reportFile(c), doc, { expectedSignature: c.expectedSignature });
   fs.writeFileSync(baseFile(c), baseOf(doc));
+  if (before) {   // ก่อน AP.record ทับราคาของวันวิเคราะห์เดิม
+    const old = AH.valuesOf(JSON.stringify(before), true, seedsOf(c)), at = AP.load(c.pricesFile)[c.sym];
+    AH.record(c.sym, old && { ...old, px: at && at[0] === old.d ? at[1] : null }, { to: doc.meta.analysisDate, now: doc.market.px, chart: (doc.market.chart || {}).data, currency: doc.currency }, c.why, c.historyFile);
+  }
   AP.record(c.sym, doc.meta.analysisDate, doc.market.px, c.pricesFile);
   const v = r.view;
   c.log(`✓ ${rel(reportFile(c))} — FV ${v.cur}${v.fv.toFixed(2)} · MOS ${signed1(v.sm.mos)}% (ราคา ${v.cur}${doc.market.px} · ${doc.market.priceDate})`);
@@ -393,6 +399,7 @@ function run(argv, io) {
   const [cmd, rawSym, arg] = o._;
   if (!CMDS[cmd] || !rawSym) { err(USAGE); return 2; }
   if (o.light && cmd !== 'save') { err(`✗ --light ใช้กับ save เท่านั้น\n${USAGE}`); return 2; }
+  if (o.why !== undefined && (cmd !== 'save' || o.why.trim().length > 160)) { err(`✗ --why ใช้กับ save และยาวไม่เกิน 160 ตัวอักษร\n${USAGE}`); return 2; }
   if (o.expectedSignature !== undefined && (cmd !== 'save' || !/^sha256:[a-f0-9]{64}$/.test(o.expectedSignature))) {
     err('✗ --expected-signature ใช้กับ save และต้องเป็นลายเซ็น SHA-256');
     return 2;
@@ -404,6 +411,7 @@ function run(argv, io) {
     reportsDir: o.reportsDir || RS.REPORTS_DIR, workDir: o.workDir || path.join(ROOT, '.work'),
     prepDir: () => o.prepDir || require('./queue/state.js').PREP_DIR,   // lazy — state.js ถาม git ตอน require
     pricesFile: o.reportsDir && path.resolve(o.reportsDir) !== path.resolve(RS.REPORTS_DIR) ? path.resolve(o.reportsDir) + '-analysis-prices.json' : AP.FILE,   // เทส/replay ไม่แตะไฟล์จริง
+    historyFile: o.reportsDir && path.resolve(o.reportsDir) !== path.resolve(RS.REPORTS_DIR) ? path.resolve(o.reportsDir) + '-analysis-history.json' : AH.FILE, why: o.why && o.why.trim(),
     seedsFile: o.seeds || path.join(ROOT, 'tools', 'seeds.json'),
   };
   try { return CMDS[cmd](c); }

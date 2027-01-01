@@ -6,6 +6,8 @@
  */
 const DV = require('./derived-values.js');
 const RV = require('./report-values.js');
+const AH = require('./analysis-history.js');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const shown = (s) => parseFloat(s.replace('−', '-'));
 
 // ใบที่ผู้เขียนบวกปันผลไว้ในราคาเป้าแล้ว (ข้อมูลเก็บ divIncluded = false เพราะ build ไม่ต้องบวกซ้ำ)
@@ -61,5 +63,14 @@ function rangeLine(r) {
   return `<p class="qx">กรอบมูลค่าจาก ${x.n} วิธี <b>${M(x.lo)} ถึง ${M(x.hi)}</b></p>`;
 }
 
+/** มูลค่าเหมาะสมครั้งก่อน → ครั้งนี้ · e = รายการใน analysis-history.json · from = [วันวิเคราะห์, ราคาวันนั้น] ไว้ปรับเมื่อแตกหุ้นหลังวิเคราะห์ */
+function history(r, e, from, thDate) {
+  const q = r.quote || {};
+  if (r.deal || !e || e.to !== r.analysisDate || !from || from[0] !== e.to || !(q.fairValue > 0)) return '';
+  const b = AH.onBasis(e.fv, from, r.chart, q.price); if (!b) return '';
+  const M = (v) => RV.CUR_SYMBOL[q.currency] + RV.fmtPrice(v), p = Math.round(Math.abs(q.fairValue / b.fv - 1) * 100), same = M(b.fv) === M(q.fairValue);
+  return `<p class="qx"><b>เปลี่ยนจากครั้งก่อน</b> มูลค่าเหมาะสม ${same ? `เท่าเดิม ${M(q.fairValue)} (${thDate(e.d)} และ ${thDate(e.to)})` : `${M(b.fv)} (${thDate(e.d)}) เป็น ${M(q.fairValue)} (${thDate(e.to)})${p ? ` ${q.fairValue > b.fv ? 'เพิ่มขึ้น' : 'ลดลง'} ${p}%` : ''}`}${e.why ? ` เหตุผล: ${esc(e.why)}` : ''}</p>`;
+}
+
 const CSS = '#summary .qx{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;overflow-wrap:anywhere}#summary .qx a{display:inline-block;padding:4px 0;color:#1557b0;font-weight:600}.scn .ret small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.5;color:var(--muted)}';
-module.exports = { returns, expects, implied, range, rangeLine, CSS };
+module.exports = { returns, expects, implied, range, rangeLine, history, CSS };
