@@ -247,7 +247,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(syms('a').startsWith('A,AAP,AAPL') && syms('ptt', 2) === 'PTT,PTTEP' && syms(' ปตท') === 'PTT,PTTEP' && syms('micr') === 'MU' && syms('') === '' && syms('zzz') === '', 'site-header: ค้นด้วยชื่อย่อก่อน แล้วชื่อบริษัท');
   const A = SH.assets(rows), page = '<html><head><title>$&</title></head><body class="x"><p>1</p></body></html>', out = SH.inject(page, { href: '/tools/home', script: A.script, report: true });
   ok(/<body class="x">\n<div class="gh-bar gh-rep">/.test(out) && out.includes('<title>$&</title>') && SH.inject(out, { href: '', script: A.script }) === out, 'site-header: แทรกหลัง <body> ครั้งเดียว');
-  ok((SH.bar('/tools/home').match(/href="\/tools" aria-current/g) || []).length === 2 && !SH.bar('/info/about').includes('aria-current'), 'site-header: เมนูบอกหมวดของหน้าที่เปิด');
+  ok((SH.bar('/tools/home').match(/href="\/tools" aria-current/g) || []).length === 2 && !SH.bar('/info/about').includes('aria-current') && ['/all/tags', '/tag/reit', '/group/ai-chips'].every((h) => SH.bar(h).includes('href="/all/tags" aria-current') && !SH.bar(h).includes('href="/#reports" aria-current')), 'site-header: เมนูบอกหมวดของหน้าที่เปิด');
   ok(A.files.length === 2 && A.files[1][1].includes(A.files[0][0]) && !A.files[1][1].includes('innerHTML') && !!new Function(A.files[1][1]), 'site-header: สคริปต์อ่านได้ และชี้รายชื่อที่มี hash');
 }
 // ── injectTA: $ ในค่าแทนที่ห้ามถูกตีความ (GetSubstitution) — เหตุผลเดียวกับที่ fillTokens ใช้ split/join ──
@@ -482,7 +482,8 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(new Set(readPart.match(/href="\/knowledge\/[\w-]+"/g)).size === fs.readdirSync(path.join(__dirname, '../knowledge/guide')).filter(f => f.endsWith('.txt')).length, 'หน้าแรกลิงก์บทความครบทุกบท');
   ok(!html.includes('href="/rank/') && ['th-dividend','us-dividend','th-undervalued','us-undervalued'].every(r => indexHtml.split('</main>')[1].includes('href="/rank/' + r + '"')), 'หน้าแรกมีลิงก์อันดับหุ้นที่ส่วนท้ายที่เดียว');
   ok((html.match(/<h1>/g) || []).length === 1 && ['reports','finance','read'].every(id => html.includes('id="' + id + '"')), 'หน้าแรกมี H1 เดียวและส่วนรายงาน เครื่องมือ บทความใน HTML');
-  ok(['/tools/dca', '/knowledge/statements', '/all/th', '/all/us'].every(h => html.includes('href="' + h + '"')), 'ลิงก์เนื้อหาหลักอ่านได้โดยไม่ต้องรัน JS');
+  ok(['/tools/dca', '/knowledge/statements', '/all/tags'].every(h => html.includes('href="' + h + '"')), 'ลิงก์เนื้อหาหลักอ่านได้โดยไม่ต้องรัน JS');
+  ok(['/all/th', '/all/us'].every(h => !html.includes('href="' + h + '"') && indexHtml.split('</main>')[1].includes('href="' + h + '"')), 'หน้าแรกมีลิงก์รายชื่อหุ้นทั้งหมดที่ส่วนท้ายที่เดียว');
   const graph = JSON.parse(indexHtml.match(/<script type="application\/ld\+json">([^<]+)</)[1])['@graph'];
   const firstPage = Array.from(html.matchAll(/<a class="card"[^>]+href="([^"]+)"/g), m => m[1]);
   const items = graph.find(x => x['@type'] === 'CollectionPage').mainEntity.itemListElement;

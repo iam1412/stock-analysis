@@ -1706,7 +1706,7 @@ const dailyPage = reports.length ? DP.todayPage(reports, ctx) : null;
 const Focus = require('./tools/theme-picks');
 const focusThemes = Focus.collections(TAG_VOCAB.bySlug, liveMembersOf, s => bySymbol.get(s));
 const home = require('./tools/home-sections')({
-  esc, reports, focusThemes, today: ctx.today, digest: dailyPage && dailyPage.digest, guides: KNOW.guides, lists: LISTS,
+  esc, reports, focusThemes, today: ctx.today, digest: dailyPage && dailyPage.digest, guides: KNOW.guides,
   search: searchBox, brand: SP.BRAND, tags: TAGS_HREF,
 });
 const HOME_TITLE = `วิเคราะห์หุ้นไทยและหุ้นสหรัฐ มูลค่าเหมาะสมและปันผล | ${SP.BRAND}`;

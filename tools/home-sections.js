@@ -5,7 +5,7 @@ const TP = require('./tool-pages');
 const KN = require('./knowledge');
 const Focus = require('./theme-picks');
 
-module.exports = function homeSections({ esc, reports, focusThemes = [], today, digest, guides, lists, search, brand, tags }) {
+module.exports = function homeSections({ esc, reports, focusThemes = [], today, digest, guides, search, brand, tags }) {
   const count = n => n.toLocaleString('en-US');
   const link = p => `<a href="${p.href}">${esc(p.label)}</a>`;
   const amount = (key, label, example, min = 1) =>
@@ -26,7 +26,7 @@ module.exports = function homeSections({ esc, reports, focusThemes = [], today, 
     </article>`;
   }).join('');
   const articles = guides.map(g => `<a href="${g.href}">${ART.icon('know', g.slug, 56)}<h3>${esc(g.label)}</h3></a>`).join('');
-  const nav = `<a href="#reports">รายงานหุ้น</a><a href="/funds">กองทุน</a><a href="#finance">เครื่องมือการเงิน</a><a href="#read">บทความ</a>${digest ? link(DP.MY) : ''}`;
+  const nav = `<a href="#reports">รายงานหุ้น</a><a href="${tags}">ธีมหุ้น</a><a href="/funds">กองทุน</a><a href="#finance">เครื่องมือการเงิน</a><a href="#read">บทความ</a>${digest ? link(DP.MY) : ''}`;
   const hero = `<div class="mast"><a href="/" class="wordmark"><img src="/static/icon.svg" alt="" width="34" height="34">${esc(brand)}</a>
     <nav aria-label="เมนูหลัก">${nav}</nav><details><summary>เมนู</summary><nav aria-label="เมนูมือถือ">${nav}</nav></details></div>
     <header class="intro"><div><h1>หุ้นตัวนี้ถูกหรือแพง?</h1>
@@ -34,8 +34,7 @@ module.exports = function homeSections({ esc, reports, focusThemes = [], today, 
     ${search ? `<form role="search" id="findstock" action="#reports">${search}<button type="submit">ค้นหา</button></form>
     <div class="quick"><span id="matches"></span>${digest ? link(DP.TODAY) : ''}<a href="${tags}">หุ้นตามธีม</a><a href="/info/method">วิธีประเมินมูลค่า</a></div>` : ''}</div>
     <img class="hero-art" src="/static/img/site/home-hero-480-v1.webp" srcset="/static/img/site/home-hero-480-v1.webp 480w, /static/img/site/home-hero-960-v1.webp 960w" sizes="(max-width:759px) 65px, (max-width:1200px) 40vw, 500px" width="480" height="320" fetchpriority="high" alt=""></header>`;
-  const more = `<nav class="directory" aria-label="รายชื่อหุ้น">${lists.map(link).join('')}<a href="${tags}">หุ้นตามธีม</a></nav>
-    ${focusThemes.length ? `<section id="themes"><div class="section-title"><h2>หุ้นตามธีม</h2><a href="${tags}#focus">ดูทั้ง ${focusThemes.length} ธีม ›</a></div>
+  const more = `${focusThemes.length ? `<section id="themes"><div class="section-title"><h2>หุ้นตามธีม</h2><a href="${tags}#focus">ดูทั้ง ${focusThemes.length} ธีม ›</a></div>
     ${Focus.tiles(focusThemes.slice(0,6), today, tags, esc)}</section>` : ''}
     <section id="finance"><div class="section-title"><h2>เครื่องมือการเงิน</h2><a href="${TP.HUB.href}">ดูทั้งหมด ${TP.TOOLS.length} รายการ ›</a></div>
     <div class="resources">${tools}</div></section>
