@@ -14,8 +14,9 @@ var GMPort = function (P) {
   function ports(d) { d = d || P.load(); var r = [{ id: 'main', n: (own(d.p, 'main') || {}).n || 'พอร์ตหลัก' }]; Object.keys(d.p).filter(function (k) { return k !== 'main' && !d.p[k].del; }).map(function (k) { return { id: k, n: d.p[k].n }; }).sort(function (a, b) { return a.n < b.n ? -1 : a.n > b.n ? 1 : a.id < b.id ? -1 : 1; }).forEach(function (x) { r.push(x); }); return r; }
   // ค่าเงินที่เก็บไว้ · ค่าเงินตลาดที่เติมให้ของวันอื่น (วันที่ถูกแก้จากแท็บรุ่นเก่า) = ไม่รู้
   function rateOf(d, k, day) { var e = own(d.r, k); return e && !e.del && (!e.w || !day || e.w === day) ? e.r : null; }
+  var byDay = function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : ORD[a.k] - ORD[b.k] || (a.id < b.id ? -1 : 1); };
   // รายการซื้อขาย เรียงตามวัน (วันเดียวกัน: แตกพาร์ ซื้อ ขาย) · key ว่าง = ทุกตัว
-  function trades(d, key) { return Object.keys(d.t).filter(function (k) { return !d.t[k].del && (!key || d.t[k].h === key); }).map(function (k) { var e = d.t[k]; return { id: k, h: e.h, d: e.d, k: e.k, q: e.q, p: e.p, f: e.f || 0, u: e.u, r: rateOf(d, k, e.d) }; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : ORD[a.k] - ORD[b.k] || (a.id < b.id ? -1 : 1); }); }
+  function trades(d, key) { return Object.keys(d.t).filter(function (k) { return !d.t[k].del && (!key || d.t[k].h === key); }).map(function (k) { var e = d.t[k]; return { id: k, h: e.h, d: e.d, k: e.k, q: e.q, p: e.p, f: e.f || 0, u: e.u, r: rateOf(d, k, e.d) }; }).sort(byDay); }
   // cb = ต้นทุนเป็นบาท rb = กำไรที่ขายแล้วเป็นบาท rs = ส่วนของ rb ที่มาจากตัวหุ้น (null = ไม่รู้ค่าเงินบางครั้ง) · nr = รายการที่ยังไม่มีค่าเงิน h0 = ยอดตั้งต้นยังไม่มี · fr = ค่าเงินของยอดตั้งต้น
   // ยอดของหนึ่งรายการ: cost = null ไม่รู้ต้นทุน · real = กำไรที่ขายแล้ว (null = ไม่เคยขายหรือไม่รู้ต้นทุน) · over = ขายเกินที่มี
   function calc(h, ts, fr) {
@@ -101,6 +102,92 @@ var GMPort = function (P) {
       (b.rows.length ? '<details class="mpn"><summary>ดูรายตัวและวิธีคิด</summary><ul class="pfl">' + b.rows.map(li).join('') + '</ul><p>จากตัวหุ้น คือกำไรเป็นดอลลาร์คูณค่าเงินวันนี้ จากค่าเงิน คือต้นทุนเป็นดอลลาร์คูณส่วนต่างของค่าเงินวันนี้กับวันที่ซื้อ ส่วนที่ขายแล้วใช้ค่าเงินวันที่ขาย ไม่รวมปันผล เพราะพอร์ตไม่ได้จดปันผลที่ได้รับ</p></details>' : '') + '</div>';
   }
 
+  // ── แตกพาร์ที่ยังไม่ได้จด ──
+  // แหล่ง: วันและอัตราแตกพาร์ใน /api/hist (HD[ชื่อย่อ] = ข้อมูล | 0 ไม่มี) · ไม่ปรับให้เอง ผู้ใช้กดเท่านั้น · ปรับ = เพิ่มรายการ "แตกพาร์" ลงวันแตกพาร์ จึงไม่แตะรายการตั้งแต่วันนั้น และต้นทุนรวมเท่าเดิม
+  var HD = {}, HQ = [], HB = 0, HC = null, L = function (v) { return Math.abs(Math.log(v)); }, TOL = Math.log(1.35);
+  function watch(rows, cb) { HC = cb; rows.forEach(function (r) { if (!r.own && r.px != null && r.q > 0 && HD[r.s] === undefined) { HD[r.s] = null; HQ.push(r.s); } }); for (var i = HB; i < 3; i++) pull(); }
+  function pull() {
+    var s = HQ.shift(), wait = 0; if (!s) return; HB++;
+    fetch('/api/hist/' + encodeURIComponent(s)).then(function (r) { if (r.status === 429) { wait = 1; throw 0; } if (!r.ok) throw 0; return r.json(); }).then(function (j) { HD[s] = j && Array.isArray(j.c) && j.c.length ? j : 0; }).catch(function () { if (wait) HQ.push(s); else HD[s] = 0; })
+      .then(function () { if (wait) return setTimeout(function () { HB--; pull(); }, 65e3); HB--; if (HQ.length) pull(); else if (!HB && HC) HC(); });
+  }
+  var weekAt = function (j, day) { var i = Math.floor((Date.parse(day) / 864e5 + 3) / 7) - j.w0; return i >= 0 && i <= j.c.length ? Math.min(i, j.c.length - 1) : -1; };
+  // แตกพาร์ที่ต้องถามของหนึ่งรายการ (ทีละครั้ง เก่าสุดก่อน) · คืน null | { st, key, s, d, k: 1 หุ้นเดิมเป็นกี่หุ้น, r: รายการ, to: ยอดหลังปรับ, tg: ราคาที่รอหลังปรับ }
+  //   st: ask ปรับได้ · tg ปรับเฉพาะราคาที่รอ · wait ราคาในเว็บยังเป็นราคาก่อนแตกพาร์ · mix รายการบางส่วนดูเหมือนปรับแล้ว · guess ไม่มีประกาศยืนยัน เห็นจากราคาเท่านั้น
+  function split(d, r) {
+    var j = HD[r.s]; if (!j || r.own || !(r.q > 0)) return null;
+    var h = own(d.h, r.key), ts = trades(d, r.key), xs = ts.filter(function (t) { return t.k === 'x'; }), bs = ts.filter(function (t) { return t.k !== 'x'; }), open = r.cur === 'TH' ? 3 : 13.5, e = own(d.i, r.s), last = j.c[j.c.length - 1]; h = h && !h.del && h.q ? h : null; if (e && (e.del || !(e.lo || e.hi))) e = null;
+    var S = (j.s || []).map(function (x) { return { d: x[0], k: x[1] / x[2], t: Date.parse(x[0]) + open * 36e5 }; }), near = function (a, b) { return Math.abs(Date.parse(a) - Date.parse(b)) <= 30 * 864e5; }, skip = function (k, day) { var z = own(d.z, k + '|' + day); return z && !z.del && z.k === 'n'; };
+    S.forEach(function (x) { x.rec = xs.some(function (t) { return near(t.d, x.d) && L(t.q / x.k) < .02; }); x.yes = h && h.u < x.t ? 1 : 0; x.no = h && h.u >= x.t ? 1 : 0; });
+    // ตัวเลขที่จดก่อนวันแตกพาร์จริง = ยังไม่ปรับแน่นอน · จดย้อนหลัง = ดูว่าราคาที่ใส่ใกล้ราคาก่อนหรือหลังปรับ แยกไม่ได้ = ไม่นับ
+    bs.forEach(function (t) {
+      var a = S.filter(function (x) { return x.d > t.d; }), n = a.filter(function (x) { return x.t <= t.u; }).length, w = weekAt(j, t.d), base = w >= 0 && t.p > 0 && j.c[w], m = -1, best = TOL, i, f;
+      if (base) for (i = 0; i <= n; i++) { f = a.slice(i).reduce(function (v, x) { return v * x.k; }, 1); if (L(t.p / base / f) < best) { best = L(t.p / base / f); m = i; } }
+      a.forEach(function (x, i) { if (i >= n) x.yes++; else if (m >= 0 && L(x.k) > .18) { if (i >= m) x.yes++; else x.no++; } });
+    });
+    var i, x, q, tz, tg, f;
+    for (i = 0; i < S.length; i++) {
+      x = S[i]; f = { key: r.key, s: r.s, d: x.d, k: x.k, r: r }; tz = own(d.z, '~/' + r.s + '|' + x.d); if (tz && tz.del) tz = null;
+      tg = e && (tz ? tz.k === 'o' && e.u <= tz.u : e.u < x.t) ? { lo: e.lo && +(e.lo / x.k).toPrecision(6), hi: e.hi && +(e.hi / x.k).toPrecision(6), was: e } : null;
+      var old = L(x.k) > .4 && r.px && L(r.px / last / x.k) < L(r.px / last), no = x.rec || skip(r.key, x.d);
+      q = calc(h, ts.filter(function (t) { return t.d < x.d; })).q;
+      if (!no && x.yes && q > 0) { f.tg = tg; f.to = calc(h, ts.concat({ id: '', d: x.d, k: 'x', q: x.k }).sort(byDay)); f.st = old ? 'wait' : x.no ? 'mix' : 'ask'; return f; }
+      if (tg && !old) { f.tg = tg; f.st = 'tg'; return f; }
+    }
+    return guess(r, j, h, bs, xs, S, near, skip, last);
+  }
+  // ไม่มีประกาศแตกพาร์ แต่ราคาบอกว่าน่าจะมี: ราคาที่ใส่ต่างจากราคาย้อนหลังเป็นจำนวนเท่าลงตัว หรือราคารายสัปดาห์กระโดดตั้งแต่สามเท่าลงตัว · ไม่รู้วันหรืออัตราจริง จึงให้จดเองเท่านั้น
+  function guess(r, j, h, bs, xs, S, near, skip, last) {
+    var whole = function (v, min) { var g = v >= 1 ? v : 1 / v, n = Math.round(g); return n >= min && n <= 100 && L(g / n) < .08 ? (v >= 1 ? n : 1 / n) : 0; }, hit = null, bad = 0, from = h ? weekAt(j, new Date(h.u).toISOString().slice(0, 10)) : -1, i, n, day, out = function (k, day) { return skip(r.key, day) ? null : { st: 'guess', key: r.key, s: r.s, d: day, k: k, r: r }; };
+    bs.forEach(function (t) {
+      var w = weekAt(j, t.d), v, k; if (w < 0) return; if (from < 0 || w < from) from = w; if (!(t.p > 0)) return;
+      v = t.p / j.c[w]; if (L(v) < TOL) return; xs.forEach(function (x) { if (x.d > t.d) v /= x.q; }); if (L(v) < TOL) return; if (S.some(function (x) { return x.d > t.d; })) { bad = 1; return; }
+      k = whole(v, 2); if (!k || (hit && hit.k !== k)) bad = 1; else hit = hit || { k: k, d: t.d };
+    });
+    if (hit && !bad && r.px && L(r.px / last) < TOL) return out(hit.k, hit.d);
+    for (i = Math.max(from, 0) + 1; from >= 0 && i < j.c.length; i++) {
+      n = L(j.c[i] / j.c[i - 1]) > 1 && Math.min(j.c[i], j.c[i - 1]) > .5 ? whole(j.c[i - 1] / j.c[i], 3) : 0; if (!n) continue; day = new Date(((j.w0 + i) * 7 - 3) * 864e5).toISOString().slice(0, 10);
+      if (!xs.some(function (x) { return near(x.d, day); }) && !S.some(function (x) { return near(x.d, day); })) return out(n, day);
+    }
+    return null;
+  }
+  // กดปรับ · คืน 'ok' | 'over' ขายเกินหลังปรับ | สถานะของ put
+  function adjust(f) {
+    var d = P.load(), tid = id(), xs = [], e; if (f.st !== 'ask' && f.st !== 'tg') return 'ok';
+    if (f.st === 'ask') { if (f.to.over && !f.r.over) return 'over'; xs.push(['t', tid, { h: f.key, d: f.d, k: 'x', q: f.k }], ['z', f.key + '|' + f.d, { k: 'a', x: tid }]); }
+    if (f.tg) { e = own(d.i, f.s); xs.push(['i', f.s, { m: e.m, n: e.n, np: e.np, nd: e.nd, l: e.l, lo: f.tg.lo, hi: f.tg.hi }], ['z', '~/' + f.s + '|' + f.d, { k: 'a', lo: e.lo, hi: e.hi }]); }
+    return bell(P.put(xs), f.tg && f.s);
+  }
+  function ignore(f) { var xs = []; if (f.st !== 'tg') xs.push(['z', f.key + '|' + f.d, { k: 'n' }]); if (f.tg && f.st !== 'mix') xs.push(['z', '~/' + f.s + '|' + f.d, { k: 'n' }]); return P.put(xs); }
+  // ย้อนที่กดปรับหรือกดข้าม · ราคาที่รอกลับเป็นของเดิมเมื่อยังไม่ได้แก้เองหลังจากนั้น และไม่มีพอร์ตอื่นที่ปรับหุ้นเดียวกันอยู่
+  function undo(key, day) {
+    var d = P.load(), s = key.split('/')[1], k = key + '|' + day, z = own(d.z, k), tk = '~/' + s + '|' + day, tz = own(d.z, tk), e = own(d.i, s), xs = [], t, back = 0;
+    if (z && z.k === 'a' && (t = own(d.t, z.x)) && !t.del) { if (calc(own(d.h, key), trades(d, key).filter(function (x) { return x.id !== z.x; })).over) return 'over'; xs.push(['t', z.x, null]); }
+    if (z && !z.del) xs.push(['z', k, null]);
+    if (tz && tz.k === 'n') xs.push(['z', tk, null]);
+    if (tz && tz.k === 'a' && !Object.keys(d.z).some(function (o) { var y = d.z[o], u = y.k === 'a' && o !== k && o.charAt(0) !== '~' && o.slice(o.indexOf('/')) === k.slice(k.indexOf('/')) && own(d.t, y.x); return u && !u.del; }) && e && !e.del && e.u <= tz.u) { back = 1; xs.push(['i', s, { m: e.m, n: e.n, np: e.np, nd: e.nd, l: e.l, lo: tz.lo, hi: tz.hi }], ['z', tk, { k: 'o' }]); }
+    return bell(P.put(xs), back && s);
+  }
+  // ราคาที่รอเปลี่ยน = บอกเซิร์ฟเวอร์ที่ส่งแจ้งเตือนของเครื่องนี้
+  function bell(st, s) { if (st === 'ok' && s && window.GMPush) { var N = GMPush(GM, P); if (N.on(s)) N.check(function () {}); } return st; }
+  var byApp = function (d, t) { return Object.keys(d.z).some(function (k) { return d.z[k].k === 'a' && d.z[k].x === t.id && k === t.h + '|' + t.d; }); };
+  var ratio = function (k) { var n = function (v) { return String(+v.toFixed(4)); }; return k > 1 ? 'แตกพาร์ 1 หุ้นเป็น ' + n(k) + ' หุ้น' : 'รวมหุ้น ' + n(1 / k) + ' หุ้นเป็น 1 หุ้น'; };
+  // ข้อความและปุ่มใต้หุ้นตัวนั้น · done = เพิ่งกดไป { a: a ปรับ | n ข้าม }
+  function note(f, done) {
+    var c = f.r.cur, a = ' data-k="' + esc(f.key) + '" data-d="' + f.d + '"', bt = function (p, t, go) { return '<button type="button"' + (go ? ' class="go"' : '') + ' data-p="' + p + '"' + a + '>' + t + '</button>'; }, nq = function (v) { return v.toLocaleString('en-US', { maximumFractionDigits: 4 }); }, m = function (v) { return money(v, c, 1); }, name = '<b>' + esc(f.s) + '</b> ', w = ' เมื่อ ' + thai(f.d), ps = '', bs = '', tl = [];
+    if (done) return '<p>' + name + (done === 'a' ? 'ปรับตามการ' + ratio(f.k) + w + ' แล้ว' : 'ข้ามการ' + ratio(f.k) + w + ' แล้ว') + '</p><div class="mx">' + bt('spun', 'เลิกทำ') + '</div>';
+    if (f.tg) { if (f.tg.lo) tl.push('ลงถึง ' + m(f.tg.was.lo) + ' เป็น ' + m(f.tg.lo)); if (f.tg.hi) tl.push('ขึ้นถึง ' + m(f.tg.was.hi) + ' เป็น ' + m(f.tg.hi)); }
+    if (f.st === 'guess') { ps = '<p>' + name + 'อาจ' + (f.k > 1 ? 'แตกพาร์' : 'รวมหุ้น') + 'หลังจากที่คุณจด เพราะราคาต่างกันราว ' + nq(f.k > 1 ? f.k : 1 / f.k) + ' เท่า</p><p>เว็บยังไม่มีข้อมูลยืนยัน ตรวจจำนวนหุ้นในแอปโบรกเกอร์ก่อน ถ้าใช่ให้จดเองพร้อมวันที่จริง</p>'; bs = bt('spman', 'จดการแตกพาร์เอง') + bt('spno', 'ไม่ใช่'); }
+    else if (f.st === 'tg') { ps = '<p>' + name + ratio(f.k) + w + ' แต่ราคาที่รอยังเป็นของเดิม</p><p>ปรับราคาที่รอ ' + tl.join(' และ') + '</p>'; bs = bt('sp', 'ปรับราคาที่รอ', 1) + bt('spno', 'ไม่ต้องปรับ'); }
+    else {
+      ps = '<p>' + name + ratio(f.k) + w + ' แต่พอร์ตยังไม่ได้ปรับ</p>';
+      if (f.st === 'wait') ps += '<p>ราคาในเว็บยังเป็นราคาก่อน' + (f.k > 1 ? 'แตกพาร์' : 'รวมหุ้น') + ' ปุ่มปรับจะขึ้นเมื่อราคาใหม่เข้ามา</p>';
+      else if (f.st === 'mix') { ps += '<p>รายการบางส่วนดูเหมือนใส่ตัวเลขหลังปรับแล้ว จึงปรับทั้งหมดให้ไม่ได้ ตรวจราคาและจำนวนในประวัติซื้อขาย</p>'; bs = bt('spno', 'ซ่อนข้อความนี้'); }
+      else { ps += '<p>จำนวนจาก ' + nq(f.r.q) + ' เป็น ' + nq(f.to.q) + ' หุ้น' + (f.r.ac ? ' ต้นทุนต่อหุ้นจาก ' + m(f.r.ac) + ' เป็น ' + m(f.to.ac) + ' ต้นทุนรวมเท่าเดิม' : '') + (tl.length ? ' และราคาที่รอ ' + tl.join(' และ') : '') + (f.to.q % 1 > EPS && f.r.q % 1 < EPS ? ' ถ้าโบรกเกอร์จ่ายเศษหุ้นเป็นเงิน ให้จดขายเศษนั้นเพิ่ม' : '') + '</p>'; bs = bt('sp', 'ปรับตามนี้', 1) + bt('spno', 'ไม่ต้องปรับ'); }
+    }
+    return ps + (bs ? '<div class="mx">' + bs + '</div>' : '');
+  }
+
   // ── หน้าต่างกรอก · cb() เรียกเมื่อบันทึกแล้ว ──
   var inp = function (n, l, v, x) { return '<label>' + l + '<input type="text" name="' + n + '" autocomplete="off" ' + (x || 'inputmode="decimal"') + ' value="' + (v == null ? '' : esc(v)) + '"></label>'; };
   var foot = function (del) { return '<p class="ge" role="alert"></p><div class="gb"><button type="submit" class="go">บันทึก</button><button type="button" data-g="no">ยกเลิก</button>' + (del ? '<button type="button" class="gd" data-g="del">' + del + '</button>' : '') + '</div>'; };
@@ -137,9 +224,9 @@ var GMPort = function (P) {
   }
   // ซื้อ ขาย แตกพาร์ · tid = แก้รายการเดิม · o = { mk, px, name, add }
   function trade(pid, s, o, cb, tid) {
-    var us = o.mk === 'US', d = P.load(), e = tid ? d.t[tid] : { k: 'b', d: today() }, r = function (k, t) { return '<label><input type="radio" name="k" value="' + k + '"' + (e.k === k ? ' checked' : '') + '><span>' + t + '</span></label>'; };
+    var us = o.mk === 'US', d = P.load(), e = tid ? d.t[tid] : o.x ? { k: 'x', d: '', q: o.x } : { k: 'b', d: today() }, r = function (k, t) { return '<label><input type="radio" name="k" value="' + k + '"' + (e.k === k ? ' checked' : '') + '><span>' + t + '</span></label>'; };
     var w = P.box((tid ? 'แก้รายการ ' : 'บันทึกซื้อขาย ') + (o.name || s), portPick(pid, o.add) + '<fieldset><div class="gc">' + r('b', 'ซื้อ') + r('s', 'ขาย') + r('x', 'แตกพาร์') + '</div></fieldset><fieldset><div class="g3 g2"><label>วันที่<input type="date" name="d" max="' + today() + '" value="' + e.d + '"></label>' + inp('q', '<i data-q></i>', e.q) + '</div><div class="g3 g2" data-pf>' + inp('p', 'ราคาต่อหน่วย' + per(o.mk), e.p) + inp('f', 'ค่าธรรมเนียมรวม' + per(o.mk), e.f) + '</div>' + (us ? fxIn('ค่าเงินวันนั้น (บาทต่อ 1 ดอลลาร์)', rateOf(d, tid, e.d)) + '<p data-rh></p><p><button type="button" data-g="fx">ใช้ค่าเงินตลาดของวันนั้น</button></p>' : '') + '<p data-h></p></fieldset>' + foot(tid ? 'ลบรายการนี้' : ''));
-    var kind = function () { return w.f.querySelector('[name=k]:checked').value; }, draw = function () { var k = kind(); w.f.querySelector('[data-q]').textContent = k === 'x' ? '1 หุ้นเดิมกลายเป็นกี่หุ้น' : 'จำนวน'; w.f.querySelector('[data-pf]').hidden = k === 'x'; w.f.querySelector('[data-h]').textContent = k === 'b' ? 'ค่าธรรมเนียมจะรวมเข้าไปในต้นทุน' : k === 's' ? 'กำไรที่ขายแล้วคิดจากต้นทุนเฉลี่ยก่อนขาย' : 'เช่น แตกพาร์ 1 เป็น 10 ให้ใส่ 10 ต้นทุนรวมเท่าเดิม'; };
+    var kind = function () { return w.f.querySelector('[name=k]:checked').value; }, draw = function () { var k = kind(); w.f.querySelector('[data-q]').textContent = k === 'x' ? '1 หุ้นเดิมกลายเป็นกี่หุ้น' : 'จำนวน'; w.f.querySelector('[data-pf]').hidden = k === 'x'; w.f.querySelector('[data-h]').textContent = k === 'b' ? 'ค่าธรรมเนียมจะรวมเข้าไปในต้นทุน' : k === 's' ? 'กำไรที่ขายแล้วคิดจากต้นทุนเฉลี่ยก่อนขาย' : 'เช่น แตกพาร์ 1 เป็น 10 ให้ใส่ 10 ถ้ารวมหุ้น 10 เป็น 1 ให้ใส่ 0.1 ต้นทุนรวมเท่าเดิม'; };
     w.f.addEventListener('change', draw); draw();
     // ค่าเงิน: รายการใหม่เติมค่าเงินตลาดให้เห็นในช่องก่อนบันทึก รายการเก่าไม่เติมเอง ต้องกดปุ่ม · mw = วันที่ของค่าเงินตลาดที่อยู่ในช่อง
     var ri = us && w.f.elements.r, or = tid && own(d.r, tid), mw = or && !or.del && or.w === e.d ? or.w : '', auto = !tid || !!mw;
@@ -179,6 +266,6 @@ var GMPort = function (P) {
     start(w, function () { var n = P.txt(w.f.elements.n.value, 30), k = pid || id(); if (!n) return w.bad('ใส่ชื่อพอร์ตก่อน'); if (ps.some(function (p) { return p.n === n && p.id !== pid; })) return w.bad('มีพอร์ตชื่อนี้แล้ว'); if (!pid && ps.length >= PORTS) return w.bad('มีพอร์ตได้ไม่เกิน ' + PORTS + ' พอร์ต'); w.done(P.put([['p', k, { n: n }]]), function () { cb(k); }); });
     return w.g;
   }
-  var remove = function (key) { var d = P.load(), xs = [['h', key, null], ['r', key, null]]; trades(d, key).forEach(function (t) { xs.push(['t', t.id, null]); }); return P.put(xs); };
-  return { KINDS: KINDS, ports: ports, trades: trades, calc: calc, holds: holds, sum: sum, baht: baht, fxBox: fxBox, rateOn: rateOn, fill: fill, opening: opening, trade: trade, asset: asset, portEdit: portEdit, remove: remove, today: today, askFx: askFx, early: early, rate: function () { return FX; }, tiles: tiles, money: money, pc: pc, cls: cls, some: some };
+  var remove = function (key) { var d = P.load(), xs = [['h', key, null], ['r', key, null]]; trades(d, key).forEach(function (t) { xs.push(['t', t.id, null]); }); Object.keys(d.z).forEach(function (k) { if (k.split('|')[0] === key) xs.push(['z', k, null]); }); return P.put(xs); };
+  return { KINDS: KINDS, ports: ports, trades: trades, calc: calc, holds: holds, sum: sum, baht: baht, fxBox: fxBox, rateOn: rateOn, fill: fill, watch: watch, split: split, adjust: adjust, ignore: ignore, undo: undo, note: note, ratio: ratio, byApp: byApp, opening: opening, trade: trade, asset: asset, portEdit: portEdit, remove: remove, today: today, askFx: askFx, early: early, rate: function () { return FX; }, tiles: tiles, money: money, pc: pc, cls: cls, some: some };
 };

@@ -6,7 +6,9 @@
 //   h = { "พอร์ต/ชื่อย่อ": { u, q, ac, c: สกุลเงิน TH | US } ยอดตั้งต้น (ว่างได้ = เริ่มจากศูนย์) หรือ "พอร์ต/~รหัส": { u, n, k, c, q, ac, px, pd } สินทรัพย์ที่ผู้ใช้ใส่เอง }
 //   t = { รหัส: { u, h, d: วันที่, k: b ซื้อ | s ขาย | x แตกพาร์, q, p: ราคา, f: ค่าธรรมเนียม } } ตอนส่งและเก็บย่อเป็น array
 // ค่าเงินตอนซื้อขาย (บาทต่อดอลลาร์): r = { รหัสรายการ หรือ "พอร์ต/ชื่อย่อ" ของยอดตั้งต้น: { u, r, w: วันที่ของค่าเงินตลาดที่เติมให้ (ไม่มี = ผู้ใช้ใส่เอง) } } ไม่มี = ไม่รู้ ห้ามเดา
-//   เก็บในคีย์แยก "my:x2" = { v, xv, r } เพราะแท็บรุ่นเก่าเขียน my:x1 ทับด้วยเฉพาะช่องที่มันรู้จัก · ตอนซิงก์และไฟล์สำรองรวมเป็นก้อนเดียวกัน
+// คำตอบเรื่องแตกพาร์: z = { "พอร์ต/ชื่อย่อ|วันแตกพาร์": { u, k: a ปรับแล้ว (x = รหัสรายการแตกพาร์ใน t) | n ไม่ต้องปรับ } }
+//   และของราคาที่รอ "~/ชื่อย่อ|วันแตกพาร์": { u, k: a ปรับแล้ว (lo, hi = ราคาเดิมไว้ย้อนกลับ) | n ไม่ต้องปรับ | o ย้อนกลับแล้ว }
+//   เก็บในคีย์แยก "my:x2" = { v, xv, r, z } เพราะแท็บรุ่นเก่าเขียน my:x1 ทับด้วยเฉพาะช่องที่มันรู้จัก · ตอนซิงก์และไฟล์สำรองรวมเป็นก้อนเดียวกัน
 //   xv ไม่ตรงกับ my:x1 = แท็บรุ่นเก่าเพิ่งซิงก์ไป ต้องรวมกับเซิร์ฟเวอร์ใหม่
 // แผนจากเครื่องมือการเงิน: w = { รหัส: { u, t: เครื่องมือ, n: ชื่อ, q: ท้ายลิงก์ ?..., r: ผลตอนเก็บ, d: วันที่เก็บ } } · โหลดในหน้าเครื่องมือเมื่อกด "เก็บแผนนี้"
 // บทเรียนที่อ่านจบ: l = { ชื่อบท: { u, d: วันที่ } } · โหลดในหน้าบทเรียนเมื่อกด "อ่านบทนี้จบแล้ว"
@@ -18,7 +20,7 @@ var GMPlus = function (GM) {
   var txt = function (v, n) { return typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').slice(0, n).trim() : ''; };
   var read = function (k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var HK = /^([a-z0-9]{1,12})\/(~[a-z0-9]{1,12}|[A-Z0-9.\-]{1,10})$/, DT = /^\d{4}-\d\d-\d\d$/, KIND = { cash: 1, fund: 1, gold: 1, coin: 1, stock: 1, other: 1 }, MAPS = ['i', 'p', 'h', 't', 'w', 'l', 'r'], NEW = ['r'], PLANS = 30, PQ = 600;
+  var HK = /^([a-z0-9]{1,12})\/(~[a-z0-9]{1,12}|[A-Z0-9.\-]{1,10})$/, DT = /^\d{4}-\d\d-\d\d$/, KIND = { cash: 1, fund: 1, gold: 1, coin: 1, stock: 1, other: 1 }, MAPS = ['i', 'p', 'h', 't', 'w', 'l', 'r', 'z'], NEW = ['r', 'z'], PLANS = 30, PQ = 600;
   var nn = function (v, top) { return v === 0 ? 0 : num(v, top); }, own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined; };
   var stamp = function (r) { return r.u > 0 && r.u < 1e14 ? Math.floor(r.u) : 1; };
   var CLEAN = {
@@ -47,6 +49,10 @@ var GMPlus = function (GM) {
     var e = { u: stamp(r) }; if (!/^[a-z0-9]{1,12}$/.test(k) && !HK.test(k)) return null; if (r.del) { e.del = 1; return e; }
     if (!num(r.r, 1e4)) return null; e.r = r.r; if (DT.test(r.w) && Date.parse(r.w) > 0) e.w = r.w; return e;
   };
+  CLEAN.z = function (r, k) {
+    var e = { u: stamp(r) }, m = /^(?:[a-z0-9]{1,12}|~)\/[A-Z0-9.\-]{1,10}\|(\d{4}-\d\d-\d\d)$/.exec(k); if (!m) return null; if (r.del) { e.del = 1; return e; }
+    if (!/^[ano]$/.test(r.k)) return null; e.k = r.k; if (/^[a-z0-9]{1,12}$/.test(r.x)) e.x = r.x; if (num(r.lo, 1e9)) e.lo = r.lo; if (num(r.hi, 1e9)) e.hi = r.hi; return e;
+  };
   function entry(r) {
     if (!r || typeof r !== 'object') return null;
     var e = { u: stamp(r) };
@@ -71,10 +77,11 @@ var GMPlus = function (GM) {
     Object.keys(d.t).forEach(function (k) { var e = d.t[k], h; if (e.del) return; h = own(d.h, e.h); if (!live(e.h) || (e.h.indexOf('/~') > 0 ? !h || h.del : h && h.del && e.u <= h.u)) delete d.t[k]; });
     // ค่าเงินของรายการหรือยอดที่ไม่มีแล้ว
     Object.keys(d.r).forEach(function (k) { var o = own(k.indexOf('/') > 0 ? d.h : d.t, k); if (!d.r[k].del && (!o || o.del)) delete d.r[k]; });
+    Object.keys(d.z).forEach(function (k) { if (k.charAt(0) !== '~' && !live(k)) delete d.z[k]; });
     return d;
   }
   function load() { var o = read(XK), y = read(XK2), d; NEW.forEach(function (m) { o[m] = y[m]; }); d = clean(o); d.v = 1; d.c = o.c | 0; d.sc = o.sc | 0; d.xv = (o.xv === y.xv && o.xv) || ''; return d; }
-  function slim2(d, o) { o.r = {}; Object.keys(d.r).forEach(function (k) { var e = d.r[k]; o.r[k] = e.del ? [e.u] : e.w ? [e.u, e.r, Math.round(Date.parse(e.w) / 864e5)] : [e.u, e.r]; }); return o; }
+  function slim2(d, o) { o.z = d.z; o.r = {}; Object.keys(d.r).forEach(function (k) { var e = d.r[k]; o.r[k] = e.del ? [e.u] : e.w ? [e.u, e.r, Math.round(Date.parse(e.w) / 864e5)] : [e.u, e.r]; }); return o; }
   function slim(d, o) { o.i = d.i; o.p = d.p; o.h = d.h; o.w = d.w; o.l = d.l; o.t = {}; Object.keys(d.t).forEach(function (k) { var e = d.t[k]; o.t[k] = e.del ? [e.u] : e.k === 'x' ? [e.u, e.h, e.d, e.k, e.q] : e.f ? [e.u, e.h, e.d, e.k, e.q, e.p, e.f] : [e.u, e.h, e.d, e.k, e.q, e.p]; }); return JSON.stringify(o); }
   function save(d) { var y = slim2(d, { v: 1, xv: d.xv }); try { if (d.xv || read(XK2).v || NEW.some(function (m) { return Object.keys(y[m]).length; })) localStorage.setItem(XK2, JSON.stringify(y)); localStorage.setItem(XK, slim(d, { v: 1, c: d.c, sc: d.sc, xv: d.xv })); return true; } catch (e) { return false; } }
   var pack = function (d) { return slim(d, slim2(d, { v: 1 })); };

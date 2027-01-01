@@ -250,6 +250,11 @@ const openTool = async (TP, slug, at = '', stocks = [], today = null) => {
   const ts = [0, 1, 2, 4, 5].map((k) => mon - off + k * 604800), y = (close, extra = {}) => ({ chart: { result: [{ meta: { currency: 'THB', gmtoffset: off, dataGranularity: '1wk', ...extra }, timestamp: [...ts, ts[4] + 3 * 86400], indicators: { quote: [{ close }] }, events: { dividends: { x: { amount: 0.5, date: ts[1] + 86400 } } } }] } });
   const w0 = H.weekOf(mon); assert.deepStrictEqual(H.transformHist(y([1, 2, 3, 4, 5, 6])), { cur: 'THB', w0, c: [1, 2, 3, 3, 4, 6], d: [[w0 + 1, 0.5]] }); n++;   // สัปดาห์ที่หายใช้ราคาเดิม · แท่งสดทับแท่งสัปดาห์เดียวกัน
   assert.deepStrictEqual(H.transformHist(y([1, 90, 1.1, 1, 1, 1])).c.slice(0, 3), [1, 1, 1.1]); n++;
+  // แตกพาร์: ค่าจริงจาก Yahoo (NVDA, LCID, GE) · ตัวปรับราคาของ spin-off ไม่ใช่แตกพาร์ · วันที่เป็นของตลาดนั้น
+  { const ev = (...a) => Object.fromEntries(a.map(([date, numerator, denominator], i) => [i, { date, numerator, denominator }])), sp = (...a) => H.splitsOf(ev(...a), -18000);
+    assert.deepStrictEqual(sp([1718026200, 10, 1], [1189517400, 3, 2], [1756819800, 1, 10], [1627911000, 1, 8]), [['2007-09-11', 3, 2], ['2021-08-02', 1, 8], ['2024-06-10', 10, 1], ['2025-09-02', 1, 10]]); n++;
+    assert.deepStrictEqual(sp([1672842600, 1281, 1000], [1712064600, 1253, 1000], [1551191400, 104, 100], [1, 1, 1], [1, 0, 5], [1, 2.5, 1]), []); n++; assert.deepStrictEqual(H.splitsOf(undefined, 0), []); n++;
+    const z = y([1, 2, 3, 4, 5, 6]); z.chart.result[0].events.splits = ev([1718026200, 10, 1]); assert.deepStrictEqual(H.transformHist(z).s, [['2024-06-10', 10, 1]]); n++; }
   assert.throws(() => H.transformHist(y([1, 2, 3, 4, 5, 6], { dataGranularity: '1mo' }))); assert.throws(() => H.transformHist({})); n += 2;
   ok(H.histTicker('PTT', 'TH') === 'PTT.BK' && H.histTicker('AAPL', 'US') === 'AAPL' && H.histTicker('~BTC') === 'BTC-USD' && H.histTicker('~NOPE') === null && H.histTicker('~CONSTRUCTOR') === null, 'แปลงชื่อเป็น ticker');
   const nyMon = Date.UTC(2024, 6, 1, 4) / 1000; ok(H.weekOf(nyMon - 18000 + 7200) === G.weekOfDate('2024-07-01'), 'เวลาออมแสงไม่หล่นไปสัปดาห์ก่อน');
