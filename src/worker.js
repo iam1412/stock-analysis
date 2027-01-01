@@ -10,6 +10,7 @@
 //   POST /api/vote/<SYM>?to=         → โหวต (to ∈ none|like|dislike) โหวตเดิมเซิร์ฟเวอร์จำเองจาก header x-vote-id
 //                                       คืน { symbol, likes, dislikes }
 //   /api/price-vote/<SYM> · /api/ask → โหวตราคา และหุ้นที่ผู้อ่านขอ (src/voice.js)
+//   GET /api/health                  → วันที่ของราคาบนเว็บ และควรเป็นวันไหน (src/health.js)
 //   อื่น ๆ                            → เสิร์ฟไฟล์ static ผ่าน ASSETS
 //
 // กันบอต: view/vote นับเฉพาะคำขอที่ "มาจากหน้าเว็บเราเอง (Origin/Sec-Fetch) + UA ไม่ใช่บอต" (ดู countable())
@@ -27,6 +28,7 @@ import { ListStore, handleList, handlePass, nameOf, ipKey } from './lists.js';
 import { PushStore, handlePush } from './push.js';
 import { VoiceStore, handleVoice } from './voice.js';
 import { GuardStore, voteId } from './guard.js';
+import { check as checkPrices, CACHE as HEALTH_CACHE } from './health.js';
 import { histTicker, histUrl, transformHist, HIST_CACHE_TTL } from './hist.js';
 
 const SYM_RE = /^[A-Z0-9.\-]{1,10}$/;
@@ -273,7 +275,13 @@ export class Lists extends DurableObject {
   }
 }
 
+const priceFile = (env) => () => env.ASSETS.fetch('https://gaohoon.com/data/my.json');
 export default {
+  // วันละครั้ง (wrangler.toml [triggers]): ราคาเก่ากว่าวันทำการล่าสุด = เขียน log ให้เห็น ไม่ส่งข้อความหาใคร
+  async scheduled(event, env) {
+    const h = await checkPrices(priceFile(env), event.scheduledTime);
+    if (!h.ok) console.error(JSON.stringify({ event: 'price-data-late', ...h }));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
@@ -301,6 +309,14 @@ export default {
       return new Response(NOT_FOUND, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex',
         // _headers applies to static files only, so the Worker's own page repeats them.
         'x-frame-options': 'SAMEORIGIN', 'referrer-policy': 'strict-origin-when-cross-origin', 'content-security-policy': "base-uri 'self'; object-src 'none'; frame-ancestors 'self'" } });
+    }
+
+    // GET /api/health — วันที่ของราคาบนเว็บเทียบกับวันทำการล่าสุด (src/health.js) · ข้อมูลสาธารณะเท่านั้น
+    if (p === '/api/health') {
+      if (request.method !== 'GET') return json({ error: 'method not allowed' }, { status: 405 });
+      const key = new Request(new URL('/api/health', url).toString()), hit = await caches.default.match(key); if (hit) return hit;
+      const res = json(await checkPrices(priceFile(env)), { cache: `public, max-age=60, s-maxage=${HEALTH_CACHE}` });
+      ctx.waitUntil(caches.default.put(key, res.clone())); return res;
     }
 
     // GET /api/ohlc/<SYM>?cur=USD|THB&tf=D|H — proxy Yahoo สำหรับกราฟ TA (docs/ta-chart.md)

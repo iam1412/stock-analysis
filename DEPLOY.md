@@ -125,6 +125,7 @@ wrangler deploy        # อ่าน [assets] จาก wrangler.toml
   - `POST /api/views/<SYM>` → +1 view, คืน `{count, likes, dislikes}` (report เปิดครั้งแรกของ session)
   - `GET  /api/views/<SYM>` → อ่าน `{count, likes, dislikes}`
   - `GET  /api/views` → batch ทุกตัว `{SYM:{c,l,d}}` (index ยิงครั้งเดียว/โหลด — แคช edge 10 นาที; cache miss = 1 RPC `all()`)
+  - `GET  /api/health` → `{ok, data, expected, late}` วันที่ของราคาบนเว็บเทียบกับวันทำการล่าสุด (`src/health.js`) · cron `30 7 * * *` ตรวจเรื่องเดียวกันวันละครั้ง ถ้าเก่าเขียน `console.error` ชื่อ `price-data-late` (ดูใน Cloudflare Logs ไม่ส่งข้อความหาใคร)
   - `POST /api/vote/<SYM>?to=` → โหวต (to ∈ none|like|dislike) พร้อม header `x-vote-id`; **เซิร์ฟเวอร์จำโหวตเดิมเอง** (`docs/counters.md`)
 - กันนับวิวซ้ำด้วย `sessionStorage` · กันโหวตซ้ำด้วย `localStorage` (toggle/สลับได้) · กัน symbol ขยะด้วย whitelist จาก `/reports.json`
 - **rate limit** (binding `VOTE_LIMITER` 5/60วิ, `VIEW_LIMITER` 30/60วิ) ยังอยู่ที่ขอบ — เป็นด่านกัน spam ก่อนใช้โควต้า DO

@@ -28,6 +28,10 @@ binding = "ASSETS"
 #   /GOOGL       → GOOGL.html (เสิร์ฟตรง)
 #   /GOOGL.html  → ก็เข้าได้ (redirect ไป /GOOGL)
 
+# เฝ้าราคาเก่า (src/health.js) วันละครั้ง 07:30 UTC = 14:30 น. ไทย หลังกำหนดขึ้นเว็บของงานราคา · แผน Free มีได้ 5 cron ทั้งบัญชี
+[triggers]
+crons = ["30 7 * * *"]
+
 # ★ Durable Object: ตัวนับเดียวทั้งระบบ (source of truth — นับเป๊ะ strongly-consistent ทั่วโลก)
 #   instance เดียว env.COUNTERS.idFromName('global') เก็บทุกหุ้นในตาราง SQLite เดียว
 [[durable_objects.bindings]]
