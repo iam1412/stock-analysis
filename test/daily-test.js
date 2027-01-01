@@ -116,15 +116,35 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
     // ไฟล์สำรอง: กู้ได้ ไม่ทับของใหม่ ตัวที่ล้างไปแล้วกลับมา
     const bk = a.P.backup(); ok(!/code/.test(bk), 'ไฟล์สำรองไม่มีรหัส'); eq(z.P.restore(bk), { st: 'ok', n: 1, x: 1 }, 'กู้เครื่องใหม่'); a.P.set('PTT', null); ok(a.P.restore(bk).x === 1 && a.P.get('PTT').lo === 30, 'ล้างแล้วกู้กลับ'); z.P.set('PTT', { lo: 11 }); ok(z.P.restore(bk).x === 0 && z.P.get('PTT').lo === 11, 'ของใหม่กว่าไม่ถูกทับ');
     eq([z.P.restore('{').st, z.P.restore('{"s":["A"]}').st, z.P.restore(JSON.stringify({ app: 'gaohoon', s: ['<b>', '__proto__'], i: { '<b>': { n: 'x' }, A: 5 } }))], ['badfile', 'badfile', { st: 'ok', n: 0, x: 0 }], 'ไฟล์ผิดรูป');
-    // พอร์ต: รวมข้ามสกุลเมื่อรู้ค่าเงินเท่านั้น
-    { const w = device(1), g = { c: ['พลังงาน', 'ชิป'], g: { PTT: 0, NVDA: 1 } }, by = { PTT: ['PTT', '', 'TH', 40, 0, 1, 1, 1, 5], NVDA: ['NVDA', '', 'US', 100, 0, 1, 1, 1, null], ANT: ['ANT', '', 'US', null] }, near = (p, q) => Math.abs(p - q) < 1e-6;
-      for (const s of ['PTT', 'NVDA', 'ANT', 'KO']) w.GM.set(s, true); eq(w.P.port(by, g, 35).ps.length, 0, 'ยังไม่ใส่จำนวน');
-      w.P.set('PTT', { q: 1000, ac: 32 }); let p = w.P.port(by, g, null); ok(!p.mixed && p.ps[0].cur === 'TH' && p.ps[0].v === 40000 && p.ps[0].pl === 8000 && near(p.ps[0].plp, 25) && near(p.ps[0].div, 2000), 'ตลาดเดียวไม่ต้องใช้ค่าเงิน');
-      w.P.set('NVDA', { q: 2.5 }); w.P.set('ANT', { q: 1, ac: 1 }); p = w.P.port(by, g, 40); const o = p.ps[0];
-      ok(p.ps.length === 1 && o.v === 50000 && o.pl === 8000 && near(o.plp, 25) && o.rows.map((r) => r.s + r.w).join() === 'PTT80,NVDA20' && o.cats[0].s === 'พลังงาน', 'รวมเป็นบาท'); eq([o.nocost, o.nodiv, p.miss], [['NVDA'], ['NVDA'], ['ANT']], 'บอกตัวที่ไม่ได้รวม');
-      eq([w.P.port(by, g, 0).ps.map((x) => x.cur), w.P.port(by, g, null).mixed], [['TH', 'US'], true], 'ไม่รู้ค่าเงินไม่รวม'); w.GM.set('NVDA', false); ok(w.P.port(by, g, 0).ps.length === 1, 'นับเฉพาะหุ้นในรายการ');
-      w.P.set('PTT', { ac: 5 }); ok(!w.P.get('PTT'), 'ต้นทุนอย่างเดียวไม่เก็บ'); eq(w.P.merge({ A: { u: 5, lo: 9 } }, { A: { u: 5, lo: 9, q: 1 } }).A.q, 1, 'เวลาเท่ากันเก็บอันที่ข้อมูลครบกว่า'); eq(w.P.merge({ A: { u: 5, lo: 9, q: 1 } }, { A: { u: 5, lo: 9 } }).A.q, 1, 'สลับข้างได้ผลเดิม');
-      const md = DP.myData([{ s: 'B', n: '', mk: 'US' }, { s: 'A', n: '', mk: 'US' }], {}, (s) => (s === 'A' ? 'ชิป' : null)); eq([md.c, md.g], [['ชิป'], { A: 0 }], 'กลุ่มธุรกิจของหุ้น'); }
+    // พอร์ต
+    { const near = (p, q) => Math.abs(p - q) < 1e-6, pd = () => { const w = device(1); vm.runInContext(DP.PORT_LIB + ';this.Q=GMPort(P)', w); w.add = (h, d, k, q, p, f) => w.P.put([['t', 't' + (w.tn = (w.tn || 0) + 1), { h, d, k, q, p, f }]]); return w; };
+      const g = { c: ['พลังงาน', 'ชิป'], g: { PTT: 0, NVDA: 1 } }, by = { PTT: ['PTT', '', 'TH', 40, 0, 1, 1, 1, 5], NVDA: ['NVDA', '', 'US', 100, 0, 1, 1, 1, null], ANT: ['ANT', '', 'US', null] }, w = pd(), H = (pid) => w.Q.holds(w.P.load(), by, pid), one = (k) => H().find((x) => x.key === k);
+      ok(!H().length && w.Q.sum(H(), g, 35).ps.length === 0, 'พอร์ตว่าง');
+      w.P.put([['h', 'main/PTT', { q: 1000, ac: 32 }]]); let p = w.Q.sum(H(), g, null); ok(!p.mixed && p.ps[0].cur === 'TH' && p.ps[0].v === 40000 && p.ps[0].pl === 8000 && near(p.ps[0].plp, 25) && near(p.ps[0].div, 2000), 'ตลาดเดียวไม่ต้องใช้ค่าเงิน');
+      // ซื้อเพิ่ม ขายบางส่วน แตกพาร์ ต้นทุนเฉลี่ย: 1000@32 + 1000@40+ค่า 80 = 72,080 → เฉลี่ย 36.04
+      w.add('main/PTT', '2026-02-01', 'b', 1000, 40, 80); w.add('main/PTT', '2026-03-01', 's', 500, 50, 20); let r = one('main/PTT'); ok(r.q === 1500 && near(r.ac, 36.04) && near(r.real, 500 * 50 - 20 - 500 * 36.04), 'ต้นทุนเฉลี่ยและกำไรที่ขายแล้ว');
+      w.add('main/PTT', '2026-04-01', 'x', 10); r = one('main/PTT'); ok(r.q === 15000 && near(r.ac, 3.604) && near(r.cost, 1500 * 36.04), 'แตกพาร์: ต้นทุนรวมเท่าเดิม');
+      w.add('main/PTT', '2026-05-01', 's', 15000, 4); r = one('main/PTT'); ok(r.q === 0 && r.cost === 0 && r.n === 4 && !r.over, 'ขายหมด ยังเห็นกำไร'); w.add('main/PTT', '2026-06-01', 's', 1, 4); ok(one('main/PTT').over.d === '2026-06-01', 'ขายเกินถูกจับได้');
+      // ไม่รู้ต้นทุน = ไม่คิดกำไร
+      w.P.put([['h', 'main/NVDA', { q: 3 }]]); w.add('main/NVDA', '2026-01-02', 's', 1, 90); r = one('main/NVDA'); ok(r.q === 2 && r.cost === null && r.real === null && r.unk, 'ไม่รู้ต้นทุนไม่เดา');
+      // หลายพอร์ต + สินทรัพย์ที่ใส่เอง
+      w.P.put([['p', 'div', { n: 'พอร์ตปันผล' }], ['h', 'div/PTT', { q: 100, ac: 50 }], ['h', 'div/~a1', { n: 'เงินฝาก', k: 'cash', c: 'TH', q: 6000 }], ['h', 'div/~a2', { n: 'ทองคำ', k: 'gold', c: 'TH', q: 2, ac: 1000, px: 1500, pd: '2026-12-01' }], ['h', 'main/ANT', { q: 1, ac: 1 }], ['h', 'zz/PTT', { q: 9 }]]);
+      eq(w.Q.ports().map((x) => x.n), ['พอร์ตหลัก', 'พอร์ตปันผล'], 'รายชื่อพอร์ต'); ok(!one('zz/PTT'), 'พอร์ตที่ไม่มีจริงไม่เก็บ');
+      p = w.Q.sum(H('div'), g, null).ps[0]; ok(p.v === 13000 && p.cost === 7000 && p.pl === 0 && p.cats.map((c) => c.s).join() === 'เงินสด,พลังงาน,ทองคำ', 'เงินสดนับมูลค่า ไม่นับกำไร');
+      p = w.Q.sum(H(), g, 40); ok(p.mixed && p.ps.length === 1 && p.ps[0].v === 21000 && p.miss.length === 1 && p.miss[0].s === 'ANT' && p.ps[0].nocost.join() === 'NVDA' && p.ps[0].nodiv.join() === 'NVDA', 'รวมเป็นบาท บอกตัวที่ไม่รวม'); eq(w.Q.sum(H(), g, 0).ps.map((x) => x.cur), ['TH', 'US'], 'ไม่รู้ค่าเงินไม่รวม');
+      // ซิงก์สองเครื่อง: รายการซื้อขายคนละรายการไม่ทับกัน
+      const v = pd(), f = deps.takeNew; deps.takeNew = async () => 'ok'; await go(w.GM.start); ok(await go(w.GM.sync) === 'ok', 'ส่งพอร์ต'); const k = w.GM.get().code; await go(v.GM.join, k); eq(v.P.load().t, JSON.parse(JSON.stringify(w.P.load().t)), 'เครื่องที่สองได้ประวัติครบ');
+      w.P.put([['t', 'aa', { h: 'div/PTT', d: '2026-07-01', k: 'b', q: 1, p: 1 }]]); v.P.put([['t', 'bb', { h: 'div/PTT', d: '2026-07-02', k: 'b', q: 2, p: 1 }]]); await go(w.GM.sync); await go(v.GM.sync); await go(w.GM.sync); ok(one('div/PTT').q === 103 && w.P.load().t.bb, 'จดพร้อมกันสองเครื่องไม่หาย');
+      const bk = w.P.backup(); w.P.put([['p', 'div', null]]); await go(w.GM.sync); await go(v.GM.sync); ok(H('div').length === 0 && !Object.keys(v.P.load().h).some((x) => x.startsWith('div/')) && !v.P.load().t.bb && one('main/NVDA'), 'ลบพอร์ตแล้วหายทุกเครื่อง'); w.P.restore(bk); ok(H('div').length === 3 && one('div/PTT').q === 103, 'กู้พอร์ตจากไฟล์');
+      w.Q.remove('div/PTT'); ok(!one('div/PTT') && !w.P.load().t.bb.h, 'ลบหุ้นลบประวัติด้วย'); w.add('div/PTT', '2026-08-01', 'b', 5, 10); ok(one('div/PTT').q === 5, 'ใส่ใหม่หลังลบได้'); w.P.restore(bk); ok(one('div/PTT').q === 108, 'กู้หุ้นที่ลบ'); deps.takeNew = f;
+      // ข้อมูลรุ่นแรก (จำนวนหุ้นอยู่ในรายการของหุ้น) และของผิดรูป
+      const o = pd(); o.localStorage.setItem('my:x1', JSON.stringify({ v: 1, c: 1, sc: 1, i: { PTT: { u: 5e12, q: 10, ac: 3, lo: 2 }, KO: { u: 5e12, q: 4 } }, h: { 'main/<b>': { q: 1 }, 'main/~x': { q: 1 } }, t: { a: { h: 'main/PTT', d: 'x', k: 'b', q: 1, p: 1 }, b: 5, c: [1, 'main/PTT', '2026-01-01', 'b', 1, -1] } })); const L0 = o.P.load();
+      eq([L0.h, Object.keys(L0.t), L0.i.PTT.lo], [{ 'main/PTT': { u: 5e12, q: 10, ac: 3 }, 'main/KO': { u: 5e12, q: 4 } }, [], 2], 'ย้ายข้อมูลรุ่นแรก ทิ้งของผิดรูป'); o.P.put([['h', 'main/PTT', null]]); ok(!o.Q.holds(o.P.load(), by).some((x) => x.s === 'PTT') && o.P.get('PTT').lo === 2, 'ลบแล้วไม่ย้ายกลับมา');
+      { const z = pd(), xs = []; for (let j = 0; j < 700; j++) xs.push(['h', 'main/Z' + j, { q: 1 }]); ok(z.P.put(xs) === 'ok' && Object.keys(z.P.load().h).length === 700, 'เกิน 600 รายการไม่หายเงียบ'); }
+      let m = 0; for (let i = 0; i < 900; i += 50) { const xs = []; for (let j = 0; j < 50; j++) xs.push(['t', 'n' + (i + j), { h: 'main/PTT', d: '2026-01-01', k: 'b', q: 123.45, p: 38.75, f: 12.5 }]); if (o.P.put(xs) !== 'ok') break; m += 50; } ok(m >= 800, 'จดได้อย่างน้อย 800 ครั้ง ' + m);
+      eq(o.P.merge({ A: { u: 5, lo: 9 } }, { A: { u: 5, lo: 9, q: 1 } }).A.q, 1, 'เวลาเท่ากันเก็บอันที่ข้อมูลครบกว่า'); eq(o.P.merge({ A: { u: 5, lo: 9, q: 1 } }, { A: { u: 5, lo: 9 } }).A.q, 1, 'สลับข้างได้ผลเดิม');
+      const md = DP.myData([{ s: 'B', n: '', mk: 'US' }, { s: 'A', n: '', mk: 'US' }], {}, (s) => (s === 'A' ? 'ชิป' : null)); eq([md.c, md.g], [['ชิป'], { A: 0 }], 'กลุ่มธุรกิจของหุ้น');
+      for (const x of require('../tools/port-page.js').page().body.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(x[1]); }
     // ตั้งแต่ครั้งก่อน
     const H = 36e5, T = Date.now(), row = (px, fv, mos) => ({ PTT: ['PTT', 'ปตท', 'TH', px, 0, fv, mos] }); a.P.set('PTT', { lo: 30 });
     ok(a.P.since(row(40, 35, -14), T) === null && a.P.since(row(40, 35, -14), T + H) === null, 'ครั้งแรกไม่มีอะไรเทียบ');
