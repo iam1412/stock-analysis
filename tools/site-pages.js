@@ -156,7 +156,7 @@ function tagSummaryHtml(rs, head = 'ภาพรวมกลุ่ม') {
   return `<section class="tsum" aria-label="${head}"><h2>${head}</h2><dl>${tiles.join('')}</dl>${bar}${top}</section>`;
 }
 
-// ── ท้ายรายงาน: เทียบกับหุ้นธีมเดียวกัน + ตอบสั้น ─────────────────────
+// ── ท้ายรายงาน: เทียบกับหุ้นธีมเดียวกัน (การ์ดตอบสั้นอยู่ใน report-qa.js) ─────────────────────
 // ตัวเลขทุกตัวมาจากข้อมูลชุดเดียวกับรายงานและการ์ด (metrics/quote) ไม่มีเลขที่พิมพ์เอง ⇒ ราคาอัปเดตเมื่อไรก็ขยับตาม
 const peerVal = (x, k) => { const v = num((x.metrics || {})[k]); return v == null && k === 'roe' ? num(x.roeFin) : k === 'pe' && v <= 0 ? null : v; };
 const PEER_COLS = [['pe', 'P/E', r2], ['dividendYield', 'ปันผล', pct], ['roe', 'ROE', (v) => pct(Math.round(v * 10) / 10)], ['mos', 'MOS', pct]];
@@ -176,31 +176,6 @@ function peerLine(r, theme) {
   const d = pe / mid - 1;
   return `P/E ของ ${esc(r.symbol)} อยู่ที่ ${r2(pe)} เท่า ${Math.abs(d) < 0.05 ? 'ใกล้เคียง' : d < 0 ? 'ต่ำกว่า' : 'สูงกว่า'}${of}`;
 }
-// more = { fin: ประโยคงบล่าสุด, risks: [หัวข้อความเสี่ยงในรายงาน], ranks: [{ href, label, at }] }
-// zones = { m20, m30 } ข้อความราคาจากหน้ารายงานเอง (มูลค่าก่อนปัดเศษ) — คูณจากค่าที่ปัดแล้วต่างกันได้ 0.01
-function quickAnswers(r, zones, more = {}) {
-  const q = r.quote || {}, m = r.metrics || {}, p = num(q.price), fv = num(q.fairValue), mos = num(m.mos), y = num(m.dividendYield), out = [], S = r.symbol;
-  if (r.deal) return out; // มีดีลค้าง: ราคาขึ้นกับเงื่อนไขดีล รายงานซ่อนมูลค่าไว้ ห้ามพูดแทน
-  const M = (v) => money(v, q.currency);
-  const biz = String(r.desc || '').split(/\s+•\s+/).map((x) => x.trim()).filter(Boolean).slice(0, 4);
-  if (biz.length) out.push([`หุ้น ${S} ทำธุรกิจอะไร`, `${shortName(r.name, S)}: ${biz.join(' · ')}`]);
-  if (p != null && fv > 0 && mos != null) {
-    out.push([`หุ้น ${S} มูลค่าเหมาะสมเท่าไร`, `รายงานนี้ประเมินไว้ที่ ${M(fv)} ต่อหุ้น เทียบกับราคาล่าสุดในรายงาน ${M(p)} ราคาจึง${mos === 0 ? 'ใกล้เคียงมูลค่า' : `${mos > 0 ? 'ต่ำกว่า' : 'สูงกว่า'}มูลค่า ${r2(Math.abs(mos))}%`}`]);
-    const a = fv * 0.8, b = fv * 0.7, z = zones || { m20: M(a), m30: M(b) };
-    out.push([`หุ้น ${S} ราคาเท่าไรจึงมีส่วนเผื่อความปลอดภัย`, `ส่วนเผื่อ (MOS) 20% คือราคาไม่เกิน ${z.m20} และ 30% คือไม่เกิน ${z.m30} ราคาตอนนี้${p <= b ? 'อยู่ในระดับ 30% แล้ว' : p <= a ? 'อยู่ในระดับ 20% แล้ว' : 'ยังสูงกว่าทั้งสองระดับ'} ตัวเลขนี้เป็นระดับอ้างอิงจากสูตร ไม่ใช่คำแนะนำให้ซื้อ`]);
-  }
-  // 0% แยกไม่ออกว่า "ไม่จ่าย" หรือ "รายงานไม่ได้ระบุ" ⇒ ไม่ตอบ
-  if (y > 0) out.push([`หุ้น ${S} ปันผลเท่าไร`, `อัตราปันผลย้อนหลัง ${pct(y)} เทียบราคาล่าสุดในรายงาน ปันผลในอนาคตอาจเปลี่ยนตามกำไรและมติบริษัท`]);
-  if (more.fin) out.push([`${/มีรายได้/.test(more.fin) ? 'รายได้และกำไร' : 'กำไร'}ของ ${S} เป็นอย่างไร`, more.fin]);
-  if (more.risks && more.risks.length > 1) out.push([`หุ้น ${S} มีความเสี่ยงอะไร`, `รายงานนี้ชี้ไว้ ${more.risks.length} เรื่องหลัก: ${more.risks.join(' · ')} อ่านเหตุผลและตัวเลขได้ในหัวข้อปัจจัยบวกและความเสี่ยง`]);
-  return out;
-}
-const qaHtml = (r, zones, more = {}) => {
-  const l = quickAnswers(r, zones, more), k = more.ranks || [];
-  return (l.length ? `<h2>ตอบสั้น ๆ เรื่องหุ้น ${esc(r.symbol)}</h2>${l.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}` : '') +
-    (k.length ? `<p>${esc(r.symbol)} อยู่ในรายชื่อ: ${k.map((x) => `<a href="${x.href}">${esc(x.label)}</a> อันดับ ${x.at}`).join(' · ')}</p>` : '');
-};
-
 // ── หน้าจัดอันดับ ─────────────────────────────────────────────────
 const MK = { TH: { slug: 'th', name: 'หุ้นไทย' }, US: { slug: 'us', name: 'หุ้นสหรัฐ' } };
 const RANKS = [
@@ -755,4 +730,4 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   @media(max-width:480px){.doc{padding:6px 20px 20px}}
 `;
 
-module.exports = { pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, quickAnswers, qaHtml, rankPages, rankTable, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };
+module.exports = { pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, rankPages, rankTable, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };
