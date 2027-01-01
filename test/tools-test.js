@@ -219,6 +219,7 @@ const openTool = async (TP, slug, at = '', stocks = []) => {
   for (const fr of [0, 1, 1.5]) { const lim = async (fe) => { const p = await openTool(TP, 'jepq', `?fd=x&fe=${fe}&fr=${fr}`); return [Number(/ขายคืนอัตโนมัติ ไม่เกิน ([\d.]+)%/.exec(p.text('r-even'))[1]), p.text()]; }, [m, head] = await lim(1.78); if (fr === 1.5) ok(/น้อยกว่า ?ซื้อเอง/.test(head) && m < 1.78, 'เกินเพดานแล้วพาดหัวต้องบอกว่าน้อยกว่า: ' + m + ' ' + head);
     ok(!/เหลือเงินน้อยกว่า/.test((await lim(m))[1]) && /เหลือเงินน้อยกว่า/.test((await lim((m + 0.02).toFixed(2)))[1]), 'เพดานค่าใช้จ่ายต้องตรงกับพาดหัว เมื่อค่าซื้อ ' + fr + '% เพดาน ' + m); }
   for (const [tp, want] of [['36.4', 34], ['39', 27]]) { const t = (await openTool(TP, 'position', '?tp=' + tp)).text('r-size'), z = G.sizing({ capital: 5e5, risk: 1, entry: 30, stop: 27, target: +tp, maxPct: 20, lot: 100, fee: 0.2 }), got = Number(/จึงเท่าทุน (\d+)/.exec(t)[1]); ok(got === want && got * z.reward >= 100 - got && (got - 1) * z.reward < 101 - got, 'จำนวนครั้งที่ต้องถูกอย่างน้อย ' + got + ' จาก ' + z.reward); }
+  { const all = TP.TOOLS.map((t) => TP.toolPage(t, 'a.js', {}).body).join(''); ok(!/กำไรแล้วเท่านั้น/.test(all) && !uiSrc.includes('มีเฉพาะ RMF') && /จะเริ่มนับทีหลังโดยไม่ตัดช่วงของตัวอื่น/.test(all), 'คำอธิบายต้องตรงกับที่เครื่องมือทำได้'); }
   // ── จบหน้าเครื่องมือกับลิงก์ ──
   // hist.js
   const H = await import('../src/hist.js'), mon = Date.UTC(2024, 0, 1) / 1000, off = 25200;
