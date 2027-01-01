@@ -115,6 +115,12 @@ function json(obj, { status = 200, cache = 'no-store' } = {}) {
   });
 }
 
+// Yahoo ตอบไม่ได้: จำที่ edge 60 วินาที ไม่ถามซ้ำทุกคนที่เปิดหน้า (เบราว์เซอร์ไม่เก็บ กดลองใหม่ได้)
+function down(ctx, key) {
+  const res = json({ error: 'upstream unavailable' }, { status: 503, cache: 'public, max-age=0, s-maxage=60' });
+  ctx.waitUntil(caches.default.put(key, res.clone())); return res;
+}
+
 // ตรวจ symbol: รูปแบบถูก + อยู่ในรายชื่อจริง (ถ้าโหลดรายชื่อได้)
 async function validSym(raw, env, url) {
   let sym;
@@ -304,7 +310,7 @@ export default {
     if (request.method === 'GET' && mOhlc) {
       const v = await validSym(mOhlc[1], env, url);
       if (v.err) return v.err;
-      const cur = url.searchParams.get('cur') === 'THB' ? 'THB' : 'USD';
+      const mk = (await knownSymbols(env, url)).get(v.sym), cur = (mk ? mk === 'TH' : url.searchParams.get('cur') === 'THB') ? 'THB' : 'USD'; // ตลาดจากรายชื่อของเรา · cur ใช้เฉพาะตอนอ่านรายชื่อไม่ได้
       const tf = url.searchParams.get('tf') === 'H' ? 'H' : 'D';
       const range = tf === 'H' ? 'range=1y&interval=1h' : 'range=3y&interval=1d';
 
@@ -330,7 +336,7 @@ export default {
         return res;
       } catch (e) {
         // Yahoo ล่ม → ไม่มีอะไรเสิร์ฟ (edge cache หมดแล้ว) → 503 ให้ client อยู่กับ SVG เดิม
-        return json({ error: 'upstream unavailable' }, { status: 503 });
+        return down(ctx, cacheKey);
       }
     }
 
@@ -361,7 +367,7 @@ export default {
         ctx.waitUntil(cache.put(cacheKey, res.clone()));
         return res;
       } catch (e) {
-        return json({ error: 'upstream unavailable' }, { status: 503 });
+        return down(ctx, cacheKey);
       }
     }
 

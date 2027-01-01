@@ -27,6 +27,9 @@ async function routes({ ok, eq }) {
     eq([(await call('GET', 'https://stock-ai.dotent.workers.dev/api/views')).st, (await call('GET', 'https://abc123-stock-ai.dotent.workers.dev/api/views')).st, (await call('GET', 'http://127.0.0.1:8787/api/views')).st], [404, 200, 200], 'API บนที่อยู่เดิมปิด');
     ok(/s-maxage=600/.test((await call('GET', '/api/views')).cc), 'ยอดรวมทุกหุ้นแคชที่ edge 10 นาที');
     { let reads = 0; const get = env.COUNTERS.get, m = globalThis.caches.default.match; env.COUNTERS.get = () => ({ all: async () => { reads++; return {}; } }); globalThis.caches.default.match = async () => undefined; for (let i = 0; i < 30; i++) await call('GET', '/api/views', { 'CF-Connecting-IP': '7.7.7.7' }); ok(reads === 0, 'ไม่มี edge cache ก็ไม่อ่านทั้งตารางซ้ำ'); env.COUNTERS.get = get; globalThis.caches.default.match = m; }
+    // กราฟ: ตลาดมาจากรายชื่อของเรา ไม่เชื่อ cur ของผู้ขอ · Yahoo ล่มจำไว้หนึ่งนาที
+    for (const q of ['THB', 'THB', 'USD']) ok((await call('GET', '/api/ohlc/AAPL?cur=' + q, { 'CF-Connecting-IP': '5.5.5.5' })).st === 503, 'กราฟล่ม ' + q); for (let i = 0; i < 3; i++) await call('GET', '/api/hist/PTT', { 'CF-Connecting-IP': '5.5.5.5' }); await call('GET', '/api/ohlc/PTT', { 'CF-Connecting-IP': '5.5.5.5' });
+    eq(yahoo.map((u) => /chart\/([^?]+)/.exec(u)[1]), ['AAPL', 'PTT.BK', 'PTT.BK'], 'ถามชื่อถูกตลาดและไม่ถามซ้ำตอนล่ม'); ok([...cache.keys()].filter((k) => /ohlc|hist/.test(k)).every((k) => /s-maxage=60\b/.test(cache.get(k).headers.get('cache-control'))), 'จำความล้มเหลวแค่ 60 วินาที');
     //NEXT
   } finally { globalThis.caches = oldC; globalThis.fetch = oldF; }
 }
