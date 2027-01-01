@@ -1,0 +1,103 @@
+# Every Sunday, after earnings-dates: refresh the 5-year statement tables (financials.json) of companies that have just reported, verify, then push main.
+# Display data only. tools/refresh-financials.js checks currency, unit and sign, never replaces a row with a worse one, and asks for at most 250 stocks.
+name: financials
+
+on:
+  schedule:
+    - cron: '37 8 * * 0' # Sunday 15:37 Bangkok; after earnings-dates (05:11 UTC) and the full funds run (05:23 UTC)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Fetch and verify only (no commit)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: financials
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      live: ${{ steps.publish.outputs.live }} # empty when nothing was pushed
+    env:
+      DRY_RUN: ${{ inputs.dry_run || false }}
+      DATA_ALARM: ${{ github.workspace }}/../data-alarm.txt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # The rows are kept outside the repo, so a moved main needs no second fetch.
+      - name: Fetch and check
+        env:
+          FIN_ISSUE: ${{ github.workspace }}/../financials-issue.md
+        run: node tools/refresh-financials.js --out "$RUNNER_TEMP/financials.json"
+
+      - name: Verify and publish
+        id: publish
+        run: |
+          FILE=financials.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch --no-tags origin main
+            base="$(git rev-parse FETCH_HEAD)"
+            git checkout --detach --force "$base"
+            node tools/refresh-financials.js --apply "$RUNNER_TEMP/financials.json"
+            changed="$(git status --porcelain)"
+            if [[ -z "$changed" ]]; then echo 'Nothing to publish.'; exit 0; fi
+            if [[ "$changed" != " M $FILE" ]]; then echo "::error::Unexpected changes: $changed"; exit 1; fi
+
+            npm run verify
+            git diff --stat
+            if [[ "$DRY_RUN" == 'true' ]]; then echo 'Dry run: not committing.'; exit 0; fi
+
+            git add "$FILE"
+            git commit -m "financials: update statements after results ($(TZ=Asia/Bangkok date +%F))"
+            if git push origin HEAD:main; then echo "live=$(node tools/data-status.js)" >> "$GITHUB_OUTPUT"; exit 0; fi
+            git fetch --no-tags origin main
+            if [[ "$(git rev-parse FETCH_HEAD)" == "$base" ]]; then
+              echo '::error::Push failed without a competing commit.'; exit 1
+            fi
+            echo "main moved; publishing again on the new head (attempt $attempt)."
+          done
+          echo '::error::main kept moving; financials not published.'
+          exit 1
+
+      - name: Update the list of refused rows
+        if: success() && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci-note.sh 'Statement data needs a check' "$GITHUB_WORKSPACE/../financials-issue.md"
+
+      # The good rows are already published. This only makes the run red, so the issue below opens.
+      - name: Fail when the source has a lasting gap
+        run: |
+          if [[ -s "$DATA_ALARM" ]]; then while read -r line; do echo "::error::$line"; done < "$DATA_ALARM"; exit 1; fi
+
+      - name: Open or close the failure issue
+        if: always() && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash tools/ci-issue.sh "${{ job.status == 'success' && 'ok' || 'fail' }}" financials
+
+  live:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.live != '' }}
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/live-check.yml
+    with:
+      expected: ${{ needs.update.outputs.live }}

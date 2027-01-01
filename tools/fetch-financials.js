@@ -7,6 +7,7 @@
  *       node tools/fetch-financials.js --missing       ดึงเฉพาะรายงานที่ยังไม่มีในไฟล์
  *       node tools/fetch-financials.js --older 90      ดึงใหม่เฉพาะแถวที่เก่ากว่า 90 วัน
  *
+ * งบใหม่หลังประกาศผลประกอบการ: tools/refresh-financials.js ทำให้ทุกสัปดาห์ (.github/workflows/update-financials.yml) พร้อมด่านตรวจหน่วย สกุลเงิน และเครื่องหมาย
  * build.js อ่านไฟล์นี้ไปทำตาราง "งบย้อนหลัง" และเติม ROE ในตารางเทียบ — ไม่แตะ reports/ และไม่ใช้คิดมูลค่าเหมาะสม
  * แหล่ง: StockAnalysis ผ่านตัวดึงเดียวกับ fetch-fundamentals.js · จังหวะช้า (2 ตัวพร้อมกัน) · เจอ 403/429 หยุดทั้งรอบทันที ไม่ลองซ้ำ
  */
@@ -41,6 +42,8 @@ function toRecord(inc, cash, ratios, date) {
 const load = () => (fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, 'utf8')) : {});
 // หนึ่งหุ้นต่อบรรทัด → diff อ่านง่ายและ merge ไม่ชน
 const dump = (o) => '{\n' + Object.keys(o).sort().map((k) => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',\n') + '\n}\n';
+// เขียนไฟล์ชั่วคราวแล้วเปลี่ยนชื่อ: หยุดกลางคันต้องไม่ทิ้งไฟล์ครึ่งเดียว
+const save = (o) => { fs.writeFileSync(FILE + '.tmp', dump(o)); fs.renameSync(FILE + '.tmp', FILE); };
 const refused = (e) => /HTTP (403|429)/.test(String(e && e.message));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -70,14 +73,14 @@ async function main(argv) {
         if (refused(e)) { stop = `${s}: ${e.message}`; break; }
         fail.push(`${s}: ${e.message}`);
       }
-      if (ok && ok % 25 === 0) { fs.writeFileSync(FILE, dump(cur)); console.log(`${i}/${todo.length}`); }
+      if (ok && ok % 25 === 0) { save(cur); console.log(`${i}/${todo.length}`); }
     }
   };
   await Promise.all([worker(), worker()]);
-  fs.writeFileSync(FILE, dump(cur));
+  save(cur);
   console.log(`✓ ${ok} ตัว · ไม่ได้ ${fail.length}`); fail.forEach((x) => console.log('  - ' + x));
   if (stop) { console.error('🛑 แหล่งปฏิเสธ หยุดแล้ว — ' + stop); return 2; }
   return 0;
 }
-module.exports = { toRecord, dump };
+module.exports = { toRecord, dump, load, save, refused, fetchOne };
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c)).catch((e) => { console.error(e); process.exit(1); });

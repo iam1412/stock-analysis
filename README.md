@@ -87,6 +87,9 @@ npm run queue -- ship --batch "AAPL"
 | [ราคาปิด](.github/workflows/update-prices.yml) | ทุกวัน 04:17 น. | อัปเดตราคา ตรวจครบชุด แล้วเผยแพร่ |
 | [วันประกาศงบ](.github/workflows/update-earnings-dates.yml) | อาทิตย์ 12:11 น. | อัปเดตวันประกาศงบครั้งถัดไป ใช้แสดงผลเท่านั้น |
 | [ประวัติปันผล](.github/workflows/update-dividends.yml) | เสาร์ 13:07 น. | อัปเดตปันผลรายปีของหน้าหุ้นปันผล ใช้แสดงผลเท่านั้น |
+| [งบย้อนหลัง](.github/workflows/update-financials.yml) | อาทิตย์ 15:37 น. | ดึงงบใหม่เฉพาะบริษัทที่เพิ่งประกาศผลประกอบการ มีด่านตรวจหน่วย สกุลเงิน และเครื่องหมาย |
+| [ตรวจดีล](.github/workflows/deals-check.yml) | ทุกวัน 08:47 น. | เตือนเมื่อดีลใน `deals.json` ถึงกำหนดหรือไม่ได้ตรวจเกิน 30 วัน |
+| [ตรวจเว็บจริง](.github/workflows/live-check.yml) | หลังทุกงานข้อมูลที่ push | รอไม่เกิน 20 นาทีให้เว็บจริงแสดงวันที่ข้อมูลใหม่ ไม่ขึ้นก็เปิด issue |
 | [แหล่งข้อมูลงบ](.github/workflows/fundamentals-canary.yml) | จันทร์ 09:00 น. | ตรวจว่ายังดึงงบได้ครบ |
 | [หุ้นที่หยุดซื้อขาย](.github/workflows/dead-ticker-canary.yml) | จันทร์ 09:23 น. | หาหุ้นที่ถูกเพิกถอนหรือเปลี่ยนชื่อ |
 
