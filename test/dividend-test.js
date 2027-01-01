@@ -35,6 +35,7 @@ const F = P.FLOOR; eq(['run', 'up', 'high', 'value', ''].map((g) => R.filter((x)
 const o = { amt: 100000, tax: P.TAX, last: 2026, mon: P.MON, bars: P.bars };
 ok(P.row(by.UP, o).includes('฿4,500') && P.row(by.LOW, o).includes('฿3,400'), 'เงินหลังภาษี ไทย 10% สหรัฐ 15%');
 ok(P.row(by.LOW, o).includes('ไม่มีข้อมูล') && P.row(by.CUT, o).includes('ลดปันผล') && P.row(by.UP, o).includes('20+ ปี'), 'ข้อมูลไม่มีต้องบอก และป้ายตรง');
+ok(P.row(by.UP, o).includes('class="dvf th"') && P.row(by.LOW, o).includes('class="dvf us"'), 'ธงตรงกับตลาด');
 const evil = by.UP.slice(); evil[1] = '<img src=x onerror=1>"'; ok(!P.row(evil, o).includes('<img') && P.row(evil, o).includes('&lt;img'), 'ชื่อบริษัทถูก escape');
 ok((P.bars([0, 1, 0, 2], 2026).match(/<rect/g) || []).length === 3 && /ปี 2568 ไม่จ่าย/.test(P.bars([0, 1, 0, 2], 2026)) && !/2566/.test(P.bars([0, 1, 0, 2], 2026)), 'แท่งรายปีมีคำอ่าน ก่อนปีแรกที่จ่ายเว้นว่าง');
 
