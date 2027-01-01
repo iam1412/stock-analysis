@@ -79,7 +79,7 @@ function applyDeal(src, d, sym) {
   h = must(h, /<div class="vcell"><div class="k">ส่วนต่างจากราคา<\/div><div class="v \{\{rd:mosClass\}\}">[^<]*<\/div><\/div>/,
     () => `<div class="vcell"><div class="k">ส่วนต่างจากราคา</div><div class="v">${HIDDEN}</div></div>`, 'ช่องสรุปส่วนต่าง', sym);
   h = must(h, /<div class="zone">[\s\S]*?<\/div>/,
-    () => `<div class="zone">\n        <b>กลยุทธ์:</b> ไม่ใช้จุดซื้อจาก MOS ระหว่างรอดีล ติดตาม${esc(d.follow || 'มติผู้ถือหุ้น การอนุมัติของหน่วยงานกำกับ และเงื่อนไขปิดดีล')}แทน\n      </div>`, 'กลยุทธ์', sym);
+    () => `<div class="zone">\n        <b>กลยุทธ์:</b> ไม่ใช้จุดซื้อจาก MOS ระหว่างรอดีล ติดตาม${esc(d.follow || 'มติผู้ถือหุ้น การอนุมัติของหน่วยงานกำกับ และเงื่อนไขปิดดีล').replace(/([0-9A-Za-z)])$/, '$1 ')}แทน\n      </div>`, 'กลยุทธ์', sym);
   h = h.replace(/\{\{rd:mos(20|30)\}\}<br><small>MOS \1%<\/small>/g, '');   // ขีด MOS ใต้แถบราคา
   return h.replace(/\{\{rd:mos(?:20|30)?\}\}/g, HIDDEN);                    // สำเนาใน prose
 }
@@ -94,4 +94,4 @@ function clearMeta(html, sym) {
 }
 const clearMetrics = (m) => (m ? { ...m, mos: null, upside: null } : m);
 
-module.exports = { loadDeals, asOf, thaiToday, thDate, validateDeals, applyDeal, clearMeta, clearMetrics };
+module.exports = { HIDDEN, loadDeals, asOf, thaiToday, thDate, validateDeals, applyDeal, clearMeta, clearMetrics };

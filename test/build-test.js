@@ -653,6 +653,11 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(/ธ\.ค\. 2025 รายได้ 800\.0 ล้านบาท เพิ่ม 100\.0% จากปีก่อน 3/.test(fl(fy([800, 400, 200]))) && /ขาดทุนสุทธิ 1\.0 ล้านบาท/.test(fl(fy([800, 400, 200], -1))) && fl(null) === '', 'finFacts: เลขเทียบปีก่อน ขาดทุน ไม่มีงบ');
   const combo = [1, 2, 3, 4, 5, 6].map((i) => mk('V' + i, 'V' + i + ' Co', { market: 'TH', mos: i === 1 ? 5 : 20 + i, dividendYield: 3 + i, roe: 20 })), cp = S.rankPages(combo);
   ok(cp.find((p) => p.slug === 'th-value-dividend').items.length === 5 && cp.find((p) => p.slug === 'th-value-high-roe').items[0].symbol === 'V6' && !cp.some((p) => p.slug.endsWith('growth')), 'rankPages: รายชื่อสองเงื่อนไขต้องผ่านทั้งคู่');
+  // R10: หน้าที่มีดีลค้างไม่เหลือเศษประโยคที่เคยบอกตัวเลข MOS
+  { const V0 = require('../tools/report-view.js'), H0 = require('../tools/deal-notice.js').HIDDEN, cut = (t) => V0.dropHidden(`<p>${t}</p>`).replace(/<\/?p>/g, ''), cell = `<div class="v">${H0}</div>`;
+    const T = [['เทียบ FV 30 (MOS ' + H0 + ') คือสูง', 'เทียบ FV 30 คือสูง'], ['FV 30 คิดเป็นส่วนเผื่อความปลอดภัย ' + H0 + ' — แต่', 'FV 30 — แต่'], ['ต่ำกว่า FV 3 หรือโซน MOS 20% ที่ ' + H0 + ' · ไว', 'ต่ำกว่า FV 3 · ไว'], ['FV 3 ให้ MOS ' + H0 + ' นักวิเคราะห์', 'FV 3 · นักวิเคราะห์'],
+      ['ดีล</b> MOS ' + H0 + ' เทียบ FV 3 จึงไม่ใช่', 'ดีล</b> ราคาเทียบ FV 3 จึงไม่ใช่'], ['ฐาน EPS โซนน่าสนใจ = ' + H0 + ' ต่ำกว่า ($55)', 'ฐาน EPS '], ['ก่อน • รูปใหม่ ' + H0 + ' ต่อ • หลัง', 'ก่อน • หลัง']];
+    ok(T.every(([a, b]) => cut(a) === b) && V0.dropHidden(cell) === cell, 'dropHidden: ตัดทั้งวลี คงช่องสรุป', JSON.stringify(T.map(([a]) => cut(a)))); }
   // R6: MOS เดียวกันได้สีเดียวกันทั้งกล่องบนสุด กล่อง MOS และเครื่องคิดเลข
   { const DVm = require('../tools/derived-values.js'), RVw = require('../tools/report-view.js'), calc = require('fs').readFileSync(require('path').join(__dirname, '../_template/engine.js'), 'utf8');
     ok([-40, -10, -9.9, -0.1, 0, 9.9, 10, 19.99, 20, 45].every((m) => RVw.verdictOf(m)[0] === DVm.mosBand(m)) && RVw.verdictOf(-5)[0] === 'ok' && RVw.verdictOf(-10)[0] === 'bad', 'verdictOf: สีเดียวกับ mosBand ทุกระดับ');
@@ -808,7 +813,7 @@ console.log('\n' + '─'.repeat(50));
   ok(/class="deal-notice"/.test(out) && /Acme &lt;Co&gt;/.test(out) && !/<Co>/.test(out), 'applyDeal: มีป้ายดีล + escape ข้อความ');
   ok(/id="pxIn"/.test(out) && /id="mosOut"/.test(out), 'applyDeal: คง element ที่ engine ต้องใช้ (ซ่อนไว้)');
   const alt = DN.applyDeal(src, { ...D, headline: 'มีคำเสนอซื้อ', follow: 'ผลคำเสนอซื้อ' }, 'X');
-  ok(/มีคำเสนอซื้อ/.test(alt) && /ติดตามผลคำเสนอซื้อแทน/.test(alt) && !/กำลังถูกซื้อกิจการ|กำลังซื้อกิจการ|มติผู้ถือหุ้น/.test(alt), 'applyDeal: headline/follow แทนข้อความมาตรฐานครบทุกจุด');
+  ok(/มีคำเสนอซื้อ/.test(alt) && /ติดตามผลคำเสนอซื้อแทน/.test(alt) && /2570 แทน/.test(DN.applyDeal(src, { ...D, follow: 'ผลหลัง 6 ม.ค. 2570' }, 'X')) && !/กำลังถูกซื้อกิจการ|กำลังซื้อกิจการ|มติผู้ถือหุ้น/.test(alt), 'applyDeal: headline/follow แทนข้อความมาตรฐานครบทุกจุด');
   ok(DN.validateDeals({ X: { ...D, chip: ' ' } }).length === 1, 'validateDeals: ช่องเสริมที่ว่าง = error');
   let threw = false; try { DN.applyDeal(src.replace('mos-verdict', 'renamed'), D, 'X'); } catch { threw = true; }
   ok(threw, 'applyDeal: template เปลี่ยนจนหาจุดไม่เจอ = throw ไม่ปล่อย MOS หลุด');

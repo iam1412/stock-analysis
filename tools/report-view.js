@@ -12,6 +12,7 @@ const QA = require('./report-qa.js');
 const RC = require('./report-cards.js');
 const AP = require('./analysis-price.js');
 const DV = require('./derived-values.js');
+const DN = require('./deal-notice.js');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
 const plain = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -267,10 +268,26 @@ const STYLE = `<style>${QA.CSS}${RC.CSS}
 .card .xtab{margin:12px 0;border-collapse:collapse;font-size:14.5px;line-height:1.5;font-variant-numeric:tabular-nums}.xtab th,.xtab td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}.xtab th{font-size:13px;font-weight:600;color:var(--muted);vertical-align:bottom}.xtab th:first-child,.xtab td:first-child{text-align:left;padding-left:0}.xnote{font-size:14px;line-height:1.7;color:var(--muted)}.scn li span:first-child{flex:none}
 @media(max-width:760px){.xtab th,.xtab td{padding:8px 6px}.xtab{font-size:14px}.xtab td:first-child{min-width:62px}.trail a{padding:10px 0}.tag{padding-top:8px;padding-bottom:8px}.fin{padding:16px 13px}.fin th,.fin td{padding:8px 5px;font-size:13.5px}.fin thead th{font-size:12px}}@media(max-width:480px){.fin th,.fin td{padding:8px 3px;font-size:13px}.fin thead th{font-size:12px;white-space:normal;vertical-align:bottom}}/* มือถือ: การ์ดข้อมูลสำคัญ 2 ใบต่อแถว หน้าสั้นลงเกือบหน้าจอละครึ่ง */@media(min-width:340px) and (max-width:480px){.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g4 .metric{padding:13px 13px}.g4 .metric .v{font-size:20px;letter-spacing:-.5px;overflow-wrap:anywhere}.g4 .metric .d{font-size:12.5px}}@media print{.more>*{display:block}#glb{display:none}}</style>`;
 
+// ── หน้าที่มีดีลค้าง: ตัดวลีที่เคยบอกตัวเลข MOS ออกทั้งวลี (deal-notice.js แทน token ด้วยคำว่า HIDDEN กลางประโยค) ──
+// เหลือไว้เฉพาะช่องสรุปที่ทั้งช่องคือคำนี้
+const H = DN.HIDDEN, MOS_WORD = '(?:ส่วนเผื่อความปลอดภัย|ส่วนเผื่อ|Margin of Safety|margin of safety|MOS)(?:\\s*\\d+%)?(?:ติดลบ)?';
+const DEAL_CUTS = [
+  [new RegExp(`\\s*\\([^()<>]*${H}[^()<>]*\\)`, 'g'), ''],                                            // (MOS …)
+  [new RegExp(`${MOS_WORD}\\s*${H}\\s*(?=เทียบ)`, 'g'), 'ราคา'],                                       // MOS … เทียบ FV
+  [new RegExp(`\\s*(?:⇒\\s*|(?:หรือ|และ)\\s*)?(?:โซน\\s*)?(?:คิดเป็น|ทำให้|ให้)?\\s*${MOS_WORD}\\s*(?:อยู่)?(?:ที่)?\\s*${H}(\\s*(?=[•·—⇒<])|)`, 'g'), (m, end) => (end === '' ? ' ·' : end)],
+  [new RegExp(`(?<=[>•·—⇒\\s])[^\\s<>•·—⇒=]+\\s*=\\s*${H}[^<•·—⇒]*`, 'g'), ''],                       // โซนน่าสนใจ = …
+  [new RegExp(`[^<>•·—⇒]*${H}[^<>•·—⇒]*[•·—⇒]?`, 'g'), ''],                                            // รูปอื่น: ทั้งประโยค
+];
+function dropHidden(html) {
+  const cell = `<div class="v">${H}</div>`;
+  return html.split(cell).map((s) => DEAL_CUTS.reduce((h, [re, to]) => (h.includes(H) ? h.replace(re, to) : h), s)).join(cell);
+}
+
 /** ctx = { r, zones, fin, category, money, more } — เรียกครั้งเดียวต่อหน้า (มี STYLE แล้ว = คืนเดิม) */
 function enhance(html, ctx) {
   const nav = html.indexOf('</nav>', html.indexOf('<nav id="secnav"')), hd = html.indexOf('</head>');
   if (html.includes('class="sumbox') || html.indexOf('<nav id="secnav"') < 0 || hd < 0 || !html.includes('<section id="sec1">')) return html;
+  if (ctx.r.deal) html = dropHidden(html);
   const box = summaryBox(html, ctx), fin = finTable(ctx.fin, { symbol: ctx.r.symbol, category: ctx.category });
   html = html.slice(0, nav + 6) + (box ? '\n' + box : '') + html.slice(nav + 6);
   if (fin) { const e = html.indexOf('</section>', html.indexOf('<section id="sec1">')); html = html.slice(0, e) + fin + '\n  ' + html.slice(e); }
@@ -280,4 +297,4 @@ function enhance(html, ctx) {
   return bi < 0 ? html : html.slice(0, bi) + TIP_JS + RC.JS + '\n' + html.slice(bi);
 }
 
-module.exports = { finFacts, enhance, splitPoints, noteHtml, finTable, verdictOf, summaryBox, contradicts, glossary, thaiLabels, brief, LABELS, TERMS, thDate };
+module.exports = { finFacts, enhance, splitPoints, noteHtml, finTable, verdictOf, dropHidden, summaryBox, contradicts, glossary, thaiLabels, brief, LABELS, TERMS, thDate };
