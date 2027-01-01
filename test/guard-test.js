@@ -41,7 +41,6 @@ async function routes({ ok, eq }) {
     file({ TH: '2026-12-30', US: '2026-12-31' }); eq(await run('2027-01-04T07:30'), [], 'ราคาตรงกำหนด = เงียบ'); eq(await run('2027-01-05T07:30'), [{ event: 'price-data-late', ok: false, data: { TH: '2026-12-30', US: '2026-12-31' }, expected: { TH: '2027-01-04', US: '2027-01-04' }, late: ['TH', 'US'] }], 'งานราคาไม่มา = เขียน log'); file({ TH: '2027-01-04', US: '2026-12-31' }); eq((await run('2027-01-05T07:30'))[0].late, ['US'], 'บอกตลาดที่ช้า');
     ok(/calendar/.test((await run('2031-01-07T07:30'))[0].error), 'ไม่มีปฏิทินของปีนั้น = บอก ไม่เงียบ'); const hc = await call('GET', '/api/health'); ok(hc.st === 200 && hc.data.TH === '2027-01-04' && typeof hc.ok === 'boolean' && Object.keys(hc).every((k) => ['st', 'cc', 'ok', 'data', 'expected', 'late'].includes(k)), 'หน้าสถานะมีแค่วันที่'); ok((await call('POST', '/api/health')).st === 405, 'อ่านอย่างเดียว');
     delete files['/data/my.json']; ok((await run('2027-01-05T07:30'))[0].error === 'my.json 404', 'ไฟล์หาย = บอก'); ok(/crons = \["30 7 \* \* \*"\]/.test(fs.readFileSync(path.join(__dirname, '../wrangler.toml'), 'utf8')) && /cron: '17 21 \* \* \*'/.test(fs.readFileSync(path.join(__dirname, '../.github/workflows/update-prices.yml'), 'utf8')), 'เวลาเฝ้าตรงกับเวลางานราคา');
-    //NEXT
   } finally { globalThis.caches = oldC; globalThis.fetch = oldF; }
 }
 module.exports = { sql, ID, run: async ({ ok, eq }) => {
