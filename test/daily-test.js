@@ -193,6 +193,13 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
       eq(o.P.merge({ A: { u: 5, lo: 9 } }, { A: { u: 5, lo: 9, q: 1 } }).A.q, 1, 'เวลาเท่ากันเก็บอันที่ข้อมูลครบกว่า'); eq(o.P.merge({ A: { u: 5, lo: 9, q: 1 } }, { A: { u: 5, lo: 9 } }).A.q, 1, 'สลับข้างได้ผลเดิม');
       const md = DP.myData([{ s: 'B', n: '', mk: 'US' }, { s: 'A', n: '', mk: 'US' }], {}, (s) => (s === 'A' ? 'ชิป' : null)); eq([md.c, md.g], [['ชิป'], { A: 0 }], 'กลุ่มธุรกิจของหุ้น');
       for (const x of require('../tools/port-page.js').page().body.matchAll(/<script>([\s\S]*?)<\/script>/g)) new vm.Script(x[1]); }
+    { // หน้าต่างกรอก: ลากจากในช่องไปปล่อยข้างนอกไม่ปิด · กรอกค้างอยู่ถามก่อนปิด
+      const w = device(1), on = {}, f = { elements: [{ type: 'text', defaultValue: '5', value: '5' }, { type: 'button' }, { type: 'radio', checked: true, defaultChecked: true }, { type: 'select-one', options: [{ selected: true }, { selected: false }] }], addEventListener() {} }; let open = true, asks = 0, say = false;
+      const g = { setAttribute() {}, querySelector: () => f, addEventListener: (k, fn) => { on[k] = fn; }, showModal() {}, remove: () => { open = false; } }, el = { getAttribute: () => null };
+      w.document = { getElementById: () => 1, createElement: () => g, body: { appendChild() {} } }; w.confirm = () => { asks++; return say; }; w.window.confirm = w.confirm; w.P.box('x', '');
+      on.pointerdown({ target: el }); on.click({ target: g }); ok(open, 'ลากออกนอกกล่องไม่ปิด');
+      f.elements[0].value = '50'; on.pointerdown({ target: g }); on.click({ target: g }); ok(open && asks === 1, 'กรอกค้างอยู่ถามก่อนปิด'); let stop = 0; on.cancel({ target: g, preventDefault() { stop = 1; } }); ok(stop && asks === 2, 'Esc ก็ถามก่อน');
+      f.elements[0].value = '5'; on.pointerdown({ target: g }); on.click({ target: g }); ok(!open && asks === 2, 'ไม่ได้แก้อะไร กดข้างนอกปิดเลย'); }
     // ตั้งแต่ครั้งก่อน
     const H = 36e5, T = Date.now(), row = (px, fv, mos) => ({ PTT: ['PTT', 'ปตท', 'TH', px, 0, fv, mos] }); a.P.set('PTT', { lo: 30 });
     ok(a.P.since(row(40, 35, -14), T) === null && a.P.since(row(40, 35, -14), T + H) === null, 'ครั้งแรกไม่มีอะไรเทียบ');

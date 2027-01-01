@@ -165,6 +165,8 @@ var GMPlus = function (GM) {
     '.gx .gc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.gx .gc label{position:relative}.gx .gc input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.gx .gc span{display:flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:99px;box-shadow:inset 0 0 0 1px #c3ccd9;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.gx .gc input:checked+span{background:#1557b0;color:#fff;box-shadow:none}.gx .gc input:focus-visible+span,.gx button:focus-visible{outline:3px solid #1557b0;outline-offset:2px}' +
     '.gx .gn{display:flex;gap:8px;margin-top:8px}.gx .gn input{flex:1;margin:0!important;min-width:0}.gx button{min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:#eef3fb;font:inherit;font-weight:600;color:#1557b0;cursor:pointer}.gx .gb{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.gx .gb .go{background:#1557b0;color:#fff}.gx .gb .gd{margin-left:auto;background:none;color:#b3261e}.gx .ge{min-height:0;color:#b3261e;font-weight:600}.gx .ge:empty,.gx .gq:empty{display:none}.gx .gs{display:flex;align-items:center;gap:12px;min-height:44px;margin-top:12px;padding:10px 14px;border-radius:14px;background:#f1f5fc;cursor:pointer}.gx .gs b,.gx .gs small{display:block}.gx .gs b{font-size:15px}.gx .gs small{font-size:13.5px;color:#4b5a70}.gx .gs input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:48px;height:28px;margin:0;border-radius:99px;background:#8a94a3;cursor:pointer}.gx .gs input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}.gx .gs input:checked{background:#1557b0}.gx .gs input:checked::after{transform:translateX(20px)}.gx .gs input:focus-visible{outline:3px solid #1557b0;outline-offset:2px}.gx button:disabled{opacity:.6;cursor:default}';
   // เปิดหน้าต่าง: คืน { g, f: ฟอร์ม, bad(ข้อความ), shut(), done(สถานะ, cb) } · ปุ่ม data-g=no และกดนอกกล่อง = ปิด
+  // กดนอกกล่องหรือ Esc ตอนกรอกค้างอยู่ = ถามก่อน · ลากจากในช่องไปปล่อยข้างนอก = ไม่ปิด · w.kept = เก็บลงเครื่องแล้ว
+  var dirty = function (f) { return [].some.call(f.elements, function (e) { return /^(radio|checkbox)$/.test(e.type) ? e.checked !== e.defaultChecked : e.options ? [].some.call(e.options, function (o, i) { return o.selected !== ([].some.call(e.options, function (x) { return x.defaultSelected; }) ? o.defaultSelected : i === 0); }) : e.defaultValue != null && e.value !== e.defaultValue; }); };
   var MS = { xfull: 'ข้อมูลรวมกันเกินที่เก็บได้ ลบโน้ตหรือรายการซื้อขายเก่าบางส่วนก่อน', blocked: 'เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล ลองปิดโหมดส่วนตัว', full: 'เก็บหุ้นได้ไม่เกิน 200 ตัว ลบบางตัวก่อน' };
   function box(title, inner) {
     if (!document.getElementById('gxcss')) { var c = document.createElement('style'); c.id = 'gxcss'; c.textContent = CSS; document.head.appendChild(c); }
@@ -172,7 +174,10 @@ var GMPlus = function (GM) {
     g.innerHTML = '<form novalidate><h2 id="gxh">' + esc(title) + '</h2>' + inner + '</form>'; document.body.appendChild(g);
     w.f = g.querySelector('form'); w.bad = function (t) { g.querySelector('.ge').textContent = t; }; w.shut = function () { if (g.close && g.open) g.close(); else g.remove(); };
     w.done = function (r, cb) { if (r !== 'ok') return w.bad(MS[r] || MS.blocked); w.shut(); if (cb) cb(r); };
-    g.addEventListener('click', function (ev) { if (ev.target === g || (ev.target.getAttribute && ev.target.getAttribute('data-g') === 'no')) w.shut(); });
+    var from, sure = function () { return w.kept || !dirty(w.f) || window.confirm('ยังไม่ได้บันทึก ปิดหน้าต่างนี้ใช่ไหม'); };
+    w.f.addEventListener('input', function () { w.kept = 0; }); g.addEventListener('pointerdown', function (ev) { from = ev.target; });
+    g.addEventListener('click', function (ev) { var t = ev.target; if (t === g ? from === g && sure() : t.getAttribute && t.getAttribute('data-g') === 'no') w.shut(); });
+    g.addEventListener('cancel', function (ev) { if (ev.target === g && !sure()) ev.preventDefault(); });
     g.addEventListener('close', function () { g.remove(); }); if (g.showModal) g.showModal(); else g.setAttribute('open', '');
     return w;
   }
@@ -191,11 +196,11 @@ var GMPlus = function (GM) {
     // ราคาเก็บลงเครื่องแล้ว ค่อยบอกเซิร์ฟเวอร์ · เปิดแจ้งเตือนไม่ได้ = หน้าต่างยังอยู่พร้อมเหตุผล
     var done = function (r, on) {
       if (r !== 'ok' || !N || (!on && !N.on(s))) return w.done(r, cb); var go = f.querySelector('.go'); go.disabled = true; bad(''); tip('กำลังบันทึกการแจ้งเตือน');
-      N.set(s, on, function (x) { if (x === 'ok') return w.done(r, cb); go.disabled = false; al.checked = N.on(s); tip(''); bad('บันทึกราคาแล้ว แต่' + (on ? 'เปิด' : 'ปิด') + 'แจ้งเตือนไม่สำเร็จ ' + (N.MSG[x] || N.MSG.net)); if (cb) cb(r); });
+      N.set(s, on, function (x) { if (x === 'ok') return w.done(r, cb); go.disabled = false; w.kept = 1; al.checked = N.on(s); tip(''); bad('บันทึกราคาแล้ว แต่' + (on ? 'เปิด' : 'ปิด') + 'แจ้งเตือนไม่สำเร็จ ' + (N.MSG[x] || N.MSG.net)); if (cb) cb(r); });
     };
     if (!N) al.parentNode.hidden = true;
     al.addEventListener('change', function () { tip(''); if (al.checked) N.ask(function (x) { if (x !== 'ok') { al.checked = false; tip(N.MSG[x] || N.MSG.no); } }); });
-    function addList() { var i = f.elements.nl, x = txt(i.value, LNAME), box = g.querySelector('.gc'); if (!x) return; var all = [].slice.call(box.querySelectorAll('input')), same = all.filter(function (b) { return b.value === x; })[0]; if (same) same.checked = true; else { if (all.length >= LISTS) return bad('มีชุดได้ไม่เกิน ' + LISTS + ' ชุด'); box.insertAdjacentHTML('beforeend', chip(x, true)); } i.value = ''; bad(''); return true; }
+    function addList() { var i = f.elements.nl, x = txt(i.value, LNAME), box = g.querySelector('.gc'); if (!x) return; var all = [].slice.call(box.querySelectorAll('input')), same = all.filter(function (b) { return b.value === x; })[0]; if (same) same.checked = true; else { if (all.length >= LISTS) return bad('มีชุดได้ไม่เกิน ' + LISTS + ' ชุด'); box.insertAdjacentHTML('beforeend', chip(x)); box.lastChild.firstChild.checked = true; } i.value = ''; bad(''); return true; }
     g.addEventListener('click', function (ev) { var k = ev.target.getAttribute && ev.target.getAttribute('data-g'); if (k === 'add') { addList(); f.elements.nl.focus(); } if (k === 'del' && window.confirm('ล้างราคาที่รอ โน้ต และชุดของ ' + s + ' ใช่ไหม หุ้นยังอยู่ในรายการ')) done(set(s, null), false); });
     f.elements.nl.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); addList(); } });
     f.addEventListener('submit', function (ev) {
