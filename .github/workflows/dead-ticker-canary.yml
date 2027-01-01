@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   canary:
+    if: github.ref == 'refs/heads/main' # a manual run on another branch must not push that branch's files to main
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
