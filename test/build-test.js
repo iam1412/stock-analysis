@@ -638,6 +638,13 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(/ธ\.ค\. 2025 รายได้ 800\.0 ล้านบาท เพิ่ม 100\.0% จากปีก่อน 3/.test(fl(fy([800, 400, 200]))) && /ขาดทุนสุทธิ 1\.0 ล้านบาท/.test(fl(fy([800, 400, 200], -1))) && fl(null) === '', 'finFacts: เลขเทียบปีก่อน ขาดทุน ไม่มีงบ');
   const combo = [1, 2, 3, 4, 5, 6].map((i) => mk('V' + i, 'V' + i + ' Co', { market: 'TH', mos: i === 1 ? 5 : 20 + i, dividendYield: 3 + i, roe: 20 })), cp = S.rankPages(combo);
   ok(cp.find((p) => p.slug === 'th-value-dividend').items.length === 5 && cp.find((p) => p.slug === 'th-value-high-roe').items[0].symbol === 'V6' && !cp.some((p) => p.slug.endsWith('growth')), 'rankPages: รายชื่อสองเงื่อนไขต้องผ่านทั้งคู่');
+  // ROE: ค่าจริงทุกแหล่ง ตัดสินทุนต่ำจากขนาดทุน (HPQ) ไม่ใช่เพดาน ±100% (NVDA)
+  const nv = S.finMarks({ ttm: { rev: 300e9, ni: 187e9, roe: 117.4 } }), hp = S.finMarks({ ttm: { rev: 57e9, ni: 2.5e9, roe: 2679.6 } });
+  ok(nv.roeFin === 117.4 && !nv.roeThin && hp.roeFin === 2679.6 && hp.roeThin && S.finMarks({ fy: [{ rev: 0, ni: 2, roe: 120 }] }).roeThin && S.finMarks(undefined).roeFin === null && !S.finMarks({ ttm: { rev: 1000, ni: 4, roe: 20 } }).roeThin, 'finMarks: ROE จริงทุกค่า กำกับเฉพาะทุนต่ำมาก');
+  const pt = S.peerTable({ ...rs[1], ...nv }, [{ ...rs[2], metrics: { ...rs[2].metrics, roe: 2679.6 }, ...hp }, { ...rs[3], roeFin: 12 }]);
+  ok(/117\.4%<\/td>/.test(pt) && /2679\.6%<small>ทุนต่ำมาก<\/small>/.test(pt), 'peerTable: ใช้กติกาเดียวกันทั้ง ROE ของรายงานและ ROE จากงบ');
+  { const many = [1, 2, 3, 4, 5, 6, 7].map((i) => mk('R' + i, 'R' + i, { market: 'US', roe: i === 7 ? 2679 : i * 10 })); many[6].roeThin = true;
+    ok(S.rankPages(many).find((p) => p.key === 'high-roe').items.map((r) => r.symbol).join() === 'R6,R5,R4,R3,R2,R1', 'rankPages: ROE สูงไม่นำด้วยบริษัทที่ทุนเกือบหมด'); }
   const th = { label: 'ธีม', href: '/tag/x', members: rs };
   ok(/สูงกว่าค่ากลาง.*ที่ 4 เท่า \(5 ตัว/.test(S.peerLine(a, th)) && S.peerLine(rs[1], { ...th, members: rs.slice(0, 4) }) === '', 'peerLine: ไม่นับตัวเอง/ตัวขาดทุน น้อยกว่า 3 ตัวไม่สรุป');
   const rel = b.injectRelatedStocks('<html><head></head><body><footer>x</footer></body></html>', [{ ...rs[1], tags: ['x'] }, { ...rs[2], tags: [] }], { href: '/all/th', label: 'ไทย' }, { self: { ...a, tags: ['x'] }, theme: th });
@@ -890,6 +897,8 @@ console.log('\n' + '─'.repeat(50));
     {quote:{...base.quote,currency:'USD'}},{quote:{...base.quote,price:120}},
     ...[{mos:9.99},{roe:9.99},{pe:0},{pe:-2},{roe:null},{mos:NaN}].map(m=>({metrics:{...base.metrics,...m}}))];
   ok(!run(invalid.map(x=>({...base,...x}))).length,'theme picks: exclude stale, missing, inconsistent or ineligible data');
+  const fromFin = {...base,symbol:'N',roeFin:117.4,metrics:{...base.metrics,roe:null}};
+  ok(run([fromFin]).length === 1 && /ROE 117\.4% · P\/E/.test(F.section([fromFin],'2026-12-31',String)) && !run([{...fromFin,roeFin:5}]).length, 'theme picks: รายงานไม่ระบุ ROE ใช้ค่าจากงบเหมือนตารางเทียบ');
   const better = {...base,symbol:'X',metrics:{...base.metrics,mos:15},quote:{...base.quote,price:85}};
   ok(run([base,better])[0] === better, 'theme picks: high MOS first');
   const groups = F.collections(new Set(F.groups.flatMap(g=>g.keys)),()=>['T'],()=>base);

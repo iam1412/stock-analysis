@@ -807,10 +807,9 @@ if (fs.existsSync(REPORTS_DIR)) {
     const deal = DEALS[symbol];
     if (deal) rec.metrics = DN.clearMetrics(rec.metrics);
     rec.analysisDate = analysisDate || null;   // in-memory — กล่องสรุปบนหน้ารายงาน
-    // รายงานไม่ได้ระบุ ROE → ตารางเทียบใช้ ROE 12 เดือนจากงบ (ไม่แตะ metrics: การ์ดต้องตรง stock-meta · ค่าเกิน ±100% มักมาจากทุนใกล้ศูนย์ ⇒ ไม่ใช้)
-    const fin = FINANCIALS[symbol], fRoe = fin ? (fin.ttm || fin.fy[0]).roe : null;
+    const fin = FINANCIALS[symbol];
     rec.priceDate = priceDate || null;   // in-memory — หน้าวันนี้มีอะไรเปลี่ยน
-    rec.roeFin = typeof fRoe === 'number' && Math.abs(fRoe) <= 100 ? fRoe : null;
+    Object.assign(rec, SP.finMarks(fin));   // รายงานไม่ได้ระบุ ROE → ตารางเทียบและอันดับใช้ ROE จากงบ (ไม่แตะ metrics: การ์ดต้องตรง stock-meta)
     rec.growth = SP.growthOf(fin); // in-memory — หน้าจัดอันดับรายได้โต
     rec.val = val || null;   // in-memory — หน้าวิธีประเมินมูลค่านับวิธีและหยิบตัวอย่างจากค่าที่รายงานคิดไว้
     rec.deal = !!deal;   // in-memory เท่านั้น (เหมือน accent) — ใช้ทำ title/description และคัดออกจากหน้าจัดอันดับ
