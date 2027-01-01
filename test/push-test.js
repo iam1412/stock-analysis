@@ -49,6 +49,17 @@ module.exports = async ({ ok, eq, mem, L }) => {
     const msg = JSON.parse(Buffer.from(x.slice(0, -1)).toString()); ok(/2 ตัว/.test(msg.notification.title) && /PTT ลงถึง ฿30.00/.test(msg.notification.body) && /NVDA ขึ้นถึง \$200.00/.test(msg.notification.body), 'เปิดอ่านข้อความได้'); }
   t += day; await S.alarm(data({ PTT: 28, NVDA: 205 }), jwk, opt); ok(sent.length === 2 && st.m.alarm === W.nextRun(t), 'วันถัดไปไม่ส่งซ้ำ');
   await api('PUT', good); t += day; await S.alarm(data({ PTT: 28, NVDA: 205 }), jwk, opt); ok(sent.length === 2, 'ส่งรายการเดิมซ้ำไม่ทำให้เตือนใหม่'); await api('PUT', { ...good, w: [['PTT', 28.5, 0]] }); await S.alarm(data({ PTT: 28 }), jwk, opt); ok(sent.length === 3, 'เปลี่ยนราคาที่รอแล้วเตือนตามราคาใหม่');
+  // ราคาขึ้นเว็บสาย: ตรวจทุกชั่วโมง 08:00-13:00 น. ไทย ราคาเท่าเดิมไม่อ่านทุกเครื่อง ไม่ส่งซ้ำ ส่งไม่ผ่านลองใหม่ชั่วโมงหน้า
+  eq([0, 1, 1.5, 5.9, 6, 12].map((h) => new Date(W.nextRun(Date.UTC(2027, 0, 5, 0) + h * 36e5)).toISOString().slice(8, 13)), ['05T01', '05T02', '05T02', '05T06', '06T01', '06T01'], 'รอบตรวจ');
+  { let u = Date.UTC(2027, 0, 5, 1), scans = 0, got = [], st2 = 201; const s2 = store(), list = s2.list, Q = new W.PushStore(s2, () => u), o2 = { fetch: async (x) => { got.push(x); return { status: st2 }; } }, run = (o) => Q.alarm(data(o), jwk, o2);
+    s2.list = async (x) => { scans++; return list(x); }; await Q.put({ e: E(1), p, a }, [['PTT', 40, 0]]); await run({ PTT: 45 }); eq([got.length, s2.m.alarm], [0, Date.UTC(2027, 0, 5, 2)], 'ราคาใหม่ยังไม่ขึ้นเว็บ: ตรวจอีกในหนึ่งชั่วโมง');
+    u += 36e5; await run({ PTT: 45 }); ok(scans === 1 && s2.m.alarm === u + 36e5, 'ราคาเท่าเดิม = ไม่อ่านทุกเครื่องซ้ำ'); u += 36e5; await run({ PTT: 39 }); ok(got.length === 1 && scans === 2, 'ราคาขึ้นเว็บสาย เตือนในเช้าเดียวกัน');
+    u += 36e5; await run({ PTT: 39 }); u += 36e5; await run({ PTT: 38 }); ok(got.length === 1, 'ชั่วโมงต่อมาไม่ส่งซ้ำ');
+    await Q.put({ e: E(1), p, a }, [['PTT', 38.5, 0]]); u += 36e5; st2 = 500; await run({ PTT: 38 }); u += 19 * 36e5; st2 = 201; await run({ PTT: 38 }); eq([got.length, s2.m.alarm], [3, u + 36e5], 'ราคาที่รอเปลี่ยน หรือส่งไม่ผ่าน = ตรวจใหม่แม้ราคาเท่าเดิม');
+    u += 36e5; await run({ PTT: 38 }); ok(got.length === 3 && !s2.m.get('push').redo, 'สำเร็จแล้วหยุด');
+    // ล้มหลังส่งสำเร็จ แล้วเริ่มรอบใหม่
+    const put = s2.put; let sentOnce = 0; s2.put = async (k, v) => { if (sentOnce && k === 'push') { sentOnce = 0; throw new Error('crash'); } return put(k, v); }; await Q.put({ e: E(1), p, a }, [['PTT', 37, 0]]); const o3 = { fetch: async (x) => { got.push(x); sentOnce = 1; return { status: 201 }; } };
+    await Q.alarm(data({ PTT: 36 }), jwk, o3).catch(() => {}); u += 36e5; await Q.alarm(data({ PTT: 36 }), jwk, o2); ok(got.length === 4, 'ล้มหลังส่งแล้ว เริ่มใหม่ไม่ส่งซ้ำ'); }
   // ทดสอบส่ง
   eq([await S.test(E(1), jwk, opt), (await api('POST', { e: E(9) })).status], ['ok', 404], 'ลองส่ง'); for (let i = 0; i < 4; i++) await S.test(E(1), jwk, opt); ok((await api('POST', { e: E(1) })).status === 429, 'ลองส่งจำกัดต่อวัน');
   // หลายเครื่อง: แบ่งรอบ ครบทุกเครื่อง เครื่องที่เลิกรับถูกลบ

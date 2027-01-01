@@ -11,7 +11,7 @@ export const MAX_TEST = 5;                    // ข้อความทดส�
 export const BATCH = 20;                      // เครื่องต่อหนึ่งรอบ alarm · แผน Free ยิงออกได้ 50 ครั้งต่อรอบ
 export const KEEP_MS = 365 * 86400000;        // เครื่องที่ไม่ได้เปิดหน้าหุ้นของฉันเกินนี้ → ลบเอง
 const DAY = 86400000, HOUR = 3600000;
-const SEND_AT = 1 * HOUR;                     // 01:00 UTC = 08:00 น. ไทย หลังราคาปิดของทั้งสองตลาดขึ้นเว็บแล้ว (งานราคา 21:17 UTC)
+const FIRST = 1, LAST = 6;                    // ตรวจทุกชั่วโมง 01:00-06:00 UTC = 08:00-13:00 น. ไทย เพราะงานราคาขึ้นเว็บไม่ตรงเวลาทุกวัน (ส่วนใหญ่ 08:00-11:00 น.)
 const ORIGIN = 'https://gaohoon.com';
 const SYM = /^[A-Z0-9.\-]{1,10}$/;
 const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -24,7 +24,9 @@ export const unb = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g
 const cat = (...xs) => { const r = new Uint8Array(xs.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of xs) { r.set(x, i); i += x.length; } return r; };
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 export const devId = async (e) => hex(await crypto.subtle.digest('SHA-256', enc('push:' + e)));
-export const nextRun = (now) => { const t = Math.floor(now / DAY) * DAY + SEND_AT; return t > now ? t : t + DAY; };
+export const nextRun = (now) => { const d = now - (now % DAY), h = Math.max(FIRST, Math.floor((now - d) / HOUR) + 1); return h <= LAST ? d + h * HOUR : d + DAY + FIRST * HOUR; };
+// ลายนิ้วมือของราคาที่ใช้เทียบ: เหมือนรอบก่อน = ไม่ต้องอ่านทุกเครื่องซ้ำ
+export const sign = (data) => { const t = JSON.stringify([data.d, data.q, data.s.map((r) => [r[0], r[3]])]); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + t.length.toString(36); };
 // กุญแจสาธารณะแบบที่ pushManager.subscribe ใช้ (จุดบนเส้นโค้งแบบไม่ย่อ 65 ไบต์)
 export const publicKey = (jwk) => b64u(cat(new Uint8Array([4]), unb(jwk.x), unb(jwk.y)));
 
@@ -81,7 +83,7 @@ export async function send(d, msg, jwk, { now = Date.now(), fetch: f = fetch, au
   } catch { return 'fail'; }
 }
 
-// ── ที่เก็บ: object เดียวชื่อ 'push' · แถว 'push' = { n: จำนวนเครื่อง, day, add: เครื่องใหม่วันนี้, cur: ส่งถึงแถวไหน } และ 'd:<id>' ต่อเครื่อง ──
+// ── ที่เก็บ: object เดียวชื่อ 'push' · แถว 'push' = { n: จำนวนเครื่อง, day, add: เครื่องใหม่วันนี้, cur: ส่งถึงแถวไหน, run/v: ลายนิ้วมือราคาของรอบที่กำลังทำ/ทำจบแล้ว, on: วันที่ตรวจครบล่าสุด, redo: มีราคาที่รอใหม่หรือส่งไม่ผ่าน } และ 'd:<id>' ต่อเครื่อง ──
 // เข้าคิวทีละงาน เพราะช่วงรอส่งข้อความ คำขออื่นแทรกได้
 export class PushStore {
   constructor(storage, now = Date.now) { this.st = storage; this.now = now; this.line = Promise.resolve(); }
@@ -95,7 +97,9 @@ export class PushStore {
     const keep = old ? old.w : {}, nw = {};
     for (const [s, lo, hi] of w) { const o = keep[s]; nw[s] = o && o[0] === lo && o[1] === hi ? o : [lo, hi, 0, o ? o[3] : 0]; }
     await this.st.put('d:' + id, { e: d.e, p: d.p, a: d.a, w: nw, at: this.now(), ...(old && old.t ? { t: old.t } : {}) });
-    if (!old) { await this.st.put('push', m); if (m.n === 1) await this.st.setAlarm(nextRun(this.now())); }
+    const redo = !m.redo && (!old || JSON.stringify(nw) !== JSON.stringify(keep)); if (redo) m.redo = 1;   // ราคาที่รอเปลี่ยน = ชั่วโมงหน้าตรวจ แม้ราคาหุ้นเท่าเดิม
+    if (!old || redo) await this.st.put('push', m);
+    if (!old) { if (m.n === 1) await this.st.setAlarm(nextRun(this.now())); }
     return 'ok';
   }); }
   drop(e) { return this._q(async () => { const m = await this._meta(), n = m.n; await this._drop(m, await devId(e)); if (m.n !== n) await this._end(m); }); }
@@ -106,21 +110,29 @@ export class PushStore {
     const today = Math.floor(this.now() / DAY), t = d.t && d.t[0] === today ? d.t[1] : 0; if (t >= MAX_TEST) return 'busy';
     d.t = [today, t + 1]; await this.st.put('d:' + id, d); return send(d, testMessage(), jwk, { now: this.now(), ...opt });
   }); }
-  // รอบเช้า: ทีละ BATCH เครื่อง ไม่หมดก็ตั้งรอบถัดไปทันที · rows() → ข้อมูลของ /data/my.json · คืน false = object นี้ไม่ใช่ที่เก็บแจ้งเตือน
+  // ทุกชั่วโมงช่วงเช้า: ราคาเหมือนรอบก่อน = จบทันที (แต่ละวันอ่านครบอย่างน้อยหนึ่งรอบ เพื่อลบเครื่องที่หมดอายุ) · ทีละ BATCH เครื่อง ไม่หมดก็ตั้งรอบถัดไปทันที · rows() → ข้อมูลของ /data/my.json · คืน false = object นี้ไม่ใช่ที่เก็บแจ้งเตือน
   async alarm(rows, jwk, opt) {
     if (!(await this.st.get('push'))) return false;
     return this._q(async () => {
       const m = await this._meta(), now = this.now();
       await this.st.setAlarm(now + HOUR);     // ล้มกลางทาง = ลองใหม่ในหนึ่งชั่วโมง
-      const data = await rows(), px = new Map(data.s.map((r) => [r[0], [r[2], r[3]]])), auth = new Map();
+      const data = await rows(), today = Math.floor(now / DAY), v = sign(data);
+      if (!m.cur) {
+        if (m.v === v && m.on === today && !m.redo) { await this.st.setAlarm(nextRun(now)); return true; }
+        m.run = v; m.redo = 0;
+      }
+      const px = new Map(data.s.map((r) => [r[0], [r[2], r[3]]])), auth = new Map();
       const part = [...(await this.st.list({ prefix: 'd:', limit: BATCH, ...(m.cur ? { startAfter: m.cur } : {}) })).entries()];
       await Promise.all(part.map(async ([k, d]) => {
         if (now - d.at > KEEP_MS) return this._drop(m, k.slice(2));
-        const r = judge(d.w, px), st = r.hits.length ? await send(d, message(r.hits, data.d || {}), jwk, { now, auth, ...opt }) : 'ok';
+        const r = judge(d.w, px), save = () => this.st.put(k, { ...d, w: r.w });
+        if (!r.hits.length) { if (JSON.stringify(r.w) !== JSON.stringify(d.w)) await save(); return; }
+        await save();                         // จดก่อนส่ง: ล้มกลางทางแล้วเริ่มใหม่ต้องไม่ส่งซ้ำ
+        const st = await send(d, message(r.hits, data.d || {}), jwk, { now, auth, ...opt });
         if (st === 'gone') return this._drop(m, k.slice(2));
-        if (st === 'ok' && JSON.stringify(r.w) !== JSON.stringify(d.w)) await this.st.put(k, { ...d, w: r.w });   // ส่งไม่ผ่าน = ไม่จำว่าเตือนแล้ว พรุ่งนี้ลองใหม่
+        if (st !== 'ok') { await this.st.put(k, d); m.redo = 1; }   // ส่งไม่ผ่าน = ไม่จำว่าเตือนแล้ว ชั่วโมงหน้าลองใหม่
       }));
-      const more = part.length === BATCH; m.cur = more ? part[part.length - 1][0] : '';
+      const more = part.length === BATCH; m.cur = more ? part[part.length - 1][0] : ''; if (!more) { m.v = m.run; m.on = today; }
       await this._end(m); if (m.n) await this.st.setAlarm(more ? now + 1000 : nextRun(now));
       return true;
     });
