@@ -27,7 +27,7 @@ function homeCard(o) {
   return '<a class="card" style="--c:' + e(o.c) + ';--cd:' + e(o.k) + '"' + at + ' href="/' + encodeURIComponent(o.s) + '">' +
     '<div class="ctop"><div class="badge">' + s + '</div>' +
     (o.h ? '<div class="hl hl-' + e(o.h[0]) + '">' + (o.h[1] ? '<span class="hl-v">' + e(o.h[1]) + '</span>' : '') + '<span class="hl-d">' + e(o.h[2]) + '</span></div>' : '') +
-    (o.mk === 'TH' ? '<span class="cflag" title="ตลาดไทย (SET)">🇹🇭</span>' : o.mk === 'US' ? '<span class="cflag" title="ตลาดสหรัฐ">🇺🇸</span>' : '') + '</div>' +
+    (o.mk === 'TH' ? '<i class="cflag gflag th" role="img" aria-label="หุ้นไทย" title="ตลาดไทย (SET)"></i>' : o.mk === 'US' ? '<i class="cflag gflag us" role="img" aria-label="หุ้นสหรัฐ" title="ตลาดสหรัฐ"></i>' : '') + '</div>' +
     '<div class="cbody"><div class="cname">' + e(o.n) + '</div><div class="ctitle">' + e(o.d) + '</div>' + ms +
     '<div class="cmeta"><span class="go">รายงาน →</span><span class="cviews" data-sym="' + s + '" hidden>👁 <b class="v">0</b> · 👍 <b class="l">0</b></span>' +
     '<span class="cdate" data-updated="' + u + '" title="อัปเดต ' + u + '">' + u + '</span></div></div></a>';

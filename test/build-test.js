@@ -846,6 +846,7 @@ console.log('\n' + '─'.repeat(50));
   ok(h.includes('A &amp; &quot;B&quot; &lt;c&gt;') && h.includes('data-mos="12.345"') && h.includes('MOS <b>12.35%</b>') && !h.includes('data-pe=') && h.includes('P/E <b>—</b>'), 'homeCard: escape ครบ ค่าว่างไม่มี data-*');
   const bare = { ...o, m: null, mk: undefined, h: null, t: '' };
   ok(inPage(JSON.parse(JSON.stringify(HC.packCard(bare)))) === HC.homeCard(bare) && !/cmetrics|cflag|class="hl/.test(HC.homeCard(bare)), 'homeCard: ไม่มีตัวเลข ตลาด หรือป้าย = ไม่แสดงช่องนั้น');
+  ok(['TH', 'US'].every((mk) => HC.homeCard({ ...bare, mk }).includes('class="cflag gflag ' + mk.toLowerCase() + '"')) && !/[\u{1F1E6}-\u{1F1FF}]/u.test(HC.homeCard({ ...bare, mk: 'TH' })), 'homeCard: ธงวาดด้วย CSS ตรงกับตลาด ไม่ใช้อีโมจิ');
 }
 
 // รูปแชร์: ชื่อไฟล์ตามเนื้อหา และหน้าใหม่ที่ยังไม่มีรูปไม่ทำให้ build พัง
