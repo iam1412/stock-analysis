@@ -650,8 +650,6 @@ function injectTrail(html, r, all) {
 const HL_DEFS = [
   { k: 'mos',           lab: 'MOS',    suf: '%', dir: 'hi', t3: 30, t2: 15, t1: 5,  icon: '🛡️', cls: 'val',
     d3: 'ส่วนเผื่อปลอดภัยสูง', d2: 'ส่วนเผื่อปลอดภัยดี', lead: 'ส่วนเผื่อสูงสุดในกลุ่ม' },
-  { k: 'upside',        lab: 'Upside', suf: '%', dir: 'hi', t3: 30, t2: 15, t1: 8,  icon: '🚀', cls: 'val',
-    d3: 'อัพไซด์สูง', d2: 'อัพไซด์ดี', lead: 'อัพไซด์สูงสุดในกลุ่ม' },
   { k: 'roe',           lab: 'ROE',    suf: '%', dir: 'hi', t3: 25, t2: 18, t1: 12, icon: '💎', cls: 'qual',
     d3: 'ทำกำไรสูงมาก', d2: 'ทำกำไรเด่น', lead: 'ROE สูงสุดในกลุ่ม' },
   { k: 'dividendYield', lab: 'Yield',  suf: '%', dir: 'hi', t3: 6,  t2: 4,  t1: 3,  icon: '💰', cls: 'inc',
@@ -993,10 +991,9 @@ if (reports.length === 0) log('⚠️  ไม่มีรายงานให�
 // ---- 6) สร้างการ์ดรายงาน ----
 const fmtDate = (iso) => (iso || '').slice(0, 10); // YYYY-MM-DD (ชัดเจน ไม่สับสนปี พ.ศ./ค.ศ.)
 
-// metric บนการ์ด — key ใน object (mos/upside/pe/dividendYield/roe) ↔ data-attr/data-m ที่ JS ใช้เรียง (dk)
+// metric บนการ์ด — key ใน object (mos/pe/dividendYield/roe) ↔ data-attr/data-m ที่ JS ใช้เรียง (dk)
 const METRIC_DEFS = [
   { k: 'mos',           dk: 'mos',    lab: 'MOS',    suf: '%' },
-  { k: 'upside',        dk: 'upside', lab: 'Upside', suf: '%' },
   { k: 'pe',            dk: 'pe',     lab: 'P/E',    suf: ''  },
   { k: 'dividendYield', dk: 'yield',  lab: 'Yield',  suf: '%' },
   { k: 'roe',           dk: 'roe',    lab: 'ROE',    suf: '%' },
@@ -1043,20 +1040,20 @@ const homeFilters = reports.length ? `<div class="filters" id="hdstats" role="gr
   <button type="button" id="resetHome" hidden>ล้างตัวกรอง</button></div>` : '';
 
 // แถบเรียงลำดับ — ค่าเริ่มต้น "ล่าสุด" (อัปเดตล่าสุดก่อน, เรียงฝั่ง server แล้ว);
-// "ไลก์/วิว" เรียงฝั่ง client หลังโหลดยอดจาก /api/views · metric (MOS/Upside/PE/Yield/ROE) เรียงจาก data-* บนการ์ด (0 request)
-// ★ ปุ่ม metric = multi-select toggle: เลือก ≥1 ตัว → จัดอันดับด้วย "คะแนนรวม (composite)" หุ้นที่เด่นทุกเกณฑ์ที่เลือกขึ้นบน
-//   (มาก=ดี, P/E น้อย=ดี) · กดล่าสุด/ไลก์/วิว = ล้าง metric · deselect หมด = กลับเป็นล่าสุด
+// metric (MOS/PE/Yield/ROE) เรียงจากข้อมูลการ์ด เลือกได้ทีละตัว กดซ้ำ = กลับเป็นล่าสุด
+// สองปุ่มท้ายเรียงจากสองค่ารวมกัน (ลำดับที่ในกลุ่มของแต่ละค่า) · ลิงก์เก่าที่รวมค่าอื่น เช่น ?sort=mos-pe ยังเรียงได้
+// Upside ไม่อยู่บนการ์ดเพราะเป็นข้อมูลเดียวกับ MOS (ยังอยู่ใน stock-meta ให้ตัวตรวจรายงานใช้)
 const sortBar = reports.length > 1 ? `
     <div class="sortbar" id="sortbar" role="group" aria-label="เรียงลำดับหุ้น">
       <button type="button" class="sortbtn on" data-sort="updated">ล่าสุด</button>
-      <button type="button" class="sortbtn" data-sort="likes">ไลก์</button>
-      <button type="button" class="sortbtn" data-sort="views">วิว</button>
       <span class="sortsep" aria-hidden="true"></span>
       <button type="button" class="sortbtn" data-sort="mos">MOS</button>
-      <button type="button" class="sortbtn" data-sort="upside">Upside</button>
       <button type="button" class="sortbtn" data-sort="pe">P/E</button>
       <button type="button" class="sortbtn" data-sort="yield">Yield</button>
       <button type="button" class="sortbtn" data-sort="roe">ROE</button>
+      <span class="sortsep" aria-hidden="true"></span>
+      <button type="button" class="sortbtn" data-sort="mos-roe" title="เรียงจาก MOS และ ROE รวมกัน">ต่ำกว่ามูลค่าและกำไรดี</button>
+      <button type="button" class="sortbtn" data-sort="yield-pe" title="เรียงจากอัตราปันผลและ P/E รวมกัน">ปันผลสูงและ P/E ต่ำ</button>
       <span class="sortsep" aria-hidden="true"></span>
       <span id="viewtoggle" role="group" aria-label="รูปแบบการแสดงผล"><button type="button" class="viewbtn on" data-view="tiles">การ์ด</button><button type="button" class="viewbtn" data-view="table">ตาราง</button></span>
     </div>` : '';
@@ -1082,25 +1079,9 @@ const filterQueryStringSrc = String(tagLib.filterQueryString) + '\n      ' + Str
 // ---- เติมข้อมูลสดลงการ์ด (ES5 ล้วน — ฝังทั้งหน้าแรกและหน้า /tag/<slug>) ----
 // ★ ต้องเป็นก้อนเดียวใช้ร่วมกัน เหตุผลเดียวกับท้ายเว็บ: การ์ดทั้งสองหน้ามาจาก cardHtml ตัวเดียวกัน
 //   ⇒ ถ้าโค้ด hydrate อยู่แค่ในสคริปต์หน้าแรก หน้า tag จะเงียบ ๆ ล้าหลังทุกครั้งที่แก้ (เกิดขึ้นจริง:
-//   หน้า tag ไม่ขึ้นยอด 👁/👍 เลย และโชว์วันที่ดิบ "2026-08-12" แทน "1 วันก่อน" ต่างจากหน้าแรก)
+//   หน้า tag โชว์วันที่ดิบ "2026-08-12" แทน "1 วันก่อน" ต่างจากหน้าแรก)
 // ★ ห้ามมีสตริง class="card" ในก้อนนี้ — checkTagPages นับจำนวนการ์ดจากสตริงนั้นตรง ๆ ในไฟล์ HTML
 const CARD_HYDRATE_JS = `
-      // ยอดวิว + ไลก์ ทั้งชุดครั้งเดียว (read-only ไม่นับเพิ่ม) — done() ให้ผู้เรียกจัดเรียงใหม่เองถ้าจำเป็น
-      // ★ worker คืน error เป็น JSON ที่ parse ผ่าน ({error:"rate_limited"} 429 · {error:"do"} 500) ⇒ ถ้าไม่ตรวจ
-      //   รูปร่าง payload การ์ดทุกใบจะได้ {} แล้วโชว์ "👁 0 · 👍 0" เป็นเลขที่ดูเหมือนยอดจริง · ยอดพังต้อง
-      //   "ไม่ขึ้นเลย" ดีกว่า "ขึ้นเป็นศูนย์" — ปล่อย .cviews ซ่อนไว้ตามเดิม (no-JS ก็เห็นแบบนี้)
-      function fetchViews(cb) {
-        fetch('/api/views').then(function (r) { return r.json(); }).then(function (map) {
-          if (map && typeof map === 'object' && !map.error) cb(map);
-        }).catch(function () {});
-      }
-      function showViews(el, map) {
-        var s = el.querySelector('.cviews'); if (!s) return;
-        var e = map[s.getAttribute('data-sym')] || {};
-        s.querySelector('.v').textContent = (e.c || 0).toLocaleString();
-        s.querySelector('.l').textContent = (e.l || 0).toLocaleString();
-        s.hidden = false;
-      }
       // วันที่บนการ์ด/ตาราง → แบบสัมพัทธ์ "1 วันก่อน" (นับวันปฏิทินฝั่งผู้ชม · no-JS เห็นวันที่จริง · hover ดูวันเต็มจาก title)
       function hydrateDates(root) {
         var n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
@@ -1115,7 +1096,7 @@ const CARD_HYDRATE_JS = `
         [].slice.call(root.querySelectorAll('.ctitle')).forEach(function (t) { t.title = t.textContent; });
       }`;
 
-// สคริปต์หน้า index: ค้นหา + แบ่งหน้า (PAGE ตัว/หน้า) + เติมยอดวิวต่อการ์ด (batch ครั้งเดียว)
+// สคริปต์หน้า index: ค้นหา + แบ่งหน้า (PAGE ตัว/หน้า)
 const searchScript = reports.length ? `
   <script>
     (function () {
@@ -1172,7 +1153,7 @@ const searchScript = reports.length ? `
       var cards = [].slice.call(document.querySelectorAll('.card')).map(function (el) {
         function tx(k) { return el.querySelector(k).textContent; }
         return { s: tx('.badge'), n: tx('.cname'), d: tx('.ctitle'), mk: el.getAttribute('data-market'), t: el.getAttribute('data-tags'), el: el,
-          m: ['mos', 'upside', 'pe', 'yield', 'roe'].map(function (k) { var v = parseFloat(el.getAttribute('data-' + k)); return isNaN(v) ? null : v; }) };
+          m: ['mos', 'pe', 'yield', 'roe'].map(function (k) { var v = parseFloat(el.getAttribute('data-' + k)); return isNaN(v) ? null : v; }) };
       }).concat(DATA.c.map(cardOf));
       symbols = new Set(cards.map(function (c) { return c.s; }));
       var stockList = document.getElementById('miniStocks');
@@ -1183,11 +1164,11 @@ const searchScript = reports.length ? `
         stockList.appendChild(batch);
       }, { once: true });
       if (!DATA.c.length) symbols = null; // allow the destination to check when cards failed to load
-      var views = null, incomplete = !!DATA.fail;
+      var incomplete = !!DATA.fail;
       function elOf(c) {
         if (!c.el) {
           var b = document.createElement('div'); b.innerHTML = homeCard(c); c.el = b.firstChild;
-          hydrateDates(b); if (views) showViews(c.el, views);
+          hydrateDates(b);
         }
         return c.el;
       }
@@ -1199,7 +1180,7 @@ const searchScript = reports.length ? `
       var thead = document.getElementById('thead');
       var tblhint = document.getElementById('tblhint');
       function pageSize() { return grid.classList.contains('is-table') ? 25 : ${PAGE_SIZE}; } // ตาราง 25 แถว/หน้า · ไทล์ ${PAGE_SIZE}/หน้า
-      // market = 'all'|'TH'|'US' (ตัวกรองตลาด) · orderMode = updated|likes|views|composite · selected = metric ที่เลือก (multi)
+      // market = 'all'|'TH'|'US' (ตัวกรองตลาด) · orderMode = updated|composite · selected = metric ที่ใช้เรียง
       var page = 1, market = 'all', orderMode = 'updated', selected = [], tag = '';
       // ตัวกรองเริ่มต้นจาก URL — ลิงก์ ?tag=/?market= จากหน้ารายงานและหน้า tag ต้องมาถึงพร้อมกรองแล้ว
       // (ประเภท การเรียง เลขหน้า และคำค้น อ่านใน readUrl() ด้านล่าง เมื่อปุ่มต่าง ๆ พร้อมแล้ว)
@@ -1253,9 +1234,9 @@ const searchScript = reports.length ? `
         if (e.target.closest('[data-clear]')) { tag = ''; refreshHome(); }
       });
 
-      // ลำดับเดิมจาก server = อัปเดตล่าสุดก่อน (ดัชนีน้อย = ใหม่กว่า) + ค่ายอดเริ่มต้น 0 จนกว่า /api/views จะตอบ
+      // ลำดับเดิมจาก server = อัปเดตล่าสุดก่อน (ดัชนีน้อย = ใหม่กว่า)
       // _q = ข้อความค้นหา (ชื่อย่อ ชื่อบริษัท คำโปรย)
-      function prepare() { cards.forEach(function (c, i) { c._ord = i; c._views = c._views || 0; c._likes = c._likes || 0; c._q = (c.s + ' ' + c.n + ' ' + c.d).toLowerCase(); }); }
+      function prepare() { cards.forEach(function (c, i) { c._ord = i; c._q = (c.s + ' ' + c.n + ' ' + c.d).toLowerCase(); }); }
       prepare();
       var filtered = cards.slice();
       loadFail.querySelector('button').addEventListener('click', function (e) {
@@ -1263,19 +1244,14 @@ const searchScript = reports.length ? `
         load(1).then(function (d) {
           incomplete = false; TAG_VOCAB = d.v; if (d.r.hasOwnProperty(tag)) tag = d.r[tag];
           cards = cards.concat(d.c.map(cardOf)); symbols = new Set(cards.map(function (c) { return c.s; }));
-          prepare(); if (views) applyViews(views); recompute(); render();
+          prepare(); recompute(); render();
         }).catch(function () {}).then(function () { btn.disabled = false; btn.textContent = 'ลองใหม่'; });
       });
 
-      var METRIC_KEYS = ['mos', 'upside', 'pe', 'yield', 'roe']; // ปุ่ม metric (multi-select) · GOOD_LO = ค่าน้อยยิ่งดี (P/E)
+      var METRIC_KEYS = ['mos', 'pe', 'yield', 'roe']; // GOOD_LO = ค่าน้อยยิ่งดี (P/E)
       var GOOD_LO = { pe: true };
       function isMetric(k) { return METRIC_KEYS.indexOf(k) !== -1; }
       function mnum(c, k) { var v = c.m ? c.m[METRIC_KEYS.indexOf(k)] : null; return v == null ? null : v; }
-      var CMP = {
-        updated: function (a, b) { return a._ord - b._ord; },
-        likes:   function (a, b) { return (b._likes - a._likes) || (b._views - a._views) || (a._ord - b._ord); },
-        views:   function (a, b) { return (b._views - a._views) || (b._likes - a._likes) || (a._ord - b._ord); }
-      };
 
       // คะแนนรวม (composite): ลำดับที่ของหุ้นในแต่ละ metric ที่เลือก (0..1, มาก=ดี) ในชุดที่กรองแล้ว แล้วบวกกัน
       // ไม่มีค่า หรือ P/E ≤ 0 → +0 (ตกท้าย) · P/E ต่ำ=ดี · ค่าสุดโต่งตัวเดียวไม่เปลี่ยนคะแนนของตัวอื่น
@@ -1290,7 +1266,7 @@ const searchScript = reports.length ? `
       var kind = document.getElementById('kind'), resetHome = document.getElementById('resetHome');
       function marketOK(c) {
         if (market !== 'all' && c.mk !== market) return false;
-        var income = c.m[3] > 0, value = c.m[0] > 0;
+        var income = mnum(c, 'yield') > 0, value = mnum(c, 'mos') > 0;
         return kind.value === 'income' ? income : kind.value === 'value' ? value : kind.value === 'both' ? income && value : true;
       }
       function goReports() {
@@ -1335,14 +1311,14 @@ const searchScript = reports.length ? `
       }
       // filterQueryString — ฝังจาก tools/tag-lib.js แบบเดียวกับ matchTagQuery (ES5 ล้วน ไม่มี closure)
       ${filterQueryStringSrc}
-      function recompute() {                                // กรอง (ตลาด+แท็ก+ค้นหา) → จัดอันดับ (composite หรือ CMP)
+      function recompute() {                                // กรอง (ตลาด+แท็ก+ค้นหา) → จัดอันดับ (composite หรือล่าสุดก่อน)
         suggestTags();
         filtered = cards.filter(function (c) { return marketOK(c) && tagOK(c) && searchOK(c); });
         if (orderMode === 'composite' && selected.length) {
           scoreComposite(filtered);
           filtered.sort(function (a, b) { return (b._score - a._score) || (a._ord - b._ord); });
         } else {
-          filtered.sort(CMP[orderMode] || CMP.updated);
+          filtered.sort(function (a, b) { return a._ord - b._ord; });
           // พิมพ์ค้นหาอยู่และยังไม่ได้เลือกการเรียง: ตัวที่ชื่อย่อตรงขึ้นก่อน
           var qt = q.value.trim();
           if (qt && orderMode === 'updated') {
@@ -1357,7 +1333,7 @@ const searchScript = reports.length ? `
       function saveUrl() {
         clearTimeout(urlTimer); urlTimer = 0;
         if (incomplete) return;                             // รายชื่อไม่ครบ เลขหน้าที่เห็นไม่ใช่ของจริง
-        var more = { kind: kind.value, sort: selected.length ? selected.join('-') : orderMode === 'updated' ? '' : orderMode, page: page > 1 ? String(page) : '',
+        var more = { kind: kind.value, sort: selected.join('-'), page: page > 1 ? String(page) : '',
           view: grid.classList.contains('is-table') ? 'table' : page > 1 ? 'tiles' : '' };   // เลขหน้าขึ้นกับจำนวนต่อหน้า จึงต้องบอกแบบการแสดงผลคู่กัน
         var qv = q.value.trim(), newSearch = filterQueryString(location.search, tag, market, more);
         var newHash = qv ? '#q=' + encodeURIComponent(qv) : /^#q=/.test(location.hash) ? '' : location.hash;
@@ -1449,22 +1425,24 @@ const searchScript = reports.length ? `
         multiOption.disabled = true;
         mobileSort.add(multiOption);
         mobileSort.addEventListener('change', function () {
-          var key = mobileSort.value;
-          selected = isMetric(key) ? [key] : [];
-          orderMode = selected.length ? 'composite' : key;
-          syncSortBtns(); syncThead(); refreshHome();
+          setSort(mobileSort.value);
         });
         sortLabel.appendChild(mobileSort);
         sortbar.prepend(sortLabel);
         sortbar.classList.add('has-blue-sort');
       }
-      function syncSortBtns() {                              // metric ใน selected = on · ล่าสุด/ไลก์/วิว = on เฉพาะตอน orderMode ตรง
+      function setSort(k) {                                  // 'updated' หรือค่าชี้วัดคั่นด้วยขีด
+        selected = k.split('-').filter(isMetric);
+        orderMode = selected.length ? 'composite' : 'updated';
+        syncSortBtns(); syncThead(); refreshHome();
+      }
+      function syncSortBtns() {                              // ลิงก์เก่าที่รวมค่าอื่นไม่ตรงปุ่มสำเร็จรูป = แสดงทุกค่าที่ใช้
         if (!sortbar) return;
-        mobileSort.value = selected.length > 1 ? 'multiple' : (selected[0] || orderMode);
+        var now = selected.join('-') || 'updated', preset = !!sortbar.querySelector('.sortbtn[data-sort="' + now + '"]');
+        mobileSort.value = preset ? now : 'multiple';
         [].slice.call(sortbar.querySelectorAll('.sortbtn')).forEach(function (x) {
-          var xk = x.getAttribute('data-sort');
-          var on = isMetric(xk) ? (selected.indexOf(xk) !== -1) : (orderMode === xk);
-          x.className = 'sortbtn' + (on ? ' on' : '');
+          var k = x.getAttribute('data-sort'), on = preset ? k === now : selected.indexOf(k) !== -1;
+          x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on));
         });
       }
       function syncThead() {                                 // ซิงก์หัวตารางให้ตรงกับปุ่มเรียง (คอลัมน์ที่กำลังเรียง = .on)
@@ -1492,40 +1470,16 @@ const searchScript = reports.length ? `
       if (sortbar) sortbar.addEventListener('click', function (e) {
         var b = e.target.closest('[data-sort]'); if (!b) return;
         var k = b.getAttribute('data-sort');
-        if (isMetric(k)) {                                   // metric = toggle เข้า/ออก selected → โหมด composite
-          var i = selected.indexOf(k);
-          if (i === -1) selected.push(k); else selected.splice(i, 1);
-          orderMode = selected.length ? 'composite' : 'updated';
-        } else { orderMode = k; selected = []; }             // ล่าสุด/ไลก์/วิว = single-select + ล้าง metric
-        syncSortBtns(); syncThead(); refreshHome();
+        setSort(k === selected.join('-') ? 'updated' : k);   // กดซ้ำ = กลับเป็นล่าสุด
       });
-      // หัวตาราง (โหมดตาราง) คลิกได้ = เรียงคอลัมน์นั้นแบบเดี่ยว (exclusive) — proxy ไปคลิกชิปเรียงจริง ไม่ fork ลอจิก
+      // หัวตาราง (โหมดตาราง) คลิกได้ = เรียงคอลัมน์นั้น คลิกซ้ำ = กลับเป็นล่าสุด
       if (thead) thead.addEventListener('click', function (e) {
         var s = e.target.closest('span[data-sort]'); if (!s || !sortbar) return;
         var m = s.getAttribute('data-sort');
-        if (m === 'updated') {
-          var ub = sortbar.querySelector('[data-sort="updated"]'); if (ub) ub.click();
-        } else {
-          var cleared = false;
-          [].slice.call(sortbar.querySelectorAll('.sortbtn.on')).forEach(function (b) {
-            var bk = b.getAttribute('data-sort');
-            if (isMetric(bk) && bk !== m) { b.click(); cleared = true; }          // ล้าง composite member อื่นออกก่อน (exclusive)
-          });
-          var mb = sortbar.querySelector('[data-sort="' + m + '"]'), was = [].slice.call(sortbar.querySelectorAll('.sortbtn.on'));
-          if (mb && !(cleared && was.indexOf(mb) >= 0)) mb.click();                                 // toggle m เอง — คลิกซ้ำหัวเดิม = ปิด กลับไป "ล่าสุด"
-        }
-        syncThead();
+        setSort(m === selected.join('-') ? 'updated' : m);
       });
 
 ${CARD_HYDRATE_JS}
-      function applyViews(map) {
-        views = map;
-        cards.forEach(function (c) { var e = map[c.s] || {}; c._views = e.c || 0; c._likes = e.l || 0; if (c.el) showViews(c.el, map); });
-      }
-      fetchViews(function (map) {
-        applyViews(map);
-        if (orderMode === 'likes' || orderMode === 'views') { recompute(); render(); }
-      });
       hydrateDates(document);
 
       // ป้ายบอก "ตารางเลื่อนข้างได้" — โชว์เฉพาะโหมดตารางที่กว้างเกินจอ ซ่อนถาวรทันทีที่ผู้ใช้เลื่อนเอง
@@ -1675,23 +1629,21 @@ const INDEX_STYLE = `<style>
   .cmetrics .cm.on{color:var(--cd)} .cmetrics .cm.on b{color:var(--cd)}
   .cmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);white-space:nowrap}
   .go{font-family:var(--display);font-size:13px;font-weight:600;color:var(--cd);flex:none}
-  .cdate,.cviews{font-family:var(--monoff);font-size:12px;color:var(--muted)}
+  .cdate{font-family:var(--monoff);font-size:12px;color:var(--muted)}
   .cdate{flex:none}
-  .cviews{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .cviews b{font-weight:600;color:var(--ink-2)}
   /* ── โหมดตาราง (toggle · ทำงานทุกความกว้าง — จอแคบเลื่อนแนวนอน, spec §5.2) ──
-     หัวตารางเข้ม · แถวสลับสี (zebra จาก JS ตามแถวที่มองเห็น) · MOS/Upside เขียว/แดงตามเครื่องหมาย */
-  .grid.is-table{--cols:118px minmax(190px,2.2fr) repeat(5,68px) 78px;display:block;background:var(--card);border:1px solid var(--line-2);border-radius:16px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow)}
+     หัวตารางเข้ม · แถวสลับสี (zebra จาก JS ตามแถวที่มองเห็น) · MOS เขียว/แดงตามเครื่องหมาย */
+  .grid.is-table{--cols:118px minmax(190px,2.2fr) repeat(4,68px) 78px;display:block;background:var(--card);border:1px solid var(--line-2);border-radius:16px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow)}
   .grid.is-table::-webkit-scrollbar{height:9px}
   .grid.is-table::-webkit-scrollbar-track{background:transparent}
   .grid.is-table::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px}
-  .grid.is-table #thead{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;padding:13px 18px;background:linear-gradient(180deg,#153e7e,#0c1c39);min-width:856px;font-family:var(--monoff);font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.68)}
+  .grid.is-table #thead{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;padding:13px 18px;background:linear-gradient(180deg,#153e7e,#0c1c39);min-width:774px;font-family:var(--monoff);font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.68)}
   .grid.is-table #thead .num{text-align:right}
   #thead span[data-sort]{cursor:pointer;transition:color .14s}
   #thead span[data-sort]:hover{color:#fff}
   #thead span.on{color:#fff;font-weight:600}
   #thead span.on::after{content:"▾";margin-left:3px}
-  .grid.is-table .card{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;border:0;border-left:3px solid var(--c);border-radius:0;padding:11px 18px 11px 15px;box-shadow:none;overflow:visible;min-width:856px}
+  .grid.is-table .card{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;border:0;border-left:3px solid var(--c);border-radius:0;padding:11px 18px 11px 15px;box-shadow:none;overflow:visible;min-width:774px}
   .grid.is-table .card.alt{background:#f4f6f9}
   .grid.is-table .card:hover{transform:none;box-shadow:none;background:#e9eef5}
   .grid.is-table .ctop{display:flex;background:none;padding:0;overflow:visible}
@@ -1700,7 +1652,7 @@ const INDEX_STYLE = `<style>
   .grid.is-table .badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
   .grid.is-table .cbody{display:contents}
   .grid.is-table .cname{font-size:13.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .grid.is-table .ctitle,.grid.is-table .hl,.grid.is-table .go,.grid.is-table .cviews{display:none}
+  .grid.is-table .ctitle,.grid.is-table .hl,.grid.is-table .go{display:none}
   .grid.is-table .cmetrics{display:contents}
   .grid.is-table .cmetrics .cm{font-size:0;text-align:right;white-space:nowrap;overflow:hidden}
   .grid.is-table .cmetrics .cm b{font-size:12px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -1739,8 +1691,8 @@ ${SF.CSS}
     .crumb a,.tsum dt a{display:inline-block;padding:7px 0}
     .tsum dt{display:flex;align-items:center;min-height:38px}
     /* ตาราง: ชื่อย่อค้างซ้ายเวลาเลื่อนดูคอลัมน์อื่น */
-    .grid.is-table{--cols:88px minmax(112px,2.2fr) repeat(5,58px) 74px}
-    .grid.is-table #thead,.grid.is-table .card{min-width:680px;gap:0 8px}
+    .grid.is-table{--cols:88px minmax(112px,2.2fr) repeat(4,58px) 74px}
+    .grid.is-table #thead,.grid.is-table .card{min-width:614px;gap:0 8px}
     .grid.is-table .ctop{position:sticky;left:0;z-index:3;align-self:stretch;background:var(--card);margin:-11px 0;padding:11px 0}
     .grid.is-table .card.alt .ctop{background:#f4f6f9}
     .grid.is-table .cflag{display:none}
@@ -1799,7 +1751,7 @@ ${INDEX_STYLE}
     ${homeFilters}${sortBar ? `<div class="toolbar">${sortBar}</div>` : ''}${activeTagBar}
     <div class="tblhint" id="tblhint" hidden>← เลื่อนตารางไปด้านข้าง เพื่อดูครบทุกคอลัมน์ →</div>
     <div class="grid">
-      <div id="thead" aria-hidden="true"><span></span><span>บริษัท</span><span class="num" data-sort="mos">MOS</span><span class="num" data-sort="upside">Upside</span><span class="num" data-sort="pe">P/E</span><span class="num" data-sort="yield">Yield</span><span class="num" data-sort="roe">ROE</span><span class="num" data-sort="updated">อัปเดต</span></div>
+      <div id="thead" aria-hidden="true"><span></span><span>บริษัท</span><span class="num" data-sort="mos">MOS</span><span class="num" data-sort="pe">P/E</span><span class="num" data-sort="yield">Yield</span><span class="num" data-sort="roe">ROE</span><span class="num" data-sort="updated">อัปเดต</span></div>
 ${reports.length ? cards : emptyState}
     </div>${noResult}${pagerEl}
     </section>${home.more}
@@ -1882,7 +1834,6 @@ ${cardsHtml}
   <script>
     (function () {${CARD_HYDRATE_JS}
       // หน้า tag ไม่แบ่งหน้า การ์ดอยู่ใน DOM ครบตลอด
-      fetchViews(function (map) { [].forEach.call(document.querySelectorAll('.card'), function (c) { showViews(c, map); }); });
       hydrateDates(document);
     })();
   </script>

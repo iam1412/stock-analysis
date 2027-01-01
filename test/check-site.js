@@ -171,7 +171,7 @@ function checkRender(html, name) {
 }
 
 // ---- metric บนการ์ดหน้า index = stock-meta ของ report (build ส่งตัวเลขขึ้นการ์ดถูกต้อง, end-to-end) ----
-const SM_CARD_MAP = [['mos', 'mos'], ['upside', 'upside'], ['pe', 'pe'], ['yield', 'dividendYield'], ['roe', 'roe']]; // [data-attr บนการ์ด, key ใน stock-meta]
+const SM_CARD_MAP = [['mos', 'mos'], ['pe', 'pe'], ['yield', 'dividendYield'], ['roe', 'roe']]; // [data-attr บนการ์ด, key ใน stock-meta]
 function checkMetricsCards(indexHtml, distDir, distSyms) {
   const errors = [], warnings = [];
   for (const s of distSyms) {

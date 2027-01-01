@@ -119,7 +119,8 @@ ok(b.pickHighlight(HLM({ roe: 5, pe: 30, dividendYield: 1 })) === null, 'pickHig
 {
   const h = b.pickHighlight(HLM({ pe: 7.5, dividendYield: 6.7, mos: 9, upside: 9.6 }), { pe: 7.5, dividendYield: 7.9 });
   ok(h && h.cls === 'cheap' && /^P\/E 7\.5$/.test(h.value) && h.lead && /ต่ำสุดในกลุ่ม/.test(h.desc),
-    'pickHighlight: P/E ต่ำสุดในกลุ่ม ชนะ Yield ที่ไม่ใช่ผู้นำ (leader bonus ใน tier เดียวกัน) + ข้าม mos/upside tier1');
+    'pickHighlight: P/E ต่ำสุดในกลุ่ม ชนะ Yield ที่ไม่ใช่ผู้นำ (leader bonus ใน tier เดียวกัน) + ข้าม mos tier1');
+  ok(b.pickHighlight(HLM({ upside: 90 })) === null, 'pickHighlight: Upside ไม่เป็นป้าย (ข้อมูลเดียวกับ MOS)');
 }
 {
   const h = b.pickHighlight(HLM({ dividendYield: 7.9, pe: 10.7 }), { dividendYield: 7.9, pe: 7.5 });
@@ -525,6 +526,8 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(indexHtml.includes('filterQueryString(location.search, tag, market, more)'),
      'dist/index.html: saveUrl() เรียก filterQueryString ด้วย location.search/tag/market จริง');
   ok(/id="loadfail"[^>]*hidden>โหลดรายชื่อไม่สำเร็จ/.test(indexHtml) && /showNr = filtered\.length === 0 && !incomplete/.test(indexHtml), 'หน้าแรก: โหลดรายชื่อไม่ได้ต้องบอกตรง ๆ และไม่บอกว่าไม่พบ');
+  { const sorts = [...html.matchAll(/class="sortbtn[^"]*" data-sort="([^"]+)"/g)].map((m) => m[1]).join(), tg = fs.readFileSync(path.join(__dirname, '../dist/tag/ai-datacenter.html'), 'utf8');
+    ok(sorts === 'updated,mos,pe,yield,roe,mos-roe,yield-pe' && [indexHtml, tg].every((x) => !/api\/views|data-upside|cviews/.test(x)), 'การ์ดหน้าแรกและหน้าธีม: ไม่มี Upside ยอดวิว ไลก์ · มีปุ่มเรียงสองค่ารวมกันสองแบบ', sorts); }
 }
 
 // ── การ embed matchTagQuery ลงสคริปต์หน้า index ──
@@ -926,12 +929,13 @@ console.log('\n' + '─'.repeat(50));
 // การ์ดหน้าแรก: เบราว์เซอร์สร้างจากข้อมูลย่อด้วยแม่แบบเดียวกับตอน build
 {
   const HC = require('../tools/home-cards');
-  const o = { s: 'BF-B', n: 'A & "B" <c>', d: 'คำโปรย', c: '#111', k: '#222', m: [12.345, -3, null, 0, 8], mk: 'US', t: 'x-y z', u: '2026-12-29', h: ['val lead', 'MOS 12%', 'ถูก'] };
+  const o = { s: 'BF-B', n: 'A & "B" <c>', d: 'คำโปรย', c: '#111', k: '#222', m: [12.345, null, 0, 8], mk: 'US', t: 'x-y z', u: '2026-12-29', h: ['val lead', 'MOS 12%', 'ถูก'] };
   // ฝังลงหน้าเว็บด้วย String(fn) → ต้องทำงานได้โดยไม่มีตัวแปรนอกฟังก์ชัน
   const inPage = new Function('a', `${HC.homeCard}\n${HC.cardOf}\nreturn homeCard(cardOf(a))`);
   const h = HC.homeCard(o);
   ok(inPage(JSON.parse(JSON.stringify(HC.packCard(o)))) === h, 'homeCard: ข้อมูลย่อ → การ์ดเหมือนที่ build สร้างทุกตัวอักษร');
   ok(h.includes('A &amp; &quot;B&quot; &lt;c&gt;') && h.includes('data-mos="12.345"') && h.includes('MOS <b>12.35%</b>') && !h.includes('data-pe=') && h.includes('P/E <b>—</b>'), 'homeCard: escape ครบ ค่าว่างไม่มี data-*');
+  ok((h.match(/class="cm[ "]/g) || []).length === 4 && !/upside|cviews|👁|👍/i.test(h), 'homeCard: สี่ค่า ไม่มี Upside ยอดวิว หรือไลก์');
   const bare = { ...o, m: null, mk: undefined, h: null, t: '' };
   ok(inPage(JSON.parse(JSON.stringify(HC.packCard(bare)))) === HC.homeCard(bare) && !/cmetrics|cflag|class="hl/.test(HC.homeCard(bare)), 'homeCard: ไม่มีตัวเลข ตลาด หรือป้าย = ไม่แสดงช่องนั้น');
   ok(['TH', 'US'].every((mk) => HC.homeCard({ ...bare, mk }).includes('class="cflag gflag ' + mk.toLowerCase() + '"')) && !/[\u{1F1E6}-\u{1F1FF}]/u.test(HC.homeCard({ ...bare, mk: 'TH' })), 'homeCard: ธงวาดด้วย CSS ตรงกับตลาด ไม่ใช้อีโมจิ');

@@ -4,7 +4,7 @@
 // ★ ฟังก์ชันที่ฝัง (homeCard, cardOf) ต้องเป็น ES5 ล้วนและไม่มี closure
 const KEYS = ['s', 'n', 'd', 'c', 'k', 'm', 'mk', 't', 'u', 'h'];
 
-// แถวข้อมูล → วัตถุ: s ชื่อย่อ · n ชื่อ · d คำโปรย · c/k สี · m [MOS, Upside, P/E, Yield, ROE] · mk ตลาด · t แท็ก · u วันที่ · h ป้ายเด่น [คลาส, ค่า, คำอธิบาย]
+// แถวข้อมูล → วัตถุ: s ชื่อย่อ · n ชื่อ · d คำโปรย · c/k สี · m [MOS, P/E, Yield, ROE] · mk ตลาด · t แท็ก · u วันที่ · h ป้ายเด่น [คลาส, ค่า, คำอธิบาย]
 function cardOf(a) {
   return { s: a[0], n: a[1], d: a[2], c: a[3], k: a[4], m: a[5], mk: a[6], t: a[7], u: a[8], h: a[9] };
 }
@@ -12,13 +12,13 @@ const packCard = (o) => KEYS.map((k) => (o[k] == null ? 0 : o[k]));
 
 function homeCard(o) {
   function e(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  var D = [['mos', 'MOS', '%'], ['upside', 'Upside', '%'], ['pe', 'P/E', ''], ['yield', 'Yield', '%'], ['roe', 'ROE', '%']];
+  var D = [['mos', 'MOS', '%'], ['pe', 'P/E', ''], ['yield', 'Yield', '%'], ['roe', 'ROE', '%']];
   var at = '', ms = '', i, v, s = e(o.s), u = e(o.u);
   if (o.m) {
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < 4; i++) {
       v = o.m[i];
       if (v != null) at += ' data-' + D[i][0] + '="' + v + '"';
-      ms += '<span class="cm' + (i < 2 && v ? (v > 0 ? ' pos' : ' neg') : '') + '" data-m="' + D[i][0] + '">' + D[i][1] + ' <b>' + (v == null ? '—' : Math.round(v * 100) / 100 + D[i][2]) + '</b></span>';
+      ms += '<span class="cm' + (!i && v ? (v > 0 ? ' pos' : ' neg') : '') + '" data-m="' + D[i][0] + '">' + D[i][1] + ' <b>' + (v == null ? '—' : Math.round(v * 100) / 100 + D[i][2]) + '</b></span>';
     }
     ms = '<div class="cmetrics">' + ms + '</div>';
   }
@@ -29,8 +29,7 @@ function homeCard(o) {
     (o.h ? '<div class="hl hl-' + e(o.h[0]) + '">' + (o.h[1] ? '<span class="hl-v">' + e(o.h[1]) + '</span>' : '') + '<span class="hl-d">' + e(o.h[2]) + '</span></div>' : '') +
     (o.mk === 'TH' ? '<i class="cflag gflag th" role="img" aria-label="หุ้นไทย" title="ตลาดไทย (SET)"></i>' : o.mk === 'US' ? '<i class="cflag gflag us" role="img" aria-label="หุ้นสหรัฐ" title="ตลาดสหรัฐ"></i>' : '') + '</div>' +
     '<div class="cbody"><div class="cname">' + e(o.n) + '</div><div class="ctitle">' + e(o.d) + '</div>' + ms +
-    '<div class="cmeta"><span class="go">รายงาน →</span><span class="cviews" data-sym="' + s + '" hidden>👁 <b class="v">0</b> · 👍 <b class="l">0</b></span>' +
-    '<span class="cdate" data-updated="' + u + '" title="อัปเดต ' + u + '">' + u + '</span></div></div></a>';
+    '<div class="cmeta"><span class="go">รายงาน →</span><span class="cdate" data-updated="' + u + '" title="อัปเดต ' + u + '">' + u + '</span></div></div></a>';
 }
 
 /**
