@@ -39,7 +39,7 @@ function rows(reports, { prev, earn, est = [], today }) {
   const day = {}, before = (mk, d) => (d ? (day[mk + d] ??= PS.previousSession(mk, d) || '') : '');
   return reports.map((r) => {
     const q = r.quote || {}, m = r.metrics || {}, px = num(q.price), p = prev[r.symbol] && prev[r.symbol][0] === before(m.market === 'TH' ? 'TH' : 'US', r.priceDate) ? prev[r.symbol] : null, chg = PP.change(p, r.priceDate, px), e = earn[r.symbol];
-    return { s: r.symbol, n: SP.shortName(r.name, r.symbol), mk: m.market === 'TH' ? 'TH' : 'US', cur: q.currency, px, old: chg == null ? null : p[1], chg, date: r.priceDate || null, fv: r.deal ? null : num(q.fairValue), mos: r.deal ? null : num(m.mos), pe: m.pe > 0 ? m.pe : null, dy: num(m.dividendYield), earn: e && e >= today ? e : null, est: guess.has(r.symbol), updated: r.updated };
+    return { s: r.symbol, n: SP.shortName(r.name, r.symbol), full: String(r.name || '').replace(` (${r.symbol})`, '').replace(/^วิเคราะห์หุ้น\s+/, '').trim().replace(r.symbol + ' — ', ''), mk: m.market === 'TH' ? 'TH' : 'US', cur: q.currency, px, old: chg == null ? null : p[1], chg, date: r.priceDate || null, fv: r.deal ? null : num(q.fairValue), mos: r.deal ? null : num(m.mos), pe: m.pe > 0 ? m.pe : null, dy: num(m.dividendYield), earn: e && e >= today ? e : null, est: guess.has(r.symbol), updated: r.updated };
   });
 }
 /** สรุปของวัน — เทียบเฉพาะหุ้นที่มีราคาของวันล่าสุดของตลาดนั้น */
@@ -73,7 +73,9 @@ const observed = (xs, last, fl) => {
   }
   return Object.keys(q).length ? { q } : {};
 };
-const myData = (xs, last, catOf, fl = []) => ({ d: last, ...(catOf ? groups(xs, catOf) : {}), ...observed(xs, last, fl), s: xs.slice().sort((a, b) => (a.s < b.s ? -1 : 1)).map((x) => [x.s, x.n, x.mk, r4(x.px), r2(x.chg), r4(x.fv), r2(x.mos), r2(x.pe), r2(x.dy), x.earn, ...(x.earn && x.est ? [1] : [])]) });
+// nk = ชื่อเรียกอื่นของหุ้น (tools/search-words.json) · fn = ชื่อเต็มเมื่อยาวกว่าชื่อที่แสดง · ให้ช่องเพิ่มหุ้นเจอตัวเดียวกับแถบบน
+const NICK = require('./search-words.json').stocks, nicks = (xs) => { const nk = {}, fn = {}; for (const x of xs) { if (NICK[x.s]) nk[x.s] = NICK[x.s].join('|'); if (x.full && x.full !== x.n) fn[x.s] = x.full; } return { nk, fn }; };
+const myData = (xs, last, catOf, fl = []) => ({ d: last, ...nicks(xs), ...(catOf ? groups(xs, catOf) : {}), ...observed(xs, last, fl), s: xs.slice().sort((a, b) => (a.s < b.s ? -1 : 1)).map((x) => [x.s, x.n, x.mk, r4(x.px), r2(x.chg), r4(x.fv), r2(x.mos), r2(x.pe), r2(x.dy), x.earn, ...(x.earn && x.est ? [1] : [])]) });
 
 const pct = (v, d = 2) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
 const star = (s) => `<button type="button" class="mstar" data-my="${esc(s)}" aria-pressed="false" aria-label="เก็บ ${esc(s)} ไว้ในหุ้นของฉัน">☆</button>`;
@@ -188,9 +190,9 @@ ${MY_JS}</script>`,
 
 // ค้นหุ้นแบบเดียวกับแถบบนของเว็บ (tools/site-header.js) ใช้ใน /all/my และ /all/port
 const SEARCH = require('./site-header.js');
-const FIND_JS = `${SEARCH.FIND_JS || String(SEARCH.hit)}
+const FIND_JS = `${SEARCH.FIND_JS}
 ${String(SEARCH.rank)}
-function findIn(rows,w){return rank(rows.map(function(x){return[x[0],x[1],'',x]}),w,1e4).map(function(r){return r[3]})}
+function findIn(d,w){var k=d.nk||{},f=d.fn||{};return rank(d.s.map(function(x){return[x[0],f[x[0]]||x[1],k[x[0]],x]}),w,1e4).map(function(r){return r[3]})}
 function more8(n){return n>8?'<p>มีอีก '+(n-8)+' ตัว พิมพ์เพิ่มเพื่อให้เหลือน้อยลง</p>':''}
 // วาดใหม่โดยไม่เสียที่ของแป้นพิมพ์: กลับไปที่ปุ่มเดิม ถ้าแถวนั้นหายไปแล้วไปปุ่มแบบเดียวกันของแถวถัดไป
 function sig(x){return[].map.call(x.attributes,function(a){return/^(data-|href)/.test(a.name)?a.name+'='+a.value:''}).join()}
@@ -325,7 +327,7 @@ if(x){var s=x.getAttribute('data-del');GM.set(s,false);say('เอา '+E(s)+' �
 if(c){var k=+c.getAttribute('data-c');if(sort===k)up=!up;else{sort=k;up=k===0||k===7||k===9}var hr=document.querySelector('.msort thead tr'),hx=hr.scrollLeft;list();document.querySelector('.msort thead tr').scrollLeft=hx;var hb=document.querySelector('.msort [data-c="'+k+'"]');hb.focus();hb.scrollIntoView({block:'nearest',inline:'nearest'})}});
 $('mmsg').addEventListener('click',function(e){var u=e.target.closest('[data-undo]');if(u){var s=u.getAttribute('data-undo');add(s);row(s)}});
 function row(s){var b=$('mlist').querySelector('[data-del="'+s+'"]');if(b)b.focus()}
-function find(){var w=$('mq').value.trim(),my=GM.get().s,o=D&&w?findIn(D.s,w):[];
+function find(){var w=$('mq').value.trim(),my=GM.get().s,o=D&&w?findIn(D,w):[];
 $('mhit').innerHTML=!w?'':o.length?o.slice(0,8).map(function(x){var on=my.indexOf(x[0])>=0;return'<button type="button" data-hit="'+x[0]+'"'+(on?' disabled':'')+'><b>'+x[0]+'</b> '+E(x[1])+'<i>'+(on?'เก็บแล้ว':'+ เก็บ')+'</i></button>'}).join('')+more8(o.length):D?'<p>ไม่พบหุ้นนี้ในเว็บ ลองพิมพ์ชื่อย่อ หรือ <a href="/all/ask#q='+encodeURIComponent($('mq').value.trim().slice(0,12))+'">ขอให้เราวิเคราะห์</a></p>':''}
 $('mq').addEventListener('input',find);$('mq').addEventListener('keydown',function(e){if(e.key==='Enter'){var b=$('mhit').querySelector('button');if(!b)return;if(b.disabled)say(b.getAttribute('data-hit')+' อยู่ในรายการแล้ว');else b.click()}});
 $('mhit').addEventListener('click',function(e){var b=e.target.closest('[data-hit]');if(b){add(b.getAttribute('data-hit'));$('mq').value='';find();$('mq').focus()}});

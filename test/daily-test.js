@@ -266,8 +266,9 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
     const hd = require('../tools/site-header.js').assets([['A', 'a']]).files.filter((f) => /\.js$/.test(f[0]))[0][1]; new vm.Script(hd); ok(hd.includes('e === 404') && hd.includes('หน้านี้เก่าแล้ว โหลดหน้าใหม่'), 'แถบบนบอกด้วย'); }
   { // ช่องเพิ่มหุ้นเรียงผลแบบเดียวกับแถบบน และบอกเมื่อมีมากกว่าที่แสดง
     const R = [['AMD', 'Advanced Micro Devices'], ['INGM', 'Ingram Micro'], ['MCHP', 'Microchip Technology'], ['MICRO', 'ไมโครลิสซิ่ง'], ['MSFT', 'Microsoft'], ['MU', 'Micron Technology']], x = vm.runInNewContext(DP.FIND_JS + ';({r:findIn,m:more8})');
-    eq(x.r(R, 'micro').map((r) => r[0]).join(), 'MICRO,MU,MCHP,MSFT,AMD,INGM', 'ลำดับเหมือนแถบบน'); eq(x.r([['BUSI', 'x', 'US'], ['AMD', 'y', 'US']], 'us').map((r) => r[0]).join(), 'BUSI', 'ช่องตลาดไม่ถูกค้นเป็นชื่อเรียก'); ok(x.m(8) === '' && x.m(11).includes('มีอีก 3 ตัว'), 'บอกว่ายังมีอีก');
-    for (const b of [DP.myPage().body, require('../tools/port-page.js').page().body]) ok(b.includes(DP.FIND_JS) && b.includes("findIn(D.s,w)") && b.includes('more8(o.length)') && !b.includes('norm('), 'ใช้ตัวค้นเดียวกัน'); }
+    eq(x.r({ s: R }, 'micro').map((r) => r[0]).join(), 'MICRO,MU,MCHP,MSFT,AMD,INGM', 'ลำดับเหมือนแถบบน'); eq(x.r({ s: [['BUSI', 'x', 'US'], ['AMD', 'y', 'US']] }, 'us').map((r) => r[0]).join(), 'BUSI', 'ช่องตลาดไม่ถูกค้นเป็นชื่อเรียก');
+    const nd = DP.myData([{ s: 'AOT', n: 'ท่าอากาศยานไทย', full: 'ท่าอากาศยานไทย — Airports of Thailand PCL', mk: 'TH' }, { s: 'PTT', n: 'ปตท.', mk: 'TH' }], {}); for (const [t, s] of [['สนามบิน', 'AOT'], ['airports', 'AOT'], ['ptt.bk', 'PTT'], ['หุ้น ptt', 'PTT'], ['SET:AOT', 'AOT']]) eq(x.r(nd, t).map((r) => r[0]).join(), s, 'ค้นด้วย ' + t); ok(x.m(8) === '' && x.m(11).includes('มีอีก 3 ตัว'), 'บอกว่ายังมีอีก');
+    for (const b of [DP.myPage().body, require('../tools/port-page.js').page().body]) ok(b.includes(DP.FIND_JS) && b.includes("findIn(D,w)") && b.includes('more8(o.length)') && !b.includes('norm('), 'ใช้ตัวค้นเดียวกัน'); }
   { const at = (id) => DP.myPage().body.indexOf(`id="${id}"`); ok(at('mhot') < at('mlist') && at('mlist') < at('mport') && at('mport') < at('msince') && at('msince') < at('mnext'), 'รายการหุ้นมาก่อนพอร์ตและสรุป'); }
   await require('./push-test.js')({ ok, eq, mem, L });
   await require('./voice-test.js')({ ok, eq });
