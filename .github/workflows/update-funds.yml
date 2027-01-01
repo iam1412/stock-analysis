@@ -31,6 +31,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    outputs:
+      live: ${{ steps.publish.outputs.live }} # empty when nothing was pushed
     env:
       DRY_RUN: ${{ inputs.dry_run || false }}
       FULL: ${{ inputs.full || github.event.schedule == '23 5 * * 0' }}
@@ -52,6 +54,7 @@ jobs:
           if [[ "$FULL" == 'true' ]]; then cp funds.json funds-jepq.json "$RUNNER_TEMP/funds/"; fi
 
       - name: Verify and publish
+        id: publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -68,7 +71,7 @@ jobs:
             if [[ "$DRY_RUN" == 'true' ]]; then echo 'Dry run: not committing.'; exit 0; fi
             git add funds.json funds-nav.json funds-jepq.json
             git commit -m "funds: update fund data ($(TZ=Asia/Bangkok date +%F))"
-            if git push origin HEAD:main; then exit 0; fi
+            if git push origin HEAD:main; then echo "live=$(node tools/data-status.js)" >> "$GITHUB_OUTPUT"; exit 0; fi
             git fetch --no-tags origin main
             if [[ "$(git rev-parse FETCH_HEAD)" == "$base" ]]; then echo '::error::Push failed without a competing commit.'; exit 1; fi
             echo "main moved; trying again on the new head (attempt $attempt)."
@@ -83,3 +86,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: bash tools/ci-issue.sh "${{ job.status == 'success' && 'ok' || 'fail' }}" funds
+
+  live:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.live != '' }}
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/live-check.yml
+    with:
+      expected: ${{ needs.update.outputs.live }}

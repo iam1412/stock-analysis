@@ -60,7 +60,11 @@ for attempt in 1 2 3; do
   count="$(git diff --cached --name-only -- 'reports/*.json' | wc -l | tr -d ' ')"
   { printf 'price: refresh %s symbols (%s)\n\n' "$count" "$(TZ=Asia/Bangkok date +%F)"; cat "$PRICE_COMMIT_BODY"; } > "$RUNNER_TEMP/price-commit-msg.txt"
   git commit -F "$RUNNER_TEMP/price-commit-msg.txt"
-  if git push origin HEAD:main; then exit 0; fi
+  if git push origin HEAD:main; then
+    # The workflow then checks that the live site shows these dates.
+    if [[ -n "${GITHUB_OUTPUT:-}" ]]; then echo "live=$(node tools/data-status.js)" >> "$GITHUB_OUTPUT"; fi
+    exit 0
+  fi
   git fetch --no-tags origin main
   if [[ "$(git rev-parse FETCH_HEAD)" == "$base" ]]; then
     echo 'Push failed without a competing commit.' >&2

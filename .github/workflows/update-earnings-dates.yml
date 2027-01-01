@@ -26,6 +26,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      live: ${{ steps.publish.outputs.live }} # empty when nothing was pushed
     env:
       DRY_RUN: ${{ inputs.dry_run || false }}
       DATA_ALARM: ${{ github.workspace }}/../data-alarm.txt
@@ -37,6 +39,7 @@ jobs:
           node-version: 22
 
       - name: Update, verify and publish dates
+        id: publish
         run: |
           FILE=tools/earnings-dates.json
           git config user.name "github-actions[bot]"
@@ -59,7 +62,7 @@ jobs:
 
             git add "$FILE"
             git commit -m "earnings: update next report dates ($(TZ=Asia/Bangkok date +%F))"
-            if git push origin HEAD:main; then exit 0; fi
+            if git push origin HEAD:main; then echo "live=$(node tools/data-status.js)" >> "$GITHUB_OUTPUT"; exit 0; fi
             git fetch --no-tags origin main
             if [[ "$(git rev-parse FETCH_HEAD)" == "$base" ]]; then
               echo '::error::Push failed without a competing commit.'; exit 1
@@ -80,3 +83,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: bash tools/ci-issue.sh "${{ job.status == 'success' && 'ok' || 'fail' }}" earnings-dates
+
+  live:
+    needs: update
+    if: ${{ !cancelled() && needs.update.outputs.live != '' }}
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/live-check.yml
+    with:
+      expected: ${{ needs.update.outputs.live }}

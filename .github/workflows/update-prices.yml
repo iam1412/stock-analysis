@@ -33,6 +33,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    outputs:
+      live: ${{ steps.commit_push.outputs.live }} # empty when nothing was pushed
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -95,3 +97,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: bash tools/ci-issue.sh "${{ job.status == 'success' && 'ok' || 'fail' }}" price-refresh
+
+  live:
+    needs: refresh
+    if: ${{ !cancelled() && needs.refresh.outputs.live != '' }}
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/live-check.yml
+    with:
+      expected: ${{ needs.refresh.outputs.live }}

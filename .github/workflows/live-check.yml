@@ -1,0 +1,39 @@
+# Called by every data job after a push: does the live site show the new data? Cloudflare builds outside GitHub, so a stuck build is invisible here.
+# Reads one public file. It changes nothing in the repository and keeps one open issue for all jobs.
+name: live-check
+
+on:
+  workflow_call:
+    inputs:
+      expected:
+        description: JSON printed by tools/data-status.js on the pushed commit
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Wait for the live site
+        env:
+          EXPECTED: ${{ inputs.expected }}
+        run: node tools/check-live.js
+
+      - name: Open or close the failure issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          HINT: The data is on main, but gaohoon.com still shows the old dates. Open the last build in Cloudflare (Workers Builds) and run it again.
+        run: bash tools/ci-issue.sh "${{ job.status == 'success' && 'ok' || 'fail' }}" live-site
