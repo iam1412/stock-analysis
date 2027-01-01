@@ -218,6 +218,14 @@ function liveRowRet(text, kind, i, view) {
   });
 }
 
+/** ฉาก 3 ปีที่ประกาศ driver eps แต่ตัวตั้งจริงคือรายได้ต่อหุ้น: คูณ P/S หรือ EV/Sales · หรือ EPS ไม่เป็นบวกและฐาน = รายได้ ÷ หุ้น */
+function salesBased(doc) {
+  const s = doc.scenarios, f = doc.fundamentals, b = s.baseOverride && s.baseOverride.value;
+  if (s.driver !== 'eps') return false;
+  if (s.exitMetric === 'ps' || s.exitMetric === 'evsales') return true;
+  return s.exitMetric === 'pe' && !(f.eps > 0) && b > 0 && f.revenue > 0 && f.shares > 0 && Math.abs(b / (f.revenue / f.shares) - 1) < 0.01;
+}
+
 function valHintParts(doc, view) {
   if (doc.text && doc.text.valHint) return { hint: P.renderProse(doc.text.valHint, view, { mode: 'v2src' }), box: 'มูลค่าเหมาะสม (Fair Value)' };
   // #65: ขา fv ที่ fvWeights = 0 ไม่ได้อยู่ใน FV ⇒ นับเป็นบริบท (เท่ากับที่ E17 นับ)
@@ -292,21 +300,24 @@ function toV2Source(doc, view) {
   const FFO = ffoLabel(doc);
   // v2Display.s6Hint (ใบ migrate · 27 ก.ย. 69): ป้ายหัว §6 ของผู้เขียนทั้งป้าย (ราคาจุดเข้า = token สด) แทน "จากจุดเข้า … • <driver> ฐาน ~… • รวมปันผล" ของ template
   // v2Display.driverTotal (ใบ migrate — CPNG/NET): หน้า v2 พิมพ์ตัวตั้งเป็นยอดรวมทั้งบริษัท ⇒ ป้าย "รายได้" + ค่า = ต่อหุ้น × หุ้น (fmtBig)
+  // ฉากที่ใช้ช่อง eps เก็บรายได้ต่อหุ้น (AEVA POET ยังไม่มีกำไร): ป้ายต้องเป็นรายได้/หุ้น และตัวคูณเป็น EV/Sales ไม่ใช่ P/E
+  const onSales = salesBased(doc), sDriver = onSales ? 'revenuePerShare' : s.driver, sExit = onSales && s.exitMetric === 'pe' ? 'evsales' : s.exitMetric;
+  const salesLab = (t) => (onSales ? String(t).replace(/EPS ฐาน \(รายได้\/หุ้น\)/, 'รายได้/หุ้น ฐาน').replace(/^EPS(?=\s)/, 'รายได้/หุ้น').replace(/^P\/E(?= ออก)/, 'EV/Sales') : t);
   const tot = !!(vd && vd.driverTotal) && doc.fundamentals.shares > 0;
-  const drv = tot ? { revenuePerShare: 'รายได้', ebitdaPerShare: 'EBITDA', fcfPerShare: 'FCF' }[s.driver]
-    : { eps: 'EPS', ffo: FFO, revenuePerShare: 'รายได้/หุ้น', bvps: 'BVPS', fcfPerShare: 'FCF/หุ้น', de: 'DE/หุ้น', fre: 'FRE/หุ้น', ebitdaPerShare: 'EBITDA/หุ้น' }[s.driver];
+  const drv = tot ? { revenuePerShare: 'รายได้', ebitdaPerShare: 'EBITDA', fcfPerShare: 'FCF' }[sDriver]
+    : { eps: 'EPS', ffo: FFO, revenuePerShare: 'รายได้/หุ้น', bvps: 'BVPS', fcfPerShare: 'FCF/หุ้น', de: 'DE/หุ้น', fre: 'FRE/หุ้น', ebitdaPerShare: 'EBITDA/หุ้น' }[sDriver];
   const drvAmt = (x) => (tot ? RV.fmtBig(x * doc.fundamentals.shares, view.cur) : view.cur + RV.fmtPerShare(x));
-  const ex = { pe: 'P/E', ps: 'P/S', pbv: 'P/BV', pffo: `P/${FFO}`, pfcf: 'P/FCF', evsales: 'EV/Sales', evebitda: 'EV/EBITDA' }[s.exitMetric];
+  const ex = { pe: 'P/E', ps: 'P/S', pbv: 'P/BV', pffo: `P/${FFO}`, pfcf: 'P/FCF', evsales: 'EV/Sales', evebitda: 'EV/EBITDA' }[sExit];
   const col = (i, cls, name) => {
     const sc = view.scn[i];
     // Finding 4 (postreview) — เลขลบใช้ minus glyph U+2212 (ตามธรรมเนียม v2) ไม่ใช่ ASCII hyphen
     // v2Display.s6[i] (ใบ migrate · display-fix2): เซลล์ที่ผู้เขียนพิมพ์ — หัวคอลัมน์ (ข้อความ/ทางเดินหลายขั้น) และแถว (ตัวตั้ง · ตัวคูณออก+หมายเหตุ · ปันผล) ตามหน้า v2
     //   เป้า/ผลตอบแทนยังเป็น token ({{rd:scNtgt}} = v2Display.targets[i] · ผลตอบแทนคิดสดที่ราคาปัจจุบัน)
     const cell = C.cellOf(doc, i);
-    const head = cell && cell.head != null ? esc(cell.head)
+    const head = cell && cell.head != null ? esc(salesLab(cell.head))
       : `${drv} ${sc.growth >= 0 ? `+${sc.growth}` : `−${Math.abs(sc.growth)}`}%/ปี`;
     const rows = cell && cell.rows != null ? cell.rows.map(([k, v, live]) => `
-            <li><span>${esc(k)}</span><span>${esc(live ? liveRowRet(v, live, i, view) : v)}</span></li>`).join('') : null;
+            <li><span>${esc(salesLab(k))}</span><span>${esc(live ? liveRowRet(v, live, i, view) : v)}</span></li>`).join('') : null;
     return `<div class="col ${cls}">
         <div class="top"><span>${name}</span><span>${head}</span></div>
         <div class="body">
@@ -451,7 +462,7 @@ ${jsonScript(RV.styledRD(view.rd))}
   </section>${blocksHtml(doc, view, 5)}
 
   <section>
-    <div class="s-head"><div class="n">6</div><h2>${ttl(6, `คาดการณ์ผลตอบแทน ${s.years} ปี`)}</h2><div class="hint">${vd && vd.s6Hint != null ? pr(vd.s6Hint) : `จากจุดเข้า {{rd:px}}${view.scn[0].driverStart == null ? '' : s.driver === 'eps' ? ' • EPS ฐาน ~{{rd:baseEps}}' : ` • ${drv} ฐาน ~${esc(drvAmt(view.scn[0].driverStart))}`}${s.hintNote ? ' ' + pr(s.hintNote) : ''}{{rd:scnNote}}`}</div></div>${blocksIn(doc, view, 6, true)}
+    <div class="s-head"><div class="n">6</div><h2>${ttl(6, `คาดการณ์ผลตอบแทน ${s.years} ปี`)}</h2><div class="hint">${vd && vd.s6Hint != null ? pr(salesLab(vd.s6Hint)) : `จากจุดเข้า {{rd:px}}${view.scn[0].driverStart == null ? '' : sDriver === 'eps' ? ' • EPS ฐาน ~{{rd:baseEps}}' : ` • ${drv} ฐาน ~${esc(drvAmt(view.scn[0].driverStart))}`}${s.hintNote ? ' ' + pr(s.hintNote) : ''}{{rd:scnNote}}`}</div></div>${blocksIn(doc, view, 6, true)}
     <div class="scn">
       ${col(0, 'bear', 'Bear')}
       ${col(1, 'base', 'Base')}
@@ -511,4 +522,4 @@ ${jsonScript(RV.styledRD(view.rd))}
 `;
 }
 
-module.exports = { toV2Source, legShown, mdesc, jsonScript, SRC_NAME, epsLabel, ffoLabel, v2RetTokens, v2RetWants, liveRowRet };
+module.exports = { toV2Source, salesBased, legShown, mdesc, jsonScript, SRC_NAME, epsLabel, ffoLabel, v2RetTokens, v2RetWants, liveRowRet };

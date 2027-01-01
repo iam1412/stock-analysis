@@ -149,6 +149,21 @@ t.eq(JSON.parse(R.jsonScript('{"a":"</script>"}')).a, '</script>', 'jsonScript o
   t(src.includes('~{{rd:analystTgt}} (Buy)</div>') && !src.includes('(Buy · n/a)'), 'verdict cell omits the unknown count: "(Buy)"');
   t(src.includes('{{rd:analystTgt}}<br><small>เป้าเฉลี่ย Analyst</small>'), 'gauge marker kept');
   t.eq(CR.checkHtml(expandReport(src), 'ZTS.html', { source: src }).errors.map((e) => e.id), [], 'analyst without n: v2 gate 0 errors'); }
+// R11 — ฉากของบริษัทที่ยังไม่มีกำไร: ฐานคือรายได้ต่อหุ้น ป้ายต้องไม่ใช่ EPS / P/E
+{
+  const d = load('ZTS'); Object.assign(d.fundamentals, { eps: -0.5 }); d.scenarios.driver = 'eps'; d.scenarios.exitMetric = 'pe';
+  const rps = d.fundamentals.revenue / d.fundamentals.shares; d.scenarios.baseOverride = { value: rps, why: 'x' };
+  t.eq(R.salesBased(d), true, 'eps driver = revenue per share → sales based');
+  t.eq(R.salesBased({ ...d, fundamentals: { ...d.fundamentals, eps: 2 } }), false, 'profitable company keeps EPS / P/E');
+  t.eq(R.salesBased({ ...d, scenarios: { ...d.scenarios, baseOverride: { value: rps * 1.1, why: 'x' } } }), false, 'another base keeps its labels');
+  for (const s of ['AEVA', 'POET']) {
+    const x = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../../reports', s + '.json'), 'utf8'));
+    if (!R.salesBased(x)) continue;   // รายงานถูกเขียนใหม่ด้วยฐานอื่นแล้ว
+    const h = R.toV2Source(x, C.compute(x, { seeds: require('../../tools/seeds.json') })), sec = h.slice(h.indexOf('<div class="n">6</div>')), cards = sec.slice(0, sec.indexOf('</section>')).replace(/<p[\s\S]*?<\/p>/g, '');
+    t(/<span>รายได้\/หุ้น ปี 3<\/span>/.test(cards) && /<span>(?:EV\/Sales|P\/S) ออก<\/span>/.test(cards) && !/<span>(?:EPS|P\/E)[ +−]/.test(cards) && !/EPS ฐาน/.test(cards), `${s}: scenario labels say revenue per share`);
+  }
+}
+
 // Plan 2a Task 9 — ป้าย AFFO ทุกที่ + hint §6 ของ driver ทุกชนิด
 { const doc = load('ZTS'); Object.assign(doc.fundamentals, { ffoPerShare: 3.1, ffoBasis: 'affo' });
   doc.legs[1] = { method: 'pffo', label: 'P/AFFO', inputs: { multiple: 17, multipleSource: 'median5y' } };
