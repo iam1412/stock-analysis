@@ -30,7 +30,7 @@ const REPORTS_DIR = path.join(__dirname, '..', 'reports');
 
 // ---------- mock DOM (เฉพาะ surface ที่ _template/engine.js แตะ) ----------
 function makeEl() {
-  return { innerHTML: '', value: '', style: {}, addEventListener() {} };
+  return { innerHTML: '', value: '', style: {}, attrs: {}, addEventListener() {}, setAttribute(k, v) { this.attrs[k] = v; }, getBoundingClientRect: () => ({ width: 320 }) };
 }
 function makeDoc(seedPx) {
   const els = Object.create(null);
@@ -55,12 +55,14 @@ function extractEngine(html) {
 }
 
 // รัน engine ใน mock DOM → { ok, error, doc }
-function runEngine(body, seedPx) {
+// phone = จอแคบ (matchMedia ตอบว่าใช่) → กราฟวาดตามความกว้างจริง 320 หน่วย
+function runEngine(body, seedPx, phone) {
   const doc = makeDoc(seedPx);
   try {
     // engine = IIFE ที่อ้าง document เป็น global เท่านั้น → ส่งเป็น parameter (ปิด scope ภายนอก, ไม่ต้องใช้ vm)
     // eslint-disable-next-line no-new-func
-    new Function('document', body)(doc);
+    if (phone) new Function('document', 'matchMedia', 'innerWidth', 'addEventListener', body)(doc, () => ({ matches: true }), 390, () => {});
+    else new Function('document', body)(doc);
     return { ok: true, doc };
   } catch (e) {
     return { ok: false, error: e, doc };
@@ -94,6 +96,17 @@ function assertRendered(doc) {
   if (cur && bad.test(String(cur.style.left || ''))) e.push('#mCur.left = NaN/Infinity (gauge bounds degenerate)');
   if (fair && bad.test(String(fair.style.left || ''))) e.push('#mFair.left = NaN/Infinity (gauge bounds degenerate)');
   if (mos && bad.test(String(mos.innerHTML || ''))) e.push('#mosOut = NaN/Infinity (fv=0?)');
+  return e;
+}
+
+// กราฟจอแคบ: viewBox = ความกว้างจริง · ตัวหนังสือ ≥ 11px · วันที่ไม่เกิน 5 ป้าย · ไม่มีป้ายล้นขอบ → array ของข้อความ error
+function assertPhone(doc) {
+  const e = [], c = doc.els.priceChart, box = String(c.attrs.viewBox || '');
+  if (!/^0 0 320 \d+$/.test(box)) e.push('จอแคบ: viewBox ไม่ตรงความกว้างจริง: ' + box);
+  const H = +box.split(' ')[3], texts = [...c.innerHTML.matchAll(/<text x="([-\d.]+)" y="([-\d.]+)" text-anchor="(\w+)" font-size="([\d.]+)"[^>]*>([^<]*)</g)].map((m) => ({ x: +m[1], y: +m[2], a: m[3], f: +m[4], w: [...m[5].replace(/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/g, '')].length * 7.3 }));
+  if (texts.some((t) => t.f < 11)) e.push('จอแคบ: ตัวหนังสือเล็กกว่า 11px');
+  const dates = texts.filter((t) => t.y === H - 12); if (dates.length > 5 || !dates.length) e.push(`จอแคบ: ป้ายวันที่ ${dates.length} ป้าย`);
+  for (const t of texts) { const l = t.a === 'end' ? t.x - t.w : t.a === 'start' ? t.x : t.x - t.w / 2; if (l < -2 || l + t.w > 322) e.push(`จอแคบ: ป้ายล้นขอบ x=${t.x}`); }
   return e;
 }
 
@@ -163,7 +176,8 @@ function main() {
     if (!body) { bad.push({ f, errs: ['ไม่พบสคริปต์ engine (ที่อ้าง priceChart)'] }); fail++; continue; }
     const r = runEngine(body, seedFromHtml(html));
     if (!r.ok) { bad.push({ f, errs: ['engine throw ตอนรัน: ' + (r.error && r.error.message)] }); fail++; continue; }
-    const errs = assertRendered(r.doc);
+    const errs = assertRendered(r.doc), ph = runEngine(body, seedFromHtml(html), true);
+    errs.push(...(ph.ok ? [...assertRendered(ph.doc), ...assertPhone(ph.doc)] : ['engine throw บนจอแคบ: ' + ph.error.message]));
     if (errs.length) { bad.push({ f, errs }); fail++; }
   }
 

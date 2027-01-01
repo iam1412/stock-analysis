@@ -4,10 +4,15 @@
   /* ---------- Price chart ---------- */
   // [label, price] approximate
   const data=__RD_DATA__;
-  const W=920,H=300;
-  const padL=48,padR=16,padT=18,padB=34;
-  const min=__RD_MIN__,max=__RD_MAX__;
   const cur="__RD_CURSYM__",HL=__RD_HL__;  // สัญลักษณ์สกุลเงิน ($/฿) + ดัชนีจุดที่ไฮไลต์ (ต่อหุ้น) — currency กัน '<'/'>' ที่ validateReportData แล้ว
+  const el=document.getElementById("priceChart"),grid=[__RD_GRID__],mm=typeof matchMedia==="function"?matchMedia("(max-width:640px)"):null;
+  const draw=()=>{
+  // จอแคบ: วาดตามความกว้างจริง 1 หน่วย = 1px ตัวหนังสือจึงไม่หดตามภาพ · วันที่ 5 ป้าย · จอกว้างเหมือนเดิม
+  const sm=!!(mm&&mm.matches),n=data.length,F=sm?12:11;
+  const W=sm?Math.max(280,Math.round(el.getBoundingClientRect().width)||340):920,H=sm?230:300;
+  const padL=sm?14+7.3*Math.max(...grid.map(v=>`${cur}${__RD_GRIDVAL__}`.length)):48,padR=16,padT=sm?24:18,padB=sm?42:34;
+  const at=sm&&n>5?[0,1,2,3,4].map(k=>Math.round(k*(n-1)/4)):null;
+  const min=__RD_MIN__,max=__RD_MAX__;
   const xs=i=>padL+(W-padL-padR)*(i/(data.length-1));
   const ys=v=>padT+(H-padT-padB)*(1-(v-min)/(max-min));
   let path="",area="";
@@ -15,18 +20,24 @@
   area=path+`L${xs(data.length-1).toFixed(1)} ${ys(min).toFixed(1)} L${padL} ${ys(min).toFixed(1)} Z`;
   let svg=`<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="__RD_ACCENT__" stop-opacity=".22"/><stop offset="1" stop-color="__RD_ACCENT__" stop-opacity="0"/></linearGradient></defs>`;
   // gridlines
-  [__RD_GRID__].forEach(v=>{const y=ys(v);svg+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#eef1f5" stroke-width="1"/><text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="11" fill="#6b7383" font-family="IBM Plex Mono">${cur}${__RD_GRIDVAL__}</text>`;});
+  grid.forEach(v=>{const y=ys(v);svg+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#eef1f5" stroke-width="1"/><text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="${F}" fill="#6b7383" font-family="IBM Plex Mono">${cur}${__RD_GRIDVAL__}</text>`;});
   // fair value line
   const fy=ys(__RD_FAIRLINE__);svg+=`<line x1="${padL}" y1="${fy}" x2="${W-padR}" y2="${fy}" stroke="#1e8e3e" stroke-width="1.5" stroke-dasharray="6 5"/>`;
   // area + line
   svg+=`<path d="${area}" fill="url(#ag)"/><path d="${path}" fill="none" stroke="__RD_ACCENT__" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
   // points + x labels (ไฮไลต์จุดตาม HL ; จุดสุดท้ายของกราฟ = accent, จุดไฮไลต์อื่น = แดง — กฎสากลทุกรายงาน)
   data.forEach((d,i)=>{const x=xs(i),y=ys(d[1]);const hi=HL.indexOf(i)>=0;
+    const far=i===n-1&&sm?"end":"middle",ex=x+(sm&&i===n-1?10:0);   // จอแคบ: ป้ายขวาสุดชิดขอบ ไม่ล้นภาพ
     svg+=`<circle cx="${x}" cy="${y}" r="${hi?5:3.2}" fill="${hi?'#ea4335':'__RD_ACCENT__'}" stroke="#fff" stroke-width="2"/>`;
-    svg+=`<text x="${x}" y="${H-12}" text-anchor="middle" font-size="11" fill="#6b7383">${esc(d[0])}</text>`;
-    if(hi)svg+=`<text x="${x}" y="${y-12}" text-anchor="middle" font-size="11" font-weight="700" fill="${i===data.length-1?'__RD_ACCENTD__':'#c5221f'}" font-family="IBM Plex Mono">${cur}${__RD_DATAVAL__}</text>`;
+    if(!at||at.indexOf(i)>=0)svg+=`<text x="${ex}" y="${H-12}" text-anchor="${far}" font-size="${F}" fill="#6b7383">${esc(d[0])}</text>`;
+    const low=sm&&hi&&HL.some(j=>j!==i&&Math.abs(xs(j)-x)<66&&(data[j][1]>d[1]||(data[j][1]===d[1]&&j>i)));   // จุดไฮไลต์ติดกัน: ราคาต่ำกว่าอยู่ใต้จุด
+    if(hi)svg+=`<text x="${sm&&!i?x-4:ex}" y="${low?y+18:y-12}" text-anchor="${sm&&!i?"start":far}" font-size="${F}" font-weight="700" fill="${i===data.length-1?'__RD_ACCENTD__':'#c5221f'}" font-family="IBM Plex Mono">${cur}${__RD_DATAVAL__}</text>`;
   });
-  document.getElementById("priceChart").innerHTML=svg;
+  if(mm)el.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  el.innerHTML=svg;
+  };
+  draw();
+  if(mm){let w=innerWidth;addEventListener("resize",()=>{if(innerWidth!==w&&el.getBoundingClientRect().width){w=innerWidth;draw();}});}
 
   /* ---------- Gauge marker positions ---------- */
   const gmin=__RD_GMIN__,gmax=__RD_GMAX__;
