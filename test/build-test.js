@@ -616,12 +616,12 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const long = mk('LONG', 'บริษัท ตัวอย่างชื่อยาวมากสำหรับทดสอบหัวเรื่อง จำกัด (มหาชน) (Very Long Example Name) (LONG)', { market: 'TH', mos: 20 });
   ok(S.width('ที่นี่') === 2 && S.width(S.reportTitle(long)) < S.width(`หุ้น ${S.stockLabel(long)}: มูลค่าเหมาะสม จุดเข้าซื้อ | กาวหุ้น`) && S.reportTitle(long).startsWith('หุ้น LONG '), 'reportTitle: ชื่อยาวตัดวงเล็บ/คำนิติบุคคล');
   ok(S.reportDesc(a).indexOf('฿100.00') < S.reportDesc(a).indexOf('ธุรกิจตัวอย่าง'), 'reportDesc: ตัวเลขมาก่อนคำโปรย');
-  const QA = require('../tools/report-qa.js'), bare = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), qa = bare(QA.qaHtml(a, null));
-  ok(/ต่ำกว่ามูลค่า 20%/.test(qa) && /เผื่อ 30% ฿70\.00 เผื่อ 20% ฿80\.00 มูลค่า ฿100\.00/.test(qa) && /ความปลอดภัย 20% ขึ้นไป/.test(qa) && /10,000 บาท จะได้ปันผลราว 500 บาท/.test(qa) && QA.quickAnswers(d).length === 0, 'quickAnswers: เลขตรงสูตร MOS · หุ้นมีดีลไม่ตอบแทน');
+  const QA = require('../tools/report-qa.js'), bare = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), qa = bare(QA.summary(a, null));
+  ok(/ส่วนเผื่อ \(MOS\) 20%/.test(qa) && /เผื่อ 30% ฿70\.00 เผื่อ 20% ฿80\.00 มูลค่า ฿100\.00/.test(qa) && /ความปลอดภัย 20% ขึ้นไป/.test(qa) && /10,000 บาท จะได้ปันผลราว 500 บาท/.test(qa) && QA.summary(d, null) === '', 'สรุปหุ้น: เลขตรงสูตร MOS · หุ้นมีดีลไม่ตอบแทน');
   ok(S.reportTitle({ symbol: 'META', name: 'Meta Platforms, Inc. (META)' }) === 'วิเคราะห์หุ้น META Platforms: มูลค่าเหมาะสม จุดเข้าซื้อ | กาวหุ้น' && S.reportTitle({ symbol: 'EBAY', name: 'eBay Inc. (EBAY)' }).startsWith('วิเคราะห์หุ้น EBAY:'), 'reportTitle: ชื่อย่อตัวใหญ่เสมอ ตัดคำนิติบุคคล');
   ok(S.width(S.reportTitle({ symbol: 'EXPD', name: 'Expeditors International of Washington, Inc. (EXPD)' })) <= S.TITLE_MAX && !/ of:/.test(S.reportTitle({ symbol: 'EXPD', name: 'Expeditors International of Washington, Inc. (EXPD)' })), 'reportTitle: ชื่อยาวไม่เกินที่ Google แสดง ไม่ค้างคำเชื่อม');
-  const more = { fin: { end: 'ธ.ค. 2025', rows: [{ label: 'รายได้', value: '1 ล้านบาท', note: '', dir: 0, bars: [1, -2, 4] }] }, risks: ['ก', 'ข<'], riskHref: '#sec7', ranks: [{ href: '/rank/x', label: 'อันดับ X', at: 2 }] }, qh = QA.qaHtml(a, null, more);
-  ok(/ทำธุรกิจอะไร/.test(qh) && /รายได้<\/span><b>1 ล้านบาท/.test(qh) && /class="neg" style="height:50%"/.test(qh) && /<li>ก<\/li><li>ข&lt;<\/li>/.test(qh) && /href="#sec7"/.test(qh) && /<a href="\/rank\/x"><b>ที่ 2<\/b> อันดับ X<\/a>/.test(qh) && QA.qaHtml(d, null, { ...more, ranks: [] }) === '', 'qaHtml: ธุรกิจ งบ ความเสี่ยง อันดับ · หุ้นมีดีลไม่มีคำตอบ');
+  const more = { fin: { end: 'ธ.ค. 2025', rows: [{ label: 'รายได้', value: '1 ล้านบาท', note: '', dir: 0, bars: [1, -2, 4] }] }, risks: ['ก', 'ข<'], riskHref: '#sec7', ranks: [{ href: '/rank/x', label: 'อันดับ X', at: 2 }] }, qh = QA.summary(a, null, more);
+  ok(/ทำธุรกิจอะไร/.test(qh) && /รายได้<\/span><b>1 ล้านบาท/.test(qh) && /class="neg" style="height:50%"/.test(qh) && /<li>ก<\/li><li>ข&lt;<\/li>/.test(qh) && /href="#sec7"/.test(qh) && /<a href="\/rank\/x"><b>ที่ 2<\/b> อันดับ X<\/a>/.test(qh) && QA.summary(d, null, more) === '' && !/class="qw"/.test(qh) && /<p class="qw">หนี้/.test(QA.summary(a, null, { risks: ['ก'], risk: 'หนี้' })), 'สรุปหุ้น: ธุรกิจ งบ ความเสี่ยง อันดับ · หุ้นมีดีลไม่มีคำตอบ');
   const fy = (revs, ni = 1) => ({ cur: 'THB', at: '2026-01-01', fy: revs.map((rev, i) => ({ end: `${2025 - i}-12-31`, rev: rev * 1e6, ni: ni * 1e6 })) });
   ok(S.growthOf(fy([800, 400, 200, 100])) === 100 && S.growthOf(fy([800, 400, 200])) === null && S.growthOf(fy([800, 400, 200, 100], -1)) === null, 'growthOf: ค่าเฉลี่ยทบต้น ต้องมี 4 งวดและมีกำไรปีล่าสุด');
   ok(JSON.stringify([10, 70, 75, 80, 100, 101, 900].map((p) => QA.spot(p, 100).zone)) === '[0,0,1,1,2,3,3]' && [0.01, 35, 70, 99, 1e6].every((p) => { const x = QA.spot(p, 100).at; return x > 0 && x < 100; }) && QA.spot(60, 100).at < QA.spot(75, 100).at, 'spot: ช่วงราคาตรงเส้นแบ่ง หมุดไม่หลุดแถบ');
@@ -764,11 +764,11 @@ if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด
   const go = (o, r, fin) => V.enhance(page(o), { r, zones: { m20: '$80' }, fin, category: 'software', money });
 
   const a = go({}, R(70, 30));
-  ok(/class="sumbox good" id="summary"/.test(a) && /\$70/.test(a) && /\$100/.test(a) && /≤ \$80/.test(a) && /1 ธ\.ค\. 2569/.test(a), 'report-view: กล่องสรุปมีราคา มูลค่า จุดที่มีส่วนเผื่อ และวันที่วิเคราะห์');
+  ok(/class="sumbox good" id="summary"/.test(a) && /\$70/.test(a) && /\$100/.test(a) && /เผื่อ 20%<b>\$80/.test(a) && /เผื่อ 30%<b>\$70/.test(a) && a.indexOf('id="summary"') < a.indexOf('id="sec1"') && /1 ธ\.ค\. 2569/.test(a), 'report-view: กล่องสรุปมีราคา มูลค่า จุดที่มีส่วนเผื่อ และวันที่วิเคราะห์');
   ok(/คลาวด์ A &amp; B โต/.test(a) && !/&amp;amp;/.test(a), 'report-view: ข้อความในกล่องไม่ escape ซ้ำ');
   ok(/sumbox bad/.test(go({}, R(130, -30))) && /sumbox ok/.test(go({}, R(98, 2))), 'report-view: สีและคำตัดสินตาม MOS');
   { const u = V.enhance(page({}).replace('<h2>สรุป</h2>', '<h2>กำไรกลับมา แต่มูลค่ายังสรุปไม่ได้</h2>'), { r: R(130, -30), zones: { m20: '$80' }, category: 'software', money });
-    ok(/sumbox ok/.test(u) && /มูลค่ายังสรุปไม่ได้ อ่านเหตุผล/.test(u) && !/ราคาสูงกว่ามูลค่าเหมาะสม</.test(u), 'report-view: รายงานที่ยังสรุปมูลค่าไม่ได้ กล่องบนสุดไม่ตัดสินสวนทาง'); }
+    ok(/sumbox ok/.test(u) && /มูลค่ายังสรุปไม่ได้ อ่านเหตุผล/.test(u) && !/ยังไม่มีส่วนเผื่อความปลอดภัย/.test(u) && !/ราคาสูงกว่ามูลค่าเหมาะสม</.test(u), 'report-view: รายงานที่ยังสรุปมูลค่าไม่ได้ กล่องบนสุดไม่ตัดสินสวนทาง'); }
   ok(!/id="summary"/.test(go({}, R(70, 30, { deal: true }))), 'report-view: หุ้นมีดีลค้างไม่มีกล่องสรุป');
   ok(V.enhance(a, { r: R(70, 30), money }) === a, 'report-view: เรียกซ้ำไม่แทรกซ้ำ');
   ok(/ราคาต่อมูลค่าบัญชี \((?:<[^>]+>)?P\/BV/.test(a) && (a.match(/class="gl"[^>]*>EPS</g) || []).length === 1, 'report-view: ป้ายไทยนำ + อธิบายศัพท์ครั้งเดียวต่อหน้า');
@@ -776,7 +776,7 @@ if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด
   ok(V.contradicts('ราคาแพงกว่า Fair Value อยู่', 25) === 'rich' && V.contradicts('ราคาต่ำกว่ามูลค่าอยู่มาก', -25) === 'cheap', 'contradicts: ข้อความอยู่คนละฝั่งกับ MOS');
   ok(V.contradicts('ราคาแพงกว่า Fair Value อยู่', -25) === null && V.contradicts('รอจนกว่าราคาต่ำกว่ามูลค่า', -25) === null && V.contradicts('ราคาแพงกว่า Fair Value', 5) === null, 'contradicts: ฝั่งเดียวกัน/มีเงื่อนไข/ใกล้มูลค่า = ไม่เตือน');
   ok(V.contradicts('ราคา $228.99 อยู่ <b>สูงกว่ามูลค่าเหมาะสม $300.00</b>', 24) === 'rich' && V.contradicts('ราคาต่ำกว่ามูลค่าทางบัญชี', -30) === null, 'contradicts: จุดทศนิยมไม่ตัดประโยค · มูลค่าบัญชีไม่ใช่มูลค่าเหมาะสม');
-  ok(/class="stale low"/.test(go({ verdict: 'ราคา $70.50 สูงกว่ามูลค่าเหมาะสม' }, R(70.5, 29.5))) && !/class="stale low"/.test(a), 'กล่องสรุป: บอกเมื่อเนื้อหาด้านล่างขัดราคาปัจจุบัน');
+  ok(/ให้ยึดตัวเลขในสรุปนี้/.test(go({ verdict: 'ราคา $70.50 สูงกว่ามูลค่าเหมาะสม' }, R(70.5, 29.5))) && !/ให้ยึดตัวเลขในสรุปนี้/.test(a), 'กล่องสรุป: บอกเมื่อเนื้อหาด้านล่างขัดราคาปัจจุบัน');
   ok(/class="stale"/.test(go({ verdict: 'หุ้นยังไม่มีส่วนเผื่อ' }, R(70, 30))) && !/class="stale"/.test(a), 'markStale: เตือนเฉพาะบทสรุปที่ขัดราคาปัจจุบัน');
 
   const pts = V.splitPoints(`${long} (ก · ข) · <b>x · y</b> ${long}`);

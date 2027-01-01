@@ -33,7 +33,6 @@ const PV = require('./tools/privacy-page.js'); // /info/privacy
 const DP = require('./tools/daily-pages.js'); // /all/my และ /all/today
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const MP = require('./tools/method-page.js');  // หน้า /info/method
-const QA = require('./tools/report-qa.js');    // การ์ด "ตอบสั้น ๆ" ท้ายรายงาน
 const FP = require('./tools/fund-pages.js');   // กองทุนลดหย่อนภาษี /funds
 const RVW = require('./tools/report-view.js');   // กล่องสรุป ตารางงบ ข้อความอ่านง่าย
 const RM = require('./tools/report-meta.js');   // เจ้าของเดียวของ regex stock-meta/report-data/.px
@@ -612,26 +611,25 @@ function decorateReport(html, r) {
 }
 
 // แถบ "หุ้นที่เกี่ยวข้อง" ก่อน footer ของรายงาน — ลิงก์ <a> ธรรมดาไปรายงานอื่น (เลือกโดย tools/site-links.js)
-const RELATED_STYLE = `<style>.relstk{margin-top:36px;font-size:14px;line-height:1.7;color:var(--ink)}.relstk h2{font-family:var(--display);font-size:20px;font-weight:700;margin:28px 6px 10px}.relstk h3{font-size:15px;font-weight:700;margin:14px 6px 2px}.relstk p{margin:0 6px 10px;max-width:80ch}.relstk p>a{color:#1557b0}.relstk .lab{font-weight:700;margin-top:18px}.relstk .how{color:var(--muted);font-size:13px;margin-top:6px}.relstk .chips a,.relstk .how a{display:inline-block;margin:0 6px 8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.4;font-size:13px}.relstk a:hover{border-color:var(--muted)}.ptw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.ptab{width:100%;border-collapse:collapse;font-size:14px}.ptab th,.ptab td{padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.ptab th{font-size:12.5px;color:var(--muted)}.ptab th:first-child,.ptab td:first-child{text-align:left;white-space:normal;min-width:130px}.ptab tr:last-child td{border-bottom:0}.ptab .me td{background:var(--card-2)}.ptab a{color:var(--ink);text-decoration:none}.ptab a b{color:#1557b0}@media(max-width:480px){.ptab th,.ptab td{padding:10px 5px;font-size:13px}.ptab th{font-size:12px}.ptab th:first-child,.ptab td:first-child{min-width:104px;padding-left:12px}.ptab tr>:last-child{padding-right:10px}.ptab td a{display:block;padding:6px 0}}.ptab small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}.relstk summary{display:flex;align-items:center;min-height:44px;margin:4px 6px;color:#1557b0;font-weight:600;cursor:pointer}${QA.CSS}@media print{.relstk{display:none}}</style>`;
+const RELATED_STYLE = `<style>.relstk{margin-top:36px;font-size:14px;line-height:1.7;color:var(--ink)}.relstk h2{font-family:var(--display);font-size:20px;font-weight:700;margin:28px 6px 10px}.relstk h3{font-size:15px;font-weight:700;margin:14px 6px 2px}.relstk p{margin:0 6px 10px;max-width:80ch}.relstk p>a{color:#1557b0}.relstk .lab{font-weight:700;margin-top:18px}.relstk .how{color:var(--muted);font-size:13px;margin-top:6px}.relstk .chips a,.relstk .how a{display:inline-block;margin:0 6px 8px 0;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.4;font-size:13px}.relstk a:hover{border-color:var(--muted)}.ptw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.ptab{width:100%;border-collapse:collapse;font-size:14px}.ptab th,.ptab td{padding:10px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.ptab th{font-size:12.5px;color:var(--muted)}.ptab th:first-child,.ptab td:first-child{text-align:left;white-space:normal;min-width:130px}.ptab tr:last-child td{border-bottom:0}.ptab .me td{background:var(--card-2)}.ptab a{color:var(--ink);text-decoration:none}.ptab a b{color:#1557b0}@media(max-width:480px){.ptab th,.ptab td{padding:10px 5px;font-size:13px}.ptab th{font-size:12px}.ptab th:first-child,.ptab td:first-child{min-width:104px;padding-left:12px}.ptab tr>:last-child{padding-right:10px}.ptab td a{display:block;padding:6px 0}}.ptab small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}.relstk summary{display:flex;align-items:center;min-height:44px;margin:4px 6px;color:#1557b0;font-weight:600;cursor:pointer}@media print{.relstk{display:none}}</style>`;
 const shortName = (r) => r.name.replace(` (${r.symbol})`, '').replace(/^วิเคราะห์หุ้น\s+/, '').trim();
-// ราคา MOS 20/30% ที่หน้ารายงานแสดง → ใช้ข้อความเดียวกันในคำตอบสั้น
+// ราคา MOS 20/30% ที่หน้ารายงานแสดง → ใช้ข้อความเดียวกันในการ์ดสรุป
 const zonesOf = (html) => {
   const [m20, m30] = ['20', '30'].map((n) => (html.match(new RegExp(`จุดซื้อ MOS ${n}%</div><div class="v[^"]*">([^<]+)<`)) || [])[1]);
   return m20 && m30 ? { m20: cleanText(m20), m30: cleanText(m30) } : null;
 };
-// หัวข้อความเสี่ยงตัวหนาในรายงาน (สูงสุด 3) → คำตอบสั้น · ข้ามเรื่องถูก/แพง เพราะราคาอัปเดตทุกวันแต่ข้อความไม่ขยับตาม
+// หัวข้อความเสี่ยงตัวหนาในรายงาน (สูงสุด 3) → การ์ดสรุป · ข้ามเรื่องถูก/แพง เพราะราคาอัปเดตทุกวันแต่ข้อความไม่ขยับตาม
 const risksOf = (html) => [...((html.match(/<div class="box risk">[\s\S]*?<\/ul>/) || [''])[0]).matchAll(/<li>\s*<b>([\s\S]*?)<\/b>/g)]
   .map((m) => cleanText(m[1]).replace(/[\s:：]+$/, '')).filter((x) => x && x.length <= 90 && !/MOS|Margin of Safety|วาลูเอชัน|valuation|แพง|มูลค่าเหมาะสม|upside|อัพไซด์/i.test(x)).slice(0, 3);
-// หัวข้อที่มีกล่องความเสี่ยง → ลิงก์ในการ์ดตอบสั้น
+// หัวข้อที่มีกล่องความเสี่ยง → ลิงก์ในการ์ดสรุป
 const riskHref = (html) => { const i = html.indexOf('<div class="box risk">'), id = i < 0 ? null : [...html.slice(0, i).matchAll(/<section id="(sec\d+)"/g)].pop(); return id ? '#' + id[1] : ''; };
-// ctx = { self, theme, more, holders } — holders = HTML กล่องกองทุนที่ถือหุ้นนี้ (tools/fund-pages.js) · มี self: หุ้นที่ใช้แท็กร่วมกันขึ้นเป็นตารางเทียบ ที่เหลือเป็นปุ่มลิงก์ · ไม่มี: ปุ่มลิงก์ทั้งหมด
+// ctx = { self, theme, holders } — holders = HTML กล่องกองทุนที่ถือหุ้นนี้ (tools/fund-pages.js) · มี self: หุ้นที่ใช้แท็กร่วมกันขึ้นเป็นตารางเทียบ ที่เหลือเป็นปุ่มลิงก์ · ไม่มี: ปุ่มลิงก์ทั้งหมด
 function injectRelatedStocks(html, list, all, ctx = {}) {
   if (!list.length || html.includes('class="relstk"')) return html;
-  const { self, theme, more } = ctx, mine = new Set((self && self.tags) || []);
+  const { self, theme } = ctx, mine = new Set((self && self.tags) || []);
   const peers = self ? list.filter((r) => (r.tags || []).some((t) => mine.has(t))) : [];
   const rest = list.filter((r) => !peers.includes(r)), line = self && SP.peerLine(self, theme);
-  const nav = '<div class="relstk">' + (self ? QA.qaHtml(self, zonesOf(html), more) : '') +
-    (peers.length ? `<h2>เทียบ ${esc(self.symbol)} กับหุ้นธุรกิจใกล้เคียง</h2>${line ? `<p>${line}</p>` : ''}${SP.peerTable(self, peers)}` : '') + (ctx.holders || '') +
+  const nav = '<div class="relstk">' + (peers.length ? `<h2>เทียบ ${esc(self.symbol)} กับหุ้นธุรกิจใกล้เคียง</h2>${line ? `<p>${line}</p>` : ''}${SP.peerTable(self, peers)}` : '') + (ctx.holders || '') +
     `<nav class="chips" aria-label="หุ้นที่เกี่ยวข้อง"><p class="lab">${peers.length ? 'ดูหุ้นอื่น' : 'หุ้นที่เกี่ยวข้อง'}</p>` +
     rest.map((r) => `<a href="/${encodeURIComponent(r.symbol)}"><b>${esc(r.symbol)}</b> ${esc(shortName(r))}</a>`).join('') +
     `<a href="${all.href}">${esc(all.label)} →</a></nav>` +
@@ -920,10 +918,10 @@ for (const r of reports) {
   const p = path.join(OUT, r.file);
   const all = LISTS.find((l) => r.metrics && l.market === r.metrics.market) || { href: '/', label: 'หุ้นทั้งหมด' };
   const src = fs.readFileSync(p, 'utf8');
-  const h0 = injectRelatedStocks(src, related.get(r.symbol).map((s) => bySymbol.get(s)), all, { self: r, theme: mainThemeOf(r), holders: (r.metrics || {}).market === 'TH' ? FP.holdersHtml(r.symbol, HOLDERS) : '', more: { fin: RVW.finFacts(FINANCIALS[r.symbol]), risks: risksOf(src), riskHref: riskHref(src), ranks: ranksOf(r) } });
+  const h0 = injectRelatedStocks(src, related.get(r.symbol).map((s) => bySymbol.get(s)), all, { self: r, theme: mainThemeOf(r), holders: (r.metrics || {}).market === 'TH' ? FP.holdersHtml(r.symbol, HOLDERS) : '' });
   const cat = tagLib.categoryOf(TAG_DATA.tags[r.symbol], TAG_VOCAB);
   // zonesOf อ่านป้ายเดิมของ template ⇒ ใช้ src ก่อน enhance เปลี่ยนป้ายเป็นไทย
-  const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money });
+  const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money, more: { risks: risksOf(src), riskHref: riskHref(src), ranks: ranksOf(r) } });
   fs.writeFileSync(p, SH.inject(SF.swap(injectTrail(h, r, all), FOOT_LINKS), { href: '', script: HEAD_JS, report: true }));
 }
 
