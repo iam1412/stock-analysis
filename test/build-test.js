@@ -728,8 +728,6 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
 }
 
 console.log('\n' + '─'.repeat(50));
-console.log(`build-test: ${n - fails}/${n} ผ่าน`);
-if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด — แก้ build.js ก่อน push\n'); process.exit(1); }
 
 // ── deal-notice: หุ้นที่กำลังถูกซื้อกิจการ — ป้ายดีลแทน MOS ──
 {
@@ -752,6 +750,17 @@ if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด
   ok(threw, 'applyDeal: template เปลี่ยนจนหาจุดไม่เจอ = throw ไม่ปล่อย MOS หลุด');
   const cm = b.extractMetrics(DN.clearMeta(doc('Claude Opus 4.8', WF, SM), 'X'));
   ok(cm && cm.mos === null && cm.upside === null && cm.pe === 15, 'clearMeta: mos/upside = null · metric อื่นคงเดิม');
+}
+
+// ── report-cards.js: ปัจจัยบวก/ความเสี่ยง และสรุปภาพรวมเป็นการ์ด ข้อความต้องอยู่ครบ ──
+{
+  const C = require('../tools/report-cards.js'), tx = (h) => h.replace(/<small>\d+ ข้อ<\/small>|<span class="ic">.*?<\/span>/g, '').replace(/<[^>]+>/g, '').replace(/[\s•·:—]/g, '');
+  const src = '<section id="sec7"><div class="cr"><div class="box risk"><h3><span class="ic">▼</span>ความเสี่ยง</h3><ul><li><b>หนี้สูง:</b> หนี้ 37% และ ฿455 พันล้าน</li><li><b>รายได้โต 20%</b> จากปีก่อน</li><li>ดีมานด์ — อาจชะลอตัวลงในปีหน้า</li></ul></div></div></section>' +
+    '<section id="sec8"><div class="verdict"><h2>หัว</h2><p>โต 5%</p><div class="vgrid"><div class="vcell"><div class="k">มูลค่า</div><div class="v">$1</div></div></div><div class="zone"><b>กลยุทธ์:</b> สาย value: รอราคาย่อ (A • B) • ติดตามงบ</div></div></section>';
+  const o = C.cards(src);
+  ok(/<li><b>หนี้สูง<\/b><div class="fold">หนี้ <strong>37%<\/strong> และ <strong>฿455 พันล้าน<\/strong>/.test(o) && /<li><div class="fold"><b>รายได้โต 20%<\/b> จากปีก่อน/.test(o) && /<b>ดีมานด์<\/b>/.test(o) && /3 ข้อ/.test(o), 'report-cards: แยกหัวข้อเฉพาะที่ผู้เขียนคั่นไว้ และเน้นตัวเลข');
+  ok(o.indexOf('vgrid') < o.indexOf('class="fold">โต') && /<div><b>สาย value<\/b><div>รอราคาย่อ \(A • B\)<\/div><\/div><div class="w"><div>ติดตามงบ/.test(o), 'report-cards: ตัวเลขมาก่อนข้อความ กลยุทธ์แยกการ์ด ไม่ตัดในวงเล็บ');
+  ok([...tx(o)].sort().join('') === [...tx(src)].sort().join('') && C.cards('<p>x</p>') === '<p>x</p>', 'report-cards: ข้อความครบทุกตัว');
 }
 
 // ── report-view.js: กล่องสรุป ตารางงบ ข้อความอ่านง่าย ──
@@ -847,4 +856,7 @@ if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด
   const groups = F.collections(new Set(F.groups.flatMap(g=>g.keys)),()=>['T'],()=>base);
   ok(groups.length>=7 && groups.every(g=>g.rows.length===1) && new Set(groups.map(g=>g.id)).size===groups.length,'theme picks: unique anchors and unique members');
 }
+// ★ สรุปผลต้องอยู่ท้ายสุดของไฟล์: ข้อทดสอบที่อยู่หลังบรรทัดนี้จะไม่มีผลกับผลรวม
+console.log(`build-test: ${n - fails}/${n} ผ่าน`);
+if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด — แก้ build.js ก่อน push\n'); process.exit(1); }
 console.log('\n✅ build.js เครดิตโมเดล + freshHash ถูกต้อง\n'); process.exit(0);
