@@ -199,10 +199,10 @@ function peerTable(r, peers) {
     cols.map(([k, , f]) => { const v = peerVal(x, k); return `<td>${v == null ? '—' : f(v)}${k === 'roe' && v != null && x.roeThin ? `<small>${THIN}</small>` : ''}</td>`; }).join('') + '</tr>';
   return `<div class="ptw"><table class="ptab"><thead><tr><th>หุ้น</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${row(r, true)}${peers.map((p) => row(p)).join('')}</tbody></table></div>`;
 }
-// theme = { label, href, members:[r] } ธีมหลักของหุ้น · ต้องมีหุ้นอื่นที่มีกำไรอย่างน้อย 3 ตัว ค่ากลางจึงมีความหมาย (ไม่นับตัวเอง)
+// theme = { label, href, members:[r] } ธีมหลักของหุ้น · ต้องมีหุ้นอื่นที่มีกำไรอย่างน้อย 5 ตัว ค่ากลางจึงมีความหมาย (ไม่นับตัวเอง)
 function peerLine(r, theme) {
   const pe = peerVal(r, 'pe'), pes = theme ? theme.members.filter((x) => x.symbol !== r.symbol).map((x) => peerVal(x, 'pe')).filter((v) => v != null) : [];
-  if (pes.length < 3) return '';
+  if (pes.length < 5) return '';
   const mid = median(pes), of = `ค่ากลางของหุ้นอื่นในธีม<a href="${escAttr(theme.href)}">${esc(theme.label)}</a> ที่ ${r2(mid)} เท่า (${pes.length} ตัวที่มีกำไร)`;
   if (pe == null) return `${esc(r.symbol)} ไม่มีค่า P/E ที่ใช้เทียบได้ ส่วน${of}`;
   const d = pe / mid - 1;

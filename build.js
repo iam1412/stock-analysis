@@ -877,7 +877,7 @@ const LISTS = [
   { slug: 'us', market: 'US', label: 'หุ้นสหรัฐทั้งหมด' },
 ].map((l) => ({ ...l, href: '/all/' + l.slug, items: reports.filter((r) => r.metrics && r.metrics.market === l.market).sort((a, b) => a.symbol.localeCompare(b.symbol)) }))
   .filter((l) => l.items.length);
-const related = SL.relatedStocks(reports.map((r) => ({ symbol: r.symbol, market: (r.metrics && r.metrics.market) || null, tags: r.tags })));
+const related = SL.relatedStocks(reports.map((r) => ({ symbol: r.symbol, market: (r.metrics && r.metrics.market) || null, tags: r.tags, cap: SL.capOf(r.val) })));
 const mainThemeOf = (r) => { const e = TAG_VOCAB.bySlug.get((TAG_DATA.tags[r.symbol] || [])[0]); return e ? { label: e.label, href: '/tag/' + e.slug, members: liveMembersOf(e.slug).map((s) => bySymbol.get(s)) } : null; };
 const RANK_PAGES = SP.rankPages(reports);
 const ranksOf = (r) => SP.ranksOf(RANK_PAGES, r);
@@ -1881,7 +1881,7 @@ if (reports.length) {
   writePage(p); writePage(DP.myPage({ lessons: KNOW.guides.length })); writePage(PORT.page()); writePage(ASK.page());
   const dh = require('./tools/update-dividends.js').load(), dr = DIV.rows(reports, dh, { name: SP.plainName, noPayout: (r) => (r.tags || []).some((t) => /^reit-/.test(t)) });
   writePage(DIV.page(dr, dh, dh.checked && DP.thDate ? DP.thDate(dh.checked) : '')); fs.writeFileSync(path.join(OUT, 'data', 'dividend.json'), JSON.stringify(dr));
-  fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last, (s) => (categoryOfSym(s) || {}).label)));
+  fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last, (s) => (categoryOfSym(s) || {}).label, DP.flags())));
 }
 // รายการธีม — ในหน้าหมวดและหน้าธีมทั้งหมด · เรียงจากกลุ่มใหญ่ไปเล็ก
 const themeList = (slugs) => `    <ul class="tlist">\n${slugs.slice().sort((a, b) => (liveMembersOf(b).length - liveMembersOf(a).length) || (a < b ? -1 : 1))

@@ -438,6 +438,11 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(L.every((r) => L.some((o) => m.get(o.symbol).includes(r.symbol))), 'relatedStocks: ทุกตัวมีลิงก์เข้าอย่างน้อย 1');
   const many = [...Array(30)].map((_, i) => ({ symbol: 'S' + String(i).padStart(2, '0'), market: 'US', tags: ['t', ...(i % 7 ? [] : ['u'])] })), mm = SL.relatedStocks(many);
   ok(many.every((r) => many.some((o) => mm.get(o.symbol).includes(r.symbol))) && [...mm.values()].every((v) => v.length === SL.RELATED_BY_TAG), 'relatedStocks: ธีมใหญ่ก็ไม่มีตัวที่ไม่มีใครลิงก์หา จำนวนต่อใบคงที่');
+  { const cap = (symbol, c, tags = ['t'], market = 'US') => ({ symbol, market, tags, cap: c }), near = SL.relatedStocks([cap('ME', 100), ...[1, 2, 4, 8, 90, 110, 120, 130, 140, 900].map((c, i) => cap('ABCDEFGHIJ'[i], c))]).get('ME');
+    ok(near.slice().sort().join() === 'E,F,G,H,I,J' && near[0] === 'F', 'relatedStocks: คะแนนเท่ากันเลือกบริษัทขนาดใกล้กัน ไม่ใช่ตามตัวอักษร');
+    const big = [...Array(SL.BIG_TAG)].map((_, i) => cap('Z' + i, 50 + i, ['wide'])), w = SL.relatedStocks([...big, cap('ME', 70, ['chip', 'wide']), cap('PAL', 9, ['chip'])]);
+    ok(w.get('ME').join() === 'PAL' && w.get('Z5').length === SL.RELATED_BY_TAG, 'relatedStocks: ไม่เติมที่ว่างจากธีมกว้างที่ไม่ใช่ธีมแรก');
+    ok(big.every((r) => [...w.values()].some((v) => v.includes(r.symbol))), 'relatedStocks: ธีมกว้างก็ยังมีลิงก์เข้าครบทุกตัว'); }
   ok(SL.relatedStocks([L[0]]).get('AAA').length === 0, 'relatedStocks: มีหุ้นเดียว → ว่าง ไม่พัง');
 
   const page = '<html><head><title>t</title></head><body><footer>x</footer></body></html>';
@@ -658,7 +663,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
     const bad = { ...rs[2], peOff: true }, xs = rs.map((r) => (r === rs[2] ? bad : r));
     ok(S.peerVal(bad, 'pe') === null && S.tagSummary(xs).peN === 4 && !S.rankPages([...xs, mk('T7', 'T7', { market: 'TH', pe: 7 })]).find((p) => p.key === 'low-pe').items.includes(bad), 'peOff: ไม่เข้าค่ากลางธีมและอันดับ P/E ต่ำ'); }
   const th = { label: 'ธีม', href: '/tag/x', members: rs };
-  ok(/สูงกว่าค่ากลาง.*ที่ 4 เท่า \(5 ตัว/.test(S.peerLine(a, th)) && S.peerLine(rs[1], { ...th, members: rs.slice(0, 4) }) === '', 'peerLine: ไม่นับตัวเอง/ตัวขาดทุน น้อยกว่า 3 ตัวไม่สรุป');
+  ok(/สูงกว่าค่ากลาง.*ที่ 4 เท่า \(5 ตัว/.test(S.peerLine(a, th)) && S.peerLine(rs[1], { ...th, members: rs.slice(0, 5) }) === '' && S.peerLine(a, { ...th, members: rs.slice(0, 5) }) === '', 'peerLine: ไม่นับตัวเอง/ตัวขาดทุน น้อยกว่า 5 ตัวไม่สรุป');
   const rel = b.injectRelatedStocks('<html><head></head><body><footer>x</footer></body></html>', [{ ...rs[1], tags: ['x'] }, { ...rs[2], tags: [] }], { href: '/all/th', label: 'ไทย' }, { self: { ...a, tags: ['x'] }, theme: th });
   ok(/<table class="ptab">[\s\S]*href="\/T2"[\s\S]*<\/table>/.test(rel) && !rel.includes('href="/T3"') && !/class="chips"|\/info\//.test(rel) && (rel.match(/\/tools\/(dca|compare|expect|stockfund)\?s=/g) || []).length === 4, 'injectRelatedStocks: ธีมเดียวกันเข้าตาราง ปิดท้ายด้วยการ์ดเครื่องมือครบ 4 ไม่มีปุ่มอื่น');
   const lt = S.listTable([a, { ...d, quote: { price: 80, fairValue: 99, currency: 'THB' } }]);
