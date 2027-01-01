@@ -323,14 +323,16 @@ const CSS = `
 `;
 
 // ── ปุ่มเก็บในหน้ารายงาน: ใส่ในการ์ดสถิติบนหัว + สคริปต์ของตัวเอง ──
-const saveBtn = `<button class="vbtn svb" id="myBtn" type="button" aria-pressed="false"><span class="n">☆ เก็บหุ้นนี้</span></button><a class="svl" id="myLink" href="${MY.href}" hidden>ดูหุ้นของฉัน</a><button class="svl svn" id="myNote" type="button" aria-label="ตั้งราคาที่รอและจดโน้ต" hidden>ตั้งราคารอ</button>`;
+const saveBtn = `<button class="vbtn svb" id="myBtn" type="button" aria-pressed="false"><span class="n">☆ เก็บหุ้นนี้</span></button><a class="svl" id="myLink" href="${MY.href}" hidden>ดูหุ้นของฉัน</a><button class="svl svn" id="myNote" type="button" aria-label="ตั้งราคารอและจดโน้ต" hidden>ตั้งราคารอ</button>`;
 // info = { name, mk, px, date } ของราคาปิดในรายงาน
 const saveScript = (sym, info = {}) => `\n<script>(function(){${LIB}
 var S=${JSON.stringify(sym)},b=document.getElementById("myBtn"),l=document.getElementById("myLink"),n=document.getElementById("myNote"),I=${JSON.stringify(info).replace(/</g, '\\u003c')},P;if(!b)return;
 function d(){var o=GM.has(S);b.className="vbtn svb"+(o?" on":"");b.setAttribute("aria-pressed",o);b.firstChild.textContent=o?"★ เก็บแล้ว":"☆ เก็บหุ้นนี้";l.hidden=!o;if(n)n.hidden=!o}
-function ed(){P=P||GMPlus(GM);P.edit(S,I,function(){n.textContent="บันทึกแล้ว";d();GM.sync(d)})}
+// มีราคาที่รอหรือโน้ตอยู่แล้ว = ปุ่มบอกว่าแก้ (อ่านจากเครื่องนี้ ไม่ต้องโหลด my-plus.js)
+function lb(){var e;try{e=JSON.parse(localStorage.getItem("my:x1")).i[S]}catch(x){}var h=!!e&&!e.del;n.textContent=h?"แก้ราคารอ / โน้ต":"ตั้งราคารอ";n.setAttribute("aria-label",h?"แก้ราคารอ / โน้ต":"ตั้งราคารอและจดโน้ต")}
+function ed(){P=P||GMPlus(GM);P.edit(S,I,function(){n.textContent="บันทึกแล้ว";setTimeout(lb,2000);d();GM.sync(d)})}
 if(n)n.addEventListener("click",function(){if(window.GMPlus)return ed();n.disabled=true;var s=document.createElement("script");s.src="/${PLUS_FILE}";s.onload=function(){n.disabled=false;ed()};s.onerror=function(){n.disabled=false;s.remove();n.textContent="โหลดไม่ได้ ลองกดอีกครั้ง"};document.head.appendChild(s)});
 b.addEventListener("click",function(){var r=GM.set(S,!GM.has(S));d();if(r!=="ok"){b.firstChild.textContent=r==="full"?"เต็ม 200 ตัวแล้ว":"เบราว์เซอร์ไม่ให้เก็บ";return}GM.sync(d)});
-window.addEventListener("storage",function(e){if(e.key===GM.KEY)d()});window.addEventListener("pageshow",d);d()})();</script>\n`;
+window.addEventListener("storage",function(e){if(e.key===GM.KEY)d();if(n&&e.key==="my:x1")lb()});window.addEventListener("pageshow",function(){d();if(n)lb()});d();if(n)lb()})();</script>\n`;
 
 module.exports = { MY, TODAY, PORT, CSS, STAR_JS, MON, PORT_LIB, PORT_FILE, rows, digest, myData, todayPage, myPage, thDate, saveBtn, saveScript, LIB, PLUS, PLUS_FILE, SOON };
