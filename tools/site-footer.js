@@ -21,13 +21,14 @@ const GROUPS = [
 // หมวดย่อยของกองทุนเข้าจาก /funds · ไม่ให้ท้ายเว็บยาวเกินไป
 const HIDE = ['/funds/all', ...['japan', 'vietnam', 'india', 'asia', 'europe', 'tech', 'health', 'world'].map((x) => '/funds/' + x + '-stocks')];
 
-const CSS = `  .fnav{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px 24px;font-size:14px;line-height:1.55}
+const CSS = `  .fnav{margin-top:40px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:20px 22px;font-size:14px;line-height:1.55}
   .fnav b{display:block;margin-bottom:4px;color:var(--ink);font-weight:700}
   .fnav a{display:block;padding:4px 0;color:#3c424e;text-decoration:none}
   .fnav a:hover{color:#1557b0}
   footer.sft{margin-top:40px;text-align:center;color:var(--muted);font-size:12px;line-height:1.9;font-weight:300}
   .sft a{color:#3c424e;text-decoration:none;border-bottom:1px solid var(--line-2)}
   .sft b{font-weight:500;color:#3c424e}
+  @media(max-width:1000px){.fnav{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media(max-width:760px){.fnav{grid-template-columns:1fr 1fr}.fnav a{padding:10px 0}.sft a{display:inline-block;padding:12px 4px;border:0;text-decoration:underline;text-underline-offset:3px}}
   @media print{.fnav{display:none}}`;
 
