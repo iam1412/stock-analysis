@@ -105,6 +105,11 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
     ok((await api('PUT', k, { base: 1, s: [], x: '<b>' })).status === 400 && (await api('PUT', k, { base: 1, s: [], x: 5 })).status === 400 && (await api('PUT', k, { base: 1, s: [], x: 'A'.repeat(L.MAX_X + 1) })).status === 400 && (await api('PUT', k, { base: 1, s: [], x: 'A'.repeat(L.MAX_X + 5000) })).status === 413, 'ก้อนผิดรูปหรือใหญ่เกิน');
     x.GM.leave(); x.GM.forget(); ok(x.P.get('ANT').hi === 250, 'เลิกใช้รหัสแล้วโน้ตในเครื่องยังอยู่'); deps.takeNew = f; }
   { const x = device(1), z = device(1); let r = ''; for (let i = 0; i < 200 && r !== 'xfull'; i++) r = x.P.set('S' + i, { n: 'ก'.repeat(300) }); ok(r === 'xfull', 'เต็มแล้วบอก'); await go(x.GM.start); ok(await go(x.GM.sync) === 'ok', 'เก็บเต็มยังส่งขึ้นได้');
+    // สองเครื่องเต็มคนละชุดมารวมกันเกินที่เซิร์ฟเวอร์รับ: รายชื่อหุ้นต้องซิงก์ต่อ โน้ตไม่หาย และลดโน้ตแล้วกลับมาส่งได้
+    { const k = x.GM.get().code, y = device(1), had = (await api('GET', k)).x; for (let i = 0, q = ''; i < 200 && q !== 'xfull'; i++) q = y.P.set('T' + i, { n: 'ข'.repeat(300) }); y.GM.set('NVDA', true);
+      ok(await go(y.GM.join, k) === 'xfull' && (await api('GET', k)).s.includes('NVDA') && (await api('GET', k)).x === had && y.P.get('S0') && y.P.get('T0'), 'โน้ตรวมกันเกิน: รายชื่อยังซิงก์ ของเดิมไม่ถูกทับ');
+      y.GM.set('AOT', true); ok(await go(y.GM.sync) === 'xfull' && (await api('GET', k)).s.includes('AOT'), 'เพิ่มหุ้นต่อได้'); ok(y.P.set('T0', { n: 'สั้น' }) === 'ok' && y.P.set('T1', { n: 'ค'.repeat(300), lo: 5 }) === 'xfull', 'ย่อโน้ตได้ เพิ่มไม่ได้');
+      for (const s of Object.keys(y.P.load().i)) if (s[0] === 'T') y.P.set(s, null); ok(await go(y.GM.sync) === 'ok' && !y.GM.x.dirty() && (await api('GET', k)).x !== had, 'ลบโน้ตแล้วส่งได้อีก'); }
     const a = device(1); a.GM.set('PTT', true); a.P.set('PTT', { lo: 30, hi: 50, m: 20, n: 'a\u0007b', l: ['ถืออยู่', 'ถืออยู่', 'x'.repeat(50)] }); const e = a.P.get('PTT'); eq([e.n, e.l], ['ab', ['ถืออยู่', 'x'.repeat(20)]], 'ล้างข้อความที่กรอก');
     eq([a.P.hits(e, 30, 1), a.P.hits(e, 31, 20), a.P.hits(e, 50, null), a.P.hits(e, null, 99), a.P.hits(null, 1, 1)], [['lo'], ['m'], ['hi'], [], []], 'ถึงจุดที่รอ');
     a.P.set('ANT', { lo: -1, hi: 'x', m: 100, n: ' ' }); ok(!a.P.get('ANT'), 'ค่าผิดไม่เก็บ');

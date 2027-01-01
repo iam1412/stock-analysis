@@ -39,9 +39,9 @@ var GM = (function () {
     var end = function (st) { busy = 0; cb(st); if (wait.length) { var w = wait; wait = []; sync(function (s) { w.forEach(function (f) { f(s); }); }); } };
     (function step(n, P) { // P = GM.x จาก my-plus.js (ราคาที่รอ โน้ต ชุด) · หน้าที่ไม่ได้โหลดจะซิงก์แค่รายชื่อ เซิร์ฟเวอร์เก็บส่วนเสริมไว้เหมือนเดิม
       var d = get(), code = d.code; if (!code) return end('off'); if (n > 4) return end('net');
-      var base = d.base || [], sent = d.s.slice(), w = !(P && P.stale(code, d.rev)) && (!same(base, sent) || (P && P.dirty()));
+      var base = d.base || [], sent = d.s.slice(), px = function () { return P && P.dirty() && !P.big(); }, w = !(P && P.stale(code, d.rev)) && (!same(base, sent) || px());
       if (sent.length > MAX) return end('full');
-      (w && P && P.dirty() ? P.seal(code) : Promise.resolve({})).then(function (z) {
+      (w && px() ? P.seal(code) : Promise.resolve({})).then(function (z) {
         return call(w ? 'PUT' : 'GET', code, w ? { base: d.rev || 0, s: sent, x: z.x } : null).then(function (r) { r.c = z.c; return r; });
       }).then(function (r) {
         var won = w && r.status === 200; if (get().code !== code) return end('off');
@@ -52,7 +52,7 @@ var GM = (function () {
           var now = get(); if (now.code !== code) return end('off'); if (!k) P = 0;
           now.s = merge(won ? sent : base, now.s, r.s); now.base = r.s; now.rev = r.rev;
           if (!put(now)) return end('blocked');
-          if (same(now.s, now.base) && !(P && P.dirty())) end('ok'); else step(n + 1, P);
+          if (same(now.s, now.base) && !px()) end(P && P.big() ? 'xfull' : 'ok'); else step(n + 1, P);
         });
       }, function () { end('net'); });
     })(0, GM.x);
