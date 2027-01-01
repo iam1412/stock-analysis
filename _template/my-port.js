@@ -37,14 +37,14 @@ var GMPort = function (P) {
   function sum(rows, g, fx) {
     var mk = {}, miss = []; rows.forEach(function (r) { if (!r.cur || (r.q > 0 && r.v == null)) miss.push(r); else mk[r.cur] = 1; }); rows = rows.filter(function (r) { return miss.indexOf(r) < 0; });
     var mixed = !!(mk.TH && mk.US), one = function (rs, cur) {
-      var p = { cur: cur, n: 0, v: 0, cost: 0, pl: null, plp: null, real: null, unk: [], div: 0, dv: 0, nodiv: [], nocost: [], rows: [], cats: [] }, held = 0, ps = {}, cs = {}, add = function (o, k, v) { o['$' + k] = (o['$' + k] || 0) + v; };
+      var p = { cur: cur, n: 0, v: 0, cost: 0, pl: null, plp: null, real: null, unk: [], div: 0, dv: 0, nodiv: [], nocost: [], rows: [], cats: [] }, held = 0, known = 0, ps = {}, cs = {}, add = function (o, k, v) { o['$' + k] = (o['$' + k] || 0) + v; };
       rs.forEach(function (r) {
         var k = r.cur === cur ? 1 : fx, v = (r.v || 0) * k; if (r.real != null) p.real = (p.real || 0) + r.real * k; if (r.unk) p.unk.push(r.label); if (!(r.q > 0)) return;
         p.n++; p.v += v; add(ps, r.label, v); add(cs, r.own ? KINDS[r.kind] : (g && g.g && g.c[own(g.g, r.s)]) || 'ไม่มีข้อมูลกลุ่ม', v);
-        if (r.kind !== 'cash') { if (r.cost != null) { held += v; p.cost += r.cost * k; } else p.nocost.push(r.label); }
+        if (r.kind !== 'cash') { if (r.cost != null) { known = 1; held += v; p.cost += r.cost * k; } else p.nocost.push(r.label); }
         if (!r.own) { if (r.dy == null) p.nodiv.push(r.label); else { p.div += v * r.dy / 100; p.dv++; } }
       });
-      if (p.cost > 0) { p.pl = held - p.cost; p.plp = (held / p.cost - 1) * 100; }
+      if (known) { p.pl = held - p.cost; if (p.cost > 0) p.plp = (held / p.cost - 1) * 100; } // ได้มาฟรี = ต้นทุน 0 มีกำไรแต่ไม่มี %
       var arr = function (o) { return Object.keys(o).map(function (k) { return { s: k.slice(1), v: o[k], w: p.v ? o[k] / p.v * 100 : 0 }; }).sort(function (a, b) { return b.v - a.v || (a.s < b.s ? -1 : 1); }); }; p.rows = arr(ps); p.cats = arr(cs); return p;
     };
     var of = function (m) { return one(rows.filter(function (r) { return r.cur === m; }), m); };
@@ -59,7 +59,7 @@ var GMPort = function (P) {
   var some = function (a) { return a.slice(0, 5).map(esc).join(', ') + (a.length > 5 ? ' และอีก ' + (a.length - 5) + ' รายการ' : ''); };
   function tiles(p) {
     var c = p.cur, t = function (l, v, s) { return '<div><dt>' + l + '</dt><dd>' + v + (s ? '<small>' + s + '</small>' : '') + '</dd></div>'; }, g = function (v) { return '<span class="' + cls(v) + '">' + (v > 0 ? '+' : '') + money(v, c) + '</span>'; }, no = function (a) { return a.length ? '<br>ยังไม่รวม ' + some(a) : ''; };
-    return '<dl class="mpt">' + t('มูลค่าตอนนี้', money(p.v, c)) + t(p.real == null ? 'กำไรขาดทุน' : 'กำไรขาดทุนที่ยังถือ', p.pl == null ? '—' : g(p.pl), p.pl == null ? 'ยังไม่ได้ใส่ต้นทุน' : pc(p.plp, 1) + ' จากทุน ' + money(p.cost, c) + no(p.nocost)) + (p.real == null ? '' : t('กำไรที่ขายแล้ว', g(p.real), p.unk.length ? no(p.unk).slice(4) : 'หลังหักค่าธรรมเนียมที่ใส่')) + t('ปันผลต่อปีโดยประมาณ', p.dv ? money(p.div, c) : '—', p.dv ? (p.v ? (p.div / p.v * 100).toFixed(1) + '% ของมูลค่าพอร์ต' : '') + no(p.nodiv) : 'ไม่มีข้อมูลปันผล') + '</dl>';
+    return '<dl class="mpt">' + t('มูลค่าตอนนี้', money(p.v, c)) + t(p.real == null ? 'กำไรขาดทุน' : 'กำไรขาดทุนที่ยังถือ', p.pl == null ? '—' : g(p.pl), p.pl == null ? 'ยังไม่ได้ใส่ต้นทุน' : (p.plp == null ? '' : pc(p.plp, 1) + ' ') + 'จากทุน ' + money(p.cost, c) + no(p.nocost)) + (p.real == null ? '' : t('กำไรที่ขายแล้ว', g(p.real), p.unk.length ? no(p.unk).slice(4) : 'หลังหักค่าธรรมเนียมที่ใส่')) + t('ปันผลต่อปีโดยประมาณ', p.dv ? money(p.div, c) : '—', p.dv ? (p.v ? (p.div / p.v * 100).toFixed(1) + '% ของมูลค่าพอร์ต' : '') + no(p.nodiv) : 'ไม่มีข้อมูลปันผล') + '</dl>';
   }
 
   // ── หน้าต่างกรอก · cb() เรียกเมื่อบันทึกแล้ว ──
