@@ -248,6 +248,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const A = SH.assets(rows), page = '<html><head><title>$&</title></head><body class="x"><p>1</p></body></html>', out = SH.inject(page, { href: '/tools/home', script: A.script, report: true });
   ok(/<body class="x">\n<div class="gh-bar gh-rep">/.test(out) && out.includes('<title>$&</title>') && SH.inject(out, { href: '', script: A.script }) === out, 'site-header: แทรกหลัง <body> ครั้งเดียว');
   ok((SH.bar('/tools/home').match(/href="\/tools" aria-current/g) || []).length === 2 && !SH.bar('/info/about').includes('aria-current') && ['/all/tags', '/tag/reit', '/group/ai-chips'].every((h) => SH.bar(h).includes('href="/all/tags" aria-current') && !SH.bar(h).includes('href="/#reports" aria-current')), 'site-header: เมนูบอกหมวดของหน้าที่เปิด');
+  ok(SH.bar('/all/ask').split('href="/all/ask" aria-current="true">ขอหุ้น<').length === 3 && !SH.bar('/all/ask').includes('href="/all/my" aria-current') && SH.bar('/all/port').includes('href="/all/my" aria-current'), 'site-header: เมนูขอหุ้นแยกจากหุ้นของฉัน');
   ok(A.files.length === 2 && A.files[1][1].includes(A.files[0][0]) && !A.files[1][1].includes('innerHTML') && !!new Function(A.files[1][1]), 'site-header: สคริปต์อ่านได้ และชี้รายชื่อที่มี hash');
 }
 // ── injectTA: $ ในค่าแทนที่ห้ามถูกตีความ (GetSubstitution) — เหตุผลเดียวกับที่ fillTokens ใช้ split/join ──
