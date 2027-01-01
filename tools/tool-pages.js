@@ -12,6 +12,7 @@ const RATES = require('./loan-rates.json');
 const RULES = require('./tax-rules.json');
 const JEPQ = require('../funds-jepq.json');
 const ART = require('./art.js');
+const TN = require('./tool-notes.js');
 const HUB = { href: '/tools', label: 'เครื่องมือทางการเงิน' };
 
 // ── ชิ้นส่วนฟอร์ม ─────────────────────────────────────────────────
@@ -154,6 +155,8 @@ const FORWARD = '<h2>ข้อจำกัด</h2>\n<p>ผลขึ้นกั�
 const NOTE = '<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย ผลในอดีตไม่ได้รับประกันอนาคต</p>\n<p>ตัวเลขที่กรอกคำนวณในเบราว์เซอร์ของคุณ เราไม่บันทึกไว้ แต่ตัวเลขอยู่ในลิงก์ของหน้านี้ คนที่ได้ลิงก์จึงเห็นด้วย อ่านเพิ่มที่ <a href="/info/privacy">นโยบายความเป็นส่วนตัว</a></p>';
 
 const tcard = (t) => `<li><a class="${toneOf(t)}" href="${t.href}"><i>${icon(t, 72)}</i><span><b>${t.label}</b>${t.card}</span></a></li>`;
+const FWD = new Set(['goal', 'retire']);
+const articleOf = (t) => TN.render(t.slug, `${t.article}\n${HIST.has(t.slug) ? LIMITS : FWD.has(t.slug) ? FORWARD : ''}`, HIST.has(t.slug) ? '*hist' : FWD.has(t.slug) ? '*forward' : null);
 function toolPage(t, asset, assets) {
   const mates = TOOLS.filter((x) => x.group === t.group), others = [...mates.filter((x) => x !== t), ...TOOLS.filter((x) => x.group !== t.group)].slice(0, 6);
   return {
@@ -167,9 +170,8 @@ function toolPage(t, asset, assets) {
       <button type="button" class="tbarm" id="tgo"><b id="tbarm"><span></span></b><i>ดูผล</i></button>
     </div>
     <article class="doc tdoc">
-${t.article}
-${HIST.has(t.slug) ? LIMITS : t.slug === 'goal' || t.slug === 'retire' ? FORWARD : ''}
-${NOTE}
+${articleOf(t)}
+<div class="tnote">${NOTE}</div>
     </article>
     <section class="gsec"><h2>เครื่องมืออื่น</h2>
     <ul class="tcs">${others.map(tcard).join('')}</ul></section>
@@ -292,7 +294,7 @@ const CSS = `
   .tt2 .h{border:2px solid var(--card);border-radius:8px;color:var(--ink)}
   .gt .up{color:#137333}.gt .dn{color:#b3261e}
   .tbody>p,.slot>p{margin-top:10px;max-width:72ch}
-  .tdoc{margin-top:26px}${ART.FIG_CSS}  .doc .tduo{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:none;padding:0;list-style:none}.tduo li{margin:0;padding:16px 18px;border-radius:16px;background:#f3f7fe}.tduo img{display:block;margin-bottom:6px}@media(max-width:640px){.doc .tduo{grid-template-columns:1fr}}
+  ${ART.FIG_CSS}${TN.CSS}  .doc .tduo{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:none;padding:0;list-style:none}.tduo li{margin:0;padding:16px 18px;border-radius:16px;background:#f3f7fe}.tduo img{display:block;margin-bottom:6px}@media(max-width:640px){.doc .tduo{grid-template-columns:1fr}}
   .fcn{color:var(--muted);font-weight:400;font-size:14px}.fcb{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fcb>div{min-width:0;padding:12px 14px;border-radius:14px;background:#f1f5fc}
   .fcb h3,#r-info h3{margin:0 0 6px;font-size:17px;color:var(--ink)}.fcb h3 small{font-weight:400;font-size:14px;color:var(--ink-2)}#r-info h3{margin-top:22px}#r-info h3:first-child{margin-top:0}
   .fcr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:8px;font-size:14.5px}.fcr>span{font-weight:600;overflow-wrap:anywhere}.fcr>b{color:var(--ink);font-variant-numeric:tabular-nums}.fcr i{grid-column:1/-1;position:relative;height:12px;border-radius:4px;background:#e1e9f6}.fcr u{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#405977;z-index:1}.fcr s{position:absolute;top:0;bottom:0;border-radius:3px}

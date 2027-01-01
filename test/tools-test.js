@@ -139,6 +139,13 @@ const flat = (len, v = 10) => Array(len).fill(v);
   const tq = { price: 3e6, appraised: 2.5e6, loan: 2.7e6, years: 4 }, tz = G.transferCost(tq, X.transfer); near(tz.fee, 50000, 1e-9, 'ค่าโอน'); near(tz.mortgage, 27000, 1e-9, 'จดจำนอง'); near(tz.sbt, 99000, 1e-6, 'ภาษีธุรกิจเฉพาะ'); near(tz.wht, 36250, 1e-6, 'หัก ณ ที่จ่าย 2.5 ล้าน ถือ 4 ปี');
   ok(tz.stamp === 0 && G.transferCost({ ...tq, years: 6 }, X.transfer).stamp === 15000 && G.transferCost({ ...tq, resident: true }, X.transfer).sbt === 0 && G.transferCost({ ...tq, gift: true }, X.transfer).ded === 50, 'ยกเว้นภาษีธุรกิจเฉพาะ'); ok(G.transferCost({ ...tq, loan: 5e7 }, X.transfer).mortgage === 200000, 'เพดานค่าจดจำนอง');
   const TP = require('../tools/tool-pages.js'), uiSrc = fs.readFileSync(path.join(__dirname, '../_template/tools/ui.js'), 'utf8'); ok(new Set(TP.TOOLS.map((t) => t.slug)).size === TP.TOOLS.length, 'slug ซ้ำ');
+  // การ์ดใต้เครื่องมือ: เนื้อหาเดิมต้องครบทุกย่อหน้า และตัวเลขในข้อสั้นต้องมีอยู่ในเนื้อหาของหัวข้อนั้น
+  { const TN = require('../tools/tool-notes.js'), nums = (x) => String(x).replace(/<[^>]+>/g, ' ').match(/\d[\d,.]*\d|\d/g) || [];
+    const shell = (t) => TP.toolPage(t, 'a.js', []).body.match(/<article class="doc tdoc">([\s\S]*?)<\/article>/)[1];
+    TP.TOOLS.forEach((t) => { const out = shell(t), secs = t.article.split(/(?=<h2>)/).map((x) => /^<h2>([\s\S]*?)<\/h2>\s*([\s\S]*)$/.exec(x.trim())).filter(Boolean);
+      const lost = (t.article.match(/<(p|li|figcaption)[ >][\s\S]*?<\/\1>/g) || []).filter((x) => !out.includes(x)); ok(secs.length && !lost.length, 'การ์ดทำเนื้อหาหาย ' + t.slug + ' ' + lost[0]);
+      secs.forEach(([, h, b]) => { const n = TN.NOTES[t.slug][h]; if (!n) return; const has = nums(h + ' ' + b), txt = n.src || [n.p, n.after, n.alert, n.big, n.vs].flat(3).filter(Boolean).join(' '); const no = nums(txt).filter((x) => !has.includes(x)); ok(!no.length, 'ตัวเลขในการ์ดไม่มีในเนื้อหา ' + t.slug + ' "' + h + '" ' + no); }); });
+    let stop = 0; try { TN.render('dca', '<h2>หัวข้อใหม่</h2><p>x</p>'); } catch (e) { stop = 1; } ok(stop, 'หัวข้อที่ไม่มีใจความต้องหยุด build'); }
   TP.TOOLS.forEach((t) => { const ks = [...t.form.matchAll(/ id="f-([a-z0-9]+)"/g)].map((m) => m[1]); ok(new Set(ks).size === ks.length, 'ช่องซ้ำใน ' + t.slug); ok(uiSrc.includes(`T.${t.slug} = function`), 'ไม่มีหน้าจอของ ' + t.slug); t.try.forEach(([, q]) => new URLSearchParams(q).forEach((v, k) => ok(t.form.includes(`data-k="${k}"`), `ตัวอย่างของ ${t.slug} อ้างช่อง ${k} ที่ไม่มี`))); });
 
   // แกนกราฟ: เงินฝาก 1 ปีมี 2 จุด ป้ายต้องไม่ซ้ำ · แกน y ช่วงแคบต้องไม่พิมพ์ค่าเดิมซ้ำ
