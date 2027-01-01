@@ -38,13 +38,14 @@ function page() {
     <script src="/${DP.PORT_FILE}"></script>
     <script>${DP.LIB}
 ${DP.STAR_JS}
+${DP.FIND_JS}
 ${PORT_JS}</script>`,
   };
 }
 
 const PORT_JS = `(function(){
 var P=window.GMPlus?GMPlus(GM):null,Q=P&&window.GMPort?GMPort(P):null,D=null,by={},cur='',more=0,sk=4,up=false,$=function(i){return document.getElementById(i)};if(!Q){$('psum').innerHTML='<p class="mnone">โหลดหน้านี้ไม่ครบ ลองรีเฟรชอีกครั้ง</p>';return}
-var E=P.esc,MON=${JSON.stringify(DP.MON)},IC=${JSON.stringify(ART.icon('tools', 'portfolio', 56))},day=function(d){var p=d.split('-');return +p[2]+' '+MON[p[1]-1]+' '+(+p[0]+543)},nq=function(v){return v.toLocaleString('en-US',{maximumFractionDigits:6})},norm=function(s){return s.toLowerCase().replace(/[\\s\\/.,()&'+–-]/g,'')};
+var E=P.esc,MON=${JSON.stringify(DP.MON)},IC=${JSON.stringify(ART.icon('tools', 'portfolio', 56))},day=function(d){var p=d.split('-');return +p[2]+' '+MON[p[1]-1]+' '+(+p[0]+543)},nq=function(v){return v.toLocaleString('en-US',{maximumFractionDigits:6})};
 var pname=function(id){var a=Q.ports().filter(function(p){return p.id===id})[0];return a?a.n:''},split=function(k){var i=k.indexOf('/');return[k.slice(0,i),k.slice(i+1)]};
 function bars(t,a){var m=6,top=a.slice(0,a.length>m+1?m:m+1),rest=a.slice(top.length),w=rest.reduce(function(n,o){return n+o.w},0),row=function(n,k){return'<li><span>'+n+'</span><b>'+k.toFixed(1)+'%</b><i><u style="width:'+Math.max(k,.5).toFixed(1)+'%"></u></i></li>'};return'<div><h3>'+t+'</h3><ul class="mbar">'+top.map(function(o){return row(E(o.s),o.w)}).join('')+(rest.length?row('อีก '+rest.length+' รายการ',w):'')+'</ul></div>'}
 function tabs(){var ps=Q.ports(),b=function(id,n){return'<button type="button" class="mbtn" data-tab="'+id+'" aria-pressed="'+(cur===id)+'">'+E(n)+'</button>'};if(cur&&!ps.some(function(p){return p.id===cur}))cur='';if(ps.length<2)cur='main';
@@ -70,8 +71,8 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;var t=
 var a=b.getAttribute('data-p'),k=b.getAttribute('data-k'),q=k&&split(k);if(a==='new')Q.portEdit('',function(id){cur=id;saved()});if(a==='name')Q.portEdit(cur,function(id){cur=id||'';saved()});if(a==='asset')Q.asset(cur||'main','',saved);if(a==='more'){more=!more;draw()}
 if(a==='trade')Q.trade(q[0],q[1],info(k),saved);if(a==='tedit')Q.trade(q[0],q[1],info(k),saved,b.getAttribute('data-t'));if(a==='edit'){if(q[1].charAt(0)==='~')Q.asset(q[0],q[1],saved);else Q.opening(q[0],q[1],info(k),saved)}
 if(a==='del'){var n=Q.trades(P.load(),k).length,nm=info(k).name||q[1];if(confirm('ลบ '+nm+' ออกจากพอร์ตนี้ใช่ไหม'+(n?' ประวัติซื้อขาย '+n+' ครั้งจะหายไปด้วย':'')+' ถ้าขายหุ้นไปแล้ว ให้ใช้ปุ่มซื้อ / ขายแทน')){var r=Q.remove(k);if(r==='ok')saved();else say(MSG[r])}}});
-function find(){var w=norm($('mq').value),o=[];if(D&&w)D.s.forEach(function(x){var a=norm(x[0]),r=a===w?0:a.indexOf(w)===0?1:norm(x[1]).indexOf(w)>=0?2:9;if(r<9)o.push([r,x])});o.sort(function(a,b){return a[0]-b[0]});
-$('mhit').innerHTML=!w?'':o.length?o.slice(0,8).map(function(p){var x=p[1];return'<button type="button" data-hit="'+E(x[0])+'"><b>'+E(x[0])+'</b> '+E(x[1])+'<i>+ ใส่ในพอร์ต</i></button>'}).join(''):D?'<p>ไม่พบหุ้นนี้ในเว็บ ใช้ปุ่มเพิ่มสินทรัพย์อื่นแล้วใส่ราคาเองได้</p>':''}
+function find(){var w=$('mq').value.trim(),o=D&&w?rank(D.s,w,1e4):[];
+$('mhit').innerHTML=!w?'':o.length?o.slice(0,8).map(function(x){return'<button type="button" data-hit="'+E(x[0])+'"><b>'+E(x[0])+'</b> '+E(x[1])+'<i>+ ใส่ในพอร์ต</i></button>'}).join('')+more8(o.length):D?'<p>ไม่พบหุ้นนี้ในเว็บ ใช้ปุ่มเพิ่มสินทรัพย์อื่นแล้วใส่ราคาเองได้</p>':''}
 $('mq').addEventListener('input',find);$('mq').addEventListener('keydown',function(e){if(e.key==='Enter'){var b=$('mhit').querySelector('button');if(b)b.click()}});$('mhit').addEventListener('click',function(e){var b=e.target.closest('[data-hit]');if(b){$('mq').value='';find();addStock(b.getAttribute('data-hit'))}});
 window.addEventListener('storage',function(e){if(e.key===P.KEY)draw()});
 function hash(){var m=/^#add=([A-Z0-9.\\-]{1,10})$/.exec(decodeURIComponent(location.hash));if(!m)return;history.replaceState(null,'',location.pathname);addStock(m[1])}

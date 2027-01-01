@@ -255,6 +255,10 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   { n++; new vm.Script(DP.PASS_LIB); ok(/รหัส sync และ Passkey/.test(pv) && /ล็อกไว้ในเบราว์เซอร์ก่อนส่ง/.test(pv) && /ส่งรหัส sync มาที่เซิร์ฟเวอร์/.test(pv), 'Passkey อยู่ในนโยบาย'); }
   { n++; new vm.Script(DP.PLUS); ok(DP.saveScript('A', { name: '</script><b>' }).split('</script>').length === 2, 'ชื่อบริษัทปิดสคริปต์ไม่ได้'); ok(/เข้ารหัสส่วนนี้ด้วยรหัส sync ก่อนส่ง/.test(pv), 'การเข้ารหัสอยู่ในนโยบาย'); }
   ok(/เว้นแต่คุณกด "เก็บแผนนี้" และซิงก์ด้วย Passkey หรือรหัส sync/.test(pv) && /ชื่อชุด แผนจากเครื่องมือการเงิน และบทเรียนที่อ่านแล้ว ถูกเข้ารหัส/.test(DP.myPage().body), 'แผนที่ซิงก์ขึ้นเซิร์ฟเวอร์ต้องบอกทั้งในนโยบายและหน้าหุ้นของฉัน');
+  { // ช่องเพิ่มหุ้นเรียงผลแบบเดียวกับแถบบน และบอกเมื่อมีมากกว่าที่แสดง
+    const R = [['AMD', 'Advanced Micro Devices'], ['INGM', 'Ingram Micro'], ['MCHP', 'Microchip Technology'], ['MICRO', 'ไมโครลิสซิ่ง'], ['MSFT', 'Microsoft'], ['MU', 'Micron Technology']], x = vm.runInNewContext(DP.FIND_JS + ';({r:rank,m:more8})');
+    eq(x.r(R, 'micro', 1e4).map((r) => r[0]).join(), 'MICRO,MU,MCHP,MSFT,AMD,INGM', 'ลำดับเหมือนแถบบน'); ok(x.m(8) === '' && x.m(11).includes('มีอีก 3 ตัว'), 'บอกว่ายังมีอีก');
+    for (const b of [DP.myPage().body, require('../tools/port-page.js').page().body]) ok(b.includes(DP.FIND_JS) && b.includes("rank(D.s,w,1e4)") && b.includes('more8(o.length)') && !b.includes('norm('), 'ใช้ตัวค้นเดียวกัน'); }
   { const at = (id) => DP.myPage().body.indexOf(`id="${id}"`); ok(at('mhot') < at('mlist') && at('mlist') < at('mport') && at('mport') < at('msince') && at('msince') < at('mnext'), 'รายการหุ้นมาก่อนพอร์ตและสรุป'); }
   await require('./push-test.js')({ ok, eq, mem, L });
   await require('./voice-test.js')({ ok, eq });

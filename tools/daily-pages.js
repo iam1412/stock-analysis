@@ -176,9 +176,16 @@ function myPage({ lessons = 0 } = {}) {
     <script src="/${PASS_FILE}"></script>
     <script>${LIB}
 ${STAR_JS}
+${FIND_JS}
 ${MY_JS}</script>`,
   };
 }
+
+// ค้นหุ้นแบบเดียวกับแถบบนของเว็บ (tools/site-header.js) ใช้ใน /all/my และ /all/port
+const SEARCH = require('./site-header.js');
+const FIND_JS = `${String(SEARCH.hit)}
+${String(SEARCH.rank)}
+function more8(n){return n>8?'<p>มีอีก '+(n-8)+' ตัว พิมพ์เพิ่มเพื่อให้เหลือน้อยลง</p>':''}`;
 
 // ปุ่มดาวทุกที่ + ข้อความแจ้งผล
 const STAR_JS = `var MSG={full:'เก็บได้ไม่เกิน 200 ตัว ลบบางตัวก่อน',blocked:'เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล ลองปิดโหมดส่วนตัว',net:'ยังซิงก์ไม่ได้ตอนนี้ รายการในเครื่องนี้เก็บไว้แล้ว',busy:'ตอนนี้มีคำขอมากเกินไป รอสักครู่แล้วลองใหม่ รายการในเครื่องนี้ยังอยู่',gone:'รายการที่ซิงก์ไว้ถูกลบแล้ว รหัส sync และ Passkey เดิมใช้ไม่ได้ รายการในเครื่องนี้ยังอยู่',xfull:'ข้อมูลรวมกันเกินที่ซิงก์ได้ ลบโน้ตหรือรายการซื้อขายเก่าบางส่วนก่อน'};
@@ -201,7 +208,7 @@ document.addEventListener('my',draw);draw();GM.sync(function(s){if(s==='ok')docu
 
 const MY_JS = `(function(){
 var P=window.GMPlus?GMPlus(GM):null,D=null,by={},sort='',up=false,fl='',SI,$=function(i){return document.getElementById(i)},E=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
-var MON=${JSON.stringify(MON)},day=function(d){var p=d.split('-');return +p[2]+' '+MON[p[1]-1]},norm=function(s){return s.toLowerCase().replace(/[\\s\\/.,()&'+–-]/g,'')};
+var MON=${JSON.stringify(MON)},day=function(d){var p=d.split('-');return +p[2]+' '+MON[p[1]-1]};
 var sg=function(v,d){return(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)+'%'},cl=function(v){return v>0?'up':v<0?'dn':''},mn=function(v,m){return v==null?'—':(m==='TH'?'฿':'$')+v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 var today=function(){var n=new Date();return n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2)};
 var C=[['หุ้น',0],['ราคา',3],['เปลี่ยน',4],['มูลค่าเหมาะสม',5],['MOS',6],['P/E',7],['ปันผล',8],['งบถัดไป',9]];
@@ -301,8 +308,8 @@ var a=e.target.closest('[data-add]'),x=e.target.closest('[data-del]'),c=e.target
 if(x){var s=x.getAttribute('data-del');GM.set(s,false);say('เอา '+E(s)+' ออกแล้ว <button type="button" class="mbtn" data-undo="'+E(s)+'">เลิกทำ</button>',1);document.dispatchEvent(new Event('my'));push();ncheck(9e3)}
 if(c){var k=+c.getAttribute('data-c');if(sort===k)up=!up;else{sort=k;up=k===0||k===7||k===9}var hr=document.querySelector('.msort thead tr'),hx=hr.scrollLeft;list();document.querySelector('.msort thead tr').scrollLeft=hx;var hb=document.querySelector('.msort [data-c="'+k+'"]');hb.focus();hb.scrollIntoView({block:'nearest',inline:'nearest'})}});
 $('mmsg').addEventListener('click',function(e){var u=e.target.closest('[data-undo]');if(u)add(u.getAttribute('data-undo'))});
-function find(){var w=norm($('mq').value),my=GM.get().s,o=[];if(D&&w)D.s.forEach(function(x){var a=norm(x[0]),r=a===w?0:a.indexOf(w)===0?1:norm(x[1]).indexOf(w)>=0?2:9;if(r<9)o.push([r,x])});o.sort(function(a,b){return a[0]-b[0]});
-$('mhit').innerHTML=!w?'':o.length?o.slice(0,8).map(function(p){var x=p[1],on=my.indexOf(x[0])>=0;return'<button type="button" data-hit="'+x[0]+'"'+(on?' disabled':'')+'><b>'+x[0]+'</b> '+E(x[1])+'<i>'+(on?'เก็บแล้ว':'+ เก็บ')+'</i></button>'}).join(''):D?'<p>ไม่พบหุ้นนี้ในเว็บ ลองพิมพ์ชื่อย่อ หรือ <a href="/all/ask#q='+encodeURIComponent($('mq').value.trim().slice(0,12))+'">ขอให้เราวิเคราะห์</a></p>':''}
+function find(){var w=$('mq').value.trim(),my=GM.get().s,o=D&&w?rank(D.s,w,1e4):[];
+$('mhit').innerHTML=!w?'':o.length?o.slice(0,8).map(function(x){var on=my.indexOf(x[0])>=0;return'<button type="button" data-hit="'+x[0]+'"'+(on?' disabled':'')+'><b>'+x[0]+'</b> '+E(x[1])+'<i>'+(on?'เก็บแล้ว':'+ เก็บ')+'</i></button>'}).join('')+more8(o.length):D?'<p>ไม่พบหุ้นนี้ในเว็บ ลองพิมพ์ชื่อย่อ หรือ <a href="/all/ask#q='+encodeURIComponent($('mq').value.trim().slice(0,12))+'">ขอให้เราวิเคราะห์</a></p>':''}
 $('mq').addEventListener('input',find);$('mq').addEventListener('keydown',function(e){if(e.key==='Enter'){var b=$('mhit').querySelector('button');if(!b)return;if(b.disabled)say(b.getAttribute('data-hit')+' อยู่ในรายการแล้ว');else b.click()}});
 $('mhit').addEventListener('click',function(e){var b=e.target.closest('[data-hit]');if(b){add(b.getAttribute('data-hit'));$('mq').value='';find();$('mq').focus()}});
 if(P)window.addEventListener('storage',function(e){if(e.key===P.KEY)list()});else $('backup').hidden=true;
@@ -377,6 +384,7 @@ const CSS = `
   .mmsg{position:fixed;left:50%;bottom:20px;z-index:20;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:10px 20px;border-radius:18px;background:#102545;box-shadow:var(--shadow-lg);font-size:14.5px;line-height:1.6;color:#fff}.mmsg .mbtn{margin-left:8px;min-height:40px;color:var(--ink)}.mmsg:empty{display:none}
   .mhit button{display:flex;align-items:baseline;gap:8px;width:100%;min-height:44px;padding:9px 12px;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:15px;text-align:left;color:var(--ink-2);cursor:pointer}
   .mhit button:first-child{margin-top:8px}.mhit b{color:var(--ink)}.mhit i{margin-left:auto;flex:none;font-style:normal;font-size:14px;color:#1557b0}.mhit button:hover{background:var(--bg)}.mhit button:disabled{opacity:.6;cursor:default}
+  .mhit button+p{margin:0;padding:10px 12px 0;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
   #msince[hidden]{display:none}.mnews{display:flex;gap:16px;margin-top:18px}.mnews img{flex:none}.mnews>div{flex:1;min-width:0}.mnews h2{margin:0;font-family:var(--display);font-size:18px;line-height:1.45;color:var(--ink)}.mnews p{margin-top:2px;max-width:none}.mnews ul{margin:8px 0 0;padding:0;list-style:none}.mnews li{padding:6px 0;border-top:1px solid var(--line)}.mnews.hot{background:#e9f6ee}.mnews.hot img{mix-blend-mode:multiply}.mnews.hot li{border-color:#cbe6d5}.mnews li a{text-decoration:none;display:inline-block;padding:3px 0}.mnews li a b{color:#1557b0}
   .mx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.ma{display:flex;flex-wrap:wrap;align-items:center;gap:8px}@media(max-width:700px){.mtab .mx{margin-bottom:8px}.mtab .ma{flex:1 0 100%}.ma .rm{margin-left:auto}}.mx i{padding:2px 10px;border-radius:99px;background:#eef3fb;font-size:13px;font-style:normal;line-height:1.6;color:#2b4468;overflow-wrap:anywhere}.mx .hit{background:#137333;color:#fff;font-weight:600}.mx .ls{background:#fff0c9;color:#5f4700}
   .mx button,.mx a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px 14px;border:0;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line-2);font:inherit;font-size:13.5px;font-weight:600;line-height:1.4;color:#1557b0;text-decoration:none;cursor:pointer}
@@ -411,4 +419,4 @@ function off(){var x="";try{x=localStorage.getItem("my:n1")||""}catch(e){}if(GM.
 b.addEventListener("click",function(){var r=GM.set(S,!GM.has(S));d();off();if(r!=="ok"){b.firstChild.textContent=r==="full"?"เต็ม 200 ตัวแล้ว":"เบราว์เซอร์ไม่ให้เก็บ";return}GM.sync(d)});
 window.addEventListener("storage",function(e){if(e.key===GM.KEY)d();if(n&&e.key==="my:x1")lb()});window.addEventListener("pageshow",function(){d();if(n)lb()});d();if(n)lb()})();</script>\n`;
 
-module.exports = { MY, TODAY, PORT, CSS, STAR_JS, MON, PORT_LIB, PORT_FILE, rows, digest, myData, flags, todayPage, myPage, thDate, saveBtn, saveScript, LIB, PLUS, PLUS_FILE, SW, MANIFEST, PASS_LIB, PASS_FILE, KIT, KIT_FILE, SOON };
+module.exports = { MY, TODAY, PORT, CSS, STAR_JS, FIND_JS, MON, PORT_LIB, PORT_FILE, rows, digest, myData, flags, todayPage, myPage, thDate, saveBtn, saveScript, LIB, PLUS, PLUS_FILE, SW, MANIFEST, PASS_LIB, PASS_FILE, KIT, KIT_FILE, SOON };
