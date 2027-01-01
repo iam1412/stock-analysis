@@ -8,6 +8,7 @@
  *
  * pure function ทั้งไฟล์ · ทุกเลขมาจาก metrics/quote/financials — ไม่มีเลขพิมพ์เอง
  */
+const QA = require('./report-qa.js');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
 const plain = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -99,19 +100,18 @@ function brief(li) {
   const cut = t.slice(0, 160), at = Math.max(cut.lastIndexOf(' · '), cut.lastIndexOf(' — '), cut.lastIndexOf(' ('));
   return (at > 60 ? cut.slice(0, at) : cut.slice(0, Math.max(60, cut.lastIndexOf(' ')))).replace(/[\s,·—(:-]+$/, '') + ' …';
 }
-// ctx = { r: { quote, metrics, deal, analysisDate }, zones: {m20}, money }
-function summaryBox(html, { r, zones, money }) {
+// ctx = { r: { quote, metrics, deal, analysisDate }, zones: {m20, m30}, fin, more: { risks, riskHref, ranks } } → หน้าตาการ์ดอยู่ใน report-qa.js
+function summaryBox(html, { r, zones, fin, more }) {
   const q = r.quote || {}, p = num(q.price), fv = num(q.fairValue), mos = num((r.metrics || {}).mos);
   if (r.deal || p == null || !(fv > 0) || mos == null) return '';
-  const [cls, say] = OPEN.test(plain((/<div class="verdict">\s*<h2>([\s\S]*?)<\/h2>/.exec(html) || [])[1] || '')) ? ['ok', 'มูลค่ายังสรุปไม่ได้ อ่านเหตุผลก่อนใช้ตัวเลขนี้'] : verdictOf(mos), M = (v) => money(v, q.currency), good = brief(firstLi(html, 'cat')), risk = brief(firstLi(html, 'risk'));
+  const open = OPEN.test(plain((/<div class="verdict">\s*<h2>([\s\S]*?)<\/h2>/.exec(html) || [])[1] || ''));
+  const [cls, say] = open ? ['ok', 'มูลค่ายังสรุปไม่ได้ อ่านเหตุผลก่อนใช้ตัวเลขนี้'] : verdictOf(mos);
   const shown = (/<div class="mos-verdict[^"]*">\s*<div class="big">([^<]+)</.exec(html) || [])[1] || minus(Math.round(mos)) + '%';
-  const cell = (k, v, c) => `<div><span>${k}</span><b${c ? ` class="${c}"` : ''}>${v}</b></div>`;
-  // plain() ได้ข้อความที่ entity ยัง escape อยู่ ⇒ ใส่กลับตรง ๆ ห้าม esc ซ้ำ
-  return `<div class="sumbox ${cls}" id="summary"><p class="sb-v">${say}</p><div class="sb-g">` +
-    cell('ราคาล่าสุด', M(p)) + cell('มูลค่าเหมาะสม', M(fv)) + cell('ส่วนเผื่อ (MOS)', shown.trim(), cls) + cell('ราคาที่มีส่วนเผื่อ 20%', zones ? '≤ ' + esc(zones.m20) : '—') + '</div>' +
-    (good ? `<p class="sb-l"><i class="g">จุดแข็ง</i><span>${good}</span></p>` : '') + (risk ? `<p class="sb-l"><i class="r">ความเสี่ยง</i><span>${risk}</span></p>` : '') +
-    (anyStale(html, mos) ? '<p class="stale low"><b>ราคาเปลี่ยนไปมากหลังวันวิเคราะห์</b> บางข้อความด้านล่างเขียนตอนราคายังอยู่อีกฝั่งของมูลค่า ให้ยึดตัวเลขในกล่องนี้</p>' : '') +
-    `<p class="sb-d">${r.published ? `เผยแพร่ครั้งแรก ${thDate(r.published)} · ` : ''}${r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''}ราคาและส่วนเผื่ออัปเดตตามราคาปิด · มูลค่าเป็นการประเมิน ไม่ใช่คำแนะนำซื้อขาย</p></div>`;
+  return QA.summary(r, zones, {
+    ...more, cls, say, open, mos: shown.trim(), fin: finFacts(fin), stale: anyStale(html, mos),
+    good: brief(firstLi(html, 'cat')), risk: brief(firstLi(html, 'risk')), // ข้อความที่ entity ยัง escape อยู่ ห้าม esc ซ้ำ
+    dates: (r.published ? `เผยแพร่ครั้งแรก ${thDate(r.published)} · ` : '') + (r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''),
+  });
 }
 
 // ── เตือนข้อความที่ราคาแซงไปแล้ว ─────────────────────────────────────
@@ -180,7 +180,7 @@ function finTable(fin, { symbol, category } = {}) {
     `<p class="src">หน่วย: ${unit}${CUR_TH[fin.cur] || ' ' + esc(fin.cur)} · ตัวเลขเล็กคือการเติบโตจากปีก่อน · ตามงบที่รายงานจาก StockAnalysis (ดึง ${thDate(fin.at)}) อาจต่างจากตัวเลขปรับปรุงที่ใช้ในบทวิเคราะห์</p></div>`;
 }
 
-/** งบปีล่าสุดสำหรับการ์ด "ตอบสั้น" (report-qa.js) — ชุดตัวเลขและเงื่อนไขเทียบปีเดียวกับ finTable
+/** งบปีล่าสุดสำหรับการ์ดสรุป (report-qa.js) — ชุดตัวเลขและเงื่อนไขเทียบปีเดียวกับ finTable
  *  คืน { end, rows: [{ label, value, note, dir, bars: เก่า→ใหม่ }] } หรือ null */
 function finFacts(fin) {
   if (!fin || !Array.isArray(fin.fy) || fin.fy.length < 3 || !fin.cur) return null;
@@ -249,15 +249,15 @@ function glossary(html) {
 // แตะ → แถบความหมายล่างจอ (title ใช้ไม่ได้บนมือถือ) · การ์ดหลายใบ overflow:hidden จึงลอยติดคำไม่ได้
 const TIP_JS = `<script>(function(){var b;function hide(){if(b)b.hidden=true}function show(e){if(!b){b=document.createElement('div');b.id='glb';b.setAttribute('role','status');document.body.appendChild(b)}b.textContent='';var s=document.createElement('b');s.textContent=e.textContent;b.appendChild(s);b.appendChild(document.createTextNode(' '+(e.getAttribute('data-t')||e.title)));b.hidden=false}document.addEventListener('click',function(ev){var g=ev.target.closest&&ev.target.closest('.gl');g?show(g):hide()});document.addEventListener('keydown',function(ev){var g=document.activeElement;if(ev.key==='Escape')hide();else if((ev.key==='Enter'||ev.key===' ')&&g&&g.classList.contains('gl')){ev.preventDefault();show(g)}})})();</script>`;
 
-const STYLE = `<style>.sumbox{margin-top:18px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--yellow);border-radius:20px;padding:18px 22px;box-shadow:var(--shadow)}.sumbox.good{border-left-color:var(--green)}.sumbox.bad{border-left-color:var(--red)}.sb-v{font-family:var(--display);font-size:20px;font-weight:700;line-height:1.4}.sb-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px;margin:12px 0 10px}.sb-g span{display:block;font-size:13px;color:var(--muted)}.sb-g b{font-family:var(--display);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}.sb-g b.good{color:var(--green)}.sb-g b.ok{color:var(--yellow)}.sb-g b.bad{color:var(--red)}.sb-l{display:flex;gap:10px;font-size:14.5px;line-height:1.6;margin-top:6px}.sb-l i{flex:none;font-style:normal;font-weight:600;min-width:76px}.sb-l .g{color:var(--green)}.sb-l .r{color:var(--red)}.sb-d{font-size:12.5px;color:var(--muted);margin-top:10px}
+const STYLE = `<style>${QA.CSS}
 .note{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.7}.pts{margin:12px 0 0 20px;font-size:14px;color:var(--muted);line-height:1.7}.pts li{margin-bottom:6px}.pts b,.note b{color:var(--ink)}.txt .pts{margin-top:0;color:inherit}.more{margin-top:8px;font-size:14px;color:var(--muted)}.more summary{cursor:pointer;color:var(--blue-d);font-weight:600;padding:8px 0;min-height:40px}.more p{margin-top:4px;line-height:1.7}.zone p{margin-bottom:8px;color:inherit;font-size:inherit}.zone p:last-child{margin-bottom:0}
 .stale{font-size:14px;line-height:1.65;background:var(--amber-soft);border-radius:12px;padding:11px 15px;margin-bottom:16px;color:var(--ink)}.stale.low{margin:18px 0 0}.metric .k{display:block}
 .fin{margin-top:14px}.fin h3{font-family:var(--display);font-size:16.5px;font-weight:700}.fin .note{margin-top:4px}.fin-w{overflow-x:auto;margin-top:10px}.fin table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}.fin th,.fin td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.fin th:first-child{text-align:left;font-weight:600}.fin thead th{font-size:13px;color:var(--muted);font-weight:600}.fin td small{display:block;font-size:12px;line-height:1.3}.fin .src{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
 .gl{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}#glb{position:fixed;left:12px;right:12px;bottom:14px;z-index:200;max-width:620px;margin:0 auto;background:#14161c;color:#fff;border-radius:14px;padding:14px 18px;font-size:15px;line-height:1.6;box-shadow:0 10px 34px rgba(0,0,0,.35)}#glb[hidden]{display:none}
 .card .xtab{margin:12px 0;border-collapse:collapse;font-size:14.5px;line-height:1.5;font-variant-numeric:tabular-nums}.xtab th,.xtab td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}.xtab th{font-size:13px;font-weight:600;color:var(--muted);vertical-align:bottom}.xtab th:first-child,.xtab td:first-child{text-align:left;padding-left:0}.xnote{font-size:14px;line-height:1.7;color:var(--muted)}.scn li span:first-child{flex:none}
-@media(max-width:760px){.xtab th,.xtab td{padding:8px 6px}.xtab{font-size:14px}.xtab td:first-child{min-width:62px}.trail a{padding:10px 0}.tag{padding-top:8px;padding-bottom:8px}.sumbox{padding:16px 17px}.sb-v{font-size:18.5px}.sb-g{grid-template-columns:repeat(2,1fr)}.fin{padding:16px 13px}.fin th,.fin td{padding:8px 5px;font-size:13.5px}.fin thead th{font-size:12px}}@media(max-width:480px){.fin th,.fin td{padding:8px 3px;font-size:13px}.fin thead th{font-size:12px;white-space:normal;vertical-align:bottom}}/* มือถือ: การ์ดข้อมูลสำคัญ 2 ใบต่อแถว หน้าสั้นลงเกือบหน้าจอละครึ่ง */@media(min-width:340px) and (max-width:480px){.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g4 .metric{padding:13px 13px}.g4 .metric .v{font-size:20px;letter-spacing:-.5px;overflow-wrap:anywhere}.g4 .metric .d{font-size:12.5px}}@media print{.more>*{display:block}#glb{display:none}}</style>`;
+@media(max-width:760px){.xtab th,.xtab td{padding:8px 6px}.xtab{font-size:14px}.xtab td:first-child{min-width:62px}.trail a{padding:10px 0}.tag{padding-top:8px;padding-bottom:8px}.fin{padding:16px 13px}.fin th,.fin td{padding:8px 5px;font-size:13.5px}.fin thead th{font-size:12px}}@media(max-width:480px){.fin th,.fin td{padding:8px 3px;font-size:13px}.fin thead th{font-size:12px;white-space:normal;vertical-align:bottom}}/* มือถือ: การ์ดข้อมูลสำคัญ 2 ใบต่อแถว หน้าสั้นลงเกือบหน้าจอละครึ่ง */@media(min-width:340px) and (max-width:480px){.g4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g4 .metric{padding:13px 13px}.g4 .metric .v{font-size:20px;letter-spacing:-.5px;overflow-wrap:anywhere}.g4 .metric .d{font-size:12.5px}}@media print{.more>*{display:block}#glb{display:none}}</style>`;
 
-/** ctx = { r, zones, fin, category, money } — เรียกครั้งเดียวต่อหน้า (มี STYLE แล้ว = คืนเดิม) */
+/** ctx = { r, zones, fin, category, money, more } — เรียกครั้งเดียวต่อหน้า (มี STYLE แล้ว = คืนเดิม) */
 function enhance(html, ctx) {
   const nav = html.indexOf('</nav>', html.indexOf('<nav id="secnav"')), hd = html.indexOf('</head>');
   if (html.includes('class="sumbox') || html.indexOf('<nav id="secnav"') < 0 || hd < 0 || !html.includes('<section id="sec1">')) return html;
