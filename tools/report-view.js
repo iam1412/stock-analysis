@@ -121,10 +121,10 @@ function summaryBox(html, { r, zones, fin, more, money }) {
   const q = r.quote || {}, p = num(q.price), fv = num(q.fairValue), mos = (fv - p) / fv * 100; // ค่าไม่ปัด — metrics.mos ปัด 1 ตำแหน่ง ทำให้ 19.987 กลายเป็น 20
   if (r.deal || p == null || !(fv > 0) || num((r.metrics || {}).mos) == null) return '';
   const open = OPEN.test(plain((/<div class="verdict">\s*<h2>([\s\S]*?)<\/h2>/.exec(html) || [])[1] || ''));
-  const [cls, say] = open ? ['ok', 'มูลค่ายังสรุปไม่ได้ อ่านเหตุผลก่อนใช้ตัวเลขนี้'] : verdictOf(mos);
+  const [cls, say] = open ? ['ok', 'มูลค่ายังสรุปไม่ได้ อ่านเหตุผลก่อนใช้ตัวเลขนี้'] : verdictOf(mos), inside = !open && RL.range(r);
   const shown = (/<div class="mos-verdict[^"]*">\s*<div class="big">([^<]+)</.exec(html) || [])[1] || DV.mosText(mos);
   return QA.summary(r, zones, {
-    ...more, cls, say, open, lines: open ? '' : RL.implied(r), mos: shown.trim(), fin: finFacts(fin), stale: staleTop(r, money),
+    ...more, cls, say: inside ? 'ราคาอยู่ในกรอบมูลค่า' : say, open, lines: open ? '' : RL.rangeLine(r) + RL.implied(r), mos: shown.trim(), fin: finFacts(fin), stale: staleTop(r, money),
     good: brief(firstLi(html, 'cat')), risk: brief(firstLi(html, 'risk')), // ข้อความที่ entity ยัง escape อยู่ ห้าม esc ซ้ำ
     dates: ((more || {}).results || '') + (r.published ? `เผยแพร่ครั้งแรก ${thDate(r.published)} · ` : '') + (r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''),
   });

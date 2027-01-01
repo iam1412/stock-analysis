@@ -276,5 +276,10 @@ const L = require('../../tools/report-lines.js');
   t(/ต่ำกว่า.* อยู่ 50%/.test(L.implied(r({ px: 100 }))) && /ใกล้เคียงกับ/.test(L.implied(r({ px: 202 }))) && /กำไรคาดการณ์ที่รายงานใช้/.test(L.implied(r({ eps: 4 }, [leg({ inputs: { multiple: 20, base: 'epsForward' } })]))), 'implied: below, close and forecast wording');
   const none = { loss: r({ eps: -1 }), deal: { ...r(), deal: {} }, sales: r({ scn: { driver: 'revenuePerShare', exit: 'evsales' } }), book: r({}, [leg({ weight: 0.3 }), leg({ method: 'pbv', weight: 0.7, inputs: {} })]), two: r({}, [leg(), leg({ value: 300, inputs: { multiple: 30 } })]), noPe: r({}, [leg({ method: 'ddm', inputs: {} })]), base: r({ eps: 3 }), current: r({}, [leg({ inputs: { multiple: 20, multipleSource: 'current' } })]), huge: r({ px: 9000 }), missing: { symbol: 'X' } };
   for (const [k, v] of Object.entries(none)) t.eq(L.implied(v), '', `implied: nothing for ${k}`);
+  const g = (px, a = 100, b = 200, o = {}) => ({ symbol: 'X', ...o, quote: { price: px, fairValue: 150, currency: 'USD' }, metrics: { mos: 1 }, ...r({ px }, [leg({ value: a }), leg({ value: b }), leg({ value: 900, weight: 0, role: 'context' })]) });
+  t.eq(L.range(g(180)), { lo: 100, hi: 200, n: 2 }, 'range: lowest and highest method value, context legs left out');
+  t(!L.range(g(90)) && !L.range(g(210)) && !L.range(g(104, 100, 108)) && !L.range({ ...g(180), deal: {} }) && !L.range({ symbol: 'X' }), 'range: outside, methods agree, pending deal or no data = nothing');
+  const box = (px, h = '') => V.summaryBox(`<div class="verdict"><h2>${h}</h2></div>`, { r: g(px), money: (v) => '$' + v, more: {} });
+  t(/ราคาอยู่ในกรอบมูลค่า<\/h3>/.test(box(180)) && /กรอบมูลค่าจาก 2 วิธี <b>\$100\.00 ถึง \$200\.00</.test(box(180)) && !/ราคาอยู่ในกรอบมูลค่า/.test(box(210)) && !/กรอบมูลค่า/.test(box(180, 'มูลค่ายังสรุปไม่ได้')), 'range: title and range in the top box', box(180));
 }
 t.done();

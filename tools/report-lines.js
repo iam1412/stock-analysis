@@ -50,5 +50,16 @@ function implied(r) {
   return `<p class="qx"><b>ราคานี้คาดหวังอะไร</b> ที่ P/E ${x.pe} เท่าตามรายงาน ราคานี้${x.pct > 0 && p >= 2 ? 'ต้องมี' : 'คิดเป็น'}กำไรต่อหุ้น ${M(x.need)} ${say} <a rel="nofollow" href="/tools/expect?s=${encodeURIComponent(r.symbol)}&amp;eps=${+x.base.toPrecision(4)}&amp;pe=${x.pe}">กำไรต้องโตปีละเท่าไร</a></p>`;
 }
 
+/** วิธีประเมินให้มูลค่าต่างกัน 10% ขึ้นไปและราคาอยู่ระหว่างนั้น → { lo, hi, n } | null */
+function range({ deal, val }) {
+  const xs = deal || !val ? [] : val.legs.filter((l) => l.role === 'fv' && l.weight > 0 && l.value > 0).map((l) => l.value), lo = Math.min(...xs), hi = Math.max(...xs);
+  return xs.length > 1 && hi / lo >= 1.1 && val.px > lo && val.px < hi ? { lo, hi, n: xs.length } : null;
+}
+function rangeLine(r) {
+  const x = range(r); if (!x) return '';
+  const M = (v) => RV.CUR_SYMBOL[r.val.currency] + RV.fmtPrice(v);
+  return `<p class="qx">กรอบมูลค่าจาก ${x.n} วิธี <b>${M(x.lo)} ถึง ${M(x.hi)}</b></p>`;
+}
+
 const CSS = '#summary .qx{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;overflow-wrap:anywhere}#summary .qx a{display:inline-block;padding:4px 0;color:#1557b0;font-weight:600}.scn .ret small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.5;color:var(--muted)}';
-module.exports = { returns, expects, implied, CSS };
+module.exports = { returns, expects, implied, range, rangeLine, CSS };
