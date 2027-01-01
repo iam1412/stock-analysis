@@ -929,18 +929,21 @@ for (const r of reports) {
 
 // ---- 4.5) sitemap.xml + robots.txt (ส่ง Google Search Console — auto จากรายการหุ้น) ----
 // URL หุ้นใช้ clean URL /<SYM> (เดียวกับ og:url) · lastmod = วันที่อัปเดตของรายงานนั้น
+// หน้าอื่น: วันของข้อมูลในหน้านั้น (ราคาล่าสุดของหุ้นในรายชื่อ · ข้อมูลกองทุน) · ไม่รู้วันที่ = ไม่ใส่ ห้ามใช้วันที่ build
+const pricedAt = (rs) => rs.map((r) => (r && r.priceDate) || '').filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort().pop() || '';
+const lastmod = (d) => (d ? `<lastmod>${d}</lastmod>` : '');
+const mapUrl = (href, d) => `  <url><loc>${SITE_ORIGIN}${href}</loc>${lastmod(d)}<changefreq>weekly</changefreq><priority>0.6</priority></url>`;
+const MAP_DATE = new Map([...[DP.TODAY, DIV.PAGE, { href: TAGS_HREF }].map((p) => [p.href, pricedAt(reports)]), ...[...LISTS, ...RANK_PAGES].map((p) => [p.href, pricedAt(p.items)]), ...[...FUND_PAGES.hubs, ...FUND_PAGES.funds].map((p) => [p.href, p.date])]);
 const sitemapEntries = [
-  `  <url><loc>${SITE_ORIGIN}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`,
+  `  <url><loc>${SITE_ORIGIN}/</loc>${lastmod(pricedAt(reports))}<changefreq>daily</changefreq><priority>1.0</priority></url>`,
   ...reports.map((r) =>
     `  <url><loc>${SITE_ORIGIN}/${encodeURIComponent(r.symbol)}</loc>` +
     `<lastmod>${(r.updated || '').slice(0, 10)}</lastmod>` +
     `<changefreq>weekly</changefreq><priority>0.8</priority></url>`
   ),
-  ...[...HUB_LINKS, ...TP.TOOLS, ...LEARN_PAGES, ...KNOW_PAGES, ...FUND_PAGES.funds].map((l) => `  <url><loc>${SITE_ORIGIN}${l.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
-  ...GROUP_PAGES.map((g) => `  <url><loc>${SITE_ORIGIN}${g.href}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`),
-  ...tagPageSlugs.filter(tagIndexable).map((s) =>
-    `  <url><loc>${SITE_ORIGIN}/tag/${s}</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>`
-  ),
+  ...[...HUB_LINKS, ...TP.TOOLS, ...LEARN_PAGES, ...KNOW_PAGES, ...FUND_PAGES.funds].map((l) => mapUrl(l.href, MAP_DATE.get(l.href))),
+  ...GROUP_PAGES.map((g) => mapUrl(g.href, pricedAt(g.syms.map((s) => bySymbol.get(s))))),
+  ...tagPageSlugs.filter(tagIndexable).map((s) => mapUrl('/tag/' + s, pricedAt(liveMembersOf(s).map((x) => bySymbol.get(x))))),
 ];
 fs.writeFileSync(
   path.join(OUT, 'sitemap.xml'),

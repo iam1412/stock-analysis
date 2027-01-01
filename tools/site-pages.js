@@ -323,12 +323,13 @@ hs.forEach(function(o){o.removeAttribute('aria-sort')});h.setAttribute('aria-sor
 })();</script>`;
 const LIST_JS = `<script>(function(){${NORM_JS}
 var q=document.getElementById('lq'),n=document.getElementById('ln'),rs=[].slice.call(document.querySelectorAll('.slist tbody tr')).map(function(r){return[r,norm(r.cells[0].textContent)]});
-q.addEventListener('input',function(){var w=norm(q.value),c=0;rs.forEach(function(r){var ok=r[1].indexOf(w)>=0;r[0].hidden=!ok;if(ok)c++});n.textContent=!w?'':c?'พบ '+c+' ตัว':'ไม่พบหุ้นนี้ในตาราง ลองพิมพ์ชื่อย่อ'})
+function find(){var w=norm(q.value),c=0;rs.forEach(function(r){var ok=r[1].indexOf(w)>=0;r[0].hidden=!ok;if(ok)c++});n.textContent=!w?'':c?'พบ '+c+' ตัว':'ไม่พบหุ้นนี้ในตาราง ลองพิมพ์ชื่อย่อ'}
+q.addEventListener('input',find);function back(e){if(q.value&&!(e&&e.persisted))find()}back();window.addEventListener('pageshow',back)
 })();</script>${SORT_JS}`;
 const THEME_JS = `<script>(function(){${NORM_JS}
 var q=document.getElementById('lq'),n=document.getElementById('ln'),gs=[].slice.call(document.querySelectorAll('.gsec'));
 var it=gs.map(function(g){return[g,norm(g.querySelector('h2').textContent),[].slice.call(g.querySelectorAll('li')).map(function(l){return[l,norm(l.textContent),' '+(l.getAttribute('data-s')||'').toLowerCase()+' ']})]});
-q.addEventListener('input',function(){var w=norm(q.value),t=q.value.trim().toLowerCase(),c=0;
+function find(){var w=norm(q.value),t=q.value.trim().toLowerCase(),c=0;
 it.forEach(function(g){var k=0,all=!w||g[1].indexOf(w)>=0;g[2].forEach(function(l){var ok=all||l[1].indexOf(w)>=0||l[2].indexOf(' '+t+' ')>=0;l[0].hidden=!ok;if(ok)k++});g[0].hidden=!k;g[0].open=!!w&&k>0;c+=k});
 var focus=document.getElementById('focus'),hits=0;
 if(focus){focus.querySelectorAll('.focus-box').forEach(function(b){
@@ -336,7 +337,8 @@ var ok=!w||norm(b.dataset.find).indexOf(w)>=0||(' '+b.dataset.symbols.toLowerCas
 b.hidden=!ok;if(ok)hits++;
 });focus.hidden=!hits}
 var biz=document.getElementById('business');if(biz)biz.hidden=!c;
-n.textContent=!w?'':hits||c?'พบ '+hits+' ธีมลงทุน และ '+c+' กลุ่มธุรกิจ':'ไม่พบธีมนี้ ลองพิมพ์คำที่สั้นลง หรือชื่อย่อหุ้นให้ครบทุกตัวอักษร'})
+n.textContent=!w?'':hits||c?'พบ '+hits+' ธีมลงทุน และ '+c+' กลุ่มธุรกิจ':'ไม่พบธีมนี้ ลองพิมพ์คำที่สั้นลง หรือชื่อย่อหุ้นให้ครบทุกตัวอักษร'}
+q.addEventListener('input',find);function back(e){if(q.value&&!(e&&e.persisted))find()}back();window.addEventListener('pageshow',back)
 })();</script>`;
 
 // ── หน้าอธิบายพื้นฐาน 4 เรื่อง ───────────────────────────────────────

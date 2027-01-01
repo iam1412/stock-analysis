@@ -104,6 +104,17 @@ eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่า�
   const two = { ...f, id: 'M9', s: 'ZERO', a: 'ZERO <x>', cls: [{ ...c, fee: {}, perf: { f: {}, b: {}, g: {}, sf: {}, sb: {} } }], port: null, top: [], alloc: [], risk: null };
   const out = P.pages([...many, two], navs, new Set(['PTT'])), html = out.funds[0].body, none = out.funds[10].body;
   eq(out.hubs.map((h) => h.href), ['/funds', '/funds/rmf', '/funds/thai-stocks', '/funds/all'], 'หมวดที่ไม่มีกองไม่มีหน้า'); ok(out.funds.length === 11 && P.pages([], {}, new Set()).hubs.length === 0, 'จำนวนหน้า · ไม่มีข้อมูล = ไม่มีหน้า');
+  ok(/ต่อปี หักจากราคาต่อหน่วยแล้ว/.test(html) && !/ต่อปี หักจากราคาต่อหน่วยแล้ว/.test(none), 'ไม่มีค่าใช้จ่ายรวม = ไม่มีคำต่อท้าย (F12)');
+  ok([...out.hubs, ...out.funds].every((p) => p.date === '' || /^20\d\d-\d\d-\d\d$/.test(p.date)) && out.funds[0].date === [f.fact, c.at, f.port && f.port.at, ...Object.values(navs[many[0].id] || {}).map((x) => x[0])].filter(Boolean).sort().pop() && P.pages([{ ...two, fact: null, cls: [{ ...two.cls[0], at: null }] }], {}, new Set()).funds[0].date === '', 'วันที่ของหน้ากองมาจากข้อมูล ไม่มีวันที่ = ว่าง (F13)');
+  { // เบราว์เซอร์คืนค่าเมนูบริษัทหรือคำค้นหลังโหลดซ้ำ → รายชื่อต้องกรองตามนั้น (F7)
+    const go = async (qv, mv) => {
+      const el = (o = {}) => ({ value: '', hidden: false, textContent: '', addEventListener() {}, getAttribute: () => '', ...o }), ids = { fq: el({ value: qv }), fsort: el({ value: 'z-', selectedIndex: 0 }), fmore: el(), fn: el(), list: el() };
+      const box = el({ getAttribute: (k) => (k === 'data-src' ? '/x' : ''), firstElementChild: {}, insertBefore() {} }), sel = el({ value: mv, getAttribute: () => 'm' });
+      const rows = [['AAA', 'aaa', 'ก', 'หนึ่ง', 6, [1, 1, 1, 1, 1], 'EQ', 'p', 'th', ''], ['BBB', 'bbb', 'ข', 'สอง', 6, [1, 1, 1, 1, 1], 'EQ', 'p', 'th', '']];
+      let n = 0; new Function('document', 'window', 'fetch', P.LIST_JS)({ getElementById: (i) => ids[i], querySelector: () => box, querySelectorAll: (s) => (s === 'select[data-k]' ? [sel] : []) }, { addEventListener() {} }, () => { n++; return Promise.resolve({ ok: true, json: () => rows }); });
+      await new Promise((r) => setTimeout(r, 5)); return [n, (box.innerHTML || '').includes('AAA'), (box.innerHTML || '').includes('BBB')];
+    };
+    eq([await go('', ''), await go('', 'สอง'), await go('aaa', '')], [[0, false, false], [1, false, true], [1, true, false]], 'ตัวกรองที่เบราว์เซอร์คืนค่ามีผลทันที'); }
   { // แถวใน HTML กับแถวที่เบราว์เซอร์สร้างจาก JSON ต้องเหมือนกัน
     const src = P.LIST_JS.slice(P.LIST_JS.indexOf('var norm='), P.LIST_JS.indexOf('function load()')), row = (pay) => new Function('pay', src + ';return row')(pay), real = P.join(require('../funds.json'), require('../funds-nav.json')).slice(0, 150);
     for (const l of [{}, { pay: 1 }]) for (const g of [...real, ...P.join([two], navs)]) { const x = JSON.parse(JSON.stringify(P.rowOf(g, l))); eq(row(l.pay ? '1' : '')(x), P.rowHtml(x, l), 'แถวสองทางเหมือนกัน ' + g.s); } }

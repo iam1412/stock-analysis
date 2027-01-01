@@ -703,6 +703,12 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(bl.every((p) => /id="spread"/.test(p.body) && !/undefined|NaN/.test(p.body) && [...p.body.matchAll(/href="#([^"]+)"/g)].every(([, id]) => p.body.includes(`id="${id}"`))), 'learnPages: กราฟกระจายครบ 4 หน้า ลิงก์ขั้นตอนมีปลายทางจริง');
   ok(/หุ้นไทย 35% มี P\/E|หุ้นไทยในเว็บ 35%/.test(tx(bl[0].body)) && !/id="spread"/.test(S.learnPages([...rs, d])[0].body), 'learnPages: สัดส่วนคิดจากข้อมูล ข้อมูลน้อยไม่แสดงกราฟ');
   ok([S.LIST_JS, S.SORT_JS, S.THEME_JS].every((h) => [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].every(([, c]) => { new Function(c); return true; })), 'สคริปต์ค้นและเรียง: ไวยากรณ์ถูก');
+  for (const [js, sel] of [[S.LIST_JS, '.slist tbody tr'], [S.THEME_JS, '.gsec']]) { // คำค้นที่เบราว์เซอร์คืนให้หลังโหลดซ้ำต้องกรองทันที (F7)
+    const row = (t) => ({ cells: [{ textContent: t }], textContent: t, hidden: false, getAttribute: () => '', querySelector: () => ({ textContent: 'กลุ่ม' }), querySelectorAll: () => [] }), a = row('PTT'), z = row('SCB'), g = { ...row('x'), querySelectorAll: () => [a, z] };
+    const ids = { lq: { value: 'ptt', addEventListener() {} }, ln: {} };
+    new Function('document', 'window', js.match(/<script>([\s\S]*?)<\/script>/)[1])({ getElementById: (i) => ids[i] || null, querySelectorAll: (s) => (s !== sel ? [] : sel === '.gsec' ? [g] : [a, z]) }, { addEventListener() {} });
+    ok(!a.hidden && z.hidden, 'คำค้นที่ค้างอยู่กรองรายชื่อตั้งแต่เปิดหน้า ' + sel);
+  }
   const lp = S.learnPages([...rs, d]);
   ok(lp.length === 4 && lp.every((p) => !/undefined|NaN/.test(p.body)) && /หุ้นไทย <b>4 เท่า<\/b> \(5 จาก \d+ ตัว\)/.test(lp[0].body), 'learnPages: ค่ากลางมาจากรายงาน ไม่นับตัวขาดทุนและหุ้นมีดีล');
   // เพิ่มหุ้น เปลี่ยนค่า หรือราคาวันใหม่ → หน้าต้องขยับเอง
