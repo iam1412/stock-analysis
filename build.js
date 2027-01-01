@@ -946,7 +946,7 @@ const sitemapEntries = [
     `<lastmod>${(r.updated || '').slice(0, 10)}</lastmod>` +
     `<changefreq>weekly</changefreq><priority>0.8</priority></url>`
   ),
-  ...[...HUB_LINKS, ...TP.TOOLS, ...LEARN_PAGES, ...KNOW_PAGES, ...FUND_PAGES.funds].map((l) => mapUrl(l.href, MAP_DATE.get(l.href))),
+  ...[...HUB_LINKS, ...TP.TOOLS, ...LEARN_PAGES, ...KNOW_PAGES, ...FUND_PAGES.funds.filter((p) => !p.noindex)].map((l) => mapUrl(l.href, MAP_DATE.get(l.href))),
   ...GROUP_PAGES.map((g) => mapUrl(g.href, pricedAt(g.syms.map((s) => bySymbol.get(s))))),
   ...tagPageSlugs.filter(tagIndexable).map((s) => mapUrl('/tag/' + s, pricedAt(liveMembersOf(s).map((x) => bySymbol.get(x))))),
 ];
