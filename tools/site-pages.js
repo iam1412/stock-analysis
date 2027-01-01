@@ -247,6 +247,11 @@ const RANKS = [
     title: (mk, n) => `${mk}รายได้โตเร็ว ${n} ตัว`, short: (mk) => `${mk}รายได้โตเร็ว`,
     lead: () => 'เรียงตามการเติบโตของรายได้เฉลี่ยต่อปีจากงบ 4 ถึง 5 ปีล่าสุด เฉพาะบริษัทที่มีกำไรในปีล่าสุด',
   },
+  { // ทางเข้าจากหน้าแรก (หุ้นไทยที่คนรู้จัก): ใช้ขนาดบริษัทเป็นเกณฑ์ ไม่ใช่ความนิยมหรือคำแนะนำ
+    key: 'largest', metric: 'mcap', min: 0, only: 'TH', icon: ['site', 'start-stock'],
+    title: (mk, n) => `${mk}มูลค่าตลาดสูงสุด ${n} ตัว`, short: (mk) => `${mk}มูลค่าตลาดสูงสุด`,
+    lead: 'เรียงตามขนาดบริษัท คือราคาล่าสุดคูณจำนวนหุ้นทั้งหมด จากหุ้นที่มีรายงานในเว็บ ขนาดใหญ่ไม่ได้แปลว่าราคาถูกหรือน่าซื้อ',
+  },
 ];
 // รายได้โตเฉลี่ยต่อปี (%) จากงบปีเต็มติดกันอย่างน้อย 4 งวด · ปีล่าสุดขาดทุน หรือรอบบัญชีไม่ครบปี = null
 function growthOf(fin) {
@@ -258,21 +263,22 @@ function growthOf(fin) {
 // อันดับที่กำไรปีเดียวพาขึ้นมาได้ → ติดป้ายในแถวและไม่ให้ป้าย "ติดอันดับ" ในหน้ารายงาน แต่ยังอยู่ในรายชื่อ
 const ODD_RANKS = new Set(['low-pe', 'undervalued', 'high-roe', 'value-high-roe']);
 const isOdd = (p, r) => !!r.profitOdd && ODD_RANKS.has(p.key);
-const ranksOf = (pages, r) => pages.map((p) => ({ href: p.href, label: p.label, at: p.items.indexOf(r) + 1, p })).filter((x) => x.at && !isOdd(x.p, r)).map(({ p, ...x }) => x);
-const rankVal = (r, k) => (k === 'growth' ? num(r.growth) : k === 'roe' || k === 'pe' ? peerVal(r, k) : num((r.metrics || {})[k]));
+const ranksOf = (pages, r) => pages.map((p) => ({ href: p.href, label: p.label, at: p.items.indexOf(r) + 1, p })).filter((x) => x.at && x.p.key !== 'largest' && !isOdd(x.p, r)).map(({ p, ...x }) => x);
+const rankVal = (r, k) => (k === 'growth' || k === 'mcap' ? num(r[k]) : k === 'roe' || k === 'pe' ? peerVal(r, k) : num((r.metrics || {})[k]));
 function rankPages(reports) {
   const out = [];
   for (const d of RANKS) for (const mk of Object.keys(MK)) {
+    if (d.only && d.only !== mk) continue;
     const items = reports.filter((r) => !r.deal && r.metrics && r.metrics.market === mk && rankVal(r, d.metric) != null && rankVal(r, d.metric) > d.min && (!d.pass || d.pass(r, mk, d)))
       .sort((a, b) => ((d.asc ? -1 : 1) * (rankVal(b, d.metric) - rankVal(a, d.metric))) || (a.symbol < b.symbol ? -1 : 1)).slice(0, RANK_SIZE);
     if (items.length < 5) continue;
-    out.push({ dir: 'rank', slug: `${MK[mk].slug}-${d.key}`, href: `/rank/${MK[mk].slug}-${d.key}`, ...ART.headIcon('rank', d.key), label: d.short(MK[mk].name), title: d.title(MK[mk].name, items.length), lead: typeof d.lead === 'function' ? d.lead(mk, d) : d.lead, key: d.key, mk, metric: d.metric, read: d.read, items });
+    out.push({ dir: 'rank', slug: `${MK[mk].slug}-${d.key}`, href: `/rank/${MK[mk].slug}-${d.key}`, ...ART.headIcon(...(d.icon || ['rank', d.key])), label: d.short(MK[mk].name), title: d.title(MK[mk].name, items.length), lead: typeof d.lead === 'function' ? d.lead(mk, d) : d.lead, key: d.key, mk, metric: d.metric, read: d.read, items });
   }
   return out;
 }
 // ตารางอันดับ: ค่าที่ใช้จัดอันดับเป็นช่องเด่นพร้อมแถบเทียบกับตัวแรก · กดหัวตารางเพื่อเรียง (มือถือเป็นปุ่ม "เรียงตาม")
 function rankTable(p) {
-  const cols = ['dividendYield', 'mos', 'pe', 'roe'].filter((k) => k !== p.metric), NAME = { dividendYield: 'ปันผล', mos: 'MOS', pe: 'P/E', roe: 'ROE', growth: 'รายได้โต/ปี' }, F = { pe: r2 };
+  const cols = ['dividendYield', 'mos', 'pe', 'roe'].filter((k) => k !== p.metric), NAME = { dividendYield: 'ปันผล', mos: 'MOS', pe: 'P/E', roe: 'ROE', growth: 'รายได้โต/ปี', mcap: 'มูลค่าตลาด (พันล้านบาท)' }, F = { pe: r2, mcap: (v) => (v / 1e9).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) };
   const vals = p.items.map((r) => rankVal(r, p.metric)), top = Math.max(...vals), dir = p.metric === 'pe' ? 'ascending' : 'descending';
   const tone = (k, v) => (k === 'mos' && v != null ? (v >= 0 ? ' up' : ' dn') : ''), th = (t, c = 'num') => `<th class="${c}">${t}</th>`;
   const td = (k, v, f) => `<td class="num${tone(k, v)}" data-l="${NAME[k] || k}">${v == null || (k === 'pe' && v <= 0) ? '—' : f(v)}</td>`;
@@ -285,13 +291,13 @@ function rankTable(p) {
 }
 // แถบเลือกตลาดและแบบของอันดับ อยู่เหนือรายชื่อ
 function rankNav(p, pages) {
-  const other = pages.filter((x) => x.key === p.key), same = pages.filter((x) => x.mk === p.mk), short = { dividend: 'ปันผลสูง', undervalued: 'ต่ำกว่ามูลค่า', 'low-pe': 'P/E ต่ำ', 'high-roe': 'ROE สูง', 'value-dividend': 'ปันผลสูง ราคาต่ำกว่ามูลค่า', 'value-high-roe': 'ROE สูง ราคาต่ำกว่ามูลค่า', 'revenue-growth': 'รายได้โตเร็ว' };
+  const other = pages.filter((x) => x.key === p.key), same = pages.filter((x) => x.mk === p.mk), short = { dividend: 'ปันผลสูง', undervalued: 'ต่ำกว่ามูลค่า', 'low-pe': 'P/E ต่ำ', 'high-roe': 'ROE สูง', 'value-dividend': 'ปันผลสูง ราคาต่ำกว่ามูลค่า', 'value-high-roe': 'ROE สูง ราคาต่ำกว่ามูลค่า', 'revenue-growth': 'รายได้โตเร็ว', largest: 'มูลค่าตลาดสูงสุด' };
   const link = (x, t) => `<a href="${x.href}"${x === p ? ' aria-current="page"' : ''}>${t}</a>`;
-  return `<nav class="rknav" aria-label="เลือกอันดับ"><div class="rkmk">${other.map((x) => link(x, MK[x.mk].name)).join('')}</div><div class="rkch">${same.map((x) => link(x, short[x.key])).join('')}</div></nav>`;
+  return `<nav class="rknav" aria-label="เลือกอันดับ">${p.metric !== 'mcap' ? `<div class="rkmk">${other.map((x) => link(x, MK[x.mk].name)).join('')}</div>` : ''}<div class="rkch">${same.map((x) => link(x, short[x.key])).join('')}</div></nav>`;
 }
 
 // 3 ตัวแรกของรายชื่อเป็นการ์ดตัวเลขใหญ่ · ค่าชุดเดียวกับตารางด้านล่าง
-const RANK_LABEL = { dividendYield: ['อัตราปันผล', pct], mos: ['ส่วนเผื่อ (MOS)', pct], pe: ['P/E', (v) => r2(v) + ' เท่า'], roe: ['ROE', pct], growth: ['รายได้โตต่อปี', pct] };
+const RANK_LABEL = { dividendYield: ['อัตราปันผล', pct], mos: ['ส่วนเผื่อ (MOS)', pct], pe: ['P/E', (v) => r2(v) + ' เท่า'], roe: ['ROE', pct], growth: ['รายได้โตต่อปี', pct], mcap: ['มูลค่าตลาด', (v) => (v >= 1e12 ? r2(v / 1e12) + ' ล้านล้านบาท' : cnt(Math.round(v / 1e9)) + ' พันล้านบาท')] };
 function rankTop(p) {
   const [label, f] = RANK_LABEL[p.metric], rest = ['mos', 'pe', 'dividendYield'].filter((k) => k !== p.metric).slice(0, 2), SUB = { mos: 'MOS', pe: 'P/E', dividendYield: 'ปันผล' };
   return `<ol class="rtop" aria-label="3 ตัวแรกของรายชื่อ">${p.items.slice(0, 3).map((r, i) => {

@@ -810,6 +810,7 @@ if (fs.existsSync(REPORTS_DIR)) {
     const fin = FINANCIALS[symbol];
     rec.priceDate = priceDate || null;   // in-memory — หน้าวันนี้มีอะไรเปลี่ยน
     Object.assign(rec, SP.finMarks(fin, val));   // รายงานไม่ได้ระบุ ROE → ตารางเทียบและอันดับใช้ ROE จากงบ (ไม่แตะ metrics: การ์ดต้องตรง stock-meta)
+    rec.mcap = val && val.currency === 'THB' && val.shares > 0 && val.px > 0 ? val.shares * val.px : null; // in-memory — หน้าจัดอันดับมูลค่าตลาดหุ้นไทย
     rec.growth = SP.growthOf(fin); // in-memory — หน้าจัดอันดับรายได้โต
     rec.val = val || null;   // in-memory — หน้าวิธีประเมินมูลค่านับวิธีและหยิบตัวอย่างจากค่าที่รายงานคิดไว้
     rec.deal = !!deal;   // in-memory เท่านั้น (เหมือน accent) — ใช้ทำ title/description และคัดออกจากหน้าจัดอันดับ
@@ -1730,7 +1731,7 @@ const Focus = require('./tools/theme-picks');
 const focusThemes = Focus.collections(TAG_VOCAB.bySlug, liveMembersOf, s => bySymbol.get(s));
 const home = require('./tools/home-sections')({
   esc, reports, focusThemes, today: ctx.today, digest: dailyPage && dailyPage.digest, guides: KNOW.guides,
-  search: searchBox, brand: SP.BRAND, tags: TAGS_HREF,
+  search: searchBox, brand: SP.BRAND, tags: TAGS_HREF, ranks: RANK_PAGES,
 });
 const HOME_TITLE = `วิเคราะห์หุ้นไทยและหุ้นสหรัฐ มูลค่าเหมาะสมและปันผล | ${SP.BRAND}`;
 const HOME_DESC = `ค้นหารายงานวิเคราะห์หุ้นไทยและหุ้นสหรัฐ ${reports.length.toLocaleString('en-US')} ตัว เปรียบเทียบราคา มูลค่าเหมาะสม MOS และอัตราปันผล พร้อมเครื่องมือการเงินและบทความการลงทุน`;
