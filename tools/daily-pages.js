@@ -284,7 +284,7 @@ if(q){fl=q.getAttribute('data-fl');list();[].forEach.call(document.querySelector
 if(w&&P){var z=w.getAttribute('data-ed'),y=by[z];P.edit(z,{name:y[1],mk:y[2],px:y[3],date:D.d[y[2]]},function(){say('บันทึก '+z+' แล้ว');document.dispatchEvent(new Event('my'));push()});return}
 var a=e.target.closest('[data-add]'),x=e.target.closest('[data-del]'),c=e.target.closest('[data-c]');if(a)add(a.getAttribute('data-add'));
 if(x){var s=x.getAttribute('data-del');GM.set(s,false);say('เอา '+E(s)+' ออกแล้ว <button type="button" class="mbtn" data-undo="'+E(s)+'">เลิกทำ</button>',1);document.dispatchEvent(new Event('my'));push();ncheck(9e3)}
-if(c){var k=+c.getAttribute('data-c');if(sort===k)up=!up;else{sort=k;up=k===0||k===7||k===9}list()}});
+if(c){var k=+c.getAttribute('data-c');if(sort===k)up=!up;else{sort=k;up=k===0||k===7||k===9}var hr=document.querySelector('.msort thead tr'),hx=hr.scrollLeft;list();document.querySelector('.msort thead tr').scrollLeft=hx;var hb=document.querySelector('.msort [data-c="'+k+'"]');hb.focus();hb.scrollIntoView({block:'nearest',inline:'nearest'})}});
 $('mmsg').addEventListener('click',function(e){var u=e.target.closest('[data-undo]');if(u)add(u.getAttribute('data-undo'))});
 function find(){var w=norm($('mq').value),my=GM.get().s,o=[];if(D&&w)D.s.forEach(function(x){var a=norm(x[0]),r=a===w?0:a.indexOf(w)===0?1:norm(x[1]).indexOf(w)>=0?2:9;if(r<9)o.push([r,x])});o.sort(function(a,b){return a[0]-b[0]});
 $('mhit').innerHTML=!w?'':o.length?o.slice(0,8).map(function(p){var x=p[1],on=my.indexOf(x[0])>=0;return'<button type="button" data-hit="'+x[0]+'"'+(on?' disabled':'')+'><b>'+x[0]+'</b> '+E(x[1])+'<i>'+(on?'เก็บแล้ว':'+ เก็บ')+'</i></button>'}).join(''):D?'<p>ไม่พบหุ้นนี้ในเว็บ ลองพิมพ์ชื่อย่อ หรือ <a href="/all/ask#q='+encodeURIComponent($('mq').value.trim().slice(0,12))+'">ขอให้เราวิเคราะห์</a></p>':''}
@@ -333,6 +333,7 @@ const CSS = `
   .mstar:hover{background:var(--bg)}.mstar[aria-pressed=true]{color:#a86f00}
   .mtab [hidden],.mtw[hidden],.mday[hidden],.mchips [hidden],.mcard[hidden]{display:none}
   .msort th button{all:unset;cursor:pointer}.msort th button:hover{color:#1557b0}.msort th button:focus-visible{outline:2px solid #1557b0;outline-offset:2px}
+  .msort th button::after{content:" ↕";color:#566580;font-weight:400}.msort th[aria-sort] button::after{color:inherit}
   .msort th[aria-sort] button{color:var(--ink)}.msort th[aria-sort=descending] button::after{content:" ▼";font-size:10px}.msort th[aria-sort=ascending] button::after{content:" ▲";font-size:10px}
   .mnone{margin:12px 4px 0;padding:14px 20px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}.mnone[hidden]{display:none}
   .mday{margin-top:10px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
