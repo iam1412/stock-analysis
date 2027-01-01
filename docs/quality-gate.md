@@ -452,6 +452,8 @@ CLI: `node test/check-v3.js [SYM | path.json | dir/*.json …]` (ไม่ใส
 | W30 | warn | `{{lit:…}}` เกิน 2 ต่อใบ |
 | W31 | warn | literal รูปเงินที่ไม่ใช่ token ค้างใน prose (ยอดที่มีหน่วย M/B/ล้าน ไม่นับ) |
 | W32 | warn | \|MOS\| > 40% แต่ขา `fv` ทุกขาเป็นตระกูล (r,g) (family ที่เขียน หรือเดาจาก method: ddm/ddm2/dcf/ri/justified P/BV/ตัวคูณ `multipleSource:'justified'`/declared rnpv/other = rg — rNPV เป็นตระกูลคิดลดกระแสเงินสด · declared sotp/nav = asset · ตัวคูณ source อื่น = market · ไม่ตรงกฎไหนเลย (fcfyield) = market · สคีมาบังคับให้ family ที่เขียนตรงกับ method เหล่านี้) — ชั้น 0 ยังเป็นงานตรวจของ controller |
+| W34 | warn | ตัวเลขที่พิมพ์เองขัดกับค่าที่คิดสดในหน้าเดียวกัน: P/E TTM · อัตราปันผล · MOS ห่างเกิน 10% หรือบอกว่าราคาอยู่คนละฝั่งกับเป้านักวิเคราะห์ (`P.staleClaims`) — แก้ด้วย token หรือเขียนใหม่ |
+| W35 | warn | วันประกาศงบในข้อความที่ตอนเขียนยังไม่ถึง แต่วันนี้ผ่านแล้ว (`P.passedDates`) — งบใหม่ออกแล้ว ต้องปรับรายงาน |
 | `v2:<id>` | ตาม v2 | โค้ดที่เหลือของ `check-reports` รันบนหน้าที่ render (render smoke test) — ย้ายเป็น native ตอน P7 |
 
 กติกา B (ตัวเลขผูกราคาที่พิมพ์เอง) เป็นของ `save` ไม่ใช่ gate รายวัน — gate รายวันใช้ W31
