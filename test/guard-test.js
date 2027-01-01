@@ -17,6 +17,12 @@ async function routes({ ok, eq }) {
     // IPv6 หนึ่งบ้านนับเป็นหนึ่ง
     let n = 0; for (let i = 0; i < 90; i++) { n += (await call('GET', '/api/views/PTT', { 'CF-Connecting-IP': '2001:db8:1:2::' + i.toString(16) })).st === 200; } ok(n === 60, `IPv6 ช่วงเดียวกันใช้เพดานร่วมกัน (${n})`);
     lim.clear(); n = 0; for (let i = 0; i < 60; i++) n += (await call('GET', '/api/list', { ...own, 'x-list-token': '0'.repeat(16), 'CF-Connecting-IP': '2001:db8:1:3::' + i.toString(16) })).st === 404; ok(n === 40 && lim.size === 1, `รายการของฉันก็เช่นกัน (${n})`); lim.clear();
+    // เบราว์เซอร์จริงที่ไม่ส่ง Origin/Sec-Fetch หรือชื่อเครื่องมีคำว่า bot ต้องซิงก์ได้ · เว็บอื่นยังสั่งแทนไม่ได้
+    const made = await call('POST', '/api/list', { ...own, 'User-Agent': 'Mozilla/5.0 (Linux; Android 13; CUBOT X70)' }, '{"s":["PTT"]}'); ok(made.st === 201, 'มือถือ CUBOT สร้างรหัสได้');
+    eq((await call('GET', '/api/list', { 'x-list-token': made.code, 'User-Agent': 'Mozilla/5.0 (iPhone) Version/15.0 Safari' })).s, ['PTT'], 'Safari รุ่นเก่าอ่านรายการได้'); ok((await call('GET', '/api/pass', { 'x-pass-token': 'a'.repeat(64) })).st === 404, 'เข้าด้วย Passkey ผ่านด่าน');
+    eq([(await call('GET', '/api/push', { 'x-gh': '1' })).st, (await call('GET', '/api/push')).st], [503, 403], 'แจ้งเตือนใช้ header ของหน้าเว็บ'); const x = { Origin: 'https://evil.com', 'Sec-Fetch-Site': 'cross-site' };
+    eq([(await call('POST', '/api/list', x, '{"s":[]}')).st, (await call('PUT', '/api/push', x, '{}')).st, (await call('OPTIONS', '/api/list', x)).st], [403, 403, 405], 'เว็บอื่นส่งแบบไม่มี header พิเศษไม่ได้ และไม่ตอบ preflight');
+    ok(/'x-gh': '1'/.test(require('../tools/daily-pages.js').PLUS), 'หน้าเว็บส่ง header นี้');
     //NEXT
   } finally { globalThis.caches = oldC; globalThis.fetch = oldF; }
 }

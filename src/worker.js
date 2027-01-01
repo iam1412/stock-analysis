@@ -58,6 +58,11 @@ function fromOurPage(request, url) {
 function countable(request, url) {
   return fromOurPage(request, url) && !isBot(request);
 }
+// รายการ Passkey และแจ้งเตือนของผู้ใช้ (/api/list /api/pass /api/push): ไม่ใช้ชื่อเบราว์เซอร์ตัดสิน เพราะมือถือบางรุ่นมีคำว่า bot ในชื่อ
+//   Safari ก่อน 16.4 ไม่ส่ง Origin/Sec-Fetch-Site กับ GET → รับ header เฉพาะของเราแทน · เว็บอื่นส่ง header แบบนี้ไม่ได้ถ้าเราไม่ตอบ CORS preflight (ห้ามเพิ่ม Access-Control-Allow-*)
+function ours(request, url) {
+  return fromOurPage(request, url) || ['x-list-token', 'x-pass-token', 'x-gh'].some((h) => request.headers.has(h));
+}
 
 // ── เพดานหยาบต่อ IP: จำกัด "จำนวนครั้งที่วิ่งไป DO" รวมทุกหุ้นทุกเส้นทาง ──
 // VOTE_LIMITER แยกโควตาราย (IP+หุ้น) → รายชื่อหุ้นเปิดสาธารณะ (/reports.json ~908 ตัว) ⇒ IP เดียวยิงถูกกติกาได้ ~4,540 ครั้ง/นาที
@@ -361,9 +366,9 @@ export default {
     if (p === '/api/list' || p === '/api/pass') {
       const key = ip, at = (name) => env.LISTS.get(env.LISTS.idFromName(name));
       try {
-        if (p === '/api/pass') return await handlePass(request, { json, at, trusted: countable(request, url), limit: async () => (await env.LIST_LIMITER.limit({ key })).success });
+        if (p === '/api/pass') return await handlePass(request, { json, at, trusted: ours(request, url), limit: async () => (await env.LIST_LIMITER.limit({ key })).success });
         return await handleList(request, {
-          json, at, trusted: countable(request, url),
+          json, at, trusted: ours(request, url),
           open: async (code) => env.LISTS.get(env.LISTS.idFromName(await nameOf(code))),
           limit: async () => (await env.LIST_LIMITER.limit({ key })).success,
           takeNew: (pass) => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, pass),
@@ -379,7 +384,7 @@ export default {
       const key = ip, st = env.LISTS.get(env.LISTS.idFromName('push'));
       try {
         return await handlePush(request, {
-          json, jwk: pushKey(env), trusted: countable(request, url), takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, 'push'), store: { put: (d, w) => st.pushPut(d, w), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
+          json, jwk: pushKey(env), trusted: ours(request, url), takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, 'push'), store: { put: (d, w) => st.pushPut(d, w), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
           limit: async () => (await env.LIST_LIMITER.limit({ key })).success, limitNew: async () => (await env.LIST_NEW_LIMITER.limit({ key })).success,
         });
       } catch {

@@ -14,7 +14,7 @@ var GMPush = function (GM, P) {
     return Notification.permission === 'denied' ? 'denied' : 'ok';
   }
   function call(m, b) {
-    return fetch('/api/push', { method: m, headers: b ? { 'content-type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined, cache: 'no-store' }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 200) return j; throw fail(r.status === 429 ? (j.error === 'full' ? 'nfull' : 'busy') : r.status === 404 ? 'lost' : r.status === 503 ? 'noff' : 'net'); }); }, function () { throw fail('net'); });
+    return fetch('/api/push', { method: m, headers: b ? { 'x-gh': '1', 'content-type': 'application/json' } : { 'x-gh': '1' }, body: b ? JSON.stringify(b) : undefined, cache: 'no-store' }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (r.status === 200) return j; throw fail(r.status === 429 ? (j.error === 'full' ? 'nfull' : 'busy') : r.status === 404 ? 'lost' : r.status === 503 ? 'noff' : 'net'); }); }, function () { throw fail('net'); });
   }
   var old = function () { return navigator.serviceWorker.getRegistration('/').then(function (r) { return r ? r.pushManager.getSubscription() : null; }); };
   function key(s) { s = atob(s.replace(/-/g, '+').replace(/_/g, '/')); var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
