@@ -916,6 +916,7 @@ const HUB_LINKS = [
 // ท้ายเว็บทุกหน้า: เมนูและข้อความอยู่ใน tools/site-footer.js ที่เดียว
 const FOOT_LINKS = [...HUB_LINKS, ...TP.NAV];
 const footerOf = (self) => SF.html(FOOT_LINKS, self);
+const EARN = require('./tools/update-earnings-dates.js').load();   // วันประกาศงบในกล่องสรุปของรายงาน
 for (const r of reports) {
   const p = path.join(OUT, r.file);
   const all = LISTS.find((l) => r.metrics && l.market === r.metrics.market) || { href: '/', label: 'หุ้นทั้งหมด' };
@@ -923,7 +924,7 @@ for (const r of reports) {
   const h0 = injectRelatedStocks(src, related.get(r.symbol).map((s) => bySymbol.get(s)), all, { self: r, theme: mainThemeOf(r), holders: (r.metrics || {}).market === 'TH' ? FP.holdersHtml(r.symbol, HOLDERS) : '' });
   const cat = tagLib.categoryOf(TAG_DATA.tags[r.symbol], TAG_VOCAB);
   // zonesOf อ่านป้ายเดิมของ template ⇒ ใช้ src ก่อน enhance เปลี่ยนป้ายเป็นไทย
-  const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money, more: { risks: risksOf(src), riskHref: riskHref(src), ranks: ranksOf(r) } });
+  const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money, more: { risks: risksOf(src), riskHref: riskHref(src), ranks: ranksOf(r), results: RVW.resultsDate(r.symbol, r.analysisDate, EARN, nowISO.slice(0, 10)) } });
   const q = r.quote || {}, hv = PVOTE.inject(h, r.symbol, q.price > 0 ? SP.money(q.price, q.currency) : '');
   fs.writeFileSync(p, SH.inject(SF.swap(injectTrail(hv, r, all), FOOT_LINKS), { href: '', script: HEAD_JS, report: true }));
 }

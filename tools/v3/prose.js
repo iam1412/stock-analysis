@@ -251,7 +251,7 @@ function passedDates(doc, today) {
   for (const { path, text } of proseFields(doc)) {
     for (const m of stripSpans(text).matchAll(DUE_RE)) {
       // มีแต่เดือนและไม่มีคำว่ารอ/คาด = พูดถึงงวดหรือข่าวที่ออกแล้ว · "ราคา/ratios ณ วันที่" = วันของข้อมูล
-      if ((!m[2] && !/ถัดไป|คาด|กำหนด/.test(m[1])) || /ราคา|ratios|ปิด|สิ้นสุด|^\s*call|\sณ\s*$/i.test(m[1])) continue;
+      if ((!m[2] && !/ถัดไป|คาด|กำหนด/.test(m[1])) || /ราคา|ratios|ปิด|สิ้นสุด|call|คำสั่ง|\sณ\s*$/i.test(m[1])) continue;
       const mo = MONTHS.indexOf(m[3]), at = (y) => (m[2] ? iso(y, mo, +m[2]) : iso(y, mo + 1, 0));
       let y = m[4] ? +m[4] - (+m[4] >= 2500 ? 543 : 0) : +from.slice(0, 4); if (!m[4] && at(y) < from) y++;
       const due = at(y); if (due > from && due < today) out.push({ path, msg: `"${m[0].trim().slice(-60)}" ผ่านไปแล้ว (${due})` });

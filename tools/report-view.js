@@ -104,6 +104,15 @@ function brief(li) {
   const cut = t.slice(0, 160), at = Math.max(cut.lastIndexOf(' · '), cut.lastIndexOf(' — '), cut.lastIndexOf(' ('));
   return (at > 60 ? cut.slice(0, at) : cut.slice(0, Math.max(60, cut.lastIndexOf(' ')))).replace(/[\s,·—(:-]+$/, '') + ' …';
 }
+/** วันประกาศงบ (earnings-dates.json) เทียบวันวิเคราะห์ → ข้อความหน้าวันที่วิเคราะห์ · ไม่รู้วัน = ไม่แสดง
+ *  ผ่านไปแล้วหลังวันวิเคราะห์ = รายงานยังไม่รวมงบใหม่ · วันที่มาจากปฏิทินภายนอก จึงบอกเสมอว่าอาจเลื่อน */
+function resultsDate(symbol, analysisDate, earn, today) {
+  const d = ((earn || {}).d || {})[symbol], past = ((earn || {}).past || {})[symbol];
+  const last = d && d < today ? d : past, out = [];
+  if (last && last < today && analysisDate && analysisDate < last) out.push(`<b>งบใหม่ออกแล้ว รอปรับรายงาน</b> (กำหนดประกาศ ${thDate(last)})`);
+  if (d && d >= today) out.push(`งบครั้งถัดไป ${thDate(d)} (${((earn || {}).tv || []).includes(symbol) ? 'วันคาดการณ์ ' : ''}อาจเลื่อน)`);
+  return out.map((x) => x + ' · ').join('');
+}
 // ctx = { r: { quote, metrics, deal, analysisDate }, zones: {m20, m30}, fin, more: { risks, riskHref, ranks } } → หน้าตาการ์ดอยู่ใน report-qa.js
 function summaryBox(html, { r, zones, fin, more, money }) {
   const q = r.quote || {}, p = num(q.price), fv = num(q.fairValue), mos = (fv - p) / fv * 100; // ค่าไม่ปัด — metrics.mos ปัด 1 ตำแหน่ง ทำให้ 19.987 กลายเป็น 20
@@ -114,7 +123,7 @@ function summaryBox(html, { r, zones, fin, more, money }) {
   return QA.summary(r, zones, {
     ...more, cls, say, open, mos: shown.trim(), fin: finFacts(fin), stale: staleTop(r, money),
     good: brief(firstLi(html, 'cat')), risk: brief(firstLi(html, 'risk')), // ข้อความที่ entity ยัง escape อยู่ ห้าม esc ซ้ำ
-    dates: (r.published ? `เผยแพร่ครั้งแรก ${thDate(r.published)} · ` : '') + (r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''),
+    dates: ((more || {}).results || '') + (r.published ? `เผยแพร่ครั้งแรก ${thDate(r.published)} · ` : '') + (r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''),
   });
 }
 
@@ -297,4 +306,4 @@ function enhance(html, ctx) {
   return bi < 0 ? html : html.slice(0, bi) + TIP_JS + RC.JS + '\n' + html.slice(bi);
 }
 
-module.exports = { finFacts, enhance, splitPoints, noteHtml, finTable, verdictOf, dropHidden, summaryBox, contradicts, glossary, thaiLabels, brief, LABELS, TERMS, thDate };
+module.exports = { finFacts, enhance, splitPoints, noteHtml, finTable, verdictOf, dropHidden, summaryBox, resultsDate, contradicts, glossary, thaiLabels, brief, LABELS, TERMS, thDate };
