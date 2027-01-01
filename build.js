@@ -30,7 +30,7 @@ const OGI = require('./tools/og-image.js');
 const TP = require('./tools/tool-pages.js');   // หน้าเครื่องมือทางการเงิน /tools/*
 const ART = require('./tools/art.js');
 const PV = require('./tools/privacy-page.js'); // /info/privacy
-const DP = require('./tools/daily-pages.js'), PORT = require('./tools/port-page.js'), ASK = require('./tools/ask-page.js'), PVOTE = require('./tools/price-vote.js'); // /all/my และ /all/today
+const DP = require('./tools/daily-pages.js'), PORT = require('./tools/port-page.js'), ASK = require('./tools/ask-page.js'), PVOTE = require('./tools/price-vote.js'), DIV = require('./tools/dividend-page.js'); // /all/my และ /all/today
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const IC = require('./tools/info-cards.js');   // การ์ดของหน้า /info/*
 const MP = require('./tools/method-page.js');  // หน้า /info/method
@@ -908,7 +908,7 @@ const HOLDERS = FP.holders(readJson('funds.json', []));   // กองไหน�
 const TAGS_HREF = '/all/tags';
 // หน้ารวมทั้งหมด — ที่มาของเมนูท้ายเว็บและ sitemap
 const HUB_LINKS = [
-  ...(reports.length ? [DP.TODAY, DP.MY, DP.PORT, ASK.ASK] : []),
+  ...(reports.length ? [DP.TODAY, DIV.PAGE, DP.MY, DP.PORT, ASK.ASK] : []),
   ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
   ...RANK_PAGES, ...FUND_PAGES.hubs, TP.HUB, ...INFO_LINKS,
 ].map(({ href, label }) => ({ href, label }));
@@ -1871,6 +1871,8 @@ for (const [name, rows] of FUND_PAGES.data) fs.writeFileSync(path.join(OUT, 'dat
 if (reports.length) {
   const p = dailyPage;
   writePage(p); writePage(DP.myPage({ lessons: KNOW.guides.length })); writePage(PORT.page()); writePage(ASK.page());
+  const dh = require('./tools/update-dividends.js').load(), dr = DIV.rows(reports, dh, { name: SP.plainName, noPayout: (r) => (r.tags || []).some((t) => /^reit-/.test(t)) });
+  writePage(DIV.page(dr, dh, dh.checked && DP.thDate ? DP.thDate(dh.checked) : '')); fs.writeFileSync(path.join(OUT, 'data', 'dividend.json'), JSON.stringify(dr));
   fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last, (s) => (categoryOfSym(s) || {}).label)));
 }
 // รายการธีม — ในหน้าหมวดและหน้าธีมทั้งหมด · เรียงจากกลุ่มใหญ่ไปเล็ก
@@ -1906,10 +1908,11 @@ const learnNav = (self) => `<h2>อ่านต่อ</h2>\n${IC.linkCards([
   ...(self ? RANK_PAGES.filter((r) => learnOf(r) === self).map((r) => ({ href: r.href, label: esc(r.label), sub: 'ดูรายชื่อ', ic: ['rank', r.slug.replace(/^(?:th|us)-/, '')] })) : []),
   { href: KN.HUB.href, label: KN.HUB.label, sub: 'เรียนทีละบท', ic: IC.LINK_ICON.knowledge },
 ])}`;
-for (const p of RANK_PAGES) writePage({
+for (const p of RANK_PAGES) { const read = learnOf(p) || p.read; writePage({
   ...p, h1: p.title, desc: `${p.title} ${p.lead} พร้อม P/E และมูลค่าเหมาะสม อัปเดตตามราคาปิดล่าสุดในรายงาน`,
-  lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rwarn"><b>อ่านก่อนใช้</b><br> ${esc(p.note)}${learnOf(p) ? ` อ่านเพิ่ม: <a href="${learnOf(p).href}">${esc(learnOf(p).label)}</a>` : p.read ? ` อ่านเพิ่ม: <a href="${p.read.href}">${esc(p.read.label)}</a>` : ''}</p>\n    ${SP.rankTop(p)}\n    ${SP.tagSummaryHtml(p.items, 'ภาพรวมรายชื่อนี้')}\n${SP.rankTable(p)}`,
-});
+  lead: `${esc(p.lead)}${read ? ` <a href="${read.href}">${esc(read.label)}</a>` : ''}`,
+  body: `    ${SP.rankNav(p, RANK_PAGES)}\n${/dividend$/.test(p.key) ? `    <a class="rkgo" href="${DIV.PAGE.href}#${p.mk}-run">${ART.icon('rank', 'dividend', 44, true)}<span><b>ดูว่าตัวไหนจ่ายปันผลสม่ำเสมอ</b>ประวัติ 10 ปี เดือน XD และเงินที่ได้หลังภาษี</span></a>\n` : ''}    ${SP.rankTop(p)}\n    ${SP.rankTable(p)}\n    ${SP.tagSummaryHtml(p.items, 'ภาพรวมรายชื่อนี้')}${SP.SORT_JS}`,
+}); }
 for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: 'WebPage', parents: [{ label: 'วิธีประเมินมูลค่า', href: '/info/method' }], style: p.style + IC.CSS, body: `    <article class="doc kdoc">\n${IC.render(p.slug, `${p.body}\n${learnNav(p)}\n<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>`)}\n    </article>` });
 for (const p of INFO_PAGES) writePage({ ...p, ...(p.slug === 'method' ? ART.hero('method') : {}), style: MP.CSS + KN.CSS + p.style + IC.CSS, h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc kdoc">\n${IC.render(p.slug, p.body + (p.slug === 'method' ? '\n' + learnNav() : ''))}\n    </article>` });
 for (const p of [KN.hubPage(KNOW, KNOW_REAL), ...KNOW_PAGES]) writePage(p);

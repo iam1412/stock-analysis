@@ -249,6 +249,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(/<body class="x">\n<div class="gh-bar gh-rep">/.test(out) && out.includes('<title>$&</title>') && SH.inject(out, { href: '', script: A.script }) === out, 'site-header: แทรกหลัง <body> ครั้งเดียว');
   ok((SH.bar('/tools/home').match(/href="\/tools" aria-current/g) || []).length === 2 && !SH.bar('/info/about').includes('aria-current') && ['/all/tags', '/tag/reit', '/group/ai-chips'].every((h) => SH.bar(h).includes('href="/all/tags" aria-current') && !SH.bar(h).includes('href="/#reports" aria-current')), 'site-header: เมนูบอกหมวดของหน้าที่เปิด');
   ok(SH.bar('/all/ask').split('href="/all/ask" aria-current="true">ขอหุ้น<').length === 3 && !SH.bar('/all/ask').includes('href="/all/my" aria-current') && SH.bar('/all/port').includes('href="/all/my" aria-current'), 'site-header: เมนูขอหุ้นแยกจากหุ้นของฉัน');
+  ok(SH.bar('/all/dividend').split('href="/all/dividend" aria-current="true">หุ้นปันผล<').length === 3, 'site-header: เมนูหุ้นปันผล');
   ok(A.files.length === 2 && A.files[1][1].includes(A.files[0][0]) && !A.files[1][1].includes('innerHTML') && !!new Function(A.files[1][1]), 'site-header: สคริปต์อ่านได้ และชี้รายชื่อที่มี hash');
 }
 // ── injectTA: $ ในค่าแทนที่ห้ามถูกตีความ (GetSubstitution) — เหตุผลเดียวกับที่ fillTokens ใช้ split/join ──
@@ -641,6 +642,8 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const lt = S.listTable([a, { ...d, quote: { price: 80, fairValue: 99, currency: 'THB' } }]);
   ok(/฿100\.00<\/td><td class="num">20%/.test(lt) && !lt.includes('฿99.00'), 'listTable: มีมูลค่าและ MOS · หุ้นมีดีลไม่แสดงมูลค่า');
   {
+    const rt = S.rankTable(rp[0]), nav = S.rankNav(rp[0], rp);
+    ok(/class="rwrap rk"/.test(rt) && /class="num key/.test(rt) && /aria-sort=/.test(rt) && !/undefined|NaN/.test(rt + nav) && (nav.match(/aria-current/g) || []).length === 2, 'rankTable: เรียงได้ ค่าหลักเด่น · rankNav บอกหน้าที่เปิด', rt.slice(0, 300) + nav);
     const top = S.rankTop({ metric: 'dividendYield', items: rs.slice(0, 4).map((r) => ({ ...r, metrics: { ...r.metrics, dividendYield: 5.5 } })) }), lis = top.match(/<li>/g) || [];
     ok(lis.length === Math.min(3, rs.length) && !/undefined|NaN|null/.test(top) && /5\.5%/.test(top), 'rankTop: 3 ตัวแรก ค่าตรงกับรายชื่อ ไม่มีค่าว่าง', top.slice(0, 300));
     const tc = S.themeCards([{ href: '/tag/x', label: 'A&B', desc: 'd', items: [mk('T1', 'T1', { market: 'TH', mos: 25 }), mk('T2', 'T2', { market: 'TH', mos: 5 }), mk('T3', 'T3', { market: 'TH', mos: -5 })] }]);
