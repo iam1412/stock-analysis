@@ -47,7 +47,7 @@ function row(x, o) {
     '<span class="dvc" data-l="เดือน XD ที่ผ่านมา">' + (x[10].length ? '<b class="s">' + (x[10].length > 9 ? 'ทุกเดือน' : x[10].map(function (m) { return o.mon[m - 1]; }).join(' ')) + '</b>' : '—') + '</span>' +
     '<span class="dvc" data-l="MOS">' + (x[4] == null ? '—' : '<b class="' + (x[4] >= 0 ? 'up' : 'dn') + '">' + pc(x[4], 1) + '</b>') + '</span>' +
     '<span class="dvc" data-l="จ่ายจากกำไร">' + (x[6] == null ? '—' : '<b>' + (x[6] > 999 ? '999+' : x[6]) + '%</b>') + '</span>' +
-    '<span class="dvc dvg" data-l="ได้ต่อปี"><b>฿' + get.toLocaleString('en-US') + '</b></span>' +
+    '<span class="dvc dvg" data-l="ได้ต่อปี"><b>' + (o.amt > 0 ? '฿' + get.toLocaleString('en-US') : '—') + '</b></span>' +
     (x[11] ? '<span class="dvt">' + x[11].split('').map(function (k) { return '<i class="' + k + '">' + tag[k] + '</i>'; }).join('') + '</span>' : '') + '</li>';
 }
 /* eslint-enable no-var */
@@ -90,7 +90,7 @@ var on=D.filter(function(x){return pass(x,g,F)&&(!mk||x[2]===mk)&&(!m||x[10].ind
 on.sort(function(a,b){if(w){var p=norm(a[0]).indexOf(w)===0,q=norm(b[0]).indexOf(w)===0;if(p!==q)return p?-1:1}var c=a[i],d=b[i];if(c===d)return b[3]-a[3]||(a[0]<b[0]?-1:1);if(c==null)return 1;if(d==null)return -1;return(c<d?-1:1)*(up?1:-1)});
 var o={amt:amt(),tax:${JSON.stringify(TAX)},last:${last},mon:${JSON.stringify(MON)},bars:bars};
 $('dl').innerHTML=on.slice(0,lim).map(function(x){return row(x,o)}).join('');
-$('dn').innerHTML=on.length?'พบ <b>'+on.length.toLocaleString('en-US')+'</b> ตัว':'ไม่พบหุ้นที่ตรงกับตัวเลือก ลองเปลี่ยนเดือนหรือกด "ดูทุกตัวที่จ่ายปันผล"';
+$('dn').innerHTML=on.length?'พบ <b>'+on.length.toLocaleString('en-US')+'</b> ตัว':(w&&!D.some(function(x){return norm(x[0]+x[1]).indexOf(w)>=0})?'ไม่พบชื่อนี้ในหุ้นที่จ่ายปันผล หุ้นตัวนี้อาจไม่จ่ายปันผล หรือชื่อสะกดไม่ตรง':'ไม่พบหุ้นที่ตรงกับตัวเลือก ลองเปลี่ยนเดือนหรือกด "ดูทุกตัวที่จ่ายปันผล"');
 $('dmore').hidden=on.length<=lim;$('dmore').textContent='ดูเพิ่มอีก '+Math.max(0,Math.min(N,on.length-lim))+' ตัว';
 all('.dvgo button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-g')===g)});all('.dvseg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-mk')===mk)});
 all('.dvhd button').forEach(function(b){if(b.getAttribute('data-s')===k)b.setAttribute('aria-sort',up?'ascending':'descending');else b.removeAttribute('aria-sort')});$('dall').hidden=!g&&!mk&&!w&&!m}

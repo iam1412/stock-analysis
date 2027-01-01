@@ -76,7 +76,7 @@ var GMPort = function (P) {
   // ยอดที่ถืออยู่ตอนเริ่มจด · o = { mk, px, add: เพิ่มใหม่ (เลือกพอร์ตได้) }
   function opening(pid, s, o, cb) {
     var d = P.load(), e = own(d.h, pid + '/' + s) || {}, n = trades(d, pid + '/' + s).length, w = P.box(s + (n ? ' ยอดก่อนรายการซื้อขายแรก' : ' ที่ถืออยู่ตอนนี้'),
-      '<p>' + (o.px ? 'ราคาปิดล่าสุด ' + unit(o.mk) + o.px.toLocaleString('en-US') : 'ไม่มีข้อมูลราคาล่าสุด') + '</p>' + portPick(pid, o.add) +
+      '<p>' + (o.px ? 'ราคาปิดล่าสุด ' + unit(o.mk) + o.px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'ไม่มีข้อมูลราคาล่าสุด') + '</p>' + portPick(pid, o.add) +
       '<fieldset><div class="g3 g2">' + inp('q', 'จำนวนหุ้น', e.q) + inp('ac', 'ต้นทุนเฉลี่ยต่อหุ้น (' + unit(o.mk) + ')', e.ac) + '</div><p>ดูได้จากแอปโบรกเกอร์ของคุณ ถ้าไม่รู้ต้นทุนให้เว้นว่าง ระบบจะคิดมูลค่าให้แต่ไม่คิดกำไร</p></fieldset>' +
       (o.add ? '<p><button type="button" data-g="tr">บันทึกทีละครั้งที่ซื้อแทน</button></p>' : '') + foot());
     w.g.addEventListener('click', function (ev) { if (ev.target.getAttribute && ev.target.getAttribute('data-g') === 'tr') { var p = pidOf(w, pid); w.shut(); trade(p, s, { mk: o.mk, px: o.px, add: 1 }, cb); } });
@@ -111,7 +111,7 @@ var GMPort = function (P) {
   function asset(pid, aid, cb) {
     var d = P.load(), key = pid + '/' + aid, e = aid ? d.h[key] : { k: 'fund', c: 'TH' }, n = aid ? trades(d, key).length : 0, w = P.box(aid ? 'แก้ ' + e.n : 'เพิ่มสินทรัพย์อื่น', portPick(pid, !aid) +
       '<fieldset><div class="g3 g2"><label>ประเภท' + pick('k', Object.keys(KINDS).map(function (k) { return [k, KINDS[k]]; }), e.k) + '</label><label>สกุลเงิน' + pick('c', [['TH', 'บาท'], ['US', 'ดอลลาร์']], e.c) + '</label></div>' + '<div class="g3 g1">' + inp('n', 'ชื่อ', e.n, 'maxlength="40" placeholder="เช่น ชื่อกองทุน หรือทองคำแท่ง"') + '</div><div class="g3">' + inp('q', '<i data-q></i>', e.q) + '<label data-x>ต้นทุนต่อหน่วย' + '<input type="text" inputmode="decimal" name="ac" autocomplete="off" value="' + (e.ac == null ? '' : e.ac) + '"></label><label data-x>ราคาตอนนี้ต่อหน่วย<input type="text" inputmode="decimal" name="px" autocomplete="off" value="' + (e.px || '') + '"></label></div><p data-h></p></fieldset>' + foot());
-    var draw = function () { var c = w.f.elements.k.value === 'cash'; w.f.querySelector('[data-q]').textContent = c ? 'จำนวนเงิน' : n ? 'จำนวนก่อนรายการแรก' : 'จำนวนหน่วย'; [].forEach.call(w.f.querySelectorAll('[data-x]'), function (x) { x.hidden = c; }); w.f.querySelector('[data-h]').textContent = c ? 'เงินสดนับในมูลค่าพอร์ต แต่ไม่นับในกำไรขาดทุน' : 'ราคาตอนนี้ต้องเข้ามาแก้เอง เว็บจะบอกวันที่แก้ล่าสุดไว้ให้'; };
+    var draw = function () { var c = w.f.elements.k.value === 'cash'; w.f.elements.n.placeholder = c ? 'เช่น เงินฝากออมทรัพย์' : 'เช่น ชื่อกองทุน หรือทองคำแท่ง'; w.f.querySelector('[data-q]').textContent = c ? 'จำนวนเงิน' : n ? 'จำนวนก่อนรายการแรก' : 'จำนวนหน่วย'; [].forEach.call(w.f.querySelectorAll('[data-x]'), function (x) { x.hidden = c; }); w.f.querySelector('[data-h]').textContent = c ? 'เงินสดนับในมูลค่าพอร์ต แต่ไม่นับในกำไรขาดทุน' : 'ราคาตอนนี้ต้องเข้ามาแก้เอง เว็บจะบอกวันที่แก้ล่าสุดไว้ให้'; };
     w.f.addEventListener('change', draw); draw();
     start(w, function () {
       var el = w.f.elements, k = el.k.value, c = k === 'cash', nm = P.txt(el.n.value, 40) || (c ? 'เงินสด' : ''), q = val(w, 'q', c ? 'จำนวนเงิน' : 'จำนวนหน่วย'), ac = c ? undefined : val(w, 'ac', 'ต้นทุนต่อหน่วย', 1), px = c ? undefined : val(w, 'px', 'ราคาตอนนี้'); if (q === null || ac === null || px === null) return;

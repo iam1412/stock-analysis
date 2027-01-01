@@ -1299,10 +1299,11 @@ const searchScript = reports.length ? `
         kind.value = q.value = tag = ''; market = 'all'; syncMarketButtons(); refreshHome();
       });
       form.addEventListener('submit', refreshHome);
+      ${String(SH.hit)}
       function searchOK(c) {
         var v = q.value.toLowerCase().trim();
         if (!v) return true;
-        if (c._q.indexOf(v) !== -1) return true;
+        if (c._q.indexOf(v) !== -1 || hit(c.s, c.n, v) >= 0) return true;
         if (!qTags.length) return false;
         var ct = c.t;
         for (var i = 0; i < qTags.length; i++) if (hasTag(ct, qTags[i])) return true;
@@ -1322,6 +1323,12 @@ const searchScript = reports.length ? `
           filtered.sort(function (a, b) { return (b._score - a._score) || (a._ord - b._ord); });
         } else {
           filtered.sort(CMP[orderMode] || CMP.updated);
+          // พิมพ์ค้นหาอยู่และยังไม่ได้เลือกการเรียง: ตัวที่ชื่อย่อตรงขึ้นก่อน
+          var qt = q.value.trim();
+          if (qt && orderMode === 'updated') {
+            filtered.forEach(function (c) { var k = hit(c.s, c.n, qt); c._k = k < 0 ? 4 : k; });
+            filtered.sort(function (a, b) { return (a._k - b._k) || (a._k === 1 ? a.s.length - b.s.length : 0) || (a._ord - b._ord); });
+          }
         }
         // ซิงก์ URL เฉพาะตอน query string เปลี่ยนจริง — recompute() ยิงทุกคีย์สโตรก/คลิกตลาด/ล้างแท็ก
         // แต่คำค้นไม่ได้อยู่ใน URL เลย ⇒ ส่วนใหญ่เขียนสตริงเดิมซ้ำ ๆ · try/catch กัน throttle ของ
@@ -1348,7 +1355,7 @@ const searchScript = reports.length ? `
         var qv = q.value.trim();
         var showNr = filtered.length === 0;
         resetHome.hidden = !(qv || tag || market !== 'all' || kind.value);
-        document.getElementById('reportHeading').textContent = orderMode === 'updated' ? 'รายงานหุ้นอัปเดตล่าสุด' : 'รายงานวิเคราะห์หุ้น';
+        document.getElementById('reportHeading').textContent = orderMode === 'updated' && !qv ? 'รายงานหุ้นอัปเดตล่าสุด' : 'รายงานวิเคราะห์หุ้น';
         document.getElementById('total').textContent = (q.value.trim() ? '“' + q.value.trim() + '” ' : '') + filtered.length.toLocaleString('en-US') + ' ตัว' + (tp > 1 ? ' · หน้า ' + page + ' จาก ' + tp : '');
         document.getElementById('matches').textContent = qv ? 'พบ ' + filtered.length + ' ตัว' : '';
         nr.hidden = !showNr;
@@ -1696,6 +1703,7 @@ ${SF.CSS}
     .search .sic{left:17px;width:16px;height:16px}
     .search input{min-height:48px;font-size:15.5px;padding-left:44px}
     .crumb a,.tsum dt a{display:inline-block;padding:7px 0}
+    .tsum dt{display:flex;align-items:center;min-height:38px}
     /* ตาราง: ชื่อย่อค้างซ้ายเวลาเลื่อนดูคอลัมน์อื่น */
     .grid.is-table{--cols:88px minmax(112px,2.2fr) repeat(5,58px) 74px}
     .grid.is-table #thead,.grid.is-table .card{min-width:680px;gap:0 8px}
@@ -1884,7 +1892,7 @@ if (tagPageSlugs.length) writePage({
   desc: `สำรวจ ${focusThemes.length} ธีมลงทุนและ ${tagPageSlugs.length} กลุ่มธุรกิจในไทยและสหรัฐ พร้อมหุ้นคัดกรองตาม MOS, ROE และ P/E ตั้งแต่ AI ถึงสุขภาพและยา`,
   lead: `<b>${tagPageSlugs.length}</b>&nbsp;กลุ่ม` + (GROUP_PAGES.length ? ` ใน <b>${GROUP_PAGES.length}</b>&nbsp;หมวดธุรกิจ` : ' เรียงตามจำนวนรายงาน'),
   style: Focus.css + Focus.hubCss,
-  body: SP.findBox('ค้นหาธีม', 'ชื่อธีม ธุรกิจ หรือชื่อย่อหุ้น เช่น AI, โรงพยาบาล, PTT') +
+  body: SP.findBox('ค้นหาธีม', 'ธีม ธุรกิจ หรือหุ้น เช่น AI, PTT') +
     Focus.hub(focusThemes, TAG_VOCAB.bySlug, ctx.today, esc) + (GROUPS.length ? '    <section id="business"><h2>รายชื่อหุ้นทั้งหมดตามธุรกิจ</h2><p>ครบทุกตัวที่เรามีรายงาน แยกตามประเภทธุรกิจ</p><div class="biz-grid">\n' + GROUPS.filter((g) => g.themes.length).map((g) => `    <details class="gsec" id="${g.slug}"><summary><h2 class="hi"><span class="aic">${ART.icon('cat', g.slug, 36)}</span><span>${esc(g.label)}${g.syms.length ? ` <small>${g.syms.length} ตัว</small>` : ''}</span></h2></summary><p>${esc(g.desc)}${g.syms.length ? ` · <a href="${g.href}">ดูหุ้นทั้งหมวด ›</a>` : ''}</p>\n${themeList(g.themes)}</details>`).join('\n') + '\n    </div></section>' : themeList(tagPageSlugs)) + (GROUPS.length ? SP.THEME_JS : ''),
 });
 // หน้าหมวด: ภาพรวม → ธีมในหมวด → หุ้นทุกตัวแยกตามธีมหลัก

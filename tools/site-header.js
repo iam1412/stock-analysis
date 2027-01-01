@@ -35,12 +35,16 @@ function bar(href = '', report = false) {
     `<nav class="gh-nav" aria-label="เมนูหลัก">${links}</nav><details class="gh-more"><summary>เมนู</summary><nav aria-label="เมนูมือถือ">${links}</nav></details></div></div>`;
 }
 
-// Order: exact symbol, symbol starts with, name starts with, symbol or name contains. Self-contained: it is also sent to the browser.
+// How well a stock matches the text: 0 exact symbol, 1 symbol starts with, 2 name starts with, 3 symbol or name contains, -1 no match.
+// "brk.b", "BRK-B" and "brk b" are the same symbol; spaces inside a name still count ("asia i…" is not "ai"). Self-contained: it is also sent to the browser.
+function hit(sym, name, text) {
+  var bare = function (x) { return x.toUpperCase().replace(/[.,'’()\/–-]/g, '').trim(); }, w = bare(text), t = w.replace(/\s/g, ''), s = bare(sym).replace(/\s/g, ''), n = bare(name);
+  return !w ? -1 : s === t ? 0 : s.indexOf(t) === 0 ? 1 : n.indexOf(w) === 0 ? 2 : s.indexOf(t) > 0 || n.indexOf(w) > 0 ? 3 : -1;
+}
 function rank(rows, text, max) {
-  var w = text.trim().toUpperCase(), out = [];
-  if (!w) return out;
+  var out = [];
   rows.forEach(function (r) {
-    var s = r[0].toUpperCase(), n = r[1].toUpperCase(), k = s === w ? 0 : s.indexOf(w) === 0 ? 1 : n.indexOf(w) === 0 ? 2 : s.indexOf(w) > 0 || n.indexOf(w) > 0 ? 3 : -1;
+    var s = r[0], k = hit(s, r[1], text);
     if (k >= 0) out.push([k, s.length, r]);
   });
   return out.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || (a[2][0] < b[2][0] ? -1 : 1); }).slice(0, max).map(function (x) { return x[2]; });
@@ -50,6 +54,7 @@ function rank(rows, text, max) {
 const js = (listUrl) => `(function () {
   var form = document.querySelector('.gh-find'); if (!form) return;
   var q = form.querySelector('input'), box = form.querySelector('.gh-hits'), menu = document.querySelector('.gh-more'), rows = null, wait = null;
+  ${String(hit)}
   ${String(rank)}
   function load() {
     if (!wait) wait = fetch(${JSON.stringify(listUrl)}).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) { rows = d; show(); }).catch(function () { wait = null; });
@@ -69,7 +74,7 @@ const js = (listUrl) => `(function () {
   q.addEventListener('input', function () { load(); show(); });
   form.addEventListener('submit', function (e) {
     e.preventDefault(); if (!q.value.trim()) return;
-    Promise.resolve(load()).then(function () { var h = rows ? rank(rows, q.value, 2) : []; var hit = h[0] && (h[0][0].toUpperCase() === q.value.trim().toUpperCase() || h.length === 1); location.assign(hit ? '/' + encodeURIComponent(h[0][0]) : all()); });
+    Promise.resolve(load()).then(function () { var h = rows ? rank(rows, q.value, 2) : []; var one = h[0] && (hit(h[0][0], '', q.value) === 0 || h.length === 1); location.assign(one ? '/' + encodeURIComponent(h[0][0]) : all()); });
   });
   form.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { box.hidden = true; q.focus(); return; }
@@ -94,4 +99,4 @@ function inject(html, { href, script, report }) {
   const at = m.index + m[0].length;
   return html.slice(0, hi) + CSS + '\n' + script + '\n' + html.slice(hi, at) + '\n' + bar(href, report) + html.slice(at);
 }
-module.exports = { CSS, bar, rank, assets, inject, LINKS };
+module.exports = { CSS, bar, hit, rank, assets, inject, LINKS };
