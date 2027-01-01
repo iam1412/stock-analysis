@@ -55,6 +55,12 @@ eq(F.navOf([{ fund_class_name: 'main', nav_date: '2026-12-29', last_val: 10, net
 const many = Array.from({ length: 10 }, (_, i) => ({ ...f, id: 'M' + i, s: 'S' + i })), navs = Object.fromEntries(many.map((x) => [x.id, { main: ['2026-12-29', 10 + 1 / 3, 1e9] }]));
 eq(F.guard(many, many, navs), [], 'ชุดปกติผ่าน');
 ok(F.guard(many.slice(0, 8), many, navs).length === 1 && F.guard(many, many, {}).length === 1 && F.guard([], null, null).length > 0, 'กองหาย NAV หาย หรือว่าง = ไม่บันทึก');
+{ // P4: ราคาเก่า ราคาหาย
+  const ids = many.map((x) => x.id || x.s), at = (d) => Object.fromEntries(ids.map((id, i) => [id + i, { main: [d, 10, 5] }]));
+  ok(!F.guard(many, many, at('2026-12-24'), '2027-01-04').length && /median nav date 2026-12-20/.test(F.guard(many, many, at('2026-12-20'), '2027-01-02').join()), 'NAV เก่าเกิน 5 วันทำการ = ไม่บันทึก');
+  eq(F.carry({ A: { x: ['2026-12-30', 2, 1] } }, { A: { x: ['2026-12-29', 1, 1], y: ['2026-12-28', 3, 1] }, B: { m: ['2026-12-29', 4, null] }, OLD: { m: ['2026-11-01', 4, 1] }, GONE: { m: ['2026-12-29', 4, 1] } }, { A: ['x', 'y'], B: ['m'], OLD: ['m'] }, '2027-01-02'),
+    { A: { x: ['2026-12-30', 2, 1], y: ['2026-12-28', 3, 1] }, B: { m: ['2026-12-29', 4, null] } }, 'ไม่มีราคารอบนี้ = ใช้ราคาเดิมพร้อมวันที่เดิม · เก่าเกิน 30 วันหรือไม่อยู่ในรายชื่อแล้ว = ตัดออก');
+}
 ok(F.guard(many.map((x) => ({ ...x, s: 'A' })), many, navs).length === 1, 'ที่อยู่ซ้ำ = ไม่บันทึก');
 eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่านกลับได้'); eq(JSON.parse(F.dumpNav(navs)), JSON.parse(JSON.stringify(navs)), 'dumpNav อ่านกลับได้');
 
