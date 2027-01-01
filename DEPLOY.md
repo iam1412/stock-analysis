@@ -125,7 +125,7 @@ wrangler deploy        # อ่าน [assets] จาก wrangler.toml
   - `POST /api/views/<SYM>` → +1 view, คืน `{count, likes, dislikes}` (report เปิดครั้งแรกของ session)
   - `GET  /api/views/<SYM>` → อ่าน `{count, likes, dislikes}`
   - `GET  /api/views` → batch ทุกตัว `{SYM:{c,l,d}}` (index ยิงครั้งเดียว/โหลด — แคช edge 60 วิ; cache miss = 1 RPC `all()`)
-  - `POST /api/vote/<SYM>?from=&to=` → โหวต (from/to ∈ none|like|dislike); **server คำนวณ delta เอง (∈ -1..1)** กัน client ยิงเลขมั่ว
+  - `POST /api/vote/<SYM>?to=` → โหวต (to ∈ none|like|dislike) พร้อม header `x-vote-id`; **เซิร์ฟเวอร์จำโหวตเดิมเอง** (`docs/counters.md`)
 - กันนับวิวซ้ำด้วย `sessionStorage` · กันโหวตซ้ำด้วย `localStorage` (toggle/สลับได้) · กัน symbol ขยะด้วย whitelist จาก `/reports.json`
 - **rate limit** (binding `VOTE_LIMITER` 5/60วิ, `VIEW_LIMITER` 30/60วิ) ยังอยู่ที่ขอบ — เป็นด่านกัน spam ก่อนใช้โควต้า DO
   (ความ "ไม่เป๊ะ per-colo" ของมันไม่กระทบยอดอีกต่อไป เพราะตัวนับจริงอยู่ใน DO ที่ double-count ไม่ได้)

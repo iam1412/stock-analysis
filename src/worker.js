@@ -7,12 +7,13 @@
 //   POST /api/views/<SYM>            → +1 view, คืน { symbol, count, likes, dislikes }
 //   GET  /api/views/<SYM>            → อ่าน { symbol, count, likes, dislikes }
 //   GET  /api/views                  → batch { "<SYM>": {c,l,d}, ... } (หน้า index — แคช edge 60 วิ)
-//   POST /api/vote/<SYM>?from=&to=   → โหวต (from/to ∈ none|like|dislike), server คิด delta เอง (∈ -1..1)
+//   POST /api/vote/<SYM>?to=         → โหวต (to ∈ none|like|dislike) โหวตเดิมเซิร์ฟเวอร์จำเองจาก header x-vote-id
 //                                       คืน { symbol, likes, dislikes }
 //   /api/price-vote/<SYM> · /api/ask → โหวตราคา และหุ้นที่ผู้อ่านขอ (src/voice.js)
 //   อื่น ๆ                            → เสิร์ฟไฟล์ static ผ่าน ASSETS
 //
 // กันบอต: view/vote นับเฉพาะคำขอที่ "มาจากหน้าเว็บเราเอง (Origin/Sec-Fetch) + UA ไม่ใช่บอต" (ดู countable())
+//   และหนึ่งเครือข่ายนับวิวต่อหุ้นกับโหวตใบใหม่ได้จำกัดต่อวัน (src/guard.js)
 //   บอตได้รับค่าปัจจุบัน (200) แต่ไม่ถูก +1 → หน้าเว็บไม่พัง แต่ยอดไม่เพี้ยนจากบอต/การยิง API ตรง
 // เริ่มนับใหม่จาก 0 (ไม่ migrate เลขเก่า) — DO เป็น source of truth ตั้งแต่ deploy แรก
 // D1 (ตาราง views เดิม) เหลือเป็นแค่ "mirror สำรอง" — เขียนแบบ best-effort (waitUntil) ไม่อ่านบน hot path
@@ -25,6 +26,7 @@ import { toYahoo, transformChart, OHLC_CACHE_TTL } from './ohlc.js';
 import { ListStore, handleList, handlePass, nameOf } from './lists.js';
 import { PushStore, handlePush } from './push.js';
 import { VoiceStore, handleVoice } from './voice.js';
+import { GuardStore, voteId } from './guard.js';
 import { histTicker, histUrl, transformHist, HIST_CACHE_TTL } from './hist.js';
 
 const SYM_RE = /^[A-Z0-9.\-]{1,10}$/;
@@ -150,12 +152,14 @@ export class Counters extends DurableObject {
          updated  TEXT
        )`
     );
-    this.voice = new VoiceStore(this.sql); // โหวตราคา + หุ้นที่ผู้อ่านขอ (src/voice.js)
+    this.guard = new GuardStore(this.sql, Date.now, (t) => ctx.waitUntil(ctx.storage.setAlarm(t))); // กันปั่นยอด (src/guard.js)
+    this.voice = new VoiceStore(this.sql, this.guard); // โหวตราคา + หุ้นที่ผู้อ่านขอ (src/voice.js)
   }
+  alarm() { this.guard.purge(); this.voice.tidy(); }
   price(s) { return this.voice.price(s); }
-  votePrice(s, from, m, to) { return this.voice.votePrice(s, from, m, to); }
+  castPrice(s, to, id, ip) { return this.voice.castPrice(s, to, id, ip); }
   top() { return this.voice.top(); }
-  ask(s, mk, name, on) { return this.voice.ask(s, mk, name, on); }
+  castAsk(s, mk, name, on, id, ip) { return this.voice.castAsk(s, mk, name, on, id, ip); }
 
   _row(symbol) {
     const r = this.sql.exec('SELECT count, likes, dislikes FROM counters WHERE symbol = ?', symbol).toArray()[0];
@@ -164,6 +168,8 @@ export class Counters extends DurableObject {
 
   // +1 view — single-threaded read-modify-write, ไม่มี lost update
   // ใช้ placeholder `?` ธรรมดา (ส่งค่าซ้ำตามจำนวนที่อ้าง) — รองรับชัวร์ทั้ง workerd DO / D1 / sqlite
+  /** นับวิวถ้าเครือข่ายนี้ยังไม่ครบโควตาของวัน · counted บอกว่ายอดเปลี่ยนไหม */
+  async view(symbol, ip) { return (await this.guard.view(symbol, ip)) ? { ...this.addView(symbol), counted: true } : this._row(symbol); }
   addView(symbol) {
     const now = new Date().toISOString();
     const r = this.sql
@@ -179,7 +185,14 @@ export class Counters extends DurableObject {
     return { symbol, count: r.count, likes: r.likes, dislikes: r.dislikes };
   }
 
-  // โหวต: dl/dd ถูก clamp -1..1 มาจาก Worker แล้ว; ที่นี่กันยอดรวมไม่ให้ติดลบ
+  /** ไลก์ด้วยใบของเบราว์เซอร์นั้น: ส่วนต่างคิดจากสิ่งที่ใบนั้นเคยโหวตจริง → ยอด | { limit } */
+  async cast(symbol, to, id, ip) {
+    const r = await this.guard.cast('l', symbol, id, ip, to); if (r.limit) return r;
+    if (r.same) return this._row(symbol);
+    const d = (v) => (to === v ? 1 : 0) - (r.prev === v ? 1 : 0);
+    return { ...this.vote(symbol, d('like'), d('dislike')), counted: true };
+  }
+  // โหวต: dl/dd อยู่ใน -1..1 เสมอ (คิดจากใบโหวต); ที่นี่กันยอดรวมไม่ให้ติดลบ
   vote(symbol, dl, dd) {
     if (dl === 0 && dd === 0) return this._row(symbol);
     const now = new Date().toISOString();
@@ -413,7 +426,7 @@ export default {
       return res;
     }
 
-    // ---- โหวต: /api/vote/<SYM>?from=&to= ----
+    // ---- โหวต: /api/vote/<SYM>?to= ----
     const mv = p.match(/^\/api\/vote\/([^/]+)$/);
     if (mv) {
       if (request.method !== 'POST') return json({ error: 'method not allowed' }, { status: 405 });
@@ -425,20 +438,17 @@ export default {
       if (!doBudget(ip)) return json({ error: 'rate_limited' }, { status: 429 });
       const { success } = await env.VOTE_LIMITER.limit({ key: `${ip}:${sym}` });
       if (!success) return json({ error: 'rate_limited' }, { status: 429 });
-      const from = url.searchParams.get('from') || 'none';
-      const to = url.searchParams.get('to') || 'none';
-      if (!VOTES.has(from) || !VOTES.has(to)) return json({ error: 'bad vote' }, { status: 400 });
-      // server คำนวณ delta เอง → คุมให้อยู่ใน -1..1 เสมอ (client ส่งเลขมั่วไม่ได้)
-      const dl = (to === 'like' ? 1 : 0) - (from === 'like' ? 1 : 0);
-      const dd = (to === 'dislike' ? 1 : 0) - (from === 'dislike' ? 1 : 0);
+      const to = url.searchParams.get('to') || 'none', id = voteId(request);
+      if (!VOTES.has(to) || !id) return json({ error: 'bad vote' }, { status: 400 });
       try {
         // กันบอต/vote stuffing: นับเฉพาะโหวตจากหน้าเว็บเราเอง — อื่น ๆ คืนค่าปัจจุบันแต่ไม่เปลี่ยน
         if (!countable(request, url)) {
           const cur = await stub.getOne(sym);
           return json({ symbol: sym, likes: cur.likes, dislikes: cur.dislikes });
         }
-        const d = await stub.vote(sym, dl, dd);
-        if (dl !== 0 || dd !== 0) mirrorD1(env, ctx, d); // mirror เฉพาะตอนมีการเปลี่ยนจริง
+        const d = await stub.cast(sym, to, id, ip);
+        if (d.limit) return json({ error: 'rate_limited' }, { status: 429 });
+        if (d.counted) mirrorD1(env, ctx, d); // mirror เฉพาะตอนมีการเปลี่ยนจริง
         return json({ symbol: sym, likes: d.likes, dislikes: d.dislikes });
       } catch {
         return json({ error: 'do' }, { status: 500 });
@@ -463,8 +473,8 @@ export default {
             const cur = await stub.getOne(sym);
             return json({ symbol: sym, count: cur.count, likes: cur.likes, dislikes: cur.dislikes });
           }
-          const d = await stub.addView(sym);
-          mirrorD1(env, ctx, d);
+          const d = await stub.view(sym, ip);
+          if (d.counted) mirrorD1(env, ctx, d);
           return json({ symbol: sym, count: d.count, likes: d.likes, dislikes: d.dislikes });
         }
         if (request.method === 'GET') {
