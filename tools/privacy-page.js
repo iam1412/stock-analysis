@@ -15,7 +15,6 @@ const KEYS = {
 };
 const list = (xs) => `<dl class="gf">${xs.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>`;
 const CSS = `
-  .doc .gf{margin:14px 0 0}.gf>div{padding:12px 0;border-bottom:1px solid var(--line)}.gf dt{font-weight:700;color:var(--ink)}.gf dd{margin:2px 0 0}
   @media(max-width:420px){.hdt h1{font-size:21px}}
   .pkt{width:100%;margin-top:14px;border-collapse:collapse;font-size:15px}
   .pkt th,.pkt td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}

@@ -660,7 +660,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   // การ์ดของหน้า /info/*: หัวข้อครบ เลขในข้อสั้นมีในเนื้อหา ข้อความเต็มไม่หาย
   {
     const IC = require('../tools/info-cards.js'), KP = require('../tools/knowledge-parts.js'), MPG = require('../tools/method-page.js');
-    const nx = '\n<h2>อ่านต่อ</h2>\n<p>x</p>', pages = [...bl.map((p) => [p.slug, KP.enrichLearn(p, null).body + nx]), ['about', S.infoPages({ total: 9, th: 4, us: 5, email: 'a@b.c', cats: 2, themes: 3 })[0].body]];
+    const nx = '\n<h2>อ่านต่อ</h2>\n<p>x</p>', pages = [...bl.map((p) => [p.slug, KP.enrichLearn(p, null).body + nx]), ['about', S.infoPages({ total: 9, th: 4, us: 5, email: 'a@b.c', cats: 2, themes: 3 })[0].body], ['privacy', require('../tools/privacy-page.js').page({ email: 'a@b.c', brand: 'x' }).body]];
     const miss = pages.flatMap(([k, h]) => IC.audit(k, h).map((m) => k + ' ' + m));
     ok(!miss.length, 'info-cards: ทุกหัวข้อมีการ์ด และเลขในข้อสั้นมีในเนื้อหา', miss.join(' | '));
     const flat = (h) => tx(h.replace(/<script[\s\S]*?<\/script>/g, '')).replace(/\s+/g, '');

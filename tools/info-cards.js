@@ -1,13 +1,14 @@
 'use strict';
 
 /**
- * info-cards.js — จัดหน้า /info/pe mos dividend-yield roe about method เป็นการ์ดละหัวข้อ
+ * info-cards.js — จัดหน้า /info/pe mos dividend-yield roe about method privacy เป็นการ์ดละหัวข้อ
  *
- * เนื้อหาเต็มอยู่ที่ site-pages.js และ method-page.js เหมือนเดิม ไฟล์นี้เติมไอคอน ข้อสั้น และพับย่อหน้ายาวไว้ใต้ "อ่านคำอธิบายเต็ม"
+ * เนื้อหาเต็มอยู่ที่ site-pages.js method-page.js และ privacy-page.js เหมือนเดิม ไฟล์นี้เติมไอคอน ข้อสั้น และพับย่อหน้ายาวไว้ใต้ "อ่านคำอธิบายเต็ม"
  * ★ ข้อสั้นห้ามมีเลขที่ไม่มีในหัวข้อนั้น (test/build-test.js ตรวจ) และห้ามใส่เลขที่ขยับตามราคา
  * NOTES[slug][id หรือชื่อหัวข้อ] = { ic, key, kt, fold, t, w, ul }
  *   key  ข้อสั้น ขึ้นต้นด้วย ! = ข้อควรระวัง · kt ชื่อกล่องข้อสั้น
  *   fold 'all' พับทั้งหมดยกเว้นสูตร · 'p' พับเฉพาะย่อหน้า · 'h3' พับตั้งแต่หัวข้อย่อยแรก
+ *   cards รายการในหัวข้อนี้เป็นการ์ด [ไอคอน, ชื่อสั้น] ทีละข้อ ข้อความเดิมอยู่ใต้ชื่อครบ
  *   t    สีของกล่องข้อเท็จจริงทีละใบ (y เขียว w เหลือง - ปกติ) · w ย่อหน้าสุดท้ายเป็นกล่องเตือน · ul รายการเป็นข้อควรระวัง
  */
 const ART = require('./art.js');
@@ -62,6 +63,19 @@ const NOTES = {
     'เราเก็บข้อมูลอะไรของคุณ': { ic: ['know', 'safety'], kt: 'สั้นๆ', key: ['ไม่ต้องสมัครสมาชิก', 'ไม่มีโฆษณา และไม่มีคุกกี้ติดตามพฤติกรรม', 'หุ้นที่เก็บอยู่ในเบราว์เซอร์ของคุณ'], fold: 'p' },
     'พบข้อผิดพลาดหรืออยากติดต่อ': { ic: ['site', 'sync-note'], kt: 'แจ้งตัวเลขผิด ช่วยบอก', key: ['ชื่อหุ้น', 'ตัวเลขที่คิดว่าผิด', 'เอกสารที่ใช้อ้างอิง'] },
   },
+  // นโยบาย: จัดเป็นการ์ดเท่านั้น ไม่ย่อและไม่พับข้อความ
+  privacy: {
+    'สรุปสั้นๆ': { ic: ['know', 'safety'], cards: [[['site', 'my'], 'ไม่ต้องสมัคร'], [['fund', 'pool'], 'ไม่มีโฆษณา ไม่ขายข้อมูล'], [['site', 'sync-local'], 'หุ้นที่เก็บอยู่ในเครื่องคุณ'], [['tools', 'budget'], 'เราไม่บันทึกตัวเลขที่กรอก']] },
+    'สิ่งที่เก็บในเบราว์เซอร์ของคุณ': { ic: ['site', 'sync-local'] },
+    'สิ่งที่เก็บบนเซิร์ฟเวอร์': { ic: ['site', 'sync-cloud'] },
+    'รหัส sync': { ic: ['site', 'sync-key'] },
+    'ตัวเลขที่กรอกในเครื่องมือการเงิน': { ic: ['site', 'method-data'], ul: 1 },
+    'เลข IP และข้อมูลทางเทคนิค': { ic: ['site', 'sync-devices'] },
+    'ผู้ให้บริการที่เกี่ยวข้อง': { ic: ['site', 'method-methods'] },
+    'สิทธิของคุณ': { ic: ['site', 'step-check'] },
+    'การเปลี่ยนแปลงนโยบาย': { ic: ['site', 'today'] },
+    'ติดต่อ': { ic: ['site', 'sync-note'] },
+  },
   method: {
     data: { ic: ['site', 'method-data'], fold: 'all', key: ['เทียบราคาและกำไรอย่างน้อย 2 แหล่ง', 'ราคาต่างกันเกิน 5% ต้องหาแหล่งที่สามก่อนทำต่อ', 'ใช้กำไรปกติ แยกกำไรที่เกิดครั้งเดียวออก'] },
     methods: { ic: ['site', 'method-methods'], fold: 'h3', key: ['เลือกวิธีตามธุรกิจ ไม่มีวิธีเดียวที่ใช้ได้กับทุกบริษัท', '!ตัวคูณของราคาวันนี้ไม่นำมาคิดมูลค่า เพราะจะได้ราคาวันนี้กลับมาเสมอ'] },
@@ -108,7 +122,7 @@ function nowTiles(b) {
   const xs = [...b.matchAll(/(หุ้นไทย|หุ้นสหรัฐ) <b>([^<]+)<\/b> \(([^)]+)\)/g)];
   return xs.length ? `<p class="inl">${b.slice(3, b.indexOf(':'))}</p>\n<div class="inow">${xs.map((m) => `<div><span>${m[1]}</span><b>${m[2]}</b><small>${m[3]}</small></div>`).join('')}</div>` : b;
 }
-const parts = (html) => html.split(/(?=<h2[ >])/);
+const parts = (html) => { const xs = html.split(/(?=<h2[ >])/); return /^<h2/.test(xs[0]) ? ['', ...xs] : xs; };
 const headOf = (s) => { const m = s.match(/^<h2(?: id="([^"]+)")?[^>]*>([\s\S]*?)<\/h2>/); return { all: m[0], key: m[1] || m[2].replace(/<[^>]+>/g, '') }; };
 
 function card(slug, s) {
@@ -120,6 +134,7 @@ function card(slug, s) {
   if (n.fold === 'p') { tail = bs.filter(plainP); bs = bs.filter((b) => !plainP(b)); }
   if (n.fold === 'h3') { const i = bs.findIndex((b) => /^<h3/.test(b)); if (i >= 0) { tail = bs.slice(i); bs = bs.slice(0, i); } }
   if (n.t) bs = bs.map((b) => { let i = 0; return /^<dl class="gf">/.test(b) ? b.replace(/<div>/g, () => { const c = n.t[i++]; return c && c !== '-' ? `<div class="${c}">` : '<div>'; }) : b; });
+  if (n.cards) bs = bs.map((b) => { let i = 0; return /^<ul>/.test(b) ? b.replace('<ul>', '<ul class="ians4">').replace(/<li>([\s\S]*?)<\/li>/g, (_, t) => { const c = n.cards[i++]; if (!c) throw new Error(`info-cards: หน้า ${slug} การ์ดสรุปไม่ครบทุกข้อ`); return `<li>${ART.icon(...c[0], 56)}<div><b>${c[1]}</b>${t}</div></li>`; }) : b; });
   if (n.ul) bs = bs.map((b) => b.replace(/^<ul>/, '<ul class="iwl">'));
   if (n.w) { const i = bs.map(plainP).lastIndexOf(true); if (i >= 0) bs[i] = bs[i].replace('<p>', '<p class="gw">'); }
   const kf = bs.filter((b) => /^<p class="kf">/.test(b) && n.fold), rest = bs.filter((b) => !kf.includes(b));
@@ -169,6 +184,8 @@ const CSS = `
   .inx a{display:flex;align-items:center;gap:14px;height:100%;box-sizing:border-box;padding:12px 16px;border-radius:14px;background:#f1f5fc;color:var(--ink-2);font-size:14px;line-height:1.5}.inx img{flex:none;mix-blend-mode:multiply}.inx b{display:block;font-size:15.5px}
   .kdoc .inx a:hover{text-decoration:none;background:#e3edfc}.inx a:focus-visible{outline:2px solid #1557b0;outline-offset:2px}
   .kdoc .ksh h2{margin:0}.gf:has(>div:nth-child(4):last-child){grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+  .kdoc .ians4{list-style:none;max-width:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}.kdoc .ians4 li{display:flex;gap:14px;margin:0;padding:16px 18px;border-radius:16px;background:#f1f5fc;font-size:15px;line-height:1.65}.ians4 img{flex:none;mix-blend-mode:multiply}.ians4 b{display:block;font-size:17px;line-height:1.45}
+  @media(max-width:640px){.kdoc .ians4{grid-template-columns:1fr}}
   .kdoc .ilead{max-width:none;margin:0 0 16px;font-size:17px;line-height:1.75}
   .kdoc .ks .msteps li>div,.kdoc .ks .msteps a{background:#f1f5fc;box-shadow:none}
   .kdoc .abn{margin-top:22px}.kdoc .abn>div{background:var(--card);box-shadow:var(--shadow)}

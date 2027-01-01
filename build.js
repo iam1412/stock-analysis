@@ -1906,10 +1906,7 @@ for (const p of RANK_PAGES) writePage({
   lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rwarn"><b>อ่านก่อนใช้</b><br> ${esc(p.note)}${learnOf(p) ? ` อ่านเพิ่ม: <a href="${learnOf(p).href}">${esc(learnOf(p).label)}</a>` : p.read ? ` อ่านเพิ่ม: <a href="${p.read.href}">${esc(p.read.label)}</a>` : ''}</p>\n    ${SP.rankTop(p)}\n    ${SP.tagSummaryHtml(p.items, 'ภาพรวมรายชื่อนี้')}\n${SP.rankTable(p)}`,
 });
 for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: 'WebPage', parents: [{ label: 'วิธีประเมินมูลค่า', href: '/info/method' }], style: p.style + IC.CSS, body: `    <article class="doc kdoc">\n${IC.render(p.slug, `${p.body}\n${learnNav(p)}\n<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>`)}\n    </article>` });
-for (const p of INFO_PAGES) {
-  const cards = p.slug === 'about' || p.slug === 'method';   // หน้านโยบายมีโครงของตัวเอง
-  writePage({ ...p, ...(p.slug === 'method' ? ART.hero('method') : {}), ...(cards ? { style: MP.CSS + KN.CSS + p.style + IC.CSS } : {}), h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc${cards ? ' kdoc' : ''}">\n${IC.render(p.slug, p.body + (p.slug === 'method' ? '\n' + learnNav() : ''))}\n    </article>` });
-}
+for (const p of INFO_PAGES) writePage({ ...p, ...(p.slug === 'method' ? ART.hero('method') : {}), style: MP.CSS + KN.CSS + p.style + IC.CSS, h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc kdoc">\n${IC.render(p.slug, p.body + (p.slug === 'method' ? '\n' + learnNav() : ''))}\n    </article>` });
 for (const p of [KN.hubPage(KNOW, KNOW_REAL), ...KNOW_PAGES]) writePage(p);
 const HIST_ASSETS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'hist-assets.json'), 'utf8'));
 fs.writeFileSync(path.join(OUT, 'data', 'tools.json'), JSON.stringify(TP.stockData(reports, shortName, (sym) => { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'reports', sym + '.json'), 'utf8')); const f = j.fundamentals; return f && f.currency && f.currency !== j.currency ? null : f; } catch { return null; } })));
