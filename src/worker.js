@@ -6,7 +6,7 @@
 // เส้นทาง (route/JSON เหมือนเดิมทุกอย่าง — ฝั่ง client/อินเจกต์ไม่ต้องแก้):
 //   POST /api/views/<SYM>            → +1 view, คืน { symbol, count, likes, dislikes }
 //   GET  /api/views/<SYM>            → อ่าน { symbol, count, likes, dislikes }
-//   GET  /api/views                  → batch { "<SYM>": {c,l,d}, ... } (หน้า index — แคช edge 60 วิ)
+//   GET  /api/views                  → batch { "<SYM>": {c,l,d}, ... } (หน้า index — แคช edge 10 นาที)
 //   POST /api/vote/<SYM>?to=         → โหวต (to ∈ none|like|dislike) โหวตเดิมเซิร์ฟเวอร์จำเองจาก header x-vote-id
 //                                       คืน { symbol, likes, dislikes }
 //   /api/price-vote/<SYM> · /api/ask → โหวตราคา และหุ้นที่ผู้อ่านขอ (src/voice.js)
@@ -38,9 +38,11 @@ h1{font-size:28px}p{color:#cfd6e2;margin:6px 0 20px}nav{display:flex;flex-wrap:w
 a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:99px;background:#1557b0}a:first-child{background:#fff;color:#102545;font-weight:600}</style>
 <main><img src="/static/img/site/notfound-v1.webp" alt="" width="900" height="600"><h1>ไม่พบหน้านี้</h1><p>ลิงก์อาจพิมพ์ผิด หรือหน้านี้ถูกย้ายไปแล้ว</p>
 <nav><a href="/">ค้นหาหุ้น</a><a href="/all/tags">หุ้นตามธีม</a><a href="/tools">เครื่องมือการเงิน</a><a href="/info/knowledge">คลังความรู้</a></nav></main></html>`;
+const OLD_HOST = 'stock-ai.dotent.workers.dev'; // ตรงกับ OLD_HOST ใน build.js
 const VOTES = new Set(['none', 'like', 'dislike']);
 let KNOWN = null, KNOWN_AT = 0; // cache รายชื่อ symbol (ต่อ isolate) + เวลาโหลด — refresh ตาม TTL กัน symbol ใหม่ 404 จน isolate รีไซเคิล
 const KNOWN_TTL_MS = 300000;    // 5 นาที
+let ALL = null;                 // ยอดรวมทุกหุ้นล่าสุดของ isolate นี้ { map, at }
 
 // ── กันบอต: นับ view/vote เฉพาะคำขอที่ "มาจากหน้าเว็บเราเอง + ไม่ใช่บอต" ──
 // บอตที่ไม่รัน JS จะไม่ยิง POST อยู่แล้ว; 2 ด่านนี้กันบอตที่ render JS + การยิง API ตรง (curl/script)
@@ -271,6 +273,8 @@ export default {
     const p = url.pathname;
     // คีย์ของเพดานทุกด่าน = หนึ่งเครือข่าย (IPv6 ใช้ /64 เพราะบ้านเดียวเปลี่ยนเลขท้ายเองได้ไม่จำกัด)
     const ip = ipKey(request.headers.get('CF-Connecting-IP'));
+    // ที่อยู่เดิมเสิร์ฟหน้าเว็บอย่างเดียว (สคริปต์ในหน้าส่งต่อมาโดเมนหลัก) · API ที่นั่นไม่มี edge cache จึงยิงให้โควตาอ่านของทั้งเว็บหมดได้ · พรีวิว (<ชื่อ>-stock-ai...) ไม่โดน
+    if (url.hostname === OLD_HOST && p.startsWith('/api/')) return json({ error: 'not found' }, { status: 404 });
 
     // Google Search Console — ไฟล์ยืนยันความเป็นเจ้าของเว็บ ต้องเสิร์ฟที่ราก /<ชื่อไฟล์> ตรง ๆ
     //   (วางใน static/ ไม่ได้ เพราะจะไปอยู่ /static/... · วางใน dist ราก gate จะจับเป็น "รายงาน")
@@ -413,7 +417,7 @@ export default {
       }
     }
 
-    // ---- batch: ยอดวิว + likes ทุกตัว (หน้า index) — read-only + แคช 60 วิที่ edge ----
+    // ---- batch: ยอดวิว + likes ทุกตัว (หน้า index) — read-only + แคช 10 นาทีที่ edge (หนึ่งครั้งที่พลาดแคช = อ่านทั้งตาราง ~1,500 แถว) ----
     if (p === '/api/views' && request.method === 'GET') {
       const cache = caches.default;
       // cache key คงที่ — query string มั่ว ๆ ต้องไม่ทำให้หลุด cache
@@ -424,11 +428,12 @@ export default {
       if (!doBudget(ip)) return json({ error: 'rate_limited' }, { status: 429 });
       let map;
       try {
-        map = await stub.all();
+        // จำในหน่วยความจำของ isolate ด้วย: ที่อยู่ที่ Cache API ไม่ทำงาน (พรีวิว) ก็ไม่อ่านทั้งตารางทุกคำขอ
+        if (ALL && Date.now() - ALL.at < 60000) map = ALL.map; else { map = await stub.all(); ALL = { map, at: Date.now() }; }
       } catch {
         return json({ error: 'do' }, { status: 500 });
       }
-      const res = json(map, { cache: 'public, max-age=60' });
+      const res = json(map, { cache: 'public, max-age=60, s-maxage=600' });
       ctx.waitUntil(cache.put(cacheKey, res.clone()));
       return res;
     }

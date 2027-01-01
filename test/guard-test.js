@@ -23,6 +23,10 @@ async function routes({ ok, eq }) {
     eq([(await call('GET', '/api/push', { 'x-gh': '1' })).st, (await call('GET', '/api/push')).st], [503, 403], 'แจ้งเตือนใช้ header ของหน้าเว็บ'); const x = { Origin: 'https://evil.com', 'Sec-Fetch-Site': 'cross-site' };
     eq([(await call('POST', '/api/list', x, '{"s":[]}')).st, (await call('PUT', '/api/push', x, '{}')).st, (await call('OPTIONS', '/api/list', x)).st], [403, 403, 405], 'เว็บอื่นส่งแบบไม่มี header พิเศษไม่ได้ และไม่ตอบ preflight');
     ok(/'x-gh': '1'/.test(require('../tools/daily-pages.js').PLUS), 'หน้าเว็บส่ง header นี้');
+    // ที่อยู่เดิมไม่มี API (ที่นั่นแคชไม่ทำงาน) · พรีวิวและเครื่องพัฒนายังใช้ได้
+    eq([(await call('GET', 'https://stock-ai.dotent.workers.dev/api/views')).st, (await call('GET', 'https://abc123-stock-ai.dotent.workers.dev/api/views')).st, (await call('GET', 'http://127.0.0.1:8787/api/views')).st], [404, 200, 200], 'API บนที่อยู่เดิมปิด');
+    ok(/s-maxage=600/.test((await call('GET', '/api/views')).cc), 'ยอดรวมทุกหุ้นแคชที่ edge 10 นาที');
+    { let reads = 0; const get = env.COUNTERS.get, m = globalThis.caches.default.match; env.COUNTERS.get = () => ({ all: async () => { reads++; return {}; } }); globalThis.caches.default.match = async () => undefined; for (let i = 0; i < 30; i++) await call('GET', '/api/views', { 'CF-Connecting-IP': '7.7.7.7' }); ok(reads === 0, 'ไม่มี edge cache ก็ไม่อ่านทั้งตารางซ้ำ'); env.COUNTERS.get = get; globalThis.caches.default.match = m; }
     //NEXT
   } finally { globalThis.caches = oldC; globalThis.fetch = oldF; }
 }
