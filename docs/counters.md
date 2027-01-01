@@ -9,16 +9,20 @@
   ส่งต่อ `/api/*` ให้ **Durable Object `Counters` instance เดียว** (`env.COUNTERS.idFromName('global')`, SQLite-backed)
   = **source of truth** นับเป๊ะ strongly-consistent ทั่วโลก (single-threaded → ไม่มี per-colo divergence / lost update)
   - `POST /api/views/<SYM>` = +1 view · `GET …/<SYM>` = อ่าน {count,likes,dislikes} · `GET /api/views` = batch `{SYM:{c,l,d}}` (แคช edge 60 วิ; cache miss = 1 RPC `all()` → page size ไม่กระทบ API)
-  - `POST /api/vote/<SYM>?from=&to=` = โหวต (none|like|dislike); **server คิด delta เอง (∈ -1..1)** กัน client ยิงเลขมั่ว
+  - `POST /api/vote/<SYM>?to=` = โหวต (none|like|dislike) · header `x-vote-id` (เลขสุ่มของเบราว์เซอร์ `tools/vote-id.js`) · โหวตเดิมเซิร์ฟเวอร์จำเอง client บอกไม่ได้
+- **กันปั่นยอด (`src/guard.js`)** ใช้กับวิว ไลก์ โหวตราคา และคำขอหุ้น เทสด้วย `test/guard-test.js`
+  - `ballots` หนึ่งใบต่อ (ชนิด, หุ้น, เลขสุ่ม) เก็บเป็น hash · ยกเลิกหรือเปลี่ยนได้เฉพาะใบของตัวเอง · โหวตที่กดก่อน 2 ม.ค. 2570 ไม่มีใบ จึงลบออกจากยอดไม่ได้
+  - `guard_ip` จำนวนต่อ IP (hash + เกลือประจำวัน) ต่อวัน: วิวหุ้นละ `VIEW_SYM` รวม `VIEW_IP` · โหวตใบใหม่เรื่องละ `BALLOT_SYM` รวม `BALLOT_IP` · ลบทั้งตารางเมื่อจบวันด้วย alarm
+  - ครบโควตาวิวแล้ว API ยังตอบยอดปัจจุบัน (200) แต่ไม่เขียนอะไร · กันหลาย IP พร้อมกันไม่ได้ทั้งหมด มีแค่เพดานรวม `VIEW_DAY`
 - **เสียงผู้อ่าน (`src/voice.js`)** อยู่ใน object เดียวกัน คนละตาราง เทสด้วย `test/voice-test.js`
   - `price_votes` ยอดโหวตถูก/พอดี/แพง แยกตามเดือน แสดงรวม `WINDOW` เดือนล่าสุด · `asks` หุ้นที่มีคนขอ ไม่เกิน `MAX_ASK` ตัว ไม่มีใครขอเพิ่ม 180 วันลบ · ตัวที่มีรายงานแล้วไม่แสดง
-  - `/api/price-vote/<SYM>` และ `/api/ask` · ขอตัวใหม่ตรวจชื่อกับ Yahoo ก่อน (รับเฉพาะหุ้นใน SET/mai และตลาดหลักของสหรัฐ) · จำกัดต่อ IP ต่อวันด้วยตัวนับในหน่วยความจำ ไม่เขียน IP ลงที่เก็บ จึงกันได้แค่การกดรัว ไม่ใช่เพดานเป๊ะ
+  - `/api/price-vote/<SYM>` และ `/api/ask` · ขอตัวใหม่ตรวจชื่อกับ Yahoo ก่อน (รับเฉพาะหุ้นใน SET/mai และตลาดหลักของสหรัฐ) · การตรวจชื่อกับ Yahoo จำกัดต่อ IP ต่อวันด้วยตัวนับในหน่วยความจำ
   - เบราว์เซอร์ดึงยอดโหวตเฉพาะคนที่โหวตแล้ว เพื่อไม่เพิ่มคำขอทุกครั้งที่เปิดรายงาน
 - **เริ่มนับใหม่จาก 0** — ไม่ migrate เลขเก่า; DO เป็น source of truth ตั้งแต่ deploy แรก (DO SQL ใช้ placeholder `?` ธรรมดา รองรับ workerd ชัวร์)
 - **D1 = mirror สำรอง:** เขียน best-effort (`waitUntil`) ไม่อ่านบน hot path — `mirrorD1()` ใน worker · เก็บเป็น backup เฉย ๆ (ไม่ต้อง setup) ถอดทิ้งทีหลังก็ได้ (ดู DEPLOY.md "ถอด D1")
 - **rate limit:** binding `VOTE_LIMITER`/`VIEW_LIMITER` ที่ขอบ (กัน spam ก่อนใช้โควต้า DO) — ความไม่เป๊ะ per-colo ไม่กระทบยอดแล้ว เพราะตัวนับจริงอยู่ใน DO
 - **กันบอต (`countable()` ใน worker):** view/vote นับเฉพาะคำขอ "จากหน้าเว็บเราเอง" (`Origin`/`Sec-Fetch-Site: same-origin`) + UA ไม่เข้าข่ายบอต (`BOT_RE`, รวม HeadlessChrome/curl/python ฯลฯ) — บอตได้ค่าปัจจุบัน (200) แต่ไม่ +1 · ชั้นแรกคือดีไซน์ JS-required (บอตไม่รัน JS ไม่ยิง POST อยู่แล้ว) · ระดับ Cloudflare Bot Management ต้องมี zone/แพ็กเสียเงิน
-- **กันซ้ำ:** view = `sessionStorage` · vote = `localStorage` (toggle/สลับได้) · symbol = whitelist จาก `/reports.json`
+- **กันซ้ำ:** view = `sessionStorage` · vote = `localStorage` จำปุ่มที่กด ส่วนยอดใช้ใบโหวตฝั่งเซิร์ฟเวอร์ · symbol = whitelist จาก `/reports.json`
 - **inject ตอน build เฉพาะใน `dist/`** (เหมือน footer ติดต่อ) — `reports/<SYMBOL>.html` ต้นฉบับไม่ต้องแก้ · route/JSON เหมือนเดิม สคริปต์ที่ inject ไม่ต้องแก้
 - **ผ่าน quality gate:** inline `<script>` + `fetch()` same-origin (ห้าม `<script src>`) · ทุก `getElementById` มี element รองรับ · ไม่มี top-level await
 - **deploy ครั้งเดียว (บัญชี Cloudflare):** แค่ `wrangler deploy` (push → Workers Builds รันให้เอง) — `[[migrations]] new_sqlite_classes` สร้าง DO class ให้ เริ่มนับจาก 0 ไม่ต้องตั้ง secret/seed

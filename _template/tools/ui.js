@@ -41,7 +41,7 @@
   // ค่าจากลิงก์ที่ไม่มีในตัวเลือก (radio) → กลับค่าเริ่มต้น
   Object.keys(fields).forEach(function (k) { if (fields[k][0].type === 'radio' && !raw(k)) setRaw(k, defaults[k]); fields[k].forEach(pretty); });
   all('.tmore').forEach(function (d) { if (all('[data-k]', d).some(function (el) { return fromUrl[el.dataset.k] != null; })) d.open = true; });
-  var query = function () { var q = Object.keys(fields).filter(function (k) { return raw(k) !== defaults[k] && !(auto[k] != null && raw(k) === auto[k]); }).map(function (k) { return k + '=' + encodeURIComponent(raw(k).replace(/(\d),(?=\d{3})/g, '$1')).replace(/%2C/g, ',').replace(/%3A/g, ':'); }); return q.length ? '?' + q.join('&') : ''; };
+  var query = function () { var q = Object.keys(fields).filter(function (k) { return (raw(k) !== defaults[k] || k === 'of' && auto.of != null) && !(auto[k] != null && raw(k) === auto[k]); }).map(function (k) { return k + '=' + encodeURIComponent(raw(k).replace(/(\d),(?=\d{3})/g, '$1')).replace(/%2C/g, ',').replace(/%3A/g, ':'); }); return q.length ? '?' + q.join('&') : ''; };
   var auto = {}; // ช่องที่ระบบเติมให้ตามหุ้น ไม่ต้องอยู่ในลิงก์
 
   // ── รายชื่อหุ้น + ช่องเลือก ──────────────────────────────────────────
@@ -82,8 +82,12 @@
         rs = hs.length && (rank(hit[0]) === 0 || (rank(hit[0]) === 1 && !lead)) ? hs.concat(rs) : rs.concat(hs);
       }
       }
-      items = rs; at = rs.length && q ? 0 : -1; var g = null;
-      list.innerHTML = rs.length ? rs.map(function (x, i) { var h = x.g !== g ? '<li class="g" role="presentation">' + esc(x.g) + '</li>' : ''; g = x.g; return h + '<li role="option" id="' + k + '-o' + i + '" data-i="' + i + '" aria-selected="' + (i === at) + '">' + x.t + '</li>'; }).join('') : '<li class="g" role="presentation">' + (isF ? (q ? (FUNDS ? 'ไม่พบ ตอนนี้มีเฉพาะ RMF Thai ESG และกองหุ้นนอกปันผล' : 'กำลังโหลดรายชื่อกองทุน') : 'พิมพ์ชื่อกอง บลจ. หรือคำ เช่น SET50 หรือ ทองคำ') : q ? (STOCKS ? 'ไม่พบในเว็บ ลองชื่อย่ออื่น' : 'กำลังโหลดรายชื่อหุ้น') : 'พิมพ์ชื่อย่อ เช่น PTT หรือ AAPL') + '</li>';
+      // ตัวที่เลือกไว้แล้วไม่อยู่ในผลค้นหา: บอกว่ามีแล้ว และไม่ให้ Enter ไปหยิบตัวอื่นที่ชื่อคล้ายกัน
+      var nameOf = function (id) { return isF ? (fundBy[id] || [])[1] || id : label(id); }, same = q ? have.filter(function (id) { return norm(id) === q || norm(nameOf(id)) === q; })[0] : null;
+      if (!same && q && !rs.length) same = have.filter(function (id) { return norm(id + '|' + nameOf(id) + '|' + (A[id] ? A[id].name : (isF ? '' : (byId[id] || [])[1]) || '')).indexOf(q) > -1; })[0];
+      var note = same ? '<li class="g" role="presentation">' + esc(nameOf(same)) + ' อยู่ในรายการที่เลือกแล้ว</li>' : '';
+      items = rs; at = rs.length && q && !same ? 0 : -1; var g = null;
+      list.innerHTML = note && !rs.length ? note : rs.length ? note + rs.map(function (x, i) { var h = x.g !== g ? '<li class="g" role="presentation">' + esc(x.g) + '</li>' : ''; g = x.g; return h + '<li role="option" id="' + k + '-o' + i + '" data-i="' + i + '" aria-selected="' + (i === at) + '">' + x.t + '</li>'; }).join('') : '<li class="g" role="presentation">' + (isF ? (q ? (FUNDS ? 'ไม่พบ ตอนนี้มีเฉพาะ RMF Thai ESG และกองหุ้นนอกปันผล' : 'กำลังโหลดรายชื่อกองทุน') : 'พิมพ์ชื่อกอง บลจ. หรือคำ เช่น SET50 หรือ ทองคำ') : q ? (STOCKS ? 'ไม่พบในเว็บ ลองชื่อย่ออื่น' : 'กำลังโหลดรายชื่อหุ้น') : 'พิมพ์ชื่อย่อ เช่น PTT หรือ AAPL') + '</li>';
       list.hidden = false; inp.setAttribute('aria-expanded', 'true'); mark();
     }
     function mark() { all('[role=option]', list).forEach(function (li) { var on = +li.dataset.i === at; li.setAttribute('aria-selected', on); if (on) { li.scrollIntoView({ block: 'nearest' }); inp.setAttribute('aria-activedescendant', li.id); } }); }
@@ -522,6 +526,7 @@
   T.car = function () {
     CUR = 'THB'; var lead = (LR.car || []).filter(function (x) { return x.id === raw('bk'); })[0], el = $('src'); if (lead) { auto.r = String(lead.rate); auto.k = lead.type; if (last === 'bk' || bankOn === null) { if (last === 'bk' || fromUrl.r == null) setRaw('r', auto.r); if (last === 'bk' || fromUrl.k == null) setRaw('k', auto.k); } } else { delete auto.r; delete auto.k; } bankOn = raw('bk');
     if (el) el.innerHTML = lead ? (lead.note ? esc(lead.note) + ' ' : '') + (lead.to ? (gone(lead) ? '<b class="dn">หมดเขตเมื่อ ' + thDate(lead.to) + '</b> ' : 'ถึง ' + thDate(lead.to) + ' ') : '') + link(lead.src, 'ดูประกาศ') + ' ตรวจเมื่อ ' + thDate(lead.checked || LR.checked) : 'ถามผู้ขายให้ชัดว่าเป็นดอกเบี้ยคงที่หรือลดต้นลดดอก';
+    need('cl'); var off = String(G.closeOff(Math.min(+raw('n') - 1, Math.round(numOf('cl'))), +raw('n'))), typed = last === 'of' || (auto.of == null ? fromUrl.of != null : raw('of') !== auto.of); auto.of = off; if (!typed) setRaw('of', off); // ส่วนลดขั้นต่ำตามงวดที่จ่ายแล้ว จนกว่าผู้ใช้จะใส่เอง
     need('pr', 'dn', 'r', 'cl', 'of'); var P = numOf('pr') * (1 - numOf('dn') / 100), n = +raw('n'), flat = raw('k') === 'flat', r = numOf('r'), get = function (P, n) { var p = flat ? G.flatPay(P, r, n) : G.pmt(P, r, n), e = flat ? G.effRate(P, p, n) : r; return { pay: p, eff: e, int: p * n - P }; }; if (!(P > 0)) throw new Error('เงินดาวน์เท่ากับราคารถแล้ว ไม่ต้องกู้');
     var a = get(P, n), run = G.amort({ P: P, n: n, rates: [a.eff] }), k = Math.min(n - 1, Math.round(numOf('cl'))), half = numOf('pr') * numOf('dn') / 100;
     say('<p>จัดไฟแนนซ์ ' + money(P) + ' ผ่อน ' + n + ' งวด งวดละ <b>' + money(Math.ceil(a.pay)) + '</b></p>' + (flat && r > 0 ? '<p class="sm">ดอกเบี้ยคงที่ ' + p2(r) + '% เท่ากับดอกเบี้ยแบบลดต้นลดดอกราว <b>' + p2(a.eff) + '% ต่อปี</b> ใช้ตัวเลขนี้เวลาเทียบกับสินเชื่ออื่น</p>' : '') + tiles([['ดอกเบี้ยรวม', money(a.int), pct(a.int / P) + ' ของยอดจัด'], ['จ่ายทั้งหมด', money(half + a.pay * n), 'รวมเงินดาวน์ ' + money(half)], ['ดอกเบี้ยแท้จริง', p2(a.eff) + '%', 'ต่อปี แบบลดต้นลดดอก'], ['ผ่อนหมดใน', mspan(n)]]));
@@ -529,7 +534,7 @@
     put('r-table', table(['จำนวนงวด', 'งวดละ', 'ดอกเบี้ยรวม', 'ดอกเบี้ยแท้จริง'], [36, 48, 60, 72, 84].map(function (m) { var z = get(P, m); return [m + ' งวด' + (m === n ? ' (ที่เลือก)' : ''), money(z.pay), money(z.int), p2(z.eff) + '%']; })) + '<p>ใช้ดอกเบี้ยเดียวกันทุกแถว ในทางปฏิบัติยิ่งผ่อนยาว ดอกเบี้ยที่เสนอมักสูงขึ้น</p>');
     put('r-down', table(['ดาวน์', 'เงินดาวน์', 'งวดละ', 'ดอกเบี้ยรวม'], [10, 15, 20, 25, 30, 40].map(function (d) { var z = get(numOf('pr') * (1 - d / 100), n); return [d + '%', money(numOf('pr') * d / 100), money(z.pay), money(z.int)]; })));
     var c = G.closeEarly(P, a.eff, n, k, numOf('of'));
-    put('r-close', '<p style="margin-top:0">ปิดบัญชีหลังจ่าย ' + k + ' งวด ต้องจ่ายราว <b>' + money(c.due) + '</b> แทนที่จะผ่อนต่ออีก ' + money(c.rest) + ' ประหยัด <b>' + money(c.cut) + '</b></p>' + table(['', 'จำนวน'], [['ค่างวดที่เหลือ', money(c.rest)], ['ดอกเบี้ยที่ยังไม่ถึงกำหนด', money(c.undue)], ['ส่วนลด ' + numOf('of') + '% ของดอกเบี้ยนั้น', money(-c.cut)], ['ยอดปิดบัญชีโดยประมาณ', '<b>' + money(c.due) + '</b>']]) + '<p>ส่วนลดจริงขึ้นกับวันทำสัญญาและประเภทสัญญา ขอยอดปิดบัญชีจากไฟแนนซ์ก่อนตัดสินใจ</p>');
+    put('r-close', '<p style="margin-top:0">ปิดบัญชีหลังจ่าย ' + k + ' งวด ต้องจ่ายราว <b>' + money(c.due) + '</b> แทนที่จะผ่อนต่ออีก ' + money(c.rest) + ' ประหยัด <b>' + money(c.cut) + '</b></p>' + table(['', 'จำนวน'], [['ค่างวดที่เหลือ', money(c.rest)], ['ดอกเบี้ยที่ยังไม่ถึงกำหนด', money(c.undue)], ['ส่วนลด ' + numOf('of') + '% ของดอกเบี้ยนั้น', money(-c.cut)], ['ยอดปิดบัญชีโดยประมาณ', '<b>' + money(c.due) + '</b>']]) + '<p>' + (numOf('of') === +off ? 'ใช้ส่วนลดขั้นต่ำตามประกาศของ สคบ. ' + off + '% เพราะจ่ายแล้ว ' + k + ' จาก ' + n + ' งวด' + (k * 3 === n ? ' ครบ 1 ใน 3 พอดีเข้าได้ทั้งขั้น 60% และ 70% ที่นี่ใช้ค่าต่ำกว่า' : '') : 'ใช้ส่วนลดที่คุณใส่เอง ขั้นต่ำตามประกาศของ สคบ. คือ ' + off + '%') + '</p>' + table(['จ่ายมาแล้ว', 'ส่วนลดขั้นต่ำ'], [['ไม่เกิน 1 ใน 3 ของงวดทั้งหมด', '60%'], ['ตั้งแต่ 1 ใน 3 แต่ไม่เกิน 2 ใน 3', '70%'], ['เกิน 2 ใน 3', '100%']]) + '<p>ใช้กับรถที่บุคคลธรรมดาเช่าซื้อไว้ใช้ส่วนตัว สัญญาตั้งแต่ 10 มกราคม 2566 สัญญาก่อนหน้านั้นให้ใส่ส่วนลดตามสัญญา และขอยอดปิดบัญชีจากไฟแนนซ์ก่อนตัดสินใจ ' + link('https://ratchakitcha.soc.go.th/documents/17229725.pdf', 'ดูประกาศ') + '</p>');
   };
 
   T.afford = function () {

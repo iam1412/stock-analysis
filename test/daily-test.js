@@ -212,9 +212,9 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok(DP.LIB.length < 6000, `ตัวเก็บรายการที่ฝังทุกหน้ารายงานต้องเล็ก (${DP.LIB.length})`);
   // ── นโยบายความเป็นส่วนตัวต้องตรงกับโค้ด ──
   const PV = require('../tools/privacy-page.js'), pv = PV.page({ email: 'a@b.c', brand: 'X' }).body, src = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  const all = ['build.js', '_template/my.js', '_template/tools/ui.js', 'tools/daily-pages.js', 'tools/tool-pages.js', 'tools/site-pages.js', 'tools/port-page.js', 'tools/ask-page.js', 'tools/price-vote.js', 'tools/knowledge.js', ...fs.readdirSync(path.join(__dirname, '../_template')).filter((f) => /\.(js|html)$/.test(f)).map((f) => '_template/' + f)].map(src).join('\n');
+  const all = ['build.js', '_template/my.js', '_template/tools/ui.js', 'tools/daily-pages.js', 'tools/tool-pages.js', 'tools/site-pages.js', 'tools/port-page.js', 'tools/ask-page.js', 'tools/price-vote.js', 'tools/vote-id.js', 'tools/knowledge.js', ...fs.readdirSync(path.join(__dirname, '../_template')).filter((f) => /\.(js|html)$/.test(f)).map((f) => '_template/' + f)].map(src).join('\n');
   ok(!/document\.cookie|googletagmanager|google-analytics|cloudflareinsights|sendBeacon|adsbygoogle|fbq\(/.test(all), 'หน้านโยบายบอกว่าไม่มีคุกกี้ ตัววัดผล และโฆษณา: เพิ่มแล้วต้องแก้ tools/privacy-page.js');
-  const used = [...all.matchAll(/(?:local|session)Storage\.setItem\(\s*([^,]+),/g)].map((m) => m[1].trim()), names = { K: 'my:v1', XK: 'my:x1', SK: 'my:seen1', NK: 'my:n1', 'GM.KEY': 'my:v1', lk: 'vote:', vk: 'vc:', pvk: 'pv:', akk: 'my:ask1', "'idxview'": 'idxview' };
+  const used = [...all.matchAll(/(?:local|session)Storage\.setItem\(\s*([^,]+),/g)].map((m) => m[1].trim()), names = { K: 'my:v1', XK: 'my:x1', SK: 'my:seen1', NK: 'my:n1', 'GM.KEY': 'my:v1', lk: 'vote:', vk: 'vc:', pvk: 'pv:', akk: 'my:ask1', vik: 'my:vid', "'idxview'": 'idxview' };
   ok(used.length >= 4 && used.every((k) => PV.KEYS[names[k]]) && Object.values(PV.KEYS).every(([t]) => pv.includes(t)), `ที่เก็บในเบราว์เซอร์ที่ยังไม่อยู่ในนโยบาย: ${used.filter((k) => !PV.KEYS[names[k]])}`);
   ok(L.KEEP_MS === 365 * day && /12 เดือน/.test(pv), 'อายุรายการตรงกับนโยบาย'); ok(/หนึ่ง IP สร้างได้วันละหนึ่งรหัส/.test(pv), 'การเก็บร่องรอย IP อยู่ในนโยบาย'); ok(/ไม่เกิน 30 วันตามนโยบายของ Cloudflare/.test(pv), 'ประวัติ 30 วันของ Cloudflare อยู่ในนโยบาย');
   { n++; new vm.Script(DP.PASS_LIB); ok(/รหัส sync และ Passkey/.test(pv) && /ล็อกไว้ในเบราว์เซอร์ก่อนส่ง/.test(pv) && /ส่งรหัส sync มาที่เซิร์ฟเวอร์/.test(pv), 'Passkey อยู่ในนโยบาย'); }
@@ -223,5 +223,6 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   { const at = (id) => DP.myPage().body.indexOf(`id="${id}"`); ok(at('mhot') < at('mlist') && at('mlist') < at('mport') && at('mport') < at('msince') && at('msince') < at('mnext'), 'รายการหุ้นมาก่อนพอร์ตและสรุป'); }
   await require('./push-test.js')({ ok, eq, mem, L });
   await require('./voice-test.js')({ ok, eq });
+  await require('./guard-test.js').run({ ok, eq });
   console.log(`✅ daily-test ผ่าน ${n} ข้อ`);
 })().catch((e) => { console.error('✗', e.message); process.exit(1); });

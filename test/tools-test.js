@@ -105,7 +105,7 @@ const flat = (len, v = 10) => Array(len).fill(v);
   rf = G.refinance(od, { ...od, rates: [3] }, 25000); ok(rf.even >= 5 && rf.even <= 6, `คุ้มราวเดือนที่ 5-6 (${rf.even})`); near(rf.at(240), rf.old.interest - rf.neu.interest - 25000, 1e-6, 'ประหยัดรวม');
   // เช่าซื้อ: flat 3% 60 งวด ≈ 5.64% ลดต้นลดดอก
   const fp = G.flatPay(6e5, 3, 60); near(fp, 11500, 1e-9, 'ค่างวด flat'); near(G.effRate(6e5, fp, 60), 5.64, 0.02, 'flat เป็นอัตราจริง'); near(G.effRate(6e5, 1e4, 60), 0, 1e-9, 'ดอก 0%');
-  const ce = G.closeEarly(6e5, G.effRate(6e5, fp, 60), 60, 24, 100); near(ce.due, ce.bal, 0.01, 'ลดดอกเต็ม 100% = จ่ายเงินต้นที่เหลือ'); near(G.closeEarly(6e5, 5.64, 60, 24, 0).due, G.pmt(6e5, 5.64, 60) * 36, 0.01, 'ไม่มีส่วนลด = จ่ายครบทุกงวด');
+  const ce = G.closeEarly(6e5, G.effRate(6e5, fp, 60), 60, 24, 100); ok([1, 20, 21, 40, 41, 59].map((k) => G.closeOff(k, 60)).join() === '60,60,70,70,100,100', 'ส่วนลดขั้นต่ำตามงวดที่จ่าย'); near(ce.due, ce.bal, 0.01, 'ลดดอกเต็ม 100% = จ่ายเงินต้นที่เหลือ'); near(G.closeEarly(6e5, 5.64, 60, 24, 0).due, G.pmt(6e5, 5.64, 60) * 36, 0.01, 'ไม่มีส่วนลด = จ่ายครบทุกงวด');
   // ปลดหนี้: ดอกสูงก่อนเสียดอกน้อยสุดเสมอ
   const ds = [{ bal: 80000, rate: 16, min: 4000 }, { bal: 30000, rate: 25, min: 1500 }, { bal: 20000, rate: 5, min: 1000 }], hi = G.payoff(ds, 3000, 'high'), sm = G.payoff(ds, 3000, 'small'), mi = G.payoff(ds, 3000, 'min');
   ok(hi.done && sm.done && hi.interest <= sm.interest && sm.interest < mi.interest && hi.months < mi.months, 'ลำดับวิธีปลดหนี้'); ok(sm.ends[2] < hi.ends[2], 'ก้อนเล็กหมดก่อน'); ok(!G.payoff([{ bal: 1e5, rate: 24, min: 1000 }], 0, 'high').done, 'จ่ายไม่ทันดอกเบี้ย');

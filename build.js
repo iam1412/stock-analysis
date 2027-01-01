@@ -30,7 +30,7 @@ const OGI = require('./tools/og-image.js');
 const TP = require('./tools/tool-pages.js');   // หน้าเครื่องมือทางการเงิน /tools/*
 const ART = require('./tools/art.js');
 const PV = require('./tools/privacy-page.js'); // /info/privacy
-const DP = require('./tools/daily-pages.js'), PORT = require('./tools/port-page.js'), ASK = require('./tools/ask-page.js'), PVOTE = require('./tools/price-vote.js'), DIV = require('./tools/dividend-page.js'); // /all/my และ /all/today
+const DP = require('./tools/daily-pages.js'), PORT = require('./tools/port-page.js'), ASK = require('./tools/ask-page.js'), PVOTE = require('./tools/price-vote.js'), VOTE_ID = require('./tools/vote-id.js'), DIV = require('./tools/dividend-page.js'); // /all/my และ /all/today
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const IC = require('./tools/info-cards.js');   // การ์ดของหน้า /info/*
 const MP = require('./tools/method-page.js');  // หน้า /info/method
@@ -438,14 +438,14 @@ function injectViewVoteScript(html, symbol) {
     `if(typeof d.likes==="number"&&ln)ln.textContent=d.likes.toLocaleString();` +
     `if(typeof d.dislikes==="number"&&dn)dn.textContent=d.dislikes.toLocaleString();` +
     `if(bar)bar.hidden=false;hi();}` +
-    `function api(path,method){return fetch(path,{method:method}).then(function(r){` +
+    `${VOTE_ID.JS}function api(path,method){return fetch(path,{method:method,headers:path.indexOf("/api/vote/")===0?{"x-vote-id":vid()}:{}}).then(function(r){` +
     `if(method==="POST"&&r.status===429&&path.indexOf("/api/views/")===0)return fetch(path).then(function(r2){return r2.json()});` +
     `if(!r.ok&&path.indexOf("/api/vote/")===0)return null;return r.json();});}` +
     `var seen=null;try{seen=sessionStorage.getItem(vk)}catch(e){}` +
     // ตั้ง flag "นับแล้ว" เฉพาะตอน POST นับเพิ่มสำเร็จจริง (d.count เป็นตัวเลข) — ถ้า request พลาดจะ retry รอบหน้า ไม่ล็อกเป็น GET-only
     `api("/api/views/"+encodeURIComponent(S),seen?"GET":"POST").then(function(d){fill(d);if(!seen&&d&&typeof d.count==="number"){try{sessionStorage.setItem(vk,"1")}catch(e){}}}).catch(function(){});` +
-    `var busy=false;function send(to){if(busy)return;busy=true;var from=vote||"none";` +
-    `api("/api/vote/"+encodeURIComponent(S)+"?from="+from+"&to="+to,"POST").then(function(d){if(!d)return;vote=(to==="none")?null:to;setVote(vote);fill(d);})` +
+    `var busy=false;function send(to){if(busy)return;busy=true;` +
+    `api("/api/vote/"+encodeURIComponent(S)+"?to="+to,"POST").then(function(d){if(!d)return;vote=(to==="none")?null:to;setVote(vote);fill(d);})` +
     `.catch(function(){}).then(function(){busy=false;});}` +
     `if(lb)lb.addEventListener("click",function(){send(vote==="like"?"none":"like")});` +
     `if(db)db.addEventListener("click",function(){send(vote==="dislike"?"none":"dislike")});` +

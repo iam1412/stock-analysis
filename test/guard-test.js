@@ -1,0 +1,47 @@
+'use strict';
+// guard-test.js — กันปั่นยอดวิว ไลก์ โหวตราคา คำขอหุ้น (src/guard.js + เส้นทางใน src/worker.js) · เรียกจาก test/daily-test.js · ไม่แตะเน็ตเวิร์ก
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), { pathToFileURL } = require('node:url'), { DatabaseSync } = require('node:sqlite');
+const sql = () => { const db = new DatabaseSync(':memory:'); let wrote = 0; return { exec: (q, ...p) => { const r = db.prepare(q).all(...p); if (/^\s*(INSERT|UPDATE|DELETE)/i.test(q)) wrote++; return { toArray: () => r.map((x) => ({ ...x })) }; }, get wrote() { return wrote; }, rows: (t) => db.prepare('SELECT * FROM ' + t).all().map((x) => ({ ...x })) }; };
+const ID = (c) => String(c).padStart(32, '0');
+module.exports = { sql, ID, run: async ({ ok, eq }) => {
+  const G = await import('../src/guard.js'), V = await import('../src/voice.js'), DAY = 864e5; let t = Date.UTC(2027, 0, 15, 3); const now = () => t;
+  // ── วิว ──
+  { const s = sql(), wakes = [], g = new G.GuardStore(s, now, (x) => wakes.push(x)), hit = async (sym, ip) => g.view(sym, ip);
+    const r = []; for (let i = 0; i < G.VIEW_SYM + 2; i++) r.push(await hit('PTT', '1.1.1.1')); eq(r, [...Array(G.VIEW_SYM).fill(true), false, false], 'วิวซ้ำจากที่เดียวหยุดนับ');
+    const w = s.wrote; await hit('PTT', '1.1.1.1'); ok(s.wrote === w, 'ครบแล้วไม่เขียนที่เก็บ'); ok(await hit('NVDA', '1.1.1.1') && await hit('PTT', '2.2.2.2'), 'หุ้นอื่นและคนอื่นยังนับ');
+    eq(wakes, [(Math.floor(t / DAY) + 1) * DAY], 'ตั้งเวลาลบครั้งเดียวต่อวัน'); ok(!JSON.stringify([s.rows('guard_ip'), s.rows('guard_day')]).includes('1.1.1.1'), 'ไม่เก็บ IP ตรง ๆ');
+    const old = s.rows('guard_ip').map((x) => x.k); g.purge(); ok(s.rows('guard_ip').length === 2, 'ยังไม่จบวันไม่ลบ'); t += DAY; g.purge(); ok(!s.rows('guard_ip').length && !s.rows('guard_day').length, 'จบวันลบหมด');
+    ok(await hit('PTT', '1.1.1.1') && !old.includes(s.rows('guard_ip')[0].k), 'วันใหม่นับใหม่และโยงกับเมื่อวานไม่ได้');
+    t += DAY; ok(await hit('PTT', '3.3.3.3') && s.rows('guard_ip').length === 1, 'ปลุกช้า: คำขอแรกของวันลบของเก่าเอง');
+    let n = 0; for (let i = 0; i < G.VIEW_IP + 5; i++) n += await hit('S' + i, '5.5.5.5'); ok(n === G.VIEW_IP, 'เพดานรวมต่อ IP');
+    eq((await Promise.all(Array.from({ length: 20 }, () => hit('AOT', '6.6.6.6')))).filter(Boolean).length, G.VIEW_SYM, 'ยิงพร้อมกันไม่ทะลุเพดาน');
+    g.seen.n = G.VIEW_DAY; ok(!(await hit('PTT', '7.7.7.7')), 'เพดานรวมทั้งเว็บ'); }
+  // ── ใบโหวต ──
+  { const s = sql(), g = new G.GuardStore(s, now), c = (id, to, ip = '1.1.1.1', sym = 'PTT') => g.cast('l', sym, ID(id), ip, to);
+    eq(await c(1, 'none'), { same: 1 }, 'ไม่เคยโหวต ยกเลิกไม่ได้'); eq(await c(1, 'like'), { prev: 'none', m: 0 }, 'โหวต'); eq(await c(1, 'like'), { same: 1 }, 'โหวตซ้ำไม่เพิ่ม'); eq(await c(1, 'dislike'), { prev: 'like', m: 0 }, 'เปลี่ยนใจ');
+    ok(!JSON.stringify(s.rows('ballots')).includes(ID(1)) && !/1\.1\.1\.1/.test(JSON.stringify(s.rows('ballots'))), 'ไม่เก็บเลขสุ่มและ IP กับใบโหวต'); await c(1, 'like', '1.1.1.1', 'AOT'); ok(new Set(s.rows('ballots').map((x) => x.k)).size === 2, 'เลขสุ่มเดียวกันคนละหุ้นโยงกันไม่ได้');
+    eq(await c(2, 'none', '9.9.9.9'), { same: 1 }, 'ลบโหวตของคนอื่นไม่ได้'); for (let i = 2; i <= G.BALLOT_SYM; i++) ok((await c(i, 'like')).prev === 'none', 'หลายคนใช้ IP เดียวกันได้');
+    eq(await c(99, 'like'), { limit: 1 }, 'สร้างเลขใหม่เรื่อย ๆ จากที่เดียวไม่ได้'); ok((await c(99, 'like', '2.2.2.2')).prev === 'none', 'ที่อื่นยังโหวตได้'); eq(await c(1, 'none'), { prev: 'dislike', m: 0 }, 'ครบโควตาแล้วยังยกเลิกของตัวเองได้');
+    let n = 0; for (let i = 0; i < 60; i++) n += !(await c(1, 'like', '8.8.8.8', 'S' + i)).limit; ok(n === G.BALLOT_IP, 'เพดานรวมโหวตต่อ IP'); }
+  // ── โหวตราคาและคำขอหุ้นด้วยใบ ──
+  { const g = new G.GuardStore(sql(), now), S = new V.VoiceStore(g.sql, g), P = async (id, to, ip = '1') => { const r = await S.castPrice('PTT', to, ID(id), ip, t); return r.limit ? 'limit' : [r.c, r.f, r.e]; };
+    eq([await P(1, 'c'), await P(1, 'c'), await P(2, 'none'), await P(2, 'e'), await P(1, 'f'), await P(1, 'none')], [[1, 0, 0], [1, 0, 0], [1, 0, 0], [1, 0, 1], [0, 1, 1], [0, 0, 1]], 'โหวตราคา: แก้ได้เฉพาะของตัวเอง');
+    t += 100 * DAY; eq(await P(2, 'e'), [0, 0, 1], 'พ้นช่วงแล้วโหวตค่าเดิมนับใหม่'); t += 100 * DAY; S.tidy(t); ok(!g.sql.rows('ballots').length, 'ใบที่พ้นช่วงถูกลบ');
+    const A = (id, on, name = null, ip = '1') => S.castAsk('ABC', 'US', name, on, ID(id), ip, t); ok(await A(1, true) === null && !g.sql.rows('ballots').length, 'ตัวใหม่ต้องตรวจชื่อก่อน และยังไม่เสียใบ');
+    eq([await A(1, true, 'Abc'), await A(1, true), await A(2, false), await A(2, true), await A(2, false), await A(1, false)].map((r) => r.n), [1, 1, 1, 2, 1, 0], 'คำขอ: ขอซ้ำไม่เพิ่ม ยกเลิกของคนอื่นไม่ได้'); ok(!S.top().length && !g.sql.rows('ballots').length, 'ยกเลิกหมด ไม่เหลืออะไร');
+    S.ask('OLD', 'TH', 'Old', true, t); eq([(await S.castAsk('OLD', 'TH', null, false, ID(5), '1', t)).n, S.top().length], [1, 1], 'คำขอก่อนมีระบบใบ ลบด้วยการยิงยกเลิกไม่ได้'); }
+  // ── ผ่าน Worker จริง ──
+  { const src = fs.readFileSync(path.join(__dirname, '../src/worker.js'), 'utf8').replace(/^import \{ DurableObject \} from 'cloudflare:workers';/m, 'class DurableObject { constructor(c, e) { this.ctx = c; this.env = e; } }').replace(/from '\.\/([\w-]+\.js)'/g, (m, f) => `from '${pathToFileURL(path.join(__dirname, '../src', f))}'`) + '\n//guard';
+    const W = await import('data:text/javascript,' + encodeURIComponent(src)), s = sql(), obj = new W.Counters({ storage: { sql: s, setAlarm: async () => {} }, waitUntil: () => {} }, {}); let d1 = 0;
+    const env = { ASSETS: { fetch: async () => new Response('{"PTT":"TH"}') }, COUNTERS: { idFromName: () => 0, get: () => obj }, VOTE_LIMITER: { limit: async () => ({ success: true }) }, VIEW_LIMITER: { limit: async () => ({ success: true }) }, DB: { prepare: () => ({ bind: () => ({ run: async () => { d1++; } }) }) } };
+    const call = async (m, u, { ip = '1.1.1.1', id, ua = 'Mozilla/5.0', from = 'https://x' } = {}) => { const r = await W.default.fetch(new Request('https://x' + u, { method: m, headers: { 'CF-Connecting-IP': ip, 'User-Agent': ua, ...(from ? { Origin: from } : {}), ...(id ? { 'x-vote-id': ID(id) } : {}) } }), env, { waitUntil: () => {} }); return { st: r.status, ...(await r.json()) }; };
+    let r; for (let i = 0; i < 9; i++) r = await call('POST', '/api/views/PTT'); ok(r.st === 200 && r.count === G.VIEW_SYM && d1 === G.VIEW_SYM, 'วิวผ่าน API หยุดที่เพดานแต่ยังตอบยอด'); ok((await call('POST', '/api/views/PTT', { ip: '2.2.2.2', from: '' })).count === G.VIEW_SYM, 'ยิงตรงไม่นับ');
+    ok((await call('POST', '/api/vote/PTT?to=like', { id: 1 })).likes === 1 && (await call('POST', '/api/vote/PTT?to=like', { id: 1 })).likes === 1, 'ไลก์ซ้ำไม่เพิ่ม');
+    r = await call('POST', '/api/vote/PTT?from=like&to=dislike', { id: 2, ip: '3.3.3.3' }); eq([r.likes, r.dislikes], [1, 1], 'อ้างว่าเคยไลก์เพื่อลบยอดคนอื่นไม่ได้');
+    eq([(await call('POST', '/api/vote/PTT?to=like')).st, (await call('POST', '/api/vote/PTT?to=x', { id: 1 })).st], [400, 400], 'ไม่มีเลขสุ่มหรือค่าผิด'); r = await call('POST', '/api/vote/PTT?to=none', { id: 1 }); eq([r.likes, r.dislikes], [0, 1], 'ยกเลิกของตัวเอง');
+    for (const i of [11, 12, 13, 14]) r = await call('POST', '/api/vote/PTT?to=like', { id: i, ip: '4.4.4.4' }); ok(r.st === 429 && (await call('GET', '/api/views/PTT')).likes === G.BALLOT_SYM, 'ปั่นไลก์จาก IP เดียวไม่ได้'); obj.alarm(); }
+  // ── เบราว์เซอร์ ──
+  { const mk = (ls) => { const x = { localStorage: ls, crypto: globalThis.crypto, Uint8Array }; vm.createContext(x); vm.runInContext(require('../tools/vote-id.js').JS, x); return x; }, m = new Map(), ls = { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) }, a = mk(ls).vid();
+    ok(/^[0-9a-f]{32}$/.test(a) && mk(ls).vid() === a, 'เลขสุ่มอยู่ต่อเมื่อเปิดหน้าใหม่'); const no = mk({ getItem: () => { throw 1; }, setItem: () => { throw 1; } }), b = no.vid(); ok(b === no.vid() && b !== a, 'เก็บไม่ได้ก็ยังใช้ได้ในหน้าเดียว');
+    const pv = require('../tools/privacy-page.js').page({ email: 'a', brand: 'b' }).body; ok(/ตัวกันการปั่นยอด/.test(pv) && /เลขสุ่มสำหรับโหวต/.test(pv) && /ใบโหวต/.test(pv), 'อยู่ในนโยบาย'); }
+} };
