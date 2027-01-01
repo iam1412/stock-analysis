@@ -1885,11 +1885,13 @@ const writePage = (p) => {
   fs.mkdirSync(path.dirname(abs), { recursive: true });
   fs.writeFileSync(abs, SP.pageHtml({ ...p, trail: [{ label: 'หน้าแรก', href: '/' }, ...(p.parents || []), { label: p.label, href: p.href }], body: p.body }, SHELL));
 };
+// หมวดใหญ่ก่อน · ในหมวดเรียงตามชื่อย่อ
+const byCategory = (rs) => { const m = new Map(); for (const r of rs) { const c = categoryOfSym(r.symbol), k = c ? c.label : 'ธุรกิจอื่น'; m.set(k, [...(m.get(k) || []), r]); } return [...m].sort((a, b) => b[1].length - a[1].length); };
 for (const l of LISTS) writePage({
   href: l.href, label: l.label, ...ART.headIcon('site', 'list'), title: `รายชื่อ${l.label} ${l.items.length.toLocaleString('en-US')} ตัว พร้อมมูลค่าเหมาะสม`, h1: `รายชื่อ${l.label}`,
-  desc: `รายชื่อ${l.label} ${l.items.length.toLocaleString('en-US')} ตัว เทียบราคา มูลค่าเหมาะสม (Fair Value) ส่วนเผื่อ (MOS) P/E และปันผลในตารางเดียว เรียงตามชื่อย่อ`,
-  lead: `เรียงตามชื่อย่อ · <b>${l.items.length.toLocaleString('en-US')}</b>&nbsp;รายงาน`,
-  body: SP.findBox('ค้นหาในตาราง', 'ชื่อย่อหรือชื่อบริษัท') + '    <p class="rnote">กดชื่อค่าที่หัวตารางเพื่อเรียงลำดับ อ่านความหมายได้ที่ <a href="/info/mos">MOS</a> <a href="/info/pe">P/E</a> และ<a href="/info/dividend-yield">อัตราปันผล</a></p>\n    ' + SP.listTable(l.items) + SP.LIST_JS,
+  desc: `รายชื่อ${l.label} ${l.items.length.toLocaleString('en-US')} ตัว เทียบราคา มูลค่าเหมาะสม (Fair Value) ส่วนเผื่อ (MOS) P/E และปันผลแยกตามธุรกิจ`,
+  lead: `แยกตามธุรกิจ เรียงตามชื่อย่อ · <b>${l.items.length.toLocaleString('en-US')}</b>&nbsp;รายงาน`,
+  body: SP.findBox('ค้นหาหุ้น', 'ชื่อย่อหรือชื่อบริษัท') + `    <p class="rnote">กดชื่อธุรกิจเพื่อเปิดรายชื่อ อยากเรียงลำดับทั้งตลาด ใช้<a href="${SCR.PAGE.href}?market=${l.href.slice(5).toUpperCase()}">หน้าคัดกรองหุ้น</a> อ่านความหมายได้ที่ <a href="/info/mos">MOS</a> <a href="/info/pe">P/E</a> และ<a href="/info/dividend-yield">อัตราปันผล</a></p>\n    ` + SP.listGroups(byCategory(l.items)) + SP.LIST_JS,
 });
 for (const p of [...FUND_PAGES.hubs, ...FUND_PAGES.funds]) writePage(p);
 for (const [name, rows] of FUND_PAGES.data) fs.writeFileSync(path.join(OUT, 'data', name + '.json'), JSON.stringify(rows)); // รายชื่อเต็มของหน้าหมวด โหลดเมื่อค้นหา กรอง หรือกดดูเพิ่ม

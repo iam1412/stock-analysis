@@ -982,6 +982,13 @@ console.log('\n' + '─'.repeat(50));
   ok(D('screen.json').rows.every((r) => (C[r[0]] || []).length === SD.CMP_COL.length), 'compare: ทุกหุ้นในตารางคัดกรองมีแถวเทียบ');
 }
 
+// /all/<ตลาด>: พับตามธุรกิจ แต่ลิงก์หุ้นทุกตัวต้องอยู่ใน HTML ครั้งเดียว
+{
+  const SP = require('../tools/site-pages.js'), fs = require('fs'), path = require('path'), at = (f) => fs.readFileSync(path.join(__dirname, '../dist', f), 'utf8'), rows = JSON.parse(at('data/screen.json')).rows;
+  ok(['th', 'us'].every((m, i) => { const h = at(`all/${m}.html`), got = [...h.matchAll(/<tr><td><a href="\/([^"]+)"/g)].map((x) => decodeURIComponent(x[1])).sort(); return got.join() === rows.filter((r) => r[2] === i).map((r) => r[0]).sort().join() && (h.match(/<details class="gsec gfold">/g) || []).length > 5 && h.includes(`/all/screen?market=${m.toUpperCase()}`); }), 'all: พับตามธุรกิจ ครบทุกหุ้นไม่ซ้ำ');
+  ok(!/<details/.test(SP.listGroups([['ก', [{ symbol: 'A', metrics: {} }]]])), 'all: กลุ่มเดียวไม่พับ');
+}
+
 // รูปแชร์: ชื่อไฟล์ตามเนื้อหา และหน้าใหม่ที่ยังไม่มีรูปไม่ทำให้ build พัง
 {
   const SC = require('../tools/share-cards.js'), fs = require('fs'), path = require('path');

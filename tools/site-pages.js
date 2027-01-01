@@ -317,7 +317,10 @@ function listTable(rs) {
     }).join('\n') + '\n</tbody></table></div>';
 }
 
-// ช่องค้นและปุ่มเรียงของหน้ารายชื่อ — ไม่มี JS ก็ยังเห็นตารางครบตามชื่อย่อ
+// หน้า /all/<ตลาด>: พับตามหมวดธุรกิจ (หุ้นเป็นร้อยตัวเรียงยาวบนมือถือต้องเลื่อนหลายสิบจอ) · ลิงก์ทุกหุ้นยังอยู่ใน HTML · groups = [[ชื่อหมวด, หุ้น]] กลุ่มเดียว = ไม่พับ
+const listGroups = (groups) => (groups.length < 2 ? groups.map(([, rs]) => listTable(rs)).join('') : groups.map(([label, rs]) => `<details class="gsec gfold"><summary><h2>${esc(label)} <small>${rs.length.toLocaleString('en-US')} ตัว</small></h2></summary>${listTable(rs)}</details>`).join('\n'));
+
+// ช่องค้นและปุ่มเรียงของหน้ารายชื่อ — ไม่มี JS ก็ยังกดเปิดหมวดและเห็นหุ้นครบตามชื่อย่อ
 const findBox = (label, ph) => `    <div class="lfind"><label for="lq">${label}</label><input id="lq" type="search" autocomplete="off" placeholder="${ph}"><p id="ln" role="status"></p></div>\n`;
 const NORM_JS = `function norm(s){return s.toLowerCase().replace(/[\\s\\/.,()&'+–-]/g,'')}`;
 const SORT_JS = `<script>(function(){
@@ -328,8 +331,8 @@ hs.forEach(function(o){o.removeAttribute('aria-sort')});h.setAttribute('aria-sor
 [].slice.call(b.rows).map(function(r){return[v(r),r]}).sort(function(p,q){var a=p[0],c=q[0];if(a===c)return 0;if(a===null)return 1;if(c===null)return -1;return(a<c?-1:1)*(up?1:-1)}).forEach(function(p){b.appendChild(p[1])})})})})
 })();</script>`;
 const LIST_JS = `<script>(function(){${NORM_JS}
-var q=document.getElementById('lq'),n=document.getElementById('ln'),rs=[].slice.call(document.querySelectorAll('.slist tbody tr')).map(function(r){return[r,norm(r.cells[0].textContent)]});
-function find(){var w=norm(q.value),c=0;rs.forEach(function(r){var ok=r[1].indexOf(w)>=0;r[0].hidden=!ok;if(ok)c++});n.textContent=!w?'':c?'พบ '+c+' ตัว':'ไม่พบหุ้นนี้ในตาราง ลองพิมพ์ชื่อย่อ'}
+var q=document.getElementById('lq'),n=document.getElementById('ln'),rs=[].slice.call(document.querySelectorAll('.slist tbody tr')).map(function(r){return[r,norm(r.cells[0].textContent)]}),gs=[].slice.call(document.querySelectorAll('.gfold')),was=null;
+function find(){var w=norm(q.value),c=0;rs.forEach(function(r){var ok=r[1].indexOf(w)>=0;r[0].hidden=!ok;if(ok)c++});if(w&&!was)was=gs.map(function(g){return g.open});gs.forEach(function(g,i){var k=g.querySelector('tbody tr:not([hidden])');g.hidden=!k;if(w)g.open=!!k;else if(was)g.open=was[i]});if(!w)was=null;n.textContent=!w?'':c?'พบ '+c+' ตัว':'ไม่พบหุ้นนี้ในตาราง ลองพิมพ์ชื่อย่อ'}
 q.addEventListener('input',find);function back(e){if(q.value&&!(e&&e.persisted))find()}back();window.addEventListener('pageshow',back)
 })();</script>${SORT_JS}`;
 const THEME_JS = `<script>(function(){${NORM_JS}
@@ -800,4 +803,4 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   @media(max-width:480px){.doc{padding:6px 20px 20px}}
 `;
 
-module.exports = { ranksOf, peerVal, finMarks, THIN, rankNav, plainName, pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, rankPages, rankTable, rankTop, themeCards, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };
+module.exports = { listGroups, ranksOf, peerVal, finMarks, THIN, rankNav, plainName, pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, rankPages, rankTable, rankTop, themeCards, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };
