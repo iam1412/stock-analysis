@@ -33,17 +33,20 @@
   var pretty = function (el) { var t = el.value.replace(/,/g, ''); if (el.dataset.k && el.inputMode === 'decimal' && /^-?\d+(\.\d+)?$/.test(t)) { var p = t.split('.'); el.value = p[0].replace(/\B(?=(\d{3})+$)/g, ',') + (p[1] ? '.' + p[1] : ''); } };
   Object.keys(fields).forEach(function (k) { defaults[k] = raw(k); });
   var fromUrl = {};
-  // หน้าแรกส่งค่าชั่วคราวผ่าน fragment ไม่ใส่เงินเดือนหรือเงินออมใน query string
-  var fromHome = location.hash.indexOf('#start?') === 0;
-  var initial = fromHome ? location.hash.slice(7) : location.search;
-  if (fromHome) history.replaceState(null, '', location.pathname);
-  new URLSearchParams(initial).forEach(function (v, k) { if (Object.prototype.hasOwnProperty.call(fields, k) && v.length < 400) { fromUrl[k] = v; setRaw(k, v); } });
-  // ค่าจากลิงก์ที่ไม่มีในตัวเลือก (radio) → กลับค่าเริ่มต้น
-  Object.keys(fields).forEach(function (k) { if (fields[k][0].type === 'radio' && !raw(k)) setRaw(k, defaults[k]); fields[k].forEach(pretty); });
+  // ★ ค่าที่กรอกอยู่หลัง # เท่านั้น เบราว์เซอร์ไม่ส่งส่วนนี้ไปเซิร์ฟเวอร์ · #start? = มาจากฟอร์มหน้าแรก · ? = ลิงก์แบบเก่าและลิงก์ที่ส่งแค่ชื่อหุ้น
+  var inHash = function () { var h = location.hash.replace(/^#(start\?)?/, ''); return h.indexOf('=') > 0 ? h : ''; };
+  var initial = inHash() || location.search.slice(1), showUrl = function (q) { history.replaceState(null, '', location.pathname + (q ? '#' + q : '')); };
+  if (location.search || initial) showUrl(initial); // ย้ายก่อนโหลดข้อมูลใดๆ คำขอถัดไปจึงไม่มีตัวเลขติดไปกับที่อยู่ของหน้า
+  var readState = function (q) {
+    fromUrl = {}; new URLSearchParams(q).forEach(function (v, k) { if (Object.prototype.hasOwnProperty.call(fields, k) && v.length < 400) { fromUrl[k] = v; setRaw(k, v); } });
+    // ค่าจากลิงก์ที่ไม่มีในตัวเลือก (radio) → กลับค่าเริ่มต้น
+    Object.keys(fields).forEach(function (k) { if (fields[k][0].type === 'radio' && !raw(k)) setRaw(k, defaults[k]); fields[k].forEach(pretty); });
+  };
+  readState(initial);
   all('.tmore').forEach(function (d) { if (all('[data-k]', d).some(function (el) { return fromUrl[el.dataset.k] != null; })) d.open = true; });
   // ระบบเติมช่องไหนให้ เทียบกับค่าที่เติม ไม่เทียบกับค่าตั้งต้นของฟอร์ม · ช่องที่ลิงก์ระบุมาคงไว้ ไม่อย่างนั้นเปิดซ้ำแล้วได้ผลคนละตัว
   var bare = function (v) { return v.replace(/(\d),(?=\d{3})/g, '$1'); };
-  var query = function () { var q = Object.keys(fields).filter(function (k) { return auto[k] != null ? bare(raw(k)) !== bare(auto[k]) : fromUrl[k] != null || raw(k) !== defaults[k]; }).map(function (k) { return k + '=' + encodeURIComponent(bare(raw(k))).replace(/%2C/g, ',').replace(/%3A/g, ':'); }); return q.length ? '?' + q.join('&') : ''; };
+  var query = function () { var q = Object.keys(fields).filter(function (k) { return auto[k] != null ? bare(raw(k)) !== bare(auto[k]) : fromUrl[k] != null || raw(k) !== defaults[k]; }).map(function (k) { return k + '=' + encodeURIComponent(bare(raw(k))).replace(/%2C/g, ',').replace(/%3A/g, ':'); }); return q.join('&'); };
   var auto = {}; // ช่องที่ระบบเติมให้ตามหุ้น ไม่ต้องอยู่ในลิงก์
 
   // ── รายชื่อหุ้น + ช่องเลือก ──────────────────────────────────────────
@@ -791,13 +794,13 @@
   var slide = function () { all('[data-r]').forEach(function (r) { var v = Number(raw(r.dataset.r).replace(/,/g, '')); if (isFinite(v)) { r.value = v; r.style.setProperty('--p', Math.max(0, Math.min(100, (v - r.min) / (r.max - r.min) * 100)) + '%'); } }); };
   var quick = function () { all('[data-quick]').forEach(function (b) { var k = b.closest('[data-for]').dataset.for, xs = picks[k].get(); b.hidden = xs.length >= +b.closest('[data-for]').dataset.max || xs.some(function (x) { return x.id === b.dataset.quick; }); }); };
   var peek = function () { if (!bar) return; var b = head.querySelector('p:first-child b:last-of-type'); bar.firstElementChild.textContent = b ? b.textContent : head.querySelector('.terr') ? 'ตรวจตัวเลขที่ใส่' : 'ผลลัพธ์'; };
-  var preset = function (q) { filled = null; bankOn = null; hNote = ''; fromUrl = {}; auto = {}; Object.keys(defaults).forEach(function (k) { setRaw(k, defaults[k]); }); new URLSearchParams(q).forEach(function (v, k) { if (fields[k]) { fromUrl[k] = v; setRaw(k, v); fields[k].forEach(pretty); } }); Object.keys(picks).forEach(function (k) { picks[k].draw(); }); weights(); run(); };
+  var preset = function (q) { filled = null; bankOn = null; hNote = ''; auto = {}; last = null; clearTimeout(timer); Object.keys(defaults).forEach(function (k) { setRaw(k, defaults[k]); }); readState(q); Object.keys(picks).forEach(function (k) { picks[k].draw(); }); weights(); run(); };
   function run() {
     var me = ++seq; slide(); quick(); if ($('custom')) $('custom').hidden = raw('p') !== 'x'; all('[data-cur]').forEach(function (i) { i.textContent = raw('cur') === 'USD' ? '$' : '฿'; });
-    if (!fromHome) history.replaceState(null, '', location.pathname + query()); out.classList.add('busy'); charts = charts.filter(function (c) { return c.el.isConnected; });
+    showUrl(query()); out.classList.add('busy'); charts = charts.filter(function (c) { return c.el.isConnected; });
     var fail = function (e) { if (me !== seq) return; out.classList.remove('busy'); all('.tcard', out).forEach(function (c) { c.hidden = true; }); say('<p class="terr">' + esc(e && e.message && !/undefined|function|JSON|fetch/i.test(e.message) ? (e.message === 'busy' ? 'เรียกข้อมูลถี่เกินไป รอหนึ่งนาทีแล้วลองใหม่' : e.message === 'down' || e.message === 'none' ? 'ดึงข้อมูลไม่ได้ในตอนนี้ ลองใหม่อีกครั้งในอีกสักครู่' : e.message) : 'คำนวณไม่สำเร็จ ลองเปลี่ยนตัวเลขหรือโหลดหน้าใหม่') + '</p>'); peek(); if (window.console) console.warn(e); };
     // ผลที่ช้ากว่าการแก้ครั้งใหม่ต้องไม่ทับ: load() รอเน็ตอยู่ → ตรวจ seq ก่อนวาด
-    var real = load; try { load = function (a, b) { return real(a, b).then(function (x) { if (me !== seq) return new Promise(function () {}); return x; }); }; var p = T[tool](); load = real; Promise.resolve(p).then(function () { if (me === seq) { out.classList.remove('busy'); last = null; slide(); peek(); if (!fromHome) history.replaceState(null, '', location.pathname + query()); } }, fail); } catch (e) { load = real; fail(e); }
+    var real = load; try { load = function (a, b) { return real(a, b).then(function (x) { if (me !== seq) return new Promise(function () {}); return x; }); }; var p = T[tool](); load = real; Promise.resolve(p).then(function () { if (me === seq) { out.classList.remove('busy'); last = null; slide(); peek(); showUrl(query()); } }, fail); } catch (e) { load = real; fail(e); }
   }
   function changed(k) { last = k; clearTimeout(timer); timer = setTimeout(run, 220); }
   all('.tpick').forEach(picker); weights();
@@ -811,11 +814,12 @@
   root.addEventListener('change', function (e) { if (e.target.dataset.k && (e.target.type === 'radio' || e.target.tagName === 'SELECT')) changed(e.target.dataset.k); if (e.target.type === 'text') pretty(e.target); });
   if (bar && window.IntersectionObserver) new IntersectionObserver(function (es) { bar.classList.toggle('on', !es[0].isIntersecting && head.getBoundingClientRect().top > 0); }).observe(head);
   form.addEventListener('submit', function (e) { e.preventDefault(); });
+  // ★ แผนเก็บท้ายลิงก์เป็น ?… รูปแบบเดิมต่อไป (my-plus.js ตรวจรูปนี้ และเครื่องที่ยังเป็นรุ่นเก่าซิงก์ด้วยได้) หน้าหุ้นของฉันเปลี่ยนเป็น # ตอนสร้างลิงก์
   // เก็บแผนนี้: โหลดตัวเก็บเมื่อกดครั้งแรกเท่านั้น (GM + GMPlus)
   var kit = null, keep = function (b) {
     var flash = function (t) { b.textContent = t; setTimeout(function () { b.textContent = 'เก็บแผนนี้'; }, 2500); }, open = function () {
       kit = kit || window.GMPlus(window.GM); var p = head.querySelector('p:first-child:not(.terr)'), r = p && !out.classList.contains('busy') ? p.innerText.replace(/\s+/g, ' ').trim() : '';
-      kit.plan({ t: tool, n: b.dataset.n, q: query(), r: r }, function () { flash('เก็บแล้ว'); $('plans').hidden = false; window.GM.sync(); });
+      kit.plan({ t: tool, n: b.dataset.n, q: query().replace(/^(?=.)/, '?'), r: r }, function () { flash('เก็บแล้ว'); $('plans').hidden = false; window.GM.sync(); });
     };
     if (window.GMPlus && window.GM) return open(); b.disabled = true; var s = document.createElement('script'); s.src = b.dataset.src;
     s.onload = function () { b.disabled = false; open(); }; s.onerror = function () { b.disabled = false; s.remove(); flash('โหลดไม่ได้ ลองอีกครั้ง'); }; document.head.appendChild(s);
@@ -829,8 +833,10 @@
     else if (b.dataset.quick) { var qk = b.closest('[data-for]').dataset.for, cur = picks[qk].get(), one = +b.closest('[data-for]').dataset.max === 1; cur = one ? [] : cur; cur.push({ id: b.dataset.quick, n: $('weights') ? (tool === 'portfolio' ? 10 : 100) : null }); picks[qk].set(cur); changed(qk); }
     else if (b.dataset.bk) { setRaw('bk', b.dataset.bk); changed('bk'); }
     else if (b.id === 'tgo') { var away = head.getBoundingClientRect().top > innerHeight * 0.6; (away ? head : form).scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    else if (b.id === 'share') { var u = location.origin + location.pathname + query(), done = function (t) { b.textContent = t; setTimeout(function () { b.textContent = 'คัดลอกลิงก์ผลนี้'; }, 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { done('คัดลอกแล้ว'); }, function () { window.prompt('คัดลอกลิงก์นี้', u); }); else window.prompt('คัดลอกลิงก์นี้', u); }
+    else if (b.id === 'share') { var sq = query(), u = location.origin + location.pathname + (sq ? '#' + sq : ''), done = function (t) { b.textContent = t; setTimeout(function () { b.textContent = 'คัดลอกลิงก์ผลนี้'; }, 1800); }; if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { done('คัดลอกแล้ว'); }, function () { window.prompt('คัดลอกลิงก์นี้', u); }); else window.prompt('คัดลอกลิงก์นี้', u); }
   });
   var here = document.querySelector('.tnav [aria-current]'); if (here) here.parentNode.scrollLeft = here.offsetLeft - here.parentNode.offsetLeft - 16;
+  // วางลิงก์ของเครื่องมือเดิมทับในแท็บเดียวกัน: เบราว์เซอร์ไม่โหลดหน้าใหม่ให้
+  window.addEventListener('hashchange', function () { if (inHash()) preset(inHash()); });
   run(); freshRates();
 })();
