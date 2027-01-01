@@ -60,6 +60,10 @@ module.exports = async ({ ok, eq, mem, L }) => {
     // ล้มหลังส่งสำเร็จ แล้วเริ่มรอบใหม่
     const put = s2.put; let sentOnce = 0; s2.put = async (k, v) => { if (sentOnce && k === 'push') { sentOnce = 0; throw new Error('crash'); } return put(k, v); }; await Q.put({ e: E(1), p, a }, [['PTT', 37, 0]]); const o3 = { fetch: async (x) => { got.push(x); sentOnce = 1; return { status: 201 }; } };
     await Q.alarm(data({ PTT: 36 }), jwk, o3).catch(() => {}); u += 36e5; await Q.alarm(data({ PTT: 36 }), jwk, o2); ok(got.length === 4, 'ล้มหลังส่งแล้ว เริ่มใหม่ไม่ส่งซ้ำ'); }
+  // แก้ราคาที่รอฝั่งเดียว: ฝั่งที่เตือนไปแล้วและไม่ได้แก้ต้องไม่เตือนซ้ำ
+  { const s3 = store(), Q = new W.PushStore(s3, () => t), got = [], o3 = { fetch: async (x) => { got.push(x); return { status: 201 }; } }, dev = { e: E(1), p, a }, run = (v) => Q.alarm(data({ PTT: v }), jwk, o3);
+    await Q.put(dev, [['PTT', 30, 40]]); await run(29); await Q.put(dev, [['PTT', 30, 45]]); await run(29); ok(got.length === 1, 'แก้ฝั่งขึ้น ฝั่งลงไม่เตือนซ้ำ'); await run(45); await Q.put(dev, [['PTT', 20, 45]]); await run(46); ok(got.length === 2, 'แก้ฝั่งลง ฝั่งขึ้นไม่เตือนซ้ำ');
+    await Q.put(dev, [['PTT', 20, 45.5]]); await run(46); ok(got.length === 3, 'แก้ฝั่งที่ถึงแล้ว = เตือนตามราคาใหม่'); }
   // ทดสอบส่ง
   eq([await S.test(E(1), jwk, opt), (await api('POST', { e: E(9) })).status], ['ok', 404], 'ลองส่ง'); for (let i = 0; i < 4; i++) await S.test(E(1), jwk, opt); ok((await api('POST', { e: E(1) })).status === 429, 'ลองส่งจำกัดต่อวัน');
   // หลายเครื่อง: แบ่งรอบ ครบทุกเครื่อง เครื่องที่เลิกรับถูกลบ

@@ -90,12 +90,12 @@ export class PushStore {
   _q(f) { const r = this.line.then(f); this.line = r.catch(() => {}); return r; }
   async _meta() { return (await this.st.get('push')) || { n: 0, day: 0, add: 0, cur: '' }; }
   async _drop(m, id) { if (await this.st.get('d:' + id)) { await this.st.delete('d:' + id); m.n = Math.max(0, m.n - 1); } }
-  // ตั้งรายการของเครื่องนี้ทั้งชุด · ราคาเป้าเดิม = จำว่าเตือนไปแล้ว · คืน 'ok' | 'full'
+  // ตั้งรายการของเครื่องนี้ทั้งชุด · ฝั่งที่เตือนไปแล้วและราคาไม่ได้แก้ = จำไว้ ไม่เตือนซ้ำ · คืน 'ok' | 'full'
   put(d, w) { return this._q(async () => {
     const id = await devId(d.e), old = await this.st.get('d:' + id), m = await this._meta(), today = Math.floor(this.now() / DAY);
     if (!old) { if (m.day !== today) { m.day = today; m.add = 0; } if (m.n >= MAX_DEV || m.add >= MAX_DEV_DAY) return 'full'; m.n++; m.add++; }
     const keep = old ? old.w : {}, nw = {};
-    for (const [s, lo, hi] of w) { const o = keep[s]; nw[s] = o && o[0] === lo && o[1] === hi ? o : [lo, hi, 0, o ? o[3] : 0]; }
+    for (const [s, lo, hi] of w) { const o = keep[s]; nw[s] = [lo, hi, o && (o[2] === 1 ? o[0] === lo : o[2] === 2 && o[1] === hi) ? o[2] : 0, o ? o[3] : 0]; }
     await this.st.put('d:' + id, { e: d.e, p: d.p, a: d.a, w: nw, at: this.now(), ...(old && old.t ? { t: old.t } : {}) });
     const redo = !m.redo && (!old || JSON.stringify(nw) !== JSON.stringify(keep)); if (redo) m.redo = 1;   // ราคาที่รอเปลี่ยน = ชั่วโมงหน้าตรวจ แม้ราคาหุ้นเท่าเดิม
     if (!old || redo) await this.st.put('push', m);
