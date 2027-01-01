@@ -639,6 +639,12 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(/<table class="ptab">[\s\S]*href="\/T2"[\s\S]*<\/table>/.test(rel) && !rel.includes('href="/T3"') && !/class="chips"|\/info\//.test(rel) && (rel.match(/\/tools\/(dca|compare|expect|stockfund)\?s=/g) || []).length === 4, 'injectRelatedStocks: ธีมเดียวกันเข้าตาราง ปิดท้ายด้วยการ์ดเครื่องมือครบ 4 ไม่มีปุ่มอื่น');
   const lt = S.listTable([a, { ...d, quote: { price: 80, fairValue: 99, currency: 'THB' } }]);
   ok(/฿100\.00<\/td><td class="num">20%/.test(lt) && !lt.includes('฿99.00'), 'listTable: มีมูลค่าและ MOS · หุ้นมีดีลไม่แสดงมูลค่า');
+  {
+    const top = S.rankTop({ metric: 'dividendYield', items: rs.slice(0, 4).map((r) => ({ ...r, metrics: { ...r.metrics, dividendYield: 5.5 } })) }), lis = top.match(/<li>/g) || [];
+    ok(lis.length === Math.min(3, rs.length) && !/undefined|NaN|null/.test(top) && /5\.5%/.test(top), 'rankTop: 3 ตัวแรก ค่าตรงกับรายชื่อ ไม่มีค่าว่าง', top.slice(0, 300));
+    const tc = S.themeCards([{ href: '/tag/x', label: 'A&B', desc: 'd', items: [mk('T1', 'T1', { market: 'TH', mos: 25 }), mk('T2', 'T2', { market: 'TH', mos: 5 }), mk('T3', 'T3', { market: 'TH', mos: -5 })] }]);
+    ok(/A&amp;B/.test(tc) && /3 ตัว/.test(tc) && /ต่ำกว่ามูลค่า 2 จาก 3 ตัว/.test(tc), 'themeCards: จำนวนหุ้นและยอดต่ำกว่ามูลค่าถูก', tc);
+  }
   const big = [...Array(40)].flatMap((_, i) => ['TH', 'US'].map((m) => mk(m + i, m + i, { market: m, mos: i - 20, dividendYield: i / 4, pe: i + 1, roe: i + 1 })));
   const sm = S.tagSummaryHtml(big);
   ok([[/ต่ำกว่าไม่ถึง 20% <b>38 ตัว/], [/สูงกว่าไม่ถึง 20% <b>40 ตัว/], [/สูงกว่า 20% ขึ้นไป <b>2 ตัว/]].every(([re]) => re.test(sm)) && !/20% ขึ้นไป <b>0/.test(sm) && !/tsb/.test(S.tagSummaryHtml(rs.slice(0, 2))), 'tagSummaryHtml: ช่วง MOS ครบทุกตัว ช่วงว่างไม่แสดง');

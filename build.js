@@ -1889,9 +1889,10 @@ for (const g of GROUP_PAGES) {
     desc: `${g.desc} รวม ${g.syms.length} รายงาน เทียบ P/E ปันผล และ MOS แยกตามธีมธุรกิจ`,
     lead: `${esc(g.desc)} · <b>${g.syms.length}</b>&nbsp;รายงาน`,
     body: `    ${SP.tagSummaryHtml(g.syms.map((s) => bySymbol.get(s)))}
-    <section class="gsec"><h2>ธีมในหมวดนี้</h2>\n${themeList(g.themes)}</section>
-${byTheme.map(({ s, items }) => `    <section class="gsec"><h2><a href="/tag/${s}">${esc(TAG_VOCAB.bySlug.get(s).label)}</a> <small>${items.length} ตัว</small></h2>
-    ${SP.listTable(items.map((x) => bySymbol.get(x)))}</section>`).join('\n')}${SP.SORT_JS}`,
+    <section class="gsec"><h2>ธีมในหมวดนี้</h2>\n    ${SP.themeCards(g.themes.map((s) => ({ href: `/tag/${s}`, label: TAG_VOCAB.bySlug.get(s).label, desc: TAG_VOCAB.bySlug.get(s).desc, items: liveMembersOf(s).map((x) => bySymbol.get(x)) })).sort((a, b) => b.items.length - a.items.length || (a.href < b.href ? -1 : 1)))}</section>
+    <section class="gsec"><h2>หุ้นทุกตัวในหมวดนี้</h2><p>แยกตามธีมหลัก กดชื่อธีมเพื่อเปิดหรือปิดตาราง</p></section>
+${byTheme.map(({ s, items }, i) => `    <details class="gsec gfold"${i ? '' : ' open'}><summary><h2>${esc(TAG_VOCAB.bySlug.get(s).label)} <small>${items.length} ตัว</small></h2></summary>
+    <p><a href="/tag/${s}">ดูภาพรวมธีมนี้</a></p>${SP.listTable(items.map((x) => bySymbol.get(x)))}</details>`).join('\n')}${SP.SORT_JS}`,
   });
 }
 const learnOf = (p) => LEARN_PAGES.find((l) => p.slug.endsWith('-' + l.rank));
@@ -1902,7 +1903,7 @@ const learnNav = (self) => `<h2>อ่านต่อ</h2>\n${IC.linkCards([
 ])}`;
 for (const p of RANK_PAGES) writePage({
   ...p, h1: p.title, desc: `${p.title} ${p.lead} พร้อม P/E และมูลค่าเหมาะสม อัปเดตตามราคาปิดล่าสุดในรายงาน`,
-  lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rnote"><b>อ่านก่อนใช้:</b> ${esc(p.note)}${learnOf(p) ? ` อ่านเพิ่ม: <a href="${learnOf(p).href}">${esc(learnOf(p).label)}</a>` : p.read ? ` อ่านเพิ่ม: <a href="${p.read.href}">${esc(p.read.label)}</a>` : ''}</p>\n    ${SP.tagSummaryHtml(p.items, 'ภาพรวมรายชื่อนี้')}\n${SP.rankTable(p)}`,
+  lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rwarn"><b>อ่านก่อนใช้</b><br> ${esc(p.note)}${learnOf(p) ? ` อ่านเพิ่ม: <a href="${learnOf(p).href}">${esc(learnOf(p).label)}</a>` : p.read ? ` อ่านเพิ่ม: <a href="${p.read.href}">${esc(p.read.label)}</a>` : ''}</p>\n    ${SP.rankTop(p)}\n    ${SP.tagSummaryHtml(p.items, 'ภาพรวมรายชื่อนี้')}\n${SP.rankTable(p)}`,
 });
 for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: 'WebPage', parents: [{ label: 'วิธีประเมินมูลค่า', href: '/info/method' }], style: p.style + IC.CSS, body: `    <article class="doc kdoc">\n${IC.render(p.slug, `${p.body}\n${learnNav(p)}\n<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>`)}\n    </article>` });
 for (const p of INFO_PAGES) {

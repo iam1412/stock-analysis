@@ -156,6 +156,14 @@ function tagSummaryHtml(rs, head = 'ภาพรวมกลุ่ม') {
   return `<section class="tsum" aria-label="${head}"><h2>${head}</h2><dl>${tiles.join('')}</dl>${bar}${top}</section>`;
 }
 
+// การ์ดธีมในหน้าหมวด: จำนวนหุ้น คำอธิบาย และแถบราคาเทียบมูลค่า · xs = [{ href, label, desc, items }]
+function themeCards(xs) {
+  return `<ul class="tcards">${xs.map((t) => {
+    const mos = t.items.filter((r) => !r.deal).map((r) => num((r.metrics || {}).mos)).filter((v) => v != null), bands = MOS_BANDS.map(([, c, ok]) => [c, mos.filter(ok).length]).filter((b) => b[1]), under = mos.filter((v) => v > 0).length;
+    return `<li><a href="${t.href}"><span class="tch"><b>${esc(t.label)}</b><i>${t.items.length} ตัว</i></span><span class="tcd">${esc(t.desc)}</span>${mos.length >= 3 ? `<span class="tcm"><span class="tsb" aria-hidden="true">${bands.map(([c, n]) => `<i class="${c}" style="flex:${n}"></i>`).join('')}</span>ต่ำกว่ามูลค่า ${under} จาก ${mos.length} ตัว</span>` : ''}</a></li>`;
+  }).join('')}</ul>`;
+}
+
 // ── ท้ายรายงาน: เทียบกับหุ้นธีมเดียวกัน (การ์ดสรุปบนสุดอยู่ใน report-qa.js) ─────────────────────
 // ตัวเลขทุกตัวมาจากข้อมูลชุดเดียวกับรายงานและการ์ด (metrics/quote) ไม่มีเลขที่พิมพ์เอง ⇒ ราคาอัปเดตเมื่อไรก็ขยับตาม
 const peerVal = (x, k) => { const v = num((x.metrics || {})[k]); return v == null && k === 'roe' ? num(x.roeFin) : k === 'pe' && v <= 0 ? null : v; };
@@ -251,6 +259,16 @@ function rankTable(p) {
         (g ? cell(num(r.growth), pct) : '') + cell(num(m.dividendYield), pct) + cell(num(m.mos), pct) + cell(num(m.pe), r2) + cell(rankVal(r, 'roe'), pct) +
         cell(num(q.price), (v) => esc(money(v, q.currency))) + cell(num(q.fairValue), (v) => esc(money(v, q.currency))) + '</tr>';
     }).join('\n') + '\n</tbody></table></div>';
+}
+
+// 3 ตัวแรกของรายชื่อเป็นการ์ดตัวเลขใหญ่ · ค่าชุดเดียวกับตารางด้านล่าง
+const RANK_LABEL = { dividendYield: ['อัตราปันผล', pct], mos: ['ส่วนเผื่อ (MOS)', pct], pe: ['P/E', (v) => r2(v) + ' เท่า'], roe: ['ROE', pct], growth: ['รายได้โตต่อปี', pct] };
+function rankTop(p) {
+  const [label, f] = RANK_LABEL[p.metric], rest = ['mos', 'pe', 'dividendYield'].filter((k) => k !== p.metric).slice(0, 2), SUB = { mos: 'MOS', pe: 'P/E', dividendYield: 'ปันผล' };
+  return `<ol class="rtop" aria-label="3 ตัวแรกของรายชื่อ">${p.items.slice(0, 3).map((r, i) => {
+    const q = r.quote || {}, sub = [['ราคา', num(q.price) == null ? '—' : esc(money(q.price, q.currency))], ...rest.map((k) => { const v = num(r.metrics[k]); return [SUB[k], v == null || (k === 'pe' && v <= 0) ? '—' : k === 'pe' ? r2(v) : pct(v)]; })];
+    return `<li><a href="${symHref(r.symbol)}"><span class="rth"><i>${i + 1}</i><span><b>${esc(r.symbol)}</b>${esc(shortName(r.name, r.symbol))}</span></span><span class="rtv"><b>${f(rankVal(r, p.metric))}</b>${label}</span><span class="rts">${sub.map(([l, v]) => `<span>${l}<b>${v}</b></span>`).join('')}</span></a></li>`;
+  }).join('')}</ol>`;
 }
 
 // ตารางรายชื่อหุ้น (หน้า /all/<ตลาด> และหน้าหมวด) · หุ้นมีดีลค้างไม่แสดงมูลค่า/MOS เหมือนในรายงาน
@@ -658,6 +676,22 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   .tlist{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:22px}
   .tlist a{display:block;height:100%;background:var(--card);border-radius:16px;padding:14px 18px;box-shadow:var(--shadow);color:var(--ink-2);text-decoration:none;font-size:13.5px;line-height:1.55}
   .tlist b{display:block;color:var(--ink);font-size:15px}
+  .tcards,.rtop{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px;margin:12px 0 0;padding:0}
+  .tcards a{display:flex;flex-direction:column;gap:6px;height:100%;box-sizing:border-box;padding:16px 18px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);color:var(--ink-2);font-size:14px;line-height:1.55;text-decoration:none}
+  .tch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.tch b{color:var(--ink);font-size:16px;line-height:1.45}.tch>i{flex:none;padding:2px 11px;border-radius:99px;background:#e6effc;color:#1557b0;font-style:normal;font-size:14px;font-weight:700}
+  .tcards a:hover b,.rtop a:hover .rth b{color:#1557b0}.tcards a:focus-visible,.rtop a:focus-visible,.gfold>summary:focus-visible{outline:2px solid #1557b0;outline-offset:2px}
+  .tcm{margin-top:auto;padding-top:6px;font-size:13.5px}.tcm .tsb{display:flex;gap:2px;height:8px;margin:0 0 6px;border-radius:4px;overflow:hidden}.tcm .tsb i{min-width:3px}.tcm .g2{background:#137333}.tcm .g1{background:#7fbf94}.tcm .o1{background:#e8b06a}.tcm .o2{background:#b85c00}
+  .rtop{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+  .rtop a{display:block;height:100%;box-sizing:border-box;padding:18px 20px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);color:var(--ink-2);font-size:14px;line-height:1.5;text-decoration:none}
+  .rth{display:flex;align-items:center;gap:12px}.rth>i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1557b0;color:#fff;font-style:normal;font-size:16px;font-weight:700}.rth>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rth b{display:block;font-size:18px;line-height:1.3;color:var(--ink)}
+  .rtv{display:block;margin:12px 0;padding:12px 16px;border-radius:14px;background:#eaf2fd}.rtv b{display:block;font-size:30px;line-height:1.2;color:#1557b0;font-variant-numeric:tabular-nums}
+  .rts{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.rts b{display:block;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .rwarn{position:relative;margin-top:18px;padding:14px 20px 14px 54px;border-radius:16px;background:#fff5e3;box-shadow:inset 0 0 0 1.5px #f0d9ae;font-size:15px;line-height:1.7;color:var(--ink-2)}.rwarn b{color:#7d4400}.rwarn a{color:#1557b0}
+  .rwarn::before{content:"!";position:absolute;left:19px;top:16px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#a35a00;color:#fff;font-size:14px;font-weight:700;line-height:1}
+  .gfold{margin-top:14px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}.gfold>summary{display:flex;align-items:center;min-height:60px;box-sizing:border-box;padding:12px 20px;cursor:pointer;list-style:none}.gfold>summary::-webkit-details-marker{display:none}
+  .gfold>summary::after{content:"";flex:none;width:8px;height:8px;margin:-5px 4px 0 auto;border:solid #1557b0;border-width:0 2px 2px 0;transform:rotate(45deg)}.gfold[open]>summary::after{transform:rotate(-135deg);margin-top:5px}.gfold h2{margin:0}.gfold>summary:hover h2{color:#1557b0}
+  .gfold .rwrap{margin-top:4px;box-shadow:none}.gsec.gfold>p{margin:0 20px 6px}.gfold>p a{color:#1557b0}
+  @media(max-width:760px){.rtop{grid-template-columns:1fr}.rtop a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:center;padding:14px 16px}.rtv{margin:0;padding:8px 14px;text-align:right;font-size:13px}.rtv b{font-size:21px}.rts{grid-column:1/-1}}
   .gsec{margin-top:30px}
   .gsec h2{font-size:19px;line-height:1.4;color:var(--ink);margin:0 4px}
   .gsec h2 a{color:inherit;text-decoration:none}
@@ -730,4 +764,4 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   @media(max-width:480px){.doc{padding:6px 20px 20px}}
 `;
 
-module.exports = { pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, rankPages, rankTable, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };
+module.exports = { pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, rankPages, rankTable, rankTop, themeCards, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };

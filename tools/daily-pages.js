@@ -63,7 +63,8 @@ const COL = {
   px: ['ราคา', (x) => M(x.px, x.cur)], old: ['ราคาก่อนหน้า', (x) => M(x.old, x.cur), 'ก่อนหน้า'], chg: ['เปลี่ยน', (x) => (x.chg == null ? '—' : `<span class="${tone(x.chg)}">${pct(x.chg)}</span>`)],
   fv: ['มูลค่าเหมาะสม', (x) => M(x.fv, x.cur), 'มูลค่า'], mos: ['MOS', (x) => (x.mos == null ? '—' : `<span class="${tone(x.mos)}">${pct(x.mos, 1)}</span>`)], upd: ['อัปเดต', (x) => thDate(x.updated.slice(0, 10))],
 };
-const sec = (id, h, p, body, n) => `    <section class="gsec msec" id="${id}"><h2>${h}${n ? ` <small>${n}</small>` : ''}</h2>${p ? `<p>${p}</p>` : ''}\n    ${body}</section>`;
+const SEC_ICON = { below: ['rank', 'undervalued'], above: ['site', 'step-compare'], up: ['rank', 'revenue-growth'], down: ['know', 'price-risk'], fresh: ['know', 'statements'], earn: ['site', 'method-future'] };
+const sec = (id, h, p, body, n) => `    <section class="gsec msec" id="${id}"><h2 class="hi"><span class="aic">${ART.icon(...SEC_ICON[id], 36)}</span>${h}${n ? ` <small>${n}</small>` : ''}</h2>${p ? `<p>${p}</p>` : ''}\n    ${body}</section>`;
 
 function todayPage(reports, ctx) {
   const xs = rows(reports, ctx), g = digest(xs, ctx.today), has = g.count.TH + g.count.US > 0;
@@ -75,7 +76,7 @@ function todayPage(reports, ctx) {
     ...TODAY, ...ART.headIcon('site', 'today'), style: CSS, h1: TODAY.label, title: 'หุ้นวันนี้มีอะไรเปลี่ยน ตัวไหนลงมาต่ำกว่ามูลค่า',
     desc: 'สรุปรายวันจากราคาปิดล่าสุด หุ้นที่ราคาเพิ่งลงมาต่ำกว่ามูลค่าเหมาะสม หุ้นที่ขึ้นลงแรง รายงานที่เพิ่งอัปเดต และหุ้นที่ใกล้ประกาศงบ',
     lead: when ? `ราคาปิด ${when}` : 'ราคาปิดล่าสุดในรายงาน', digest: g,
-    body: `    <nav class="mtiles" aria-label="ไปที่ส่วน">${tiles.map(([l, n, h]) => `<a href="${h}"><span>${l}</span><b>${n.toLocaleString('en-US')}</b></a>`).join('')}</nav>
+    body: `    <nav class="mtiles" aria-label="ไปที่ส่วน">${tiles.map(([l, n, h]) => `<a href="${h}">${ART.icon(...SEC_ICON[h.slice(1)], 52)}<span>${l}</span><b>${n.toLocaleString('en-US')}</b></a>`).join('')}</nav>
     <div class="mfil" role="group" aria-label="กรองรายการ"><button type="button" data-f="all" aria-pressed="true">ทั้งหมด</button><button type="button" data-f="TH" aria-pressed="false">หุ้นไทย</button><button type="button" data-f="US" aria-pressed="false">หุ้นสหรัฐ</button><button type="button" data-f="my" aria-pressed="false">★ หุ้นของฉัน</button><a href="${MY.href}">เปิดหุ้นของฉัน</a></div>
 ${has ? [
     sec('below', 'เพิ่งลงมาต่ำกว่ามูลค่า', 'ราคาปิดก่อนหน้ายังสูงกว่ามูลค่าเหมาะสมในรายงาน แต่ราคาปิดล่าสุดต่ำกว่าหรือเท่ากันแล้ว', table(g.below, ['px', 'old', 'fv', 'mos']), g.below.length + ' ตัว'),
@@ -148,7 +149,11 @@ const TODAY_JS = `(function(){var f='all',bs=[].slice.call(document.querySelecto
 [].forEach.call(document.querySelectorAll('.mday'),function(d){if(d.getAttribute('data-d')<t)d.remove()});
 function draw(){var my=GM.get().s;[].forEach.call(document.querySelectorAll('.msec [data-s]'),function(r){var s=r.getAttribute('data-s'),mine=my.indexOf(s)>=0;r.hidden=!(f==='all'||(f==='my'?mine:r.getAttribute('data-m')===f));if(r.tagName==='A')r.className=mine?'mine':''});
 [].forEach.call(document.querySelectorAll('.mday'),function(d){var c=d.querySelectorAll('a:not([hidden])').length;d.hidden=!c;d.querySelector('summary span').textContent=c+' ตัว'});
-[].forEach.call(document.querySelectorAll('.msec'),function(s){var any=s.querySelector('[data-s]:not([hidden])'),e=s.querySelector('.mempty'),has=s.querySelector('[data-s]');if(!has)return;if(!e){e=document.createElement('p');e.className='mnone mempty';e.textContent='ไม่มีหุ้นในตัวกรองนี้';s.appendChild(e)}e.hidden=!!any;var w=s.querySelector('.mtw');if(w)w.hidden=!any})}
+[].forEach.call(document.querySelectorAll('.msec'),function(s){var any=s.querySelector('[data-s]:not([hidden])'),e=s.querySelector('.mempty'),has=s.querySelector('[data-s]');if(!has)return;if(!e){e=document.createElement('p');e.className='mnone mempty';e.textContent='ไม่มีหุ้นในตัวกรองนี้';s.appendChild(e)}e.hidden=!!any;var w=s.querySelector('.mtw');if(w)w.hidden=!any});cut()}
+function cut(){[].forEach.call(document.querySelectorAll('.msec .mtw'),function(w){var c={},lim=f==='all'?4:8,all=w.getAttribute('data-all'),vis=0,rs=[].slice.call(w.querySelectorAll('tr[data-s]')),b=w.nextElementSibling;
+rs.forEach(function(r){var m=f==='all'?r.getAttribute('data-m'):'x';if(r.hidden){r.classList.remove('mcut');return}vis++;c[m]=(c[m]||0)+1;r.classList.toggle('mcut',!all&&c[m]>lim)});
+var left=w.querySelectorAll('tr.mcut').length;if(!b||!b.classList.contains('mmore')){b=document.createElement('button');b.type='button';b.className='mbtn mmore';w.parentNode.insertBefore(b,w.nextSibling);b.addEventListener('click',function(){var o=w.getAttribute('data-all');if(o)w.removeAttribute('data-all');else w.setAttribute('data-all','1');cut()})}
+b.hidden=!left&&!(all&&vis>lim);b.setAttribute('aria-expanded',!!all);b.textContent=all?'ย่อรายการ':'ดูทั้งหมด '+vis+' ตัว'})}
 bs.forEach(function(b){b.addEventListener('click',function(){f=b.getAttribute('data-f');bs.forEach(function(x){x.setAttribute('aria-pressed',x===b)});draw();say(f==='my'&&!GM.get().s.length?'ยังไม่มีหุ้นของฉัน กดดาวท้ายแถวเพื่อเก็บ':'')})});
 document.addEventListener('my',draw);draw();GM.sync(function(s){if(s==='ok')document.dispatchEvent(new Event('my'))})})();`;
 
@@ -205,6 +210,7 @@ const CSS = `
   .mtiles>*{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:16px 20px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);color:var(--ink-2);font-size:14px;line-height:1.5;text-decoration:none}
   .mtiles b,.mtiles dd{font-size:28px;line-height:1.2;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
   .mtiles a:hover{box-shadow:var(--shadow-lg)}
+  .mtiles>a{position:relative;padding-right:78px}.mtiles img{position:absolute;right:16px;top:50%;transform:translateY(-50%);mix-blend-mode:multiply}.mmore{margin:12px 0 0}.mmore[hidden],.mtab tr.mcut{display:none}
   .mfil{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;font-size:14px}
   .mfil button,.mbtn{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink-2);cursor:pointer}
   .mfil button[aria-pressed=true],.mbtn.main{background:#1557b0;color:#fff;box-shadow:none}
