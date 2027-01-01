@@ -1866,7 +1866,7 @@ for (const [name, rows] of FUND_PAGES.data) fs.writeFileSync(path.join(OUT, 'dat
 if (reports.length) {
   const p = dailyPage;
   writePage(p); writePage(DP.myPage());
-  fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last)));
+  fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last, (s) => (categoryOfSym(s) || {}).label)));
 }
 // รายการธีม — ในหน้าหมวดและหน้าธีมทั้งหมด · เรียงจากกลุ่มใหญ่ไปเล็ก
 const themeList = (slugs) => `    <ul class="tlist">\n${slugs.slice().sort((a, b) => (liveMembersOf(b).length - liveMembersOf(a).length) || (a < b ? -1 : 1))

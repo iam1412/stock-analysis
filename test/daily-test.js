@@ -116,6 +116,15 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
     // ไฟล์สำรอง: กู้ได้ ไม่ทับของใหม่ ตัวที่ล้างไปแล้วกลับมา
     const bk = a.P.backup(); ok(!/code/.test(bk), 'ไฟล์สำรองไม่มีรหัส'); eq(z.P.restore(bk), { st: 'ok', n: 1, x: 1 }, 'กู้เครื่องใหม่'); a.P.set('PTT', null); ok(a.P.restore(bk).x === 1 && a.P.get('PTT').lo === 30, 'ล้างแล้วกู้กลับ'); z.P.set('PTT', { lo: 11 }); ok(z.P.restore(bk).x === 0 && z.P.get('PTT').lo === 11, 'ของใหม่กว่าไม่ถูกทับ');
     eq([z.P.restore('{').st, z.P.restore('{"s":["A"]}').st, z.P.restore(JSON.stringify({ app: 'gaohoon', s: ['<b>', '__proto__'], i: { '<b>': { n: 'x' }, A: 5 } }))], ['badfile', 'badfile', { st: 'ok', n: 0, x: 0 }], 'ไฟล์ผิดรูป');
+    // พอร์ต: รวมข้ามสกุลเมื่อรู้ค่าเงินเท่านั้น
+    { const w = device(1), g = { c: ['พลังงาน', 'ชิป'], g: { PTT: 0, NVDA: 1 } }, by = { PTT: ['PTT', '', 'TH', 40, 0, 1, 1, 1, 5], NVDA: ['NVDA', '', 'US', 100, 0, 1, 1, 1, null], ANT: ['ANT', '', 'US', null] }, near = (p, q) => Math.abs(p - q) < 1e-6;
+      for (const s of ['PTT', 'NVDA', 'ANT', 'KO']) w.GM.set(s, true); eq(w.P.port(by, g, 35).ps.length, 0, 'ยังไม่ใส่จำนวน');
+      w.P.set('PTT', { q: 1000, ac: 32 }); let p = w.P.port(by, g, null); ok(!p.mixed && p.ps[0].cur === 'TH' && p.ps[0].v === 40000 && p.ps[0].pl === 8000 && near(p.ps[0].plp, 25) && near(p.ps[0].div, 2000), 'ตลาดเดียวไม่ต้องใช้ค่าเงิน');
+      w.P.set('NVDA', { q: 2.5 }); w.P.set('ANT', { q: 1, ac: 1 }); p = w.P.port(by, g, 40); const o = p.ps[0];
+      ok(p.ps.length === 1 && o.v === 50000 && o.pl === 8000 && near(o.plp, 25) && o.rows.map((r) => r.s + r.w).join() === 'PTT80,NVDA20' && o.cats[0].s === 'พลังงาน', 'รวมเป็นบาท'); eq([o.nocost, o.nodiv, p.miss], [['NVDA'], ['NVDA'], ['ANT']], 'บอกตัวที่ไม่ได้รวม');
+      eq([w.P.port(by, g, 0).ps.map((x) => x.cur), w.P.port(by, g, null).mixed], [['TH', 'US'], true], 'ไม่รู้ค่าเงินไม่รวม'); w.GM.set('NVDA', false); ok(w.P.port(by, g, 0).ps.length === 1, 'นับเฉพาะหุ้นในรายการ');
+      w.P.set('PTT', { ac: 5 }); ok(!w.P.get('PTT'), 'ต้นทุนอย่างเดียวไม่เก็บ'); eq(w.P.merge({ A: { u: 5, lo: 9 } }, { A: { u: 5, lo: 9, q: 1 } }).A.q, 1, 'เวลาเท่ากันเก็บอันที่ข้อมูลครบกว่า'); eq(w.P.merge({ A: { u: 5, lo: 9, q: 1 } }, { A: { u: 5, lo: 9 } }).A.q, 1, 'สลับข้างได้ผลเดิม');
+      const md = DP.myData([{ s: 'B', n: '', mk: 'US' }, { s: 'A', n: '', mk: 'US' }], {}, (s) => (s === 'A' ? 'ชิป' : null)); eq([md.c, md.g], [['ชิป'], { A: 0 }], 'กลุ่มธุรกิจของหุ้น'); }
     // ตั้งแต่ครั้งก่อน
     const H = 36e5, T = Date.now(), row = (px, fv, mos) => ({ PTT: ['PTT', 'ปตท', 'TH', px, 0, fv, mos] }); a.P.set('PTT', { lo: 30 });
     ok(a.P.since(row(40, 35, -14), T) === null && a.P.since(row(40, 35, -14), T + H) === null, 'ครั้งแรกไม่มีอะไรเทียบ');
