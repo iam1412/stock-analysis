@@ -1029,7 +1029,7 @@ const homeFilters = reports.length ? `<div class="filters" id="hdstats" role="gr
   <button type="button" data-market="all" aria-pressed="true">ทั้งหมด</button>
   <button type="button" data-market="TH" aria-pressed="false">หุ้นไทย</button>
   <button type="button" data-market="US" aria-pressed="false">หุ้นสหรัฐ</button>
-  <select id="kind" aria-label="ประเภทหุ้น"><option value="">ทุกประเภท</option><option value="income">หุ้นจ่ายปันผล</option><option value="value">ราคาต่ำกว่ามูลค่า</option><option value="both">ต่ำกว่ามูลค่าและจ่ายปันผล</option></select>
+  <select id="kind" autocomplete="off" aria-label="ประเภทหุ้น"><option value="">ทุกประเภท</option><option value="income">หุ้นจ่ายปันผล</option><option value="value">ราคาต่ำกว่ามูลค่า</option><option value="both">ต่ำกว่ามูลค่าและจ่ายปันผล</option></select>
   <button type="button" id="resetHome" hidden>ล้างตัวกรอง</button></div>` : '';
 
 // แถบเรียงลำดับ — ค่าเริ่มต้น "ล่าสุด" (อัปเดตล่าสุดก่อน, เรียงฝั่ง server แล้ว);
@@ -1066,7 +1066,7 @@ const matchTagQuerySrc = String(tagLib.matchTagQuery);
 // และอยู่ใน sitemap.xml ทุกหน้า ⇒ การค้นพบ (คน + Google) ไม่ได้พึ่งแถวนี้
 // filterQueryString — ES5 ล้วน ไม่มี closure (เหมือน matchTagQuery) — ฝังลงสคริปต์หน้า index ด้วย String(fn)
 // ให้ recompute() ซิงก์ ?tag=/?market= กลับ URL โดยไม่ทับพารามิเตอร์อื่น/hash ที่มีอยู่แล้ว
-const filterQueryStringSrc = String(tagLib.filterQueryString);
+const filterQueryStringSrc = String(tagLib.filterQueryString) + '\n      ' + String(tagLib.readFilters);
 
 // ---- เติมข้อมูลสดลงการ์ด (ES5 ล้วน — ฝังทั้งหน้าแรกและหน้า /tag/<slug>) ----
 // ★ ต้องเป็นก้อนเดียวใช้ร่วมกัน เหตุผลเดียวกับท้ายเว็บ: การ์ดทั้งสองหน้ามาจาก cardHtml ตัวเดียวกัน
@@ -1191,12 +1191,7 @@ const searchScript = reports.length ? `
       // market = 'all'|'TH'|'US' (ตัวกรองตลาด) · orderMode = updated|likes|views|composite · selected = metric ที่เลือก (multi)
       var page = 1, market = 'all', orderMode = 'updated', selected = [], tag = '';
       // ตัวกรองเริ่มต้นจาก URL — ลิงก์ ?tag=/?market= จากหน้ารายงานและหน้า tag ต้องมาถึงพร้อมกรองแล้ว
-      (function () {
-        var p = new URLSearchParams(location.search);
-        var t = p.get('tag'), old = DATA.r;
-        if (t && /^[a-z0-9-]+$/.test(t)) tag = old.hasOwnProperty(t) ? old[t] : t;  // ลิงก์ ?tag= ของธีมที่เลิกใช้
-        var mk = p.get('market'); if (mk === 'TH' || mk === 'US') market = mk;
-      })();
+      // (ประเภท การเรียง เลขหน้า และคำค้น อ่านใน readUrl() ด้านล่าง เมื่อปุ่มต่าง ๆ พร้อมแล้ว)
 
       var TAG_VOCAB = DATA.v;
       ${matchTagQuerySrc}
@@ -1243,8 +1238,8 @@ const searchScript = reports.length ? `
       }
       tagbar.addEventListener('click', function (e) {
         var pick = e.target.closest('[data-pick]');
-        if (pick) { tag = pick.getAttribute('data-pick'); q.value = ''; page = 1; recompute(); render(); return; }
-        if (e.target.closest('[data-clear]')) { tag = ''; page = 1; recompute(); render(); }
+        if (pick) { tag = pick.getAttribute('data-pick'); q.value = ''; refreshHome(); return; }
+        if (e.target.closest('[data-clear]')) { tag = ''; refreshHome(); }
       });
 
       // ลำดับเดิมจาก server = อัปเดตล่าสุดก่อน (ดัชนีน้อย = ใหม่กว่า) + ค่ายอดเริ่มต้น 0 จนกว่า /api/views จะตอบ
@@ -1291,7 +1286,7 @@ const searchScript = reports.length ? `
         var section = document.getElementById('reports');
         section.focus({ preventScroll:true }); section.scrollIntoView({block:'start'});
       }
-      function refreshHome() { recompute(); page = 1; render(); }
+      function refreshHome() { page = 1; recompute(); render(); saveUrl(); }
       kind.addEventListener('change', refreshHome);
       resetHome.addEventListener('click', function () {
         kind.value = q.value = tag = ''; market = 'all'; syncMarketButtons(); refreshHome();
@@ -1328,13 +1323,34 @@ const searchScript = reports.length ? `
             filtered.sort(function (a, b) { return (a._k - b._k) || (a._k === 1 ? a.s.length - b.s.length : 0) || (a._ord - b._ord); });
           }
         }
-        // ซิงก์ URL เฉพาะตอน query string เปลี่ยนจริง — recompute() ยิงทุกคีย์สโตรก/คลิกตลาด/ล้างแท็ก
-        // แต่คำค้นไม่ได้อยู่ใน URL เลย ⇒ ส่วนใหญ่เขียนสตริงเดิมซ้ำ ๆ · try/catch กัน throttle ของ
-        // History API (WebKit จำกัดจำนวนครั้งต่อโดเมน) ไม่ให้ throw แล้วตัดตอน render()/drawTagBar() ที่ตามมา
-        var newSearch = filterQueryString(location.search, tag, market);
-        if (newSearch !== location.search) {
-          try { history.replaceState(null, '', location.pathname + newSearch + location.hash); } catch (e) {}
-        }
+      }
+      // ที่อยู่หน้าเว็บ = สิ่งที่เห็นอยู่: กด Back จากรายงานหรือส่งลิงก์ให้คนอื่นแล้วได้รายการเดิม
+      // คำค้นอยู่หลัง # จึงไม่ถูกส่งมาที่เซิร์ฟเวอร์ · เขียนเฉพาะเมื่อเปลี่ยนจริง · try/catch เพราะ WebKit จำกัดจำนวนครั้ง
+      var urlTimer = 0;
+      function saveUrl() {
+        clearTimeout(urlTimer); urlTimer = 0;
+        if (incomplete) return;                             // รายชื่อไม่ครบ เลขหน้าที่เห็นไม่ใช่ของจริง
+        var more = { kind: kind.value, sort: selected.length ? selected.join('-') : orderMode === 'updated' ? '' : orderMode, page: page > 1 ? String(page) : '',
+          view: grid.classList.contains('is-table') ? 'table' : page > 1 ? 'tiles' : '' };   // เลขหน้าขึ้นกับจำนวนต่อหน้า จึงต้องบอกแบบการแสดงผลคู่กัน
+        var qv = q.value.trim(), newSearch = filterQueryString(location.search, tag, market, more);
+        var newHash = qv ? '#q=' + encodeURIComponent(qv) : /^#q=/.test(location.hash) ? '' : location.hash;
+        if (newSearch === location.search && newHash === location.hash) return;
+        try { history.replaceState(null, '', location.pathname + newSearch + newHash); } catch (e) {}
+      }
+      function saveUrlSoon() { clearTimeout(urlTimer); urlTimer = setTimeout(saveUrl, 400); }
+      function flushUrl() { if (urlTimer) saveUrl(); }
+      document.addEventListener('click', flushUrl, true);   // กดลิงก์ทันทีหลังพิมพ์
+      window.addEventListener('pagehide', flushUrl);
+      // ที่อยู่ → ตัวกรอง · คืน true เมื่อมีคำค้น (#q= จากช่องค้นหาของหน้าอื่นก็มาทางนี้)
+      function readUrl() {
+        var f = readFilters(location.search, DATA.r), m = /^#q=(.+)$/.exec(location.hash);
+        tag = f.tag; market = f.market; kind.value = f.kind; orderMode = f.order; selected = f.selected; page = f.page;
+        if (f.view) showView(f.view);
+        if (m) { try { q.value = decodeURIComponent(m[1]).slice(0, 60); } catch (e) { m = null; } }
+        else if (!location.hash) q.value = '';
+        syncMarketButtons(); syncSortBtns(); syncThead();
+        recompute(); render();
+        return !!m;
       }
 
       function pages() { return Math.max(1, Math.ceil(filtered.length / pageSize())); }
@@ -1383,16 +1399,10 @@ const searchScript = reports.length ? `
         var b = e.target.closest('[data-go]'); if (!b) return;
         var g = b.getAttribute('data-go'), tp = pages();
         page = g === 'prev' ? Math.max(1, page - 1) : g === 'next' ? Math.min(tp, page + 1) : parseInt(g, 10);
-        render(); goReports();
+        render(); saveUrl(); goReports();
       });
-      q.addEventListener('input', function () { recompute(); page = 1; render(); });
-      // Search sent from the top bar of another page: /#q=<text>
-      function fromHash() {
-        var m = /^#q=(.+)$/.exec(location.hash); if (!m) return;
-        try { q.value = decodeURIComponent(m[1]).slice(0, 60); } catch (e) { return; }
-        recompute(); page = 1; render(); document.getElementById('reports').scrollIntoView({ block: 'start' });
-      }
-      window.addEventListener('hashchange', fromHash);
+      q.addEventListener('input', function () { page = 1; recompute(); render(); saveUrlSoon(); });
+      window.addEventListener('popstate', function () { readUrl(); syncHint(); });
 
       function highlightMetric() {                           // ไฮไลต์ค่า metric ทุกตัวที่เลือก (composite) บนการ์ดที่แสดง
         [].slice.call(document.querySelectorAll('.cmetrics .cm')).forEach(function (s) {
@@ -1415,8 +1425,7 @@ const searchScript = reports.length ? `
           var key = mobileSort.value;
           selected = isMetric(key) ? [key] : [];
           orderMode = selected.length ? 'composite' : key;
-          syncSortBtns(); syncThead();
-          recompute(); page = 1; render();
+          syncSortBtns(); syncThead(); refreshHome();
         });
         sortLabel.appendChild(mobileSort);
         sortbar.prepend(sortLabel);
@@ -1451,8 +1460,7 @@ const searchScript = reports.length ? `
       if (hdstats) hdstats.addEventListener('click', function (e) {
         var b = e.target.closest('button[data-market]'); if (!b) return;
         market = b.getAttribute('data-market');
-        syncMarketButtons();
-        recompute(); page = 1; render();
+        syncMarketButtons(); refreshHome();
       });
       if (sortbar) sortbar.addEventListener('click', function (e) {
         var b = e.target.closest('[data-sort]'); if (!b) return;
@@ -1462,8 +1470,7 @@ const searchScript = reports.length ? `
           if (i === -1) selected.push(k); else selected.splice(i, 1);
           orderMode = selected.length ? 'composite' : 'updated';
         } else { orderMode = k; selected = []; }             // ล่าสุด/ไลก์/วิว = single-select + ล้าง metric
-        syncSortBtns(); syncThead();
-        recompute(); page = 1; render();
+        syncSortBtns(); syncThead(); refreshHome();
       });
       // หัวตาราง (โหมดตาราง) คลิกได้ = เรียงคอลัมน์นั้นแบบเดี่ยว (exclusive) — proxy ไปคลิกชิปเรียงจริง ไม่ fork ลอจิก
       if (thead) thead.addEventListener('click', function (e) {
@@ -1505,28 +1512,26 @@ ${CARD_HYDRATE_JS}
 
       // ── view toggle ไทล์ ⇄ ตาราง (spec §5.2) — ตารางใช้ได้ทุกความกว้าง (เลื่อนแนวนอนบนจอแคบ) ──
       var vt = document.getElementById('viewtoggle');
-      if (vt) {
-        var setView = function (v) {
-          grid.classList.toggle('is-table', v === 'table');
-          [].forEach.call(vt.querySelectorAll('.viewbtn'), function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
-          try { localStorage.setItem('idxview', v); } catch (e) {}
-          var tp = pages(); if (page > tp) page = tp;         // จำนวนหน้าต่างกัน (ตาราง 25 / ไทล์ 12) → คลี่แพจเจอร์ใหม่ทันที
-          render();
-          syncHint();
-        };
-        vt.addEventListener('click', function (e) { var b = e.target.closest('.viewbtn'); if (b) setView(b.getAttribute('data-view')); });
-        var saved = 'tiles';
-        try { saved = localStorage.getItem('idxview') || 'tiles'; } catch (e) {}
-        if (saved === 'table') setView('table');
+      function showView(v) {
+        grid.classList.toggle('is-table', v === 'table');
+        if (vt) [].forEach.call(vt.querySelectorAll('.viewbtn'), function (b) { b.classList.toggle('on', b.getAttribute('data-view') === v); });
       }
+      if (vt) vt.addEventListener('click', function (e) {
+        var b = e.target.closest('.viewbtn'); if (!b) return;
+        var v = b.getAttribute('data-view'), first = (page - 1) * pageSize();
+        showView(v);
+        try { localStorage.setItem('idxview', v); } catch (x) {}
+        page = Math.floor(first / pageSize()) + 1;            // จำนวนต่อหน้าต่างกัน (ตาราง 25 / ไทล์ 12): อยู่ที่หุ้นกลุ่มเดิม
+        render(); syncHint(); saveUrl();
+      });
+      showView(grid.classList.contains('is-table') ? 'table' : 'tiles');
 
-      suggestTags();                                        // พิมพ์ค้นหาไว้ก่อนการ์ดมาครบ
-      syncThead();
-      syncMarketButtons();                                  // ?market= จาก URL ต้องสะท้อนบนปุ่ม header ตั้งแต่เฟรมแรก
-      recompute();
-      render();                                              // render() วาด tagbar เอง
+      var typed = q.value;                                  // พิมพ์ค้นหาไว้ก่อนการ์ดมาครบ
+      if (typed && !/^#q=/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search + '#q=' + encodeURIComponent(typed)); } catch (e) {} }
+      var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+      // มาจากช่องค้นหาของหน้าอื่น = เลื่อนไปที่ผล · กด Back หรือโหลดซ้ำ = ให้เบราว์เซอร์คืนตำแหน่งเดิม
+      if (readUrl() && !typed && !(nav && nav.type !== 'navigate')) document.getElementById('reports').scrollIntoView({ block: 'start' });
       syncHint();
-      fromHash();
       }
     })();
   </script>` : '';

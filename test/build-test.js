@@ -507,10 +507,10 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   const firstPage = Array.from(html.matchAll(/<a class="card"[^>]+href="([^"]+)"/g), m => m[1]);
   const items = graph.find(x => x['@type'] === 'CollectionPage').mainEntity.itemListElement;
   ok(firstPage.length && firstPage.join() === items.map(x => new URL(x.url).pathname).join(), 'ItemList ตรงกับรายงานที่แสดงจริงและลำดับหน้าแรก');
-  ok(indexHtml.includes('function filterQueryString(currentSearch, tag, market)'),
+  ok(indexHtml.includes('function filterQueryString(currentSearch, tag, market, more)'),
      'dist/index.html: มีฟังก์ชัน filterQueryString ฝังอยู่ในสคริปต์หน้า index (ต้องรัน `node build.js` ก่อน)');
-  ok(indexHtml.includes('filterQueryString(location.search, tag, market)'),
-     'dist/index.html: recompute() เรียก filterQueryString ด้วย location.search/tag/market จริง');
+  ok(indexHtml.includes('filterQueryString(location.search, tag, market, more)'),
+     'dist/index.html: saveUrl() เรียก filterQueryString ด้วย location.search/tag/market จริง');
   ok(/id="loadfail"[^>]*hidden>โหลดรายชื่อไม่สำเร็จ/.test(indexHtml) && /showNr = filtered\.length === 0 && !incomplete/.test(indexHtml), 'หน้าแรก: โหลดรายชื่อไม่ได้ต้องบอกตรง ๆ และไม่บอกว่าไม่พบ');
 }
 

@@ -184,25 +184,40 @@ function matchAliases(text, vocabList) {
 }
 
 /**
- * filterQueryString — คำนวณ location.search ใหม่หลัง set/ล้างตัวกรอง tag+market
+ * filterQueryString — คำนวณ location.search ใหม่จากตัวกรองของหน้าแรก
  * ★ ES5 ล้วน ไม่มี closure — build.js เอา String(filterQueryString) ไปฝังในสคริปต์หน้า index
  *   ที่รันในเบราว์เซอร์ ⇒ ห้ามใช้ const/let/arrow/spread และห้ามอ้างตัวแปรนอกฟังก์ชัน (เหมือน matchTagQuery)
  * ตั้งใจรับ/คืนเป็น string ล้วน ไม่แตะ location/history จริง — ทำให้เทสตรงในเทสได้โดยไม่ต้อง mock DOM
  *   currentSearch = location.search เดิม (เช่น '', '?a=1') · คืน location.search ใหม่
  *   (มี '?' นำหน้า หรือ '' ถ้าไม่เหลือพารามิเตอร์เลย)
  *   tag: มีค่า → set, falsy → delete · market: มีค่าและ !== 'all' → set, ไม่งั้น → delete
- *   พารามิเตอร์อื่นที่ไม่ใช่ tag/market คงเดิมทั้งค่าและลำดับสัมพัทธ์
+ *   more = { kind, sort, page, view } (ไม่ส่ง = ไม่แตะ): มีค่า → set, falsy → delete
+ *   พารามิเตอร์อื่นคงเดิมทั้งค่าและลำดับสัมพัทธ์ · คำค้นไม่อยู่ที่นี่ อยู่ใน #q= ซึ่งเบราว์เซอร์ไม่ส่งมาที่เซิร์ฟเวอร์
  */
-function filterQueryString(currentSearch, tag, market) {
+function filterQueryString(currentSearch, tag, market, more) {
   var p = new URLSearchParams(currentSearch || '');
   if (tag) { p.set('tag', tag); } else { p.delete('tag'); }
   if (market && market !== 'all') { p.set('market', market); } else { p.delete('market'); }
+  for (var k in more || {}) { if (more[k]) { p.set(k, more[k]); } else { p.delete(k); } }
   var s = p.toString();
   return s ? '?' + s : '';
+}
+/**
+ * readFilters — ค่าจากที่อยู่ของหน้าแรก → ตัวกรองที่ใช้ได้จริง (ค่าแปลกปลอมถูกทิ้ง) · ES5 ไม่มี closure เหมือนตัวบน
+ *   คืน { tag, market, kind, order, selected, page, view } · sort = updated|likes|views หรือค่าชี้วัดคั่นด้วยขีด เช่น mos-pe
+ */
+function readFilters(search, retired) {
+  var p = new URLSearchParams(search || ''), t = p.get('tag') || '', mk = p.get('market'), kind = p.get('kind'), sort = p.get('sort') || '', pg = p.get('page') || '', view = p.get('view');
+  var out = { tag: '', market: mk === 'TH' || mk === 'US' ? mk : 'all', kind: kind === 'income' || kind === 'value' || kind === 'both' ? kind : '', order: 'updated', selected: [], page: /^[1-9][0-9]{0,3}$/.test(pg) ? +pg : 1, view: view === 'table' || view === 'tiles' ? view : '' };
+  if (/^[a-z0-9-]+$/.test(t)) out.tag = retired && Object.prototype.hasOwnProperty.call(retired, t) ? retired[t] : t;
+  if (sort === 'likes' || sort === 'views') out.order = sort;
+  else sort.split('-').forEach(function (k) { if (['mos', 'upside', 'pe', 'yield', 'roe'].indexOf(k) >= 0 && out.selected.indexOf(k) < 0) out.selected.push(k); });
+  if (out.selected.length) out.order = 'composite';
+  return out;
 }
 
 module.exports = {
   hasCategories, isDriver, categoryOf, matchAliases,
-  loadVocab, loadTags, validateVocab, validateAssignment, tagsOf, membersOf, matchTagQuery, filterQueryString,
+  loadVocab, loadTags, validateVocab, validateAssignment, tagsOf, membersOf, matchTagQuery, filterQueryString, readFilters,
   VOCAB_FILE, TAGS_FILE, SLUG_RE, MAX_TAGS, MIN_MEMBERS,
 };
