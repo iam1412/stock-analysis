@@ -301,8 +301,8 @@
   function fundFee(o) { var k = Math.pow((1 + o.ret / 100) * (1 - (o.fee || 0) / 100), 1 / 12), q = 1 - (o.front || 0) / 100, v = o.now * q, p = [v]; for (var m = 1; m <= o.years * 12; m++) { v = v * k + o.monthly * q; if (m % 12 === 0) p.push(v); } return { end: v, path: p, put: o.now + o.monthly * o.years * 12 }; }
   // เงินฝากประจำก้อนเดียว: ดอกเบี้ยไม่ทบระหว่างงวด หักภาษีแล้วทบเมื่อครบกำหนดทุก term เดือน
   function termDeposit(o) { var k = 1 + o.rate / 100 * o.term / 12 * (1 - o.tax / 100), v = o.now, p = [v]; for (var m = o.term; m <= o.years * 12; m += o.term) { v *= k; if (m % 12 === 0) p.push(v); } return { end: v, path: p, put: o.now }; }
-  // ฝากเท่ากันทุกต้นเดือน: แต่ละงวดได้ดอกเบี้ยแบบไม่ทบต้นตามเดือนที่อยู่ในบัญชี
-  function monthlyDeposit(o) { var p = [0], n = o.years * 12, at = function (m) { return o.monthly * m + o.monthly * o.rate / 1200 * m * (m + 1) / 2 * (1 - o.tax / 100); }; for (var y = 1; y <= o.years; y++) p.push(at(y * 12)); return { end: at(n), path: p, put: o.monthly * n }; }
+  // ฝากเท่ากันทุกต้นเดือน: ในหนึ่งปีแต่ละงวดได้ดอกเบี้ยตามเดือนที่อยู่ในบัญชี แล้วดอกเบี้ยหลังภาษีทบเข้าเงินต้นปีละครั้ง
+  function monthlyDeposit(o) { var k = o.rate / 100 * (1 - o.tax / 100), v = 0, p = [0]; for (var y = 1; y <= o.years; y++) { v += v * k + o.monthly * 12 + o.monthly * k / 12 * 78; p.push(v); } return { end: v, path: p, put: o.monthly * 12 * o.years }; }
   // ราคาตราสารหนี้ต่อหน้าตั๋ว 100 · n = จำนวนงวด · f = งวดต่อปี · ytm แบบคูณงวด
   function bondPrice(c, n, f, y) { var i = y / 100 / f, a = c / f; return i ? a * (1 - Math.pow(1 + i, -n)) / i + 100 * Math.pow(1 + i, -n) : a * n + 100; }
   function bondYield(px, c, n, f) { var lo = -50, hi = 400; for (var k = 0; k < 90; k++) { var m = (lo + hi) / 2; if (bondPrice(c, n, f, m) > px) lo = m; else hi = m; } return (lo + hi) / 2; }

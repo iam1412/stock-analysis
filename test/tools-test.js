@@ -215,6 +215,7 @@ const openTool = async (TP, slug, at = '', stocks = []) => {
   { const t = (q) => openTool(TP, 'home', q).then((p) => p.text()), flat = await t('?r4=3&lp=100000');
     ok(!/ขึ้นเป็น/.test(flat) && /หมดใน 14 ปี 2 เดือน/.test(flat), 'ดอกเบี้ยคงที่และโปะรายปี ห้ามบอกว่าค่างวดขึ้น: ' + flat.slice(0, 120)); ok(/11,384 แล้วขึ้นเป็น ฿14,981/.test(await t('')) && /13,384 แล้วขึ้นเป็น ฿16,981/.test(await t('?x=2000')), 'ดอกเบี้ยขึ้นจริงยังบอกค่างวดใหม่ รวมเงินโปะรายเดือน'); }
   { const p = await openTool(TP, 'goal', '?q=y&g=120000&n=100000&m=10000&r=6&v=12&st=0&inf=0'), t = p.text(); ok(/2 เดือน/.test(t) && /ใส่เงินรวม ฿120,000/.test(t) && /ส่วนที่งอกมา ฿1,0\d\d/.test(t) && !/โอกาสถึงเป้า 100%/.test(t), 'เป้าที่ใกล้กว่าหนึ่งปี: ทุกช่องต้องนับช่วงเดียวกัน: ' + t); }
+  [[5, 2.5, 316627], [20, 2.5, 1493117], [30, 5, 3589915]].forEach(([years, rate, want]) => { const d = G.monthlyDeposit({ monthly: 5000, rate, years, tax: 15 }); near(d.end, want, 1, 'ฝากทุกเดือนทบต้นปีละครั้ง ' + years + ' ปี'); ok(d.path.length === years + 1 && d.path[years] === d.end && d.put === 60000 * years, 'เส้นกราฟฝากทุกเดือน'); });
   // ── จบหน้าเครื่องมือกับลิงก์ ──
   // hist.js
   const H = await import('../src/hist.js'), mon = Date.UTC(2024, 0, 1) / 1000, off = 25200;
