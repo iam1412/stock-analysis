@@ -10,6 +10,10 @@
   = **source of truth** นับเป๊ะ strongly-consistent ทั่วโลก (single-threaded → ไม่มี per-colo divergence / lost update)
   - `POST /api/views/<SYM>` = +1 view · `GET …/<SYM>` = อ่าน {count,likes,dislikes} · `GET /api/views` = batch `{SYM:{c,l,d}}` (แคช edge 60 วิ; cache miss = 1 RPC `all()` → page size ไม่กระทบ API)
   - `POST /api/vote/<SYM>?from=&to=` = โหวต (none|like|dislike); **server คิด delta เอง (∈ -1..1)** กัน client ยิงเลขมั่ว
+- **เสียงผู้อ่าน (`src/voice.js`)** อยู่ใน object เดียวกัน คนละตาราง เทสด้วย `test/voice-test.js`
+  - `price_votes` ยอดโหวตถูก/พอดี/แพง แยกตามเดือน แสดงรวม `WINDOW` เดือนล่าสุด · `asks` หุ้นที่มีคนขอ ไม่เกิน `MAX_ASK` ตัว ไม่มีใครขอเพิ่ม 180 วันลบ · ตัวที่มีรายงานแล้วไม่แสดง
+  - `/api/price-vote/<SYM>` และ `/api/ask` · ขอตัวใหม่ตรวจชื่อกับ Yahoo ก่อน (รับเฉพาะหุ้นใน SET/mai และตลาดหลักของสหรัฐ) · จำกัดต่อ IP ต่อวันด้วยตัวนับในหน่วยความจำ ไม่เขียน IP ลงที่เก็บ จึงกันได้แค่การกดรัว ไม่ใช่เพดานเป๊ะ
+  - เบราว์เซอร์ดึงยอดโหวตเฉพาะคนที่โหวตแล้ว เพื่อไม่เพิ่มคำขอทุกครั้งที่เปิดรายงาน
 - **เริ่มนับใหม่จาก 0** — ไม่ migrate เลขเก่า; DO เป็น source of truth ตั้งแต่ deploy แรก (DO SQL ใช้ placeholder `?` ธรรมดา รองรับ workerd ชัวร์)
 - **D1 = mirror สำรอง:** เขียน best-effort (`waitUntil`) ไม่อ่านบน hot path — `mirrorD1()` ใน worker · เก็บเป็น backup เฉย ๆ (ไม่ต้อง setup) ถอดทิ้งทีหลังก็ได้ (ดู DEPLOY.md "ถอด D1")
 - **rate limit:** binding `VOTE_LIMITER`/`VIEW_LIMITER` ที่ขอบ (กัน spam ก่อนใช้โควต้า DO) — ความไม่เป๊ะ per-colo ไม่กระทบยอดแล้ว เพราะตัวนับจริงอยู่ใน DO

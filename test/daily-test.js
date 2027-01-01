@@ -121,6 +121,8 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
     x.P.set('ANT', { hi: 200 }); y.P.set('PTT', { lo: 28 }); y.GM.set('NVDA', true); ok(await go(x.GM.sync) === 'ok' && await go(y.GM.sync) === 'ok' && await go(x.GM.sync) === 'ok', 'ซิงก์สวนกัน (ส่วนเสริม)');
     eq([x.P.get('PTT').lo, y.P.get('ANT').hi, x.GM.has('NVDA')], [28, 200, true], 'ไม่มีการแก้ไขหาย และอันที่แก้ล่าสุดชนะ'); eq(x.P.load().i, JSON.parse(JSON.stringify(y.P.load().i)), 'ส่วนเสริมตรงกันทั้งสองเครื่อง');
     x.P.set('PTT', null); await go(x.GM.sync); await go(y.GM.sync); ok(!y.P.get('PTT') && y.P.get('ANT') && y.GM.has('PTT'), 'ล้างแล้วหายทุกเครื่อง หุ้นยังอยู่');
+    // บทเรียนที่อ่านจบ
+    x.P.put([['l', 'statements', { d: '2027-01-01' }], ['l', '<b>', { d: '2027-01-01' }]]); await go(x.GM.sync); await go(y.GM.sync); eq([Object.keys(y.P.load().l), y.P.load().l.statements.d], [['statements'], '2027-01-01'], 'บทเรียนตามไปอีกเครื่อง'); y.P.put([['l', 'statements', null]]); await go(y.GM.sync); await go(x.GM.sync); ok(x.P.load().l.statements.del === 1 && !JSON.parse(x.P.backup()).l.statements, 'เอาออกแล้วหายทุกเครื่อง');
     // ก้อนบนเซิร์ฟเวอร์เปิดไม่ได้ = ไม่เขียนทับ และรายชื่อยังซิงก์ได้
     { const r = await api('GET', k); await api('PUT', k, { base: r.rev, s: r.s, x: 'AAAA' }); x.P.set('ANT', { hi: 250 }); x.GM.set('AOT', true); ok(await go(x.GM.sync) === 'ok' && (await api('GET', k)).x === 'AAAA' && (await api('GET', k)).s.includes('AOT'), 'ก้อนที่เปิดไม่ได้ไม่ถูกทับ'); }
     ok((await api('PUT', k, { base: 1, s: [], x: '<b>' })).status === 400 && (await api('PUT', k, { base: 1, s: [], x: 5 })).status === 400 && (await api('PUT', k, { base: 1, s: [], x: 'A'.repeat(L.MAX_X + 1) })).status === 400 && (await api('PUT', k, { base: 1, s: [], x: 'A'.repeat(L.MAX_X + 5000) })).status === 413, 'ก้อนผิดรูปหรือใหญ่เกิน');
@@ -210,14 +212,16 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok(DP.LIB.length < 6000, `ตัวเก็บรายการที่ฝังทุกหน้ารายงานต้องเล็ก (${DP.LIB.length})`);
   // ── นโยบายความเป็นส่วนตัวต้องตรงกับโค้ด ──
   const PV = require('../tools/privacy-page.js'), pv = PV.page({ email: 'a@b.c', brand: 'X' }).body, src = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-  const all = ['build.js', '_template/my.js', '_template/tools/ui.js', 'tools/daily-pages.js', 'tools/tool-pages.js', 'tools/site-pages.js', ...fs.readdirSync(path.join(__dirname, '../_template')).filter((f) => /\.(js|html)$/.test(f)).map((f) => '_template/' + f)].map(src).join('\n');
+  const all = ['build.js', '_template/my.js', '_template/tools/ui.js', 'tools/daily-pages.js', 'tools/tool-pages.js', 'tools/site-pages.js', 'tools/port-page.js', 'tools/ask-page.js', 'tools/price-vote.js', 'tools/knowledge.js', ...fs.readdirSync(path.join(__dirname, '../_template')).filter((f) => /\.(js|html)$/.test(f)).map((f) => '_template/' + f)].map(src).join('\n');
   ok(!/document\.cookie|googletagmanager|google-analytics|cloudflareinsights|sendBeacon|adsbygoogle|fbq\(/.test(all), 'หน้านโยบายบอกว่าไม่มีคุกกี้ ตัววัดผล และโฆษณา: เพิ่มแล้วต้องแก้ tools/privacy-page.js');
-  const used = [...all.matchAll(/(?:local|session)Storage\.setItem\(\s*([^,]+),/g)].map((m) => m[1].trim()), names = { K: 'my:v1', XK: 'my:x1', SK: 'my:seen1', NK: 'my:n1', 'GM.KEY': 'my:v1', lk: 'vote:', vk: 'vc:', "'idxview'": 'idxview' };
+  const used = [...all.matchAll(/(?:local|session)Storage\.setItem\(\s*([^,]+),/g)].map((m) => m[1].trim()), names = { K: 'my:v1', XK: 'my:x1', SK: 'my:seen1', NK: 'my:n1', 'GM.KEY': 'my:v1', lk: 'vote:', vk: 'vc:', pvk: 'pv:', akk: 'my:ask1', "'idxview'": 'idxview' };
   ok(used.length >= 4 && used.every((k) => PV.KEYS[names[k]]) && Object.values(PV.KEYS).every(([t]) => pv.includes(t)), `ที่เก็บในเบราว์เซอร์ที่ยังไม่อยู่ในนโยบาย: ${used.filter((k) => !PV.KEYS[names[k]])}`);
   ok(L.KEEP_MS === 365 * day && /12 เดือน/.test(pv), 'อายุรายการตรงกับนโยบาย'); ok(/หนึ่ง IP สร้างได้วันละหนึ่งรหัส/.test(pv), 'การเก็บร่องรอย IP อยู่ในนโยบาย'); ok(/ไม่เกิน 30 วันตามนโยบายของ Cloudflare/.test(pv), 'ประวัติ 30 วันของ Cloudflare อยู่ในนโยบาย');
   { n++; new vm.Script(DP.PASS_LIB); ok(/รหัส sync และ Passkey/.test(pv) && /ล็อกไว้ในเบราว์เซอร์ก่อนส่ง/.test(pv) && /ส่งรหัส sync มาที่เซิร์ฟเวอร์/.test(pv), 'Passkey อยู่ในนโยบาย'); }
   { n++; new vm.Script(DP.PLUS); ok(DP.saveScript('A', { name: '</script><b>' }).split('</script>').length === 2, 'ชื่อบริษัทปิดสคริปต์ไม่ได้'); ok(/เข้ารหัสส่วนนี้ด้วยรหัส sync ก่อนส่ง/.test(pv), 'การเข้ารหัสอยู่ในนโยบาย'); }
-  ok(/เว้นแต่คุณกด "เก็บแผนนี้" และใช้รหัส sync/.test(pv) && /ชื่อชุด และแผนจากเครื่องมือการเงิน ถูกเข้ารหัส/.test(DP.myPage().body), 'แผนที่ซิงก์ขึ้นเซิร์ฟเวอร์ต้องบอกทั้งในนโยบายและหน้าหุ้นของฉัน');
+  ok(/เว้นแต่คุณกด "เก็บแผนนี้" และซิงก์ด้วย Passkey หรือรหัส sync/.test(pv) && /ชื่อชุด แผนจากเครื่องมือการเงิน และบทเรียนที่อ่านแล้ว ถูกเข้ารหัส/.test(DP.myPage().body), 'แผนที่ซิงก์ขึ้นเซิร์ฟเวอร์ต้องบอกทั้งในนโยบายและหน้าหุ้นของฉัน');
+  { const at = (id) => DP.myPage().body.indexOf(`id="${id}"`); ok(at('mhot') < at('mlist') && at('mlist') < at('mport') && at('mport') < at('msince') && at('msince') < at('mnext'), 'รายการหุ้นมาก่อนพอร์ตและสรุป'); }
   await require('./push-test.js')({ ok, eq, mem, L });
+  await require('./voice-test.js')({ ok, eq });
   console.log(`✅ daily-test ผ่าน ${n} ข้อ`);
 })().catch((e) => { console.error('✗', e.message); process.exit(1); });

@@ -26,7 +26,7 @@ function page() {
     <p id="mmsg" class="mmsg" role="status"></p>
     <div id="plist"></div>
     <div id="phist"></div>
-    <section class="gsec"><h2>พอร์ตนี้เก็บไว้ที่ไหน</h2><div class="mcard mbk">${ART.icon('site', 'sync-local', 64)}<div><p>เก็บในเบราว์เซอร์ของเครื่องนี้ คนอื่นไม่เห็น ถ้าใช้รหัส sync ข้อมูลจะถูกเข้ารหัสก่อนส่ง และเปิดดูได้ในเครื่องอื่นของคุณ</p><p>ล้างข้อมูลเบราว์เซอร์แล้วพอร์ตจะหาย ควรสร้างรหัส sync หรือดาวน์โหลดไฟล์สำรองไว้</p><p class="mrow"><a class="mbtn main" href="${DP.MY.href}#sync">ตั้งค่ารหัส sync</a><a class="mbtn" href="${DP.MY.href}#backup">ไฟล์สำรอง</a></p></div></div></section>
+    <section class="gsec"><h2>พอร์ตนี้เก็บไว้ที่ไหน</h2><div class="mcard mbk">${ART.icon('site', 'sync-local', 64)}<div><h3 id="pwh">อยู่ในเครื่องนี้เครื่องเดียว</h3><p id="pwt">คนอื่นไม่เห็น แต่ถ้าล้างข้อมูลเบราว์เซอร์พอร์ตจะหาย ใช้ Passkey หรือรหัส sync เพื่อเปิดพอร์ตเดียวกันในเครื่องอื่นและกู้กลับมาได้ ข้อมูลพอร์ตถูกเข้ารหัสก่อนส่ง ไม่ต้องสมัครสมาชิก</p><p class="mrow"><a class="mbtn main" id="pwa" href="${DP.MY.href}#sync">ตั้งค่า Passkey หรือรหัส sync</a><a class="mbtn" href="${DP.MY.href}#backup">ไฟล์สำรอง</a></p></div></div></section>
     <section class="gsec"><h2>ตัวเลขนี้คิดอย่างไร</h2><div class="mcard phow"><ul>
     <li>หุ้นที่มีรายงานในเว็บใช้ราคาปิดล่าสุด ไม่ใช่ราคาระหว่างวัน สินทรัพย์ที่เพิ่มเองใช้ราคาที่คุณใส่</li>
     <li>ต้นทุนใช้วิธีเฉลี่ยถ่วงน้ำหนัก รวมค่าธรรมเนียมซื้อ กำไรที่ขายแล้วหักค่าธรรมเนียมขายแล้ว</li>
@@ -72,6 +72,7 @@ $('mhit').innerHTML=!w?'':o.length?o.slice(0,8).map(function(p){var x=p[1];retur
 $('mq').addEventListener('input',find);$('mq').addEventListener('keydown',function(e){if(e.key==='Enter'){var b=$('mhit').querySelector('button');if(b)b.click()}});$('mhit').addEventListener('click',function(e){var b=e.target.closest('[data-hit]');if(b){$('mq').value='';find();addStock(b.getAttribute('data-hit'))}});
 window.addEventListener('storage',function(e){if(e.key===P.KEY)draw()});
 function hash(){var m=/^#add=([A-Z0-9.\\-]{1,10})$/.exec(decodeURIComponent(location.hash));if(!m)return;history.replaceState(null,'',location.pathname);addStock(m[1])}
-tabs();fetch('/data/my.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;j.s.forEach(function(x){by[x[0]]=x});draw();hash();GM.sync(function(s){if(s!=='off')draw()})}).catch(function(){$('psum').innerHTML='<p class="mnone">โหลดราคาไม่ได้ตอนนี้ ลองรีเฟรชอีกครั้ง ข้อมูลพอร์ตของคุณยังอยู่ครบ</p>'})})();`;
+function where(){if(!GM.get().code)return;$('pwh').textContent='ซิงก์อยู่แล้ว';$('pwt').textContent='พอร์ตนี้เก็บในเครื่องนี้ และเก็บแบบเข้ารหัสบนเซิร์ฟเวอร์ของเว็บ เปิดในเครื่องอื่นได้ด้วย Passkey ที่เพิ่มไว้ หรือรหัส sync';$('pwa').textContent='จัดการ Passkey และรหัส sync'}
+where();tabs();fetch('/data/my.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;j.s.forEach(function(x){by[x[0]]=x});draw();hash();GM.sync(function(s){if(s!=='off')draw()})}).catch(function(){$('psum').innerHTML='<p class="mnone">โหลดราคาไม่ได้ตอนนี้ ลองรีเฟรชอีกครั้ง ข้อมูลพอร์ตของคุณยังอยู่ครบ</p>'})})();`;
 
 module.exports = { page };

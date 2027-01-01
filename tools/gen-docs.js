@@ -5,7 +5,7 @@
  *   node tools/gen-docs.js          เขียนทับเนื้อใน "ระหว่าง marker" ของทุกไฟล์ใน TARGETS
  *   node tools/gen-docs.js --check  exit 1 ถ้าไฟล์ไหนไม่ตรงโค้ด (test/docs-test.js เรียกผ่าน check())
  *
- * แหล่งความจริง: `CHECKS` ใน `test/check-reports.js` (id/level/healer/label) · `scripts.verify` / `scripts.verify:cron` ใน `package.json`
+ * แหล่งความจริง: `CHECKS` ใน `test/check-reports.js` (id/level/healer/label) · `scripts.verify:serial` (`npm run verify` รันรายการเดียวกันแบบพร้อมกัน) / `scripts.verify:cron` ใน `package.json`
  * marker (มองไม่เห็นตอน render markdown · ในเชลล์สคริปต์ใช้ `# gen:` ):
  *   <!-- gen:checks-table -->…<!-- /gen:checks-table -->   ตาราง E/W (4 คอลัมน์แรก generate · คอลัมน์สุดท้าย = prose ของคน คงไว้)
  *   <!-- gen:counts -->…<!-- /gen:counts -->               "N error + M warning"
@@ -16,7 +16,7 @@
  *   <!-- gen:verify-cron-chain -->…<!-- /gen:verify-cron-chain -->  ลำดับขั้นของ `verify:cron` เท่านั้น (รูปแบบลูกศร+backtick เหมือน gen:verify-chain)
  *   <!-- gen:code-range -->…<!-- /gen:code-range -->        ช่วง code E/W ปัจจุบัน เช่น "E01–E43 · W01–W23" (จาก id ต่ำสุด/สูงสุดของแต่ละ prefix ใน CHECKS)
  *   <!-- gen:verify-list -->…<!-- /gen:verify-list -->      รายการขั้น verify แบบมีเลขลำดับ 1..N + คำอธิบายต่อขั้น (คำอธิบายเป็นของคน คงไว้ตามชื่อไฟล์ขั้น เหมือน checks-table)
- *   # gen:steps … # /gen:steps                             บล็อก echo+node ของ `.githooks/pre-push`
+ *   # gen:steps … # /gen:steps                             คำสั่งตรวจของ `.githooks/pre-push`
  * ★ ตัวเลขพวกนี้ที่พิมพ์ไว้ **นอก** marker จะ drift เงียบ — docs-test (Task 19) เป็นตัวฟ้อง
  * ★ marker ที่อยู่ใน code fence (```) ของ markdown ก็ยัง render เป็น HTML comment ที่มองเห็นได้ตามปกติ (ยอมรับ
  *   ได้ — ตั้งใจวางไว้หลัง `#`/`//` ของบรรทัดคอมเมนต์เสมอ เพื่อให้ copy-paste ไปรันเป็นคำสั่งจริงยังใช้ได้)
@@ -28,45 +28,8 @@ const { CHECKS } = require('../test/check-reports.js');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
 const steps = (s) => String(s || '').split('&&').map((x) => x.trim().replace(/^node /, '')).filter(Boolean);
-const VERIFY = steps(pkg.scripts.verify), CRON = steps(pkg.scripts['verify:cron']);
+const VERIFY = steps(pkg.scripts['verify:serial']), CRON = steps(pkg.scripts['verify:cron']);
 const stepName = (s) => path.basename(s).replace(/\.js$/, '');
-
-/** ป้าย/อีโมจิ/คอมเมนต์ของแต่ละขั้นใน `.githooks/pre-push` — คัดจาก hook เดิมมาทั้งดุ้น ⇒ รันครั้งแรกต้องได้บล็อกเดิม **ทุกไบต์**
- *  รูปแบบ: `'<ไฟล์ขั้น>': [emoji, ป้ายที่พิมพ์หลัง "i/N: " (ยังไม่รวม "…"), ข้อความที่ส่งให้ block(), options?]`
- *  options — `quiet`: ต่อท้าย `>/dev/null` (ขั้นที่ผลต้องโชว์จริงอย่าง corpus check/self-test/check-site ไม่ใส่)
- *            `pad`  : เติมช่องว่างอีก 1 ตัวหลัง emoji (อีโมจิความกว้าง 1 ช่องอย่าง ☠/🏷/⚙️ ต้องเติมเองให้คอลัมน์ตรง)
- *            `comment`: คอมเมนต์เหนือขั้นนั้น (คงคำอธิบายว่าทำไมขั้นนี้ไม่เงียบ ฯลฯ) — string ธรรมดา หรือฟังก์ชัน
- *            `(idx) => string` ก็ได้ เมื่อคอมเมนต์ต้องอ้าง "ขั้น N" ของไฟล์ขั้นอื่น: เรียก `idx('<ไฟล์ขั้น>')` แล้ว
- *            จะได้ตำแหน่ง 1-based จริงของไฟล์นั้นใน VERIFY ปัจจุบัน (กัน drift เมื่อมีขั้นแทรก/ถอนกลางเส้น)
- *  ★ ขั้นใหม่ใน package.json ที่ยังไม่มีป้ายที่นี่ → render/check ล้มพร้อมบอกให้เติม (เงียบไม่ได้ — hook จะขาดขั้น)
- *  ★ ป้ายที่อ้าง "ขั้น N" ในคอมเมนต์เป็น string ธรรมดา (ไม่ใช่ฟังก์ชัน) ยังเป็นข้อความคงที่เหมือนเดิม — แทรกขั้นใหม่
- *  ไว้กลางเส้นต้องแก้ข้อความเอง หรือเปลี่ยนเป็นฟังก์ชัน `(idx) => …` ถ้าอยากให้อัปเดตอัตโนมัติ
- *  ★ ป้ายของ build.js ลงท้ายด้วยช่องว่าง (`'build dist/ '`) ตามของเดิมในไฟล์ hook — ตั้งใจ ห้ามตัดทิ้ง */
-const STEP_LABELS = {
-  'test/update-prices-test.js': ['💰', 'unit-test cron ราคา (update-prices-test)', 'update-prices unit gate', { quiet: true, comment: '# ขั้น 1-2 = unit test ของเครื่องมือ cron/canary — offline + เร็วที่สุด จึงวางไว้หน้าสุด (ล้มก่อนเสีย\n# เวลา build) · เพิ่ม 8 ส.ค. 2569 หลังพบว่า syntax error ในไฟล์เทสต์เองหลุด gate ไปได้ทั้งชุด' }],
-  'test/dead-ticker-test.js': ['☠', 'unit-test canary หุ้นตาย (dead-ticker-test)', 'dead-ticker canary unit gate', { quiet: true, pad: true }],
-  'test/tag-apply-test.js': ['🏷', 'unit-test เครื่องมือเขียน tag (tag-apply-test)', 'tag-apply unit gate', { quiet: true, pad: true }],
-  'test/queue-test.js': ['🧭', 'unit-test runbook เคลียร์คิว + ลำดับขั้น verify (queue-test)', 'queue runbook unit gate', {}],
-  'test/tags-test.js': ['🏷', 'ตรวจความสอดคล้อง tags.json ทั้งคลัง (tags-test)', 'tags corpus gate', { pad: true, comment: '# ไม่ >/dev/null — ส่วน C ของ tags-test.js เป็น corpus check จริง (reports/ ↔ tags.json ↔ คลัง เช่น\n# entry ค้างของหุ้นที่ลบไปแล้ว) ไม่ใช่แค่ unit test ของ tag-lib.js — ชื่อ symbol/slug ที่ผิดพิมพ์อยู่ใน\n# ข้อความ ok() เอง ถ้าเงียบไว้ operator จะเห็นแค่ "ไม่ผ่าน (ดูปัญหาด้านบน)" โดยไม่มีอะไรอยู่ด้านบนให้ดู' }],
-  'test/report-values-test.js': ['📐', 'unit-test schema v2 (report-values-test)', 'report-values schema gate', { quiet: true, comment: '# schema v2 (report-data.values · dateEra BE/CE · token {{rd:...}}) — เจ้าของเดียวคือ tools/report-values.js\n# (ระยะ 2 ส่วน B) วางไว้ก่อน check-reports เพื่อให้ schema พังโผล่ก่อนกวาดทั้งคลัง' }],
-  'test/v3-test.js': ['🧾', 'unit-test v3 (schema/compute/render/cards/legs/prose/scale/io + corpus round-trip)', 'v3 data-layer gate', { quiet: true }],
-  'test/v2-path-test.js': ['🧬', 'ทาง v2 ไม่ใช้ regex สำเนา + migrator unit (v2-path-test)', 'v2 data-layer gate', {}],
-  'test/check-reports.js': ['🔍', 'ตรวจคุณภาพรายงาน (check-reports)', 'report quality gate', {}],
-  'test/check-v3.js': ['🧾', 'ตรวจรายงาน v3 + fixture ใบจริง (check-v3)', 'v3 report gate', {}],
-  'test/self-test.js': ['🧪', 'meta-test ว่า check-reports ยังจับ defect ได้ (self-test)', 'checker self-test gate', { comment: (idx) => `# ขั้น ${idx('test/self-test.js')} = meta-test ของขั้น ${idx('test/check-reports.js')}: ฉีด defect ลงรายงานจริงแล้วยืนยันว่า check ตัวที่คู่กัน "ยิงจริง" — ถ้า check\n# ตัวไหนเลิกแมตช์เงียบ ๆ ขั้น ${idx('test/check-reports.js')} จะรายงาน "0 error" แล้วทั้ง gate ผ่านหมด · ไม่ >/dev/null เพราะพิมพ์ผลลง stdout` }],
-  'test/ohlc-test.js': ['📊', 'แปลง Yahoo OHLC (ohlc-test)', 'ohlc transform gate', { quiet: true }],
-  'test/ta-engine-test.js': ['📈', 'นิยาม TA engine + รัน ta-chart ใน mock DOM (ta-engine-test)', 'TA engine gate', { quiet: true }],
-  'test/tools-test.js': ['🧰', 'สูตรเครื่องมือทางการเงิน + แปลงราคารายสัปดาห์ (tools-test)', 'finance tools gate', { quiet: true }],
-  'test/daily-test.js': ['⭐', 'หุ้นของฉัน + วันนี้มีอะไรเปลี่ยน (daily-test)', 'my list gate', { quiet: true }],
-  'test/funds-test.js': ['🏦', 'กองทุนรวม (funds-test)', 'funds gate', { quiet: true }],
-  'build.js': ['🔧', 'build dist/ ', 'build', { quiet: true }],
-  'test/build-test.js': ['🧪', 'unit-test build.js (เครดิตโมเดล + freshHash + injectTA)', 'build-test', { quiet: true }],
-  'test/engine-exec.js': ['⚙️', 'รัน engine ทุกรายงานใน mock DOM (engine-exec)', 'engine execution gate', { quiet: true, pad: true }],
-  'test/skeleton-test.js': ['🧱', 'โครงต้นแบบ TH/US เติมแล้วผ่าน gate (skeleton-test)', 'skeleton template gate', { quiet: true }],
-  'test/check-site.js': ['🌐', 'ตรวจความสมบูรณ์เว็บไซต์ (check-site)', 'site integrity gate', {}],
-  'test/docs-test.js': ['📚', 'docs ↔ code (docs-test)', 'docs gate'],
-  'test/prep-stock-test.js': ['🧮', 'unit-test prep-stock/medians (prep-stock-test)', 'prep-stock unit gate'],
-};
 
 const errs = CHECKS.filter((c) => c.level === 'error'), warns = CHECKS.filter((c) => c.level === 'warn');
 const sortId = (a, b) => (a.id[0] === b.id[0] ? a.id.localeCompare(b.id) : (a.id[0] === 'E' ? -1 : 1));
@@ -148,24 +111,8 @@ function verifyList(existing) {
   }).join('\n');
 }
 
-/** ตำแหน่ง 1-based ของไฟล์ขั้นใน VERIFY ปัจจุบัน — ใช้ให้ comment ที่อ้าง "ขั้น N" คำนวณเองแทนพิมพ์เลขค้าง
- *  (comment เดิมพิมพ์เลขตายตัว ⇒ drift ทันทีที่มีขั้นแทรก/ถอนกลางเส้น — ดูหัว STEP_LABELS ข้อ ★) */
-function stepIndex(file) {
-  const i = VERIFY.indexOf(file);
-  if (i < 0) throw new Error(`gen-docs: stepIndex('${file}') ไม่พบใน VERIFY — เช็คชื่อไฟล์`);
-  return i + 1;
-}
-
-function prepushBlock() {
-  const n = VERIFY.length;
-  return VERIFY.map((s, i) => {
-    const L = STEP_LABELS[s];
-    if (!L) throw new Error(`gen-docs: ขั้น ${s} ไม่มีป้ายใน STEP_LABELS — เติม emoji/ป้าย/ข้อความ block() ที่ tools/gen-docs.js ก่อน`);
-    const o = L[3] || {};
-    const comment = typeof o.comment === 'function' ? o.comment(stepIndex) : o.comment;
-    return `${comment ? comment + '\n' : ''}echo "${L[0]}${o.pad ? ' ' : ''} pre-push ${i + 1}/${n}: ${L[1]}…"\nnode ${s}${o.quiet ? ' >/dev/null' : ''} || block "${L[2]}"`;
-  }).join('\n\n');
-}
+/** hook รันชุดเดียวกับ `npm run verify` — ลำดับและรายชื่อขั้นอยู่ที่ package.json ที่เดียว */
+const prepushBlock = () => 'node tools/verify.js || block "quality gate"';
 
 const GEN = {
   'checks-table': (old) => checksTable(old),
@@ -254,7 +201,7 @@ function check() {
   return out;
 }
 
-module.exports = { render, renderText, check, checkText, TARGETS, GEN, STEP_LABELS, VERIFY, CRON, checksTable, prepushBlock, proseOf, headerCols, mdCell, codeRange, verifyChainPlain, verifyList, stepIndex, atomicWrite };
+module.exports = { render, renderText, check, checkText, TARGETS, GEN, VERIFY, CRON, checksTable, prepushBlock, proseOf, headerCols, mdCell, codeRange, verifyChainPlain, verifyList, atomicWrite };
 
 if (require.main === module) {
   if (process.argv.includes('--check')) {

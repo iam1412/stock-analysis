@@ -9,6 +9,7 @@
 //   GET  /api/views                  → batch { "<SYM>": {c,l,d}, ... } (หน้า index — แคช edge 60 วิ)
 //   POST /api/vote/<SYM>?from=&to=   → โหวต (from/to ∈ none|like|dislike), server คิด delta เอง (∈ -1..1)
 //                                       คืน { symbol, likes, dislikes }
+//   /api/price-vote/<SYM> · /api/ask → โหวตราคา และหุ้นที่ผู้อ่านขอ (src/voice.js)
 //   อื่น ๆ                            → เสิร์ฟไฟล์ static ผ่าน ASSETS
 //
 // กันบอต: view/vote นับเฉพาะคำขอที่ "มาจากหน้าเว็บเราเอง (Origin/Sec-Fetch) + UA ไม่ใช่บอต" (ดู countable())
@@ -23,6 +24,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { toYahoo, transformChart, OHLC_CACHE_TTL } from './ohlc.js';
 import { ListStore, handleList, handlePass, nameOf } from './lists.js';
 import { PushStore, handlePush } from './push.js';
+import { VoiceStore, handleVoice } from './voice.js';
 import { histTicker, histUrl, transformHist, HIST_CACHE_TTL } from './hist.js';
 
 const SYM_RE = /^[A-Z0-9.\-]{1,10}$/;
@@ -148,7 +150,12 @@ export class Counters extends DurableObject {
          updated  TEXT
        )`
     );
+    this.voice = new VoiceStore(this.sql); // โหวตราคา + หุ้นที่ผู้อ่านขอ (src/voice.js)
   }
+  price(s) { return this.voice.price(s); }
+  votePrice(s, from, m, to) { return this.voice.votePrice(s, from, m, to); }
+  top() { return this.voice.top(); }
+  ask(s, mk, name, on) { return this.voice.ask(s, mk, name, on); }
 
   _row(symbol) {
     const r = this.sql.exec('SELECT count, likes, dislikes FROM counters WHERE symbol = ?', symbol).toArray()[0];
@@ -367,6 +374,24 @@ export default {
 
     // DO เดียวทั้งระบบ (สร้าง stub ตอนนี้ ราคาถูก ยังไม่มี I/O จนกว่าจะเรียกเมธอด)
     const stub = env.COUNTERS.get(env.COUNTERS.idFromName('global'));
+
+    // ---- เสียงผู้อ่าน: โหวตราคา + ขอหุ้น (src/voice.js) ----
+    if (p === '/api/ask' || p.startsWith('/api/price-vote/')) {
+      const ip = request.headers.get('CF-Connecting-IP') || 'anon', cacheKey = new Request(new URL('/api/ask', url).toString());
+      try {
+        return await handleVoice(request, url, {
+          json, store: stub, known: await knownSymbols(env, url), sym: (raw) => validSym(raw, env, url), trusted: countable(request, url), ip, budget: () => doBudget(ip),
+          cache: { match: () => caches.default.match(cacheKey), put: (r) => caches.default.put(cacheKey, r) }, later: (x) => ctx.waitUntil(x),
+          lookup: async (t) => {
+            const y = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(t)}?range=5d&interval=1d`, { headers: { 'User-Agent': 'Mozilla/5.0 (stock-ai chart)' }, signal: AbortSignal.timeout(8000) });
+            if (!y.ok && y.status !== 404) throw new Error('yahoo ' + y.status); // 404 = ไม่มีชื่อนี้ (ตอบเป็น JSON เหมือนกัน)
+            return y.json();
+          },
+        });
+      } catch {
+        return json({ error: 'unavailable' }, { status: 503 });
+      }
+    }
 
     // ---- batch: ยอดวิว + likes ทุกตัว (หน้า index) — read-only + แคช 60 วิที่ edge ----
     if (p === '/api/views' && request.method === 'GET') {

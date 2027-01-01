@@ -251,7 +251,8 @@ function blockHtml(b, kn, real) {
 
 // หน้าบท: เนื้อหาอ่านต่อเนื่อง แล้วคำศัพท์ที่พับไว้ท้ายบท · more = { id: [{ href, label }] } ลิงก์ไปบทความเต็มและหน้าอันดับ
 // real = KP.facts(...) ตัวเลขจากหุ้นในเว็บ — ไม่ส่งมา = บทไม่มีส่วน "ดูจากหุ้นจริง"
-function catPages(kn, more = {}, real = null) {
+// kit = ที่อยู่ไฟล์ตัวเก็บ (DP.KIT_FILE) ของปุ่ม "อ่านบทนี้จบแล้ว" · ไม่ส่งมา = ไม่มีปุ่ม
+function catPages(kn, more = {}, real = null, kit = '') {
   return kn.guides.map((g, i) => {
     const prev = kn.guides[i - 1], next = kn.guides[i + 1], terms = g.list.flatMap((c) => c.terms);
     return {
@@ -262,13 +263,13 @@ function catPages(kn, more = {}, real = null) {
     <nav aria-label="หัวข้อในบทนี้"><ol class="msteps">${g.sections.filter((s) => s.step).map((s) => `<li><a href="#${s.id}">${ART.icon(...s.step.ic, 48)}<i>${s.step.n}</i><b>${esc(s.step.t)}</b><span>${esc(s.step.d)}</span></a></li>`).join('')}</ol></nav>
 ${chapterHtml(g, kn, real)}
     </article>
-    <nav class="kpn" aria-label="บทก่อนหน้าและถัดไป">${prev ? `<a href="${prev.href}">← บทที่ ${i}: ${esc(prev.label)}</a>` : `<a href="${HUB.href}">← ${HUB.label}</a>`}${next ? `<a class="nx" href="${next.href}">อ่านต่อบทที่ ${i + 2}: ${esc(next.label)} →</a>` : `<a class="nx" href="${HUB.href}">กลับ${HUB.label} →</a>`}</nav>
+${kit ? `    <div class="kfin" id="kfin" hidden><p id="kfs" role="status">อ่านจบแล้วกดไว้ ครั้งหน้าจะรู้ว่าถึงบทไหน</p><button type="button" id="kfb" aria-pressed="false">อ่านบทนี้จบแล้ว</button></div>\n` : ''}    <nav class="kpn" aria-label="บทก่อนหน้าและถัดไป">${prev ? `<a href="${prev.href}">← บทที่ ${i}: ${esc(prev.label)}</a>` : `<a href="${HUB.href}">← ${HUB.label}</a>`}${next ? `<a class="nx" href="${next.href}">อ่านต่อบทที่ ${i + 2}: ${esc(next.label)} →</a>` : `<a class="nx" href="${HUB.href}">กลับ${HUB.label} →</a>`}</nav>
     <section class="ksec" id="terms"><h2>คำศัพท์ของเรื่องนี้</h2>
     <p>เปิดดูเมื่อเจอคำที่ไม่รู้จัก ไม่จำเป็นต้องอ่านทั้งหมด หรือ<a href="${HUB.href}#find">ค้นหาจากทุกบท</a></p>
 ${g.list.map((c) => `    <details class="kd"><summary>${esc(c.label)} <span>${c.terms.length} คำ</span></summary>\n${c.groups.map((x) => `<h3>${esc(x.label)}</h3>\n${x.terms.map((t) => termHtml(t, kn, more)).join('\n')}`).join('\n')}</details>`).join('\n')}
     </section>
     <p class="rnote">ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย กาวฟู้ดเป็นบริษัทสมมติ และตัวเลขในตัวอย่างเป็นตัวเลขสมมติ ยกเว้นหัวข้อที่เขียนว่าดูจากหุ้นจริงหรือดูของจริง</p>
-    <script>${OPEN_JS}</script>${KP.calcScript(g.blocks.filter((b) => b.type === 'calc').map((b) => b.name))}`,
+    <script>${OPEN_JS}</script>${kit ? `<script>${doneJs(g.slug, kit)}</script>` : ''}${KP.calcScript(g.blocks.filter((b) => b.type === 'calc').map((b) => b.name))}`,
     };
   });
 }
@@ -297,7 +298,8 @@ function hubPage(kn, real = null) {
     desc: `สอนอ่านงบการเงินและประเมินมูลค่าหุ้นใน ${kn.guides.length} บท พร้อมค่ากลางจากหุ้นจริง เครื่องคิดเลข ${calcs.length} ชุด และคำศัพท์การเงิน ${n} คำ`,
     lead: `อ่านงบเป็น เข้าใจว่าตัวเลขแต่ละตัวบอกอะไร แล้วลองคิดเองได้ เริ่มจากบทที่ 1 หรือกดไปที่ตัวเลขที่สงสัยได้เลย`,
     ld: (origin) => ({ hasPart: kn.guides.map((g) => ({ '@type': 'WebPage', name: g.label, url: origin + g.href })) }),
-    body: `    <section class="gsec"><h2>อ่านงบและประเมินหุ้นเป็นใน ${CORE} บท</h2><p>อ่านตามลำดับ แต่ละบทใช้ตัวเลขต่อจากบทก่อนหน้า</p>
+    body: `    <div class="kprog" id="kprog" hidden><p><b id="kpt"></b><i><u id="kpb"></u></i></p><a id="kpa" href="${kn.guides[0].href}"></a></div>
+    <section class="gsec"><h2>อ่านงบและประเมินหุ้นเป็นใน ${CORE} บท</h2><p>อ่านตามลำดับ แต่ละบทใช้ตัวเลขต่อจากบทก่อนหน้า</p>
     <ol class="gch">${kn.guides.slice(0, CORE).map(chap).join('')}</ol></section>
     <section class="gsec" id="numbers"><h2>ตัวเลขที่เจอบ่อยในรายงาน</h2><p>กดเพื่ออ่านว่าคิดอย่างไร ดูคู่กับอะไร และหลอกตาเมื่อไร${real ? ' ตัวเลขใต้ชื่อคือค่ากลางของหุ้นในเว็บตอนนี้' : ''}</p>
     <ul class="gk">${KEYS.map(([id, l, q, k]) => { const m = k ? KP.pair(real, k) : ''; return `<li><a href="${kn.byId.get(id).best}"><b>${l}</b><span>${q}</span>${m ? `<small>${m}</small>` : ''}</a></li>`; }).join('')}</ul></section>
@@ -310,10 +312,23 @@ function hubPage(kn, real = null) {
     <details class="kd" id="kindex"><summary><span id="kh">ดูคำศัพท์ทั้งหมด</span> <span>${n} คำ</span></summary>
 ${letters.map((l) => `<div class="kl"><h3>${l}</h3><ul>${byLetter.get(l).sort((a, b) => a.th.localeCompare(b.th, 'th')).map(item).join('')}</ul></div>`).join('\n')}
     </details></section>
-    <script>${SEARCH_JS}</script>`,
+    <script>${SEARCH_JS}</script><script>${PROG_JS}</script>`,
   };
 }
-const chap = (g, i) => `<li><a href="${g.href}"><span class="gci">${ART.icon('know', g.slug, 62)}<i>${i + 1}</i></span><span><b>${esc(g.label)}</b>${esc(g.question)}</span></a></li>`;
+const chap = (g, i) => `<li data-l="${g.slug}"><a href="${g.href}"><span class="gci">${ART.icon('know', g.slug, 62)}<i>${i + 1}</i></span><span><b>${esc(g.label)}</b>${esc(g.question)}</span></a></li>`;
+
+// บทที่อ่านจบเก็บใน my:x1 ช่อง l (_template/my-plus.js) · เปิดหน้า = อ่านค่าตรง ๆ กดปุ่มเท่านั้นจึงโหลดตัวเก็บ
+const READ_JS = `function rd(){try{var l=(JSON.parse(localStorage.getItem('my:x1'))||{}).l||{},o={};Object.keys(l).forEach(function(k){if(l[k]&&l[k].d&&!l[k].del)o[k]=1});return o}catch(e){return{}}}`;
+const doneJs = (slug, kit) => `(function(){${READ_JS}
+var S='${slug}',B=document.getElementById('kfin'),b=document.getElementById('kfb'),m=document.getElementById('kfs'),P;
+function draw(t){var on=!!rd()[S];b.setAttribute('aria-pressed',on);b.textContent=on?'✓ อ่านจบแล้ว':'อ่านบทนี้จบแล้ว';if(t)m.textContent=t}
+function go(){b.disabled=false;P=P||GMPlus(GM);var on=!!rd()[S],n=new Date(),r=P.put([['l',S,on?null:{d:n.getFullYear()+'-'+('0'+(n.getMonth()+1)).slice(-2)+'-'+('0'+n.getDate()).slice(-2)}]]);draw(r==='ok'?on?'เอาออกแล้ว':'จำไว้แล้ว ดูความคืบหน้าได้ที่หน้ารวมบทเรียน':r==='xfull'?'ที่เก็บเต็ม ลบโน้ตหรือรายการซื้อขายเก่าในหน้าหุ้นของฉันก่อน':'เบราว์เซอร์นี้ไม่ยอมให้เก็บข้อมูล ลองปิดโหมดส่วนตัว');if(r==='ok')GM.sync(function(){})}
+b.addEventListener('click',function(){if(window.GMPlus)return go();b.disabled=true;var s=document.createElement('script');s.src='/${kit}';s.onload=go;s.onerror=function(){b.disabled=false;s.remove();m.textContent='โหลดไม่ได้ ลองกดอีกครั้ง'};document.head.appendChild(s)});
+B.hidden=false;draw()})();`;
+const PROG_JS = `(function(){${READ_JS}
+function draw(){var o=rd(),xs=[].slice.call(document.querySelectorAll('.gch li[data-l]')),n=0,nx=null,at=0;xs.forEach(function(x,i){var on=!!o[x.getAttribute('data-l')];x.classList.toggle('rd',on);if(on)n++;else if(!nx){nx=x;at=i+1}});
+var p=document.getElementById('kprog'),a=document.getElementById('kpa');p.hidden=!n;if(!n)return;document.getElementById('kpt').textContent='อ่านแล้ว '+n+' จาก '+xs.length+' บท';document.getElementById('kpb').style.width=(n/xs.length*100)+'%';a.hidden=!nx;if(nx){a.href=nx.querySelector('a').getAttribute('href');a.textContent='อ่านต่อบทที่ '+at+': '+nx.querySelector('b').textContent}}
+draw();window.addEventListener('pageshow',draw)})();`;
 
 const SEARCH_JS = `(function(){
 var q=document.getElementById('kq'),out=document.getElementById('kn'),top=document.getElementById('ktop'),kh=document.getElementById('kh'),dx=document.getElementById('kindex'),was=false;
@@ -422,6 +437,9 @@ const CSS = ART.FIG_CSS + `
   .kr span{color:var(--muted)}
   .kr a{text-decoration:none}
   .kr .kfull{font-weight:600}
+  .kfin,.kprog{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:20px;padding:16px 24px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}.kfin[hidden],.kprog[hidden],.kprog [hidden]{display:none}.kfin p,.kprog p{flex:1 1 240px;margin:0;color:var(--ink-2)}
+  .kfin button,.kprog a{min-height:44px;box-sizing:border-box;padding:10px 20px;border:0;border-radius:99px;background:#1557b0;color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}.kfin button[aria-pressed=true]{background:#e0f2e6;color:#137333}.kfin button:focus-visible{outline:2px solid #1557b0;outline-offset:2px}.kfin button:disabled{opacity:.6}
+  .kprog b{color:var(--ink)}.kprog i{display:block;height:10px;margin-top:8px;border-radius:99px;background:#dbe7f8;overflow:hidden}.kprog u{display:block;height:100%;border-radius:99px;background:#1557b0}.gch .rd .gci i{background:#137333}.gch .rd b::after{content:" ✓ อ่านแล้ว";font-size:13.5px;font-weight:600;color:#137333}
   .kpn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;margin:24px 4px 0;font-size:16px}
   .kpn a{text-decoration:none;padding:9px 0}
   .kpn .nx{font-weight:600;margin-left:auto}
