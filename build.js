@@ -819,6 +819,7 @@ if (fs.existsSync(REPORTS_DIR)) {
     const rd = parseJsonScript(content, 'report-data');
     const meta = parseJsonScript(content, 'stock-meta');
     rec.quote = meta ? { price: meta.price, fairValue: meta.fairValue, currency: meta.currency } : null;
+    rec.chart = (rd && rd.chart && rd.chart.data) || null;   // in-memory — เทียบราคาวันวิเคราะห์กับกราฟที่ปรับการแตกหุ้นแล้ว (report-view.js)
     // สีแบรนด์ไปการ์ดหน้าแรก — in-memory เท่านั้น (spec §5.2.1: ห้ามลง reports.json)
     const _th = { ...THEME_DEFAULTS, ...((rd && rd.theme) || {}) };
     rec.accent = bt.effectiveHex(_th.accent, '#ffffff');

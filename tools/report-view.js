@@ -4,12 +4,13 @@
  * report-view.js — ชั้น "อ่านง่าย" ของหน้ารายงาน ทำตอน build ใน dist/ เท่านั้น (reports/ ไม่เปลี่ยน วันที่อัปเดตจึงไม่เด้ง)
  *
  *   1) กล่องสรุปบนสุด        2) ตารางงบย้อนหลังจาก financials.json     3) ย่อหน้ายาว → ข้อ ๆ + พับรายละเอียด
- *   4) คำไทยนำศัพท์ + แตะดูความหมาย     5) เตือนเมื่อบทวิเคราะห์เขียนตอนราคาอยู่อีกฝั่งของมูลค่า
+ *   4) คำไทยนำศัพท์ + แตะดูความหมาย     5) เตือนเมื่อราคาเปลี่ยนไปมากหลังวันวิเคราะห์ (analysis-price.js)
  *
  * pure function ทั้งไฟล์ · ทุกเลขมาจาก metrics/quote/financials — ไม่มีเลขพิมพ์เอง
  */
 const QA = require('./report-qa.js');
 const RC = require('./report-cards.js');
+const AP = require('./analysis-price.js');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
 const plain = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -102,14 +103,14 @@ function brief(li) {
   return (at > 60 ? cut.slice(0, at) : cut.slice(0, Math.max(60, cut.lastIndexOf(' ')))).replace(/[\s,·—(:-]+$/, '') + ' …';
 }
 // ctx = { r: { quote, metrics, deal, analysisDate }, zones: {m20, m30}, fin, more: { risks, riskHref, ranks } } → หน้าตาการ์ดอยู่ใน report-qa.js
-function summaryBox(html, { r, zones, fin, more }) {
+function summaryBox(html, { r, zones, fin, more, money }) {
   const q = r.quote || {}, p = num(q.price), fv = num(q.fairValue), mos = num((r.metrics || {}).mos);
   if (r.deal || p == null || !(fv > 0) || mos == null) return '';
   const open = OPEN.test(plain((/<div class="verdict">\s*<h2>([\s\S]*?)<\/h2>/.exec(html) || [])[1] || ''));
   const [cls, say] = open ? ['ok', 'มูลค่ายังสรุปไม่ได้ อ่านเหตุผลก่อนใช้ตัวเลขนี้'] : verdictOf(mos);
   const shown = (/<div class="mos-verdict[^"]*">\s*<div class="big">([^<]+)</.exec(html) || [])[1] || minus(Math.round(mos)) + '%';
   return QA.summary(r, zones, {
-    ...more, cls, say, open, mos: shown.trim(), fin: finFacts(fin), stale: anyStale(html, mos),
+    ...more, cls, say, open, mos: shown.trim(), fin: finFacts(fin), stale: staleTop(r, money),
     good: brief(firstLi(html, 'cat')), risk: brief(firstLi(html, 'risk')), // ข้อความที่ entity ยัง escape อยู่ ห้าม esc ซ้ำ
     dates: (r.published ? `เผยแพร่ครั้งแรก ${thDate(r.published)} · ` : '') + (r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''),
   });
@@ -120,22 +121,29 @@ const RICH = /(?:(?:ราคา|หุ้น)(?:[^.·•—]|\.\d){0,60}?(?:แ
 const CHEAP = /(?:(?:ราคา|หุ้น)(?:[^.·•—]|\.\d){0,60}?(?:ถูกกว่า|ต่ำกว่า)\s*(?:Fair Value|FV|fair value|มูลค่า(?!ทางบัญชี|บัญชี|ตามบัญชี|ตลาด|หุ้นทางบัญชี))|(?<!ไม่)(?<!ไม่ได้)มี\s*(?:Margin of Safety|MOS|ส่วนเผื่อ)(?:[^.·•—]{0,12}(?:ดี|สูง|กว้าง|พอ|ระดับ)))/;
 const COND = /(?:ถ้า|หาก|เมื่อ|รอ|จนกว่า|กรณี)(?:[^.·•—]|\.\d){0,45}$/;
 const says = (re, t) => { const m = re.exec(t); return !!m && !COND.test(t.slice(0, m.index)); };
-/** 'rich' | 'cheap' | null — ข้อความบอกฝั่งตรงข้ามกับ MOS ตอนนี้ (เผื่อช่วง ±10 ที่คำว่า "เล็กน้อย" ยังพอใช้ได้) */
+/** 'rich' | 'cheap' | null — ข้อความบอกฝั่งตรงข้ามกับ MOS ตอนนี้ (เผื่อช่วง ±10 ที่คำว่า "เล็กน้อย" ยังพอใช้ได้)
+ *  ใช้เลือกว่าจะแทนย่อหน้าไหนเท่านั้น จะเตือนหรือไม่ตัดสินจากราคาจริง (movedOf) */
 function contradicts(text, mos) {
   const t = plain(text); if (mos == null) return null;
   if (mos >= 10 && says(RICH, t) && !says(CHEAP, t)) return 'rich';
   if (mos <= -10 && says(CHEAP, t) && !says(RICH, t)) return 'cheap';
   return null;
 }
+const PRICES = AP.load();
+const movedOf = (r) => (r.deal || !r.quote ? null : AP.moved(r.analysisPrice || PRICES[r.symbol], { price: r.quote.price, fairValue: r.quote.fairValue, analysisDate: r.analysisDate, chart: r.chart }));
+/** คำเตือนในกล่องบนสุด พร้อมราคาวันนั้นกับวันนี้ */
+function staleTop(r, money) {
+  const m = movedOf(r); if (!m) return '';
+  const q = r.quote, M = (v) => money(v, q.currency), now = q.price < q.fairValue ? 'ต่ำกว่า' : 'สูงกว่า';
+  return `<p class="stale"><b>ราคาเปลี่ยนไปมากหลังวันวิเคราะห์</b> วันที่ ${thDate(m.date)} ราคา ${M(m.from)} ตอนนี้ ${M(q.price)} (${m.pct < 0 ? 'ลดลง' : 'เพิ่มขึ้น'} ${Math.abs(m.pct).toFixed(0)}%)${m.crossed ? ` และเปลี่ยนมาอยู่${now}มูลค่าเหมาะสม` : ''} ข้อความด้านล่างเขียนตามราคาวันนั้น ให้ยึดตัวเลขในสรุปนี้</p>`;
+}
 function staleNote(r, money) {
   const q = r.quote, mos = r.metrics.mos;
   return `<p class="stale"><b>ราคาเปลี่ยนไปมากหลังเขียนบทวิเคราะห์นี้${r.analysisDate ? ` (${thDate(r.analysisDate)})` : ''}</b> ตอนนี้ราคา ${money(q.price, q.currency)} ${mos > 0 ? 'ต่ำกว่า' : 'สูงกว่า'}มูลค่าเหมาะสม ${money(q.fairValue, q.currency)} ให้ยึดตัวเลขปัจจุบัน ส่วนใดของบทวิเคราะห์ที่บอกว่าราคา${mos > 0 ? 'แพงกว่ามูลค่าหรือไม่มีส่วนเผื่อ' : 'ต่ำกว่ามูลค่า'} คือสภาพ ณ วันที่เขียน</p>`;
 }
-// มีประโยคใดในเนื้อรายงานที่ขัดกับ MOS ตอนนี้ไหม → บอกตั้งแต่กล่องบนสุด
-const anyStale = (html, mos) => { const a = html.indexOf('<section id="sec1">'); return a >= 0 && html.slice(a, html.lastIndexOf('</section>')).split(/<\/(?:p|li|div|h2)>/).some((x) => contradicts(x, mos)); };
 function markStale(html, { r, money }) {
   const mos = num((r.metrics || {}).mos);
-  if (r.deal || mos == null || !r.quote) return html;
+  if (mos == null || !movedOf(r)) return html;
   const note = staleNote(r, money);
   // §4 §5: ข้อความสั้นที่พูดเรื่องถูก/แพงล้วน → แทนด้วยตัวเลขปัจจุบัน · §8: บทสรุปยังมีเนื้อหาธุรกิจ → เตือนไว้ข้างบน ไม่ตัด
   const at = (id, re, f) => {

@@ -26,7 +26,7 @@ const T = require('../tag-lib.js');
 const FLAGS = path.join(ROOT, 'price-flags.json');
 const TITLE = 'Price-refresh flags — หุ้นรอ re-analysis';   // ต้องตรงกับ update-prices.yml / dead-ticker-canary.yml
 // ใบ v3 = reports/<SYM>.json (Plan 2b) — caller กรองเฉพาะไฟล์ที่มีจริงก่อน git add เสมอ
-const STOCK_FILES = (sym) => [`reports/${sym}.html`, `reports/${sym}.json`, 'tags.json', 'tools/seeds.json', 'price-flags.json', 'reports.json'];
+const STOCK_FILES = (sym) => [`reports/${sym}.html`, `reports/${sym}.json`, 'tags.json', 'tools/seeds.json', 'tools/analysis-prices.json', 'price-flags.json', 'reports.json'];
 
 /** ข้อความ trailer ของ commit (ส่วนบริสุทธิ์) — ลอกจากป้าย ai-model ในใบตรงตัว (รุ่นที่ worker รันจริงแล้วประทับเอง)
  *  ★ ต้องเช็ค **ก่อน** verify/keepDates — ป้ายหาย/รูปผิดต้องล้มก่อนเสียเวลารัน gate (C1) */
@@ -431,7 +431,7 @@ function shipPrepatch() {
 /** แผนของ ship --batch (ส่วนบริสุทธิ์): dirty = ไฟล์ tracked/ใหม่ที่ค้าง · posts = { SYM: 'pass'|'review' } → { errors[], stocks[] } */
 function batchPlan(syms, dirty, posts) {
   const stocks = [...new Set(syms)], want = new Set(stocks.map((s) => `reports/${s}.json`)), errors = [];
-  const shared = new Set(['reports.json', 'price-flags.json', 'tags.json', 'tools/seeds.json']);
+  const shared = new Set(['reports.json', 'price-flags.json', 'tags.json', 'tools/seeds.json', 'tools/analysis-prices.json']);
   if (!stocks.length) errors.push('ต้องระบุหุ้นอย่างน้อย 1 ตัว');
   if (stocks.length > 25) errors.push(`ชุดละไม่เกิน 25 ใบ (ได้ ${stocks.length}) — แบ่งชุด`);
   const missing = stocks.filter((s) => !dirty.includes(`reports/${s}.json`));
@@ -461,7 +461,7 @@ function shipBatch(symsArg, opts) {
     must('git', commitArgs(`${j.msg}\n\n${j.tr}`, [j.file]), `git commit ${j.s}`);
     S.update(j.s, { committedSha: run('git', ['rev-parse', 'HEAD']).out.trim() || null, committedSubject: j.msg, committedAt: todayBangkok() });
   }
-  const shared = dirtyTracked().filter((f) => ['reports.json', 'price-flags.json', 'tags.json', 'tools/seeds.json'].includes(f));
+  const shared = dirtyTracked().filter((f) => ['reports.json', 'price-flags.json', 'tags.json', 'tools/seeds.json', 'tools/analysis-prices.json'].includes(f));
   if (shared.length) { must('git', ['add', '--', ...shared], 'git add'); must('git', commitArgs(`build: reports index for ${jobs.length} updates\n\n${jobs[0].tr}`, shared), 'git commit ไฟล์รวม'); }
   console.log(`✅ commit ${jobs.length} หุ้น`);
   if (!shouldPush(o)) { console.log(NO_PUSH_NOTE); return; }

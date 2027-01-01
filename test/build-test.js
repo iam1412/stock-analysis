@@ -773,6 +773,14 @@ console.log('\n' + '─'.repeat(50));
   ok(DN.validateDeals({ X: { ...D, chip: ' ' } }).length === 1, 'validateDeals: ช่องเสริมที่ว่าง = error');
   let threw = false; try { DN.applyDeal(src.replace('mos-verdict', 'renamed'), D, 'X'); } catch { threw = true; }
   ok(threw, 'applyDeal: template เปลี่ยนจนหาจุดไม่เจอ = throw ไม่ปล่อย MOS หลุด');
+  // P3: วันสิ้นสุดของคำเสนอซื้อ
+  const E = { ...D, until: '2027-01-06', headline: 'มีคำเสนอซื้อหุ้น', follow: 'ผลคำเสนอซื้อ' }, late = DN.applyDeal(src, DN.asOf(E, '2027-01-07'), 'X');
+  ok(DN.asOf(E, '2027-01-06') === E && /สิ้นสุดระยะเวลาแล้วเมื่อ 6 ม\.ค\. 2570 กำลังตรวจผล/.test(late) && !/มีคำเสนอซื้อหุ้น/.test(late) && !/ราคาที่ผู้ซื้อเสนอ|สำเร็จ|ปิดดีลแล้ว/.test(late), 'deals: พ้นวันสุดท้าย → บอกว่าหมดเวลา กำลังตรวจผล ไม่อ้างผล');
+  ok(DN.validateDeals({ X: { ...D, until: '2027-02-30' } }).length === 1 && DN.validateDeals({ X: { ...D, review: 'ต้นปี' } }).length === 1 && !DN.validateDeals({ X: E }).length, 'validateDeals: until/review ต้องเป็นวันที่จริง');
+  const CD = require('../tools/check-deals.js'), sy = (x, t) => CD.due(x, t).map((y) => y.sym).join();
+  ok(sy({ A: E }, '2027-01-06') === '' && sy({ A: E }, '2027-01-07') === 'A', 'check-deals: เตือนเมื่อพ้นวันสิ้นสุด');
+  ok(sy({ A: { ...D, review: '2027-01-14' } }, '2027-01-13') === '' && sy({ A: { ...D, review: '2027-01-14' } }, '2027-01-14') === 'A' && sy({ A: { ...D, review: '2027-01-14', checked: '2027-01-14' } }, '2027-01-20') === '', 'check-deals: เตือนในวันทบทวนจนกว่าจะตรวจ');
+  ok(sy({ A: D }, '2027-01-23') === '' && sy({ A: D }, '2027-01-24') === 'A' && CD.text([]) === '', 'check-deals: เตือนเมื่อไม่ได้ตรวจเกิน 30 วัน · ไม่มีอะไรต้องทำ = ว่าง');
   const cm = b.extractMetrics(DN.clearMeta(doc('Claude Opus 4.8', WF, SM), 'X'));
   ok(cm && cm.mos === null && cm.upside === null && cm.pe === 15, 'clearMeta: mos/upside = null · metric อื่นคงเดิม');
 }
@@ -812,8 +820,21 @@ console.log('\n' + '─'.repeat(50));
   ok(V.contradicts('ราคาแพงกว่า Fair Value อยู่', 25) === 'rich' && V.contradicts('ราคาต่ำกว่ามูลค่าอยู่มาก', -25) === 'cheap', 'contradicts: ข้อความอยู่คนละฝั่งกับ MOS');
   ok(V.contradicts('ราคาแพงกว่า Fair Value อยู่', -25) === null && V.contradicts('รอจนกว่าราคาต่ำกว่ามูลค่า', -25) === null && V.contradicts('ราคาแพงกว่า Fair Value', 5) === null, 'contradicts: ฝั่งเดียวกัน/มีเงื่อนไข/ใกล้มูลค่า = ไม่เตือน');
   ok(V.contradicts('ราคา $228.99 อยู่ <b>สูงกว่ามูลค่าเหมาะสม $300.00</b>', 24) === 'rich' && V.contradicts('ราคาต่ำกว่ามูลค่าทางบัญชี', -30) === null, 'contradicts: จุดทศนิยมไม่ตัดประโยค · มูลค่าบัญชีไม่ใช่มูลค่าเหมาะสม');
-  ok(/ให้ยึดตัวเลขในสรุปนี้/.test(go({ verdict: 'ราคา $70.50 สูงกว่ามูลค่าเหมาะสม' }, R(70.5, 29.5))) && !/ให้ยึดตัวเลขในสรุปนี้/.test(a), 'กล่องสรุป: บอกเมื่อเนื้อหาด้านล่างขัดราคาปัจจุบัน');
-  ok(/class="stale"/.test(go({ verdict: 'หุ้นยังไม่มีส่วนเผื่อ' }, R(70, 30))) && !/class="stale"/.test(a), 'markStale: เตือนเฉพาะบทสรุปที่ขัดราคาปัจจุบัน');
+  // เตือนจากราคาจริง (ราคาวันวิเคราะห์ → วันนี้) ไม่ใช่จากถ้อยคำ
+  const from = (px) => ({ analysisPrice: ['2026-12-01', px] }), odd = { verdict: 'ราคา $70.50 สูงกว่ามูลค่าเหมาะสม หุ้นยังไม่มีส่วนเผื่อ' };
+  const big = go(odd, R(70, 30, from(110))), calm = go(odd, R(70, 30, from(72)));
+  ok((big.match(/<p class="stale">/g) || []).length === 2 && /1 ธ\.ค\. 2569 ราคา \$110\.00 ตอนนี้ \$70\.00 \(ลดลง 36%\) และเปลี่ยนมาอยู่ต่ำกว่ามูลค่าเหมาะสม/.test(big), 'ราคาเปลี่ยนมาก: กล่องบนสุดบอกราคาวันนั้นกับวันนี้ และเตือนบทสรุปที่ขัดราคาปัจจุบัน');
+  ok(!/class="stale/.test(calm), 'ราคาไม่ได้เปลี่ยน: ถ้อยคำขัดมูลค่าอย่างเดียวต้องไม่บอกว่าราคาเปลี่ยนไปมาก');
+  ok(!/class="stale/.test(go(odd, R(70, 30))) && !/class="stale/.test(go(odd, R(70, 30, { ...from(110), analysisDate: '2026-12-15' }))), 'ไม่รู้ราคาวันวิเคราะห์: ไม่เตือน');
+  ok((go({}, R(70, 30, from(50))).match(/class="stale/g) || []).length === 1, 'ราคาเปลี่ยนมากแต่ไม่มีย่อหน้าที่ขัด: เตือนเฉพาะกล่องบนสุด');
+  { const AP = require('../tools/analysis-price.js'), fx = require('fs'), pp = require('path'), mv = (px, price, fairValue, chart) => AP.moved(['2026-12-01', px], { price, fairValue, analysisDate: '2026-12-01', chart });
+    ok(mv(100, 120, 200).pct > 19.9 && mv(100, 119, 200) === null && mv(100, 80, 50) && mv(100, 81, 50) === null, 'analysis-price: เตือนตั้งแต่ 20% ทั้งขึ้นและลง');
+    ok(mv(105, 90, 100).crossed && mv(101, 99, 100) === null, 'analysis-price: ข้ามมูลค่าต้องขยับอย่างน้อย 10%');
+    const c = (a, b) => [['พ.ย.26', a], ['ธ.ค.26', b]];
+    ok(mv(400, 102, 200, c(98, 101)) === null && Math.round(mv(400, 70, 200, c(98, 101)).from) === 100 && mv(10, 101, 200, c(98, 102)) === null, 'analysis-price: หุ้นแตกหรือรวมพาร์หลังวิเคราะห์ไม่ใช่ราคาเปลี่ยน');
+    ok(mv(25.43, 12.31, 12.23, c(24.49, 16.68)).pct < -50 && mv(170, 101, 90, c(98, 102)) === null, 'analysis-price: ราคาลงจริงยังเตือน คนละฐานที่ไม่ตรงอัตราแตกหุ้นไม่เดา');
+    const docs = fx.readdirSync(pp.join(__dirname, '..', 'reports')).filter((f) => f.endsWith('.json')).length, all = AP.load();
+    ok(Object.keys(all).length >= docs * 0.95 && Object.values(all).every(([d, v]) => /^\d{4}-\d\d-\d\d$/.test(d) && v > 0), 'analysis-prices.json: ครอบคลุมรายงานเกือบทั้งหมดและรูปแบบถูกต้อง'); }
 
   const pts = V.splitPoints(`${long} (ก · ข) · <b>x · y</b> ${long}`);
   ok(pts.length === 2 && /\(ก · ข\)/.test(pts[0]) && /<b>x · y<\/b>/.test(pts[1]), 'splitPoints: ไม่ตัดกลางวงเล็บหรือกลางแท็ก');

@@ -63,13 +63,13 @@ function cards(r, zones, more = {}) {
   if (bad || (good && !biz.length)) out.push({ k: 'risk', q: bad ? `${S} มีความเสี่ยงอะไร` : 'จุดแข็ง', html: (biz.length ? '' : good) + bad + (more.riskHref ? `<p class="qs"><a href="${more.riskHref}">อ่านจุดแข็งและความเสี่ยงทั้งหมด</a></p>` : '') });
   return out;
 }
-/** more เพิ่มจาก cards: stale = เนื้อรายงานขัดกับราคาตอนนี้ · dates = ข้อความวันที่ · ranks = [{ href, label, at }] */
+/** more เพิ่มจาก cards: stale = HTML คำเตือนว่าราคาเปลี่ยนไปมาก · dates = ข้อความวันที่ · ranks = [{ href, label, at }] */
 function summary(r, zones, more = {}) {
   const l = cards(r, zones, more), ranks = more.ranks || [], S = esc(r.symbol);
   if (!l.length) return '';
   const row = (ks) => { const c = l.filter((x) => ks.includes(x.k)); return c.length ? `<div class="qr">${c.map((x) => `<div class="qc q-${x.k}"><h3>${ART.icon(...ICON[x.k], 40)}${x.q}</h3>${x.html}</div>`).join('')}</div>` : ''; };
   return `<div class="sumbox ${more.cls || 'ok'}" id="summary"><h2>สรุปหุ้น ${S}</h2>` +
-    (more.stale ? '<p class="stale"><b>ราคาเปลี่ยนไปมากหลังวันวิเคราะห์</b> บางข้อความด้านล่างเขียนตอนราคายังอยู่อีกฝั่งของมูลค่า ให้ยึดตัวเลขในสรุปนี้</p>' : '') +
+    (more.stale || '') +
     row(['value', 'biz']) + row(['yield', 'fin', 'risk']) +
     (ranks.length ? `<p class="qk"><span>${S} ติดอันดับ</span>${ranks.map((x) => `<a href="${x.href}"><b>ที่ ${x.at}</b> ${esc(x.label)}</a>`).join('')}</p>` : '') +
     `<p class="sb-d">${more.dates || ''}ราคาและส่วนเผื่ออัปเดตตามราคาปิด · มูลค่าเป็นการประเมิน ไม่ใช่คำแนะนำซื้อขาย</p></div>`;
