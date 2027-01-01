@@ -1613,7 +1613,8 @@ const INDEX_STYLE = `<style>
   .ctop{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;background:var(--cd);padding:17px 20px 15px;position:relative;overflow:hidden}
   .ctop::after{content:"";position:absolute;right:-38px;top:-58px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 68%);opacity:.75}
   .badge{font-family:var(--display);font-weight:700;font-size:23px;letter-spacing:-.3px;color:#fff;position:relative;z-index:2;line-height:1.15;flex:none}
-  .cflag{font-size:15px;line-height:1;flex:none;position:relative;z-index:2;margin-left:auto}
+  ${require('./tools/flag.js').CSS}
+  .cflag{flex:none;position:relative;z-index:2;margin-left:auto}
   .cbody{display:flex;flex-direction:column;padding:15px 20px 16px;flex:1}
   .cname{font-family:var(--display);font-size:16px;font-weight:600;line-height:1.35;letter-spacing:-.25px}
   .ctitle{font-size:12.5px;color:var(--muted);line-height:1.45;font-weight:300;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:calc(1.45em * 2);margin-top:7px}
@@ -1656,7 +1657,6 @@ const INDEX_STYLE = `<style>
   .grid.is-table .ctop::after{display:none}
   .grid.is-table .badge{font-family:var(--monoff);font-size:12px;font-weight:600;color:var(--cd);letter-spacing:.02em;display:flex;align-items:center;gap:7px}
   .grid.is-table .badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
-  .grid.is-table .cflag{font-size:12px;opacity:.8}
   .grid.is-table .cbody{display:contents}
   .grid.is-table .cname{font-size:13.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .grid.is-table .ctitle,.grid.is-table .hl,.grid.is-table .go,.grid.is-table .cviews{display:none}
