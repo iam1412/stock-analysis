@@ -127,6 +127,13 @@ const rd = () => ({
   try { RV.renderValues('{{rd:px}}', r2, sm); } catch (e) { threw = e.message; }
   assert(/priceDate/.test(threw), 'priceDate ผิดรูป → renderValues throw: ' + threw);
 }
+// ── R12: ปัดก่อนแล้วค่อยใส่เครื่องหมาย — ไม่มี "−0.0%" (PHM ZM) ──
+{
+  assert([-0.04, 0, 0.04].every((v) => DV.fmtMos(v) === '0%') && DV.fmtMos(-0.06) === '−0.1%' && DV.fmtMos(0.06) === '+0.1%' && DV.fmtMos(-12.4) === '−12%', 'fmtMos: ปัดแล้วเป็นศูนย์ = 0%');
+  const page = (x) => `<div class="big">0%</div><div class="k">ส่วนต่างจากราคา</div><div class="v bad">MOS ~ ${x}</div>`;
+  const p = DV.summaryPlan(page('0%'));
+  assert(p.ok && p.want === 'MOS ~ 0%' && p.mos === 0 && !DV.summaryPlan(page('−0.0%')).ok, 'summaryPlan: อ่านและเขียน 0% ได้: ' + JSON.stringify(p));
+}
 // ── ฉาก MOS ติดลบ/กราฟขาลง (fv < px) + กราฟทรงตัว ──
 {
   const r = rd();

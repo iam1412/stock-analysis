@@ -11,6 +11,7 @@
 const QA = require('./report-qa.js');
 const RC = require('./report-cards.js');
 const AP = require('./analysis-price.js');
+const DV = require('./derived-values.js');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = (s) => esc(s).replace(/"/g, '&quot;');
 const plain = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
@@ -18,7 +19,7 @@ const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
 const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 const thDate = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? `${+m[3]} ${TH_M[+m[2] - 1]} ${+m[1] + 543}` : ''; };
 const thMonth = (iso) => { const m = /^(\d{4})-(\d{2})/.exec(iso || ''); return m ? `${TH_M[+m[2] - 1]} ${m[1]}` : ''; };
-const minus = (s) => String(s).replace('-', '−');
+const minus = (s) => String(s).replace(/^-(?=0(\.0+)?$)/, '').replace('-', '−'); // ปัดแล้วเป็นศูนย์ = ไม่มีเครื่องหมาย
 
 // ── ตัดข้อความเป็นข้อ ───────────────────────────────────────────────
 // ตัดเฉพาะจุดที่อยู่นอกวงเล็บและนอกแท็ก — ตัดกลาง <b>…</b> หรือกลางวงเล็บแล้วความหมายพัง
@@ -175,7 +176,7 @@ function finTable(fin, { symbol, category } = {}) {
   const sg = (v) => (v != null && v < 0 ? ' class="neg"' : '');
   const row = (x, i, isT) => {
     const prev = isT ? null : fy[i + 1], g = prev && full(i) && (i + 2 >= fy.length || full(i + 1)) && prev.rev > 0 && x.rev != null ? (x.rev / prev.rev - 1) * 100 : null;
-    return `<tr><th scope="row">${isT ? '12 เดือนล่าสุด' : thMonth(x.end)}</th><td>${f(x.rev)}${g == null ? '' : `<small class="${g < 0 ? 'neg' : 'pos'}">${g < 0 ? '−' : '+'}${Math.abs(g).toFixed(1)}%</small>`}</td>` +
+    return `<tr><th scope="row">${isT ? '12 เดือนล่าสุด' : thMonth(x.end)}</th><td>${f(x.rev)}${g == null ? '' : (Math.abs(g) < 0.05 ? '<small>0%</small>' : `<small class="${g < 0 ? 'neg' : 'pos'}">${DV.signedPct(g, 1)}</small>`)}</td>` +
       `<td${sg(x.ni)}>${f(x.ni)}</td>${showF ? `<td${sg(x.fcf)}>${f(x.fcf)}</td>` : ''}${showR ? `<td${sg(x.roe)}>${x.roe == null ? '—' : minus(x.roe.toFixed(1)) + '%'}</td>` : ''}</tr>`;
   };
   const old = fy[fy.length - 1], n = fy.length - 1, bits = [];

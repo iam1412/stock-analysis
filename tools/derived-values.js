@@ -222,8 +222,10 @@ function readSummaryCell(html) {
   return { at: m.index + m[1].length, len: m[2].length, raw: m[2], text, shown: pm ? parseFloat(pm[1] + pm[2]) : null };
 }
 
+/** ใส่เครื่องหมายหลังปัดเศษ — ปัดแล้วเป็นศูนย์ = "0%" ไม่มีเครื่องหมาย (ไม่ใช่ "−0.0%") */
+const signedPct = (v, dec) => { const s = Math.abs(v).toFixed(dec); return +s === 0 ? '0%' : (v < 0 ? '−' : '+') + s + '%'; };
 /** รูป MOS แบบเดียวกับ .big ของ header (เดิมอยู่ใน update-prices.js — ย้ายมาเป็นเจ้าของเดียว · cron ใช้เขียน .big) */
-const fmtMos = (mos) => (mos < 0 ? '−' : '+') + (Math.abs(mos) >= 2 ? Math.abs(mos).toFixed(0) : Math.abs(mos).toFixed(1)) + '%';
+const fmtMos = (mos) => signedPct(mos, Math.abs(mos) >= 2 ? 0 : 1);
 /** regex เดียวกับที่ cron ใช้ทั้ง need() และ replace ของ .big — ย้ายมาที่นี่แล้วให้ update-prices import (เจ้าของเดียว) */
 const MOS_BIG_RE = /<div class="big">\s*([+\-−–]?)\s*([\d.]+)\s*%\s*<\/div>/;
 /** อ่าน .big ตามที่พิมพ์ — num ไม่ปัดใหม่ · sign normalize เป็น +/− · null = ไม่มี .big หรืออ่านตัวเลขไม่ออก */
@@ -235,10 +237,11 @@ function readMosBig(html) {
   //   ปล่อยให้ regex ข้างล่างปฏิเสธ ".8" เอง (ไม่มีเลขนำหน้าจุด) → null = ปลอดภัย (E16/E30 ดูแล .big ผิดรูปอยู่แล้ว)
   const num = m[2].replace(/\.+$/, '');
   if (!/^\d+(?:\.\d+)?$/.test(num)) return null;
+  if (!m[1] && +num === 0) return { sign: '', num, value: 0 };   // "0%" ของ fmtMos ไม่มีเครื่องหมาย
   return { sign, num, value: (sign === '−' ? -1 : 1) * parseFloat(num) };
 }
 /** คลังคำคงที่ของช่องสรุป — เทียบหลัง `norm` (− ถูกแปลงเป็น - แล้ว) · ช่องว่างก่อน % = นอกคลังคำ */
-const SUMMARY_CANON_RE = /^MOS ~ ([+\-])(\d+(?:\.\d+)?)%$/;
+const SUMMARY_CANON_RE = /^MOS ~ ([+\-]?)(\d+(?:\.\d+)?)%$/;
 // ★ ระยะ 3 (open-items #43): span ของ "<div class=\"v …\">" (แท็กเปิดของช่อง) — ใช้ทั้งตัวอ่าน (band/colorOk
 //   ใน summaryPlan) และตัวเขียน (patchDerived#11 splice attribute) ★ ห้ามแก้ SUMMARY_RE เอง — field-manifest
 //   f17/f18 ห่อ readSummaryCell อยู่ (คอมเมนต์บนสุดของ section นี้) เอา m[1] (prefix ของ SUMMARY_RE) มา
@@ -275,7 +278,7 @@ function summaryPlan(html) {
   const want = 'MOS ~ ' + big.sign + big.num + '%';
   const m = norm(cell.text).match(SUMMARY_CANON_RE);
   const canonical = !!m;
-  const ok = canonical && (m[1] === '-' ? '−' : '+') === big.sign && m[2] === big.num;   // เทียบ "ข้อความ" ไม่ใช่ "ค่า" — "+1%" ≠ .big "+0.8%"
+  const ok = canonical && (m[1] === '-' ? '−' : m[1]) === big.sign && m[2] === big.num;   // เทียบ "ข้อความ" ไม่ใช่ "ค่า" — "+1%" ≠ .big "+0.8%"
   const band = mosBand(big.value);
   const tag = summaryOpenTag(html);
   const wantOpen = `<div class="v ${band}">`;
@@ -1199,7 +1202,7 @@ module.exports = {
   MCAP_LABEL, PS_LABEL, SCALES, scaleOf, parseAmount, parseShares, mcapCards, psCards, nearMcap,
   fmtLikeNum, cardRe, epsBasesOf, peCards, targetCells, basisFor, nearPE, patchDerived,
   // ช่องสรุป "ส่วนต่างจากราคา" — f17/f18 ของ field-manifest · W06/W26 + ตัวเขียน patchDerived#11 (ระยะ 1 ข้อ D/3)
-  SUMMARY_RE, readSummaryCell, fmtMos, MOS_BIG_RE, readMosBig, SUMMARY_CANON_RE, summaryOpenTag, summaryPlan,
+  SUMMARY_RE, readSummaryCell, signedPct, fmtMos, MOS_BIG_RE, readMosBig, SUMMARY_CANON_RE, summaryOpenTag, summaryPlan,
   // หมวด 6 (ผลตอบแทนฉาก 3 ปี) — W17 + ตัวซ่อม
   TOL_RET_PP, TOL_RET_REL, TOL_PY_PP, SCN_TIGHT, SCN_VOTE_RATIO, CONV_PP,
   SCN_COL_OPEN, SCN_PERYEAR_AFTER, scenarioColumns, scenarioBlock, scenarioPlan, retTokens, retOff, pyOff, retWrite, retShown,
