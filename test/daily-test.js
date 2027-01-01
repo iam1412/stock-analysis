@@ -27,7 +27,7 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   t += 100 * day; await S.alarm(); ok(st.m.size === 1, 'ยังไม่ครบกำหนดไม่ลบ'); t += 266 * day; await S.alarm(); ok(st.m.size === 0, 'ครบ 12 เดือนลบ');
 
   { const z = mem(); let wrote = 0; z.deleteAll = z.deleteAlarm = async () => { wrote++; }; await new L.ListStore(z).wipe(); ok(wrote === 0, 'ลบรหัสที่ไม่มี: ไม่เขียนที่เก็บ'); }
-  ok(L.MAX_NEW_DAY * 365 * 20e3 < 5e9, 'เพดานรหัสใหม่ต่อปีไม่เกินพื้นที่แผนฟรี');
+  ok(L.MAX_NEW_DAY * 365 * (20e3 + L.MAX_X + 1e3) < 5e9, 'เพดานรหัสใหม่ต่อปีไม่เกินพื้นที่แผนฟรี');
 
   // ── API ──
   const stores = new Map(), deps = { trusted: true, limit: async () => true, limitNew: async () => true, takeNew: async () => 'ok', json: (o, i) => new Response(JSON.stringify(o), i), open: async (k) => { if (!stores.has(k)) stores.set(k, new L.ListStore(mem())); return stores.get(k); } };
@@ -62,9 +62,9 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok(/class Lists extends DurableObject/.test(W) && /class_name = "Lists"/.test(T) && /tag = "v2"\nnew_sqlite_classes = \["Lists"\]/.test(T) && !/deleted_classes/.test(T), 'ที่เก็บของผู้ใช้ยังผูกอยู่ (ลบ = ข้อมูลหายถาวร)');
 
   // ── ฝั่งเบราว์เซอร์: สองเครื่องแก้พร้อมกัน ──
-  const device = () => { const ls = new Map(), x = { localStorage: { getItem: (k) => ls.get(k) ?? null, setItem: (k, v) => void ls.set(k, v) }, JSON, Promise, String, Array };
+  const device = (plus) => { const ls = new Map(), x = { localStorage: { getItem: (k) => ls.get(k) ?? null, setItem: (k, v) => void ls.set(k, v) }, JSON, Promise, String, Array, crypto: globalThis.crypto, TextEncoder, TextDecoder, Uint8Array, btoa, atob }; x.window = x;
     x.net = true; x.fetch = async (u, o) => { if (!x.net) throw new Error('offline'); return L.handleList(new Request('https://x' + u, { method: o.method, headers: o.headers, body: o.body }), deps); };
-    vm.createContext(x); vm.runInContext(DP.LIB + ';this.GM=GM', x); return x; };
+    vm.createContext(x); vm.runInContext(DP.LIB + ';this.GM=GM;' + (plus ? DP.PLUS + ';this.P=GMPlus(GM)' : ''), x); return x; };
   const go = (f, ...v) => new Promise((r) => f(...v, r)), A = device(), B = device();
   eq(A.GM.merge(['P', 'Q'], ['P', 'X'], ['P', 'Q', 'Y']), ['P', 'Y', 'X'], 'รวมสามทาง: ลบ Q เพิ่ม X รับ Y');
   A.GM.set('PTT', true); A.GM.set('ANT', true); B.GM.set('NVDA', true);
@@ -88,6 +88,34 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
 
   { const x = device(); x.localStorage.setItem = () => { throw new Error('blocked'); }; const n0 = stores.size; ok(await go(x.GM.start) === 'blocked' && stores.size === n0, 'เบราว์เซอร์ห้ามเก็บ: ไม่สร้างรหัสกำพร้า'); }
   { const x = device(), f = deps.takeNew; deps.takeNew = async () => 'daily_limit'; ok(await go(x.GM.start) === 'daily', 'ครบโควตาวันมีข้อความของตัวเอง'); deps.takeNew = async () => 'ip_daily'; ok(await go(x.GM.start) === 'ip' && !x.GM.get().code, 'IP ที่สร้างแล้วมีข้อความของตัวเอง'); deps.takeNew = f; }
+
+  // ── ส่วนเสริม: ราคาที่รอ โน้ต ชุด ──
+  { const x = device(1), y = device(1), old = device(), f = deps.takeNew; deps.takeNew = async () => 'ok'; x.GM.set('PTT', true); x.P.set('PTT', { lo: 30, n: 'รอ <b>ปันผล</b>', np: 38.7, nd: '2026-12-30', l: ['รอซื้อ'] });
+    await go(x.GM.start); ok(await go(x.GM.sync) === 'ok' && !x.GM.x.dirty(), 'ส่งส่วนเสริมขึ้น'); const k = x.GM.get().code, raw = await api('GET', k);
+    ok(raw.x && !atob(raw.x).includes('PTT') && !JSON.stringify(raw).includes(Buffer.from('รอ').toString('base64').slice(0, 4) + 'ปันผล') && !/"(n|lo|l)"/.test(atob(raw.x)), 'เซิร์ฟเวอร์เห็นแค่ก้อนที่เข้ารหัส');
+    ok(await go(y.GM.join, k) === 'ok' && y.P.get('PTT').lo === 30 && y.P.get('PTT').n === 'รอ <b>ปันผล</b>' && y.P.lists().length === 3, 'เครื่องที่สองได้โน้ต');
+    // หน้ารายงานที่ไม่ได้โหลดส่วนเสริมเพิ่มหุ้น ต้องไม่ทำโน้ตหาย
+    await go(old.GM.join, k); old.GM.set('ANT', true); ok(await go(old.GM.sync) === 'ok' && (await api('GET', k)).x === (await api('GET', k)).x && (await api('GET', k)).x, 'หน้าที่ไม่รู้จักส่วนเสริมไม่ลบของเดิม');
+    // สองเครื่องแก้คนละตัวพร้อมกัน + ตัวเดียวกัน
+    x.P.set('ANT', { hi: 200 }); y.P.set('PTT', { lo: 28 }); y.GM.set('NVDA', true); ok(await go(x.GM.sync) === 'ok' && await go(y.GM.sync) === 'ok' && await go(x.GM.sync) === 'ok', 'ซิงก์สวนกัน (ส่วนเสริม)');
+    eq([x.P.get('PTT').lo, y.P.get('ANT').hi, x.GM.has('NVDA')], [28, 200, true], 'ไม่มีการแก้ไขหาย และอันที่แก้ล่าสุดชนะ'); eq(x.P.load().i, JSON.parse(JSON.stringify(y.P.load().i)), 'ส่วนเสริมตรงกันทั้งสองเครื่อง');
+    x.P.set('PTT', null); await go(x.GM.sync); await go(y.GM.sync); ok(!y.P.get('PTT') && y.P.get('ANT') && y.GM.has('PTT'), 'ล้างแล้วหายทุกเครื่อง หุ้นยังอยู่');
+    // ก้อนบนเซิร์ฟเวอร์เปิดไม่ได้ = ไม่เขียนทับ และรายชื่อยังซิงก์ได้
+    { const r = await api('GET', k); await api('PUT', k, { base: r.rev, s: r.s, x: 'AAAA' }); x.P.set('ANT', { hi: 250 }); x.GM.set('AOT', true); ok(await go(x.GM.sync) === 'ok' && (await api('GET', k)).x === 'AAAA' && (await api('GET', k)).s.includes('AOT'), 'ก้อนที่เปิดไม่ได้ไม่ถูกทับ'); }
+    ok((await api('PUT', k, { base: 1, s: [], x: '<b>' })).status === 400 && (await api('PUT', k, { base: 1, s: [], x: 5 })).status === 400 && (await api('PUT', k, { base: 1, s: [], x: 'A'.repeat(L.MAX_X + 1) })).status === 400 && (await api('PUT', k, { base: 1, s: [], x: 'A'.repeat(L.MAX_X + 5000) })).status === 413, 'ก้อนผิดรูปหรือใหญ่เกิน');
+    x.GM.leave(); x.GM.forget(); ok(x.P.get('ANT').hi === 250, 'เลิกใช้รหัสแล้วโน้ตในเครื่องยังอยู่'); deps.takeNew = f; }
+  { const x = device(1), z = device(1); let r = ''; for (let i = 0; i < 200 && r !== 'xfull'; i++) r = x.P.set('S' + i, { n: 'ก'.repeat(300) }); ok(r === 'xfull', 'เต็มแล้วบอก'); await go(x.GM.start); ok(await go(x.GM.sync) === 'ok', 'เก็บเต็มยังส่งขึ้นได้');
+    const a = device(1); a.GM.set('PTT', true); a.P.set('PTT', { lo: 30, hi: 50, m: 20, n: 'a\u0007b', l: ['ถืออยู่', 'ถืออยู่', 'x'.repeat(50)] }); const e = a.P.get('PTT'); eq([e.n, e.l], ['ab', ['ถืออยู่', 'x'.repeat(20)]], 'ล้างข้อความที่กรอก');
+    eq([a.P.hits(e, 30, 1), a.P.hits(e, 31, 20), a.P.hits(e, 50, null), a.P.hits(e, null, 99), a.P.hits(null, 1, 1)], [['lo'], ['m'], ['hi'], [], []], 'ถึงจุดที่รอ');
+    a.P.set('ANT', { lo: -1, hi: 'x', m: 100, n: ' ' }); ok(!a.P.get('ANT'), 'ค่าผิดไม่เก็บ');
+    // ไฟล์สำรอง: กู้ได้ ไม่ทับของใหม่ ตัวที่ล้างไปแล้วกลับมา
+    const bk = a.P.backup(); ok(!/code/.test(bk), 'ไฟล์สำรองไม่มีรหัส'); eq(z.P.restore(bk), { st: 'ok', n: 1, x: 1 }, 'กู้เครื่องใหม่'); a.P.set('PTT', null); ok(a.P.restore(bk).x === 1 && a.P.get('PTT').lo === 30, 'ล้างแล้วกู้กลับ'); z.P.set('PTT', { lo: 11 }); ok(z.P.restore(bk).x === 0 && z.P.get('PTT').lo === 11, 'ของใหม่กว่าไม่ถูกทับ');
+    eq([z.P.restore('{').st, z.P.restore('{"s":["A"]}').st, z.P.restore(JSON.stringify({ app: 'gaohoon', s: ['<b>', '__proto__'], i: { '<b>': { n: 'x' }, A: 5 } }))], ['badfile', 'badfile', { st: 'ok', n: 0, x: 0 }], 'ไฟล์ผิดรูป');
+    // ตั้งแต่ครั้งก่อน
+    const H = 36e5, T = Date.now(), row = (px, fv, mos) => ({ PTT: ['PTT', 'ปตท', 'TH', px, 0, fv, mos] }); a.P.set('PTT', { lo: 30 });
+    ok(a.P.since(row(40, 35, -14), T) === null && a.P.since(row(40, 35, -14), T + H) === null, 'ครั้งแรกไม่มีอะไรเทียบ');
+    const q = a.P.since(row(30, 36, 16), T + 9 * H); ok(q.at === T + H && q.rows[0].pct === -25 && q.rows[0].fv.join() === '35,36' && q.rows[0].hit.join() === 'lo', 'บอกสิ่งที่เปลี่ยน'); ok(a.P.since(row(30, 36, 16), T + 10 * H).rows[0].pct === -25, 'โหลดหน้าใหม่สรุปยังอยู่');
+    ok(a.P.since(row(5, 36, 16), T + 40 * H).rows[0].odd && a.P.since({}, T + 60 * H).rows.length === 0, 'แตกหุ้นไม่รายงานเป็นขาดทุน'); }
 
   // ── ราคาวันก่อนหน้า ──
   eq(PP.next({ B: ['2026-12-28', 5] }, { A: ['2026-12-29', 10], B: ['2026-12-29', 6] }, { A: ['2026-12-30', 11], B: ['2026-12-29', 6], C: ['2026-12-30', 1] }), { A: ['2026-12-29', 10], B: ['2026-12-28', 5] }, 'จดเฉพาะตัวที่วันขยับ');
@@ -116,14 +144,15 @@ const mem = () => { const m = new Map(); return { m, get: async (k) => structure
   ok(/id="below"/.test(p.body) && !/id="below"|id="earn"/.test(none.body) && /ยังไม่มีราคาปิดก่อนหน้า/.test(none.body), 'ไม่มีข้อมูล = ไม่แสดงส่วนนั้น');
   ok(!/NaN|undefined|Infinity/.test(p.body.replace(/<script>[\s\S]*<\/script>/, '')), 'ไม่มีค่าหลุด');
   const d = DP.myData(xs, g.last); ok(d.s.length === 6 && d.s.every((x) => x.length === 10) && d.s.find((x) => x[0] === 'DEAL')[5] === null, 'ข้อมูลหน้าหุ้นของฉัน');
-  for (const [k, h] of [['today', p.body], ['my', DP.myPage().body], ['report', DP.saveScript('PTT')]]) for (const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)) { n++; new vm.Script(m[1], { filename: k }); }
+  for (const [k, h] of [['today', p.body], ['my', DP.myPage().body], ['report', DP.saveScript('PTT', { name: '</script>', mk: 'TH', px: 1, date: null })]]) for (const m of h.matchAll(/<script>([\s\S]*?)<\/script>/g)) { n++; new vm.Script(m[1], { filename: k }); }
   ok(DP.LIB.length < 6000, `ตัวเก็บรายการที่ฝังทุกหน้ารายงานต้องเล็ก (${DP.LIB.length})`);
   // ── นโยบายความเป็นส่วนตัวต้องตรงกับโค้ด ──
   const PV = require('../tools/privacy-page.js'), pv = PV.page({ email: 'a@b.c', brand: 'X' }).body, src = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   const all = ['build.js', '_template/my.js', '_template/tools/ui.js', 'tools/daily-pages.js', 'tools/tool-pages.js', 'tools/site-pages.js', ...fs.readdirSync(path.join(__dirname, '../_template')).filter((f) => /\.(js|html)$/.test(f)).map((f) => '_template/' + f)].map(src).join('\n');
   ok(!/document\.cookie|googletagmanager|google-analytics|cloudflareinsights|sendBeacon|adsbygoogle|fbq\(/.test(all), 'หน้านโยบายบอกว่าไม่มีคุกกี้ ตัววัดผล และโฆษณา: เพิ่มแล้วต้องแก้ tools/privacy-page.js');
-  const used = [...all.matchAll(/(?:local|session)Storage\.setItem\(\s*([^,]+),/g)].map((m) => m[1].trim()), names = { K: 'my:v1', lk: 'vote:', vk: 'vc:', "'idxview'": 'idxview' };
+  const used = [...all.matchAll(/(?:local|session)Storage\.setItem\(\s*([^,]+),/g)].map((m) => m[1].trim()), names = { K: 'my:v1', XK: 'my:x1', SK: 'my:seen1', 'GM.KEY': 'my:v1', lk: 'vote:', vk: 'vc:', "'idxview'": 'idxview' };
   ok(used.length >= 4 && used.every((k) => PV.KEYS[names[k]]) && Object.values(PV.KEYS).every(([t]) => pv.includes(t)), `ที่เก็บในเบราว์เซอร์ที่ยังไม่อยู่ในนโยบาย: ${used.filter((k) => !PV.KEYS[names[k]])}`);
   ok(L.KEEP_MS === 365 * day && /12 เดือน/.test(pv), 'อายุรายการตรงกับนโยบาย'); ok(/หนึ่ง IP สร้างได้วันละหนึ่งรหัส/.test(pv), 'การเก็บร่องรอย IP อยู่ในนโยบาย'); ok(/ไม่เกิน 30 วันตามนโยบายของ Cloudflare/.test(pv), 'ประวัติ 30 วันของ Cloudflare อยู่ในนโยบาย');
+  { n++; new vm.Script(DP.PLUS); ok(DP.saveScript('A', { name: '</script><b>' }).split('</script>').length === 2, 'ชื่อบริษัทปิดสคริปต์ไม่ได้'); ok(/เข้ารหัสส่วนนี้ด้วยรหัส sync ก่อนส่ง/.test(pv), 'การเข้ารหัสอยู่ในนโยบาย'); }
   console.log(`✅ daily-test ผ่าน ${n} ข้อ`);
 })().catch((e) => { console.error('✗', e.message); process.exit(1); });

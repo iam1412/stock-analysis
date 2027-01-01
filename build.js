@@ -606,7 +606,7 @@ function decorateReport(html, r) {
   h = injectFooterCopyright(h);                 // ต้องหลัง injectContactFooter (legacy เพิ่งได้ <footer> จากตัวนั้น)
   if (!hs.done) h = injectVoteStyle(h);         // สไตล์ปุ่มโหวตแบบเก่า ใช้เฉพาะ legacy (กันชนกับ .hstats)
   h = injectViewVoteScript(h, r.symbol);
-  if (hs.done) h = h.replace(/<\/body>(?![\s\S]*<\/body>)/, () => DP.saveScript(r.symbol) + '</body>'); // ปุ่มเก็บเข้าหุ้นของฉัน
+  if (hs.done) h = h.replace(/<\/body>(?![\s\S]*<\/body>)/, () => DP.saveScript(r.symbol, { name: shortName(r), mk: r.metrics && r.metrics.market === 'TH' ? 'TH' : 'US', px: r.quote && r.quote.price > 0 ? r.quote.price : null, date: r.priceDate || null }) + '</body>'); // ปุ่มเก็บเข้าหุ้นของฉัน
   h = h.replace(/<input id="pxIn"(?![^>]*aria-label)/, '<input id="pxIn" aria-label="ราคาหุ้นที่ต้องการคำนวณ"'); // ช่องกรอกต้องมีชื่อให้โปรแกรมอ่านหน้าจอ
   return wrapMain(h);
 }
@@ -853,7 +853,7 @@ fs.writeFileSync(
 );
 // แถบบนของทุกหน้า: สคริปต์ค้นหา + รายชื่อ [ย่อ, ชื่อ] ที่โหลดเมื่อผู้อ่านแตะช่องค้นหา (ชื่อไฟล์มี hash)
 const HEAD_ASSETS = SH.assets(reports.map((r) => [r.symbol, shortName(r).replace(r.symbol + ' — ', '')]).sort((a, b) => (a[0] < b[0] ? -1 : 1))), HEAD_JS = HEAD_ASSETS.script;
-for (const [f, body] of HEAD_ASSETS.files) fs.writeFileSync(path.join(OUT, f), body);
+for (const [f, body] of [...HEAD_ASSETS.files, [DP.PLUS_FILE, DP.PLUS]]) fs.writeFileSync(path.join(OUT, f), body);
 // ฉบับย่อให้ Worker ตรวจชื่อหุ้น {SYM: ตลาด} — reports.json 1.2 MB ทำให้ isolate ใหม่ใช้ CPU เกิน 10 ms ของแพ็กเกจฟรี
 fs.writeFileSync(path.join(OUT, 'symbols.json'), JSON.stringify(Object.fromEntries(reports.map((r) => [r.symbol.toUpperCase(), (r.metrics && r.metrics.market) || 'US']))) + '\n');
 
