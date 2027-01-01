@@ -32,6 +32,7 @@ const ART = require('./tools/art.js');
 const PV = require('./tools/privacy-page.js'); // /info/privacy
 const DP = require('./tools/daily-pages.js'); // /all/my และ /all/today
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
+const IC = require('./tools/info-cards.js');   // การ์ดของหน้า /info/*
 const MP = require('./tools/method-page.js');  // หน้า /info/method
 const FP = require('./tools/fund-pages.js');   // กองทุนลดหย่อนภาษี /funds
 const RVW = require('./tools/report-view.js');   // กล่องสรุป ตารางงบ ข้อความอ่านง่าย
@@ -1894,13 +1895,20 @@ ${byTheme.map(({ s, items }) => `    <section class="gsec"><h2><a href="/tag/${s
   });
 }
 const learnOf = (p) => LEARN_PAGES.find((l) => p.slug.endsWith('-' + l.rank));
-const learnNav = (self) => `<h2>อ่านต่อ</h2>\n<ul>${LEARN_PAGES.filter((l) => l !== self).map((l) => `<li><a href="${l.href}">${esc(l.label)}</a></li>`).join('')}${self ? RANK_PAGES.filter((r) => learnOf(r) === self).map((r) => `<li>ดูรายชื่อ: <a href="${r.href}">${esc(r.label)}</a></li>`).join('') : ''}<li><a href="${KN.HUB.href}">${KN.HUB.label}</a></li></ul>`;
+const learnNav = (self) => `<h2>อ่านต่อ</h2>\n${IC.linkCards([
+  ...LEARN_PAGES.filter((l) => l !== self).map((l) => ({ href: l.href, label: esc(l.label), sub: 'อ่านสั้นๆ พร้อมตัวอย่าง', ic: IC.LINK_ICON[l.slug] })),
+  ...(self ? RANK_PAGES.filter((r) => learnOf(r) === self).map((r) => ({ href: r.href, label: esc(r.label), sub: 'ดูรายชื่อ', ic: ['rank', r.slug.replace(/^(?:th|us)-/, '')] })) : []),
+  { href: KN.HUB.href, label: KN.HUB.label, sub: 'เรียนทีละบท', ic: IC.LINK_ICON.knowledge },
+])}`;
 for (const p of RANK_PAGES) writePage({
   ...p, h1: p.title, desc: `${p.title} ${p.lead} พร้อม P/E และมูลค่าเหมาะสม อัปเดตตามราคาปิดล่าสุดในรายงาน`,
   lead: `${esc(p.lead)} ไม่รวมหุ้นที่มีดีลซื้อกิจการค้างอยู่`, body: `    <p class="rnote"><b>อ่านก่อนใช้:</b> ${esc(p.note)}${learnOf(p) ? ` อ่านเพิ่ม: <a href="${learnOf(p).href}">${esc(learnOf(p).label)}</a>` : p.read ? ` อ่านเพิ่ม: <a href="${p.read.href}">${esc(p.read.label)}</a>` : ''}</p>\n    ${SP.tagSummaryHtml(p.items, 'ภาพรวมรายชื่อนี้')}\n${SP.rankTable(p)}`,
 });
-for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: 'WebPage', parents: [{ label: 'วิธีประเมินมูลค่า', href: '/info/method' }], body: `    <article class="doc kdoc">\n${p.body}\n${learnNav(p)}\n<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>\n    </article>` });
-for (const p of INFO_PAGES) writePage({ ...p, ...(p.slug === 'method' ? ART.hero('method') : {}), ...(p.slug === 'about' ? { style: MP.CSS + KN.CSS + p.style } : {}), h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc${p.slug === 'about' ? ' kdoc' : ''}">\n${p.body}${p.slug === 'method' ? '\n' + learnNav() : ''}\n    </article>` });
+for (const p of LEARN_PAGES) writePage({ ...p, h1: p.title, lead: esc(p.lead), type: 'WebPage', parents: [{ label: 'วิธีประเมินมูลค่า', href: '/info/method' }], style: p.style + IC.CSS, body: `    <article class="doc kdoc">\n${IC.render(p.slug, `${p.body}\n${learnNav(p)}\n<p>ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อหรือขาย</p>`)}\n    </article>` });
+for (const p of INFO_PAGES) {
+  const cards = p.slug === 'about' || p.slug === 'method';   // หน้านโยบายมีโครงของตัวเอง
+  writePage({ ...p, ...(p.slug === 'method' ? ART.hero('method') : {}), ...(cards ? { style: MP.CSS + KN.CSS + p.style + IC.CSS } : {}), h1: p.title, lead: esc(p.lead), type: p.slug === 'about' ? 'AboutPage' : 'WebPage', body: `    <article class="doc${cards ? ' kdoc' : ''}">\n${IC.render(p.slug, p.body + (p.slug === 'method' ? '\n' + learnNav() : ''))}\n    </article>` });
+}
 for (const p of [KN.hubPage(KNOW, KNOW_REAL), ...KNOW_PAGES]) writePage(p);
 const HIST_ASSETS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'hist-assets.json'), 'utf8'));
 fs.writeFileSync(path.join(OUT, 'data', 'tools.json'), JSON.stringify(TP.stockData(reports, shortName, (sym) => { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'reports', sym + '.json'), 'utf8')); const f = j.fundamentals; return f && f.currency && f.currency !== j.currency ? null : f; } catch { return null; } })));

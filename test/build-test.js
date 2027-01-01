@@ -650,6 +650,17 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   // เพิ่มหุ้น เปลี่ยนค่า หรือราคาวันใหม่ → หน้าต้องขยับเอง
   const dyOf = (l) => tx(S.learnPages(l).find((p) => p.slug === 'dividend-yield').body), grown = [...big, ...[1, 2, 3].map((i) => mk('N' + i, 'N' + i, { market: 'TH', dividendYield: 9 }))].map((r, i) => ({ ...r, priceDate: i ? '2026-12-29' : '2027-01-04' }));
   ok(/หุ้นไทย 5% \(39 จาก 40 ตัว\)/.test(dyOf(big)) && /เว็บมีรายงานหุ้น 80 ตัว/.test(dyOf(big)) && !/ราคาล่าสุดที่ใช้/.test(dyOf(big)) && /\(42 จาก 43 ตัว\)/.test(dyOf(grown)) && /เว็บมีรายงานหุ้น 83 ตัว/.test(dyOf(grown)) && /วันที่ 4 ม\.ค\. 2570/.test(dyOf(grown)), 'learnPages: ยอดหุ้น ค่ากลาง และวันที่ราคาขยับตามรายงาน', dyOf(grown).slice(0, 900));
+  // การ์ดของหน้า /info/*: หัวข้อครบ เลขในข้อสั้นมีในเนื้อหา ข้อความเต็มไม่หาย
+  {
+    const IC = require('../tools/info-cards.js'), KP = require('../tools/knowledge-parts.js'), MPG = require('../tools/method-page.js');
+    const nx = '\n<h2>อ่านต่อ</h2>\n<p>x</p>', pages = [...bl.map((p) => [p.slug, KP.enrichLearn(p, null).body + nx]), ['about', S.infoPages({ total: 9, th: 4, us: 5, email: 'a@b.c', cats: 2, themes: 3 })[0].body]];
+    const miss = pages.flatMap(([k, h]) => IC.audit(k, h).map((m) => k + ' ' + m));
+    ok(!miss.length, 'info-cards: ทุกหัวข้อมีการ์ด และเลขในข้อสั้นมีในเนื้อหา', miss.join(' | '));
+    const flat = (h) => tx(h.replace(/<script[\s\S]*?<\/script>/g, '')).replace(/\s+/g, '');
+    const lost = [...pages, ['method', MPG.methodPage([]).body + nx]].flatMap(([k, h]) => { const out = flat(IC.render(k, h)); return h.split(/<\/(?:p|li|dd|dt|td|th|h2|h3)>/).map(flat).filter((t) => t && !/:หุ้นไทย[−\d.]+/.test(t) && !out.includes(t)).map((t) => k + ' ' + t.slice(0, 60)); });
+    ok(!lost.length, 'info-cards: จัดเป็นการ์ดแล้วข้อความเดิมอยู่ครบ', lost.slice(0, 3).join(' | '));
+    ok(bl.every((p) => (IC.render(p.slug, KP.enrichLearn(p, null).body + nx).match(/<div class="inow">[\s\S]*?<\/div><\/div>/) || [''])[0].split(/<b>[^<]+<\/b><small>[\d,]+ จาก [\d,]+ ตัว/).length === 3), 'info-cards: ค่ากลางไทยและสหรัฐขึ้นเป็นตัวเลขใหญ่ครบทั้งคู่');
+  }
   const pg = '<html><head><title>t</title></head><body><header>x</header></body></html>';
   const tr = b.injectTrail(pg, a, { href: '/all/th', label: 'หุ้นไทยทั้งหมด' });
   ok(tr.indexOf('class="trail"') < tr.indexOf('<header>') && /application\/ld\+json/.test(tr) && b.injectTrail(tr, a, { href: '/', label: '' }) === tr, 'injectTrail: อยู่เหนือ header มี JSON-LD เรียกซ้ำไม่เพิ่ม');
