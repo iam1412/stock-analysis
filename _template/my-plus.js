@@ -2,7 +2,7 @@
 // โหลดใน /all/my และในหน้ารายงานเมื่อกดปุ่มเท่านั้น · ใช้คู่กับ _template/my.js (GM) · ES5 ล้วน ไม่มี dependency
 // ที่เก็บ: localStorage "my:x1" = { v, c: เลขนับการแก้, sc: เลขที่ส่งแล้ว, xv: ลายนิ้วมือของรหัส+รุ่นที่รวมแล้ว, i: { ชื่อย่อ: รายการ } }
 //   รายการ = { u: เวลาแก้, lo, hi, m: MOS, n: โน้ต, np/nd: ราคาและวันที่จด, l: [ชุด] } หรือ { u, del: 1 } · สองเครื่องแก้ตัวเดียวกัน = ใช้อันที่แก้ล่าสุด
-// ขึ้นเซิร์ฟเวอร์เป็นก้อนที่เข้ารหัสด้วยรหัส sync ในเบราว์เซอร์นี้ (AES-GCM) ฝั่งเซิร์ฟเวอร์เก็บแค่ก้อนนั้น
+// ขึ้นเซิร์ฟเวอร์เป็นก้อนที่เข้ารหัสด้วยรหัส sync ในเบราว์เซอร์นี้ (AES-GCM) ที่เก็บข้อมูลมีแค่ก้อนนั้น (Worker ได้รับรหัสในทุกคำขอ จึงไม่ใช่การเข้ารหัสแบบที่เซิร์ฟเวอร์เปิดไม่ได้เลย)
 var GMPlus = function (GM) {
   var XK = 'my:x1', SK = 'my:seen1', SYM = /^[A-Z0-9.\-]{1,10}$/, NOTE = 300, LNAME = 20, LISTS = 10, MAXB = 45000, KEEP = 180 * 864e5, PRE = ['รอซื้อ', 'ถืออยู่', 'หุ้นปันผล'];
   var C = window.crypto && window.crypto.subtle && window.TextEncoder ? window.crypto : null;
@@ -31,9 +31,9 @@ var GMPlus = function (GM) {
   var get = function (s) { var e = load().i[s]; return e && !e.del ? e : null; };
   // f = ค่าใหม่ทั้งชุด หรือ null = ลบ · คืน 'ok' | 'xfull' | 'blocked'
   function set(s, f) {
-    var d = load(), o = d.i[s], e = entry(f || { del: 1 }); if (!SYM.test(s) || !e) return 'ok';
+    var d = load(), o = d.i[s], e = entry(f || { del: 1 }), was = bytes(pack(d.i)), now; if (!SYM.test(s) || !e) return 'ok';
     e.u = Math.max(Date.now(), o ? o.u + 1 : 0); if (e.del && !o) return 'ok';
-    d.i[s] = e; d.c++; if (!e.del && bytes(pack(d.i)) > MAXB) return 'xfull';
+    d.i[s] = e; d.c++; now = bytes(pack(d.i)); if (!e.del && now > MAXB && now >= was) return 'xfull'; // เกินอยู่แล้วยังย่อโน้ตให้สั้นลงได้
     return save(d) ? 'ok' : 'blocked';
   }
   // ตัวเดียวกัน: เวลาแก้ล่าสุดชนะ เวลาเท่ากันเลือกแบบที่ทุกเครื่องได้คำตอบเดียวกัน
@@ -65,6 +65,8 @@ var GMPlus = function (GM) {
   if (C) GM.x = {
     stale: function (code, rev) { return load().xv !== tag(code, rev); },
     dirty: function () { var d = load(); return d.c !== d.sc; },
+    // รวมของสองเครื่องแล้วเกินที่เซิร์ฟเวอร์รับ → ไม่ส่งส่วนเสริม แต่รายชื่อหุ้นยังซิงก์ต่อ
+    big: function () { return bytes(pack(load().i)) > 47900; },
     seal: seal,
     // ได้ของจากเซิร์ฟเวอร์ → รวม · คืน false = อ่านหรือเก็บไม่ได้ (ห้ามเขียนทับของบนเซิร์ฟเวอร์)
     got: function (code, rev, x) {
