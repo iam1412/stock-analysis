@@ -355,7 +355,8 @@
     return { first: first, value: V, cash: cash, exit: exit, end: path[path.length - 1], path: path, tot: tot };
   }
   // ค่าใช้จ่ายรวมต่อปีของกองไทย (%) ที่ทำให้เงินเข้ากระเป๋าปีแรกเท่ากับถือเอง · ต่ำกว่านี้กองไทยเหลือมากกว่า
-  function abroadFee(o, kind, br) { var c = abroadYear(o, 'own', o.amt, br).cash / o.amt * 100; return o.y - c / (kind === 'div' ? 1 - o.wht / 100 : 1); }
+  // คิดจากเงินที่ลงทุนได้จริงหลังต้นทุนซื้อของทั้งสองทาง: o.buy ของการซื้อเอง · front ของกองไทย
+  function abroadFee(o, kind, br, front) { var c = abroadYear(o, 'own', o.amt * (1 - (o.buy || 0) / 100), br).cash, V = o.amt * (1 - (front || 0) / 100); return o.y - c / V * 100 / (kind === 'div' ? 1 - o.wht / 100 : 1); }
   /* หุ้นหรือกองทุนหนึ่งฝั่ง เติมเงินต้นเดือน · o = {lump, monthly, years, rate % ผลตอบแทนรวมต่อปี, y % ปันผลต่อปี, divTax %, buy %, sell %, inside % ค่าใช้จ่ายที่หักในราคาแล้ว, remit:{net, br}}
    * remit = ขายแล้วนำเงินเข้าไทย: กำไรรวมปันผลเข้าขั้นภาษี หักเครดิตภาษีต่างประเทศได้ไม่เกินภาษีไทยของส่วนปันผล */
   function versus(o) {
