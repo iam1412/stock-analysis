@@ -809,7 +809,7 @@ if (fs.existsSync(REPORTS_DIR)) {
     rec.analysisDate = analysisDate || null;   // in-memory — กล่องสรุปบนหน้ารายงาน
     const fin = FINANCIALS[symbol];
     rec.priceDate = priceDate || null;   // in-memory — หน้าวันนี้มีอะไรเปลี่ยน
-    Object.assign(rec, SP.finMarks(fin));   // รายงานไม่ได้ระบุ ROE → ตารางเทียบและอันดับใช้ ROE จากงบ (ไม่แตะ metrics: การ์ดต้องตรง stock-meta)
+    Object.assign(rec, SP.finMarks(fin, val));   // รายงานไม่ได้ระบุ ROE → ตารางเทียบและอันดับใช้ ROE จากงบ (ไม่แตะ metrics: การ์ดต้องตรง stock-meta)
     rec.growth = SP.growthOf(fin); // in-memory — หน้าจัดอันดับรายได้โต
     rec.val = val || null;   // in-memory — หน้าวิธีประเมินมูลค่านับวิธีและหยิบตัวอย่างจากค่าที่รายงานคิดไว้
     rec.deal = !!deal;   // in-memory เท่านั้น (เหมือน accent) — ใช้ทำ title/description และคัดออกจากหน้าจัดอันดับ

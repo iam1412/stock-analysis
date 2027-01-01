@@ -121,7 +121,7 @@ const crumbInner = (trail) => trail.map((c, i) => (i === trail.length - 1 ? `<sp
 function tagSummary(rs) {
   const m = rs.map((r) => ({ r, ...(r.metrics || {}) }));
   const mk = (k) => m.filter((x) => x.market === k).length;
-  const pes = m.map((x) => num(x.pe)).filter((v) => v != null && v > 0);
+  const pes = rs.map((r) => peerVal(r, 'pe')).filter((v) => v != null);
   const ys = m.map((x) => num(x.dividendYield)).filter((v) => v != null && v > 0);
   const withMos = m.filter((x) => num(x.mos) != null), under = withMos.filter((x) => x.mos > 0).sort((a, b) => b.mos - a.mos);
   return {
@@ -168,16 +168,28 @@ function themeCards(xs) {
 
 // ── ท้ายรายงาน: เทียบกับหุ้นธีมเดียวกัน (การ์ดสรุปบนสุดอยู่ใน report-qa.js) ─────────────────────
 // ตัวเลขทุกตัวมาจากข้อมูลชุดเดียวกับรายงานและการ์ด (metrics/quote) ไม่มีเลขที่พิมพ์เอง ⇒ ราคาอัปเดตเมื่อไรก็ขยับตาม
-const peerVal = (x, k) => { const v = num((x.metrics || {})[k]); return v == null && k === 'roe' ? num(x.roeFin) : k === 'pe' && v <= 0 ? null : v; };
+const peerVal = (x, k) => { const v = num((x.metrics || {})[k]); return v == null && k === 'roe' ? num(x.roeFin) : k === 'pe' && (v <= 0 || x.peOff) ? null : v; };
 const THIN = 'ทุนต่ำมาก', ODD = 'กำไรสูงผิดปกติ';
 /** ข้อสังเกตจากงบ (แถวของ financials.json) ที่ใช้กับตารางเทียบ อันดับ และธีม — in-memory ไม่ลง metrics เพราะการ์ดต้องตรง stock-meta
- *  roeFin = ROE 12 เดือนจากงบ · roeThin = ทุนต่ำกว่า 5% ของรายได้ จน ROE สูงเกินจริง (HPQ 2,680%) — ตัดสินจากขนาดทุน ใช้กับ ROE ทุกแหล่ง *  profitOdd = กำไร 12 เดือนเกิน 2 เท่าของค่าเฉลี่ยงบปี (สูงสุด 5 ปี) หรือค่าเฉลี่ยติดลบ — P/E ต่ำ ROE สูง และ MOS อาจมาจากกำไรครั้งเดียวหรือช่วงขาขึ้นของรอบธุรกิจ */
-function finMarks(fin) {
+ *  roeFin = ROE 12 เดือนจากงบ · roeThin = ทุนต่ำกว่า 5% ของรายได้ จน ROE สูงเกินจริง (HPQ 2,680%) — ตัดสินจากขนาดทุน ใช้กับ ROE ทุกแหล่ง *  profitOdd = กำไร 12 เดือนเกิน 2 เท่าของค่าเฉลี่ยงบปี (สูงสุด 5 ปี) หรือค่าเฉลี่ยติดลบ — P/E ต่ำ ROE สูง และ MOS อาจมาจากกำไรครั้งเดียวหรือช่วงขาขึ้นของรอบธุรกิจ
+ *  peOff = P/E ของรายงานขัดกับงบล่าสุด (รายงานเก่า) → ไม่ใช้เทียบ จัดอันดับ หรือคิดค่ากลาง · val = MP.valuationOf */
+// กำไรปรับปรุง/กำไรปีบัญชีต่างจากงบ 12 เดือนโดยตั้งใจ ⇒ เทียบขนาดเฉพาะฐานเดียวกัน แต่ขาดทุนตามงบ = ไม่ใช้ทุกฐาน
+// กำไรสุทธิในรายงานตรงกับงบแล้ว = ต่างแค่จำนวนหุ้นหลายชั้น (HGTY RRR) ไม่ใช่รายงานเก่า
+function peOffOf(t, fin, val) {
+  const eps = val && num(val.eps), ni = num(t.ni), far = (a, b) => Math.abs(a - b) / ((a + b) / 2) > 0.5;
+  if (!(eps > 0) || ni == null) return false;
+  if (ni < 0) return true;
+  if (/^(?:adj-ttm|fy)$/.test(val.epsBasis || '')) return false;
+  if (val.ni > 0 && fin.cur === (val.reportCurrency || val.currency) && !far(ni, val.ni)) return false;
+  const fx = fin.cur === val.currency ? 1 : num(val.fx);
+  return val.shares > 0 && fx > 0 ? far(eps, (ni * fx) / val.shares) : false;
+}
+function finMarks(fin, val) {
   const t = fin && (fin.ttm || (fin.fy || [])[0]);
-  if (!t) return { roeFin: null, roeThin: false, profitOdd: false };
+  if (!t) return { roeFin: null, roeThin: false, profitOdd: false, peOff: false };
   const past = (fin.fy || []).slice(0, 5).map((y) => num(y.ni)).filter((v) => v != null), avg = past.reduce((a, b) => a + b, 0) / past.length;
   const roe = num(t.roe), equity = roe && num(t.ni) != null ? t.ni / (roe / 100) : null;
-  return { roeFin: roe, roeThin: equity != null && Math.abs(roe) >= 50 && (t.rev > 0 ? equity / t.rev < 0.05 : Math.abs(roe) > 100), profitOdd: past.length >= 3 && t.ni > 0 && (avg <= 0 || t.ni / avg > 2) };
+  return { roeFin: roe, roeThin: equity != null && Math.abs(roe) >= 50 && (t.rev > 0 ? equity / t.rev < 0.05 : Math.abs(roe) > 100), profitOdd: past.length >= 3 && t.ni > 0 && (avg <= 0 || t.ni / avg > 2), peOff: peOffOf(t, fin, val) };
 }
 const PEER_COLS = [['pe', 'P/E', r2], ['dividendYield', 'ปันผล', pct], ['roe', 'ROE', (v) => pct(Math.round(v * 10) / 10)], ['mos', 'MOS', pct]];
 function peerTable(r, peers) {
@@ -189,10 +201,10 @@ function peerTable(r, peers) {
 }
 // theme = { label, href, members:[r] } ธีมหลักของหุ้น · ต้องมีหุ้นอื่นที่มีกำไรอย่างน้อย 3 ตัว ค่ากลางจึงมีความหมาย (ไม่นับตัวเอง)
 function peerLine(r, theme) {
-  const pe = num((r.metrics || {}).pe), pes = theme ? theme.members.filter((x) => x.symbol !== r.symbol).map((x) => num((x.metrics || {}).pe)).filter((v) => v != null && v > 0) : [];
+  const pe = peerVal(r, 'pe'), pes = theme ? theme.members.filter((x) => x.symbol !== r.symbol).map((x) => peerVal(x, 'pe')).filter((v) => v != null) : [];
   if (pes.length < 3) return '';
   const mid = median(pes), of = `ค่ากลางของหุ้นอื่นในธีม<a href="${escAttr(theme.href)}">${esc(theme.label)}</a> ที่ ${r2(mid)} เท่า (${pes.length} ตัวที่มีกำไร)`;
-  if (pe == null || pe <= 0) return `${esc(r.symbol)} ไม่มีค่า P/E ที่ใช้เทียบได้ ส่วน${of}`;
+  if (pe == null) return `${esc(r.symbol)} ไม่มีค่า P/E ที่ใช้เทียบได้ ส่วน${of}`;
   const d = pe / mid - 1;
   return `P/E ของ ${esc(r.symbol)} อยู่ที่ ${r2(pe)} เท่า ${Math.abs(d) < 0.05 ? 'ใกล้เคียง' : d < 0 ? 'ต่ำกว่า' : 'สูงกว่า'}${of}`;
 }
@@ -247,7 +259,7 @@ function growthOf(fin) {
 const ODD_RANKS = new Set(['low-pe', 'undervalued', 'high-roe', 'value-high-roe']);
 const isOdd = (p, r) => !!r.profitOdd && ODD_RANKS.has(p.key);
 const ranksOf = (pages, r) => pages.map((p) => ({ href: p.href, label: p.label, at: p.items.indexOf(r) + 1, p })).filter((x) => x.at && !isOdd(x.p, r)).map(({ p, ...x }) => x);
-const rankVal = (r, k) => (k === 'growth' ? num(r.growth) : k === 'roe' ? peerVal(r, 'roe') : num((r.metrics || {})[k]));
+const rankVal = (r, k) => (k === 'growth' ? num(r.growth) : k === 'roe' || k === 'pe' ? peerVal(r, k) : num((r.metrics || {})[k]));
 function rankPages(reports) {
   const out = [];
   for (const d of RANKS) for (const mk of Object.keys(MK)) {
@@ -268,7 +280,7 @@ function rankTable(p) {
     p.items.map((r, i) => {
       const m = r.metrics, q = r.quote || {}, v = vals[i], M = (x) => esc(money(x, q.currency));
       return `<tr><td><a href="${symHref(r.symbol)}"><b>${esc(r.symbol)}</b><span>${esc(plainName(r))}</span>${isOdd(p, r) ? `<em class="odd">${ODD}</em>` : ''}</a></td><td class="num key" data-l="${NAME[p.metric]}"><b>${(F[p.metric] || pct)(v)}</b><i style="width:${Math.max(4, Math.round((v / top) * 100))}%"></i></td>` +
-        cols.map((k) => td(k, k === 'roe' ? rankVal(r, k) : num(m[k]), k === 'roe' && r.roeThin ? (x) => `${pct(x)} <small>${THIN}</small>` : F[k] || pct)).join('') + td('ราคา', num(q.price), M) + td('มูลค่า', num(q.fairValue), M) + '</tr>';
+        cols.map((k) => td(k, rankVal(r, k), k === 'roe' && r.roeThin ? (x) => `${pct(x)} <small>${THIN}</small>` : F[k] || pct)).join('') + td('ราคา', num(q.price), M) + td('มูลค่า', num(q.fairValue), M) + '</tr>';
     }).join('\n') + '\n</tbody></table></div>' + (p.items.some((r) => isOdd(p, r)) ? `\n    <p class="oddn"><b>${ODD}</b> หมายถึงกำไร 12 เดือนล่าสุดเกิน 2 เท่าของค่าเฉลี่ยงบปีย้อนหลัง หรือค่าเฉลี่ยนั้นติดลบ อาจมาจากรายการครั้งเดียวหรือกำไรช่วงขาขึ้น ควรดูกำไรหลายปีก่อนใช้ตัวเลขนี้</p>` : '');
 }
 // แถบเลือกตลาดและแบบของอันดับ อยู่เหนือรายชื่อ
@@ -283,7 +295,7 @@ const RANK_LABEL = { dividendYield: ['อัตราปันผล', pct], mos
 function rankTop(p) {
   const [label, f] = RANK_LABEL[p.metric], rest = ['mos', 'pe', 'dividendYield'].filter((k) => k !== p.metric).slice(0, 2), SUB = { mos: 'MOS', pe: 'P/E', dividendYield: 'ปันผล' };
   return `<ol class="rtop" aria-label="3 ตัวแรกของรายชื่อ">${p.items.slice(0, 3).map((r, i) => {
-    const q = r.quote || {}, sub = [['ราคา', num(q.price) == null ? '—' : esc(money(q.price, q.currency))], ...rest.map((k) => { const v = num(r.metrics[k]); return [SUB[k], v == null || (k === 'pe' && v <= 0) ? '—' : k === 'pe' ? r2(v) : pct(v)]; })];
+    const q = r.quote || {}, sub = [['ราคา', num(q.price) == null ? '—' : esc(money(q.price, q.currency))], ...rest.map((k) => { const v = rankVal(r, k); return [SUB[k], v == null ? '—' : k === 'pe' ? r2(v) : pct(v)]; })];
     return `<li><a href="${symHref(r.symbol)}"><span class="rth"><i>${i + 1}</i><span><b>${esc(r.symbol)}</b>${esc(plainName(r))}${isOdd(p, r) ? `<em class="odd">${ODD}</em>` : ''}</span></span><span class="rtv"><b>${f(rankVal(r, p.metric))}</b>${label}</span><span class="rts">${sub.map(([l, v]) => `<span>${l}<b>${v}</b></span>`).join('')}</span></a></li>`;
   }).join('')}</ol>`;
 }

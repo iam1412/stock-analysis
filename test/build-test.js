@@ -651,6 +651,12 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
     const xs = rs.map((r) => ({ ...r, profitOdd: r.symbol === 'T2' })), ps = S.rankPages(xs), low = ps.find((p) => p.key === 'low-pe'), dv = ps.find((p) => p.key === 'dividend'), t2 = xs[1];
     ok(low.items[0] === t2 && /T2 Co<\/span><em class="odd">กำไรสูงผิดปกติ<\/em>/.test(S.rankTable(low)) && (S.rankTable(low).match(/class="odd"/g) || []).length === 1 && /class="odd"/.test(S.rankTop(low)) && !/odd/.test(S.rankTable(dv)), 'rankTable: ป้ายกำไรสูงผิดปกติเฉพาะแถวและอันดับที่เกี่ยว');
     ok(S.ranksOf(ps, t2).map((x) => x.label).join() === 'หุ้นไทยปันผลสูง' && S.ranksOf(ps, xs[2]).length === 3, 'ranksOf: กำไรผิดปกติไม่ได้ป้ายติดอันดับจาก P/E และ MOS'); }
+  // P/E ที่ขัดกับงบล่าสุด (DUSIT SHR BN) ไม่เข้าตารางเทียบ ค่ากลาง และอันดับ
+  { const off = (ni, v) => S.finMarks({ cur: 'THB', ttm: { rev: 100, ni, roe: 10 } }, { currency: 'THB', shares: 100, epsBasis: 'ifrs', ...v }).peOff;
+    ok(off(113, { eps: 0.02 }) && off(-45, { eps: 0.2 }) && off(-45, { eps: 2, epsBasis: 'adj-ttm' }) && off(105, { eps: 0.54 }), 'peOff: กำไรต่างจากงบเกินครึ่ง หรืองบขาดทุน');
+    ok(!off(100, { eps: 0.8 }) && !off(100, { eps: 3, epsBasis: 'adj-ttm' }) && !off(100, { eps: 4, ni: 101 }) && !off(100, { eps: 4, currency: 'USD' }) && !S.finMarks(undefined, { eps: 1 }).peOff, 'peOff: ฐานปรับปรุง หุ้นหลายชั้น หรือข้อมูลไม่พอ ไม่ตัดทิ้ง');
+    const bad = { ...rs[2], peOff: true }, xs = rs.map((r) => (r === rs[2] ? bad : r));
+    ok(S.peerVal(bad, 'pe') === null && S.tagSummary(xs).peN === 4 && !S.rankPages([...xs, mk('T7', 'T7', { market: 'TH', pe: 7 })]).find((p) => p.key === 'low-pe').items.includes(bad), 'peOff: ไม่เข้าค่ากลางธีมและอันดับ P/E ต่ำ'); }
   const th = { label: 'ธีม', href: '/tag/x', members: rs };
   ok(/สูงกว่าค่ากลาง.*ที่ 4 เท่า \(5 ตัว/.test(S.peerLine(a, th)) && S.peerLine(rs[1], { ...th, members: rs.slice(0, 4) }) === '', 'peerLine: ไม่นับตัวเอง/ตัวขาดทุน น้อยกว่า 3 ตัวไม่สรุป');
   const rel = b.injectRelatedStocks('<html><head></head><body><footer>x</footer></body></html>', [{ ...rs[1], tags: ['x'] }, { ...rs[2], tags: [] }], { href: '/all/th', label: 'ไทย' }, { self: { ...a, tags: ['x'] }, theme: th });
