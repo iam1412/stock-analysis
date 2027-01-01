@@ -75,7 +75,7 @@ function checkSecurityStructure(html, name, isReport) {
     if (!FONT_ALLOW.test(url) && !SITE_ALLOW.test(url)) errors.push(`external resource ไม่อนุญาต: ${url} (อนุญาตเฉพาะ Google Fonts https และโดเมนตัวเอง)`);
   }
   // <script src=…> อนุญาตเฉพาะ bundle ของเราเอง: กราฟ TA, เครื่องมือ และแถบบน head-* (same-origin, ชื่อไฟล์มี hash) — อย่างอื่นถือเป็นความเสี่ยง supply-chain
-  const TA_SCRIPT_SRC = isReport ? /^\/assets\/(ta|head)-[0-9a-f]{8}\.js$/ : /^\/assets\/(tools|head|my-plus|my-port)-[0-9a-f]{8}\.js$/;
+  const TA_SCRIPT_SRC = isReport ? /^\/assets\/(ta|head)-[0-9a-f]{8}\.js$/ : /^\/assets\/(tools|head|my-plus|my-port|my-kit)-[0-9a-f]{8}\.js$/;
   for (const m of html.matchAll(/<script[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
     if (!TA_SCRIPT_SRC.test(m[1])) errors.push(`พบ <script src="${m[1]}"> ที่ไม่อนุญาต (เสี่ยง supply-chain) — ห้าม`);
   }

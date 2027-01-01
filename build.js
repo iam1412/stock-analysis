@@ -853,7 +853,7 @@ fs.writeFileSync(
 );
 // แถบบนของทุกหน้า: สคริปต์ค้นหา + รายชื่อ [ย่อ, ชื่อ] ที่โหลดเมื่อผู้อ่านแตะช่องค้นหา (ชื่อไฟล์มี hash)
 const HEAD_ASSETS = SH.assets(reports.map((r) => [r.symbol, shortName(r).replace(r.symbol + ' — ', '')]).sort((a, b) => (a[0] < b[0] ? -1 : 1))), HEAD_JS = HEAD_ASSETS.script;
-for (const [f, body] of [...HEAD_ASSETS.files, [DP.PLUS_FILE, DP.PLUS], [DP.PORT_FILE, DP.PORT_LIB]]) fs.writeFileSync(path.join(OUT, f), body);
+for (const [f, body] of [...HEAD_ASSETS.files, [DP.PLUS_FILE, DP.PLUS], [DP.PORT_FILE, DP.PORT_LIB], [DP.KIT_FILE, DP.KIT]]) fs.writeFileSync(path.join(OUT, f), body);
 // ฉบับย่อให้ Worker ตรวจชื่อหุ้น {SYM: ตลาด} — reports.json 1.2 MB ทำให้ isolate ใหม่ใช้ CPU เกิน 10 ms ของแพ็กเกจฟรี
 fs.writeFileSync(path.join(OUT, 'symbols.json'), JSON.stringify(Object.fromEntries(reports.map((r) => [r.symbol.toUpperCase(), (r.metrics && r.metrics.market) || 'US']))) + '\n');
 
@@ -1912,7 +1912,7 @@ const HIST_ASSETS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'hist-as
 fs.writeFileSync(path.join(OUT, 'data', 'tools.json'), JSON.stringify(TP.stockData(reports, shortName, (sym) => { try { const j = JSON.parse(fs.readFileSync(path.join(ROOT, 'reports', sym + '.json'), 'utf8')); const f = j.fundamentals; return f && f.currency && f.currency !== j.currency ? null : f; } catch { return null; } })));
 fs.writeFileSync(path.join(OUT, 'data', 'funds.json'), JSON.stringify(FP.toolData(readJson('funds.json', []), readJson('funds-nav.json', {})))); // ช่องค้นหากองทุนของ /tools/stockfund และ /tools/fundcompare
 fs.writeFileSync(path.join(OUT, 'data', 'loan-rates.json'), JSON.stringify(TP.RATES)); // หน้าเงินกู้โหลดไฟล์นี้ทุกครั้งที่เปิด
-for (const p of [TP.hubPage(), ...TP.TOOLS.map((t) => TP.toolPage(t, TOOL_ASSET, HIST_ASSETS))]) writePage(p);
+for (const p of [TP.hubPage(), ...TP.TOOLS.map((t) => TP.toolPage(t, TOOL_ASSET, HIST_ASSETS, DP.KIT_FILE))]) writePage(p);
 log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${GROUP_PAGES.length} หน้า`);
 
 if (process.env.SHARE_SPECS) fs.writeFileSync(process.env.SHARE_SPECS, JSON.stringify(SHARE.used));

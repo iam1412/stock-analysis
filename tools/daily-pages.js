@@ -19,6 +19,8 @@ const LIB = fs.readFileSync(path.join(__dirname, '..', '_template', 'my.js'), 'u
 // ส่วนเสริมเป็นไฟล์แยก (ชื่อมี hash) หน้ารายงานโหลดเฉพาะเมื่อกดปุ่ม จึงไม่ถ่วงทุกหน้า
 const PLUS = fs.readFileSync(path.join(__dirname, '..', '_template', 'my-plus.js'), 'utf8').replace(/^\s*\/\/.*\n/gm, '').replace(/\n\s+/g, '\n').trim() + '\n';
 const PLUS_FILE = `assets/my-plus-${require('crypto').createHash('sha256').update(PLUS).digest('hex').slice(0, 8)}.js`;
+// ตัวเก็บแผนของหน้าเครื่องมือการเงิน (โหลดเมื่อกด "เก็บแผนนี้")
+const KIT = LIB + '\n' + PLUS, KIT_FILE = `assets/my-kit-${require('crypto').createHash('sha256').update(KIT).digest('hex').slice(0, 8)}.js`;
 const PORT_LIB = fs.readFileSync(path.join(__dirname, '..', '_template', 'my-port.js'), 'utf8').replace(/^\s*\/\/.*\n/gm, '').replace(/\n\s+/g, '\n').trim() + '\n';
 const PORT_FILE = `assets/my-port-${require('crypto').createHash('sha256').update(PORT_LIB).digest('hex').slice(0, 8)}.js`;
 const SOON = 14, MOVERS = 8, FRESH = 12;
@@ -111,7 +113,7 @@ const SYNC_COMPARE = [
     ['เว็บไม่ได้รับข้อมูลรายการของคุณ', 'เริ่มใช้ได้ทันที'],
     ['ล้างข้อมูลเบราว์เซอร์แล้วรายการจะหาย', 'Safari บน iPhone, iPad และ Mac อาจลบรายการเอง ถ้าไม่ได้เข้าเว็บนานเกิน 7 วัน']],
   ['sync-cloud', 'ใช้รหัส sync', 'เก็บในเครื่องนี้ และบนเซิร์ฟเวอร์ของเว็บ',
-    ['เปิดรายการเดียวกันได้หลายเครื่อง', 'กู้รายการกลับมาได้ด้วยรหัส ถึงใช้เครื่องเดียว', 'พอร์ต รายการซื้อขาย ราคาที่รอ โน้ต และชื่อชุดถูกเข้ารหัสด้วยรหัสของคุณก่อนส่ง เปิดอ่านจากที่เก็บข้อมูลของเว็บไม่ได้', 'นอกนั้นเว็บเก็บแค่รายชื่อหุ้น เลขรุ่นของรายการ และเวลาที่ใช้ล่าสุด ไม่เก็บชื่อ อีเมล หรือเลข IP ไว้กับรายการ'],
+    ['เปิดรายการเดียวกันได้หลายเครื่อง', 'กู้รายการกลับมาได้ด้วยรหัส ถึงใช้เครื่องเดียว', 'พอร์ต รายการซื้อขาย ราคาที่รอ โน้ต ชื่อชุด และแผนจากเครื่องมือการเงิน ถูกเข้ารหัสด้วยรหัสของคุณก่อนส่ง เปิดอ่านจากที่เก็บข้อมูลของเว็บไม่ได้', 'นอกนั้นเว็บเก็บแค่รายชื่อหุ้น เลขรุ่นของรายการ และเวลาที่ใช้ล่าสุด ไม่เก็บชื่อ อีเมล หรือเลข IP ไว้กับรายการ'],
     ['ต้องเก็บรหัสเอง']],
 ];
 const SYNC_KNOW = [
@@ -132,10 +134,11 @@ function myPage() {
     <div id="msince" hidden></div>
     <div id="mport" hidden></div>
     <div id="mlist"><p class="rnote">กำลังโหลดรายการ</p></div>
+    <section class="gsec" id="plans" hidden></section>
     <section class="gsec" id="sync"><h2>ใช้หลายเครื่อง</h2><p>ดูรายการเดียวกันได้ทั้งมือถือและคอม ไม่ต้องสมัครสมาชิก</p>
     <ol class="sstep">${SYNC_STEPS.map(([ic, t, d], n) => `<li>${ART.icon('site', ic, 64)}<div><b><i>${n + 1}</i>${t}</b><span>${d}</span></div></li>`).join('')}</ol>
     <div id="msync" class="mcard"></div></section>
-    <section class="gsec" id="backup"><h2>ไฟล์สำรอง</h2><div class="mcard mbk">${ART.icon('site', 'sync-note', 64)}<div><p>ดาวน์โหลดรายการ พอร์ต ราคาที่รอ และโน้ตเก็บไว้เอง ใช้กู้คืนได้ถ้ารหัส sync หายหรือเปลี่ยนเครื่อง ไฟล์นี้ไม่ได้เข้ารหัส ใครเปิดไฟล์ก็อ่านได้</p><p class="mrow"><button type="button" class="mbtn main" id="mbk">ดาวน์โหลดไฟล์สำรอง</button><button type="button" class="mbtn" id="mrs">กู้คืนจากไฟล์</button><input type="file" id="mrf" accept="application/json,.json" aria-label="เลือกไฟล์สำรอง" hidden></p><p id="mbs" role="status"></p></div></div></section>
+    <section class="gsec" id="backup"><h2>ไฟล์สำรอง</h2><div class="mcard mbk">${ART.icon('site', 'sync-note', 64)}<div><p>ดาวน์โหลดรายการ พอร์ต ราคาที่รอ โน้ต และแผนเก็บไว้เอง ใช้กู้คืนได้ถ้ารหัส sync หายหรือเปลี่ยนเครื่อง ไฟล์นี้ไม่ได้เข้ารหัส ใครเปิดไฟล์ก็อ่านได้</p><p class="mrow"><button type="button" class="mbtn main" id="mbk">ดาวน์โหลดไฟล์สำรอง</button><button type="button" class="mbtn" id="mrs">กู้คืนจากไฟล์</button><input type="file" id="mrf" accept="application/json,.json" aria-label="เลือกไฟล์สำรอง" hidden></p><p id="mbs" role="status"></p></div></div></section>
     <section class="gsec" id="store"><h2>รายการของคุณเก็บไว้ที่ไหน</h2>
     <div class="scmp">${SYNC_COMPARE.map(([ic, t, d, ok, no]) => `<div class="mcard"><div class="shd">${ART.icon('site', ic, 64)}<div><h3>${t}</h3><span>${d}</span></div></div><ul>${ok.map((x) => `<li class="y">${x}</li>`).join('')}${no.map((x) => `<li class="w"><span class="sro">ข้อควรระวัง </span>${x}</li>`).join('')}</ul></div>`).join('')}</div>
     <div class="sknow">${SYNC_KNOW.map(([ic, t, d]) => `<div class="mcard">${ART.icon('site', ic, 48)}<div><h3>${t}</h3><p>${d}</p></div></div>`).join('')}</div>
@@ -201,7 +204,11 @@ el.innerHTML=R.ps.map(function(p,i){return head+(R.ps.length>1?(p.cur==='TH'?' �
 function own(x){var a=HS[x[0]];if(!a)return'';var q=0,c=0,ok=1;a.forEach(function(r){q+=r.q;if(r.cost==null)ok=0;else c+=r.cost});var g=ok&&c>0&&x[3]!=null?(q*x[3]/c-1)*100:null;
 return'<p class="mown">ถือ '+q.toLocaleString('en-US',{maximumFractionDigits:6})+' หุ้น'+(x[3]!=null?' มูลค่า '+mn(q*x[3],x[2]):'')+(g==null?'':' <span class="'+cl(g)+'">'+(Math.abs(g)<.05?'เท่าทุน':(g>0?'กำไร ':'ขาดทุน ')+sg(g,1))+'</span> จากทุน '+mn(c/q,x[2]))+'</p>'}
 function pick(x){if(!fl)return true;if(fl==='$')return!!HS[x[0]];if(fl==='!')return hit(x).length>0;var e=X(x[0]);return!!(e&&(e.l||[]).indexOf(fl.slice(1))>=0)}
-function list(){var my=GM.get().s,h='';if(!D)return;portBox();sinceBox();
+// แผนที่เก็บจากเครื่องมือการเงิน
+var TL=${JSON.stringify(Object.fromEntries(require('./tool-pages.js').TOOLS.map((t) => [t.slug, [t.label, ART.icon('tools', t.slug, 44)]])))};
+function plans(){var el=$('plans'),a=P?P.plans().filter(function(p){return TL[p.t]}):[];el.hidden=!a.length;if(!a.length){el.innerHTML='';return}
+el.innerHTML='<h2>แผนที่เก็บไว้ '+a.length+' แผน</h2><ul class="mplan">'+a.map(function(p){var t=TL[p.t],b=function(k,l){return'<button type="button" data-pl="'+k+'" data-id="'+E(p.id)+'" aria-label="'+l+' '+E(p.n)+'">'+l+'</button>'};return'<li>'+t[1]+'<div><a href="/tools/'+p.t+E(p.q)+'"><b>'+E(p.n)+'</b></a>'+(p.r?'<p>'+E(p.r)+'</p>':'')+'<small>'+(p.n===t[0]?'':E(t[0])+' · ')+(p.d?'เก็บเมื่อ '+day(p.d)+' '+(+p.d.slice(0,4)+543):'')+'</small><div class="mx"><a href="/tools/'+p.t+E(p.q)+'">เปิดแผน</a>'+b('name','เปลี่ยนชื่อ')+b('del','ลบ')+'</div></div></li>'}).join('')+'</ul><p class="rnote">ผลที่เห็นคือผลตอนกดเก็บ เปิดแผนแล้วเว็บจะคำนวณใหม่ด้วยข้อมูลล่าสุด</p>'}
+function list(){var my=GM.get().s,h='';plans();if(!D)return;portBox();sinceBox();
 if(!my.length){$('mlist').innerHTML='<div class="mcard mhello"><b>ยังไม่มีหุ้นในรายการ</b><p>ค้นหาด้านบน หรือกดปุ่มเก็บในหน้ารายงานของหุ้นแต่ละตัว</p><p class="mtry">ลองเริ่มจาก '+['ANT','NVDA','PTT','ADVANC'].filter(function(s){return by[s]}).map(function(s){return'<button type="button" class="mbtn" data-add="'+s+'">'+s+'</button>'}).join(' ')+'</p></div>';return}
 var xs=my.map(function(s){return by[s]||[s,'ไม่มีรายงานนี้ในเว็บแล้ว','',null,null,null,null,null,null,null]}),t=today(),lim=new Date(Date.now()+${SOON}*864e5).toISOString().slice(0,10),n=function(f){return xs.filter(f).length};
 if(sort!==''){xs.sort(function(a,b){var p=a[sort],q=b[sort];if(p===q)return 0;if(p==null)return 1;if(q==null)return -1;return(p<q?-1:1)*(up?1:-1)})}else xs.reverse();
@@ -243,6 +250,8 @@ if(P)window.addEventListener('storage',function(e){if(e.key===P.KEY)list()});els
 if(P){$('mbk').addEventListener('click',function(){var a=document.createElement('a'),u=URL.createObjectURL(new Blob([P.backup()],{type:'application/json'}));a.href=u;a.download='gaohoon-my-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},9e3);$('mbs').textContent='สร้างไฟล์แล้ว เก็บไว้ในที่ที่หาเจอ'});
 $('mrs').addEventListener('click',function(){$('mrf').click()});$('mrf').addEventListener('change',function(){var f=this.files[0],t=this;if(!f)return;var R=new FileReader(),no='เปิดไฟล์นี้ไม่ได้ เลือกไฟล์สำรองที่ดาวน์โหลดจากหน้านี้';if(f.size>1e6){$('mbs').textContent=no;t.value='';return}
 R.onload=function(){var r=P.restore(R.result);$('mbs').textContent=r.st==='ok'?'กู้คืนแล้ว เพิ่มหุ้น '+r.n+' ตัว และข้อมูลอื่น '+r.x+' รายการ ของเดิมในเครื่องนี้ยังอยู่':MSG[r.st]||no;t.value='';if(r.st==='ok'){document.dispatchEvent(new Event('my'));push()}};R.onerror=function(){$('mbs').textContent=no;t.value=''};R.readAsText(f)})}
+$('plans').addEventListener('click',function(e){var b=e.target.closest('[data-pl]');if(!b)return;var id=b.getAttribute('data-id'),p=P.plans().filter(function(x){return x.id===id})[0],ok=function(t){return function(){say(t);plans();push()}};if(!p)return;if(b.getAttribute('data-pl')==='name')P.plan({id:id},ok('เปลี่ยนชื่อแล้ว'));else if(confirm('ลบแผน "'+p.n+'" ใช่ไหม')){var r=P.put([['w',id,null]]);if(r==='ok')ok('ลบแผนแล้ว')();else say(MSG[r])}});
+plans();if(location.hash==='#plans'&&!$('plans').hidden)$('plans').scrollIntoView();
 document.addEventListener('my',function(){list();if(D)find()});
 function ask(){var hash=/^#k=(.+)$/.exec(location.hash);if(!hash)return;history.replaceState(null,'',location.pathname);var code=GM.clean(hash[1]);
 if(!code)return box(ST.bad);if(code===GM.get().code)return box('เครื่องนี้ใช้รหัสนี้อยู่แล้ว');var had=GM.get(),j=$('mjoin');j.hidden=false;j.innerHTML='<b>เชื่อมเครื่องนี้กับรหัส '+fmt(code)+'</b><p>'+(had.s.length?'หุ้น '+had.s.length+' ตัวในเครื่องนี้จะถูกรวมเข้ากับรายการของรหัสนี้ คนที่มีรหัสจะเห็นด้วย ':'')+(had.code?'เครื่องนี้จะเลิกใช้รหัสเดิม ':'')+'กดเชื่อมเฉพาะเมื่อเป็นลิงก์ของคุณเอง</p><p class="mrow"><button type="button" class="mbtn main">เชื่อมเครื่องนี้</button><button type="button" class="mbtn">ไม่เชื่อม</button></p>';
@@ -264,6 +273,7 @@ const CSS = `
   .mfil{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;font-size:14px}
   .mfil button,.mbtn{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink-2);cursor:pointer}
   .mfil button[aria-pressed=true],.mbtn.main{background:#1557b0;color:#fff;box-shadow:none}
+  #plans h2{margin-bottom:12px}.mplan{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin:0;padding:0;list-style:none}.mplan li{display:flex;gap:14px;padding:16px 18px;border-radius:18px;background:var(--card);box-shadow:var(--shadow)}.mplan img{flex:none}.mplan li>div>a{color:var(--ink);text-decoration:none}.mplan li>div>a:hover{text-decoration:underline}.mplan .mx a{text-decoration:none}.mplan li>div{min-width:0;overflow-wrap:anywhere}.mplan p{margin:4px 0;font-size:14.5px;line-height:1.6}.mplan small{color:var(--muted)}.mplan .mx{margin-top:2px}.mplan .mx a{margin-left:0}
   .mbtn.red{color:#b3261e}.mdel{margin-top:14px;padding:14px 16px;border:1px solid #b3261e;border-radius:14px}.mdel b{color:#b3261e}.mdel .mbtn.del{background:#b3261e;border-color:#b3261e;color:#fff}.mbtn:disabled{opacity:.5}
   .mfil a{color:#1557b0;padding:10px 6px}
   .mtw{position:relative;margin-top:12px;border-radius:18px;background:var(--card);box-shadow:var(--shadow);overflow-x:auto}
@@ -335,4 +345,4 @@ if(n)n.addEventListener("click",function(){if(window.GMPlus)return ed();n.disabl
 b.addEventListener("click",function(){var r=GM.set(S,!GM.has(S));d();if(r!=="ok"){b.firstChild.textContent=r==="full"?"เต็ม 200 ตัวแล้ว":"เบราว์เซอร์ไม่ให้เก็บ";return}GM.sync(d)});
 window.addEventListener("storage",function(e){if(e.key===GM.KEY)d();if(n&&e.key==="my:x1")lb()});window.addEventListener("pageshow",function(){d();if(n)lb()});d();if(n)lb()})();</script>\n`;
 
-module.exports = { MY, TODAY, PORT, CSS, STAR_JS, MON, PORT_LIB, PORT_FILE, rows, digest, myData, todayPage, myPage, thDate, saveBtn, saveScript, LIB, PLUS, PLUS_FILE, SOON };
+module.exports = { MY, TODAY, PORT, CSS, STAR_JS, MON, PORT_LIB, PORT_FILE, rows, digest, myData, todayPage, myPage, thDate, saveBtn, saveScript, LIB, PLUS, PLUS_FILE, KIT, KIT_FILE, SOON };

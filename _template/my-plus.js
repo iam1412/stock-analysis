@@ -5,6 +5,7 @@
 // พอร์ต (คำนวณใน _template/my-port.js): p = { รหัสพอร์ต: { u, n } } พอร์ตหลัก = main มีเสมอ
 //   h = { "พอร์ต/ชื่อย่อ": { u, q, ac } ยอดตั้งต้น (ว่างได้ = เริ่มจากศูนย์) หรือ "พอร์ต/~รหัส": { u, n, k, c, q, ac, px, pd } สินทรัพย์ที่ผู้ใช้ใส่เอง }
 //   t = { รหัส: { u, h, d: วันที่, k: b ซื้อ | s ขาย | x แตกพาร์, q, p: ราคา, f: ค่าธรรมเนียม } } ตอนส่งและเก็บย่อเป็น array
+// แผนจากเครื่องมือการเงิน: w = { รหัส: { u, t: เครื่องมือ, n: ชื่อ, q: ท้ายลิงก์ ?..., r: ผลตอนเก็บ, d: วันที่เก็บ } } · โหลดในหน้าเครื่องมือเมื่อกด "เก็บแผนนี้"
 // ขึ้นเซิร์ฟเวอร์เป็นก้อนที่เข้ารหัสด้วยรหัส sync ในเบราว์เซอร์นี้ (AES-GCM) ที่เก็บข้อมูลมีแค่ก้อนนั้น (Worker ได้รับรหัสในทุกคำขอ จึงไม่ใช่การเข้ารหัสแบบที่เซิร์ฟเวอร์เปิดไม่ได้เลย)
 var GMPlus = function (GM) {
   var XK = 'my:x1', SK = 'my:seen1', SYM = /^[A-Z0-9.\-]{1,10}$/, NOTE = 300, LNAME = 20, LISTS = 10, MAXB = 68000, KEEP = 180 * 864e5, PRE = ['รอซื้อ', 'ถืออยู่', 'หุ้นปันผล'];
@@ -13,7 +14,7 @@ var GMPlus = function (GM) {
   var txt = function (v, n) { return typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').slice(0, n).trim() : ''; };
   var read = function (k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var HK = /^([a-z0-9]{1,12})\/(~[a-z0-9]{1,12}|[A-Z0-9.\-]{1,10})$/, DT = /^\d{4}-\d\d-\d\d$/, KIND = { cash: 1, fund: 1, gold: 1, coin: 1, stock: 1, other: 1 }, MAPS = ['i', 'p', 'h', 't'];
+  var HK = /^([a-z0-9]{1,12})\/(~[a-z0-9]{1,12}|[A-Z0-9.\-]{1,10})$/, DT = /^\d{4}-\d\d-\d\d$/, KIND = { cash: 1, fund: 1, gold: 1, coin: 1, stock: 1, other: 1 }, MAPS = ['i', 'p', 'h', 't', 'w'], PLANS = 30, PQ = 600;
   var nn = function (v, top) { return v === 0 ? 0 : num(v, top); }, own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined; };
   var stamp = function (r) { return r.u > 0 && r.u < 1e14 ? Math.floor(r.u) : 1; };
   var CLEAN = {
@@ -30,6 +31,11 @@ var GMPlus = function (GM) {
       if (!HK.test(r.h) || !DT.test(r.d) || !/^[bsx]$/.test(r.k) || !num(r.q, 1e12)) return null; e.h = r.h; e.d = r.d; e.k = r.k; e.q = r.q;
       if (r.k !== 'x') { if (nn(r.p, 1e12) == null) return null; e.p = r.p; if (num(r.f, 1e12)) e.f = r.f; } return e;
     }
+  };
+  CLEAN.w = function (r, k) {
+    if (!/^[a-z0-9]{1,12}$/.test(k)) return null; if (r.del) return { u: stamp(r), del: 1 };
+    var e = { u: stamp(r), t: r.t, n: txt(r.n, 40), q: r.q || '' }, s = txt(r.r, 160); if (!/^[a-z]{2,20}$/.test(r.t) || !e.n || typeof e.q !== 'string' || e.q.length > PQ || !/^(\?[^\s<>"\\#]+)?$/.test(e.q)) return null;
+    if (s) e.r = s; if (DT.test(r.d)) e.d = r.d; return e;
   };
   function entry(r) {
     if (!r || typeof r !== 'object') return null;
@@ -56,7 +62,7 @@ var GMPlus = function (GM) {
     return d;
   }
   function load() { var o = read(XK), d = clean(o); d.v = 1; d.c = o.c | 0; d.sc = o.sc | 0; d.xv = o.xv || ''; return d; }
-  function slim(d, o) { o.i = d.i; o.p = d.p; o.h = d.h; o.t = {}; Object.keys(d.t).forEach(function (k) { var e = d.t[k]; o.t[k] = e.del ? [e.u] : e.k === 'x' ? [e.u, e.h, e.d, e.k, e.q] : e.f ? [e.u, e.h, e.d, e.k, e.q, e.p, e.f] : [e.u, e.h, e.d, e.k, e.q, e.p]; }); return JSON.stringify(o); }
+  function slim(d, o) { o.i = d.i; o.p = d.p; o.h = d.h; o.w = d.w; o.t = {}; Object.keys(d.t).forEach(function (k) { var e = d.t[k]; o.t[k] = e.del ? [e.u] : e.k === 'x' ? [e.u, e.h, e.d, e.k, e.q] : e.f ? [e.u, e.h, e.d, e.k, e.q, e.p, e.f] : [e.u, e.h, e.d, e.k, e.q, e.p]; }); return JSON.stringify(o); }
   function save(d) { try { localStorage.setItem(XK, slim(d, { v: 1, c: d.c, sc: d.sc, xv: d.xv })); return true; } catch (e) { return false; } }
   var pack = function (d) { return slim(d, { v: 1 }); };
   var bytes = function (s) { return unescape(encodeURIComponent(s.replace(/[\ud800-\udfff]/g, '??'))).length; };
@@ -185,5 +191,22 @@ var GMPlus = function (GM) {
     });
     return g;
   }
-  return { KEY: XK, get: get, set: set, load: load, merge: merge, lists: lists, put: put, tidy: tidy, box: box, num: num, nn: nn, txt: txt, esc: esc, hits: hits, since: since, backup: backup, restore: restore, edit: edit, ok: !!C };
+  // ── แผนที่เก็บจากเครื่องมือการเงิน ──
+  function plans() { var w = load().w; return Object.keys(w).filter(function (k) { return !w[k].del; }).map(function (k) { var e = w[k]; return { id: k, u: e.u, t: e.t, n: e.n, q: e.q, r: e.r || '', d: e.d || '' }; }).sort(function (a, b) { return b.u - a.u; }); }
+  // x = { t, n: ชื่อเริ่มต้น, q, r } แผนใหม่ หรือ { id } เปลี่ยนชื่อ · ชื่อซ้ำในเครื่องมือเดียวกัน = ถามก่อนทับ
+  function plan(x, cb) {
+    var me = x.id && plans().filter(function (p) { return p.id === x.id; })[0], sure = ''; if (x.id && !me) return;
+    var w = box(me ? 'เปลี่ยนชื่อแผน' : 'เก็บแผนนี้', (me || !x.r ? '' : '<p>' + esc(x.r) + '</p>') + '<fieldset><div class="g3 g1"><label>ชื่อแผน<input type="text" name="n" maxlength="40" autocomplete="off" value="' + esc((me || x).n) + '"></label></div><p>เก็บในเครื่องนี้ เปิดดูได้ที่หน้าหุ้นของฉัน ถ้าใช้รหัส sync จะเห็นในเครื่องอื่นของคุณด้วย</p></fieldset><p class="ge" role="alert"></p><div class="gb"><button type="submit" class="go">บันทึก</button><button type="button" data-g="no">ยกเลิก</button></div>');
+    w.f.elements.n.select();
+    w.f.addEventListener('submit', function (ev) {
+      ev.preventDefault(); var n = txt(w.f.elements.n.value, 40), all = plans(), t = (me || x).t, old = all.filter(function (p) { return p.t === t && p.n === n && p.id !== x.id; })[0], a = new Date();
+      if (!n) return w.bad('ใส่ชื่อแผนก่อน'); if (!me && x.q.length > PQ) return w.bad('แผนนี้มีข้อมูลยาวเกินที่เก็บได้ ลองลดจำนวนรายการ');
+      if (old && me) return w.bad('มีแผนชื่อนี้แล้ว'); if (old && sure !== n) { sure = n; return w.bad('มีแผนชื่อนี้แล้ว กดบันทึกอีกครั้งเพื่อทับของเดิม หรือเปลี่ยนชื่อ'); }
+      if (!me && !old && all.length >= PLANS) return w.bad('เก็บได้ไม่เกิน ' + PLANS + ' แผน ลบบางแผนในหน้าหุ้นของฉันก่อน');
+      var id = me ? me.id : old ? old.id : Math.random().toString(36).slice(2, 8) + (a.getTime() % 1e6).toString(36), d = a.getFullYear() + '-' + ('0' + (a.getMonth() + 1)).slice(-2) + '-' + ('0' + a.getDate()).slice(-2);
+      w.done(put([['w', id, me ? { t: me.t, n: n, q: me.q, r: me.r, d: me.d } : { t: t, n: n, q: x.q, r: x.r, d: d }]]), cb);
+    });
+    return w.g;
+  }
+  return { KEY: XK, plans: plans, plan: plan, get: get, set: set, load: load, merge: merge, lists: lists, put: put, tidy: tidy, box: box, num: num, nn: nn, txt: txt, esc: esc, hits: hits, since: since, backup: backup, restore: restore, edit: edit, ok: !!C };
 };

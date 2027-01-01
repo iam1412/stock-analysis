@@ -804,8 +804,17 @@
   root.addEventListener('change', function (e) { if (e.target.dataset.k && (e.target.type === 'radio' || e.target.tagName === 'SELECT')) changed(e.target.dataset.k); if (e.target.type === 'text') pretty(e.target); });
   if (bar && window.IntersectionObserver) new IntersectionObserver(function (es) { bar.classList.toggle('on', !es[0].isIntersecting && head.getBoundingClientRect().top > 0); }).observe(head);
   form.addEventListener('submit', function (e) { e.preventDefault(); });
+  // เก็บแผนนี้: โหลดตัวเก็บเมื่อกดครั้งแรกเท่านั้น (GM + GMPlus)
+  var kit = null, keep = function (b) {
+    var flash = function (t) { b.textContent = t; setTimeout(function () { b.textContent = 'เก็บแผนนี้'; }, 2500); }, open = function () {
+      kit = kit || window.GMPlus(window.GM); var p = head.querySelector('p:first-child:not(.terr)'), r = p && !out.classList.contains('busy') ? p.innerText.replace(/\s+/g, ' ').trim() : '';
+      kit.plan({ t: tool, n: b.dataset.n, q: query(), r: r }, function () { flash('เก็บแล้ว'); $('plans').hidden = false; window.GM.sync(); });
+    };
+    if (window.GMPlus && window.GM) return open(); b.disabled = true; var s = document.createElement('script'); s.src = b.dataset.src;
+    s.onload = function () { b.disabled = false; open(); }; s.onerror = function () { b.disabled = false; s.remove(); flash('โหลดไม่ได้ ลองอีกครั้ง'); }; document.head.appendChild(s);
+  };
   root.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
+    var b = e.target.closest('button'); if (!b) return; if (b.id === 'save') return keep(b);
     if (b.dataset.set) { fields.s[0].value = b.dataset.set; picks.s.draw(); weights(); changed('s'); }
     else if (b.id === 'wfix') { var xs = picks.s.get(), n = xs.length; xs.forEach(function (x, i) { x.n = i ? Math.floor(1000 / n) / 10 : Math.round((100 - Math.floor(1000 / n) / 10 * (n - 1)) * 10) / 10; }); picks.s.set(xs); changed('s'); }
     else if (b.id === 'reset') preset('');
