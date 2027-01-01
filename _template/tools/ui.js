@@ -41,7 +41,9 @@
   // ค่าจากลิงก์ที่ไม่มีในตัวเลือก (radio) → กลับค่าเริ่มต้น
   Object.keys(fields).forEach(function (k) { if (fields[k][0].type === 'radio' && !raw(k)) setRaw(k, defaults[k]); fields[k].forEach(pretty); });
   all('.tmore').forEach(function (d) { if (all('[data-k]', d).some(function (el) { return fromUrl[el.dataset.k] != null; })) d.open = true; });
-  var query = function () { var q = Object.keys(fields).filter(function (k) { return (raw(k) !== defaults[k] || k === 'of' && auto.of != null) && !(auto[k] != null && raw(k) === auto[k]); }).map(function (k) { return k + '=' + encodeURIComponent(raw(k).replace(/(\d),(?=\d{3})/g, '$1')).replace(/%2C/g, ',').replace(/%3A/g, ':'); }); return q.length ? '?' + q.join('&') : ''; };
+  // ระบบเติมช่องไหนให้ เทียบกับค่าที่เติม ไม่เทียบกับค่าตั้งต้นของฟอร์ม · ช่องที่ลิงก์ระบุมาคงไว้ ไม่อย่างนั้นเปิดซ้ำแล้วได้ผลคนละตัว
+  var bare = function (v) { return v.replace(/(\d),(?=\d{3})/g, '$1'); };
+  var query = function () { var q = Object.keys(fields).filter(function (k) { return auto[k] != null ? bare(raw(k)) !== bare(auto[k]) : fromUrl[k] != null || raw(k) !== defaults[k]; }).map(function (k) { return k + '=' + encodeURIComponent(bare(raw(k))).replace(/%2C/g, ',').replace(/%3A/g, ':'); }); return q.length ? '?' + q.join('&') : ''; };
   var auto = {}; // ช่องที่ระบบเติมให้ตามหุ้น ไม่ต้องอยู่ในลิงก์
 
   // ── รายชื่อหุ้น + ช่องเลือก ──────────────────────────────────────────
@@ -392,7 +394,7 @@
   T.expect = function () {
     var id = (picks.s.get()[0] || {}).id;
     return stocks().catch(function () { return null; }).then(function () {
-      var s = byId[id]; CUR = s && s[2] === 'TH' ? 'THB' : 'USD';
+      var s = byId[id]; if (!s) auto = {}; CUR = s && s[2] === 'TH' ? 'THB' : 'USD';
       var fresh2 = s && filled !== id ? (filled !== null ? 2 : 1) : 0;
       if (s && filled !== id) {
         var fresh = filled !== null || !['px', 'eps', 'd', 'pe'].some(function (k) { return fromUrl[k] != null; }), eps = s[4] > 0 ? s[3] / s[4] : null, v = { px: s[3], eps: eps && eps.toFixed(2), d: s[5] != null ? (s[3] * s[5] / 100).toFixed(2) : 0, pe: s[4] > 0 ? s[4].toFixed(1) : '' };

@@ -9,6 +9,26 @@ const ok = (c, m) => { n++; assert.ok(c, m); };
 const S = (c, d = [], w0 = 1000, cur = 'THB') => ({ id: 'T', cur, w0, c, d });
 const flat = (len, v = 10) => Array(len).fill(v);
 
+// เปิดหน้าเครื่องมือจริง (ฟอร์ม + ui.js) ใน DOM จำลองเล็กๆ ไม่แตะเน็ต · at = ท้ายที่อยู่ เช่น '?bk=GSB' หรือ '#bk=GSB'
+const openTool = async (TP, slug, at = '', stocks = []) => {
+  const html = TP.toolPage(TP.TOOLS.find((t) => t.slug === slug), 'a.js', {}).body, attr = (x, k) => (new RegExp(` ${k}="([^"]*)"`).exec(x) || [])[1];
+  const el = (o = {}) => { const kid = {}, on = {}, e = { dataset: {}, style: { setProperty() {} }, classList: { add() {}, remove() {}, toggle() {}, contains: () => false }, innerHTML: '', textContent: '', value: '', hidden: false, isConnected: true, on, setAttribute() {}, removeAttribute() {}, getAttribute: () => null, appendChild() {}, insertAdjacentHTML() {}, scrollIntoView() {}, focus() {}, getBoundingClientRect: () => ({ top: 0, left: 0, width: 600, height: 300 }), addEventListener: (k, f) => { (on[k] = on[k] || []).push(f); }, querySelector: (q) => (kid[q] = kid[q] || el()), querySelectorAll: () => [], closest: (q) => (kid[q] = kid[q] || el()), ...o }; ['children', 'firstChild', 'lastChild', 'firstElementChild', 'parentNode'].forEach((k) => Object.defineProperty(e, k, { get: () => (kid[k] = kid[k] || (k === 'children' ? [el(), el(), el()] : el())) })); return e; };
+  const data = (x) => Object.fromEntries([...x.matchAll(/ data-([a-z]+)="([^"]*)"/g)].map((m) => [m[1], m[2]]));
+  const inputs = [...html.matchAll(/<(input)\b[^>]* data-k="[^>]*>|<(select)\b[^>]* data-k="[\s\S]*?<\/select>/g)].map((m) => { const tag = m[0].slice(0, m[0].indexOf('>') + 1), ops = [...m[0].matchAll(/<option[^>]*>/g)].map((x) => x[0]); const e = el({ tagName: (m[1] || m[2]).toUpperCase(), type: attr(tag, 'type') || '', inputMode: attr(tag, 'inputmode'), dataset: data(tag), checked: / checked/.test(tag), value: attr(tag, 'value') || '', options: ops.map((x) => ({ value: attr(x, 'value') })) }); if (ops.length) e.value = attr(ops.find((x) => / selected/.test(x)) || ops[0], 'value'); return e; });
+  const picks = [...html.matchAll(/<[^>]* data-pick="[^>]*>/g)].map((m) => el({ dataset: data(m[0]) })), ids = {}, root = el({ dataset: { tool: slug }, querySelectorAll: (q) => (q === '[data-k]' ? inputs : q === '.tpick' ? picks : []) }); ids.gt = root;
+  const url = new URL('https://x.test/tools/' + slug + at), asked = [], errs = [], win = { on: {} }, move = (u) => { const v = new URL(u, url); ['search', 'hash'].forEach((k) => { url[k] = v[k]; }); };
+  const box = { document: { getElementById: (i) => ids[i] || (html.includes(`id="${i}"`) ? (ids[i] = el()) : null), querySelector: (q) => (q === '.tpick' && picks.length ? picks[0] : null), createElement: () => el(), head: el(), addEventListener() {} }, location: url, history: { replaceState: (a, b, u) => move(u) }, navigator: {}, innerHeight: 800, innerWidth: 1366, console: { warn: (e) => { if (!/ไม่มีเน็ต/.test(e.message) && !/[ก-๙]/.test(e.message)) errs.push(e.stack); } }, URLSearchParams, setTimeout, clearTimeout, matchMedia: () => ({ matches: false }), addEventListener: (k, f) => { win.on[k] = f; },
+    fetch: async (u) => { asked.push([u, url.search]); if (u !== '/data/tools.json') throw new Error('ไม่มีเน็ต'); return { ok: true, json: async () => stocks }; }, GT: G };
+  box.window = box; for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) require('node:vm').runInNewContext(m[1], box);
+  const settle = () => new Promise((r) => setTimeout(r, 300));
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../_template/tools/ui.js'), 'utf8'), box); await settle();
+  const fire = (t) => { const k = t.type === 'radio' || t.tagName === 'SELECT' ? 'change' : 'input'; root.on[k].forEach((f) => f({ target: t })); };
+  return { url, asked, text: (id = 'head') => { ok(!errs.length, 'สคริปต์หน้า ' + slug + ' พัง ' + errs[0]); const e = ids[id] || el(), b = ['.slot', '.tbody'].map((q) => e.innerHTML || e.querySelector(q).innerHTML).find(Boolean) || ''; return b.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); },
+    val: (k) => { const f = inputs.filter((x) => x.dataset.k === k); return (f[0].type === 'radio' ? f.find((x) => x.checked) : f[0]).value; },
+    set: async (k, v) => { const f = inputs.filter((x) => x.dataset.k === k); let t = f[0]; if (t.type === 'radio') f.forEach((x) => { x.checked = x.value === v; if (x.checked) t = x; }); else t.value = v; fire(t); await settle(); },
+    go: async (hash) => { move(hash); if (win.on.hashchange) win.on.hashchange(); await settle(); } };
+};
+
 (async () => {
   // แกนเวลา
   ok(G.weekOfDate('2026-12-28') === G.weekOfDate('2027-01-03') && G.weekOfDate('2027-01-04') === G.weekOfDate('2027-01-03') + 1, 'สัปดาห์เริ่มวันจันทร์');
@@ -183,6 +203,14 @@ const flat = (len, v = 10) => Array(len).fill(v);
     ok(!TP.TOOLS.find((t) => t.slug === 'jepq').form.includes('data-k="bk"'), 'jepq ห้ามใช้ช่อง bk ที่ freshRates ใช้'); }
   // ค่าจดจำนองรีไฟแนนซ์ 1% ไม่เกิน 200,000
   ok(G.mortgageFee(2500000, 1) === 25000 && G.mortgageFee(3e7, 1) === 200000 && G.mortgageFee(3e7, 1) === G.transferCost({ price: 1, appraised: 1, loan: 3e7, years: 9 }, X.transfer).mortgage && uiSrc.includes("G.mortgageFee(P, numOf('mg'))"), 'เพดานค่าจดจำนองรีไฟแนนซ์');
+
+  // ── หน้าเครื่องมือกับลิงก์ ──
+  { const AAOI = [['AAOI', 'Applied Opto', 'US', 20, null, null, 12, 30, 6], ['NVDA', 'NVIDIA', 'US', 180, 40, 0.02, 60, 200]], again = async (p, slug, rows) => { const q = await openTool(TP, slug, p.url.search + p.url.hash, rows); ok(q.text() === p.text(), `เปิดลิงก์ ${slug} แล้วผลต้องเท่าเดิม: ${p.text()} → ${q.text()}`); return q; };
+    const h = await openTool(TP, 'home'); await h.set('bk', 'GSB'); await h.set('r4', '5.5'); ok((await again(h, 'home')).val('r4') === '5.5', 'ดอกเบี้ยที่แก้กลับเป็นค่าตั้งต้นต้องอยู่ในลิงก์');
+    const r = await openTool(TP, 'refinance'); await r.set('bk', 'LH-RF2'); ok(r.val('mg') === '0', 'แพ็กเกจฟรีค่าจดจำนอง'); await r.set('mg', '1'); ok((await again(r, 'refinance')).val('mg') === '1', 'ค่าจดจำนองที่แก้เองต้องอยู่ในลิงก์');
+    const x = await openTool(TP, 'expect', '?s=AAOI', AAOI); ok(x.val('md') === 'rev', 'หุ้นไม่มีกำไรเริ่มที่รายได้'); await x.set('md', 'eps'); await x.set('eps', '5'); await x.set('pe', '20'); ok((await again(x, 'expect', AAOI)).val('md') === 'eps', 'วิธีคิดที่เลือกเองต้องอยู่ในลิงก์');
+    const nv = await openTool(TP, 'expect', '?s=NVDA', AAOI); ok(/NVDA/.test(nv.text()) && !/(px|eps|pe|md)=/.test(nv.url.href), 'ค่าที่ระบบเติมไม่ต้องอยู่ในลิงก์'); await nv.set('s', ''); ok(/px=180/.test(nv.url.href), 'เอาหุ้นออกแล้วราคาที่ยังใช้อยู่ต้องอยู่ในลิงก์');
+    const off = await openTool(TP, 'home', '?r4=5.5&bk=GSB'); ok(off.val('r4') === '5.5', 'ลิงก์ที่ใส่ค่าตั้งต้นมาเองต้องใช้ค่านั้น'); }
 
   // hist.js
   const H = await import('../src/hist.js'), mon = Date.UTC(2024, 0, 1) / 1000, off = 25200;
