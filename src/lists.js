@@ -43,6 +43,11 @@ export function ipKey(ip) {
   return g.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, '')).join(':') + '::/64';
 }
 const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
+// อ่านเนื้อหาคำขอ | null = ใหญ่เกิน · ดู content-length ก่อน จะได้ไม่เสีย CPU และหน่วยความจำกับก้อนใหญ่ (max นับเป็นตัวอักษร หนึ่งตัวไม่เกิน 3 ไบต์)
+export async function bodyText(request, max) {
+  if (Number(request.headers.get('content-length')) > max * 3) return null;
+  const t = await request.text(); return t.length > max ? null : t;
+}
 // รายการจากผู้ใช้ → รายการสะอาด | null (รูปแบบผิดหรือเกินจำนวน = ไม่รับทั้งก้อน ไม่ตัดทิ้งเงียบ ๆ)
 export function cleanSyms(a) {
   if (!Array.isArray(a) || a.length > MAX_SYMS || !a.every((x) => typeof x === 'string' && SYM.test(x))) return null;
@@ -126,8 +131,8 @@ export async function handleList(request, { open, at, limit, limitNew, takeNew, 
   if (!(await limit()) || (m === 'POST' && !(await limitNew()))) return out({ error: 'rate_limited' }, 429);
   let body = null;
   if (m === 'POST' || m === 'PUT') {
-    const t = await request.text();
-    if (t.length > MAX_BODY + (m === 'PUT' ? MAX_X : 0)) return out({ error: 'too large' }, 413);
+    const t = await bodyText(request, MAX_BODY + (m === 'PUT' ? MAX_X : 0));
+    if (t === null) return out({ error: 'too large' }, 413);
     try { body = JSON.parse(t); } catch { return out({ error: 'bad body' }, 400); }
     const s = cleanSyms(body && body.s);
     if (!s || (m === 'PUT' && (!Number.isInteger(body.base) || !(body.x === undefined || okX(body.x))))) return out({ error: 'bad body' }, 400);
@@ -161,7 +166,7 @@ export async function handlePass(request, { at, limit, trusted, json }) {
   if (!code || (m === 'PUT' && !tok)) return out({ error: 'bad code' }, 400);
   const l = await nameOf(code), st = at(l);
   if (m === 'GET') { const p = await st.passes(); return p ? out({ p }) : out({ error: 'not found' }, 404); }
-  const t = await request.text(); let b; if (t.length > 400) return out({ error: 'too large' }, 413);
+  const t = await bodyText(request, 400); let b; if (t === null) return out({ error: 'too large' }, 413);
   try { b = JSON.parse(t); } catch { return out({ error: 'bad body' }, 400); }
   if (m === 'DELETE') {
     if (!b || !TOKEN.test(b.id)) return out({ error: 'bad body' }, 400);

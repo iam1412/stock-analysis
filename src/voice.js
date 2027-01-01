@@ -6,6 +6,7 @@
 //   POST /api/ask  { s, mk: TH|US, on: 1|0 }       → { ok, s, mk, name, n } | { have } | { no: เหตุผล }
 import { toYahoo } from './ohlc.js';
 import { voteId } from './guard.js';
+import { bodyText } from './lists.js';
 
 export const WINDOW = 3, MAX_ASK = 300, KEEP_ASK = 180 * 864e5, TOP = 50;
 const PICK = new Set(['none', 'c', 'f', 'e']);
@@ -132,7 +133,7 @@ export async function handleVoice(request, url, d) {
   }
   if (request.method !== 'POST') return json({ error: 'method not allowed' }, { status: 405 });
   if (!d.trusted) return json({ error: 'forbidden' }, { status: 403 });
-  const text = await request.text(); if (text.length > 200) return json({ error: 'too big' }, { status: 413 });
+  const text = await bodyText(request, 200); if (text === null) return json({ error: 'too big' }, { status: 413 });
   let b; try { b = JSON.parse(text); } catch { /* ตรวจข้างล่าง */ }
   const id = voteId(request);
   if (!id || !b || typeof b !== 'object' || (b.mk !== 'TH' && b.mk !== 'US')) return json({ error: 'bad request' }, { status: 400 });

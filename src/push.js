@@ -4,6 +4,7 @@
 // ที่เก็บมีหนึ่งแถวต่อหนึ่งเครื่องที่กดเปิดเอง: { e, p, a: ที่อยู่และกุญแจสาธารณะที่เบราว์เซอร์ให้มา, w: { ชื่อย่อ: [ลงถึง, ขึ้นถึง, บิตที่เตือนแล้ว, ราคาครั้งก่อน] }, at }
 //   ไม่มีรหัส sync ไม่มีพอร์ตหรือโน้ต ไม่มี IP และไม่เชื่อมกับรายการของรหัส sync
 // ผู้ถือที่อยู่ (endpoint) = เจ้าของแถว · ที่อยู่นี้เดาไม่ได้และรู้เฉพาะเบราว์เซอร์นั้น
+import { bodyText } from './lists.js';
 export const MAX_DEV = 3000;                  // เครื่องทั้งเว็บ
 export const MAX_DEV_DAY = 300;               // เครื่องใหม่ต่อวัน
 export const MAX_WATCH = 50;                  // หุ้นต่อเครื่อง
@@ -151,7 +152,7 @@ export async function handlePush(request, { store, jwk, limit, limitNew, takeNew
   if (!(await limit())) return out({ error: 'rate_limited' }, 429);
   if (!jwk && m !== 'DELETE') return out({ error: 'off' }, 503);
   if (m === 'GET') return out({ k: publicKey(jwk) });
-  const t = await request.text(); if (t.length > 6000) return out({ error: 'too large' }, 413);
+  const t = await bodyText(request, 6000); if (t === null) return out({ error: 'too large' }, 413);
   let b, u; try { b = JSON.parse(t); u = new URL(b.e); } catch { return out({ error: 'bad body' }, 400); }
   if (typeof b.e !== 'string' || b.e.length > 1200 || u.protocol !== 'https:' || u.port || u.username || !HOSTS.test(u.hostname)) return out({ error: 'bad body' }, 400);
   if (m === 'DELETE') { await store.drop(b.e); return out({ ok: true }); }

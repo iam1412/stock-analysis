@@ -30,6 +30,10 @@ async function routes({ ok, eq }) {
     // กราฟ: ตลาดมาจากรายชื่อของเรา ไม่เชื่อ cur ของผู้ขอ · Yahoo ล่มจำไว้หนึ่งนาที
     for (const q of ['THB', 'THB', 'USD']) ok((await call('GET', '/api/ohlc/AAPL?cur=' + q, { 'CF-Connecting-IP': '5.5.5.5' })).st === 503, 'กราฟล่ม ' + q); for (let i = 0; i < 3; i++) await call('GET', '/api/hist/PTT', { 'CF-Connecting-IP': '5.5.5.5' }); await call('GET', '/api/ohlc/PTT', { 'CF-Connecting-IP': '5.5.5.5' });
     eq(yahoo.map((u) => /chart\/([^?]+)/.exec(u)[1]), ['AAPL', 'PTT.BK', 'PTT.BK'], 'ถามชื่อถูกตลาดและไม่ถามซ้ำตอนล่ม'); ok([...cache.keys()].filter((k) => /ohlc|hist/.test(k)).every((k) => /s-maxage=60\b/.test(cache.get(k).headers.get('cache-control'))), 'จำความล้มเหลวแค่ 60 วินาที');
+    // คำขอใหญ่เกิน: ปฏิเสธจาก content-length โดยไม่อ่านเนื้อหา
+    for (const [m, u, lim2] of [['POST', '/api/list', 4096], ['PUT', '/api/list', 100096], ['PUT', '/api/pass', 400], ['PUT', '/api/push', 6000], ['POST', '/api/ask', 200]]) {
+      let read = 0; const r = new Request('https://gaohoon.com' + u, { method: m, headers: { ...own, 'CF-Connecting-IP': '6.6.6.' + lim2 % 200, 'x-list-token': '0'.repeat(16), 'x-pass-token': 'a'.repeat(64), 'content-length': String(5e6) }, body: 'x' }); r.text = async () => { read++; return 'x'.repeat(5e6); };
+      env.VAPID_KEY = JSON.stringify({ x: 'AA', y: 'AA' }); eq([(await W.default.fetch(r, env, { waitUntil: () => {} })).status, read], [413, 0], m + ' ' + u); env.VAPID_KEY = ''; }
     //NEXT
   } finally { globalThis.caches = oldC; globalThis.fetch = oldF; }
 }
