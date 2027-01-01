@@ -251,4 +251,17 @@ const text = (h) => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^
   t(/r2<\/li><\/ol><details class="more btn"><summary>ดูความเสี่ยงอีก 2 ข้อ<\/summary><ol start="4"/.test(F.foldLists(li(5))) && F.foldLists(li(3)) === li(3), 'page: lists show three items first · short lists untouched');
   t(F.reasons('ส่วนเผื่อนี้จะหมดไปถ้ากำไรลดลงถาวรในสัดส่วนใกล้เคียงกัน') && !F.reasons('ราคา $10 ต่ำกว่ามูลค่าเหมาะสม $12 (MOS +16%) จุดซื้อ MOS 20% อยู่ที่ $9'), 'page: only reasoning stays visible, repeated figures are folded');
 }
+const L = require('../../tools/report-lines.js');
+{
+  const s6 = (rets, hint) => `<section id="sec6"><div class="hint">${hint}</div>${rets.map((x) => `<div class="ret pos">${x}</div>`).join('')}</section>`;
+  const val = (div, dps, totals = [-16, 45, 127]) => ({ dps, scn: { years: 3, div, cases: totals.map((total) => ({ total })) } });
+  const go = (rets, hint, v, symbol = 'X') => L.returns(s6(rets, hint), { symbol, val: v });
+  const a = go(['−16% (−6%/ปี)', '+45% (+13%/ปี)', '+127% (+31%/ปี)'], 'จากจุดเข้า $10 • EPS ฐาน ~$1 • รวมปันผล', val(true, 1));
+  t(/class="ret neg">−16% ใน 3 ปี<small>เฉลี่ยปีละ −6% · รวมปันผลแล้ว</.test(a) && /class="ret pos">\+45% ใน 3 ปี<small>เฉลี่ยปีละ \+13% · รวมปันผลแล้ว</.test(a) && /EPS ฐาน ~\$1<\/div>/.test(a), 'returns: one format — total, yearly and dividend · hint does not repeat it', a);
+  const b = go(['−16%', '+45% (capital gain)', 'รวม ~ +127%'], 'x', val(false, 0.5)), c = go(['a', 'b', 'c'], 'x', val(false, 0));
+  t((b.match(/เฉลี่ยปีละ .*?ไม่รวมปันผล</g) || []).length === 3 && !/capital gain/.test(b) && (c.match(/บริษัทไม่จ่ายปันผล</g) || []).length === 3, 'returns: authored variants become the same format · dividend left out or not paid is said');
+  t(/รวมปันผลแล้ว/.test(go(['a', 'b', 'c'], 'x • รวมปันผล', val(false, 0.1), 'VGI')) && /ไม่รวมปันผล/.test(go(['a', 'b', 'c'], 'x • รวมปันผล', val(false, 0.1), 'BE8')), 'returns: dividend already inside the target price is not called excluded');
+  const keep = s6(['+1%', '+2%', '+3%'], 'x');
+  t(L.returns(keep, { symbol: 'X', val: null }) === keep && L.returns(keep, { symbol: 'X', val: val(true, 1, [1, NaN, 2]) }) === keep, 'returns: missing figures leave the page as it is');
+}
 t.done();
