@@ -5,6 +5,7 @@
  *   ไม่มีข้อมูลพอ = คืนค่าว่างหรือหน้าเดิม ไม่เดา
  */
 const DV = require('./derived-values.js');
+const RV = require('./report-values.js');
 const shown = (s) => parseFloat(s.replace('−', '-'));
 
 // ใบที่ผู้เขียนบวกปันผลไว้ในราคาเป้าแล้ว (ข้อมูลเก็บ divIncluded = false เพราะ build ไม่ต้องบวกซ้ำ)
@@ -27,5 +28,27 @@ function returns(html, { symbol, val }) {
   return html.slice(0, a) + sec + html.slice(b);
 }
 
-const CSS = '.scn .ret small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.5;color:var(--muted)}';
-module.exports = { returns, CSS };
+const near = (a, b) => b > 0 && Math.abs(a / b - 1) < 0.02;
+const weigh = (legs) => legs.reduce((a, l) => a + l.weight, 0);
+const BOOK_SALES = new Set(['pbv', 'ps', 'evsales', 'ri']);
+
+/** กำไรต่อหุ้นที่ราคานี้ต้องใช้ ตาม P/E ของรายงานเอง → { pe, need, base, fwd, pct } | null
+ *  ไม่แสดงเมื่อขาดทุน มีดีลค้าง อิงมูลค่าบัญชีหรือยอดขายเป็นหลัก ใช้ P/E หลายค่า หรือฐานกำไรไม่ตรงกับที่รายงานบอก */
+function expects({ deal, val }) {
+  if (deal || !val || !(val.eps > 0) || !(val.px > 0) || val.scn.driver !== 'eps' || val.scn.exit !== 'pe') return null;
+  const fv = val.legs.filter((l) => l.role === 'fv' && l.weight > 0), xs = fv.filter((l) => l.method === 'pe'), { inputs = {}, override: o, value } = xs[0] || {}, pe = inputs.multiple;
+  if (!(pe > 0) || xs.some((l) => l.inputs.multiple !== pe || l.value !== value) || inputs.multipleSource === 'current' || weigh(xs) < weigh(fv.filter((l) => BOOK_SALES.has(l.method)))) return null;
+  const base = value / pe, fx = val.fx || 1;
+  if (!(base > 0) || (!inputs.base && ![val.eps, val.eps * fx, (o || {}).eps, (o || {}).eps * fx].some((e) => near(base, e)))) return null;
+  const need = val.px / pe, pct = (need / base - 1) * 100;
+  return pct > 900 ? null : { pe, need, base, fwd: inputs.base === 'epsForward', pct };
+}
+function implied(r) {
+  const x = expects(r); if (!x) return '';
+  const M = (v) => RV.CUR_SYMBOL[r.val.currency] + RV.fmtPerShare(v), used = `${x.fwd ? 'กำไรคาดการณ์' : ''}ที่รายงานใช้ (${M(x.base)})`, p = Math.round(Math.abs(x.pct));
+  const say = p < 2 ? `ใกล้เคียงกับ${used}` : x.pct > 0 ? `สูงกว่า${used} อยู่ ${p}%` : `ต่ำกว่า${used} อยู่ ${p}%`;
+  return `<p class="qx"><b>ราคานี้คาดหวังอะไร</b> ที่ P/E ${x.pe} เท่าตามรายงาน ราคานี้${x.pct > 0 && p >= 2 ? 'ต้องมี' : 'คิดเป็น'}กำไรต่อหุ้น ${M(x.need)} ${say} <a rel="nofollow" href="/tools/expect?s=${encodeURIComponent(r.symbol)}&amp;eps=${+x.base.toPrecision(4)}&amp;pe=${x.pe}">กำไรต้องโตปีละเท่าไร</a></p>`;
+}
+
+const CSS = '#summary .qx{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;overflow-wrap:anywhere}#summary .qx a{display:inline-block;padding:4px 0;color:#1557b0;font-weight:600}.scn .ret small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.5;color:var(--muted)}';
+module.exports = { returns, expects, implied, CSS };

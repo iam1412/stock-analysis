@@ -264,4 +264,17 @@ const L = require('../../tools/report-lines.js');
   const keep = s6(['+1%', '+2%', '+3%'], 'x');
   t(L.returns(keep, { symbol: 'X', val: null }) === keep && L.returns(keep, { symbol: 'X', val: val(true, 1, [1, NaN, 2]) }) === keep, 'returns: missing figures leave the page as it is');
 }
+{
+  const G = require('../../_template/tools/engine.js');
+  const leg = (o) => ({ role: 'fv', weight: 0.5, method: 'pe', value: 200, inputs: { multiple: 20, multipleSource: 'peer' }, override: null, ...o });
+  const r = (o = {}, legs = [leg(), leg({ method: 'dcf', value: 150, inputs: {} })]) => ({ symbol: 'X', val: { px: 300, eps: 10, currency: 'USD', legs, scn: { driver: 'eps', exit: 'pe', years: 3, cases: [] }, ...o } });
+  const x = L.expects(r());
+  t(x && x.need === 15 && x.base === 10 && Math.abs(x.pct - 50) < 1e-9, 'expects: EPS this price needs at the report\'s own P/E', JSON.stringify(x));
+  t.near(G.impliedGrowth({ px: 300, eps: 10, dps: 0, years: 1 }, 0, 20), x.pct, 0.01, 'expects: same answer as the formula of the expectation tool');
+  const s = L.implied(r());
+  t(/P\/E 20 เท่า/.test(s) && /\$15\.00 สูงกว่าที่รายงานใช้ \(\$10\.00\) อยู่ 50%/.test(s) && /href="\/tools\/expect\?s=X&amp;eps=10&amp;pe=20"/.test(s), 'implied: line and link', s);
+  t(/ต่ำกว่า.* อยู่ 50%/.test(L.implied(r({ px: 100 }))) && /ใกล้เคียงกับ/.test(L.implied(r({ px: 202 }))) && /กำไรคาดการณ์ที่รายงานใช้/.test(L.implied(r({ eps: 4 }, [leg({ inputs: { multiple: 20, base: 'epsForward' } })]))), 'implied: below, close and forecast wording');
+  const none = { loss: r({ eps: -1 }), deal: { ...r(), deal: {} }, sales: r({ scn: { driver: 'revenuePerShare', exit: 'evsales' } }), book: r({}, [leg({ weight: 0.3 }), leg({ method: 'pbv', weight: 0.7, inputs: {} })]), two: r({}, [leg(), leg({ value: 300, inputs: { multiple: 30 } })]), noPe: r({}, [leg({ method: 'ddm', inputs: {} })]), base: r({ eps: 3 }), current: r({}, [leg({ inputs: { multiple: 20, multipleSource: 'current' } })]), huge: r({ px: 9000 }), missing: { symbol: 'X' } };
+  for (const [k, v] of Object.entries(none)) t.eq(L.implied(v), '', `implied: nothing for ${k}`);
+}
 t.done();
