@@ -243,17 +243,27 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
 // ── แถบบนของทุกหน้า (tools/site-header.js) ──
 {
   const SH = require('../tools/site-header.js'), rows = [['AAPL', 'Apple Inc.'], ['AAP', 'Advance Auto Parts'], ['A', 'Agilent'], ['PTT', 'ปตท.'], ['PTTEP', 'ปตท.สผ.'], ['MU', 'Micron'], ['X-1', '<b>PTT</b>']];
-  const syms = (q, n = 7) => SH.rank(rows, q, n).map((r) => r[0]).join();
-  ok(syms('a').startsWith('A,AAP,AAPL') && syms('ptt', 2) === 'PTT,PTTEP' && syms(' ปตท') === 'PTT,PTTEP' && syms('micr') === 'MU' && syms('') === '' && syms('zzz') === '', 'site-header: ค้นด้วยชื่อย่อก่อน แล้วชื่อบริษัท');
+  const first = (q, n = 7) => SH.rank(rows, q, n).map((r) => r[0]).join();
+  ok(first('a').startsWith('A,AAP,AAPL') && first('ptt', 2) === 'PTT,PTTEP' && first(' ปตท') === 'PTT,PTTEP' && first('micr') === 'MU' && first('') === '' && first('zzz') === '', 'site-header: ค้นด้วยชื่อย่อก่อน แล้วชื่อบริษัท');
   const dot = (q) => SH.rank([['BRK-B', 'Berkshire Hathaway Inc. (Class B)'], ['SPGI', 'S&P Global Inc.'], ['AIA', 'Asia Impact']], q, 3).map((r) => r[0]).join();
-  ok(['brk.b', 'BRK-B', 'brk b', 'brkb', ' brk/b '].every((q) => dot(q) === 'BRK-B') && dot('s&p global') === 'SPGI' && dot('.') === '' && SH.hit('X', 'Asia Impact', 'ai') === -1 && SH.hit('AI', 'x', 'ai') === 0, 'site-header: จุด ขีด และช่องว่างในชื่อย่อไม่มีผลต่อการค้น');
-  ok(SH.assets(rows).files[1][1].includes('function hit(') && ((b) => b.includes('${String(SH.hit)}') && b.includes("qt && orderMode === 'updated'"))(require('fs').readFileSync(require('path').join(__dirname, '..', 'build.js'), 'utf8')), 'ค้นหุ้น: หน้าแรกและแถบบนใช้กติกาเดียวกัน ตัวที่ชื่อย่อตรงขึ้นก่อน');
+  ok(['brk.b', 'BRK-B', 'brk b', 'brkb', ' brk/b '].every((q) => dot(q) === 'BRK-B') && dot('s&p global') === 'SPGI' && dot('.') === '' && SH.tidy('$') === '$' && SH.hit('CPALL', 'CP All', 'เซเวน', 'เซเว่น|7-11') === 0 && SH.hit('CPALL', 'CP All', 'เซเว่น') === -1 && SH.hit('X', 'Asia Impact', 'ai') === -1 && SH.hit('AI', 'x', 'ai') === 0, 'site-header: จุด ขีด และช่องว่างในชื่อย่อไม่มีผลต่อการค้น');
+  ok(SH.assets(rows).files[2][1].includes(SH.FIND_JS) && ((b) => b.includes('${SH.FIND_JS}') && b.includes("qt && orderMode === 'updated'"))(require('fs').readFileSync(require('path').join(__dirname, '..', 'build.js'), 'utf8')), 'ค้นหุ้น: หน้าแรกและแถบบนใช้กติกาเดียวกัน ตัวที่ชื่อย่อตรงขึ้นก่อน');
   const A = SH.assets(rows), page = '<html><head><title>$&</title></head><body class="x"><p>1</p></body></html>', out = SH.inject(page, { href: '/tools/home', script: A.script, report: true });
   ok(/<body class="x">\n<div class="gh-bar gh-rep">/.test(out) && out.includes('<title>$&</title>') && SH.inject(out, { href: '', script: A.script }) === out, 'site-header: แทรกหลัง <body> ครั้งเดียว');
   ok((SH.bar('/tools/home').match(/href="\/tools" aria-current/g) || []).length === 2 && !SH.bar('/info/about').includes('aria-current') && ['/all/tags', '/tag/reit', '/group/ai-chips'].every((h) => SH.bar(h).includes('href="/all/tags" aria-current') && !SH.bar(h).includes('href="/#reports" aria-current')), 'site-header: เมนูบอกหมวดของหน้าที่เปิด');
   ok(SH.bar('/all/ask').split('href="/all/ask" aria-current="true">ขอหุ้น<').length === 3 && !SH.bar('/all/ask').includes('href="/all/my" aria-current') && SH.bar('/all/port').includes('href="/all/my" aria-current'), 'site-header: เมนูขอหุ้นแยกจากหุ้นของฉัน');
   ok(SH.bar('/all/dividend').split('href="/all/dividend" aria-current="true">หุ้นปันผล<').length === 3, 'site-header: เมนูหุ้นปันผล');
-  ok(A.files.length === 2 && A.files[1][1].includes(A.files[0][0]) && !A.files[1][1].includes('innerHTML') && !!new Function(A.files[1][1]), 'site-header: สคริปต์อ่านได้ และชี้รายชื่อที่มี hash');
+  ok(A.files.length === 3 && A.files[2][1].includes(A.files[0][0]) && A.files[2][1].includes(A.files[1][0]) && !A.files[2][1].includes('innerHTML') && !!new Function(A.files[2][1]), 'site-header: สคริปต์อ่านได้ และชี้รายชื่อที่มี hash');
+  // คำที่ผู้ตรวจลองแล้วไม่เจอ (F5, U4): ใช้ไฟล์จริงที่ build สร้าง ทั้งในโมดูลและในรูปที่ฝังลงเบราว์เซอร์
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../dist/assets'), W = require('../tools/search-words.json');
+  const newest = (re) => fs.readdirSync(dir).filter((f) => re.test(f)).map((f) => path.join(dir, f)), [lf] = newest(/^find-[0-9a-f]{8}\.json$/), [mf] = newest(/^findmore-[0-9a-f]{8}\.json$/);
+  const L = JSON.parse(fs.readFileSync(lf, 'utf8')), M = JSON.parse(fs.readFileSync(mf, 'utf8')), run = new Function(SH.FIND_JS + ';return findAll')(), top = (q, n = 8) => run(L.s, L.p.concat(M), q, n).map((x) => x[1]);
+  const WANT = { 'แอปเปิล': '/AAPL', 'แอปเปิ้ล': '/AAPL', 'เทสลา': '/TSLA', 'เทสล่า': '/TSLA', 'ไมโครซอฟท์': '/MSFT', 'เซเว่น': '/CPALL', 'ไทยพาณิชย์': '/SCB', 'ทองคำ': '/tag/gold-precious-metals', 'ภาษี': '/tools/tax', 'ผ่อนบ้าน': '/tools/home', 'กองทุน': '/funds', 'ปันผล': '/all/dividend', 'PTT.BK': '/PTT', 'ptt.bk': '/PTT', '$aapl': '/AAPL', 'set:ptt': '/PTT', 'หุ้น ptt': '/PTT', 'หุ้นปตท': '/PTT', 'NASDAQ:AAPL': '/AAPL', 'brk.b': '/BRK-B', 'ptt': '/PTT', 'rmf': '/funds/rmf', 'หุ้นกู้': '/tools/bond' };
+  const miss = Object.entries(WANT).filter(([q, h]) => top(q)[0] !== h); ok(!miss.length, 'ค้นหา: คำที่เคยไม่เจอต้องขึ้นเป็นตัวแรก', miss.map(([q]) => q + ' → ' + top(q, 4).join(' ')).join(' | '));
+  ok(top('es-goldrmf')[0].startsWith('/funds/ES-GOLDRMF') && top('ทองคำ').some((h) => h.startsWith('/funds/')) && top('ebitda').some((h) => h.startsWith('/knowledge/')) && !top('zzzzq').length && !top('  ').length, 'ค้นหา: กองทุนรายกองและคำศัพท์');
+  const syms = new Set(L.s.map((r) => r[0])), bare = (x) => x.toUpperCase().replace(/[^A-Z0-9]/g, ''), real = new Map([...syms].map((s) => [bare(s), s]));
+  ok(Object.keys(W.stocks).length >= 200 && Object.keys(W.stocks).every((s) => syms.has(s)) && Object.keys(W.pages).every((h) => L.p.some((r) => r[0] === h)), 'คำค้น: ทุกชื่อชี้หุ้นและหน้าที่มีจริง', [...Object.keys(W.stocks).filter((s) => !syms.has(s)), ...Object.keys(W.pages).filter((h) => !L.p.some((r) => r[0] === h))].join());
+  const clash = Object.entries(W.stocks).flatMap(([s, ws]) => ws.filter((w) => /^[\x20-\x7e]+$/.test(w) && real.has(bare(w)) && real.get(bare(w)) !== s)); ok(!clash.length, 'คำค้น: ชื่อเรียกไม่ชนชื่อย่อของหุ้นอื่น', clash.join());
 }
 // ── injectTA: $ ในค่าแทนที่ห้ามถูกตีความ (GetSubstitution) — เหตุผลเดียวกับที่ fillTokens ใช้ split/join ──
 //   ก่อนแก้: replace('</body>', `…${cfgJson}…`) ทำให้ $& กลายเป็น "</body>" และ $$ ยุบเป็น "$" → cfg เพี้ยนเงียบ ๆ

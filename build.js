@@ -854,9 +854,7 @@ fs.writeFileSync(
   path.join(OUT, 'reports.json'),
   JSON.stringify(reports.map(({ symbol, file, name, title, desc, updated, metrics, tags }) => ({ symbol, file, name, title, desc, updated, url: '/' + encodeURIComponent(symbol), metrics, tags })), null, 2) + '\n'
 );
-// แถบบนของทุกหน้า: สคริปต์ค้นหา + รายชื่อ [ย่อ, ชื่อ] ที่โหลดเมื่อผู้อ่านแตะช่องค้นหา (ชื่อไฟล์มี hash)
-const HEAD_ASSETS = SH.assets(reports.map((r) => [r.symbol, shortName(r).replace(r.symbol + ' — ', '')]).sort((a, b) => (a[0] < b[0] ? -1 : 1))), HEAD_JS = HEAD_ASSETS.script;
-for (const [f, body] of [...HEAD_ASSETS.files, [DP.PLUS_FILE, DP.PLUS], [DP.PORT_FILE, DP.PORT_LIB], [DP.PASS_FILE, DP.PASS_LIB], [DP.KIT_FILE, DP.KIT], ['sw.js', DP.SW], ['manifest.webmanifest', DP.MANIFEST]]) fs.writeFileSync(path.join(OUT, f), body);
+for (const [f, body] of [[DP.PLUS_FILE, DP.PLUS], [DP.PORT_FILE, DP.PORT_LIB], [DP.PASS_FILE, DP.PASS_LIB], [DP.KIT_FILE, DP.KIT], ['sw.js', DP.SW], ['manifest.webmanifest', DP.MANIFEST]]) fs.writeFileSync(path.join(OUT, f), body);
 // ฉบับย่อให้ Worker ตรวจชื่อหุ้น {SYM: ตลาด} — reports.json 1.2 MB ทำให้ isolate ใหม่ใช้ CPU เกิน 10 ms ของแพ็กเกจฟรี
 fs.writeFileSync(path.join(OUT, 'symbols.json'), JSON.stringify(Object.fromEntries(reports.map((r) => [r.symbol.toUpperCase(), (r.metrics && r.metrics.market) || 'US']))) + '\n');
 
@@ -916,6 +914,20 @@ const HUB_LINKS = [
 // ท้ายเว็บทุกหน้า: เมนูและข้อความอยู่ใน tools/site-footer.js ที่เดียว
 const FOOT_LINKS = [...HUB_LINKS, ...TP.NAV];
 const footerOf = (self) => SF.html(FOOT_LINKS, self);
+// แถบบนของทุกหน้า: สคริปต์ค้นหา + ไฟล์ที่โหลดเมื่อผู้อ่านใช้ช่องค้นหา (ชื่อไฟล์มี hash) · ชื่อเรียกและคำค้นเพิ่มเติมอยู่ใน tools/search-words.json
+const WORDS = require('./tools/search-words.json');
+const findRow = (group, { href, label }, more = []) => [href, label, group, [...(WORDS.pages[href] || []), ...more].join('|')];
+const findGroup = (h) => (/^\/funds/.test(h) ? 'กองทุน' : /^\/tools/.test(h) ? 'เครื่องมือ' : /^\/info/.test(h) ? 'บทความ' : 'รายชื่อหุ้น');
+const FIND_PAGES = [...new Map([
+  ...HUB_LINKS.map((l) => findRow(findGroup(l.href), l)), ...TP.TOOLS.map((l) => findRow('เครื่องมือ', l)),
+  ...[...LEARN_PAGES, ...KNOW.guides].map((l) => findRow('บทความ', l)), ...GROUP_PAGES.map((l) => findRow('หมวดธุรกิจ', l)),
+  ...tagPageSlugs.map((s) => TAG_VOCAB.bySlug.get(s)).map((t) => findRow('ธีมหุ้น', { href: '/tag/' + t.slug, label: t.label }, t.aliases)),
+].map((x) => [x[0], x])).values()];
+// รายการยาวที่โหลดทีหลัง: กองทุนทุกกองและคำศัพท์
+const FUND_NAME = new Map(readJson('funds.json', []).map((f) => ['/funds/' + f.s, String(f.n || '').replace(/^กองทุนเปิด\s*/, '')]));
+const FIND_MORE = [...FUND_PAGES.funds.map((f) => [f.href, f.label, 'กองทุน', FUND_NAME.get(f.href) || '']), ...KNOW.terms.map((t) => [t.href, t.th, 'คำศัพท์', t.en || ''])];
+const HEAD_ASSETS = SH.assets(reports.map((r) => [r.symbol, shortName(r).replace(r.symbol + ' — ', ''), ...(WORDS.stocks[r.symbol] ? [WORDS.stocks[r.symbol].join('|')] : [])]).sort((a, b) => (a[0] < b[0] ? -1 : 1)), FIND_PAGES, FIND_MORE), HEAD_JS = HEAD_ASSETS.script;
+for (const [f, body] of HEAD_ASSETS.files) fs.writeFileSync(path.join(OUT, f), body);
 const EARN = require('./tools/update-earnings-dates.js').load();   // วันประกาศงบในกล่องสรุปของรายงาน
 for (const r of reports) {
   const p = path.join(OUT, r.file);
@@ -1027,7 +1039,7 @@ fs.writeFileSync(path.join(OUT, CARDS_URL), JSON.stringify({
 const searchBox = reports.length ? `
       <div class="search">
         <svg class="sic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-        <input id="q" type="search" placeholder="ชื่อหุ้น บริษัท หรือธีม" autocomplete="off" spellcheck="false" aria-label="ค้นหาหุ้นด้วยชื่อย่อ บริษัท หรือธีม">
+        <input id="q" type="search" placeholder="หุ้น กองทุน ธีม หรือเครื่องมือ" autocomplete="off" spellcheck="false" aria-label="ค้นหาหุ้น ธีม กองทุน เครื่องมือ และบทความ">
       </div>` : '';
 
 const homeFilters = reports.length ? `<div class="filters" id="hdstats" role="group" aria-label="กรองรายงาน">
@@ -1061,7 +1073,8 @@ const noResult = reports.length ? `
     <div class="noresult" id="loadfail" role="status" hidden>โหลดรายชื่อไม่สำเร็จ ตอนนี้เห็นเฉพาะ ${PAGE_SIZE} ตัวแรก ผลค้นหาจึงยังไม่ครบ<br><button type="button">ลองใหม่</button></div>` : '';
 
 const activeTagBar = reports.length ? `
-    <div class="tagbar" id="tagbar" hidden></div>` : '';
+    <div class="tagbar" id="tagbar" hidden></div>
+    <nav class="also" id="also" aria-label="หน้าอื่นที่ตรงกับคำค้น" hidden></nav>` : '';
 
 // ฝังฟังก์ชันเดียวกับที่เทสใน Node ลงหน้าเว็บ — ห้ามเขียนตรรกะจับคู่ซ้ำสองที่
 const matchTagQuerySrc = String(tagLib.matchTagQuery);
@@ -1297,11 +1310,27 @@ const searchScript = reports.length ? `
         kind.value = q.value = tag = ''; market = 'all'; syncMarketButtons(); refreshHome();
       });
       form.addEventListener('submit', refreshHome);
-      ${String(SH.hit)}
+      ${SH.FIND_JS}
+      // ชื่อเรียกของหุ้นและหน้าอื่นที่ตรงกับคำค้น: ไฟล์ชุดเดียวกับแถบบนของหน้าอื่น โหลดเมื่อเริ่มค้นเท่านั้น
+      var nick = {}, findRows = [], findFile = {}, also = document.getElementById('also');
+      function getFind(u, f) {                             // ล้มเหลว = ลองใหม่ตอนพิมพ์ครั้งต่อไป
+        if (!findFile[u]) findFile[u] = fetch(u).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) { f(d); if (q.value.trim()) { recompute(); render(); } }).catch(function () { findFile[u] = null; });
+      }
+      function loadFind() {
+        if (!q.value.trim()) return;
+        getFind('${HEAD_ASSETS.list}', function (d) { d.s.forEach(function (r) { nick[r[0]] = r[2]; }); findRows = d.p.concat(findRows); });
+        getFind('${HEAD_ASSETS.more}', function (d) { findRows = findRows.concat(d); });
+      }
+      function drawAlso(qv) {
+        loadFind(); also.textContent = '';
+        var p = qv ? findPages(findRows, qv).slice(0, 5) : [];
+        p.forEach(function (x) { var a = document.createElement('a'), s = document.createElement('small'); a.href = x[1][0]; a.textContent = x[1][1]; s.textContent = x[1][2]; a.appendChild(s); also.appendChild(a); });
+        also.hidden = !p.length;
+      }
       function searchOK(c) {
         var v = q.value.toLowerCase().trim();
         if (!v) return true;
-        if (c._q.indexOf(v) !== -1 || hit(c.s, c.n, v) >= 0) return true;
+        if (c._q.indexOf(v) !== -1 || hit(c.s, c.n, v, nick[c.s]) >= 0) return true;
         if (!qTags.length) return false;
         var ct = c.t;
         for (var i = 0; i < qTags.length; i++) if (hasTag(ct, qTags[i])) return true;
@@ -1324,7 +1353,7 @@ const searchScript = reports.length ? `
           // พิมพ์ค้นหาอยู่และยังไม่ได้เลือกการเรียง: ตัวที่ชื่อย่อตรงขึ้นก่อน
           var qt = q.value.trim();
           if (qt && orderMode === 'updated') {
-            filtered.forEach(function (c) { var k = hit(c.s, c.n, qt); c._k = k < 0 ? 4 : k; });
+            filtered.forEach(function (c) { var k = hit(c.s, c.n, qt, nick[c.s]); c._k = k < 0 ? 4 : k; });
             filtered.sort(function (a, b) { return (a._k - b._k) || (a._k === 1 ? a.s.length - b.s.length : 0) || (a._ord - b._ord); });
           }
         }
@@ -1380,7 +1409,7 @@ const searchScript = reports.length ? `
         document.getElementById('matches').textContent = incomplete ? 'โหลดรายชื่อไม่สำเร็จ' : qv ? 'พบ ' + filtered.length + ' ตัว' : '';
         nr.hidden = !showNr;
         var qask = document.getElementById('qask');
-        qask.hidden = !qv; qask.href = '/all/ask#q=' + encodeURIComponent(qv.slice(0, 12));
+        drawAlso(qv); qask.hidden = !qv || !also.hidden; qask.href = '/all/ask#q=' + encodeURIComponent(tidy(qv).slice(0, 12));
         if (showNr) term.textContent = qv || (tag ? labelOf(tag) : 'ตัวกรองที่เลือก');
         drawPager(tp);
         drawTagBar();                                       // ให้ตัวเลขบนชิป tag ตรงกับที่เห็นจริงเสมอ (ค้นหา/ตลาดกรองซ้ำได้)
