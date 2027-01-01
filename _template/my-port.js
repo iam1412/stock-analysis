@@ -28,10 +28,10 @@ var GMPort = function (P) {
   function holds(d, by, pid) {
     var keys = {}, ts = {}; Object.keys(d.h).forEach(function (k) { if (!d.h[k].del) keys[k] = 1; }); trades(d).forEach(function (t) { keys[t.h] = 1; (ts[t.h] = ts[t.h] || []).push(t); });
     return Object.keys(keys).map(function (k) {
-      var i = k.indexOf('/'), s = k.slice(i + 1), h = own(d.h, k), c = s.charAt(0) === '~', x = c ? null : own(by, s), r = calc(h && !h.del ? h : null, ts[k] || []); r.key = k; r.pid = k.slice(0, i); r.s = s; r.own = c;
+      var i = k.indexOf('/'), s = k.slice(i + 1), h = own(d.h, k), c = s.charAt(0) === '~'; if (c && (!h || h.del)) return null; var x = c ? null : own(by, s), r = calc(h && !h.del ? h : null, ts[k] || []); r.key = k; r.pid = k.slice(0, i); r.s = s; r.own = c;
       if (c) { r.kind = h.k; r.name = h.n; r.cur = h.c; r.px = h.k === 'cash' ? 1 : h.px || null; r.pd = h.pd || null; if (h.k === 'cash') { r.cost = null; r.ac = null; } } else { r.name = x ? x[1] : ''; r.cur = x ? x[2] : ''; r.px = x && num(x[3], 1e12); r.dy = x ? x[8] : null; }
       r.label = c ? h.n : s; r.v = r.px ? r.q * r.px : null; return r;
-    }).filter(function (r) { return (!pid || r.pid === pid) && (r.q > 0 || r.n); });
+    }).filter(function (r) { return r && (!pid || r.pid === pid) && (r.q > 0 || r.n); });
   }
   // g = { c: [ชื่อกลุ่ม], g: { ชื่อย่อ: ลำดับกลุ่ม } } · fx = บาทต่อ 1 ดอลลาร์ · มีสองสกุลและรู้ค่าเงิน = รวมเป็นบาท ไม่รู้ = แยกสองก้อน
   function sum(rows, g, fx) {

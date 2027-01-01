@@ -60,7 +60,7 @@ var GMPlus = function (GM) {
   function tidy(d) {
     var live = function (k) { var id = k.split('/')[0], p = own(d.p, id); return id === 'main' || !!(p && !p.del); };
     Object.keys(d.h).forEach(function (k) { if (!live(k)) delete d.h[k]; });
-    Object.keys(d.t).forEach(function (k) { var e = d.t[k], h; if (e.del) return; h = own(d.h, e.h); if (!live(e.h) || (h ? h.del && e.u <= h.u : e.h.indexOf('/~') > 0)) delete d.t[k]; });
+    Object.keys(d.t).forEach(function (k) { var e = d.t[k], h; if (e.del) return; h = own(d.h, e.h); if (!live(e.h) || (e.h.indexOf('/~') > 0 ? !h || h.del : h && h.del && e.u <= h.u)) delete d.t[k]; });
     return d;
   }
   function load() { var o = read(XK), d = clean(o); d.v = 1; d.c = o.c | 0; d.sc = o.sc | 0; d.xv = o.xv || ''; return d; }
