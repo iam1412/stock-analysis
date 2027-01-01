@@ -680,7 +680,7 @@ function patchReport(html, p) {
   // และมี **ตัวเขียนเดียว** คือ `patchDerived(out, newPrice)` ข้างล่าง (เรียกหลังเขียน .big ⇒ เห็นค่าใหม่เสมอ)
 
   // --- สีกล่อง verdict `class="mos-verdict bad|ok|good"` — sync ให้ตรงโซน MOS ใหม่ (แก้ต้นเหตุ W04) ---
-  // class นี้เป็นฟังก์ชันล้วนของ MOS ไม่มีดุลพินิจ (bad <10 / ok 10–20 / good ≥20 — กติกาเดียวกับ W04 และ agent-prompt)
+  // class นี้เป็นฟังก์ชันล้วนของ MOS ไม่มีดุลพินิจ (bad ≤−10 / ok −10 ถึง 20 / good ≥20 — กติกาเดียวกับ W04 และ agent-prompt)
   // ต่างจากช่อง "ส่วนต่างจากราคา" ข้างบนที่มี "คำ" — ตรงนี้ไม่มีอะไรให้ cron ต้องเดา จึง sync ได้ทุกครั้ง
   // ★ แตะเฉพาะ 3 ค่ามาตรฐานเท่านั้น — คลาสอื่น (ถ้ามีใครตั้งใจใช้) ปล่อยไว้ให้ gate ตัดสิน
   out = out.replace(RM.VERDICT_CLASS_RE, () => `class="mos-verdict ${mosBand(mos)}"`);

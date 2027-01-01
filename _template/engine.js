@@ -47,7 +47,8 @@
     if(!isFinite(p)||p<=0){out.innerHTML="<span style='color:#6b7383'>กรอกราคา…</span>";return;}
     const mos=(FV-p)/FV*100;
     let c,msg;
-    if(mos<10){c="#c5221f";msg=mos<0?"แพงกว่ามูลค่า — ไม่ปลอดภัย":"ส่วนเผื่อบาง — ยังไม่น่าซื้อ";}
+    if(mos<=-10){c="#c5221f";msg="แพงกว่ามูลค่า — ไม่ปลอดภัย";}
+    else if(mos<10){c="#a55a00";msg=mos<0?"ใกล้เคียงมูลค่า — ยังไม่มีส่วนเผื่อ":"ส่วนเผื่อบาง — ยังไม่น่าซื้อ";}
     else if(mos<20){c="#a55a00";msg="พอใช้ — ทยอยสะสมได้";}
     else if(mos<30){c="#137333";msg="น่าซื้อ — โซน Value Investor";}
     else{c="#137333";msg="ถูกมาก — เช็คว่าไม่ใช่ value trap";}

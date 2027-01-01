@@ -35,7 +35,9 @@ const RM = require('./report-meta.js');   // เจ้าของเดีย�
 // report-values.js (RV) `require('./derived-values.js')` อยู่แล้ว (RV → DV) ⇒ ถ้านิยามอยู่ฝั่ง RV ตัวเขียนช่องสรุป
 // "ส่วนต่างจากราคา" ในไฟล์นี้ (patchDerived#11) จะ require กลับ RV ไม่ได้ (cycle) ย้ายมาที่นี่แล้วให้ RV
 // อ้างกลับแทน (ดู report-values.js:18) — ใช้กติกาเดียวกับ `.mos-verdict` (W04) และช่องนี้ (W26)
-const mosBand = (mos) => (mos < 10 ? 'bad' : mos < 20 ? 'ok' : 'good');
+// กติกาเดียวทั้งเว็บ (2 ม.ค. 70 · ข้อ R6): good = ต่ำกว่ามูลค่าตั้งแต่ 20% · ok = ใกล้เคียงหรือส่วนเผื่อบาง (−10 ถึง 20) · bad = แพงกว่ามูลค่าตั้งแต่ 10%
+// กล่องสรุปบนสุด (report-view.js verdictOf) กล่อง MOS ช่องสรุป และเครื่องคิดเลข (_template/engine.js) ต้องให้สีเดียวกันบน MOS เดียวกัน
+const mosBand = (mos) => (mos <= -10 ? 'bad' : mos < 20 ? 'ok' : 'good');
 
 // ── เกณฑ์ความคลาด (ตัวตรวจใช้) ──
 const TOL_PE_REL = 0.02;   // P/E: ต่างได้ ≤2%
@@ -282,9 +284,9 @@ function summaryPlan(html) {
   const band = mosBand(big.value);
   const tag = summaryOpenTag(html);
   const wantOpen = `<div class="v ${band}">`;
-  // .big ปัดเป็นจำนวนเต็มแล้ว แต่สีคิดจาก MOS ดิบ (report-values) — 9.6→"+10%" สี bad / 19.8→"+20%" สี ok ถูกทั้งคู่
-  const rawBelow = (big.value === 10 || big.value === 20) && !big.num.includes('.') ? mosBand(big.value - 0.5) : band;
-  const colorOk = !!tag && (tag.open === wantOpen || tag.open === `<div class="v ${rawBelow}">`);
+  // .big ที่พิมพ์เป็นจำนวนเต็ม ปัดมาจากค่าดิบได้ ±0.5 แต่สีคิดจาก MOS ดิบ — 19.8→"+20%" สี ok / −9.6→"−10%" สี ok ถูกทั้งคู่
+  const raws = big.num.includes('.') ? [] : [mosBand(big.value - 0.5), mosBand(big.value + 0.5)];
+  const colorOk = !!tag && (tag.open === wantOpen || raws.some((b) => tag.open === `<div class="v ${b}">`));
   return {
     at: cell.at, len: cell.len, text: cell.text, want, mos: big.value, canonical, ok,
     band, tagAt: tag ? tag.at : null, tagLen: tag ? tag.len : null, tagOpen: tag ? tag.open : null, wantOpen, colorOk,

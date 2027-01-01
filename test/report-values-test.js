@@ -24,7 +24,7 @@ const rd = () => ({
   const d = RV.derive(rd(), sm);
   assert(d.cur === '฿', 'cur จาก stock-meta.currency');
   assert(Math.abs(d.mos - 3.59) < 0.01 && d.mosText === '+4%' && d.mosShown === 4, 'mos/mosText/mosShown ' + d.mosText);
-  assert(d.mosClass === 'bad', 'mosClass bad (<10)');
+  assert(d.mosClass === 'ok', 'mosClass ok (−10 ถึง 20)');
   assert(d.mos20 === 156 && d.mos30 === 136.5, 'mos20/30');
   assert(Math.abs(d.upside - 3.7234) < 0.01, 'upside numeric: ' + d.upside);
   assert(d.chg.text === '▲ +25.3% (รอบปี)' && d.chg.dir === 'up', 'chg จาก chart.data: ' + d.chg.text);
@@ -90,7 +90,7 @@ const rd = () => ({
     + '~{{rd:baseEps}}{{rd:scnNote}} {{rd:sc1tgt}} <div class="ret {{rd:sc1retClass}}">{{rd:sc1ret}}</div> ~{{rd:sc1div}} {{rd:upside}}';
   const out = RV.renderValues(html, rd(), sm);
   assert(out.includes('<div class="px">฿188.00</div>'), 'px render: ' + out.slice(0, 40));
-  assert(out.includes('<div class="big">+4%</div>') && out.includes('mos-verdict bad"'), 'mos/mosClass');
+  assert(out.includes('<div class="big">+4%</div>') && out.includes('mos-verdict ok"'), 'mos/mosClass');
   assert(out.includes('value="188"') && out.includes('ราคา ณ 11 ก.ย. 2569'), 'pxNum/priceDate');
   assert(out.includes('▲ +25.3% (รอบปี)'), 'chg');
   assert(out.includes('฿195.00 ฿180.00–฿210.00 ฿156.00 ฿136.50 ฿205.00 (+9%)'), 'fv/กรอบ/mos20/30/analyst: ' + out);
@@ -201,7 +201,7 @@ const rd = () => ({
   assert(RV.parseIso('2026-13-01') === null, 'parseIso: เดือน 13 ไม่มีจริง → null');
   { let t = ''; const r = rd(); r.values.priceDate = '2026-02-29'; try { RV.validateValues(r, sm); } catch (e) { t = e.message; } assert(/priceDate/.test(t), 'validateValues: priceDate = 2026-02-29 (วันที่ไม่มีจริง) → throw: ' + t); }
   assert(RV.annualChg([['a', 100], ['b', 100.5]], 'รอบปี').text === '≈ ทรงตัว รอบปี', 'annualChg flat (FLAT_PP 0.75)');
-  assert(RV.mosBand(9.9) === 'bad' && RV.mosBand(10) === 'ok' && RV.mosBand(20) === 'good', 'mosBand');
+  assert(RV.mosBand(-10) === 'bad' && RV.mosBand(-9.9) === 'ok' && RV.mosBand(9.9) === 'ok' && RV.mosBand(19.99) === 'ok' && RV.mosBand(20) === 'good', 'mosBand: สามระดับ −10/20');
 }
 // ── E44 (ระยะ 2 ส่วน F · spec B(ข)): prose ผูกราคา + healer proseTokens ─────────────────────
 // ค่าจาก fixture: px 188 · fv 195 · mos20 156 · mos30 136.5 · mos "+4%" · analystTgt 205 (+9%)

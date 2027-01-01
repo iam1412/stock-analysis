@@ -92,8 +92,8 @@ function readable(html) {
 }
 
 // ── กล่องสรุปบนสุด ─────────────────────────────────────────────────
-const verdictOf = (mos) => (mos >= 20 ? ['good', 'ราคาต่ำกว่ามูลค่าเหมาะสมชัดเจน'] : mos >= 10 ? ['ok', 'ราคาต่ำกว่ามูลค่าเหมาะสม แต่ส่วนเผื่อยังบาง']
-  : mos > -10 ? ['ok', 'ราคาใกล้เคียงมูลค่าเหมาะสม'] : ['bad', 'ราคาสูงกว่ามูลค่าเหมาะสม']);
+// สีใช้กติกาเดียวกับกล่อง MOS และช่องสรุปด้านล่าง (DV.mosBand)
+const verdictOf = (mos) => { const c = DV.mosBand(mos); return [c, c === 'good' ? 'ราคาต่ำกว่ามูลค่าเหมาะสมชัดเจน' : c === 'bad' ? 'ราคาสูงกว่ามูลค่าเหมาะสม' : mos >= 10 ? 'ราคาต่ำกว่ามูลค่าเหมาะสม แต่ส่วนเผื่อยังบาง' : 'ราคาใกล้เคียงมูลค่าเหมาะสม']; };
 // บทสรุปของรายงานบอกเองว่ายังสรุปมูลค่าไม่ได้ → กล่องบนสุดต้องไม่ตัดสินสวนทาง
 const OPEN = /มูลค่ายังสรุปไม่ได้/;
 const firstLi = (html, cls) => { const m = new RegExp(`<div class="box ${cls}">[\\s\\S]*?<ul>\\s*<li>([\\s\\S]*?)</li>`).exec(html); return m ? m[1].trim() : ''; };
@@ -280,4 +280,4 @@ function enhance(html, ctx) {
   return bi < 0 ? html : html.slice(0, bi) + TIP_JS + RC.JS + '\n' + html.slice(bi);
 }
 
-module.exports = { finFacts, enhance, splitPoints, noteHtml, finTable, summaryBox, contradicts, glossary, thaiLabels, brief, LABELS, TERMS, thDate };
+module.exports = { finFacts, enhance, splitPoints, noteHtml, finTable, verdictOf, summaryBox, contradicts, glossary, thaiLabels, brief, LABELS, TERMS, thDate };

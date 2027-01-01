@@ -653,6 +653,10 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(/ธ\.ค\. 2025 รายได้ 800\.0 ล้านบาท เพิ่ม 100\.0% จากปีก่อน 3/.test(fl(fy([800, 400, 200]))) && /ขาดทุนสุทธิ 1\.0 ล้านบาท/.test(fl(fy([800, 400, 200], -1))) && fl(null) === '', 'finFacts: เลขเทียบปีก่อน ขาดทุน ไม่มีงบ');
   const combo = [1, 2, 3, 4, 5, 6].map((i) => mk('V' + i, 'V' + i + ' Co', { market: 'TH', mos: i === 1 ? 5 : 20 + i, dividendYield: 3 + i, roe: 20 })), cp = S.rankPages(combo);
   ok(cp.find((p) => p.slug === 'th-value-dividend').items.length === 5 && cp.find((p) => p.slug === 'th-value-high-roe').items[0].symbol === 'V6' && !cp.some((p) => p.slug.endsWith('growth')), 'rankPages: รายชื่อสองเงื่อนไขต้องผ่านทั้งคู่');
+  // R6: MOS เดียวกันได้สีเดียวกันทั้งกล่องบนสุด กล่อง MOS และเครื่องคิดเลข
+  { const DVm = require('../tools/derived-values.js'), RVw = require('../tools/report-view.js'), calc = require('fs').readFileSync(require('path').join(__dirname, '../_template/engine.js'), 'utf8');
+    ok([-40, -10, -9.9, -0.1, 0, 9.9, 10, 19.99, 20, 45].every((m) => RVw.verdictOf(m)[0] === DVm.mosBand(m)) && RVw.verdictOf(-5)[0] === 'ok' && RVw.verdictOf(-10)[0] === 'bad', 'verdictOf: สีเดียวกับ mosBand ทุกระดับ');
+    ok(/if\(mos<=-10\)\{c="#c5221f"/.test(calc) && /else if\(mos<10\)\{c="#a55a00"/.test(calc), 'เครื่องคิดเลข MOS: แดงตั้งแต่ −10% ลงไป'); }
   // ROE: ค่าจริงทุกแหล่ง ตัดสินทุนต่ำจากขนาดทุน (HPQ) ไม่ใช่เพดาน ±100% (NVDA)
   const nv = S.finMarks({ ttm: { rev: 300e9, ni: 187e9, roe: 117.4 } }), hp = S.finMarks({ ttm: { rev: 57e9, ni: 2.5e9, roe: 2679.6 } });
   ok(nv.roeFin === 117.4 && !nv.roeThin && hp.roeFin === 2679.6 && hp.roeThin && S.finMarks({ fy: [{ rev: 0, ni: 2, roe: 120 }] }).roeThin && S.finMarks(undefined).roeFin === null && !S.finMarks({ ttm: { rev: 1000, ni: 4, roe: 20 } }).roeThin, 'finMarks: ROE จริงทุกค่า กำกับเฉพาะทุนต่ำมาก');

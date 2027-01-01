@@ -84,7 +84,7 @@ const dp = (html, price) => UP.patchReport(html, { newPrice: price, dateParts: {
     big: '<div class="big">+0.8%</div>',
     chg: '<div class="chg">▲ +22.1% (รอบปี)</div>',
     mCur: 'id="mCur"><div class="lab">ปัจจุบัน ฿193.50</div>',
-    verdict: 'class="mos-verdict bad"',
+    verdict: 'class="mos-verdict ok"',
   };
   for (const [label, from] of Object.entries(FROM)) ok(expanded.includes(from), `mutation setup: พบรูปเดิมของ ${label} ให้แก้ (ไม่เป็น no-op)`, from);
   const mutated = expanded

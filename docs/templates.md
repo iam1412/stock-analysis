@@ -244,7 +244,7 @@ token ที่ renderer รู้จัก (`tools/report-values.js` `TOKENS`) 
 - ไม่จ่ายปันผล → `dividendYield:0` + การ์ด `<div class="k">เงินปันผล</div><div class="v">0%</div><div class="d">ไม่จ่ายปันผล</div>` (หรือตัดการ์ดออก) + ตัดวิธี DDM
 - W10 cross-check การ์ดใน section 1 กับ stock-meta — มีการ์ดแต่ meta เป็น null (หรือกลับกัน) = warning
 
-### 5) ป้าย MOS (`mos-verdict`) — โซน `bad` <10% / `ok` 10–20% / `good` ≥20% (MOS ติดลบ = `bad`)
+### 5) ป้าย MOS (`mos-verdict`) — โซน `bad` ตั้งแต่ −10% ลงไป / `ok` ระหว่าง −10% ถึง 20% / `good` ≥20%
 
 ```html
 <div class="mos-verdict bad">
