@@ -50,7 +50,7 @@ const CSS = `
   .scs{display:none;align-items:center;gap:8px;font-size:15px;color:var(--ink-2)}.scs select{min-height:44px;padding:6px 10px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #8a94a3;border-radius:11px}
   .scn{margin:6px 4px 0;font-size:14.5px;line-height:1.65;color:var(--ink-2);max-width:88ch}.scn:empty{display:none}.scn button{all:unset;cursor:pointer;color:#1557b0;text-decoration:underline;text-underline-offset:3px;padding:10px 0}
   :is(.scf,.scp,.sch,.scn,.sct,.scw) :focus-visible,.scm input:focus-visible+span,.scbt:focus-visible{outline:3px solid #1557b0;outline-offset:2px}
-  .sct{margin-top:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow-x:auto}.sct:empty{display:none}
+  .sct{margin-top:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow-x:auto}.sct:empty{display:none}.sct[aria-busy=true]:empty{display:block;min-height:100vh}
   .sct table{width:100%;border-collapse:collapse;font-size:15px}
   .sct :is(th,td){padding:9px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--ink)}
   .sct :is(th,td):first-child{text-align:left;white-space:normal;padding-left:20px}.sct td:first-child{min-width:190px}.sct tr:last-child td{border-bottom:0}
