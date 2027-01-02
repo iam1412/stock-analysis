@@ -1252,22 +1252,13 @@ async function main() {
     const symbol = ent.symbol, f = ent.name;
     const fp = path.join(REPORTS, f);
     // ใบ v3 (Plan 3 · spec §7): อ่านผ่าน io.js · สกุล/ราคาเดิม = doc.currency / market.px · JSON เสีย/ไม่มี market·currency = failed `no-stock-meta`
-    //   (bucket PLUMBING เดิม — ไม่เพิ่ม reason ใหม่ให้ triage) · ใบ v2: stock-meta เหมือนเดิม
-    let html = null, sm = null, doc = null;
-    if (ent.v3) {
-      v3n.n++;
-      const rv = readV3Doc(fp, symbol);   // JSON เสีย / ไม่มี market·currency = ล้มรายใบ ไม่ล้มทั้งรอบ (m3)
-      if (rv.failed) { v3n.fail++; failed.push(rv.failed); continue; }
-      doc = rv.doc;
-    } else {
-      html = fs.readFileSync(fp, 'utf8');
-      sm = RM.readStockMeta(html);
-      if (!sm) { failed.push({ symbol, reason: 'no-stock-meta' }); continue; }
-    }
-    const currency = ent.v3 ? doc.currency : sm.currency;
-    // v2: ราคาในรายงาน = values.px (เจ้าของ) ไม่ใช่กระจก sm.price (fix wave M8 — กระจกค้างได้ เช่นหลัง apply-edits แก้ values.px)
-    //   ใช้ทั้ง decide (drift/MOS-flip) และ reportPrice/diffPct ใน log/flag · v1 = sm.price เดิมทุก byte · v3 = market.px
-    const reportPrice = ent.v3 ? doc.market.px : pxOf(html, sm);
+    //   ใบ .html รุ่นเก่า: ไม่มีเหลือในคลัง และงานราคาไม่เขียนให้แล้ว ⇒ ล้มรายใบแบบเห็นชัด ไม่ข้ามเงียบ
+    if (!ent.v3) { failed.push({ symbol, reason: 'no-stock-meta', detail: 'ใบ .html รุ่นเก่า งานราคาเขียนให้เฉพาะ .json' }); console.log(`⚠ ${symbol.padEnd(10)} ใบ .html รุ่นเก่า — งานราคาเขียนให้เฉพาะ .json`); continue; }
+    v3n.n++;
+    const rv = readV3Doc(fp, symbol);   // JSON เสีย / ไม่มี market·currency = ล้มรายใบ ไม่ล้มทั้งรอบ (m3)
+    if (rv.failed) { v3n.fail++; failed.push(rv.failed); continue; }
+    const doc = rv.doc, currency = doc.currency;
+    const reportPrice = doc.market.px;   // ใช้ทั้ง decide (drift/MOS-flip) และ diffPct ใน log/flag
 
     const market = PSessions.marketOf(currency), ticker = toYahooSymbol(symbol, currency);
     const coverage = cron?.counts[market];
@@ -1275,7 +1266,7 @@ async function main() {
         (deadAlready.has(symbol) && !ALIVE))) {
       if (coverage) coverage.excluded++;
       deferred.push(symbol);
-      if (ent.v3) v3n.unchanged++;
+      v3n.unchanged++;
       continue;
     }
     let q;
@@ -1299,7 +1290,7 @@ async function main() {
             quotes.push({ symbol, currency, marketTime: observed.marketTime, gmtoffset: observed.gmtoffset,
               reportPrice, marketPrice: round(observed.price, 2), diffPct: null });
           }
-          if (ent.v3) v3n.unchanged++;
+          v3n.unchanged++;
           console.warn(`⚠ ${symbol} closing price unavailable for ${coverage.expected}`);
           consecFails = 0;
           continue;
@@ -1313,7 +1304,7 @@ async function main() {
     } catch (e) {
       if (coverage) coverage.missing.push(symbol);
       frozen.push({ symbol, reason: 'fetch-failed', detail: e.message, reportPrice, marketPrice: null, diffPct: null });
-      if (ent.v3) v3n.fail++;   // M3: ถัง "ล้ม" ของบรรทัด v3-lane
+      v3n.fail++;   // M3: ถัง "ล้ม" ของบรรทัด v3-lane
       console.log(`⚠ ${symbol.padEnd(10)} fetch fail: ${e.message}`);
       // ยกเลิกทั้งรอบเมื่อพังติดกันครบเกณฑ์ — ยิงต่อได้แต่จะได้ flag fetch-failed ผิด ๆ ทั้งรีโป
       // และ retry backoff ของ fetchChart กินงบ job จนหมดก่อนถึงตัวสุดท้าย (เช็คตรงนี้ = จับ outage
@@ -1335,129 +1326,44 @@ async function main() {
     const skip = preSkip(q, symbol, { allowIntraday: CLOSED || ALLOW_INTRADAY, deadAlready, alive: ALIVE });
     if (skip === 'intraday') {
       intraday.push(symbol);
-      if (ent.v3) v3n.intraday++;
+      v3n.intraday++;
       console.log(`⏳ ${symbol.padEnd(10)} ข้าม — ตลาดยังเปิด (session ปิด ${new Date(q.regularEnd * 1000).toISOString().slice(11, 16)} UTC) ราคา ${round(q.price, 2)} เป็น intraday ไม่ใช่ราคาปิด · ต้องการจริงใช้ --allow-intraday`);
       continue;
     }
 
     // ── สาย v3 (Plan 3 · spec §7): market.* อย่างเดียว · ตัดสิน = planV3 (บริสุทธิ์) · เขียน = applyV3 → IO.writeMarket ──
     //   ไม่มี patchDerived/summaryPlan/scenarioPlan/yieldPlan/derivedPassV2/keepMap/proseTokensIfNew/mirrorStockMetaV2 — ค่าที่ derive จากราคา compute ตอน build
-    if (ent.v3) {
-      const diffPct = reportPrice > 0 ? round((q.price - reportPrice) / reportPrice * 100, 1) : null;
-      quotes.push({ symbol, currency: q.currency || currency, marketTime: q.marketTime, gmtoffset: q.gmtoffset, reportPrice, marketPrice: round(q.price, 2), diffPct });
-      if (skip === 'dead') {
-        skipped.push(symbol); v3n.dead++;
-        console.log(`⏸ ${symbol.padEnd(10)} ข้าม patch — ติด flag not-on-exchange อยู่ (ยืนยัน/ลบรายงาน · ถ้ายังเทรดจริงใช้ --alive)`);
-        continue;
-      }
-      if (deadAlready.has(symbol)) console.log(`↻ ${symbol.padEnd(10)} --alive ทับ flag not-on-exchange — patch ต่อแล้วปลด flag (ยืนยันด้วยมือแล้ว)`);
-      let r;
-      try {
-        const chart = await chartFor(symbol, currency, q);
-        // Targeted analysis prep may repair an old report stamped with today's intraday price.
-        // Autonomous runs and replays never regress a report's price date.
-        const replaceIntraday = CLOSED && FORCE && STRICT_GATE && ONLY.size &&
-          doc.market.priceDate === PSessions.dateAt(market, started / 1000) && doc.market.priceDate > coverage.expected;
-        r = applyV3(fp, planV3(doc, await arbitrate52w(symbol, currency, q, chart), chart,
-          { force: FORCE, strictGate: STRICT_GATE, seeds: SEEDS, replaceIntraday }),
-        { write: WRITE, seeds: SEEDS, force: FORCE, strictGate: STRICT_GATE });
-      }
-      catch (e) {   // compute/render ที่ throw นอกเหนือ gate = plumbing (เหมือน patch-failed ของ v2) — ไม่ล้มทั้งรอบ
-        r = { kind: 'freeze', flag: { symbol, reason: 'patch-failed', detail: e.message, reportPrice, marketPrice: round(q.price, 2), diffPct }, line: `⚠ ${symbol.padEnd(10)} patch fail (v3): ${e.message}` };
-      }
-      v3n[v3BucketOf(r)]++;
-      if (coverage && r.kind === 'write') coverage.updated++;
-      if (coverage && r.kind === 'freeze') coverage.frozen++;
-      if (r.kind === 'write') updated.push(r.row);
-      else if (r.kind === 'freeze') frozen.push(r.flag);
-      else { skipped.push(symbol); if (r.stale) staleV3.push(symbol); }
-      console.log(r.line);
-      continue;
-    }
-
-    const d = decide({
-      // v2: FV เจ้าของเดียว = report-data.fv (stock-meta.fairValue เป็นกระจก) · ราคา = pxOf (values.px บน v2)
-      oldPrice: reportPrice, newPrice: q.price, fv: fvOf(html, sm),
-      currencyOk: currencyMatches(q.currency, sm.currency),
-      force: FORCE,
-    });
-    const diffPct = reportPrice > 0 ? round((q.price - reportPrice) / reportPrice * 100, 1) : null; // ราคาในรายงาน ≤ 0 (corrupt) → null ไม่ให้ Infinity/NaN ซ่อน magnitude ใน triage
-    // เก็บก่อนแยกทาง freeze/patch — canary ต้องเห็นทุกตัวที่ fetch ได้ ไม่ใช่แค่ตัวที่ patch
-    quotes.push({
-      symbol, currency: q.currency || sm.currency, marketTime: q.marketTime, gmtoffset: q.gmtoffset,
-      reportPrice, marketPrice: round(q.price, 2), diffPct,
-    });
-
-    // หุ้นที่ยืนยันแล้วว่าไม่อยู่บนกระดาน: หยุด patch ทันที — ราคาเป็น no-op จริง แต่ **หน้าต่างกราฟ 1 ปี
-    // เลื่อนทุกครั้งที่ข้ามเดือน** ⇒ ป้าย % รอบปี/สี/chart.data ถูกเขียนใหม่แล้ว push ขึ้นเว็บได้เรื่อย ๆ
-    // ทั้งที่หุ้นไม่ได้เทรด (เคสจริง BPP: ป้ายจะพลิก +47% → −6%) · ยัง fetch ไว้เพื่อให้ canary เห็น
-    // ว่ามันกลับมาเทรดหรือยัง (กลับมา = TradingView เจอ ticker → ถอน flag → รอบหน้า patch ต่อเอง)
-    // ★ เงื่อนไขคือ --alive ไม่ใช่ --force: SKILL สั่ง --force เป็นคำสั่งประจำของ re-analysis ทุกครั้ง
-    // (STEP 1/5B/5C) ⇒ ถ้าผูกกับ --force แค่สั่ง "วิเคราะห์ X" ตามปกติก็ patch หุ้นตายจากราคาค้างของ
-    // Yahoo แล้วลบ flag ทิ้งเงียบ ๆ = จุดบอด EA/BPP กลับมาทางประตูหลัง
+    const diffPct = reportPrice > 0 ? round((q.price - reportPrice) / reportPrice * 100, 1) : null;
+    quotes.push({ symbol, currency: q.currency || currency, marketTime: q.marketTime, gmtoffset: q.gmtoffset, reportPrice, marketPrice: round(q.price, 2), diffPct });
+    // ★ ทางออกของหุ้นที่ติด not-on-exchange คือ --alive ไม่ใช่ --force: SKILL สั่ง --force ทุกครั้งที่ re-analysis
+    //   ⇒ ผูกกับ --force = patch หุ้นตายจากราคาค้างของ Yahoo แล้วลบ flag เงียบ ๆ (เคส EA/BPP)
     if (skip === 'dead') {
-      skipped.push(symbol);
+      skipped.push(symbol); v3n.dead++;
       console.log(`⏸ ${symbol.padEnd(10)} ข้าม patch — ติด flag not-on-exchange อยู่ (ยืนยัน/ลบรายงาน · ถ้ายังเทรดจริงใช้ --alive)`);
       continue;
     }
     if (deadAlready.has(symbol)) console.log(`↻ ${symbol.padEnd(10)} --alive ทับ flag not-on-exchange — patch ต่อแล้วปลด flag (ยืนยันด้วยมือแล้ว)`);
-
-    if (d.freeze) {
-      frozen.push({ symbol, reason: d.freeze, reportPrice, marketPrice: round(q.price, 2), diffPct });
-      console.log(`❄ ${symbol.padEnd(10)} freeze [${d.freeze}] ${reportPrice} → ${round(q.price, 2)} (${diffPct > 0 ? '+' : ''}${diffPct}%)`);
-      continue;
-    }
-
-    // วันที่ราคา = วันของ regularMarketTime ตาม tz ตลาด (วันหยุดได้วันปิดล่าสุดจริง ไม่โกงวันที่)
-    const md = new Date((q.marketTime + q.gmtoffset) * 1000);
-    const dateParts = { day: md.getUTCDate(), monIdx: md.getUTCMonth(), yearCE: md.getUTCFullYear() };
-
-    // เดือนไม่พอจุด (ประวัติสั้น/Yahoo ล้างประวัติ — เคส BK) → ลองรายสัปดาห์ → ยังไม่ได้ = null ให้ patchReport ใช้กราฟเดิม+จุดท้ายใหม่
-    // (Plan 3: ย้ายเป็น chartFor ทุก byte เดิม — สาย v3 ใช้ตัวเดียวกัน · ต้องรู้ว่า "bars ชุดไหนสร้างกราฟนี้" เพื่อตรวจฐานราคาต่อ)
-    let { data: chartData, src: chartSrc, bars: chartBars, gmtoffset: chartGmt } = await chartFor(symbol, sm.currency, q);
-
-    // ซีรีส์ต้นทางผสมสองฐาน (split ที่ Yahoo ยังไม่ปรับย้อนหลัง) → **ห้ามเขียนกราฟนี้ลงไฟล์**
-    // ไม่ใช่เกณฑ์เชิงนโยบายแบบ drift/mos-flip แต่เป็น "ข้อมูลต้นทางไม่สมประกอบ" เหมือน bad-price
-    // ⇒ freeze ทั้งตัวเพื่อกันไม่ให้ patch ทับกราฟที่คนแก้ถูกไว้แล้ว (เคส MNST: drift ~0 ⇒ ไม่มียามตัวอื่นจับได้เลย)
-    const q52 = await arbitrate52w(symbol, sm.currency, q, { bars: chartBars });   // สมมาตรกับสาย v3 (ใบ v2 = 0 ใบ แต่ทางยังอยู่)
-    const basis = detectMixedBasis({ bars: chartBars, low: q52.week52Low, high: q52.week52High, gmtoffset: chartGmt });
-    if (basis.mixed) {
-      // --force = re-analysis ที่ agent ยืนยัน cross-source แล้ว: ยอมให้ประทับ "ราคา/วันที่" ต่อได้
-      // แต่ยัง **ห้ามเขียนกราฟจากซีรีส์นี้** → chartData = null = ทาง price-only ที่คงกราฟเดิมในไฟล์
-      // (SKILL STEP 1 สั่ง `--write --force <SYM>` เป็นคำสั่งประจำ ถ้า hard-block ทางนี้ UPDATE จะทำต่อไม่ได้เลย)
-      if (!FORCE) {
-        frozen.push({ symbol, reason: 'bad-chart', detail: basis.text, reportPrice, marketPrice: round(q.price, 2), diffPct });
-        console.log(`❄ ${symbol.padEnd(10)} freeze [bad-chart] ${basis.text}`);
-        continue;
-      }
-      chartData = null; chartSrc = 'old-chart(bad-chart)';
-      console.log(`⚠ ${symbol.padEnd(10)} bad-chart + --force → ประทับเฉพาะราคา/วันที่ คงกราฟเดิมในไฟล์ · ${basis.text}`);
-    }
-
+    let r;
     try {
-      const r = patchReport(html, { newPrice: q.price, dateParts, chartData });
-      if (!r.changed) { skipped.push(symbol); continue; }
-      const g = gateAfterPatch(r.html, f);
-      if (!g.ok) {
-        // ค้างอยู่ก่อน patch ไหม (รหัสเดียวกันยิงบนไฟล์เดิม) — บอกคนอ่านว่าเป็นหนี้เก่า ไม่ใช่ patch ทำพัง
-        const pre = gateAfterPatch(html, f);
-        const preExisting = !pre.ok && g.codes.every((c) => pre.codes.includes(c));
-        if (FORCE) {
-          // re-analysis/controller สั่งเอง: เขียนต่อ (verify ก่อน push จะจับ) แต่ต้องเห็นชัด ๆ ไม่ใช่เงียบ
-          console.log(`⚠ ${symbol.padEnd(10)} gate ตก ${g.codes.join(',')}${preExisting ? ' (ค้างอยู่ก่อน patch)' : ''} — --force เขียนต่อ แต่ npm run verify จะไม่ผ่านจนกว่าจะแก้`);
-        } else {
-          frozen.push({ symbol, reason: 'patch-rejected', detail: `${g.codes.join(',')}${preExisting ? ' (ค้างก่อน patch)' : ' (patch ทำให้ตก)'} — ${g.detail}`, reportPrice, marketPrice: round(q.price, 2), diffPct });
-          console.log(`❄ ${symbol.padEnd(10)} freeze [patch-rejected] ${g.codes.join(',')}${preExisting ? ' (ค้างอยู่ก่อนแล้ว)' : ''} — ไม่เขียนไฟล์`);
-          continue;
-        }
-      }
-      if (WRITE) fs.writeFileSync(fp, r.html);
-      updated.push({ symbol, old: reportPrice, new: round(q.price, 2), diffPct });
-      console.log(`${WRITE ? '✓' : '·'} ${symbol.padEnd(10)} ${reportPrice} → ${round(q.price, 2)} (${diffPct > 0 ? '+' : ''}${diffPct}%) · ${r.chg.text} · MOS ${r.mos}%${chartSrc !== '1mo' ? ` · chart:${chartSrc}` : ''}${r.notes && r.notes.length ? ` · ⚠ ${r.notes.join(' · ')}` : ''}`);
-    } catch (e) {
-      frozen.push({ symbol, reason: 'patch-failed', detail: e.message, reportPrice, marketPrice: round(q.price, 2), diffPct });
-      console.log(`⚠ ${symbol.padEnd(10)} patch fail: ${e.message}`);
+      const chart = await chartFor(symbol, currency, q);
+      // Targeted analysis prep may repair an old report stamped with today's intraday price.
+      // Autonomous runs and replays never regress a report's price date.
+      const replaceIntraday = CLOSED && FORCE && STRICT_GATE && ONLY.size &&
+        doc.market.priceDate === PSessions.dateAt(market, started / 1000) && doc.market.priceDate > coverage.expected;
+      r = applyV3(fp, planV3(doc, await arbitrate52w(symbol, currency, q, chart), chart,
+        { force: FORCE, strictGate: STRICT_GATE, seeds: SEEDS, replaceIntraday }),
+      { write: WRITE, seeds: SEEDS, force: FORCE, strictGate: STRICT_GATE });
     }
+    catch (e) {   // compute/render ที่ throw นอกเหนือ gate = plumbing (เหมือน patch-failed ของ v2) — ไม่ล้มทั้งรอบ
+      r = { kind: 'freeze', flag: { symbol, reason: 'patch-failed', detail: e.message, reportPrice, marketPrice: round(q.price, 2), diffPct }, line: `⚠ ${symbol.padEnd(10)} patch fail (v3): ${e.message}` };
+    }
+    v3n[v3BucketOf(r)]++;
+    if (coverage && r.kind === 'write') coverage.updated++;
+    if (coverage && r.kind === 'freeze') coverage.frozen++;
+    if (r.kind === 'write') updated.push(r.row);
+    else if (r.kind === 'freeze') frozen.push(r.flag);
+    else { skipped.push(symbol); if (r.stale) staleV3.push(symbol); }
+    console.log(r.line);
   }
 
   // quote ค้าง → **ถาม TradingView ยืนยันก่อน** ห้าม flag จาก timestamp เพียว ๆ (ดูคอมเมนต์
@@ -1542,17 +1448,6 @@ async function main() {
   if (!WRITE) console.log('ใส่ --write เพื่อเขียนจริง');
 }
 
-// fv สำหรับ decide(): v2 อ่าน report-data.fv · v1 (หรืออ่าน report-data ไม่ได้) = stock-meta.fairValue เดิม
-function fvOf(html, sm) {
-  const r = RM.readReportData(html);
-  return r && RV.isV2(r.data) ? r.data.fv : sm.fairValue;
-}
-// ราคาในรายงานสำหรับ decide()/log/flag (fix wave M8): v2 อ่าน report-data.values.px (เจ้าของ) · v1 (หรืออ่านไม่ได้) = stock-meta.price เดิม
-function pxOf(html, sm) {
-  const r = RM.readReportData(html);
-  return r && RV.isV2(r.data) && r.data.values && Number.isFinite(r.data.values.px) ? r.data.values.px : sm.price;
-}
-
-module.exports = { withListingBar, firstRealBar, pick52w, arbitrate52w, onlyFromArgv, healV3Refusal, preSkip, evaluatedOf, readV3Doc, chartFor, planV3, applyV3, v3BucketOf, v3LaneLine, derivedPassV2, proseTokensIfNew, mirrorStockMetaV2, healDerived, fvOf, pxOf, mosBand, fmtPrice, fmtLike, toYahooSymbol, fetchChart, buildChartData, niceBounds, annualChg, decide, currencyMatches, isIntradayQuote, detectMixedBasis, detectStaleQuotes, missedSessions, probeCap, capByCohort, controlTickers, unverifiedCohorts, classifyStale, patchReport, gateAfterPatch, gateCheck, mergeFlags, commitFlags, styledRD, commitBody, THAI_MONTHS, MOS_FLIP_DEADBAND_PP };
+module.exports = { withListingBar, firstRealBar, pick52w, arbitrate52w, onlyFromArgv, healV3Refusal, preSkip, evaluatedOf, readV3Doc, chartFor, planV3, applyV3, v3BucketOf, v3LaneLine, derivedPassV2, proseTokensIfNew, mirrorStockMetaV2, healDerived, mosBand, fmtPrice, fmtLike, toYahooSymbol, fetchChart, buildChartData, niceBounds, annualChg, decide, currencyMatches, isIntradayQuote, detectMixedBasis, detectStaleQuotes, missedSessions, probeCap, capByCohort, controlTickers, unverifiedCohorts, classifyStale, patchReport, gateAfterPatch, gateCheck, mergeFlags, commitFlags, styledRD, commitBody, THAI_MONTHS, MOS_FLIP_DEADBAND_PP };
 
 if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
