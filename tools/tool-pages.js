@@ -11,6 +11,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const RATES = require('./loan-rates.json');
 const RULES = require('./tax-rules.json');
 const JEPQ = require('../funds-jepq.json');
+const DRS = require('./dr-ratios.json');
 const ART = require('./art.js');
 const TN = require('./tool-notes.js');
 const HUB = { href: '/tools', label: 'เครื่องมือทางการเงิน' };
@@ -185,7 +186,7 @@ ${articleOf(t)}
     </article>
     <section class="gsec"><h2>เครื่องมืออื่น</h2>
     <ul class="tcs">${others.map(tcard).join('')}</ul></section>
-    <script>window.__GT_ASSETS__=${JSON.stringify(assets).replace(/</g, '\\u003c')}${t.rates || t.rules ? `;window.__GT_RATES__=${JSON.stringify(t.slug === 'jepq' ? { ...RULES, jepq: JEPQ } : t.rules ? RULES : RATES).replace(/</g, '\\u003c')}` : ''}</script>
+    <script>window.__GT_ASSETS__=${JSON.stringify(assets).replace(/</g, '\\u003c')}${t.rates || t.rules ? `;window.__GT_RATES__=${JSON.stringify(t.slug === 'jepq' ? { ...RULES, jepq: JEPQ } : t.slug === 'dr' ? { ...RULES, dr: DRS } : t.rules ? RULES : RATES).replace(/</g, '\\u003c')}` : ''}</script>
     <script src="/${asset}" defer></script>`,
   };
 }

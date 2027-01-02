@@ -8,7 +8,7 @@
  */
 const VER = 1;
 const NEWER = { 'tools/jepq': 2 };   // รูปที่แก้ทีหลังรูปเดียว: เลขรุ่นของตัวเอง
-const SAME = { 'tools/foreigntax': 'fee' };   // ยังไม่มีรูปของตัวเอง: ใช้รูปที่มีอยู่ไปก่อน ได้รูปใหม่แล้วลบบรรทัดนี้
+const SAME = { 'tools/foreigntax': 'fee', 'tools/dr': 'jepq' };   // ยังไม่มีรูปของตัวเอง: ใช้รูปที่มีอยู่ไปก่อน ได้รูปใหม่แล้วลบบรรทัดนี้
 const src = (group, name) => { const n = SAME[`${group}/${name}`] || name; return `/static/img/${group}/${n}-v${NEWER[`${group}/${n}`] || VER}.webp`; };
 // n = ขนาดที่แสดง (px) · eager ใช้เฉพาะรูปในหัวหน้าเว็บ
 const icon = (group, name, n, eager) => `<img src="${src(group, name)}" alt="" width="${n}" height="${n}"${eager ? '' : ' loading="lazy"'}>`;
