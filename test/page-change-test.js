@@ -77,19 +77,20 @@ const why = (a, b) => { const x = a.split('\n'), y = b.split('\n'), i = x.findIn
       const { ch, by } = got[e]; console.log(`${NAMES[e]}: ${ch.length} หน้า ${JSON.stringify(Object.fromEntries(Object.entries(by).map(([k, v]) => [k, v.length])))}`);
       if (process.argv.includes('--why')) for (const w of got[e].why) console.log('    ' + w);
     }
-    // ── เกณฑ์: แก้ของกลาง = ไฟล์ใน /static/site/ เปลี่ยน หน้าไม่ขยับ · แก้ข้อมูล = เฉพาะหน้าที่แสดงข้อมูลนั้น ──
+    // ── เกณฑ์: แก้ของกลาง = ไฟล์ใน /static/site/ หรือ /static/css/ เปลี่ยน หน้าไม่ขยับ · แก้ข้อมูล = เฉพาะหน้าที่แสดงข้อมูลนั้น ──
     const ok = (e, c, m) => { if (got[e] && !c(got[e])) bad.push(`${NAMES[e]}: ${m} — เปลี่ยน ${got[e].ch.length} หน้า เช่น ${got[e].why.slice(0, 3).join(' | ').slice(0, 600)}`); };
     const only1 = (re) => (g) => g.ch.every((f) => re.test(f)), none = (...ks) => (g) => ks.every((k) => !g.by[k]), moved = (f) => (g) => base[f] !== undefined && g.files[f] !== base[f];
     ok('none', (g) => !g.ch.length, 'สร้างซ้ำต้องได้หน้าเดิมทุกตัวอักษร');
     ok('nextday', only1(/^all\//), 'วันที่สร้างเว็บห้ามอยู่ในหน้าที่ข้อมูลไม่เปลี่ยน');
-    ok('css', (g) => !g.ch.length, 'CSS ของรายงานต้องอยู่ใน report.css'); ok('css', moved('static/site/report.css'), 'report.css ต้องได้โค้ดใหม่');
-    ok('headcss', (g) => !g.ch.length, 'CSS แถบบนต้องอยู่ในไฟล์'); ok('headcss', (g) => ['report.css', 'site.css', 'tag.css'].every((f) => moved('static/site/' + f)(g)), 'ไฟล์ CSS ทุกชุดต้องได้โค้ดใหม่');
+    ok('css', (g) => !g.ch.length, 'CSS ของรายงานต้องอยู่ใน report.css'); ok('css', moved('static/css/report.css'), 'report.css ต้องได้โค้ดใหม่');
+    ok('headcss', (g) => !g.ch.length, 'CSS แถบบนต้องอยู่ในไฟล์'); ok('headcss', (g) => ['report.css', 'site.css', 'tag.css'].every((f) => moved('static/css/' + f)(g)), 'ไฟล์ CSS ทุกชุดต้องได้โค้ดใหม่');
     ok('footcss', only1(/^index\.html$/), 'CSS ท้ายเว็บต้องอยู่ในไฟล์ (หน้าแรกเก็บไว้ในหน้า)');
     ok('lib', only1(/^all\/(my|port|today)\.html$/), 'ชื่อไฟล์ที่มี hash ห้ามอยู่ในหน้า'); ok('lib', (g) => ['report.js', 'tools.js'].every((f) => moved('static/site/' + f)(g)), 'ไฟล์ JS ต้องได้โค้ดใหม่');
     ok('price', none('funds', 'tools', 'knowledge'), 'หน้าที่ไม่มีราคาหุ้นห้ามเปลี่ยน');
     ok('report', (g) => (g.by['รายงาน'] || []).join() === 'NVDA.html' && none('funds', 'tools', 'rank', 'info')(g), 'รายงานอื่นและหน้าที่ไม่ได้แสดงข้อความนี้ห้ามเปลี่ยน');
     ok('stock', (g) => none('funds', 'tools')(g) && g.ch.length < pages.length / (full ? 40 : 15), 'หุ้นใหม่เปลี่ยนเฉพาะหน้าที่มีหุ้นนั้นหรือนับจำนวนหุ้น'); ok('stock', moved('static/site/head.js'), 'ช่องค้นหาต้องรู้จักหุ้นใหม่');
     if (!/\/static\/site\/\*\n\s+Cache-Control: public, max-age=0, must-revalidate/.test(fs.readFileSync(path.join(ROOT, '_headers'), 'utf8'))) bad.push('_headers: /static/site/* ใช้ชื่อคงที่ ต้องถามเซิร์ฟเวอร์ทุกครั้ง');
+    if (!/\/static\/css\/\*\n\s+Cache-Control: public, max-age=300, must-revalidate/.test(fs.readFileSync(path.join(ROOT, '_headers'), 'utf8'))) bad.push('_headers: /static/css/* ใช้ชื่อคงที่ ห้ามเก็บนานกว่า 5 นาที');
     if (bad.length) { console.error('❌ ' + bad.join('\n❌ ')); process.exitCode = 1; } else console.log('✅ แก้เรื่องเดียว เปลี่ยนเฉพาะหน้าที่เนื้อหาเปลี่ยน');
   } finally { fs.rmSync(TMP, { recursive: true, force: true }); }
 })().catch((e) => { console.error(e.message); process.exit(1); });

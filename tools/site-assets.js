@@ -3,18 +3,19 @@
  * site-assets.js — ย้าย CSS/JS ที่ใช้ร่วมกันออกจากหน้าเว็บไปเป็นไฟล์ (T5)
  *
  * หน้าเว็บที่เปลี่ยนแม้ตัวอักษรเดียว = Cloudflare ทิ้งสำเนาของหน้านั้น คนแรกที่เปิดต้องรอนาน
- * ⇒ หน้าอ้างแต่ "ชื่อไฟล์คงที่" ใน /static/site/ ซึ่ง _headers สั่งให้ถามเซิร์ฟเวอร์ทุกครั้ง (ไม่เปลี่ยน = ตอบ 304 สั้นๆ)
+ * ⇒ หน้าอ้างแต่ "ชื่อไฟล์คงที่": JS ใน /static/site/ ถามเซิร์ฟเวอร์ทุกครั้ง (ไม่เปลี่ยน = ตอบ 304 สั้นๆ ไม่ขวางการวาดหน้า)
+ *   CSS ใน /static/css/ ขวางการวาดหน้า จึงใช้ซ้ำได้ 5 นาทีโดยไม่ถาม แล้วค่อยถามใหม่ (ดู _headers)
  *   แก้โค้ดส่วนกลาง = เปลี่ยนไฟล์เดียว หน้าไม่ขยับ และผู้อ่านได้โค้ดใหม่ทันทีที่เปิดหน้าถัดไป
  *   ไฟล์ใหญ่หรือไฟล์ที่โหลดทีหลัง (กราฟ ตัวเก็บรายการ รายชื่อค้นหา) ยังใช้ชื่อที่มี hash แต่ชื่อนั้นอยู่ "ในไฟล์ JS" ไม่อยู่ในหน้า
  *   ⇒ หน้าที่เปิดค้างข้ามการอัปเดตยังขอชื่อเก่า ได้ 404 แล้วขึ้นปุ่ม "โหลดหน้าใหม่" เหมือนเดิม ไม่เอาโค้ดใหม่มาปนกับหน้าเก่า
  *
- * รายงานหุ้น : /static/site/report.css + report.js · ในหน้าเหลือสีของหุ้นและข้อมูล JSON (#report-data, #page-data)
- * หน้าอื่น   : /static/site/site.css (หน้ารวม) tag.css (ธีม) + CSS เฉพาะหมวด · สคริปต์ของหน้าเป็นไฟล์ชื่อตามหน้า
+ * รายงานหุ้น : /static/css/report.css + /static/site/report.js · ในหน้าเหลือสีของหุ้นและข้อมูล JSON (#report-data, #page-data)
+ * หน้าอื่น   : /static/css/site.css (หน้ารวม) tag.css (ธีม) + CSS เฉพาะหมวด · สคริปต์ของหน้าเป็นไฟล์ชื่อตามหน้า
  * หน้าแรก    : CSS ยังอยู่ในหน้า (เปลี่ยนทุกวันอยู่แล้ว และเป็นหน้าแรกที่คนเห็น)
  * test/page-change-test.js สร้างเว็บซ้ำแล้วนับหน้าที่เปลี่ยน กันของพวกนี้กลับเข้ามาอยู่ในหน้า
  */
 const crypto = require('crypto');
-const DIR = 'static/site/', URL = '/' + DIR;
+const DIR = 'static/site/', CSS_DIR = 'static/css/', fileOf = (name) => (name.endsWith('.css') ? CSS_DIR : DIR) + name;
 const noComment = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n\s*\n+/g, '\n').trim();
 const INLINE = /<script>([\s\S]*?)<\/script>\n?/g, STYLES = /<style>([\s\S]*?)<\/style>\n?/g;
 
@@ -53,14 +54,17 @@ function create() {
   const files = new Map(), keep = new Map(), css = { seen: new Set(), best: [] }, js = { seen: new Set(), best: [] };
   // ลำดับ = ตามหน้าที่มีครบที่สุด ไม่ขึ้นกับว่าหุ้นตัวไหนถูกอ่านก่อน
   const note = (o, xs) => { xs.forEach((x) => o.seen.add(x)); if (xs.length > o.best.length) o.best = xs; }, all = (o) => [...new Set([...o.best, ...o.seen])];
-  const put = (name, body) => { const old = files.get(name); if (old !== undefined && old !== body) throw new Error(`/static/site/${name}: สองหน้าใช้ชื่อเดียวกันแต่เนื้อหาต่างกัน (tools/site-assets.js)`); files.set(name, body); return URL + name; };
+  const put = (name, body) => { const old = files.get(name); if (old !== undefined && old !== body) throw new Error(`/${fileOf(name)}: สองหน้าใช้ชื่อเดียวกันแต่เนื้อหาต่างกัน (tools/site-assets.js)`); files.set(name, body); return '/' + fileOf(name); };
   const link = (name, body) => `<link rel="stylesheet" href="${put(name, noComment(body))}">\n`;
   const sha = (s) => keep.set(s, `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`);
   const kept = (s) => { if (!KEEP_JS.some((re) => re.test(s))) return false; sha(s); return true; };
 
+  // ไฟล์ CSS ต้องมาก่อนฟอนต์ที่ preload: หน้าแรกวาดได้เมื่อ CSS มาถึง
+  const first = (head, tag) => { const i = head.indexOf('<link rel="preload"'); return i < 0 ? tag + head : head.slice(0, i) + tag + head.slice(i); };
+
   /** หน้าที่ไม่ใช่รายงาน · rel = 'all/th.html' · base = CSS กลางของหน้ารวม (ไม่มี = CSS อยู่ในหน้าต่อไป) */
   function page(html, rel, base) {
-    const slug = rel.replace(/\.html$/, '').replace(/\//g, '-'), family = rel.split(/[/.]/)[0], own = []; let n = 0;
+    const slug = rel.replace(/\.html$/, '').replace(/\//g, '-'), family = rel.split(/[/.]/)[0]; let n = 0;
     html = html.replace(INLINE, (m, s) => {
       if (kept(s)) return m;
       const hit = SHARED_JS.find(([re]) => re.test(s));
@@ -69,11 +73,11 @@ function create() {
     if (!base) return html;
     const hi = html.indexOf('</head>'), all = [...html.slice(0, hi).matchAll(STYLES)].map((m) => m[1]).join('\n'), at = html.search(STYLES);
     const head = html.slice(0, hi).replace(STYLES, '');
-    if (family === 'tag') return head.slice(0, at) + link('tag.css', all) + head.slice(at) + html.slice(hi);
+    if (family === 'tag') return first(head, link('tag.css', all)) + html.slice(hi);
     if (!base.every((b) => all.includes(b))) throw new Error(rel + ': ไม่มี CSS กลางครบ');
     const rest = base.reduce((s, b) => s.replace(b, () => ''), all).trim();
-    if (rest) own.push(FAMILY_CSS.has(family) ? link(family + '.css', rest) : `<style>${rest}</style>\n`);
-    return head.slice(0, at) + link('site.css', base.join('\n')) + own.join('') + head.slice(at) + html.slice(hi);
+    const group = rest && FAMILY_CSS.has(family) ? link(family + '.css', rest) : '', own = rest && !group ? `<style>${rest}</style>\n` : '';
+    return first(head.slice(0, at) + own + head.slice(at), link('site.css', base.join('\n')) + group) + html.slice(hi);
   }
 
   /**
@@ -86,7 +90,7 @@ function create() {
     const hi = html.indexOf('</head>'), at = html.search(STYLES);
     let head = html.slice(0, hi).replace(STYLES, (m, s) => { styles.push(s === o.themed ? o.rest : s); return ''; }); note(css, styles);
     if (css.seen.size > 20) throw new Error('รายงาน: มี CSS ต่างกันต่อหุ้นอยู่นอก :root');
-    head = head.slice(0, at) + `<style>${o.theme}</style>\n<link rel="stylesheet" href="${URL}report.css">\n` + head.slice(at) + `<script src="${URL}report.js" defer></script>\n`;
+    head = first(head.slice(0, at) + `<style>${o.theme}</style>\n` + head.slice(at), `<link rel="stylesheet" href="/${CSS_DIR}report.css">\n`) + `<script src="/${DIR}report.js" defer></script>\n`;
     const body = html.slice(hi).replace(INLINE, (m, s) => { scripts.push(s); return ''; }); note(js, scripts);
     if (js.seen.size > 12) throw new Error('รายงาน: มีสคริปต์ที่ต่างกันต่อหุ้นอยู่ในหน้า ส่งค่าผ่าน #page-data แทน (tools/site-assets.js)');
     return head.replace(INLINE, (m, s) => (kept(s) ? m : '')) + body.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<script type="application/json" id="page-data">${JSON.stringify(o.data).replace(/</g, '\\u003c')}</script>\n</body>`);
@@ -95,7 +99,7 @@ function create() {
   /** ไฟล์ทั้งหมดของ /static/site/ · parts = [โค้ดที่อ่านค่าจาก _R (#page-data) และ _D (#report-data)] */
   function finish(parts) {
     if (css.seen.size) { put('report.css', noComment(all(css).join('\n'))); put('report.js', reportJs([...parts, ...all(js)])); }
-    return [...files].map(([n, b]) => [DIR + n, b]);
+    return [...files].map(([n, b]) => [fileOf(n), b]);
   }
   return { page, report, finish, put, hashes: () => [...keep.values()] };
 }
@@ -106,9 +110,9 @@ ${parts.map((p) => `go(function(){${p.trim()}\n});`).join('\n')}
 })();
 `;
 /** ใส่ CSS/JS จากไฟล์กลับเข้าหน้า — ให้ตัวตรวจเห็นหน้าเหมือนที่เบราว์เซอร์เห็น · read(ชื่อไฟล์) → เนื้อหา */
-const open = (html, read, js = true) => html.replace(/<link rel="stylesheet" href="\/(static\/site\/[\w.-]+)">/g, (m, f) => `<style>${read(f)}</style>`)
+const open = (html, read, js = true) => html.replace(/<link rel="stylesheet" href="\/(static\/css\/[\w.-]+)">/g, (m, f) => `<style>${read(f)}</style>`)
   .replace(/<script src="\/(static\/site\/(?!head\.js|tools\.js)[\w.-]+)"(?: defer)?><\/script>/g, (m, f) => (js ? `<script>${read(f)}</script>` : m));
 /** อ่านไฟล์จาก dist พร้อมจำไว้ */
 const reader = (dist) => { const memo = new Map(), fs = require('fs'), path = require('path'); return (f) => { if (!memo.has(f)) memo.set(f, fs.readFileSync(path.join(dist, f), 'utf8')); return memo.get(f); }; };
 
-module.exports = { create, sharedEngine, splitTheme, open, reader, noComment, DIR, URL };
+module.exports = { create, sharedEngine, splitTheme, open, reader, noComment, DIR, CSS_DIR };

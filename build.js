@@ -1582,11 +1582,11 @@ const INDEX_STYLE = `<style>
     --line:#e5e7eb; --line-2:#d4d8de;
     --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.07);
     --shadow-lg:0 3px 8px rgba(16,24,40,.09),0 20px 46px rgba(16,24,40,.16);
-    --display:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T','Noto Sans Thai',system-ui,sans-serif; --monoff:'IBM Plex Mono',ui-monospace,monospace;
+    --display:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T','Noto Sans Thai',system-ui,sans-serif; --monoff:var(--display);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.68;-webkit-font-smoothing:antialiased}
-  .mono{font-family:var(--monoff)}
+  .mono{font-family:var(--monoff);font-variant-numeric:tabular-nums}
   .wrap{max-width:1264px;margin:0 auto;padding:14px 32px 72px}
   /* header ไล่โทนน้ำเงินเข้ม + glow มุม (feedback 12 ส.ค.: ดำสนิทจืด/อ่านยาก) + สเปกตรัมสีแบรนด์จริง */
   header{background:linear-gradient(120deg,#0c1c39,#153e7e);border-radius:26px;padding:0;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
@@ -1979,9 +1979,9 @@ log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${G
 {
   const [views, save, pv] = stockJs('@@s@@', '@@i@@', '@@p@@').map(innerJs);
   const files = SITE.finish([SA.sharedEngine(readPartial('engine.js'), THEME_DEFAULTS), 'window.__TA_CFG__=_R.t;', views, save, `if(document.getElementById("pv"))${pv}`]);
-  fs.mkdirSync(path.join(OUT, SA.DIR), { recursive: true });
+  for (const d of [SA.DIR, SA.CSS_DIR]) fs.mkdirSync(path.join(OUT, d), { recursive: true });
   for (const [f, body] of files) fs.writeFileSync(path.join(OUT, f), body);
-  log('static/site:', files.length + ' ไฟล์');
+  log('CSS/JS ร่วม:', files.length + ' ไฟล์');
 }
 if (process.env.SHARE_SPECS) fs.writeFileSync(process.env.SHARE_SPECS, JSON.stringify(SHARE.used));
 if (SHARE.missing.length) log(`⚠ ${SHARE.missing.length} หน้ายังไม่มีรูปแชร์ของตัวเอง (${SHARE.missing.slice(0, 5).join(' ')}) — รัน npm run share-cards แล้ว commit static/share/`);

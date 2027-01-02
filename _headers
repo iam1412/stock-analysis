@@ -16,9 +16,13 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# CSS/JS ที่ทุกหน้าใช้ร่วมกัน (tools/site-assets.js) — ชื่อคงที่ ถามเซิร์ฟเวอร์ทุกครั้ง: แก้โค้ดแล้วหน้าไม่เปลี่ยน แต่ผู้อ่านได้รุ่นใหม่ทันที
+# JS ที่ทุกหน้าใช้ร่วมกัน (tools/site-assets.js) — ชื่อคงที่ ถามเซิร์ฟเวอร์ทุกครั้ง: แก้โค้ดแล้วหน้าไม่เปลี่ยน แต่ผู้อ่านได้รุ่นใหม่ทันที
 /static/site/*
   Cache-Control: public, max-age=0, must-revalidate
+
+# CSS ขวางการวาดหน้า — เปิดหน้าถัดไปใน 5 นาทีไม่ต้องรอถาม แก้ CSS แล้วผู้อ่านได้ของใหม่ภายใน 5 นาที
+/static/css/*
+  Cache-Control: public, max-age=300, must-revalidate
 
 # ตัวรับแจ้งเตือน — ชื่อไฟล์คงที่ ต้องได้รุ่นล่าสุดเสมอ
 /sw.js

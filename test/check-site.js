@@ -78,8 +78,8 @@ function checkSecurityStructure(html, name, isReport) {
   }
   // <script src=…> อนุญาตเฉพาะ bundle ของเราเอง: กราฟ TA, เครื่องมือ และแถบบน head-* (same-origin, ชื่อไฟล์มี hash) — อย่างอื่นถือเป็นความเสี่ยง supply-chain
   const TA_SCRIPT_SRC = isReport ? /^\/static\/site\/(report|head)\.js$/ : /^\/(static\/site\/[a-z0-9-]+|assets\/(my-plus|my-port|my-pass|my-kit)-[0-9a-f]{8})\.js$/;
-  for (const m of html.matchAll(/(?:href|src)="\/(static\/site\/[^"]+)"/g)) if (!siteHas(m[1])) errors.push(`ไม่มีไฟล์ ${m[1]}`);
-  if (isReport && !['report.css', 'report.js'].every((f) => html.split(`"/static/site/${f}"`).length === 2)) errors.push('รายงานต้องเรียก report.css และ report.js อย่างละครั้ง');
+  for (const m of html.matchAll(/(?:href|src)="\/(static\/(?:site|css)\/[^"]+)"/g)) if (!siteHas(m[1])) errors.push(`ไม่มีไฟล์ ${m[1]}`);
+  if (isReport && !['css/report.css', 'site/report.js'].every((f) => html.split(`"/static/${f}"`).length === 2)) errors.push('รายงานต้องเรียก report.css และ report.js อย่างละครั้ง');
   for (const m of html.matchAll(/<script[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
     if (!TA_SCRIPT_SRC.test(m[1])) errors.push(`พบ <script src="${m[1]}"> ที่ไม่อนุญาต (เสี่ยง supply-chain) — ห้าม`);
   }
@@ -89,7 +89,7 @@ function checkSecurityStructure(html, name, isReport) {
   if (bars !== wantBar || (html.match(/src="\/static\/site\/head\.js"/g) || []).length !== wantBar) errors.push(`แถบบนของหน้าไม่ถูกต้อง: พบ ${bars} ชุด ต้องมี ${wantBar}`);
 
   // script parse + referenced ids
-  const full = html.includes('/static/site/') ? SA.open(html, siteFile) : html, noVote = isReport && !html.includes('id="pv"');   // โค้ดที่ย้ายไปไฟล์ก็ต้องตรวจกับ id ของหน้านี้ · โหวตราคาทำงานเฉพาะหน้าที่มีกล่อง #pv
+  const full = html.includes('"/static/site/') ? SA.open(html, siteFile) : html, noVote = isReport && !html.includes('id="pv"');   // โค้ดที่ย้ายไปไฟล์ก็ต้องตรวจกับ id ของหน้านี้ · โหวตราคาทำงานเฉพาะหน้าที่มีกล่อง #pv
   for (const m of full.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     if (/\bsrc\s*=/i.test(m[1])) continue;
     // ตรวจเฉพาะสคริปต์ JS จริง — data block (เช่น type="application/json" id="stock-meta") ไม่ใช่โค้ด จึงไม่ต้อง parse/ตรวจ id
