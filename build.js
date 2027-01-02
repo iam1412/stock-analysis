@@ -381,7 +381,7 @@ function wrapMain(html) {
   if (a === -1 || z < a) return html;
   const s = a + open.length, inner = html.slice(s, z).replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '');
   if ((inner.match(/<div\b/g) || []).length !== (inner.match(/<\/div>/g) || []).length) return html;
-  return html.slice(0, s) + '\n<main>' + html.slice(s, z) + '</main>\n' + html.slice(z);
+  return html.slice(0, s) + '\n<main id="main" tabindex="-1">' + html.slice(s, z) + '</main>\n' + html.slice(z);
 }
 
 // inject config + script TA เฉพาะรายงานแบบ template ใน dist (source ยัง content-only)
@@ -1147,6 +1147,7 @@ const searchScript = reports.length ? `
       });
       var menu = document.querySelector('.mast details');
       menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.open = false; });
+      (${SH.KEYS_JS})(menu);
       var form = document.getElementById('findstock');
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -1787,9 +1788,10 @@ ${OLD_HOST_JS}
 ${HOME_LD}
 ${FONT_LINKS}
 ${INDEX_STYLE}
-<style>${fs.readFileSync(path.join(ROOT, '_template/home.css'), 'utf8')}</style>
+<style>${SH.SKIP_CSS}${fs.readFileSync(path.join(ROOT, '_template/home.css'), 'utf8')}</style>
 </head>
 <body class="blue-lens">
+  ${SH.SKIP}
   <div class="wrap"><main>
     ${home.hero}
     <noscript><style>#findstock,.filters,.toolbar{display:none}</style><p>เปิด JavaScript เพื่อค้นหาและเปลี่ยนหน้า หรือดูรายชื่อหุ้นทั้งหมดตามตลาดใต้รายงาน</p></noscript>
@@ -1863,7 +1865,7 @@ ${HEAD_JS}
 </head>
 <body>
   ${SH.bar('/tag/' + slug)}
-  <div class="wrap"><main>
+  <div class="wrap"><main id="main" tabindex="-1">
     <header class="hd${groupOfTag(slug) ? ' hdt' : ''}">
       <nav class="crumb" aria-label="เส้นทาง">${SP.crumbInner(trail)}</nav>${groupOfTag(slug) ? '\n      ' + ART.headIcon('cat', groupOfTag(slug).slug).hd : ''}
       <h1>หุ้นกลุ่ม ${esc(ent.label)}</h1>

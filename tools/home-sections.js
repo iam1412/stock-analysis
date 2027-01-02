@@ -37,7 +37,7 @@ module.exports = function homeSections({ esc, reports, focusThemes = [], today, 
   ].filter(Boolean).map(([href, ic, t, d]) => `<a href="${href}">${ART.icon(...ic, 56, true)}<span><b>${t}</b><small>${d}</small></span></a>`).join('');
   const hero = `<div class="mast"><a href="/" class="wordmark"><img src="/static/icon.svg" alt="" width="34" height="34">${esc(brand)}</a>
     <nav aria-label="เมนูหลัก">${nav}</nav><details><summary>เมนู</summary><nav aria-label="เมนูมือถือ">${nav}</nav></details></div>
-    <header class="intro"><div><h1>หุ้นตัวนี้ถูกหรือแพง?</h1>
+    <header class="intro" id="main" tabindex="-1"><div><h1>หุ้นตัวนี้ถูกหรือแพง?</h1>
     <p>วิเคราะห์หุ้นไทยและหุ้นสหรัฐ ${count(reports.length)} ตัว เปรียบเทียบราคากับมูลค่าเหมาะสม ดูส่วนเผื่อความปลอดภัยและความเสี่ยง</p>
     ${search ? `<form role="search" id="findstock" action="#reports">${search}<button type="submit">ค้นหา</button></form>
     <div class="quick"><span id="matches"></span>${digest ? link(DP.TODAY) : ''}<a href="${tags}">หุ้นตามธีม</a><a href="/info/method">วิธีประเมินมูลค่า</a></div>` : ''}</div>

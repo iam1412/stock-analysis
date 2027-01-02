@@ -93,6 +93,9 @@ function checkSecurityStructure(html, name, isReport) {
   const bars = (html.match(/<div class="gh-bar/g) || []).length, wantBar = name === 'index.html' ? 0 : 1;
   if (bars !== wantBar || (html.match(/src="\/static\/site\/head\.js"/g) || []).length !== wantBar) errors.push(`แถบบนของหน้าไม่ถูกต้อง: พบ ${bars} ชุด ต้องมี ${wantBar}`);
 
+  // ลิงก์ข้ามไปเนื้อหา (U6): จุดแรกของหน้า และปลายทางมีจริงหนึ่งที่ รับโฟกัสได้
+  if (!/<body[^>]*>\s*<a class="gh-skip" href="#main">/.test(html) || (html.match(/\sid="main"/g) || []).length !== 1 || !html.includes(' id="main" tabindex="-1">')) errors.push('ลิงก์ข้ามไปเนื้อหาไม่ครบ (.gh-skip → #main)');
+
   // script parse + referenced ids
   const full = html.includes('"/static/site/') ? SA.open(html, siteFile) : html, noVote = isReport && !html.includes('id="pv"');   // โค้ดที่ย้ายไปไฟล์ก็ต้องตรวจกับ id ของหน้านี้ · โหวตราคาทำงานเฉพาะหน้าที่มีกล่อง #pv
   for (const m of full.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {

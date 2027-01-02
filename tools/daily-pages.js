@@ -435,7 +435,9 @@ function d(){var o=GM.has(S);b.className="vbtn svb"+(o?" on":"");b.setAttribute(
 function lb(){var e;try{e=JSON.parse(localStorage.getItem("my:x1")).i[S]}catch(x){}var h=!!e&&!e.del;n.textContent=h?"แก้ราคารอ / โน้ต":"ตั้งราคารอ";n.setAttribute("aria-label",h?"แก้ราคารอ / โน้ต":"ตั้งราคารอและจดโน้ต")}
 function ed(){P=P||GMPlus(GM);P.edit(S,I,function(){n.textContent="บันทึกแล้ว";setTimeout(lb,2000);d();GM.sync(d)})}
 // โหลดพลาดสองครั้ง = เว็บอัปเดตแล้วแต่หน้านี้เปิดค้างไว้ ชื่อไฟล์เก่าไม่มีแล้ว ปุ่มจึงโหลดหน้าใหม่ให้
-var bad=0;if(n)n.addEventListener("click",function(){if(bad>1)return location.reload();if(window.GMPlus)return ed();n.disabled=true;var s=document.createElement("script");s.src="/${PLUS_FILE}";s.onload=function(){n.disabled=false;ed()};s.onerror=function(){n.disabled=false;s.remove();n.textContent=++bad>1?"หน้านี้เก่าแล้ว โหลดหน้าใหม่":"โหลดไม่ได้ ลองกดอีกครั้ง";n.setAttribute("aria-label",n.textContent)};document.head.appendChild(s)});
+// ปุ่มที่ปิดไว้ระหว่างโหลดเสียโฟกัส คืนให้ก่อนเปิดกล่อง บันทึกแล้วจะได้กลับมาที่ปุ่มนี้
+function bk(){n.disabled=false;if(document.activeElement===document.body)n.focus({preventScroll:true})}
+var bad=0;if(n)n.addEventListener("click",function(){if(bad>1)return location.reload();if(window.GMPlus)return ed();n.disabled=true;var s=document.createElement("script");s.src="/${PLUS_FILE}";s.onload=function(){bk();ed()};s.onerror=function(){bk();s.remove();n.textContent=++bad>1?"หน้านี้เก่าแล้ว โหลดหน้าใหม่":"โหลดไม่ได้ ลองกดอีกครั้ง";n.setAttribute("aria-label",n.textContent)};document.head.appendChild(s)});
 // เลิกเก็บหุ้นที่เปิดแจ้งเตือนไว้ = บอกเซิร์ฟเวอร์ให้เลิกเตือนด้วย
 function off(){var x="";try{x=localStorage.getItem("my:n1")||""}catch(e){}if(GM.has(S)||x.indexOf('"'+S+'"')<0)return;var g=function(){P=P||GMPlus(GM);GMPush(GM,P).check(function(){})};if(window.GMPush)return g();var s=document.createElement("script");s.src="/${PLUS_FILE}";s.onload=g;document.head.appendChild(s)}
 b.addEventListener("click",function(){var r=GM.set(S,!GM.has(S));d();off();if(r!=="ok"){b.firstChild.textContent=r==="full"?"เต็ม 200 ตัวแล้ว":"เบราว์เซอร์ไม่ให้เก็บ";return}GM.sync(d)});

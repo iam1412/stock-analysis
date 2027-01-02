@@ -233,7 +233,7 @@ const rdBase = { fv: 120, gauge: { cur: 100 }, theme: { accent: '#0071e3', accen
 }
 {
   const m = b.wrapMain('<body><div class="wrap"><header>H</header><p>x</p><footer>F</footer></div></body>');
-  ok(m === '<body><div class="wrap">\n<main><header>H</header><p>x</p></main>\n<footer>F</footer></div></body>', 'wrapMain: ครอบเนื้อหาด้วย <main> ก่อน footer');
+  ok(m === '<body><div class="wrap">\n<main id="main" tabindex="-1"><header>H</header><p>x</p></main>\n<footer>F</footer></div></body>', 'wrapMain: ครอบเนื้อหาด้วย <main> ก่อน footer');
   ok(b.wrapMain(m) === m, 'wrapMain: เรียกซ้ำไม่ซ้อน');
   const old = '<body><div class="wrap"><p>x</p></div><footer>F</footer></body>';
   ok(b.wrapMain(old) === old, 'wrapMain: footer อยู่นอก .wrap → คงเดิม');
@@ -254,7 +254,15 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(['brk.b', 'BRK-B', 'brk b', 'brkb', ' brk/b '].every((q) => dot(q) === 'BRK-B') && dot('s&p global') === 'SPGI' && dot('.') === '' && SH.tidy('$') === '$' && SH.hit('CPALL', 'CP All', 'เซเวน', 'เซเว่น|7-11') === 0 && SH.hit('CPALL', 'CP All', 'เซเว่น') === -1 && SH.hit('X', 'Asia Impact', 'ai') === -1 && SH.hit('AI', 'x', 'ai') === 0, 'site-header: จุด ขีด และช่องว่างในชื่อย่อไม่มีผลต่อการค้น');
   ok(SH.assets(rows).files[2][1].includes(SH.FIND_JS) && ((b) => b.includes('${SH.FIND_JS}') && b.includes("qt && orderMode === 'updated'"))(require('fs').readFileSync(require('path').join(__dirname, '..', 'build.js'), 'utf8')), 'ค้นหุ้น: หน้าแรกและแถบบนใช้กติกาเดียวกัน ตัวที่ชื่อย่อตรงขึ้นก่อน');
   const A = SH.assets(rows), page = '<html><head><title>$&</title></head><body class="x"><p>1</p></body></html>', out = SH.inject(page, { href: '/tools/home', script: A.script, report: true });
-  ok(/<body class="x">\n<div class="gh-bar gh-rep">/.test(out) && out.includes('<title>$&</title>') && SH.inject(out, { href: '', script: A.script }) === out, 'site-header: แทรกหลัง <body> ครั้งเดียว');
+  ok(/<body class="x">\n<a class="gh-skip" href="#main">ข้ามไปเนื้อหา<\/a>\n<div class="gh-bar gh-rep">/.test(out) && out.includes('<title>$&</title>') && SH.inject(out, { href: '', script: A.script }) === out, 'site-header: แทรกหลัง <body> ครั้งเดียว');
+  ok(SH.assets(rows).files[2][1].includes(SH.KEYS_JS) && ((b) => b.includes('(${SH.KEYS_JS})(menu)') && b.includes('${SH.SKIP}'))(require('fs').readFileSync(require('path').join(__dirname, '..', 'build.js'), 'utf8')), 'ลิงก์ข้ามไปเนื้อหาและปุ่ม Esc ปิดเมนู: หน้าแรกและแถบบนใช้โค้ดเดียวกัน');
+  { // Esc: ปิดเมนูและคืนโฟกัส แต่ไม่ยุ่งเมื่อกล่องอื่นใช้ปุ่มไปแล้ว
+    const on = {}, log = [], menu = { open: true, querySelector: () => ({ focus: () => log.push('focus') }) };
+    new Function('document', 'menu', `(${SH.KEYS_JS})(menu)`)({ querySelector: () => null, getElementById: () => null, addEventListener: (k, f) => { on[k] = f; } }, menu);
+    on.keydown({ key: 'Escape', defaultPrevented: true }); on.keydown({ key: 'a' }); const kept = menu.open && !log.length;
+    on.keydown({ key: 'Escape' }); on.keydown({ key: 'Escape' });
+    ok(kept && !menu.open && log.length === 1, 'Esc ปิดเมนูแล้วโฟกัสกลับไปที่ปุ่มเมนู');
+  }
   ok((SH.bar('/tools/home').match(/href="\/tools" aria-current/g) || []).length === 2 && !SH.bar('/info/about').includes('aria-current') && ['/all/tags', '/tag/reit', '/group/ai-chips'].every((h) => SH.bar(h).includes('href="/all/tags" aria-current') && !SH.bar(h).includes('href="/#reports" aria-current')), 'site-header: เมนูบอกหมวดของหน้าที่เปิด');
   ok(SH.bar('/all/ask').split('href="/all/ask" aria-current="true">ขอหุ้น<').length === 3 && !SH.bar('/all/ask').includes('href="/all/my" aria-current') && SH.bar('/all/port').includes('href="/all/my" aria-current'), 'site-header: เมนูขอหุ้นแยกจากหุ้นของฉัน');
   ok(SH.bar('/all/dividend').split('href="/all/dividend" aria-current="true">หุ้นปันผล<').length === 3, 'site-header: เมนูหุ้นปันผล');
@@ -1029,6 +1037,15 @@ console.log('\n' + '─'.repeat(50));
   const bar = (css.match(/\n\.gbar\{[^}]*\}/) || [''])[0], pad = +(css.match(/\n\.gauge\{[^}]*padding-top:(\d+)px/) || [])[1];
   ok(bar && !/overflow/.test(bar) && pad >= 56, 'แถบราคา: ไม่ตัดป้ายและเว้นที่เหนือแถบไว้สองแถว');
   ok(/\["mCur","mFair"\][^\n]*translateX\(-/.test(eng), 'แถบราคา: ป้ายเลื่อนตามตำแหน่งบนแถบ');
+}
+{ // ป้ายสถานะบนพื้นสีอ่อนต้องอ่านออก: คอนทราสต์ 4.5 ขึ้นไป (U6)
+  const css = require('fs').readFileSync(require('path').join(__dirname, '../_template/dashboard.css'), 'utf8');
+  const hex = (v) => { const m = /var\((--[\w-]+)\)/.exec(v); return m ? new RegExp(m[1] + ':(#[0-9a-f]{6})').exec(css)[1] : v; };
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((t, c, i) => t + c * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const sel of ['.ta-chip.neg', '.ta-chip.pos', '.pill.r', '.pill.g', '.pill.a']) {
+    const rule = css.slice(css.indexOf(sel + '{')).split('}')[0], [x, y] = [/[{;]color:([^;]+)/, /background:([^;]+)/].map((re) => lum(hex(re.exec(rule)[1]))), c = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    ok(c >= 4.5, `คอนทราสต์ ${sel} ${c.toFixed(2)} ≥ 4.5`);
+  }
 }
 // ★ สรุปผลต้องอยู่ท้ายสุดของไฟล์: ข้อทดสอบที่อยู่หลังบรรทัดนี้จะไม่มีผลกับผลรวม
 console.log(`build-test: ${n - fails}/${n} ผ่าน`);

@@ -698,7 +698,7 @@ ${sh.head}
 </head>
 <body>
   ${sh.bar ? sh.bar(p.href) : ''}
-  <div class="wrap"><main>
+  <div class="wrap"><main id="main" tabindex="-1">
     <header class="hd${p.hdClass ? ' ' + p.hdClass : ''}">
       <nav class="crumb" aria-label="เส้นทาง">${crumbInner(p.trail)}</nav>${p.hd ? '\n      ' + p.hd : ''}
       <h1>${esc(p.h1)}</h1>

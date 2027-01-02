@@ -21,7 +21,7 @@ if (process.env.PAGE_CHANGE) {
   const PRICED = new Set(names.slice(0, full ? 20 : 3)), EDITED = 'NVDA.json';
   const EDITS = {
     css: [/^_template\/dashboard\.css$/, (s) => s + '\n.zz-probe{color:red}'],
-    headcss: [/^tools\/site-header\.js$/, (s) => s.replace('<style>.gh-bar{', '<style>.zz-probe{color:red}.gh-bar{')],
+    headcss: [/^tools\/site-header\.js$/, (s) => s.replace('const CSS = `<style>', (m) => m + '.zz-probe{color:red}')],
     footcss: [/^tools\/site-footer\.js$/, (s) => s.replace('const CSS = `', 'const CSS = `.zz-probe{color:red}')],
     lib: [/^_template\/(my-plus\.js|my\.js|ta-chart\.js|tools\/ui\.js|engine\.js)$/, (s) => s + '\n;void "zz";'],
     price: [/^reports\//, (s, n) => { if (!PRICED.has(n)) return s; const d = JSON.parse(s), m = d.market; m.px = +(m.px * 1.01).toFixed(2); m.priceDate = '2027-01-02'; if (m.chart && m.chart.data.length) m.chart.data[m.chart.data.length - 1][1] = m.px; return JSON.stringify(d); }],

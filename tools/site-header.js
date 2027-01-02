@@ -5,7 +5,17 @@ const crypto = require('crypto');
 const BRAND = 'กาวหุ้น';
 const LINKS = [['/#reports', 'รายงานหุ้น', /^\/(all\/(th|us|today)$|rank\/)/], ['/all/tags', 'ธีมหุ้น', /^\/(all\/tags$|tag\/|group\/)/], ['/all/dividend', 'หุ้นปันผล', /^\/all\/dividend$/], ['/funds', 'กองทุน', /^\/funds(\/|$)/], ['/tools', 'เครื่องมือการเงิน', /^\/tools(\/|$)/], ['/info/knowledge', 'บทความ', /^\/(knowledge\/|info\/knowledge$)/], ['/all/ask', 'ขอหุ้น', /^\/all\/ask$/], ['/all/my', 'หุ้นของฉัน', /^\/all\/(my|port)$/]];
 
-const CSS = `<style>.gh-bar{max-width:1264px;margin:0 auto;padding:8px 32px 0;position:relative;z-index:90;font:400 16px/1.5 'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T',system-ui,sans-serif;color:#102545}
+// First stop of the Tab key on every page: jumps over the menu. Out of sight until it has focus.
+const SKIP = '<a class="gh-skip" href="#main">ข้ามไปเนื้อหา</a>';
+const SKIP_CSS = `.gh-skip{position:absolute;left:-9999px;top:8px;z-index:200;padding:10px 18px;border-radius:12px;background:#102545;color:#fff;font:600 16px/1.5 'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T',system-ui,sans-serif;text-decoration:none}.gh-skip:focus{left:16px}#main:focus{outline:0}`;
+// The address stays as it is (tools keep their numbers after the #) · Escape closes the menu unless another box already used the key.
+const KEYS_JS = `function (menu) {
+    var skip = document.querySelector('.gh-skip'), main = document.getElementById('main');
+    if (skip && main) skip.addEventListener('click', function (e) { e.preventDefault(); main.focus({ preventScroll: true }); main.scrollIntoView(); });
+    if (menu) document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open && !e.defaultPrevented) { menu.open = false; menu.querySelector('summary').focus(); } });
+  }`;
+const CSS = `<style>${SKIP_CSS}
+.gh-bar{max-width:1264px;margin:0 auto;padding:8px 32px 0;position:relative;z-index:90;font:400 16px/1.5 'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T',system-ui,sans-serif;color:#102545}
 .gh-in{display:flex;align-items:center;gap:20px;min-height:54px}
 .gh-bar a,.gh-bar summary{display:inline-flex;align-items:center;min-height:44px;color:#29446a;text-decoration:none;font-weight:600}
 .gh-bar .gh-logo,.gh-bar summary{white-space:nowrap;flex:none}
@@ -29,7 +39,7 @@ const CSS = `<style>.gh-bar{max-width:1264px;margin:0 auto;padding:8px 32px 0;po
 
 function bar(href = '', report = false) {
   const links = LINKS.map(([to, label, on]) => `<a href="${to}"${on.test(href) ? ' aria-current="true"' : ''}>${label}</a>`).join('');
-  return `<div class="gh-bar${report ? ' gh-rep' : ''}"><div class="gh-in"><a class="gh-logo" href="/" aria-label="${BRAND} หน้าแรก"><img src="/static/icon.svg" alt="" width="34" height="34"><span>${BRAND}</span></a>` +
+  return SKIP + `\n<div class="gh-bar${report ? ' gh-rep' : ''}"><div class="gh-in"><a class="gh-logo" href="/" aria-label="${BRAND} หน้าแรก"><img src="/static/icon.svg" alt="" width="34" height="34"><span>${BRAND}</span></a>` +
     '<form class="gh-find" role="search" action="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>' +
     '<input type="search" placeholder="ค้นหาทั้งเว็บ" aria-label="ค้นหาหุ้น ธีม กองทุน เครื่องมือ และบทความ" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60"><div class="gh-hits" aria-live="polite" hidden></div></form>' +
     `<nav class="gh-nav" aria-label="เมนูหลัก">${links}</nav><details class="gh-more"><summary>เมนู</summary><nav aria-label="เมนูมือถือ">${links}</nav></details></div></div>`;
@@ -93,6 +103,7 @@ const js = (listUrl, moreUrl) => `(function () {
   var form = document.querySelector('.gh-find'); if (!form) return;
   var q = form.querySelector('input'), box = form.querySelector('.gh-hits'), menu = document.querySelector('.gh-more'), list = null, more = [], wait = {}, old = false;
   ${FIND_JS}
+  (${KEYS_JS})(menu);
   function get(url, done) {
     return wait[url] || (wait[url] = fetch(url).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) { done(d); show(); }).catch(function (e) { wait[url] = null; if (e === 404) { old = true; show(); } }));
   }
@@ -125,7 +136,7 @@ const js = (listUrl, moreUrl) => `(function () {
     load().then(function () { var h = find(2); location.assign(h[0] && (h[0][0] === 0 || h.length === 1) ? h[0][1] : all()); });
   });
   form.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { box.hidden = true; q.focus(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); box.hidden = true; q.focus(); return; }
     if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || box.hidden) return;
     var a = [].slice.call(box.querySelectorAll('a')), i = a.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
     e.preventDefault(); (i < 0 ? q : a[Math.min(i, a.length - 1)]).focus();
@@ -148,4 +159,4 @@ function inject(html, { href, script, report }) {
   const at = m.index + m[0].length;
   return html.slice(0, hi) + CSS + '\n' + script + '\n' + html.slice(hi, at) + '\n' + bar(href, report) + html.slice(at);
 }
-module.exports = { CSS, bar, tidy, hit, rank, findPages, findAll, FIND_JS, assets, inject, LINKS };
+module.exports = { CSS, SKIP, SKIP_CSS, KEYS_JS, bar, tidy, hit, rank, findPages, findAll, FIND_JS, assets, inject, LINKS };
