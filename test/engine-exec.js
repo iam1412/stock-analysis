@@ -23,8 +23,14 @@
 
 const fs = require('fs');
 const path = require('path');
-const { renderEngine } = require('../build.js');
+const { renderEngine, THEME_DEFAULTS } = require('../build.js');
 const RS = require('../tools/report-source.js');   // ใบ v2 + v3 (Plan 2b) — ทางเดียวกับ build: loadReportSource → expandReport
+
+const SA = require('../tools/site-assets.js');
+
+// เว็บจริงใช้โค้ดชุดเดียวใน /static/site/report.js ที่อ่านตัวเลขจาก report-data → ต้องวาดได้เหมือนชุดที่พิมพ์ค่าลงไปทุกใบ
+const shared = (() => { const src = SA.sharedEngine(fs.readFileSync(path.join(__dirname, '../_template/engine.js'), 'utf8'), THEME_DEFAULTS); return (html) => `var _D=${/<script[^>]*id="report-data"[^>]*>([\s\S]*?)<\/script>/.exec(html)[1]};\n` + src; })();
+const drawn = (d) => JSON.stringify(Object.keys(d.els).sort().map((k) => [k, d.els[k].innerHTML, d.els[k].style, d.els[k].attrs]));
 
 const REPORTS_DIR = path.join(__dirname, '..', 'reports');
 
@@ -180,6 +186,7 @@ function main() {
     if (!r.ok) { bad.push({ f, errs: ['engine throw ตอนรัน: ' + (r.error && r.error.message)] }); fail++; continue; }
     const errs = assertRendered(r.doc), ph = runEngine(body, seedFromHtml(html), true);
     errs.push(...(ph.ok ? [...assertRendered(ph.doc), ...assertPhone(ph.doc)] : ['engine throw บนจอแคบ: ' + ph.error.message]));
+    for (const [phone, was] of [[false, r], [true, ph]]) { const now = runEngine(shared(html), seedFromHtml(html), phone); if (!now.ok) errs.push('report.js throw: ' + now.error.message); else if (drawn(now.doc) !== drawn(was.doc)) errs.push(`report.js วาด${phone ? 'บนจอแคบ' : ''}ไม่เหมือน engine ของใบนี้`); }
     if (errs.length) { bad.push({ f, errs }); fail++; }
   }
 

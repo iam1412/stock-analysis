@@ -830,7 +830,7 @@
       kit.plan({ t: tool, n: b.dataset.n, q: query().replace(/^(?=.)/, '?'), r: r }, function () { flash('เก็บแล้ว'); $('plans').hidden = false; window.GM.sync(); });
     };
     if (bad > 1) return location.reload(); // โหลดพลาดสองครั้ง = เว็บอัปเดตแล้วแต่หน้านี้เปิดค้างไว้
-    if (window.GMPlus && window.GM) return open(); b.disabled = true; var s = document.createElement('script'); s.src = b.dataset.src;
+    if (window.GMPlus && window.GM) return open(); b.disabled = true; var s = document.createElement('script'); s.src = window.__GT_KIT__;
     s.onload = function () { b.disabled = false; open(); }; s.onerror = function () { b.disabled = false; s.remove(); if (++bad > 1) b.textContent = 'หน้านี้เก่าแล้ว โหลดหน้าใหม่'; else flash('โหลดไม่ได้ ลองอีกครั้ง'); }; document.head.appendChild(s);
   };
   root.addEventListener('click', function (e) {

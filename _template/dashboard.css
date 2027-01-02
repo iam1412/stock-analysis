@@ -4,7 +4,7 @@
    ป้าย gauge สูง ≤24px — คงการแยกชั้น fairLabelTop:-58px (spec §5.5)
    ══════════════════════════════════════════════════════════════════════ */
 :root{
-  --bg:__RD_TINTBG__; --card:#ffffff; --card-2:__RD_TINTCARD__; --ink:#14161c; --muted:#5f6675;
+  --bg:__RD_TINTBG__; --nav-bg:__RD_TINTBG__eb; --card:#ffffff; --card-2:__RD_TINTCARD__; --ink:#14161c; --muted:#5f6675;
   --line:__RD_LINE__; --line-2:__RD_LINE2__;
   --blue:__RD_ACCENT__; --blue-d:__RD_ACCENTD__; --red:#d92d20; --yellow:#b45309; --orange:#c2410c; --green:#067647;
   --green-soft:#e7f6ee; --red-soft:#fdeceb; --amber-soft:#fdf3e2; --blue-soft:__RD_SOFT__;
@@ -63,7 +63,7 @@ h1{font-family:var(--display);font-size:36px;font-weight:800;letter-spacing:-.5p
 }
 
 /* ── Section nav (markup inject ใน decorateReport — Task 4) ── */
-#secnav{position:sticky;top:0;z-index:80;background:__RD_TINTBG__f2;background:color-mix(in srgb,__RD_TINTBG__ 92%,transparent);backdrop-filter:blur(14px);margin:14px -16px 0;padding:9px 16px;border-bottom:1px solid var(--line)}
+#secnav{position:sticky;top:0;z-index:80;background:var(--nav-bg);backdrop-filter:blur(14px);margin:14px -16px 0;padding:9px 16px;border-bottom:1px solid var(--line)}
 #secnav .sn-in{max-width:1120px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 #secnav .sn-in::-webkit-scrollbar{display:none}
 #secnav a{display:flex;align-items:center;gap:7px;white-space:nowrap;padding:7px 14px;text-decoration:none;font-family:var(--display);font-size:12.5px;font-weight:400;border-radius:99px;color:var(--muted);border:1px solid transparent;transition:all .14s ease}

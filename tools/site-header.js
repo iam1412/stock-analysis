@@ -135,10 +135,10 @@ const js = (listUrl, moreUrl) => `(function () {
 })();
 `;
 const hash = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 8);
-/** rows = [[symbol, name, nicknames]] · pages and more = [[href, label, group, words]] (more = the long tail, loaded later) → files for dist/assets and the script tag for every page */
+/** rows = [[symbol, name, nicknames]] · pages and more = [[href, label, group, words]] (more = the long tail, loaded later) → files for dist and the script tag for every page */
 function assets(rows, pages = [], more = []) {
   const put = (name, x) => { const s = JSON.stringify(x); return [`assets/${name}-${hash(s)}.json`, s]; };
-  const list = put('find', { s: rows, p: pages }), rest = put('findmore', more), code = js('/' + list[0], '/' + rest[0]), file = `assets/head-${hash(code)}.js`;
+  const list = put('find', { s: rows, p: pages }), rest = put('findmore', more), code = js('/' + list[0], '/' + rest[0]), file = 'static/site/head.js';   // ชื่อคงที่: หุ้นใหม่เปลี่ยนไฟล์นี้ ไม่เปลี่ยนทุกหน้า
   return { list: '/' + list[0], more: '/' + rest[0], files: [list, rest, [file, code]], script: `<script src="/${file}" defer></script>` };
 }
 /** Put the bar into a finished page (report pages). Calling it twice changes nothing. */

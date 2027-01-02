@@ -157,7 +157,7 @@ const NOTE = '<p>ข้อมูลเพื่อการศึกษา ไ�
 const tcard = (t) => `<li><a class="${toneOf(t)}" href="${t.href}"><i>${icon(t, 72)}</i><span><b>${t.label}</b>${t.card}</span></a></li>`;
 const FWD = new Set(['goal', 'retire']);
 const articleOf = (t) => TN.render(t.slug, `${t.article}\n${HIST.has(t.slug) ? LIMITS : FWD.has(t.slug) ? FORWARD : ''}`, HIST.has(t.slug) ? '*hist' : FWD.has(t.slug) ? '*forward' : null);
-function toolPage(t, asset, assets, kit) {
+function toolPage(t, asset, assets) {
   const mates = TOOLS.filter((x) => x.group === t.group), others = [...mates.filter((x) => x !== t), ...TOOLS.filter((x) => x.group !== t.group)].slice(0, 6);
   return {
     href: t.href, label: t.label, title: t.title, h1: t.label, desc: t.desc, lead: esc(t.lead), type: 'WebPage', parents: [HUB], style: CSS, ...ART.headIcon('tools', t.slug),
@@ -165,7 +165,7 @@ function toolPage(t, asset, assets, kit) {
     body: `    <nav class="tnav" aria-label="เครื่องมือในกลุ่มเดียวกัน">${mates.map((x) => `<a href="${x.href}"${x === t ? ' aria-current="page"' : ''}>${icon(x, 28)}${x.label}</a>`).join('')}<a href="/tools">ทั้งหมด</a></nav>
     <div class="gt ${toneOf(t)}" id="gt" data-tool="${t.slug}">
       <div class="ttry" role="group" aria-label="ตัวอย่าง"><span>ลองตัวอย่าง</span>${t.try.map(([n, q]) => `<button type="button" data-try="${esc(q)}">${n}</button>`).join('')}</div>
-      <form class="tform" id="tform" autocomplete="off" aria-label="ตั้งค่า">${t.form}<div class="tact"><button type="button" id="save" data-n="${esc(t.label)}" data-src="/${kit}">เก็บแผนนี้</button><button type="button" id="share">คัดลอกลิงก์ผลนี้</button><button type="button" id="reset">เริ่มใหม่</button><a id="plans" href="/all/my#plans" hidden>ดูแผนที่เก็บไว้</a></div></form>
+      <form class="tform" id="tform" autocomplete="off" aria-label="ตั้งค่า">${t.form}<div class="tact"><button type="button" id="save" data-n="${esc(t.label)}">เก็บแผนนี้</button><button type="button" id="share">คัดลอกลิงก์ผลนี้</button><button type="button" id="reset">เริ่มใหม่</button><a id="plans" href="/all/my#plans" hidden>ดูแผนที่เก็บไว้</a></div></form>
       <div class="tout"><div class="thead" id="head" role="status" aria-live="polite"><p>กำลังเตรียมข้อมูล</p></div><noscript><p class="terr">หน้านี้ต้องเปิด JavaScript จึงคำนวณได้</p></noscript>${t.out}</div>
       <button type="button" class="tbarm" id="tgo"><b id="tbarm"><span></span></b><i>ดูผล</i></button>
     </div>

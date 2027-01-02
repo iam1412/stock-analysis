@@ -505,7 +505,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
 {
   const fs = require('fs'), path = require('path');
   const idxPath = path.join(__dirname, '..', 'dist', 'index.html');
-  const indexHtml = fs.existsSync(idxPath) ? fs.readFileSync(idxPath, 'utf8') : '';
+  const SA = require('../tools/site-assets.js'), indexHtml = fs.existsSync(idxPath) ? SA.open(fs.readFileSync(idxPath, 'utf8'), SA.reader(path.dirname(idxPath))) : '';
   const html = indexHtml.split(/<body\b[^>]*>/)[1].split('</main>')[0];
   ok(!html.includes('class="snapshot"') && html.includes('href="/all/today"'), 'หน้าแรกย้ายภาพรวมออกและยังมีทางไปหน้าวันนี้');
   ok(['dca','dividend','retire','tax'].every(slug => html.includes('action="/tools/' + slug + '"')) &&

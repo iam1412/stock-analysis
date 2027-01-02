@@ -73,6 +73,7 @@ const { COPYRIGHT } = SF; // ข้อความท้ายเว็บทุ
 const SITE_ORIGIN = 'https://gaohoon.com'; // ใช้สร้าง absolute URL ให้ og:url / og:image (social scraper ต้องการ URL เต็ม)
 // ที่อยู่เดิมก่อนมีโดเมน ยังเปิดไว้ให้ลิงก์เก่าใช้ได้ — ส่งต่อมาโดเมนหลักด้วยสคริปต์ในหน้า (ไฟล์ static เสิร์ฟก่อนถึง
 // Worker จึง 301 ใน Worker ไม่ได้ถ้าไม่เปิด run_worker_first ซึ่งจะกินโควตาทุกคลิก · _redirects แยกตาม host ไม่ได้)
+const SA = require('./tools/site-assets.js'), SITE = SA.create(); // CSS/JS ร่วมอยู่ใน /static/site/ ไม่ฝังในหน้า
 const OLD_HOST = 'stock-ai.dotent.workers.dev';
 const OLD_HOST_JS = `<script>if(location.hostname==='${OLD_HOST}')location.replace('${SITE_ORIGIN}'+location.pathname+location.search+location.hash)</script>`;
 const ogOf = (r) => (r.og ? SITE_ORIGIN + r.og : OG_IMAGE); // รูปแชร์ของหุ้น (tools/og-image.js) · ไม่มี = รูปกลาง
@@ -159,18 +160,20 @@ const readPartial = (name) => (_partialCache[name] || (_partialCache[name] = fs.
 // แทน token ทุกตัว — ใช้ split/join (ไม่ใช่ .replace) เพื่อ "ไม่" ตีความ $$/$& ในค่าแทนที่ (engine มี $${v})
 const fillTokens = (tmpl, map) => { let s = tmpl; for (const k in map) s = s.split(k).join(map[k]); return s; };
 
-function renderHead(theme) {
+function themeTokens(theme) {
   const t = { ...THEME_DEFAULTS, ...(theme || {}) };
   const dv = deriveTheme(t);
-  const css = fillTokens(readPartial('dashboard.css'), {
+  return {
     __RD_ACCENT__: t.accent, __RD_ACCENTD__: t.accentDark, __RD_DARKGRAD__: t.darkGrad,
     __RD_GLOW__: t.glow, __RD_SUBCOL__: t.subColor, __RD_HMUTED__: t.headerMuted,
     __RD_CHGBG__: t.chgBg, __RD_CHGFG__: t.chgColor, __RD_BADGE__: t.badge,
     __RD_VTEXT__: t.verdictText, __RD_VCELLK__: t.vcellLabel,
     __RD_TINTBG__: dv.tintBg, __RD_TINTCARD__: dv.tintCard, __RD_LINE__: dv.line,
     __RD_LINE2__: dv.line2, __RD_SOFT__: dv.soft, __RD_SHADOW__: dv.shadow, __RD_SHADOWLG__: dv.shadowLg,
-  });
-  return FONT_LINKS + '\n<style>\n' + css + '</style>';
+  };
+}
+function renderHead(theme) {
+  return FONT_LINKS + '\n<style>\n' + fillTokens(readPartial('dashboard.css'), themeTokens(theme)) + '</style>';
 }
 function renderEngine(data) {
   const c = data.chart, g = data.gauge, t = { ...THEME_DEFAULTS, ...(data.theme || {}) };
@@ -585,6 +588,8 @@ function renderTagRow(html, { symbol, market, tagData, vocab }) {
   return html.replace(TAG_RUN_RE, () => row);
 }
 
+const saveInfo = (r) => ({ name: shortName(r), mk: r.metrics && r.metrics.market === 'TH' ? 'TH' : 'US', px: r.quote && r.quote.price > 0 ? r.quote.price : null, date: r.priceDate || null });
+const priceText = (r) => (r.quote && r.quote.price > 0 ? SP.money(r.quote.price, r.quote.currency) : '');
 // ตกแต่งไฟล์รายงานก่อนเขียนลง dist: share meta + เครดิตโมเดล + footer ติดต่อ + ตัวนับยอดวิว + ปุ่ม Like/Dislike
 function decorateReport(html, r) {
   const model = r.aiModel || AI_MODEL;
@@ -599,7 +604,7 @@ function decorateReport(html, r) {
   h = injectFooterCopyright(h);                 // ต้องหลัง injectContactFooter (legacy เพิ่งได้ <footer> จากตัวนั้น)
   if (!hs.done) h = injectVoteStyle(h);         // สไตล์ปุ่มโหวตแบบเก่า ใช้เฉพาะ legacy (กันชนกับ .hstats)
   h = injectViewVoteScript(h, r.symbol);
-  if (hs.done) h = h.replace(/<\/body>(?![\s\S]*<\/body>)/, () => DP.saveScript(r.symbol, { name: shortName(r), mk: r.metrics && r.metrics.market === 'TH' ? 'TH' : 'US', px: r.quote && r.quote.price > 0 ? r.quote.price : null, date: r.priceDate || null }) + '</body>'); // ปุ่มเก็บเข้าหุ้นของฉัน
+  if (hs.done) h = h.replace(/<\/body>(?![\s\S]*<\/body>)/, () => DP.saveScript(r.symbol, saveInfo(r)) + '</body>'); // ปุ่มเก็บเข้าหุ้นของฉัน
   h = h.replace(/<input id="pxIn"(?![^>]*aria-label)/, '<input id="pxIn" aria-label="ราคาหุ้นที่ต้องการคำนวณ"'); // ช่องกรอกต้องมีชื่อให้โปรแกรมอ่านหน้าจอ
   return wrapMain(h);
 }
@@ -775,9 +780,8 @@ const TA_ASSET = `assets/ta-${taHash}.js`;
 for (const d of ['assets', `og/${OGI.GEN}`, 'data']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'assets', `ta-${taHash}.js`), taSrc);
 // หน้าเครื่องมือ /tools/* ใช้ bundle ของตัวเอง ไม่แตะไฟล์กราฟของรายงาน
-const toolSrc = ['engine.js', 'ui.js'].map((f) => fs.readFileSync(path.join(ROOT, '_template', 'tools', f), 'utf8')).join('\n;\n');
-const TOOL_ASSET = `assets/tools-${crypto.createHash('sha256').update(toolSrc).digest('hex').slice(0, 8)}.js`;
-fs.writeFileSync(path.join(OUT, TOOL_ASSET), toolSrc);
+const toolSrc = `window.__GT_KIT__="/${DP.KIT_FILE}";\n` + ['engine.js', 'ui.js'].map((f) => fs.readFileSync(path.join(ROOT, '_template', 'tools', f), 'utf8')).join('\n;\n');
+const TOOL_ASSET = SITE.put('tools.js', toolSrc).slice(1);
 log('assets:', TA_ASSET, TOOL_ASSET);
 
 // ---- 3) อ่านรายงานจาก reports/ → flatten ลง dist/ ----
@@ -918,7 +922,17 @@ const FIND_PAGES = [...new Map([
 const FUND_NAME = new Map(readJson('funds.json', []).map((f) => ['/funds/' + f.s, String(f.n || '').replace(/^กองทุนเปิด\s*/, '')]));
 const FIND_MORE = [...FUND_PAGES.funds.map((f) => [f.href, f.label, 'กองทุน', FUND_NAME.get(f.href) || '']), ...KNOW.terms.map((t) => [t.href, t.th, 'คำศัพท์', t.en || ''])];
 const HEAD_ASSETS = SH.assets(reports.map((r) => [r.symbol, shortName(r).replace(r.symbol + ' — ', ''), ...(WORDS.stocks[r.symbol] ? [WORDS.stocks[r.symbol].join('|')] : [])]).sort((a, b) => (a[0] < b[0] ? -1 : 1)), FIND_PAGES, FIND_MORE), HEAD_JS = HEAD_ASSETS.script;
-for (const [f, body] of HEAD_ASSETS.files) fs.writeFileSync(path.join(OUT, f), body);
+for (const [f, body] of HEAD_ASSETS.files) (f.startsWith(SA.DIR) ? SITE.put(f.slice(SA.DIR.length), body) : fs.writeFileSync(path.join(OUT, f), body));
+// สคริปต์ของรายงานที่มีค่าของหุ้นอยู่ข้างใน: ในหน้าเหลือแต่ค่า (#page-data) ตัวโค้ดสร้างครั้งเดียวจากตัวสร้างเดิมโดยแทนค่าด้วย _R.*
+const ENGINE_HEAD = '<script>\n' + readPartial('engine.js').slice(0, 80), DASH = SA.splitTheme(readPartial('dashboard.css'), /__RD_\w+__/);
+const stockJs = (s, info, price) => [injectViewVoteScript('', s), DP.saveScript(s, info), PVOTE.script(s, price)].map((x) => x.trim());
+const innerJs = (x) => x.replace(/^<script>|<\/script>$/g, '').replace(/"@@(\w)@@"/g, '_R.$1');
+function shareAssets(html, r) {
+  const at = html.indexOf(ENGINE_HEAD), info = saveInfo(r), price = priceText(r);
+  if (at < 0) throw new Error(r.file + ': ไม่ใช่รายงานแบบ template');
+  const engine = html.slice(at, html.indexOf('</script>', at) + 9), ta = /<script>window\.__TA_CFG__=(\{.*\})<\/script>/.exec(html), theme = parseJsonScript(html, 'report-data').theme, tokens = themeTokens(theme);
+  return SITE.report(html, { theme: fillTokens(DASH.own, tokens), themed: '\n' + fillTokens(readPartial('dashboard.css'), tokens), rest: DASH.rest, scripts: [engine, ta[0], ...stockJs(r.symbol, info, price).filter((x) => html.includes(x))], data: { s: r.symbol, t: JSON.parse(ta[1]), i: info, p: price } });
+}
 const EARN = require('./tools/update-earnings-dates.js').load();   // วันประกาศงบในกล่องสรุปของรายงาน
 for (const r of reports) {
   const p = path.join(OUT, r.file);
@@ -928,8 +942,8 @@ for (const r of reports) {
   const cat = tagLib.categoryOf(TAG_DATA.tags[r.symbol], TAG_VOCAB);
   // zonesOf อ่านป้ายเดิมของ template ⇒ ใช้ src ก่อน enhance เปลี่ยนป้ายเป็นไทย
   const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money, more: { risks: risksOf(src), riskHref: riskHref(src), ranks: ranksOf(r), results: RVW.resultsDate(r.symbol, r.analysisDate, EARN, nowISO.slice(0, 10)) } });
-  const q = r.quote || {}, hv = PVOTE.inject(h, r.symbol, q.price > 0 ? SP.money(q.price, q.currency) : '');
-  fs.writeFileSync(p, SH.inject(SF.swap(injectTrail(hv, r, all), FOOT_LINKS), { href: '', script: HEAD_JS, report: true }));
+  const hv = PVOTE.inject(h, r.symbol, priceText(r));
+  fs.writeFileSync(p, shareAssets(SH.inject(SF.swap(injectTrail(hv, r, all), FOOT_LINKS), { href: '', script: HEAD_JS, report: true }), r));
 }
 
 // ---- 4.5) sitemap.xml + robots.txt (ส่ง Google Search Console — auto จากรายการหุ้น) ----
@@ -1796,7 +1810,7 @@ ${reports.length ? cards : emptyState}
 `;
 
 // คอมเมนต์มีไว้ให้คนแก้โค้ด ไม่ต้องส่งให้ผู้อ่าน (ตัดเฉพาะบรรทัดคอมเมนต์ล้วนของ JS และ /* */ ของ CSS)
-fs.writeFileSync(path.join(OUT, 'index.html'), indexHtml.replace(/<script>[\s\S]*?<\/script>/g, (m) => m.replace(/^[ \t]*\/\/.*\n/gm, '')).replace(/<style>[\s\S]*?<\/style>/g, (m) => m.replace(/\/\*[\s\S]*?\*\//g, '')), 'utf8');
+fs.writeFileSync(path.join(OUT, 'index.html'), SITE.page(indexHtml.replace(/<script>[\s\S]*?<\/script>/g, (m) => m.replace(/^[ \t]*\/\/.*\n/gm, '')).replace(/<style>[\s\S]*?<\/style>/g, (m) => m.replace(/\/\*[\s\S]*?\*\//g, '')), 'index.html'), 'utf8');
 
 // ---- 7) หน้า /tag/<slug> — ทางเข้าจาก Google + หน้ารวมหุ้นในธีมเดียวกัน ----
 // ★ ต้องอยู่ dist/tag/ ไม่ใช่รากของ dist — check-site มองไฟล์ .html ในรากว่าเป็น "รายงาน"
@@ -1830,7 +1844,7 @@ if (tagPageSlugs.length) {
     const members = syms.map((x) => bySymbol.get(x)), pageTitle = SP.tagTitle(ent.label, syms.length), metaDesc = SP.tagDesc(desc, members);
     const trail = [{ label: 'หน้าแรก', href: '/' }, { label: 'ธีมหุ้นทั้งหมด', href: TAGS_HREF }, ...(groupOfTag(slug) ? [groupOfTag(slug)].map(({ label, href }) => ({ label, href })) : []), { label: ent.label, href: '/tag/' + slug }];
     const related = relatedOf(slug);
-    fs.writeFileSync(path.join(OUT, 'tag', slug + '.html'), `<!DOCTYPE html>
+    fs.writeFileSync(path.join(OUT, 'tag', slug + '.html'), SITE.page(`<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -1856,7 +1870,7 @@ ${HEAD_JS}
       <p class="lead">${esc(desc)} · <b>${syms.length}</b>&nbsp;รายงาน</p>
     </header>
     ${SP.tagSummaryHtml(members)}
-    ${Focus.section(members, ctx.today, esc)}
+    ${Focus.section(members, pricedAt(members), esc)}
     <div class="grid">
 ${cardsHtml}
     </div>
@@ -1872,7 +1886,7 @@ ${cardsHtml}
   </script>
 </body>
 </html>
-`);
+`, `tag/${slug}.html`, true));
   }
   log('tag pages:', tagPageSlugs.length + ' หน้า → dist/tag/');
 }
@@ -1880,10 +1894,11 @@ ${cardsHtml}
 // ---- 8) หน้ารวม: /all/<ตลาด> · /all/tags · /rank/* · /info/* — ไม่มีการ์ด อ่านได้ครบโดยไม่ใช้ JS (JS มีไว้ค้นและเรียงเท่านั้น) ----
 // ข้อความและโครงอยู่ใน tools/site-pages.js
 const SHELL = { origin: SITE_ORIGIN, head: [OLD_HOST_JS, FONT_LINKS, INDEX_STYLE, SH.CSS, HEAD_JS].join('\n'), bar: SH.bar, footer: footerOf, ogImage: shareImg };
+const cssOf = (s) => [...s.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]), SHARED_CSS = [...cssOf(SHELL.head), SP.PAGE_CSS];
 const writePage = (p) => {
   const abs = path.join(OUT, ...p.href.slice(1).split('/')) + '.html';
   fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, SP.pageHtml({ ...p, trail: [{ label: 'หน้าแรก', href: '/' }, ...(p.parents || []), { label: p.label, href: p.href }], body: p.body }, SHELL));
+  fs.writeFileSync(abs, SITE.page(SP.pageHtml({ ...p, trail: [{ label: 'หน้าแรก', href: '/' }, ...(p.parents || []), { label: p.label, href: p.href }], body: p.body }, SHELL), p.href.slice(1) + '.html', SHARED_CSS));
 };
 // หมวดใหญ่ก่อน · ในหมวดเรียงตามชื่อย่อ
 const byCategory = (rs) => { const m = new Map(); for (const r of rs) { const c = categoryOfSym(r.symbol), k = c ? c.label : 'ธุรกิจอื่น'; m.set(k, [...(m.get(k) || []), r]); } return [...m].sort((a, b) => b[1].length - a[1].length); };
@@ -1958,9 +1973,16 @@ fs.writeFileSync(path.join(OUT, 'data', 'tools.json'), JSON.stringify(TP.stockDa
 fs.writeFileSync(path.join(OUT, 'data', 'funds.json'), JSON.stringify(FP.toolData(readJson('funds.json', []), readJson('funds-nav.json', {})))); // ช่องค้นหากองทุนของ /tools/stockfund และ /tools/fundcompare
 fs.writeFileSync(path.join(OUT, 'data', 'loan-rates.json'), JSON.stringify(TP.RATES)); // หน้าเงินกู้โหลดไฟล์นี้ทุกครั้งที่เปิด
 fs.writeFileSync(path.join(OUT, 'data', 'status.json'), JSON.stringify(require('./tools/data-status.js').status()) + '\n'); // วันที่ล่าสุดของข้อมูลแต่ละชุด ให้ tools/check-live.js ตรวจหลัง push
-for (const p of [TP.hubPage(), ...TP.TOOLS.map((t) => TP.toolPage(t, TOOL_ASSET, HIST_ASSETS, DP.KIT_FILE))]) writePage(p);
+for (const p of [TP.hubPage(), ...TP.TOOLS.map((t) => TP.toolPage(t, TOOL_ASSET, HIST_ASSETS))]) writePage(p);
 log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${GROUP_PAGES.length} หน้า`);
 
+{
+  const [views, save, pv] = stockJs('@@s@@', '@@i@@', '@@p@@').map(innerJs);
+  const files = SITE.finish([SA.sharedEngine(readPartial('engine.js'), THEME_DEFAULTS), 'window.__TA_CFG__=_R.t;', views, save, `if(document.getElementById("pv"))${pv}`]);
+  fs.mkdirSync(path.join(OUT, SA.DIR), { recursive: true });
+  for (const [f, body] of files) fs.writeFileSync(path.join(OUT, f), body);
+  log('static/site:', files.length + ' ไฟล์');
+}
 if (process.env.SHARE_SPECS) fs.writeFileSync(process.env.SHARE_SPECS, JSON.stringify(SHARE.used));
 if (SHARE.missing.length) log(`⚠ ${SHARE.missing.length} หน้ายังไม่มีรูปแชร์ของตัวเอง (${SHARE.missing.slice(0, 5).join(' ')}) — รัน npm run share-cards แล้ว commit static/share/`);
 log(`✅ สร้าง dist/ เสร็จ — ${reports.length} รายงาน + index.html + reports.json`);
