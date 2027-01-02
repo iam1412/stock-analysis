@@ -130,7 +130,7 @@ eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่า�
   { const z = P.pages([{ ...f, cls: [{ ...c, fee: { total: [0, 2], mgmt: [1.6, 1.6] } }] }], {}, new Set()); ok(!/รวมทุกอย่าง ต่อปี<\/th><td class="num">0\.00%/.test(z.funds[0].body) && z.hubs[0].data[1][0][5][1] === null, 'ค่าใช้จ่ายรวม 0 = ยังไม่สรุป ไม่ใช่ถูกที่สุด'); }
 
   // ── หน้าเว็บจากข้อมูลจริงในคลัง ──
-  const TP_TRY = ['SCBRMS50', 'SCBRMS-P500', 'K-GDRMF', 'KFS100RMF'], CMP = require('../tools/tool-pages.js').TOOLS.find((t) => t.slug === 'fundcompare'), CMP_IDS = [...CMP.try.flatMap(([, q]) => q.replace('f=', '').split(',')), ...CMP.form.match(/data-k="f" value="([^"]+)"/)[1].split(',')].filter(Boolean);
+  const TP_TRY = ['SCBRMS50', 'SCBRMS-P500', 'K-GDRMF', 'KFS100RMF'], CMP = require('../tools/tool-pages.js').TOOLS.find((t) => t.slug === 'fundcompare'), CMP_IDS = [...CMP.try.flatMap(([, q]) => (new URLSearchParams(q).get('f') || '').split(',')), ...CMP.form.match(/data-k="f" value="([^"]+)"/)[1].split(',')].filter(Boolean);
   const real = require('../funds.json'), rn = require('../funds-nav.json'), R = P.pages(real, rn, new Set(['PTT'])), all = [...R.hubs, ...R.funds];
   eq(F.guard(real, null, rn), [], 'funds.json ผ่านเกณฑ์เดียวกับตอนดึง');
   for (const p of all) {

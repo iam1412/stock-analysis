@@ -264,7 +264,7 @@ function own(x){var a=HS[x[0]];if(!a)return'';var q=0,c=0,ok=1;a.forEach(functio
 return'<p class="mown">ถือ '+q.toLocaleString('en-US',{maximumFractionDigits:6})+' หุ้น'+(x[3]!=null?' มูลค่า '+mn(q*x[3],x[2]):'')+(g==null?'':' <span class="'+cl(g)+'">'+(Math.abs(g)<.05?'เท่าทุน':(g>0?'กำไร ':'ขาดทุน ')+sg(g,1))+'</span> จากทุน '+mn(c/q,x[2]))+'</p>'}
 function pick(x){if(!fl)return true;if(fl==='$')return!!HS[x[0]];if(fl==='!')return hit(x).length>0;var e=X(x[0]);return!!(e&&(e.l||[]).indexOf(fl.slice(1))>=0)}
 // แผนที่เก็บจากเครื่องมือการเงิน
-var TL=${JSON.stringify(Object.fromEntries(require('./tool-pages.js').TOOLS.map((t) => [t.slug, [t.label, ART.icon('tools', t.slug, 44)]])))};
+var TL=${JSON.stringify(((T) => Object.fromEntries([...T.TOOLS.map((t) => [t.slug, t]), ...Object.entries(T.MOVED).map(([a, b]) => [a, T.TOOLS.find((t) => t.slug === b)])].map(([k, t]) => [k, [t.label, ART.icon('tools', t.slug, 44)]])))(require('./tool-pages.js')))};
 // ไม่มีข้อมูลในเครื่อง = ไม่ให้โหลดไฟล์เปล่า
 var NOBK='ยังไม่มีข้อมูลให้สำรอง เก็บหุ้น ใส่พอร์ต หรือเก็บแผนก่อน';
 function bkn(){var f=JSON.parse(P.backup()),n=function(m){return Object.keys(f[m]||{}).length};return{s:f.s.length,h:n('h'),w:n('w'),l:n('l'),all:f.s.length+n('i')+n('p')+n('h')+n('t')+n('w')+n('l')}}

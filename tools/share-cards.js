@@ -18,8 +18,8 @@ const ART = path.join(__dirname, 'share-art'), WHOLE = { '/tools/jepq': 'tools-j
 const SCENES = {
   home: ['#b2f4e6', '/'],
   'tools-past': ['#ffd0ad', '/tools/dca /tools/compare /tools/portfolio'],
-  'tools-plan': ['#ffe0a2', '/tools /tools/goal /tools/retire /tools/dividend /tools/inflation /tools/fee /tools/pvd'],
-  'tools-stock': ['#bcefff', '/tools/expect /tools/position /tools/trade'],
+  'tools-plan': ['#ffe0a2', '/tools /tools/goal /tools/retire /tools/dividend /tools/pvd'],
+  'tools-stock': ['#bcefff', '/tools/expect /tools/position'],
   'tools-home': ['#ffdab8', '/tools/home /tools/refinance /tools/car /tools/afford /tools/debt /tools/rentbuy /tools/prepay /tools/ev /tools/transfer'],
   'tools-salary': ['#ffdf99', '/tools/budget /tools/emergency /tools/networth /tools/cover /tools/deposit /tools/bond /tools/tax /tools/severance'],
   stockfund: ['#ffe3cb', '/tools/stockfund'],
