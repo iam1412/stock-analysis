@@ -73,7 +73,7 @@ const { COPYRIGHT } = SF; // ข้อความท้ายเว็บทุ
 const SITE_ORIGIN = 'https://gaohoon.com'; // ใช้สร้าง absolute URL ให้ og:url / og:image (social scraper ต้องการ URL เต็ม)
 // ที่อยู่เดิมก่อนมีโดเมน ยังเปิดไว้ให้ลิงก์เก่าใช้ได้ — ส่งต่อมาโดเมนหลักด้วยสคริปต์ในหน้า (ไฟล์ static เสิร์ฟก่อนถึง
 // Worker จึง 301 ใน Worker ไม่ได้ถ้าไม่เปิด run_worker_first ซึ่งจะกินโควตาทุกคลิก · _redirects แยกตาม host ไม่ได้)
-const SA = require('./tools/site-assets.js'), SITE = SA.create(); // CSS/JS ร่วมอยู่ใน /static/site/ ไม่ฝังในหน้า
+const APP = require('./tools/site-app.js'), SA = require('./tools/site-assets.js'), SITE = SA.create(); // CSS/JS ร่วมอยู่ใน /static/site/ ไม่ฝังในหน้า
 const OLD_HOST = 'stock-ai.dotent.workers.dev';
 const OLD_HOST_JS = `<script>if(location.hostname==='${OLD_HOST}')location.replace('${SITE_ORIGIN}'+location.pathname+location.search+location.hash)</script>`;
 const ogOf = (r) => (r.og ? SITE_ORIGIN + r.og : OG_IMAGE); // รูปแชร์ของหุ้น (tools/og-image.js) · ไม่มี = รูปกลาง
@@ -849,7 +849,7 @@ fs.writeFileSync(
   path.join(OUT, 'reports.json'),
   JSON.stringify(reports.map(({ symbol, file, name, title, desc, updated, metrics, tags }) => ({ symbol, file, name, title, desc, updated, url: '/' + encodeURIComponent(symbol), metrics, tags })), null, 2) + '\n'
 );
-for (const [f, body] of [[DP.PLUS_FILE, DP.PLUS], [DP.PORT_FILE, DP.PORT_LIB], [DP.PASS_FILE, DP.PASS_LIB], [DP.KIT_FILE, DP.KIT], ['sw.js', DP.SW], ['manifest.webmanifest', DP.MANIFEST]]) fs.writeFileSync(path.join(OUT, f), body);
+for (const [f, body] of [[DP.PLUS_FILE, DP.PLUS], [DP.PORT_FILE, DP.PORT_LIB], [DP.PASS_FILE, DP.PASS_LIB], [DP.KIT_FILE, DP.KIT], ['sw.js', DP.SW], ['manifest.webmanifest', APP.MANIFEST]]) fs.writeFileSync(path.join(OUT, f), body);
 // ฉบับย่อให้ Worker ตรวจชื่อหุ้น {SYM: ตลาด} — reports.json 1.2 MB ทำให้ isolate ใหม่ใช้ CPU เกิน 10 ms ของแพ็กเกจฟรี
 fs.writeFileSync(path.join(OUT, 'symbols.json'), JSON.stringify(Object.fromEntries(reports.map((r) => [r.symbol.toUpperCase(), (r.metrics && r.metrics.market) || 'US']))) + '\n');
 
@@ -1969,7 +1969,11 @@ log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${G
   const [views, save, pv] = stockJs('@@s@@', '@@i@@', '@@p@@').map(innerJs);
   const files = SITE.finish([SA.sharedEngine(readPartial('engine.js'), THEME_DEFAULTS), 'window.__TA_CFG__=_R.t;', views, save, `if(document.getElementById("pv"))${pv}`]);
   for (const d of [SA.DIR, SA.CSS_DIR]) fs.mkdirSync(path.join(OUT, d), { recursive: true });
-  for (const [f, body] of files) fs.writeFileSync(path.join(OUT, f), body);
+  const homeJs = SA.DIR + 'home.js', bodyOf = (f, b) => (f === homeJs ? b + APP.APP : b);
+  for (const [f, body] of files) fs.writeFileSync(path.join(OUT, f), bodyOf(f, body));
+  // ท้ายสุด: เลขรุ่นของหน้าแรกนับรวมไฟล์ที่ /sw.js เก็บคู่กัน
+  const home = path.join(OUT, 'index.html');
+  fs.writeFileSync(home, APP.stamp(fs.readFileSync(home, 'utf8'), [homeJs, CARDS_URL].map((f) => fs.readFileSync(path.join(OUT, f), 'utf8'))));
   const hf = path.join(OUT, '_headers'), ht = fs.readFileSync(hf, 'utf8');
   if (!ht.includes('{{inline-script-hashes}}')) throw new Error('_headers: ไม่มีที่ใส่ sha256 ของสคริปต์ในหน้า');
   fs.writeFileSync(hf, ht.replace('{{inline-script-hashes}}', () => SITE.hashes().join(' ')));

@@ -8,7 +8,7 @@
  * ★ ห้ามใส่ราคา จำนวนหุ้น หรือตัวเลขที่ขยับ เพราะ LINE และ Facebook เก็บรูปไว้นาน
  */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const DESIGN = 2;            // เปลี่ยนหน้าตารูป (make-share-cards.js) = เพิ่มเลขนี้ ทุกรูปจะได้ชื่อใหม่
+const DESIGN = 3;            // เปลี่ยนหน้าตารูป (make-share-cards.js) = เพิ่มเลขนี้ ทุกรูปจะได้ชื่อใหม่
 const W = 800, H = 420;      // 1.91:1 ตามที่ Facebook/LINE/X ใช้ · เล็กกว่า 1200×630 แต่ยังได้การ์ดใหญ่ (ขั้นต่ำ 600×315)
 const DIR = path.join(__dirname, '..', 'static', 'share');
 

@@ -7,7 +7,7 @@
  * ฉากและตัวอักษรอยู่ใน og-atlas.bin (สร้างด้วย tools/make-og-atlas.js) · เขียนใหม่เฉพาะช่องที่มีตัวหนังสือ แถวอื่นใช้ไบต์เดิม
  */
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), J = require('./jpeg-lite.js');
-const W = 800, H = 420, COLS = W / 16, ROWS = Math.ceil(H / 16), GEN = 1;   // GEN = รุ่นของแบบ อยู่ในที่อยู่รูป: เปลี่ยนแบบ = เพิ่มเลข แอปแชตจะไม่ค้างรูปเก่า
+const W = 800, H = 420, COLS = W / 16, ROWS = Math.ceil(H / 16), GEN = 2;   // GEN = รุ่นของแบบ อยู่ในที่อยู่รูป: เปลี่ยนแบบ = เพิ่มเลข แอปแชตจะไม่ค้างรูปเก่า
 const FILE = path.join(__dirname, 'og-atlas.bin');
 
 /** ไฟล์ = [ความยาว JSON 4 ไบต์][JSON][ก้อนข้อมูล brotli ต่อกัน] · meta: { q, scene: {k: [เริ่ม, ยาว, สี]}, text: {k: [เริ่ม, ยาว, กว้าง, สูง, ระยะเลื่อน, เส้นฐาน]} } */
