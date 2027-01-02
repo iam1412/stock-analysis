@@ -99,7 +99,7 @@ function checkSecurityStructure(html, name, isReport) {
   // รายงานทุกฉบับและหน้าวิธีคิด: ลิงก์แจ้งข้อผิดพลาดหนึ่งที่ มีชื่อหุ้นในหัวเรื่อง · รายงานมีลิงก์วิธีคิดในบรรทัดเดียวกัน (G2)
   if (isReport || name.endsWith('info/method.html')) {
     const mail = require('../tools/site-footer.js').errorMail(isReport ? path.basename(name, '.html') : 'วิธีประเมินมูลค่า');
-    if (html.split(`href="${mail}">รายงานข้อผิดพลาด</a>`).length !== 2 || (isReport && !html.includes('<p class="trust"><a href="/info/method">'))) errors.push('ไม่มีลิงก์รายงานข้อผิดพลาด หรือหัวเรื่องไม่ตรงหน้า');
+    if (html.split(`href="${mail}">รายงานข้อผิดพลาด</a>`).length !== 2 || (isReport && !/<p class="trust"><a rel="nofollow" href="\/all\/compare\?s=[^"]+">เทียบกับหุ้นอื่น<\/a> · <a href="\/info\/method">/.test(html))) errors.push('ไม่มีลิงก์รายงานข้อผิดพลาด หรือหัวเรื่องไม่ตรงหน้า');
   }
 
   // script parse + referenced ids
@@ -168,7 +168,7 @@ function checkRender(html, name) {
   const px = hp ? hp.price : null;
 
   // ตัวเลขที่ report.js ใช้วาด = บล็อก report-data ในหน้า (โค้ดวาดอยู่ใน /static/site/report.js ชุดเดียวทุกหุ้น)
-  const dm = html.match(/<script[^>]*id="report-data"[^>]*>([\s\S]*?)<\/script>/);
+  const dm = html.match(require('../tools/report-meta.js').REPORT_DATA_RE);
   if (!dm) return { errors: ['ไม่มีบล็อก report-data (กราฟและเครื่องคิดเลขจะไม่ทำงาน)'], warnings };
   const D = JSON.parse(dm[1]), C = D.chart, vals = C.data.map((d) => d[1]);
   if (vals.length) {

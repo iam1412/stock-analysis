@@ -29,7 +29,8 @@ const RS = require('../tools/report-source.js');   // ใบ v2 + v3 (Plan 2b) �
 const SA = require('../tools/site-assets.js');
 
 // เว็บจริงใช้โค้ดชุดเดียวใน /static/site/report.js ที่อ่านตัวเลขจาก report-data → ต้องวาดได้เหมือนชุดที่พิมพ์ค่าลงไปทุกใบ
-const shared = (() => { const src = SA.sharedEngine(fs.readFileSync(path.join(__dirname, '../_template/engine.js'), 'utf8'), THEME_DEFAULTS); return (html) => `var _D=${/<script[^>]*id="report-data"[^>]*>([\s\S]*?)<\/script>/.exec(html)[1]};\n` + src; })();
+const { REPORT_DATA_RE } = require('../tools/report-meta.js');
+const shared = (() => { const src = SA.sharedEngine(fs.readFileSync(path.join(__dirname, '../_template/engine.js'), 'utf8'), THEME_DEFAULTS); return (html) => `var _D=${html.match(REPORT_DATA_RE)[1]};\n` + src; })();
 const drawn = (d) => JSON.stringify(Object.keys(d.els).sort().map((k) => [k, d.els[k].innerHTML, d.els[k].style, d.els[k].attrs]));
 
 const REPORTS_DIR = path.join(__dirname, '..', 'reports');
