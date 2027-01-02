@@ -221,7 +221,7 @@ const CSS = `
   .gt{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:20px;margin-top:22px;align-items:start}
   .tform,.tcard,.gt .thead{background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
   .tform{padding:20px;display:grid;gap:16px;font-size:14px;line-height:1.45}
-  .tform>*{min-width:0}.tgrp{display:grid;gap:16px}.tgrp>*{min-width:0}
+  .tform>*{min-width:0}.tgrp{display:grid;gap:16px}.tgrp>*{min-width:0}#r-tax ul{margin:4px 0 14px;padding-left:20px}#r-tax li{margin:4px 0}
   .tout{display:grid;gap:16px;min-width:0}
   .tg{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
   .tg[hidden],.gt [hidden]{display:none}
