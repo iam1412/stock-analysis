@@ -1023,6 +1023,13 @@ console.log('\n' + '─'.repeat(50));
   const groups = F.collections(new Set(F.groups.flatMap(g=>g.keys)),()=>['T'],()=>base);
   ok(groups.length>=7 && groups.every(g=>g.rows.length===1) && new Set(groups.map(g=>g.id)).size===groups.length,'theme picks: unique anchors and unique members');
 }
+{ // ป้าย "ปัจจุบัน/เหมาะสม" อยู่เหนือแถบราคา: แถบห้ามตัดป้าย และป้ายเลื่อนตามตำแหน่งให้ไม่ล้นการ์ด
+  const fs = require('fs'), path = require('path');
+  const css = fs.readFileSync(path.join(__dirname, '../_template/dashboard.css'), 'utf8'), eng = fs.readFileSync(path.join(__dirname, '../_template/engine.js'), 'utf8');
+  const bar = (css.match(/\n\.gbar\{[^}]*\}/) || [''])[0], pad = +(css.match(/\n\.gauge\{[^}]*padding-top:(\d+)px/) || [])[1];
+  ok(bar && !/overflow/.test(bar) && pad >= 56, 'แถบราคา: ไม่ตัดป้ายและเว้นที่เหนือแถบไว้สองแถว');
+  ok(/\["mCur","mFair"\][^\n]*translateX\(-/.test(eng), 'แถบราคา: ป้ายเลื่อนตามตำแหน่งบนแถบ');
+}
 // ★ สรุปผลต้องอยู่ท้ายสุดของไฟล์: ข้อทดสอบที่อยู่หลังบรรทัดนี้จะไม่มีผลกับผลรวม
 console.log(`build-test: ${n - fails}/${n} ผ่าน`);
 if (fails) { console.log('\n❌ build.js มีพฤติกรรมผิด — แก้ build.js ก่อน push\n'); process.exit(1); }

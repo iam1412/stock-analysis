@@ -45,6 +45,8 @@
   const gpos=v=>Math.max(2,Math.min(98,(v-gmin)/(gmax-gmin)*100));
   document.getElementById("mCur").style.left=gpos(__RD_CUR__)+"%";
   document.getElementById("mFair").style.left=gpos(__RD_FAIR__)+"%";
+  // เลื่อนป้ายตามตำแหน่งบนแถบ (ซ้ายสุดชิดซ้าย ขวาสุดชิดขวา) ป้ายจึงไม่ล้นการ์ดบนจอแคบ
+  for(const id of ["mCur","mFair"]){const l=document.querySelector("#"+id+" .lab"),m=document.getElementById(id);if(l)l.style.transform="translateX(-"+m.style.left+")";}
   // nudge fair label up to avoid overlap — ป้ายนี้เป็นแค่การตกแต่ง: ไม่มี .lab (skeleton เปลี่ยน/ลบ span)
   // ต้องข้ามเฉพาะการเลื่อนป้าย ห้ามโยนทั้ง IIFE ทิ้ง ไม่งั้นเครื่องคิดเลข MOS ที่อยู่ถัดไปดับยกแผง (กราฟยังขึ้น = ดูเหมือนปกติ)
   const fairLab=document.querySelector("#mFair .lab");
