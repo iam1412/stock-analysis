@@ -17,7 +17,16 @@ export function histTicker(id, market) {
 export const histUrl = (ticker, nowSec) =>
   `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?period1=0&period2=${nowSec}&interval=1wk&events=div%2Csplit`;
 
-// คืน { cur, w0, c:[ราคาปิดรายสัปดาห์ติดกันไม่มีช่องว่าง], d:[[สัปดาห์, ปันผลต่อหุ้น]] } — ราคาและปันผลปรับแตกพาร์แล้วทั้งคู่
+// แตกพาร์/รวมหุ้นที่ยืนยันแล้ว → [[วันที่ในตลาดนั้น, หุ้นใหม่, หุ้นเดิม]] เรียงเก่าไปใหม่
+// Yahoo ใส่ตัวปรับราคาของการแยกบริษัท (spin-off) มาในช่องเดียวกัน เช่น GE 1281:1000 ซึ่งจำนวนหุ้นไม่เปลี่ยน ⇒ อัตราที่เป็นเลขหลักร้อยทั้งสองข้างหรือลดทอนแล้วยังใหญ่ ไม่เอา
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+export function splitsOf(ev, off) {
+  return Object.values(ev || {}).filter((x) => {
+    const a = x.numerator, b = x.denominator; if (!(a > 0 && b > 0 && x.date > 0) || a === b || !Number.isInteger(a) || !Number.isInteger(b)) return false;
+    return Math.min(a, b) < 100 && Math.min(a, b) / gcd(a, b) <= 20;
+  }).sort((a, b) => a.date - b.date).map((x) => [new Date((x.date + off) * 1000).toISOString().slice(0, 10), x.numerator, x.denominator]);
+}
+// คืน { cur, w0, c:[ราคาปิดรายสัปดาห์ติดกันไม่มีช่องว่าง], d:[[สัปดาห์, ปันผลต่อหุ้น]], s?:[[วันแตกพาร์, หุ้นใหม่, หุ้นเดิม]] } — ราคาและปันผลปรับแตกพาร์แล้วทั้งคู่
 export function transformHist(j) {
   const res = j && j.chart && j.chart.result && j.chart.result[0];
   if (!res || !Array.isArray(res.timestamp)) throw new Error('yahoo payload ใช้ไม่ได้');
@@ -41,5 +50,6 @@ export function transformHist(j) {
   }
   const d = Object.values((res.events && res.events.dividends) || {}).filter((x) => x.amount > 0)
     .map((x) => [weekOf(x.date + off), sig(x.amount)]).sort((a, b) => a[0] - b[0]);
-  return { cur: res.meta.currency, w0, c: c.map(sig), d };
+  const s = splitsOf(res.events && res.events.splits, off);
+  return { cur: res.meta.currency, w0, c: c.map(sig), d, ...(s.length ? { s } : {}) };
 }

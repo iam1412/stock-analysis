@@ -168,7 +168,7 @@ const NOTE = '<p>ข้อมูลเพื่อการศึกษา ไ�
 const tcard = (t) => `<li><a class="${toneOf(t)}" href="${t.href}"><i>${icon(t, 72)}</i><span><b>${t.label}</b>${t.card}</span></a></li>`;
 const FWD = new Set(['goal', 'retire']);
 const articleOf = (t) => TN.render(t.slug, `${t.article}\n${HIST.has(t.slug) ? LIMITS : FWD.has(t.slug) ? FORWARD : ''}`, HIST.has(t.slug) ? '*hist' : FWD.has(t.slug) ? '*forward' : null);
-function toolPage(t, asset, assets, kit) {
+function toolPage(t, asset, assets) {
   const mates = TOOLS.filter((x) => x.group === t.group), others = [...mates.filter((x) => x !== t), ...TOOLS.filter((x) => x.group !== t.group)].slice(0, 6);
   return {
     href: t.href, label: t.label, title: t.title, h1: t.label, desc: t.desc, lead: esc(t.lead), type: 'WebPage', parents: [HUB], style: CSS, ...ART.headIcon('tools', t.slug),
@@ -176,7 +176,7 @@ function toolPage(t, asset, assets, kit) {
     body: `    <nav class="tnav" aria-label="เครื่องมือในกลุ่มเดียวกัน">${mates.map((x) => `<a href="${x.href}"${x === t ? ' aria-current="page"' : ''}>${icon(x, 28)}${x.label}</a>`).join('')}<a href="/tools">ทั้งหมด</a></nav>
     <div class="gt ${toneOf(t)}" id="gt" data-tool="${t.slug}">
       <div class="ttry" role="group" aria-label="ตัวอย่าง"><span>ลองตัวอย่าง</span>${t.try.map(([n, q]) => `<button type="button" data-try="${esc(q)}">${n}</button>`).join('')}</div>
-      <form class="tform" id="tform" autocomplete="off" aria-label="ตั้งค่า">${t.form}<div class="tact"><button type="button" id="save" data-n="${esc(t.label)}" data-src="/${kit}">เก็บแผนนี้</button><button type="button" id="share">คัดลอกลิงก์ผลนี้</button><button type="button" id="reset">เริ่มใหม่</button><a id="plans" href="/all/my#plans" hidden>ดูแผนที่เก็บไว้</a></div></form>
+      <form class="tform" id="tform" autocomplete="off" aria-label="ตั้งค่า">${t.form}<div class="tact"><button type="button" id="save" data-n="${esc(t.label)}">เก็บแผนนี้</button><button type="button" id="share">คัดลอกลิงก์ผลนี้</button><button type="button" id="reset">เริ่มใหม่</button><a id="plans" href="/all/my#plans" hidden>ดูแผนที่เก็บไว้</a></div></form>
       <div class="tout"><div class="thead" id="head" role="status" aria-live="polite"><p>กำลังเตรียมข้อมูล</p></div><noscript><p class="terr">หน้านี้ต้องเปิด JavaScript จึงคำนวณได้</p></noscript>${t.out}</div>
       <button type="button" class="tbarm" id="tgo"><b id="tbarm"><span></span></b><i>ดูผล</i></button>
     </div>
@@ -191,13 +191,18 @@ ${articleOf(t)}
   };
 }
 const PICKS = [['ANT เทียบ NVDA และ S&amp;P 500', '/tools/compare?s=ANT,NVDA,MSFT,~SPX&amp;p=max'], ['ผ่อนบ้าน 3 ล้าน', '/tools/home'], ['DCA บิตคอยน์ 5 ปี', '/tools/dca?s=~BTC,~SPX,~GOLD&amp;f=week&amp;m=1000&amp;p=5'], ['ANT รายได้ต้องโตเท่าไร', '/tools/expect?s=ANT'], ['ปลดหนี้บัตรเครดิต', '/tools/debt'], ['ภาษีเงินเดือน 50,000', '/tools/tax'], ['เกษียณมี 8 ล้านพอไหม', '/tools/retire']];
+// หน้าที่ไม่ใช่เครื่องคิดเลขแต่ใช้ก่อนซื้อหุ้นเหมือนกัน (อยู่ใน /all/)
+const LIST_TOOLS = [
+  { ...require('./screener-page.js').PAGE, group: 'ก่อนซื้อหุ้น', ic: 'step-analyse', card: 'ตั้ง MOS P/E ปันผล ROE หรือธุรกิจที่ต้องการ แล้วดูว่าหุ้นตัวไหนตรงบ้าง' },
+  { ...require('./versus-page.js').PAGE, group: 'ก่อนซื้อหุ้น', ic: 'step-compare', card: 'วางหุ้น 2 ถึง 4 ตัวข้างกัน ดูราคา มูลค่าเหมาะสม P/E ปันผล การเติบโต และหนี้' },
+];
 function hubPage() {
   return {
     ...HUB, h1: HUB.label, title: 'เครื่องมือทางการเงิน จำลอง DCA ผ่อนบ้าน ผ่อนรถ และวางแผนเกษียณ', style: CSS, ...ART.headHero(ART.src('tools', 'hero'), 534),
     desc: `เครื่องมือการเงินฟรี ${TOOLS.length} ตัว จำลอง DCA เปรียบเทียบหุ้น บิตคอยน์ ทองคำ คำนวณผ่อนบ้าน รีไฟแนนซ์ ผ่อนรถ ปลดหนี้ ภาษีเงินได้ เงินฝาก และวางแผนเกษียณ`,
     lead: `${TOOLS.length} เครื่องมือสำหรับลงทุน ผ่อนบ้าน ผ่อนรถ และวางแผนเงิน ปรับตัวเลขแล้วเห็นผลทันที ส่งลิงก์ผลให้คนอื่นเปิดต่อได้`,
     body: `    <div class="ttry thub"><span>ลองเลย</span>${PICKS.map(([n, h]) => `<a rel="nofollow" href="${h}">${n}</a>`).join('')}</div>\n` + GROUPS.map(([g, c, d]) => `    <section class="gsec"><h2>${g}</h2><p>${d}</p>
-    <ul class="tcs">${TOOLS.filter((t) => t.group === g).map(tcard).join('')}</ul></section>`).join('\n') + `\n    <p class="rnote">ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อ ขาย หรือกู้ ผลในอดีตไม่ได้รับประกันอนาคต</p>`,
+    <ul class="tcs">${TOOLS.filter((t) => t.group === g).map(tcard).join('')}${LIST_TOOLS.filter((t) => t.group === g).map((t) => `<li><a class="${toneOf(t)}" href="${t.href}"><i>${ART.icon('site', t.ic, 72)}</i><span><b>${t.label}</b>${t.card}</span></a></li>`).join('')}</ul></section>`).join('\n') + `\n    <p class="rnote">ข้อมูลเพื่อการศึกษา ไม่ใช่คำแนะนำให้ซื้อ ขาย หรือกู้ ผลในอดีตไม่ได้รับประกันอนาคต</p>`,
   };
 }
 // ข้อมูลหุ้นสำหรับช่องค้นหาและค่าเริ่มต้นของหน้า /tools/expect: [ชื่อย่อ, ชื่อ, ตลาด, ราคา, P/E, ปันผล%, รายได้โตต่อปี%, มูลค่าเหมาะสม, รายได้ต่อหุ้น (เฉพาะหุ้นที่ไม่มี P/E)]

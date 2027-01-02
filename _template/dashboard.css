@@ -4,7 +4,7 @@
    ป้าย gauge สูง ≤24px — คงการแยกชั้น fairLabelTop:-58px (spec §5.5)
    ══════════════════════════════════════════════════════════════════════ */
 :root{
-  --bg:__RD_TINTBG__; --card:#ffffff; --card-2:__RD_TINTCARD__; --ink:#14161c; --muted:#5f6675;
+  --bg:__RD_TINTBG__; --nav-bg:__RD_TINTBG__eb; --card:#ffffff; --card-2:__RD_TINTCARD__; --ink:#14161c; --muted:#5f6675;
   --line:__RD_LINE__; --line-2:__RD_LINE2__;
   --blue:__RD_ACCENT__; --blue-d:__RD_ACCENTD__; --red:#d92d20; --yellow:#b45309; --orange:#c2410c; --green:#067647;
   --green-soft:#e7f6ee; --red-soft:#fdeceb; --amber-soft:#fdf3e2; --blue-soft:__RD_SOFT__;
@@ -13,7 +13,7 @@
   --chg-bg:__RD_CHGBG__; --chg-fg:__RD_CHGFG__; --badge:__RD_BADGE__;
   --verdict-text:__RD_VTEXT__; --vcell-k:__RD_VCELLK__;
   --shadow:__RD_SHADOW__; --shadow-lg:__RD_SHADOWLG__;
-  --display:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T','Noto Sans Thai',system-ui,sans-serif; --monoff:'IBM Plex Mono',ui-monospace,monospace;
+  --display:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T','Noto Sans Thai',system-ui,sans-serif; --monoff:var(--display);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T','Noto Sans Thai',system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink);line-height:1.68;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
@@ -37,10 +37,9 @@ h1{font-family:var(--display);font-size:36px;font-weight:800;letter-spacing:-.5p
 .chg{font-family:var(--display);font-weight:700;font-size:15px;padding:6px 14px;border-radius:99px;background:var(--chg-bg);color:var(--chg-fg);margin-bottom:4px}
 .px-meta{font-family:var(--monoff);font-size:12px;color:var(--header-muted);margin-left:auto;text-align:right;line-height:1.8}
 
-/* ── การ์ดสถิติมุมขวาบน header (วิว/โหวต/อัปเดต — inject ตอน build) ── */
+/* ── การ์ดสถิติมุมขวาบน header (อัปเดต/ปุ่มเก็บหุ้น — inject ตอน build) ── */
 .hstats{position:absolute;top:24px;right:26px;z-index:3;display:grid;grid-template-columns:auto auto;gap:4px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:8px;backdrop-filter:blur(8px)}
-.hstats .vb{display:contents}
-.hstats [hidden]{display:none!important} /* display:contents ชนะ UA [hidden] — ต้องกดทับเอง */
+.hstats [hidden]{display:none!important} /* display:flex ชนะ UA [hidden] — ต้องกดทับเอง */
 .hstats .hstat,.hstats .vbtn{display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:none;border:0;border-radius:10px;padding:7px 13px;color:#fff;font:inherit;text-align:left}
 .hstats .vbtn{cursor:pointer;transition:background .14s}
 .hstats .vbtn:hover{background:rgba(255,255,255,.09)}
@@ -64,7 +63,7 @@ h1{font-family:var(--display);font-size:36px;font-weight:800;letter-spacing:-.5p
 }
 
 /* ── Section nav (markup inject ใน decorateReport — Task 4) ── */
-#secnav{position:sticky;top:0;z-index:80;background:__RD_TINTBG__f2;background:color-mix(in srgb,__RD_TINTBG__ 92%,transparent);backdrop-filter:blur(14px);margin:14px -16px 0;padding:9px 16px;border-bottom:1px solid var(--line)}
+#secnav{position:sticky;top:0;z-index:80;background:var(--nav-bg);backdrop-filter:blur(14px);margin:14px -16px 0;padding:9px 16px;border-bottom:1px solid var(--line)}
 #secnav .sn-in{max-width:1120px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 #secnav .sn-in::-webkit-scrollbar{display:none}
 #secnav a{display:flex;align-items:center;gap:7px;white-space:nowrap;padding:7px 14px;text-decoration:none;font-family:var(--display);font-size:12.5px;font-weight:400;border-radius:99px;color:var(--muted);border:1px solid transparent;transition:all .14s ease}
@@ -102,12 +101,12 @@ section{margin-top:36px}
 .legend i{display:inline-block;width:14px;height:4px;border-radius:99px;vertical-align:middle;margin-right:7px}
 
 /* ── Gauge — ★ ป้ายสูง ≤24px: font 11px + padding 3x9 (spec §5.5) ── */
-.gauge{margin:10px 0 4px}
-.gbar{position:relative;height:48px;border-radius:14px;overflow:hidden;background:linear-gradient(90deg,#067647 0%,#12a05f 22%,#e0a418 46%,#d92d20 100%)}
+.gauge{margin:10px 0 4px;padding-top:58px} /* ที่ของป้ายสองแถวเหนือแถบ: ราคาแถวล่าง มูลค่าแถวบน · .gbar ห้าม overflow:hidden ป้ายจะหาย */
+.gbar{position:relative;height:48px;border-radius:14px;background:linear-gradient(90deg,#067647 0%,#12a05f 22%,#e0a418 46%,#d92d20 100%)}
 .marker{position:absolute;top:-6px;bottom:-6px;width:3px;background:#12141a;border-radius:99px}
 .marker .lab{position:absolute;top:-34px;left:50%;transform:translateX(-50%);background:#12141a;color:#fff;font-family:var(--monoff);font-size:12px;font-weight:600;line-height:1.4;padding:3px 9px;border-radius:7px;white-space:nowrap}
-.marker .lab::after{content:"";position:absolute;bottom:-4px;left:50%;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:inherit}
-.marker.cur{background:var(--blue)} .marker.cur .lab{background:var(--blue-d)}
+.marker::before{content:"";position:absolute;left:0;top:-36px;width:3px;height:36px;background:inherit} .marker.cur::before{top:-12px;height:12px}
+.marker.cur{background:var(--blue);z-index:1} .marker.cur .lab{background:var(--blue-d)}
 .scale{display:flex;justify-content:space-between;font-family:var(--monoff);font-size:12px;color:var(--muted);margin-top:15px}
 
 /* ── Valuation ── */
@@ -124,7 +123,7 @@ section{margin-top:36px}
 .mos-verdict{border-radius:18px;padding:20px 22px;margin-bottom:15px;display:flex;align-items:center;gap:18px}
 .mos-verdict.bad{background:var(--red-soft)} .mos-verdict.ok{background:var(--amber-soft)} .mos-verdict.good{background:var(--green-soft)}
 .mos-verdict .big{font-family:var(--display);font-size:42px;font-weight:800;letter-spacing:-1.2px;flex:none;line-height:1;font-variant-numeric:tabular-nums}
-.mos-verdict.bad .big{color:var(--red)} .mos-verdict.ok .big{color:var(--yellow)} .mos-verdict.good .big{color:var(--green)}
+.mos-verdict.bad .big{color:#b42318} .mos-verdict.ok .big{color:var(--yellow)} .mos-verdict.good .big{color:var(--green)}
 .mos-verdict .txt{font-size:13.5px;line-height:1.65;color:var(--ink);font-weight:300}
 .mos-verdict .txt b{font-family:var(--display);font-size:15px;font-weight:600}
 .calc{margin-top:17px;border:1.5px dashed var(--line-2);border-radius:17px;padding:17px 19px;background:var(--card-2)}
@@ -227,7 +226,7 @@ footer a{color:var(--blue-d)}
 .ta-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px;align-items:center}
 .ta-chip{font-size:12px;font-family:var(--monoff);padding:4px 11px;border-radius:99px;border:1px solid var(--line);color:var(--muted);background:var(--card-2)}
 .ta-chip.pos{color:var(--green);border-color:#b7e0ca;background:var(--green-soft)}
-.ta-chip.neg{color:var(--red);border-color:#f5c9c5;background:var(--red-soft)}
+.ta-chip.neg{color:#b42318;border-color:#f5c9c5;background:var(--red-soft)}
 .ta-attr{font-size:12px;color:var(--muted);margin-left:auto}
 .ta-attr a{color:inherit}
 .ta-toolbar{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:9px;align-items:center}
