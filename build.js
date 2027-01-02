@@ -121,10 +121,10 @@ const ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">`;
 // ฟอนต์ self-host (PageSpeed: ตัด render-blocking CSS ของ Google Fonts + chain ข้ามโดเมน 3 ชั้น ~2s บนมือถือ)
 //   ไฟล์ woff2 อยู่ใน fonts/ (ชื่อมีเวอร์ชัน → _headers ตั้ง immutable ได้) · @font-face + unicode-range คัดจาก css2 ของ Google
-//   preload เฉพาะ 4 ไฟล์วิกฤต: Sarabun 400 (เนื้อความ) + 800 (h1/LCP) × thai+latin — ★ preload ฟอนต์ต้องมี crossorigin เสมอ
+//   preload 6 ไฟล์: Sarabun 400 (เนื้อความ) + 800 (h1/LCP) + 600 (ป้ายบนสุด ถ้ามาช้าบรรทัดจะยุบแล้วหน้าขยับ) × thai+latin — ★ preload ฟอนต์ต้องมี crossorigin เสมอ
 //   แม้ same-origin ไม่งั้น browser โหลดซ้ำ (credentials mode ไม่ตรง) = preload เสียเปล่า
 const FONT_LINKS = ICON_LINKS + '\n' +
-  ['sarabun-v17-thai-400', 'sarabun-v17-latin-400', 'sarabun-v17-thai-800', 'sarabun-v17-latin-800']
+  ['400', '800', '600'].flatMap((w) => ['thai', 'latin'].map((s) => `sarabun-v17-${s}-${w}`))
     .map((f) => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join('\n') +
   '\n<style>' + fs.readFileSync(path.join(TEMPLATE_DIR, 'fonts.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').trim() + '</style>';
 // ธีมเริ่มต้น (โทนน้ำเงิน เหมือนหน้า index) — ใช้เมื่อ report-data.theme ไม่ระบุคีย์ใด
@@ -1059,7 +1059,8 @@ const homeFilters = reports.length ? `<div class="filters" id="hdstats" role="gr
 // สองปุ่มท้ายเรียงจากสองค่ารวมกัน (ลำดับที่ในกลุ่มของแต่ละค่า) · ลิงก์เก่าที่รวมค่าอื่น เช่น ?sort=mos-pe ยังเรียงได้
 // Upside ไม่อยู่บนการ์ดเพราะเป็นข้อมูลเดียวกับ MOS (ยังอยู่ใน stock-meta ให้ตัวตรวจรายงานใช้)
 const sortBar = reports.length > 1 ? `
-    <div class="sortbar" id="sortbar" role="group" aria-label="เรียงลำดับหุ้น">
+    <div class="sortbar has-blue-sort" id="sortbar" role="group" aria-label="เรียงลำดับหุ้น">
+      <label class="blue-sort">เรียงตาม<select autocomplete="off"><option value="updated">ล่าสุด</option><option value="mos">MOS</option><option value="pe">P/E</option><option value="yield">Yield</option><option value="roe">ROE</option><option value="mos-roe">ต่ำกว่ามูลค่าและกำไรดี</option><option value="yield-pe">ปันผลสูงและ P/E ต่ำ</option><option value="multiple" disabled>หลายตัวชี้วัด</option></select></label>
       <button type="button" class="sortbtn on" data-sort="updated">ล่าสุด</button>
       <span class="sortsep" aria-hidden="true"></span>
       <button type="button" class="sortbtn" data-sort="mos">MOS</button>
@@ -1461,22 +1462,8 @@ const searchScript = reports.length ? `
       }
       var mobileSort;
       if (sortbar) {
-        var sortLabel = document.createElement('label');
-        sortLabel.className = 'blue-sort';
-        sortLabel.textContent = 'เรียงตาม';
-        mobileSort = document.createElement('select');
-        sortbar.querySelectorAll('button[data-sort]').forEach(function (btn) {
-          mobileSort.add(new Option(btn.textContent.trim(), btn.dataset.sort));
-        });
-        var multiOption = new Option('หลายตัวชี้วัด', 'multiple');
-        multiOption.disabled = true;
-        mobileSort.add(multiOption);
-        mobileSort.addEventListener('change', function () {
-          setSort(mobileSort.value);
-        });
-        sortLabel.appendChild(mobileSort);
-        sortbar.prepend(sortLabel);
-        sortbar.classList.add('has-blue-sort');
+        mobileSort = sortbar.querySelector('select');
+        mobileSort.addEventListener('change', function () { setSort(mobileSort.value); });
       }
       function setSort(k) {                                  // 'updated' หรือค่าชี้วัดคั่นด้วยขีด
         selected = k.split('-').filter(isMetric);
@@ -1796,7 +1783,7 @@ ${INDEX_STYLE}
     ${home.hero}
     <noscript><style>#findstock,.filters,.toolbar{display:none}</style><p>เปิด JavaScript เพื่อค้นหาและเปลี่ยนหน้า หรือดูรายชื่อหุ้นทั้งหมดตามตลาดใต้รายงาน</p></noscript>
     <section id="reports" tabindex="-1" aria-labelledby="reportHeading">
-    <div class="section-title"><h2 id="reportHeading">รายงานหุ้นอัปเดตล่าสุด</h2><span id="total" role="status">${reports.length.toLocaleString('en-US')} ตัว</span></div>
+    <div class="section-title"><h2 id="reportHeading">รายงานหุ้นอัปเดตล่าสุด</h2><span id="total" role="status">${reports.length.toLocaleString('en-US')} ตัว${reports.length > PAGE_SIZE ? ' · หน้า 1 จาก ' + Math.ceil(reports.length / PAGE_SIZE) : ''}</span></div>
     ${homeFilters}${sortBar ? `<div class="toolbar">${sortBar}</div>` : ''}${activeTagBar}
     <div class="tblhint" id="tblhint" hidden>← เลื่อนตารางไปด้านข้าง เพื่อดูครบทุกคอลัมน์ →</div>
     <div class="grid">

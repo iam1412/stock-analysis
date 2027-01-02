@@ -539,7 +539,8 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   { const dir = path.join(__dirname, '../dist/data/'), C = JSON.parse(fs.readFileSync(dir + 'cards.json', 'utf8')).c, T = JSON.parse(fs.readFileSync(dir + 'card-text.json', 'utf8'));
     ok(fs.statSync(dir + 'cards.json').size < 340e3 && C.length === Object.keys(T).length && C.every((a) => a.length === 9 && typeof T[a[0]] === 'string'), 'หน้าแรก: ตัวเลขแยกจากคำโปรย และคำโปรยมีครบทุกใบ (P2)', fs.statSync(dir + 'cards.json').size); }
   { const sorts = [...html.matchAll(/class="sortbtn[^"]*" data-sort="([^"]+)"/g)].map((m) => m[1]).join(), tg = fs.readFileSync(path.join(__dirname, '../dist/tag/ai-datacenter.html'), 'utf8');
-    ok(sorts === 'updated,mos,pe,yield,roe,mos-roe,yield-pe' && [indexHtml, tg].every((x) => !/api\/views|data-upside|cviews/.test(x)), 'การ์ดหน้าแรกและหน้าธีม: ไม่มี Upside ยอดวิว ไลก์ · มีปุ่มเรียงสองค่ารวมกันสองแบบ', sorts); }
+    ok(sorts === 'updated,mos,pe,yield,roe,mos-roe,yield-pe' && [indexHtml, tg].every((x) => !/api\/views|data-upside|cviews/.test(x)), 'การ์ดหน้าแรกและหน้าธีม: ไม่มี Upside ยอดวิว ไลก์ · มีปุ่มเรียงสองค่ารวมกันสองแบบ', sorts);
+    ok(/id="total"[^>]*>[\d,]+ ตัว · หน้า 1 จาก \d+</.test(indexHtml) && [...indexHtml.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]).join().includes(sorts) && /preload" href="\/fonts\/sarabun-v17-thai-600/.test(indexHtml), 'หน้าแรก: ยอดหน้า ช่องเรียง และฟอนต์ 600 มาพร้อมหน้า ไม่ให้เนื้อหาขยับตอนโหลด'); }
 }
 
 // ── การ embed matchTagQuery ลงสคริปต์หน้า index ──
