@@ -80,7 +80,7 @@ function partsOf(html) {
       .replace(/<(h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi, '<b>$2</b><br>')
       .replace(/<div class="mname"[^>]*>([\s\S]*?)<\/div>/gi, '<b>$1</b><br>')
       .replace(/<\/(?:p|div|li|h[1-6]|ul|ol)>/gi, '<br>').replace(/<li\b[^>]*>/gi, '• '))
-      .replace(/(?:<br>\s*){2,}/g, '<br>').replace(/^(?:\s*(?:<br>|•)\s*)+|(?:\s*<br>\s*)+$/g, '').trim();
+      .replace(/(?:<br>\s*){2,}/g, '<br>').replace(/^\s*(?:(?:<br>|•)\s*)+|\s*(?:<br>\s*)+$/g, '').trim();
     if (t && /[\p{L}\p{N}]/u.test(t.replace(/<[^>]*>/g, ''))) parts.push({ text: t });
   };
   let at = 0;

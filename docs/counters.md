@@ -19,7 +19,7 @@
   - `/api/price-vote/<SYM>` และ `/api/ask` · ขอตัวใหม่ตรวจชื่อกับ Yahoo ก่อน (รับเฉพาะหุ้นใน SET/mai และตลาดหลักของสหรัฐ) · การตรวจชื่อกับ Yahoo จำกัดต่อ IP ต่อวันด้วยตัวนับในหน่วยความจำ
   - เบราว์เซอร์ดึงยอดโหวตเฉพาะคนที่โหวตแล้ว เพื่อไม่เพิ่มคำขอทุกครั้งที่เปิดรายงาน
 - **เริ่มนับใหม่จาก 0** — ไม่ migrate เลขเก่า; DO เป็น source of truth ตั้งแต่ deploy แรก (DO SQL ใช้ placeholder `?` ธรรมดา รองรับ workerd ชัวร์)
-- **D1 = mirror สำรอง:** เขียน best-effort (`waitUntil`) ไม่อ่านบน hot path — `mirrorD1()` ใน worker · เก็บเป็น backup เฉย ๆ (ไม่ต้อง setup) ถอดทิ้งทีหลังก็ได้ (ดู DEPLOY.md "ถอด D1")
+- **ไม่มีสำเนานอก DO:** ถอด D1 แล้ว 2 ม.ค. 2570 · กู้ย้อนได้ด้วยประวัติ 30 วันของ Durable Objects
 - **rate limit:** binding `VOTE_LIMITER`/`VIEW_LIMITER` ที่ขอบ (กัน spam ก่อนใช้โควต้า DO) — ความไม่เป๊ะ per-colo ไม่กระทบยอดแล้ว เพราะตัวนับจริงอยู่ใน DO
 - **กันบอต (`countable()` ใน worker):** view/vote นับเฉพาะคำขอ "จากหน้าเว็บเราเอง" (`Origin`/`Sec-Fetch-Site: same-origin`) + UA ไม่เข้าข่ายบอต (`BOT_RE`, รวม HeadlessChrome/curl/python ฯลฯ) — บอตได้ค่าปัจจุบัน (200) แต่ไม่ +1 · ชั้นแรกคือดีไซน์ JS-required (บอตไม่รัน JS ไม่ยิง POST อยู่แล้ว) · ระดับ Cloudflare Bot Management ต้องมี zone/แพ็กเสียเงิน
 - **กันซ้ำ:** view = `sessionStorage` · vote = `localStorage` จำปุ่มที่กด ส่วนยอดใช้ใบโหวตฝั่งเซิร์ฟเวอร์ · symbol = whitelist จาก `/reports.json`
