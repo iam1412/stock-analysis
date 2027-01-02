@@ -73,7 +73,7 @@ function history(r, e, from, thDate) {
   return `<p class="qx"><b>เปลี่ยนจากครั้งก่อน</b> มูลค่าเหมาะสม ${same ? `เท่าเดิม ${M(q.fairValue)} (${thDate(e.d)} และ ${thDate(e.to)})` : `${M(b.fv)} (${thDate(e.d)}) เป็น ${M(q.fairValue)} (${thDate(e.to)})${p ? ` ${q.fairValue > b.fv ? 'เพิ่มขึ้น' : 'ลดลง'} ${p}%` : ''}`}${e.why ? ` เหตุผล: ${esc(e.why)}` : ''}</p>`;
 }
 
-const trust = (sym) => `<p class="trust"><a href="/info/method">วิธีประเมินมูลค่า</a> · <a href="${SF.errorMail(sym)}">รายงานข้อผิดพลาด</a></p>`;
+const trust = (sym) => `<p class="trust"><a rel="nofollow" href="/all/compare?s=${encodeURIComponent(sym)}">เทียบกับหุ้นอื่น</a> · <a href="/info/method">วิธีประเมินมูลค่า</a> · <a href="${SF.errorMail(sym)}">รายงานข้อผิดพลาด</a></p>`;
 
 const CSS = '.trust{margin:2px 6px 0;font-size:14px;color:var(--muted)}.trust a{display:inline-block;padding:11px 0;color:#1557b0;font-weight:600}#summary .qx{margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:1.65;overflow-wrap:anywhere}#summary .qx a{display:inline-block;padding:4px 0;color:#1557b0;font-weight:600}.scn .ret small{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:1.5;color:var(--muted)}';
 module.exports = { returns, expects, implied, range, rangeLine, history, trust, CSS };
