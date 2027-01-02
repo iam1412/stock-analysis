@@ -35,7 +35,16 @@
   var fromUrl = {};
   // ★ ค่าที่กรอกอยู่หลัง # เท่านั้น เบราว์เซอร์ไม่ส่งส่วนนี้ไปเซิร์ฟเวอร์ · #start? = มาจากฟอร์มหน้าแรก · ? = ลิงก์แบบเก่าและลิงก์ที่ส่งแค่ชื่อหุ้น
   var inHash = function () { var h = location.hash.replace(/^#(start\?)?/, ''); return h.indexOf('=') > 0 ? h : ''; };
-  var fromHome = location.hash.indexOf('#start?') === 0, initial = inHash() || location.search.slice(1), showUrl = function (q) { history.replaceState(null, '', location.pathname + (q ? '#' + q : '')); };
+  /* ลิงก์ของเครื่องมือที่รวมเข้าหน้านี้แล้ว (MOVED ใน tools/tool-pages.js) → ค่าเดิมในช่องใหม่ · from มากับการส่งต่อของ src/worker.js
+     ลิงก์เก่าของ position ไม่มี md: มีแต่ช่องขนาดการซื้อ = โหมดนั้น นอกนั้นเริ่มที่ถัวเฉลี่ย */
+  var adopt = function (q, from) {
+    q = q.replace(/(^|&)from=[a-z]+(?=&|$)/, '').replace(/^&/, ''); var on = function (k) { return new RegExp('(^|&)' + k + '=').test(q); }, and = q ? '&' + q : '';
+    if (from === 'fee' && tool === 'fundcompare') return 'md=own' + and;
+    if (from === 'trade' && tool === 'position') return 'md=net' + and;
+    if (from === 'inflation' && tool === 'goal') return 'q=i' + [['n', 1000000], ['y', 20], ['r', 1]].filter(function (x) { return !on(x[0]); }).map(function (x) { return '&' + x.join('='); }).join('') + and.replace(/&i=/, '&inf=');
+    return tool === 'position' && !on('md') && !['q', 'av', 'ap', 'aq', 'tg'].some(on) && ['cp', 'rk', 'en', 'sl', 'tp', 'mx', 'lt'].some(on) ? 'md=size&' + q : q;
+  };
+  var fromHome = location.hash.indexOf('#start?') === 0, initial = adopt(inHash() || location.search.slice(1), new URLSearchParams(location.search).get('from')), showUrl = function (q) { history.replaceState(null, '', location.pathname + (q ? '#' + q : '')); };
   if (location.search || initial) showUrl(initial); // ย้ายก่อนโหลดข้อมูลใดๆ คำขอถัดไปจึงไม่มีตัวเลขติดไปกับที่อยู่ของหน้า
   var readState = function (q) {
     fromUrl = {}; new URLSearchParams(q).forEach(function (v, k) { if (Object.prototype.hasOwnProperty.call(fields, k) && v.length < 400) { fromUrl[k] = v; setRaw(k, v); } });
@@ -48,7 +57,7 @@
   // ระบบเติมช่องไหนให้ เทียบกับค่าที่เติม ไม่เทียบกับค่าตั้งต้นของฟอร์ม · ช่องที่ลิงก์ระบุมาคงไว้ ไม่อย่างนั้นเปิดซ้ำแล้วได้ผลคนละตัว
   var bare = function (v) { return v.replace(/(\d),(?=\d{3})/g, '$1'); };
   // ปีภาษี (ty) ตั้งต้นเปลี่ยนเองทุกปี จึงใส่ในลิงก์เสมอเมื่อมีช่องอื่นด้วย · ลิงก์เก่าที่ไม่มี ty มาจากตอนค่าตั้งต้นคือ 2570
-  var query = function () { var ks = Object.keys(fields).filter(function (k) { return auto[k] != null ? bare(raw(k)) !== bare(auto[k]) : fromUrl[k] != null || raw(k) !== defaults[k]; }); if (fields.ty && ks.length && ks.indexOf('ty') < 0) ks.unshift('ty'); var q = ks.map(function (k) { return k + '=' + encodeURIComponent(bare(raw(k))).replace(/%2C/g, ',').replace(/%3A/g, ':'); }); return q.join('&'); };
+  var query = function () { var ks = Object.keys(fields).filter(function (k) { return auto[k] != null ? bare(raw(k)) !== bare(auto[k]) : fromUrl[k] != null || raw(k) !== defaults[k]; }); if (fields.ty && ks.length && ks.indexOf('ty') < 0) ks.unshift('ty'); if (tool === 'position' && ks.length && ks.indexOf('md') < 0) ks.unshift('md'); if (tool === 'dr' && ks.indexOf('dp') > -1) ['px', 'fx'].forEach(function (k) { if (ks.indexOf(k) < 0) ks.push(k); }); /* ราคา DR ที่ใส่เองต้องไปคู่กับราคาหุ้นและค่าเงินของเวลาเดียวกัน */ var q = ks.map(function (k) { return k + '=' + encodeURIComponent(bare(raw(k))).replace(/%2C/g, ',').replace(/%3A/g, ':'); }); return q.join('&'); };
   var auto = {}; // ช่องที่ระบบเติมให้ตามหุ้น ไม่ต้องอยู่ในลิงก์
 
   // ── รายชื่อหุ้น + ช่องเลือก ──────────────────────────────────────────
@@ -342,8 +351,10 @@
   // ── วางแผนเป้าหมาย ───────────────────────────────────────────────
   var fan = function (el, mc, months, extra, x) { var yrs = mc.bands.map(function (_, i) { return i; }), col = function (q) { return mc.bands.map(function (b) { return b[q]; }); }; lines(el, { n: yrs.length, x: x, zero: true, fmt: money, axis: short, label: 'ช่วงของเงินที่เป็นไปได้ในแต่ละปี', keep: true, bands: [{ lo: col(0), hi: col(4), color: '#1557b0', op: 0.13 }, { lo: col(1), hi: col(3), color: '#1557b0', op: 0.2 }], series: [{ name: 'ค่ากลาง', color: '#1557b0', v: col(2), wide: 1 }].concat(extra), extra: function (i) { return '<div><span>8 ใน 10 เส้นทาง</span><b>' + short(mc.bands[i][0]) + ' ถึง ' + short(mc.bands[i][4]) + '</b></div>'; } }); };
   T.goal = function () {
-    var q = raw('q'), use = { m: ['g', 'n', 'y', 'r', 'v'], y: ['g', 'n', 'm', 'r', 'v'], r: ['g', 'n', 'm', 'y', 'v'], e: ['n', 'm', 'y', 'r', 'v'] }[q]; CUR = 'THB';
-    ['m', 'y', 'r', 'g'].forEach(function (k) { fields[k][0].closest('.tf').hidden = use.indexOf(k) < 0; });
+    var q = raw('q'), use = { m: ['g', 'n', 'y', 'r', 'v'], y: ['g', 'n', 'm', 'r', 'v'], r: ['g', 'n', 'm', 'y', 'v'], e: ['n', 'm', 'y', 'r', 'v'], i: ['n', 'inf', 'y', 'r'] }[q]; CUR = 'THB';
+    named('n', q === 'i' ? 'เงินหรือราคาของวันนี้' : 'มีอยู่แล้ว'); $('g-sim').hidden = q === 'i'; (q === 'i' ? ['r-chart', 'r-table'] : ['r-power', 'r-idle']).forEach(hide);
+    ['m', 'y', 'r', 'g', 'v'].forEach(function (k) { fields[k][0].closest('.tf').hidden = use.indexOf(k) < 0; });
+    if (q === 'i') return power();
     var pull = Promise.resolve(), h = picks.h.get()[0];
     if (h && last === 'h') pull = load([h.id], 'THB').then(function (L) { if (!L.list.length) throw new Error('ดึงสถิติของ ' + label(h.id) + ' ไม่ได้'); var x = L.list[0], b = G.end(x.s), a = Math.max(x.s.w0, b - Math.round(20 * G.YEAR_W)), s = G.stats(G.totalReturn(x.s, a, b, { divTax: x.home === 'THB' ? 10 : 15 }), 0); setRaw('r', (Math.max(-20, Math.min(50, s.cagr * 100))).toFixed(1)); setRaw('v', Math.min(120, s.vol * 100).toFixed(1)); hNote = 'ใช้สถิติ ' + label(h.id) + ' ช่วง ' + my(a) + ' ถึง ' + my(b) + ' คิดเป็นเงินบาทหลังภาษีปันผล อนาคตอาจไม่เหมือนเดิม'; });
     if (!h) hNote = '';
@@ -363,6 +374,14 @@
     });
   };
   var hNote = '', last = null;
+  var named = function (k, t) { fields[k][0].closest('.tf').firstElementChild.textContent = t; };
+  // เงินวันนี้จะเหลือค่าเท่าไร (เดิมคือ /tools/inflation)
+  function power() {
+    CUR = 'THB'; var o = vals('n', 'inf', 'y', 'r'), Y = Math.round(o.y), k = 1 + o.inf / 100, up = o.n * Math.pow(k, Y), left = o.n / Math.pow(k, Y), rr = (1 + o.r / 100) / k - 1, idle = [], inv = []; if (!(o.n > 0)) throw new Error('ใส่จำนวนเงินก่อน'); for (var y = 0; y <= Y; y++) { idle.push(o.n / Math.pow(k, y)); inv.push(o.n * Math.pow(1 + rr, y)); }
+    say('<p>อีก ' + Y + ' ปี เงิน ' + money(o.n) + ' จะซื้อของได้เท่ากับ <b>' + money(left) + '</b>ของวันนี้</p><p class="sm">ของที่ราคา ' + money(o.n) + ' วันนี้ จะราคาราว ' + money(up) + '</p>' + tiles([['กำลังซื้อที่เปลี่ยนไป', pc(left / o.n - 1, 0), 'ถ้าเก็บไว้เฉยๆ'], ['ผลตอบแทนหลังเงินเฟ้อ', pc(rr, 2), 'ต่อปี ถ้าได้ปีละ ' + o.r + '%'], ['ถ้าฝากหรือลงทุน', money(inv[Y]), 'คิดเป็นค่าเงินวันนี้']].concat(o.inf > 0 ? [['ของแพงขึ้นเท่าตัวใน', nf(Math.log(2) / Math.log(k), 0) + ' ปี']] : [])));
+    lines(slot('r-power'), { n: Y + 1, x: yearN, zero: true, fmt: money, axis: short, label: 'กำลังซื้อคิดเป็นค่าเงินวันนี้', series: [{ name: 'เก็บไว้เฉยๆ', color: AMBER, v: idle, wide: 1 }, { name: 'ได้ปีละ ' + o.r + '%', color: BLUE, v: inv }] });
+    var ys = [5, 10, 20, 30]; put('r-idle', table(['เงินเฟ้อต่อปี'].concat(ys.map(function (y) { return y + ' ปี'; })), picked([1, 2, 3, 4, 5], o.inf).map(function (i) { return [i + '%'].concat(ys.map(function (y) { var v = o.n / Math.pow(1 + i / 100, y); return { h: money(v), v: v, s: heat(v / o.n - 1, 1) }; })); })));
+  }
 
   // ── เกษียณ ─────────────────────────────────────────────────────
   T.retire = function () {
@@ -431,17 +450,34 @@
     lines(slot('r-chart'), { n: N, x: function (i) { return i ? 'ปี ' + (y0 + i) : 'วันนี้'; }, zero: true, fmt: price, axis: function (v) { return nf(v, v < 10 ? 1 : 0); }, label: 'รายได้ต่อหุ้นที่ราคานี้ต้องการ', series: [{ name: 'รายได้ต่อหุ้นที่ราคานี้ต้องการ', color: '#1557b0', v: path(g), wide: 1 }, { name: 'ถ้าโตครึ่งหนึ่งของนั้น', color: '#c26a00', v: path(g / 2) }, { name: 'รายได้คงที่', color: '#6b7684', v: path(0), dash: 1 }] });
   }
 
-  // ── ถัวเฉลี่ยและขนาดการซื้อ ─────────────────────────────────────────
+  // ── ต้นทุนและกำไรหุ้น: ถัวเฉลี่ย · ขนาดการซื้อ · กำไรหลังค่าใช้จ่าย (เดิมคือ /tools/trade) ──────────
   T.position = function () {
-    need('q', 'av', 'ap', 'aq', 'tg', 'fee', 'cp', 'rk', 'en', 'sl', 'tp', 'mx', 'lt'); CUR = 'THB'; var p2 = function (v) { return isFinite(v) ? nf(v, 2) : '–'; };
+    CUR = 'THB'; var M = { avg: ['q', 'av', 'ap', 'aq', 'tg', 'fee'], size: ['cp', 'rk', 'en', 'sl', 'tp', 'mx', 'lt', 'fee'], net: ['q', 'bp', 'sp', 'dv', 'fe', 'mn', 'vt'] }, md = raw('md'), R = { avg: ['r-avg', 'r-chart'], size: ['r-size'], net: ['r-table', 'r-goal', 'r-small'] };
+    Object.keys(M).forEach(function (k) { if (k !== md) { M[k].forEach(function (f) { if (M[md].indexOf(f) < 0) fields[f][0].closest('.tf').hidden = true; }); R[k].forEach(hide); } }); M[md].forEach(function (f) { fields[f][0].closest('.tf').hidden = false; }); named('q', md === 'net' ? 'จำนวนหุ้น' : 'ถืออยู่');
+    ({ avg: average, size: sizing, net: net })[md]();
+  };
+  function average() {
+    need('q', 'av', 'ap', 'aq', 'tg', 'fee');
     var o = { qty: numOf('q'), avg: numOf('av'), addPx: numOf('ap'), addQty: numOf('aq'), fee: numOf('fee') }; if (!(o.qty + o.addQty > 0 && o.addPx > 0)) throw new Error('ใส่จำนวนหุ้นและราคาที่จะซื้อเพิ่ม');
-    var a = G.average(o), was = o.qty ? o.addPx / o.avg - 1 : NaN, up = a.even / o.addPx - 1, more = G.addToReach(o, numOf('tg')), z = G.sizing({ capital: numOf('cp'), risk: numOf('rk'), entry: numOf('en'), stop: numOf('sl'), target: numOf('tp'), maxPct: numOf('mx'), lot: numOf('lt'), fee: o.fee });
-    say('<p>ซื้อเพิ่ม ' + int(o.addQty) + ' หุ้นที่ ' + p2(o.addPx) + ' ต้นทุนเฉลี่ยเปลี่ยนจาก ' + p2(o.avg) + ' เป็น <b>' + p2(a.avg) + '</b></p>' + (z ? '<p class="sm">ถ้ายอมขาดทุนครั้งละ ' + numOf('rk') + '% ของเงินลงทุน ควรซื้อไม่เกิน <b>' + int(z.qty) + ' หุ้น</b></p>' : ''));
+    var a = G.average(o), was = o.qty ? o.addPx / o.avg - 1 : NaN, up = a.even / o.addPx - 1, more = G.addToReach(o, numOf('tg'));
+    say('<p>ซื้อเพิ่ม ' + int(o.addQty) + ' หุ้นที่ ' + p2(o.addPx) + ' ต้นทุนเฉลี่ยเปลี่ยนจาก ' + p2(o.avg) + ' เป็น <b>' + p2(a.avg) + '</b></p>' + '<p class="sm">ราคาต้องขึ้นอีก ' + pct(up) + ' จากราคาที่ซื้อเพิ่มจึงคุ้มทุน</p>');
     put('r-avg', table(['', 'ก่อนซื้อเพิ่ม', 'หลังซื้อเพิ่ม'], [['จำนวนหุ้น', int(o.qty), int(a.qty)], ['ต้นทุนเฉลี่ย', p2(o.avg), p2(a.avg)], ['เงินที่อยู่ในหุ้นนี้', int(o.qty * o.avg), int(a.cost)], ['กำไรหรือขาดทุนที่ราคาซื้อเพิ่ม', pc(was), pc(a.now / a.cost)], ['ต้องขึ้นอีกจึงคุ้มทุน', pct(o.avg / (1 - o.fee / 100) / o.addPx - 1), pct(up)]]) + '<p>ราคาคุ้มทุนหลังค่าธรรมเนียมขายคือ <b>' + p2(a.even) + '</b> ' + (isFinite(more) && more > 0 ? 'ถ้าอยากให้ต้นทุนเหลือ ' + p2(numOf('tg')) + ' ต้องซื้อเพิ่ม <b>' + int(Math.ceil(more)) + ' หุ้น</b> ใช้เงินราว ' + int(Math.ceil(more) * o.addPx * (1 + o.fee / 100)) : 'ต้นทุน ' + p2(numOf('tg')) + ' ทำไม่ได้ด้วยการซื้อที่ราคานี้ เพราะต้นทุนใหม่จะอยู่ระหว่างต้นทุนเดิมกับราคาที่ซื้อเพิ่มเสมอ') + '</p>');
-    if (z) put('r-size', table(['ตามตัวเลขที่ใส่', 'ผล'], [['จำนวนที่ควรซื้อ', '<b>' + int(z.qty) + ' หุ้น</b>'], ['ใช้เงิน', int(z.money) + ' (' + pct(z.money / numOf('cp'), 1) + ')'], ['ขาดทุนถ้าถึงจุดตัด', int(z.lose) + ' (' + pct(z.lose / numOf('cp'), 2) + ')'], ['กำไรที่หวังต่อความเสี่ยง 1 ส่วน', isFinite(z.reward) ? nf(z.reward, 1) + ' ส่วน' : 'ราคาเป้าต้องสูงกว่าราคาซื้อ'], ['ต้องถูกอย่างน้อยกี่ครั้งใน 100 จึงเท่าทุน', isFinite(z.reward) && z.reward > 0 ? int(Math.ceil(100 / (1 + z.reward) - 1e-9)) : '–']]) + '<p>' + (z.qty === 0 ? 'ความเสี่ยงที่ยอมรับน้อยกว่าการซื้อขั้นต่ำหนึ่งครั้ง' : z.capped ? 'จำนวนนี้ถูกจำกัดด้วยเพดานถือตัวเดียวไม่เกิน ' + numOf('mx') + '%' : 'จำนวนนี้ถูกจำกัดด้วยเงินที่ยอมขาดทุน') + '</p>'); else put('r-size', '<p>ราคาที่จะตัดขาดทุนต้องต่ำกว่าราคาซื้อ</p>');
     var top = Math.max(o.qty * 3, o.addQty * 1.5, 100), n = 61, av = [], bk = []; for (var i = 0; i < n; i++) { var c = G.average(Object.assign({}, o, { addQty: top * i / (n - 1) })); av.push(i || o.qty ? c.avg : NaN); bk.push(o.addPx); }
     lines(slot('r-chart'), { n: n, x: function (i) { return int(top * i / (n - 1)); }, tip: function (i) { return 'ซื้อเพิ่ม ' + int(top * i / (n - 1)) + ' หุ้น'; }, fmt: p2, axis: p2, label: 'ต้นทุนเฉลี่ยตามจำนวนที่ซื้อเพิ่ม', series: [{ name: 'ต้นทุนเฉลี่ย', color: '#1557b0', v: av, wide: 1 }, { name: 'ราคาที่ซื้อเพิ่ม', color: '#c26a00', v: bk, dash: 1 }] });
-  };
+  }
+  function sizing() {
+    need('cp', 'rk', 'en', 'sl', 'tp', 'mx', 'lt', 'fee'); var z = G.sizing({ capital: numOf('cp'), risk: numOf('rk'), entry: numOf('en'), stop: numOf('sl'), target: numOf('tp'), maxPct: numOf('mx'), lot: numOf('lt'), fee: numOf('fee') }); if (!z) throw new Error('ราคาที่จะตัดขาดทุนต้องต่ำกว่าราคาซื้อ');
+    say('<p>ถ้ายอมขาดทุนครั้งละ ' + numOf('rk') + '% ของเงินลงทุน ควรซื้อไม่เกิน <b>' + int(z.qty) + ' หุ้น</b></p>' + tiles([['ใช้เงิน', money(z.money)], ['ขาดทุนถ้าถึงจุดตัด', money(z.lose)]]));
+    put('r-size', table(['ตามตัวเลขที่ใส่', 'ผล'], [['จำนวนที่ควรซื้อ', '<b>' + int(z.qty) + ' หุ้น</b>'], ['ใช้เงิน', int(z.money) + ' (' + pct(z.money / numOf('cp'), 1) + ')'], ['ขาดทุนถ้าถึงจุดตัด', int(z.lose) + ' (' + pct(z.lose / numOf('cp'), 2) + ')'], ['กำไรที่หวังต่อความเสี่ยง 1 ส่วน', isFinite(z.reward) ? nf(z.reward, 1) + ' ส่วน' : 'ราคาเป้าต้องสูงกว่าราคาซื้อ'], ['ต้องถูกอย่างน้อยกี่ครั้งใน 100 จึงเท่าทุน', isFinite(z.reward) && z.reward > 0 ? int(Math.ceil(100 / (1 + z.reward) - 1e-9)) : '–']]) + '<p>' + (z.qty === 0 ? 'ความเสี่ยงที่ยอมรับน้อยกว่าการซื้อขั้นต่ำหนึ่งครั้ง' : z.capped ? 'จำนวนนี้ถูกจำกัดด้วยเพดานถือตัวเดียวไม่เกิน ' + numOf('mx') + '%' : 'จำนวนนี้ถูกจำกัดด้วยเงินที่ยอมขาดทุน') + '</p>');
+  }
+  function net() {
+    var o = vals('q', 'bp', 'sp', 'dv', 'fe', 'mn', 'vt'), t = { qty: o.q, buy: o.bp, div: o.dv, fee: o.fe, min: o.mn, vat: o.vt }, b = o.q * o.bp, s = o.q * o.sp, cb = G.tradeCost(b, t), cs = G.tradeCost(s, t), got = G.tradeNet(t, o.sp), even = G.tradeAt(t, 0), put0 = b + cb, m2 = function (v) { return (v < 0 && Math.abs(v) >= 0.005 ? '−' : '') + '฿' + nf(Math.abs(v), 2); };
+    if (!(o.q > 0)) throw new Error('ใส่จำนวนหุ้นก่อน');
+    say('<p>' + (got >= 0 ? 'กำไรสุทธิ' : 'ขาดทุนสุทธิ') + ' <b>' + m2(Math.abs(got)) + '</b>คิดเป็น ' + pc(got / put0, 2) + ' ของเงินที่ลง</p><p class="sm">' + (even > 0 ? 'ราคาขายที่คุ้มทุนคือ ' + nf(even, 3) + (even >= o.bp ? ' สูงกว่า' : ' ต่ำกว่า') + 'ราคาซื้อ ' + pct(Math.abs(even / o.bp - 1), 2) : 'ปันผลที่ได้คุ้มเงินที่ลงแล้ว') + '</p>' + tiles([['ค่าใช้จ่ายรวม', m2(cb + cs), 'ซื้อและขาย'], ['กำไรก่อนหักค่าใช้จ่าย', m2(s - b), 'ไม่รวมปันผล'], ['ใช้เงินซื้อ', m2(put0)]]));
+    put('r-table', table(['', 'ซื้อ', 'ขาย'], [['มูลค่าหุ้น', m2(b), m2(s)], ['ค่านายหน้าและค่าธรรมเนียม', m2(cb / (1 + o.vt / 100)), m2(cs / (1 + o.vt / 100))], ['ภาษีมูลค่าเพิ่ม', m2(cb - cb / (1 + o.vt / 100)), m2(cs - cs / (1 + o.vt / 100))], ['<b>จ่ายหรือรับจริง</b>', '<b>' + m2(put0) + '</b>', '<b>' + m2(s - cs) + '</b>']]));
+    put('r-goal', table(['กำไรสุทธิ', 'ขายที่ราคา', 'ราคาต้องขึ้น'], [-10, -5, 0, 5, 10, 20, 30, 50].map(function (g) { var p = G.tradeAt(t, put0 * g / 100); return [(g > 0 ? '+' : '') + String(g).replace('-', '−') + '%', nf(p, 3), pc(p / o.bp - 1, 2)]; })) + '<p>รวมปันผลที่ใส่ไว้แล้ว ราคาจริงให้ปัดขึ้นตามช่วงราคาของตลาด</p>');
+    put('r-small', table(['ซื้อครั้งละ', 'ค่าใช้จ่ายซื้อและขาย', 'คิดเป็น'], [1000, 5000, 10000, 50000, 100000, 500000].map(function (v) { var c = 2 * G.tradeCost(v, t); return [money(v), m2(c), pct(c / v, 2)]; })));
+  }
 
   // ── ดอกเบี้ยธนาคาร ────────────────────────────────────────────────
   // LR = tools/loan-rates.json ที่ build ฝังมาเฉพาะหน้าเงินกู้ (ค่าสำรอง) แล้ว freshRates() โหลด /data/loan-rates.json ล่าสุดมาแทน · เลือกแพ็กเกจแล้วระบบเติมช่องดอกเบี้ย แก้ต่อได้
@@ -632,7 +668,7 @@
   T.deposit = function () {
     CUR = 'THB'; var one = raw('q') === 'n'; ['n', 't'].forEach(function (k) { fields[k][0].closest('.tf').hidden = !one; }); fields.m[0].closest('.tf').hidden = one;
     var o = vals(one ? 'n' : 'm', 'r', 'y', 'tx', 'inf'), Y = Math.round(o.y), go = function (r) { return one ? G.termDeposit({ now: o.n, rate: r, term: +raw('t'), years: Y, tax: o.tx }) : G.monthlyDeposit({ monthly: o.m, rate: r, years: Y, tax: o.tx }); }, z = go(o.r), got = z.end - z.put, netR = o.r * (1 - o.tx / 100), real = z.path.map(function (v, i) { return v / Math.pow(1 + o.inf / 100, i); }); if (!(z.put > 0)) throw new Error('ใส่จำนวนเงินที่ฝากก่อน');
-    say('<p>ได้ดอกเบี้ยเข้ากระเป๋า <b>' + money(got) + '</b>ใน ' + Y + ' ปี</p><p class="sm">' + whole(o.y, Y) + (netR >= o.inf ? 'หลังภาษีเหลือปีละราว ' + p2(netR) + '% ยังไม่แพ้เงินเฟ้อที่ตั้งไว้' : 'หลังภาษีเหลือปีละราว ' + p2(netR) + '% น้อยกว่าเงินเฟ้อที่ตั้งไว้ กำลังซื้อจึงลดลง') + '</p>' + tiles([['เงินทั้งหมด', money(z.end)], ['เงินที่ฝาก', money(z.put)], ['ภาษีที่ถูกหัก', money(o.tx < 100 ? got / (1 - o.tx / 100) - got : 0)], ['คิดเป็นค่าเงินวันนี้', money(real[Y]), 'ถ้าของแพงขึ้นปีละ ' + o.inf + '%']]));
+    say('<p>ได้ดอกเบี้ยเข้ากระเป๋า <b>' + money(got) + '</b>ใน ' + Y + ' ปี</p><p class="sm">' + whole(o.y, Y) + (netR >= o.inf ? 'หลังภาษีเหลือปีละราว ' + p2(netR) + '% ยังไม่แพ้เงินเฟ้อที่ตั้งไว้' : 'หลังภาษีเหลือปีละราว ' + p2(netR) + '% น้อยกว่าเงินเฟ้อที่ตั้งไว้ กำลังซื้อจึงลดลง') + '</p>' + tiles([['เงินทั้งหมด', money(z.end)], ['เงินที่ฝาก', money(z.put)], ['ภาษีที่ถูกหัก', money(o.tx < 100 ? got / (1 - o.tx / 100) - got : 0)], ['คิดเป็นค่าเงินวันนี้', money(real[Y]), 'ถ้าของแพงขึ้นปีละ ' + o.inf + '%'], ['หลังภาษีและเงินเฟ้อ', pc((1 + netR / 100) / (1 + o.inf / 100) - 1, 2), 'ต่อปี']]) + '<p class="sm"><a href="/tools/goal#q=i&amp;n=' + Math.round(z.put) + '&amp;y=' + Y + '&amp;r=' + +netR.toFixed(3) + '&amp;inf=' + o.inf + '">ดูว่าเงินก้อนนี้จะเหลือค่าเท่าไรในปีอื่น</a></p>');
     put('r-table', table(['ดอกเบี้ยต่อปี', 'ดอกเบี้ยหลังภาษี', 'เงินทั้งหมด'], picked([0.5, 1, 1.5, 2, 2.5, 3], o.r).map(function (r) { var q = go(r); return [r + '%' + (r === o.r ? ' (ที่เลือก)' : ''), money(q.end - q.put), money(q.end)]; })));
     lines(slot('r-chart'), { n: Y + 1, x: yearN, zero: !one, fmt: money, axis: short, label: 'เงินในบัญชีเทียบกำลังซื้อ', series: [{ name: 'เงินในบัญชี', color: BLUE, v: z.path, wide: 1 }, { name: 'ค่าเงินวันนี้', color: AMBER, v: real, dash: 1 }] });
   };
@@ -644,33 +680,11 @@
     var ys = []; for (var i = 1; i <= Math.ceil(Y); i++) { var k = Math.min(1, Y - i + 1); ys.push(['ปีที่ ' + i, cp * k + (i === Math.ceil(Y) ? units * 100 : 0), i === Math.ceil(Y) ? GREEN : BLUE, i === Math.ceil(Y) ? 'ดอกเบี้ยและเงินต้น' : 'ดอกเบี้ย']); } bars(slot('r-chart'), 'เงินที่ได้รับแต่ละปีหลังภาษี', ys);
   };
 
-  T.inflation = function () {
-    CUR = 'THB'; var o = vals('n', 'i', 'y', 'r'), Y = Math.round(o.y), k = 1 + o.i / 100, up = o.n * Math.pow(k, Y), left = o.n / Math.pow(k, Y), rr = (1 + o.r / 100) / k - 1, idle = [], inv = []; for (var y = 0; y <= Y; y++) { idle.push(o.n / Math.pow(k, y)); inv.push(o.n * Math.pow(1 + rr, y)); }
-    say('<p>อีก ' + Y + ' ปี เงิน ' + money(o.n) + ' จะซื้อของได้เท่ากับ <b>' + money(left) + '</b>ของวันนี้</p><p class="sm">ของที่ราคา ' + money(o.n) + ' วันนี้ จะราคาราว ' + money(up) + '</p>' + tiles([['กำลังซื้อที่เปลี่ยนไป', pc(left / o.n - 1, 0), 'ถ้าเก็บไว้เฉยๆ'], ['ผลตอบแทนหลังเงินเฟ้อ', pc(rr, 2), 'ต่อปี ถ้าได้ปีละ ' + o.r + '%'], ['ถ้าฝากหรือลงทุน', money(inv[Y]), 'คิดเป็นค่าเงินวันนี้']].concat(o.i > 0 ? [['ของแพงขึ้นเท่าตัวใน', nf(Math.log(2) / Math.log(k), 0) + ' ปี']] : [])));
-    lines(slot('r-chart'), { n: Y + 1, x: yearN, zero: true, fmt: money, axis: short, label: 'กำลังซื้อคิดเป็นค่าเงินวันนี้', series: [{ name: 'เก็บไว้เฉยๆ', color: AMBER, v: idle, wide: 1 }, { name: 'ได้ปีละ ' + o.r + '%', color: BLUE, v: inv }] });
-    var ys = [5, 10, 20, 30]; put('r-table', table(['เงินเฟ้อต่อปี'].concat(ys.map(function (y) { return y + ' ปี'; })), picked([1, 2, 3, 4, 5], o.i).map(function (i) { return [i + '%'].concat(ys.map(function (y) { var v = o.n / Math.pow(1 + i / 100, y); return { h: money(v), v: v, s: heat(v / o.n - 1, 1) }; })); })));
-  };
-
-  T.fee = function () {
-    CUR = 'THB'; var o = vals('n', 'm', 'y', 'r', 'fa', 'sa', 'fb', 'sb'), Y = Math.round(o.y), go = function (f, s) { return G.fundFee({ now: o.n, monthly: o.m, years: Y, ret: o.r, fee: f, front: s }); }, a = go(o.fa, o.sa), b = go(o.fb, o.sb), z = go(0, 0), d = b.end - a.end, w = d >= 0 ? 'กองที่ 2' : 'กองที่ 1', hiF = d >= 0 ? o.fa : o.fb, loF = d >= 0 ? o.fb : o.fa; if (!(z.put > 0)) throw new Error('ใส่เงินก้อนแรกหรือเงินลงทุนต่อเดือน');
-    say('<p>' + (Math.abs(d) < 0.5 ? 'สองกองนี้เหลือเงิน <b>เท่ากัน</b>' : 'เลือก' + w + ' แล้วมีเงินมากกว่าราว <b>' + money(Math.abs(d)) + '</b>เมื่อครบ ' + Y + ' ปี') + '</p>' + (hiF > loF && Math.abs(d) >= 0.5 ? '<p class="sm">อีกกองต้องทำผลตอบแทนก่อนหักค่าธรรมเนียมได้ปีละ ' + p2(((1 + o.r / 100) * (1 - loF / 100) / (1 - hiF / 100) - 1) * 100) + '% จึงจะชดเชยค่าใช้จ่ายรายปีที่สูงกว่า</p>' : '') + tiles([['กองที่ 1 เหลือ', money(a.end), 'หายไปกับค่าธรรมเนียม ' + money(z.end - a.end)], ['กองที่ 2 เหลือ', money(b.end), 'หายไปกับค่าธรรมเนียม ' + money(z.end - b.end)], ['เงินที่ใส่', money(z.put)]]));
-    lines(slot('r-chart'), { n: Y + 1, x: yearN, zero: true, fmt: money, axis: short, label: 'มูลค่ากองทุนหลังหักค่าธรรมเนียม', series: [{ name: 'ไม่มีค่าธรรมเนียม', color: GREY, v: z.path, dash: 1 }, { name: 'กองที่ 2', color: BLUE, v: b.path, wide: 1 }, { name: 'กองที่ 1', color: AMBER, v: a.path }] });
-    put('r-table', table(['ค่าใช้จ่ายต่อปี', 'เงินที่เหลือ', 'หายไป', 'คิดเป็น'], [0.1, 0.25, 0.5, 1, 1.5, 2, 2.5].map(function (f) { var q = go(f, 0); return [f + '%', money(q.end), money(z.end - q.end), pct(1 - q.end / z.end, 0)]; })) + '<p>เทียบกับกองที่ไม่มีค่าธรรมเนียมเลย รวมผลตอบแทนที่เสียโอกาสไป</p>');
-  };
-
   T.pvd = function () {
     CUR = 'THB'; var o = vals('s', 'e', 'c', 'y', 'r', 'g', 'n', 'inf'), Y = Math.round(o.y), go = function (e) { return G.provident({ salary: o.s, raise: o.g, e: e, c: o.c, years: Y, ret: o.r, now: o.n }); }, z = go(o.e), real = function (v) { return v / Math.pow(1 + o.inf / 100, Y); }; if (!(o.s > 0)) throw new Error('ใส่เงินเดือนก่อน');
     say('<p>อีก ' + Y + ' ปีจะมีราว <b>' + money(z.end) + '</b></p><p class="sm">เทียบเป็นค่าเงินวันนี้ราว ' + money(real(z.end)) + '</p>' + tiles([['คุณสะสม', money(z.me), 'เริ่มเดือนละ ' + money(o.s * o.e / 100)], ['นายจ้างสมทบ', money(z.co), 'เริ่มเดือนละ ' + money(o.s * o.c / 100)], ['ผลตอบแทน', money(z.end - z.me - z.co - o.n), 'ถ้าโตปีละ ' + o.r + '%']]));
     lines(slot('r-chart'), { n: Y + 1, x: yearN, zero: true, fmt: money, axis: short, label: 'เงินในกองทุนสำรองเลี้ยงชีพ', series: [{ name: 'เงินในกองทุน', color: BLUE, v: z.path, wide: 1 }, { name: 'เงินที่ใส่เข้าไป', color: AMBER, v: z.puts, dash: 1 }] });
     put('r-table', table(['คุณสะสม', 'หักเดือนแรก', 'เงินตอนครบ ' + Y + ' ปี', 'ค่าเงินวันนี้', 'เทียบกับที่เลือก'], picked([3, 5, 7, 10, 15], o.e).map(function (e) { var q = go(e); return [e + '%' + (e === o.e ? ' (ที่เลือก)' : ''), money(o.s * e / 100), money(q.end), money(real(q.end)), e === o.e ? '–' : pcMoney(q.end - z.end)]; })) + '<p>ให้นายจ้างสมทบคงที่ ' + o.c + '% ถ้าบริษัทสมทบตามที่คุณเลือก ผลต่างจะมากกว่านี้</p>');
-  };
-
-  T.trade = function () {
-    CUR = 'THB'; var o = vals('q', 'bp', 'sp', 'dv', 'fe', 'mn', 'vt'), t = { qty: o.q, buy: o.bp, div: o.dv, fee: o.fe, min: o.mn, vat: o.vt }, b = o.q * o.bp, s = o.q * o.sp, cb = G.tradeCost(b, t), cs = G.tradeCost(s, t), net = G.tradeNet(t, o.sp), even = G.tradeAt(t, 0), put0 = b + cb, m2 = function (v) { return (v < 0 && Math.abs(v) >= 0.005 ? '−' : '') + '฿' + nf(Math.abs(v), 2); };
-    say('<p>' + (net >= 0 ? 'กำไรสุทธิ' : 'ขาดทุนสุทธิ') + ' <b>' + m2(Math.abs(net)) + '</b>คิดเป็น ' + pc(net / put0, 2) + ' ของเงินที่ลง</p><p class="sm">' + (even > 0 ? 'ราคาขายที่คุ้มทุนคือ ' + nf(even, 3) + (even >= o.bp ? ' สูงกว่า' : ' ต่ำกว่า') + 'ราคาซื้อ ' + pct(Math.abs(even / o.bp - 1), 2) : 'ปันผลที่ได้คุ้มเงินที่ลงแล้ว') + '</p>' + tiles([['ค่าใช้จ่ายรวม', m2(cb + cs), 'ซื้อและขาย'], ['กำไรก่อนหักค่าใช้จ่าย', m2(s - b), 'ไม่รวมปันผล'], ['ใช้เงินซื้อ', m2(put0)]]));
-    put('r-table', table(['', 'ซื้อ', 'ขาย'], [['มูลค่าหุ้น', m2(b), m2(s)], ['ค่านายหน้าและค่าธรรมเนียม', m2(cb / (1 + o.vt / 100)), m2(cs / (1 + o.vt / 100))], ['ภาษีมูลค่าเพิ่ม', m2(cb - cb / (1 + o.vt / 100)), m2(cs - cs / (1 + o.vt / 100))], ['<b>จ่ายหรือรับจริง</b>', '<b>' + m2(put0) + '</b>', '<b>' + m2(s - cs) + '</b>']]));
-    put('r-goal', table(['กำไรสุทธิ', 'ขายที่ราคา', 'ราคาต้องขึ้น'], [-10, -5, 0, 5, 10, 20, 30, 50].map(function (g) { var p = G.tradeAt(t, put0 * g / 100); return [(g > 0 ? '+' : '') + String(g).replace('-', '−') + '%', nf(p, 3), pc(p / o.bp - 1, 2)]; })) + '<p>รวมปันผลที่ใส่ไว้แล้ว ราคาจริงให้ปัดขึ้นตามช่วงราคาของตลาด</p>');
-    put('r-size', table(['ซื้อครั้งละ', 'ค่าใช้จ่ายซื้อและขาย', 'คิดเป็น'], [1000, 5000, 10000, 50000, 100000, 500000].map(function (v) { var c = 2 * G.tradeCost(v, t); return [money(v), m2(c), pct(c / v, 2)]; })));
   };
 
   T.ev = function () {
@@ -694,6 +708,42 @@
     if (z.tax > 0) put('r-more', table(['ถ้าลดหย่อนเพิ่มอีก', 'ประหยัดภาษี', 'คิดเป็น'], [10000, 30000, 50000, 100000, 200000].map(function (x) { return [money(x), '<b>' + money(less(x)) + '</b>', pct(less(x) / x, 0)]; })) + '<p>เงินที่ใส่กองทุนยังเป็นของคุณ แต่ถอนไม่ได้จนครบเงื่อนไข อย่าซื้อเกินที่ใช้ชีวิตไหวเพียงเพื่อลดภาษี <a href="/tools/taxfund">ดูสิทธิที่เหลือและแผนซื้อรายเดือน</a></p>' + (+ty < thisYear ? '<p>ปี ' + ty + ' จบแล้ว ซื้อกองทุนเพิ่มตอนนี้จะนับเป็นของปี ' + thisYear + '</p>' : '<p>Thai ESG ที่ซื้อในปี ' + ty + ' หักได้ไม่เกิน 30% ของรายได้และไม่เกิน ' + money(E.max) + ' ต้องถือ ' + E.hold + ' ปีนับจากวันที่ซื้อ ' + link(R.fundSrc, 'กฎกระทรวง ฉบับที่ 126 ข้อ 2 (105)') + '</p>')); else put('r-more', '<p>รายได้นี้ไม่ต้องเสียภาษีแล้ว การลดหย่อนเพิ่มจึงไม่ช่วยประหยัด</p>');
     put('r-table', table(['เงินได้สุทธิ', 'อัตรา', 'เงินในช่วงนี้', 'ภาษี'], z.rows.map(function (r) { return [int(r.lo + (r.lo ? 1 : 0)) + (r.hi === Infinity ? ' ขึ้นไป' : ' ถึง ' + int(r.hi)), r.rate ? r.rate + '%' : 'ยกเว้น', money(r.base), money(r.tax)]; })) + '<p>' + link(R.src, 'อัตราของกรมสรรพากร') + ' ตรวจเมื่อ ' + thDate(LR.checked) + '</p>');
     put('r-ded', (ex ? '<p>เอกสารที่เราตรวจไม่ได้บอกว่าส่วนของ Thai ESGX นับรวมกับเพดาน Thai ESG หรือเพดานกองทุนเกษียณหรือไม่ หน้านี้หักแยกให้ ให้ถามกรมสรรพากรหรือบริษัทจัดการก่อนยื่น ' + link(C.esgx.src, 'คู่มือ ภ.ง.ด.90 ปีภาษี 2569') + ' ตรวจเมื่อ ' + thDate(C.esgx.checked) + '</p>' : '') + table(['รายการ', 'หักได้'], [['ค่าใช้จ่ายเหมา', money(exp)]].concat(rows.filter(function (x) { return x[1] > 0; }).map(function (x) { return [x[0], money(x[1])]; }), don ? [['เงินบริจาค', money(don)]] : [])) + '<p>จำนวนที่เกินเพดานถูกตัดออกให้แล้ว ' + link(R.allowSrc, 'คู่มือ ภ.ง.ด.91 ปีภาษี ' + R.allowYear) + ' ตรวจเมื่อ ' + thDate(R.allowChecked) + (+ty <= R.ssoTo ? '<br>ประกันสังคมมาตรา 33 คิดจากค่าจ้างไม่เกินเดือนละ ' + money(R.ssoWage) + ' หักได้ปีละไม่เกิน ' + money(C.sso) + ' ' + link(R.ssoSrc, 'สำนักงานประกันสังคม') + ' ตรวจเมื่อ ' + thDate(R.ssoChecked) : '') + '</p>');
+  };
+
+  // ── DR เทียบซื้อหุ้นสหรัฐเอง (อัตราแปลง = tools/dr-ratios.json) ─────────────────────────
+  // ระบบเติมราคาหุ้น ค่าเงิน และราคา DR ตามอัตราแปลง · hand = ช่องที่ผู้ใช้แก้เอง ไม่ทับ เว้นแต่เลือก DR ตัวใหม่
+  var hand = {};
+  T.dr = function () {
+    CUR = 'THB'; var X = LR.dr, id = raw('d'), r = X.rows.filter(function (x) { return x.dr === id; })[0], fresh = filled !== null && filled !== id; if (filled === null) hand = {}; if (fresh) { delete hand.px; delete hand.dp; } else if (last) hand[last] = 1; filled = id;
+    var fill = function (k, v) { auto[k] = v; if (!hand[k] && (fresh && k !== 'fx' || fromUrl[k] == null)) setRaw(k, v); }, soft = function (p) { return p.catch(function () { return null; }); };
+    return Promise.all([soft(stocks()), soft(hist('~USD'))]).then(function (a) {
+      var s = byId[r.us], f = a[1]; if (f && f.c.length) fill('fx', f.c[f.c.length - 1].toFixed(2)); if (s) fill('px', String(s[3])); else if (fresh) setRaw('px', '');
+      if (!raw('px')) throw new Error('ใส่ราคาหุ้น ' + r.us + ' เป็นดอลลาร์'); var o = vals('px', 'fx'), fair = o.px * o.fx / r.ratio; fill('dp', fair.toFixed(4)); ['px', 'fx', 'dp'].forEach(function (k) { fields[k].forEach(pretty); });
+      o = vals('amt', 'yr', 'y', 'px', 'fx', 'dp', 'df', 'dm', 'uf', 'um', 'sx', 'dx', 'dw', 'uw', 'dh', 'xp'); o.dw = 100 - (100 - o.dx) * (100 - o.dw) / 100; if (!(o.amt > 0)) throw new Error('ใส่เงินที่จะซื้อก่อน'); o.years = Math.round(o.yr); o.ratio = r.ratio;
+      var mine = bare(raw('dp')) === bare(auto.dp); if (mine) o.dp = fair; var z = G.drCompare(o), d = z.dr, u = z.us, nm = esc(r.us), gap = Math.abs(d.end - u.end); if (!(z.held[0] > 0 && z.held[1] > 0)) throw new Error('ค่านายหน้าขั้นต่ำมากกว่าเงินที่จะซื้อ');
+      say('<p>สองทางต่างกันราว <b>' + money(gap) + '</b>เมื่อถือ ' + o.years + ' ปี</p><p class="sm">' + (gap < 0.5 ? 'เงินที่เหลือเท่ากัน' : 'ค่าใช้จ่ายของ' + (d.end > u.end ? 'ซื้อเอง' : ' DR ') + 'มากกว่าด้วยตัวเลขชุดนี้') + (mine ? ' ราคา DR ยังเป็นค่าที่คำนวณให้ ใส่ราคาจริงจากแอปก่อนเทียบ' : Math.abs(z.prem) > 0.15 ? ' ราคา DR ต่างจากหุ้นจริงมากผิดปกติ ตรวจราคาที่ใส่และอัตราแปลงกับโบรกเกอร์ก่อน' : '') + '</p>' + tiles([['ค่าใช้จ่ายซื้อ ' + esc(r.dr), money(d.cost), 'เหลือ ' + money(d.end)], ['ค่าใช้จ่ายซื้อ ' + nm + ' เอง', money(u.cost), 'เหลือ ' + money(u.end)], ['DR เทียบหุ้นจริง', (z.prem > 0.00005 ? '+' : '') + pct(z.prem, 2), mine ? 'ยังไม่ใช่ราคาตลาด' : z.prem > 0.00005 ? 'แพงกว่า' : z.prem < -0.00005 ? 'ถูกกว่า' : 'เท่ากัน']]));
+      var row = function (t, k) { return [t, d[k] ? money(d[k]) : '–', u[k] ? money(u[k]) : '–']; };
+      put('r-cost', table(['รายการ', esc(r.dr), 'ซื้อ ' + nm + ' เอง'], [row('ค่านายหน้าตอนซื้อ', 'buy'), row('ค่านายหน้าตอนขาย', 'sell'), row('ส่วนต่างแลกเงินไปและกลับ', 'fx'), row('ส่วนต่างราคา DR กับหุ้นจริง', 'prem'), ['ค่าใช้จ่ายของ DR', o.dh ? money(d.hold) : 'ยังไม่ได้ใส่', '–']].concat(o.y ? [row('ภาษีที่หักจากปันผล', 'wht'), row('ปันผลที่หายไปเพราะได้หุ้นน้อยลง', 'miss')] : [], [['<b>รวม</b>', '<b>' + money(d.cost) + '</b>', '<b>' + money(u.cost) + '</b>']])) + '<p>ภาษีปันผลฝั่ง DR รวมภาษีไทยที่หักแล้ว ฝั่งซื้อเองยังไม่รวมภาษีไทยตอนนำเงินเข้า ตัวเลขติดลบแปลว่าได้เงินเพิ่ม ซื้อได้เศษหุ้นทั้งสองทาง</p>');
+      put('r-price', table(['รายการ', 'ตัวเลข'], [['อัตราแปลง', int(r.ratio) + ' DR = 1 หุ้น'], ['หุ้น ' + nm, '$' + nf(o.px, 2) + ' × ' + nf(o.fx, 2)], ['ราคา DR ที่ควรเป็น', '฿' + nf(z.fair, 4)], ['ราคา DR ที่ใส่', '฿' + nf(o.dp, 4) + (mine ? '<br><small>คำนวณให้</small>' : '')], ['DR ที่ได้จากเงินนี้', int(z.held[0] / z.fair)]]) + '<p>อัตราแปลง ณ ' + thDate(r.at) + ' ' + link(r.src, /pdf$/.test(r.src) ? 'เอกสารของ ' + r.by + ' ที่ยื่นต่อตลาดหลักทรัพย์ฯ' : 'ข้อมูล DR ของตลาดหลักทรัพย์ฯ') + ' ตรวจเมื่อ ' + thDate(X.checked) + '</p>');
+      put('r-size', table(['ซื้อครั้งละ', esc(r.dr), 'ซื้อ ' + nm + ' เอง', 'ต่างกัน'], picked([5000, 20000, 100000, 500000, 1000000], o.amt).map(function (v) { var q = G.drCompare(Object.assign({}, o, { amt: v })), no = function (i, x) { return q.held[i] > 0 ? money(x.cost) : 'ไม่พอขั้นต่ำ'; }; return [money(v) + (v === o.amt ? ' (ที่เลือก)' : ''), no(0, q.dr), no(1, q.us), q.held[0] > 0 && q.held[1] > 0 ? money(Math.abs(q.dr.cost - q.us.cost)) : '–']; })));
+      var W = LR.tax; put('r-tax', '<h3>ซื้อ DR</h3><ul><li>ปันผล หักภาษีไทย ' + W.dr.div + '% แล้วเลือกไม่นำไปรวมตอนสิ้นปีได้ ถ้าไม่ขอคืนหรือขอเครดิต</li><li>กำไรตอนขายในตลาดหลักทรัพย์ฯ บุคคลธรรมดาได้รับยกเว้นภาษีเงินได้</li></ul><h3>ซื้อหุ้นเอง</h3><ul><li>ปันผล สหรัฐหักไม่เกิน ' + W.abroad.usTreaty + '% โดยทั่วไป นำเข้าไทยแล้วเข้ากฎรายได้จากต่างประเทศ</li><li>กำไรตอนขาย รวมคิดภาษีไทยเมื่อนำเงินเข้า ตามเงื่อนไขของกฎ</li></ul>' + '<p><a href="/tools/foreigntax">คำนวณภาษีกำไรหุ้นนอก</a> ' + link(W.dr.divSrc, 'กฎหมายภาษีปันผล DR') + ' ' + link(W.dr.gainSrc, 'ภาษีกำไร DR') + ' ' + link(W.abroad.treatySrc, 'อนุสัญญาภาษีไทยกับสหรัฐ') + ' ' + link(W.foreign.src, 'คู่มือกรมสรรพากร') + ' ตรวจเมื่อ ' + thDate(W.foreign.checked) + '</p>');
+    });
+  };
+
+  // ── กำไรหุ้นนอกที่นำเข้าไทย (กฎและวันที่ตรวจ = tax.foreign ใน tools/tax-rules.json) ──────────
+  T.foreigntax = function () {
+    CUR = 'THB'; var R = LR.tax, W = R.foreign, o = vals('cv', 'sv', 'fx', 'inc', 'od', 'ft'), sy = +raw('sy'), ty = +raw('ty'), home = ty > 0, old = !sy, stay = raw('st') === '1'; fields.back[0].closest('.tf').hidden = !home; if (home) o.back = vals('back').back;
+    if (!(o.sv > 0)) throw new Error('ใส่เงินที่ขายได้ก่อน'); if (home && !(o.back > 0)) throw new Error('ใส่จำนวนเงินที่นำเข้าไทย หรือเลือก ยังไม่นำเข้า'); if (home && sy > ty) throw new Error('ปีที่นำเงินเข้าต้องไม่ก่อนปีที่ขาย');
+    var cost = o.cv * o.fx, sale = o.sv * o.fx, base = o.inc - Math.min(o.inc * R.expense[0] / 100, R.expense[1]) - o.od, go = function (b) { return G.foreignGain({ cost: cost, sale: sale, back: b, base: base }, R.brackets); }, z = go(home ? o.back : 0), inRule = !old && stay, on = inRule && home && z.gain > 0, two = function (a, b) { return Math.abs(a - b) < 0.5 ? money(b) : money(a) + ' ถึง ' + money(b); }, when = 'ตรวจเมื่อ ' + thDate(W.checked), src = link(W.src, 'คู่มือกรมสรรพากร'), yr = 'ใช้อัตราและเกณฑ์ปี ' + W.rateYear + (home && ty !== W.rateYear ? ' เพราะยังไม่พบประกาศอัตราใหม่ของปี ' + ty : '');
+    var why = z.gain <= 0 ? (z.gain < 0 ? 'ขายขาดทุน <b>' + money(-z.gain) + '</b>' : 'ขายเท่าทุน <b>' + money(0) + '</b>') + 'จึงไม่มีกำไรให้นำไปรวม' : old ? 'กำไร <b>' + money(z.gain) + '</b>เกิดก่อน 1 ม.ค. ' + W.from + ' คู่มือบอกว่าไม่ต้องนำมารวมเมื่อนำเข้าภายหลัง' : !stay ? 'กำไร <b>' + money(z.gain) + '</b>เกิดในปีที่อยู่ไทยไม่ถึง ' + W.days + ' วัน จึงไม่เข้าเงื่อนไขให้นำมารวม' : 'กำไร <b>' + money(z.gain) + '</b>ยังไม่ต้องนำมารวม เพราะยังไม่ได้นำเงินเข้าไทย';
+    say(on ? '<p>ภาษีที่เพิ่มราว <b>' + two(z.taxLo, z.taxHi) + '</b>' + (ty ? 'ในปี ' + ty : '') + '</p><p class="sm">' + (z.hi - z.lo > 0.5 ? 'ตัวเลขแรกคือเงินต้นเข้าก่อน ตัวเลขหลังคือกำไรเข้าก่อน กรมสรรพากรให้ประเมินเองตามข้อเท็จจริง ' : '') + yr + '</p>' + tiles([['กำไรเป็นเงินบาท', money(z.gain), 'ต้นทุน ' + money(cost)], ['นำไปรวมคิดภาษี', two(z.lo, z.hi), 'จากเงินที่นำเข้า ' + money(z.back)]].concat(o.ft > 0 ? [['จ่ายต่างประเทศแล้ว', money(o.ft), 'ยังไม่ได้หักให้']] : []))
+      : '<p>' + why + '</p><p class="sm">' + (z.gain < 0 ? 'ไม่พบหลักเกณฑ์ทางการให้นำขาดทุนไปหักกำไรรายการอื่น' : inRule ? 'ถ้านำเข้าภายหลัง แม้เป็นปีอื่น ต้องนำไปรวมในปีที่นำเข้า' : 'ตามคู่มือที่' + when + ' กฎอาจเปลี่ยนก่อนวันที่คุณยื่น') + '</p>');
+    put('r-check', table(['คำถาม', 'ของคุณ', 'ผลตามคู่มือ'], [['กำไรเกิดเมื่อไร', old ? 'ก่อนปี ' + W.from : 'ปี ' + sy, old ? 'ไม่ต้องนำมารวม' : 'เข้าเงื่อนไข'], ['อยู่ไทยปีนั้น', stay ? W.days + ' วันขึ้นไป' : 'ไม่ถึง ' + W.days + ' วัน', stay ? 'เข้าเงื่อนไข' : 'ไม่เข้าเงื่อนไข'], ['นำเงินเข้าไทย', home ? 'ปี ' + ty : 'ยังไม่นำเข้า', !inRule ? '–' : home ? 'รวมในภาษีปี ' + ty : 'รวมเมื่อนำเข้า']].concat(o.ft > 0 ? [['ภาษีที่จ่ายต่างประเทศ', money(o.ft), 'ลดภาษีไทยได้ถ้ามีอนุสัญญาภาษีซ้อนและหลักฐาน']] : [])) + (home && o.back > sale ? '<p>เงินที่นำเข้ามากกว่าเงินที่ขายได้ หน้านี้นับไม่เกิน ' + money(sale) + '</p>' : '') + '<p>' + src + ' ' + link(W.faq, 'คำถามคำตอบของกรมสรรพากร') + ' และคำสั่ง ' + link(R.abroad.remitSrc, 'ป.161') + ' ' + link(R.abroad.remitSrc2, 'ป.162') + ' ' + when + '</p>');
+    if (!(inRule && z.gain > 0)) { hide('r-table'); hide('r-step'); return; }
+    put('r-table', table(['นำเข้าไทย', 'เงินต้นเข้าก่อน', 'กำไรเข้าก่อน'], [0.25, 0.5, 0.75, 1].map(function (k) { var q = go(sale * k); return [money(sale * k) + (k === 1 ? ' (ทั้งหมด)' : ''), money(q.taxLo), money(q.taxHi)]; })) + '<p>ตัวเลขคือภาษีที่เพิ่ม ' + yr + '</p>');
+    if (!on) return hide('r-step');
+    var a = G.tax(Math.max(0, base), R.brackets).rows, c = G.tax(Math.max(0, base + z.hi), R.brackets).rows;
+    put('r-step', table(['ขั้นเงินได้สุทธิ', 'อัตรา', 'ส่วนที่เพิ่ม', 'ภาษี'], c.map(function (r, i) { return [int(r.lo + (r.lo ? 1 : 0)) + (r.hi === Infinity ? ' ขึ้นไป' : ' ถึง ' + int(r.hi)), r.rate + '%', r.base - a[i].base, r.tax - a[i].tax]; }).filter(function (r) { return r[2] > 0.5; }).map(function (r) { return [r[0], r[1], money(r[2]), money(r[3])]; })) + '<p>เงินได้สุทธิก่อนรวมกำไร ' + money(Math.max(0, base)) + ' ' + link(R.src, 'อัตราของกรมสรรพากร') + ' ตรวจเมื่อ ' + thDate(LR.checked) + '</p>');
   };
 
   T.taxfund = function () {
@@ -742,7 +792,8 @@
 
   // ── เทียบกองทุน 2 ถึง 4 กอง ──────────────────────────────────────────
   T.fundcompare = function () {
-    CUR = 'THB'; var ids = picks.f.get().map(function (x) { return x.id; }), o = vals('amt', 'yr'), Y = Math.round(o.yr); if (ids.length < 2) throw new Error(ids.length ? 'เลือกเพิ่มอีกอย่างน้อย 1 กองเพื่อเทียบกัน' : 'เลือกกองทุน 2 ถึง 4 กองเพื่อเทียบกัน');
+    CUR = 'THB'; var own = raw('md') === 'own'; $('g-own').hidden = !own; $('g-real').hidden = own; (own ? ['r-ret', 'r-cost', 'r-info'] : ['r-chart', 'r-table']).forEach(hide); if (own) return fees();
+    var ids = picks.f.get().map(function (x) { return x.id; }), o = vals('amt', 'yr'), Y = Math.round(o.yr); if (ids.length < 2) throw new Error(ids.length ? 'เลือกเพิ่มอีกอย่างน้อย 1 กองเพื่อเทียบกัน' : 'เลือกกองทุน 2 ถึง 4 กองเพื่อเทียบกัน');
     return funds().then(function () {
       var lost = ids.filter(function (i) { return !fundBy[i]; }), F = ids.filter(function (i) { return fundBy[i]; }).map(function (i) { return fundBy[i]; }); if (F.length < 2) throw new Error('ไม่พบกองทุนนี้ในเว็บ ลองเลือกกองอื่น');
       var NA = '<span class="fcn">ไม่มีข้อมูล</span>', nm = function (i) { return '<span style="color:' + FOUR[i][1] + '">' + FOUR[i][0] + ' ' + esc(F[i][1]) + '</span>'; }, pv = function (v, plus) { return v == null ? NA : (plus && v > 0 ? '+' : '') + nf(v, 2) + '%'; };
@@ -757,9 +808,17 @@
         + part('ค่าใช้จ่ายที่เก็บจริง', [['รวมทุกอย่าง ต่อปี', function (f) { return pv(f[9]); }], ['ตอนซื้อ', function (f) { return pv(f[10]); }], ['ตอนขาย', function (f) { return pv(f[11]); }]])
         + part('ความเสี่ยง', [['ระดับความเสี่ยง', function (f) { return f[17] ? f[17] + ' จาก 8' : NA; }], ['เคยลดลงมากสุด', function (f) { return pv(f[8]); }], ['ราคาแกว่งต่อปี', function (f) { var k = sdk(f); return k ? pv(f[7][k]) + ' <small>(' + k + ' ปี)</small>' : NA; }]])
         + part('นโยบายและสิ่งที่ถือ', [['ปันผล', function (f) { return f[4] === 'RED' ? 'ขายคืนอัตโนมัติ' : f[22] ? 'จ่าย<br><small>12 เดือนล่าสุด ' + p2(f[22]) + '% ของราคา</small>' : f[12] == null ? NA : f[12] ? 'จ่าย' : 'ไม่จ่าย'; }], ['ป้องกันค่าเงิน', function (f) { return f[15] === 'th' ? 'ลงทุนในไทย' : pv(f[19]); }], ['5 อันดับแรก', function (f) { return f[20] && f[20].length ? f[20].map(esc).join('<br>') + (f[16] ? '<br>รวม ' + nf(f[16], 1) + '%' : '') : NA; }], ['ถือซ้ำกับกองอื่น', function (f, i) { var s = share(i); return !tops[i].length ? NA : s.length ? s.map(esc).join('<br>') : 'ไม่ซ้ำใน 5 อันดับแรก'; }], ['ข้อมูล ณ', function (f) { return f[5] ? thDate(f[5]) : NA; }], ['รายละเอียด', function (f) { return '<a href="' + esc(f[13]) + '">เปิดหน้ากองทุน</a>'; }]]));
-      put('r-cost', table(['กองทุน', 'ต่อปี', 'รวม ' + Y + ' ปี'], F.map(function (f, i) { return [nm(i), f[9] == null ? NA : money(o.amt * f[9] / 100), cost[i] == null ? NA : '<b>' + money(cost[i]) + '</b>']; })) + '<p>คิดจากเงินต้นคงที่ ' + money(o.amt) + ' คูณค่าใช้จ่ายรวมต่อปี แล้วบวกค่าซื้อและค่าขายถ้ามี ค่าใช้จ่ายรายปีหักอยู่ในราคาหน่วยแล้ว ไม่ต้องจ่ายเพิ่ม</p>');
+      put('r-cost', table(['กองทุน', 'ต่อปี', 'รวม ' + Y + ' ปี'], F.map(function (f, i) { return [nm(i), f[9] == null ? NA : money(o.amt * f[9] / 100), cost[i] == null ? NA : '<b>' + money(cost[i]) + '</b>']; })) + '<p>คิดจากเงินต้นคงที่ ' + money(o.amt) + ' คูณค่าใช้จ่ายรวมต่อปี แล้วบวกค่าซื้อและค่าขายถ้ามี ค่าใช้จ่ายรายปีหักอยู่ในราคาหน่วยแล้ว ไม่ต้องจ่ายเพิ่ม</p>' + (F[0][9] == null || F[1][9] == null ? '' : '<p><button type="button" class="tbtn" data-try="' + esc('md=own&f=' + ids.join(',') + '&amt=' + o.amt + '&yr=' + o.yr + '&n=' + o.amt + '&m=0&y=' + Y + ['fa', 'sa', 'fb', 'sb'].map(function (k, i) { return '&' + k + '=' + (F[i >> 1][i % 2 ? 10 : 9] || 0); }).join('')) + '">คิดแบบทบต้นจากค่าใช้จ่ายของสองกองแรก</button></p>'));
     });
   };
+
+  // ใส่ค่าธรรมเนียมสองกองเอง (เดิมคือ /tools/fee)
+  function fees() {
+    var o = vals('n', 'm', 'y', 'r', 'fa', 'sa', 'fb', 'sb'), Y = Math.round(o.y), go = function (f, s) { return G.fundFee({ now: o.n, monthly: o.m, years: Y, ret: o.r, fee: f, front: s }); }, a = go(o.fa, o.sa), b = go(o.fb, o.sb), z = go(0, 0), d = b.end - a.end, w = d >= 0 ? 'กองที่ 2' : 'กองที่ 1', hiF = d >= 0 ? o.fa : o.fb, loF = d >= 0 ? o.fb : o.fa; if (!(z.put > 0)) throw new Error('ใส่เงินก้อนแรกหรือเงินลงทุนต่อเดือน');
+    say('<p>' + (Math.abs(d) < 0.5 ? 'สองกองนี้เหลือเงิน <b>เท่ากัน</b>' : 'เลือก' + w + ' แล้วมีเงินมากกว่าราว <b>' + money(Math.abs(d)) + '</b>เมื่อครบ ' + Y + ' ปี') + '</p>' + (hiF > loF && Math.abs(d) >= 0.5 ? '<p class="sm">อีกกองต้องทำผลตอบแทนก่อนหักค่าธรรมเนียมได้ปีละ ' + p2(((1 + o.r / 100) * (1 - loF / 100) / (1 - hiF / 100) - 1) * 100) + '% จึงจะชดเชยค่าใช้จ่ายรายปีที่สูงกว่า</p>' : '') + tiles([['กองที่ 1 เหลือ', money(a.end), 'หายไปกับค่าธรรมเนียม ' + money(z.end - a.end)], ['กองที่ 2 เหลือ', money(b.end), 'หายไปกับค่าธรรมเนียม ' + money(z.end - b.end)], ['เงินที่ใส่', money(z.put)]]));
+    lines(slot('r-chart'), { n: Y + 1, x: yearN, zero: true, fmt: money, axis: short, label: 'มูลค่ากองทุนหลังหักค่าธรรมเนียม', series: [{ name: 'ไม่มีค่าธรรมเนียม', color: GREY, v: z.path, dash: 1 }, { name: 'กองที่ 2', color: BLUE, v: b.path, wide: 1 }, { name: 'กองที่ 1', color: AMBER, v: a.path }] });
+    put('r-table', table(['ค่าใช้จ่ายต่อปี', 'เงินที่เหลือ', 'หายไป', 'คิดเป็น'], [0.1, 0.25, 0.5, 1, 1.5, 2, 2.5].map(function (f) { var q = go(f, 0); return [f + '%', money(q.end), money(z.end - q.end), pct(1 - q.end / z.end, 0)]; })) + '<p>เทียบกับกองที่ไม่มีค่าธรรมเนียมเลย รวมผลตอบแทนที่เสียโอกาสไป</p>');
+  }
 
   // ── JEPQ ซื้อเอง / ผ่านกองไทย ──────────────────────────────────────
   T.jepq = function () {
@@ -830,7 +889,7 @@
       kit.plan({ t: tool, n: b.dataset.n, q: query().replace(/^(?=.)/, '?'), r: r }, function () { flash('เก็บแล้ว'); $('plans').hidden = false; window.GM.sync(); });
     };
     if (bad > 1) return location.reload(); // โหลดพลาดสองครั้ง = เว็บอัปเดตแล้วแต่หน้านี้เปิดค้างไว้
-    if (window.GMPlus && window.GM) return open(); b.disabled = true; var s = document.createElement('script'); s.src = b.dataset.src;
+    if (window.GMPlus && window.GM) return open(); b.disabled = true; var s = document.createElement('script'); s.src = window.__GT_KIT__;
     s.onload = function () { b.disabled = false; open(); }; s.onerror = function () { b.disabled = false; s.remove(); if (++bad > 1) b.textContent = 'หน้านี้เก่าแล้ว โหลดหน้าใหม่'; else flash('โหลดไม่ได้ ลองอีกครั้ง'); }; document.head.appendChild(s);
   };
   root.addEventListener('click', function (e) {
@@ -846,6 +905,6 @@
   });
   var here = document.querySelector('.tnav [aria-current]'); if (here) here.parentNode.scrollLeft = here.offsetLeft - here.parentNode.offsetLeft - 16;
   // วางลิงก์ของเครื่องมือเดิมทับในแท็บเดียวกัน: เบราว์เซอร์ไม่โหลดหน้าใหม่ให้
-  window.addEventListener('hashchange', function () { if (inHash()) preset(inHash()); });
+  window.addEventListener('hashchange', function () { if (inHash()) preset(adopt(inHash())); });
   run(); freshRates();
 })();

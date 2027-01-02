@@ -204,14 +204,13 @@ function filterQueryString(currentSearch, tag, market, more) {
 }
 /**
  * readFilters — ค่าจากที่อยู่ของหน้าแรก → ตัวกรองที่ใช้ได้จริง (ค่าแปลกปลอมถูกทิ้ง) · ES5 ไม่มี closure เหมือนตัวบน
- *   คืน { tag, market, kind, order, selected, page, view } · sort = updated|likes|views หรือค่าชี้วัดคั่นด้วยขีด เช่น mos-pe
+ *   คืน { tag, market, kind, order, selected, page, view } · sort = ค่าชี้วัดคั่นด้วยขีด เช่น mos-pe · ค่าที่เลิกใช้ (likes views upside) = เรียงตามล่าสุด
  */
 function readFilters(search, retired) {
   var p = new URLSearchParams(search || ''), t = p.get('tag') || '', mk = p.get('market'), kind = p.get('kind'), sort = p.get('sort') || '', pg = p.get('page') || '', view = p.get('view');
   var out = { tag: '', market: mk === 'TH' || mk === 'US' ? mk : 'all', kind: kind === 'income' || kind === 'value' || kind === 'both' ? kind : '', order: 'updated', selected: [], page: /^[1-9][0-9]{0,3}$/.test(pg) ? +pg : 1, view: view === 'table' || view === 'tiles' ? view : '' };
   if (/^[a-z0-9-]+$/.test(t)) out.tag = retired && Object.prototype.hasOwnProperty.call(retired, t) ? retired[t] : t;
-  if (sort === 'likes' || sort === 'views') out.order = sort;
-  else sort.split('-').forEach(function (k) { if (['mos', 'upside', 'pe', 'yield', 'roe'].indexOf(k) >= 0 && out.selected.indexOf(k) < 0) out.selected.push(k); });
+  sort.split('-').forEach(function (k) { if (['mos', 'pe', 'yield', 'roe'].indexOf(k) >= 0 && out.selected.indexOf(k) < 0) out.selected.push(k); });
   if (out.selected.length) out.order = 'composite';
   return out;
 }

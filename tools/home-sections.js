@@ -1,4 +1,5 @@
 'use strict';
+const SH = require('./site-header.js');
 const ART = require('./art');
 const DP = require('./daily-pages');
 const TP = require('./tool-pages');
@@ -36,11 +37,11 @@ module.exports = function homeSections({ esc, reports, focusThemes = [], today, 
     guides.length && [KN.HUB.href, ['site', 'start-learn'], 'มือใหม่เริ่มที่นี่', 'อ่านงบการเงินทีละบท'],
   ].filter(Boolean).map(([href, ic, t, d]) => `<a href="${href}">${ART.icon(...ic, 56, true)}<span><b>${t}</b><small>${d}</small></span></a>`).join('');
   const hero = `<div class="mast"><a href="/" class="wordmark"><img src="/static/icon.svg" alt="" width="34" height="34">${esc(brand)}</a>
-    <nav aria-label="เมนูหลัก">${nav}</nav><details><summary>เมนู</summary><nav aria-label="เมนูมือถือ">${nav}</nav></details></div>
-    <header class="intro"><div><h1>หุ้นตัวนี้ถูกหรือแพง?</h1>
+    <nav aria-label="เมนูหลัก">${nav}</nav><details><summary>เมนู</summary><nav aria-label="เมนูมือถือ">${digest ? nav.replace('</a>', '</a>' + SH.MORE.map(([to, label]) => `<a href="${to}">${label}</a>`).join('')) : nav}</nav></details></div>
+    <header class="intro" id="main" tabindex="-1"><div><h1>หุ้นตัวนี้ถูกหรือแพง?</h1>
     <p>วิเคราะห์หุ้นไทยและหุ้นสหรัฐ ${count(reports.length)} ตัว เปรียบเทียบราคากับมูลค่าเหมาะสม ดูส่วนเผื่อความปลอดภัยและความเสี่ยง</p>
     ${search ? `<form role="search" id="findstock" action="#reports">${search}<button type="submit">ค้นหา</button></form>
-    <div class="quick"><span id="matches"></span>${digest ? link(DP.TODAY) : ''}<a href="${tags}">หุ้นตามธีม</a><a href="/info/method">วิธีประเมินมูลค่า</a></div>` : ''}</div>
+    <div class="quick"><span id="matches"></span>${digest ? link(DP.TODAY) : ''}<a href="/all/screen">คัดกรองหุ้น</a><a href="/all/compare">เทียบหุ้น</a><a href="${tags}">หุ้นตามธีม</a><a href="/info/method">วิธีประเมินมูลค่า</a></div>` : ''}</div>
     <img class="hero-art" src="/static/img/site/home-hero-480-v1.webp" srcset="/static/img/site/home-hero-480-v1.webp 480w, /static/img/site/home-hero-960-v1.webp 960w" sizes="(max-width:759px) 65px, (max-width:1200px) 40vw, 500px" width="480" height="320" fetchpriority="high" alt=""></header>${starts ? `
     <nav class="starts" aria-label="เริ่มจากตรงไหนดี">${starts}</nav>` : ''}`;
   const more = `${focusThemes.length ? `<section id="themes"><div class="section-title"><h2>หุ้นตามธีม</h2><a href="${tags}#focus">ดูทั้ง ${focusThemes.length} ธีม ›</a></div>

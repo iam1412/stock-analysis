@@ -30,7 +30,7 @@ const OGI = require('./tools/og-image.js');
 const TP = require('./tools/tool-pages.js');   // หน้าเครื่องมือทางการเงิน /tools/*
 const ART = require('./tools/art.js');
 const PV = require('./tools/privacy-page.js'); // /info/privacy
-const DP = require('./tools/daily-pages.js'), PORT = require('./tools/port-page.js'), ASK = require('./tools/ask-page.js'), PVOTE = require('./tools/price-vote.js'), VOTE_ID = require('./tools/vote-id.js'), DIV = require('./tools/dividend-page.js'); // /all/my และ /all/today
+const DP = require('./tools/daily-pages.js'), PORT = require('./tools/port-page.js'), ASK = require('./tools/ask-page.js'), PVOTE = require('./tools/price-vote.js'), VOTE_ID = require('./tools/vote-id.js'), DIV = require('./tools/dividend-page.js'), SCR = require('./tools/screener-page.js'), VS = require('./tools/versus-page.js'), SD = require('./tools/screen-data.js'); // /all/my และ /all/today
 const SP = require('./tools/site-pages.js');   // ข้อความ title/description/JSON-LD + หน้ารวม
 const IC = require('./tools/info-cards.js');   // การ์ดของหน้า /info/*
 const MP = require('./tools/method-page.js');  // หน้า /info/method
@@ -73,6 +73,7 @@ const { COPYRIGHT } = SF; // ข้อความท้ายเว็บทุ
 const SITE_ORIGIN = 'https://gaohoon.com'; // ใช้สร้าง absolute URL ให้ og:url / og:image (social scraper ต้องการ URL เต็ม)
 // ที่อยู่เดิมก่อนมีโดเมน ยังเปิดไว้ให้ลิงก์เก่าใช้ได้ — ส่งต่อมาโดเมนหลักด้วยสคริปต์ในหน้า (ไฟล์ static เสิร์ฟก่อนถึง
 // Worker จึง 301 ใน Worker ไม่ได้ถ้าไม่เปิด run_worker_first ซึ่งจะกินโควตาทุกคลิก · _redirects แยกตาม host ไม่ได้)
+const SA = require('./tools/site-assets.js'), SITE = SA.create(); // CSS/JS ร่วมอยู่ใน /static/site/ ไม่ฝังในหน้า
 const OLD_HOST = 'stock-ai.dotent.workers.dev';
 const OLD_HOST_JS = `<script>if(location.hostname==='${OLD_HOST}')location.replace('${SITE_ORIGIN}'+location.pathname+location.search+location.hash)</script>`;
 const ogOf = (r) => (r.og ? SITE_ORIGIN + r.og : OG_IMAGE); // รูปแชร์ของหุ้น (tools/og-image.js) · ไม่มี = รูปกลาง
@@ -159,18 +160,20 @@ const readPartial = (name) => (_partialCache[name] || (_partialCache[name] = fs.
 // แทน token ทุกตัว — ใช้ split/join (ไม่ใช่ .replace) เพื่อ "ไม่" ตีความ $$/$& ในค่าแทนที่ (engine มี $${v})
 const fillTokens = (tmpl, map) => { let s = tmpl; for (const k in map) s = s.split(k).join(map[k]); return s; };
 
-function renderHead(theme) {
+function themeTokens(theme) {
   const t = { ...THEME_DEFAULTS, ...(theme || {}) };
   const dv = deriveTheme(t);
-  const css = fillTokens(readPartial('dashboard.css'), {
+  return {
     __RD_ACCENT__: t.accent, __RD_ACCENTD__: t.accentDark, __RD_DARKGRAD__: t.darkGrad,
     __RD_GLOW__: t.glow, __RD_SUBCOL__: t.subColor, __RD_HMUTED__: t.headerMuted,
     __RD_CHGBG__: t.chgBg, __RD_CHGFG__: t.chgColor, __RD_BADGE__: t.badge,
     __RD_VTEXT__: t.verdictText, __RD_VCELLK__: t.vcellLabel,
     __RD_TINTBG__: dv.tintBg, __RD_TINTCARD__: dv.tintCard, __RD_LINE__: dv.line,
     __RD_LINE2__: dv.line2, __RD_SOFT__: dv.soft, __RD_SHADOW__: dv.shadow, __RD_SHADOWLG__: dv.shadowLg,
-  });
-  return FONT_LINKS + '\n<style>\n' + css + '</style>';
+  };
+}
+function renderHead(theme) {
+  return FONT_LINKS + '\n<style>\n' + fillTokens(readPartial('dashboard.css'), themeTokens(theme)) + '</style>';
 }
 function renderEngine(data) {
   const c = data.chart, g = data.gauge, t = { ...THEME_DEFAULTS, ...(data.theme || {}) };
@@ -306,8 +309,7 @@ function parseJsonScript(html, id) {
   return s.ok ? s.data : null;
 }
 
-// การ์ดสถิติมุมขวาบน header รายงาน (feedback 12 ส.ค. 69): 👁 วิว · 👍/👎 (กดโหวตได้) · อัปเดตแบบ "1 วันก่อน"
-// ใช้ id ชุดเดิม (viewCount/voteBar/likeBtn/…) ให้ injectViewVoteScript ทำงานได้โดยไม่แก้ลอจิก
+// การ์ดมุมขวาบน header รายงาน: อัปเดตแบบ "1 วันก่อน" + ปุ่มเก็บหุ้น · ไม่แสดงยอดดูและ 👍 👎 (2 ม.ค. 70) — injectViewVoteScript ยังนับวิวที่เซิร์ฟเวอร์ตามเดิม
 // แทรกเฉพาะรายงานแบบ template (มี report-data) — legacy ใช้ votebar ใน footer แบบเดิม
 function injectHeaderStats(html, r) {
   if (!RM.REPORT_DATA_RE.test(html)) return { html, done: false };
@@ -320,14 +322,8 @@ function injectHeaderStats(html, r) {
   const updCell = /^\d{4}-\d{2}-\d{2}$/.test(upd)
     ? `<div class="hstat"><span class="n" id="updRel" data-updated="${upd}" title="อัปเดต ${upd}">${upd}</span><span class="l">อัปเดต</span></div>`
     : '';
-  // ลำดับเซลล์ = แถวบนข้อมูล (ยอดดู·อัปเดต) แถวล่างปุ่มโหวตคู่กัน (👍👎 บรรทัดเดียว — feedback 12 ส.ค. 69)
   const card =
-    `\n<div class="hstats" role="group" aria-label="สถิติรายงาน">` +
-    `<div class="hstat" id="viewCount" hidden><span class="n">👁 <b id="viewNum">0</b></span><span class="l">ยอดดู</span></div>` +
-    `${updCell}<span class="vb" id="voteBar" hidden>` +
-    `<button class="vbtn" id="likeBtn" type="button" title="ถูกใจรายงานนี้"><span class="n">👍 <b id="likeNum">0</b></span><span class="l">ถูกใจ</span></button>` +
-    `<button class="vbtn" id="dislikeBtn" type="button" title="ไม่ถูกใจรายงานนี้"><span class="n">👎 <b id="dislikeNum">0</b></span><span class="l">ไม่ถูกใจ</span></button>` +
-    `</span>${DP.saveBtn}</div>\n`;
+    `\n<div class="hstats" role="group" aria-label="วันที่อัปเดตและเก็บหุ้น">${updCell}${DP.saveBtn}</div>\n`;
   return { html: html.slice(0, hi) + card + html.slice(hi), done: true };
 }
 
@@ -385,7 +381,7 @@ function wrapMain(html) {
   if (a === -1 || z < a) return html;
   const s = a + open.length, inner = html.slice(s, z).replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '');
   if ((inner.match(/<div\b/g) || []).length !== (inner.match(/<\/div>/g) || []).length) return html;
-  return html.slice(0, s) + '\n<main>' + html.slice(s, z) + '</main>\n' + html.slice(z);
+  return html.slice(0, s) + '\n<main id="main" tabindex="-1">' + html.slice(s, z) + '</main>\n' + html.slice(z);
 }
 
 // inject config + script TA เฉพาะรายงานแบบ template ใน dist (source ยัง content-only)
@@ -592,6 +588,8 @@ function renderTagRow(html, { symbol, market, tagData, vocab }) {
   return html.replace(TAG_RUN_RE, () => row);
 }
 
+const saveInfo = (r) => ({ name: shortName(r), mk: r.metrics && r.metrics.market === 'TH' ? 'TH' : 'US', px: r.quote && r.quote.price > 0 ? r.quote.price : null, date: r.priceDate || null });
+const priceText = (r) => (r.quote && r.quote.price > 0 ? SP.money(r.quote.price, r.quote.currency) : '');
 // ตกแต่งไฟล์รายงานก่อนเขียนลง dist: share meta + เครดิตโมเดล + footer ติดต่อ + ตัวนับยอดวิว + ปุ่ม Like/Dislike
 function decorateReport(html, r) {
   const model = r.aiModel || AI_MODEL;
@@ -606,7 +604,7 @@ function decorateReport(html, r) {
   h = injectFooterCopyright(h);                 // ต้องหลัง injectContactFooter (legacy เพิ่งได้ <footer> จากตัวนั้น)
   if (!hs.done) h = injectVoteStyle(h);         // สไตล์ปุ่มโหวตแบบเก่า ใช้เฉพาะ legacy (กันชนกับ .hstats)
   h = injectViewVoteScript(h, r.symbol);
-  if (hs.done) h = h.replace(/<\/body>(?![\s\S]*<\/body>)/, () => DP.saveScript(r.symbol, { name: shortName(r), mk: r.metrics && r.metrics.market === 'TH' ? 'TH' : 'US', px: r.quote && r.quote.price > 0 ? r.quote.price : null, date: r.priceDate || null }) + '</body>'); // ปุ่มเก็บเข้าหุ้นของฉัน
+  if (hs.done) h = h.replace(/<\/body>(?![\s\S]*<\/body>)/, () => DP.saveScript(r.symbol, saveInfo(r)) + '</body>'); // ปุ่มเก็บเข้าหุ้นของฉัน
   h = h.replace(/<input id="pxIn"(?![^>]*aria-label)/, '<input id="pxIn" aria-label="ราคาหุ้นที่ต้องการคำนวณ"'); // ช่องกรอกต้องมีชื่อให้โปรแกรมอ่านหน้าจอ
   return wrapMain(h);
 }
@@ -657,8 +655,6 @@ function injectTrail(html, r, all) {
 const HL_DEFS = [
   { k: 'mos',           lab: 'MOS',    suf: '%', dir: 'hi', t3: 30, t2: 15, t1: 5,  icon: '🛡️', cls: 'val',
     d3: 'ส่วนเผื่อปลอดภัยสูง', d2: 'ส่วนเผื่อปลอดภัยดี', lead: 'ส่วนเผื่อสูงสุดในกลุ่ม' },
-  { k: 'upside',        lab: 'Upside', suf: '%', dir: 'hi', t3: 30, t2: 15, t1: 8,  icon: '🚀', cls: 'val',
-    d3: 'อัพไซด์สูง', d2: 'อัพไซด์ดี', lead: 'อัพไซด์สูงสุดในกลุ่ม' },
   { k: 'roe',           lab: 'ROE',    suf: '%', dir: 'hi', t3: 25, t2: 18, t1: 12, icon: '💎', cls: 'qual',
     d3: 'ทำกำไรสูงมาก', d2: 'ทำกำไรเด่น', lead: 'ROE สูงสุดในกลุ่ม' },
   { k: 'dividendYield', lab: 'Yield',  suf: '%', dir: 'hi', t3: 6,  t2: 4,  t1: 3,  icon: '💰', cls: 'inc',
@@ -784,9 +780,8 @@ const TA_ASSET = `assets/ta-${taHash}.js`;
 for (const d of ['assets', `og/${OGI.GEN}`, 'data']) fs.mkdirSync(path.join(OUT, d), { recursive: true });
 fs.writeFileSync(path.join(OUT, 'assets', `ta-${taHash}.js`), taSrc);
 // หน้าเครื่องมือ /tools/* ใช้ bundle ของตัวเอง ไม่แตะไฟล์กราฟของรายงาน
-const toolSrc = ['engine.js', 'ui.js'].map((f) => fs.readFileSync(path.join(ROOT, '_template', 'tools', f), 'utf8')).join('\n;\n');
-const TOOL_ASSET = `assets/tools-${crypto.createHash('sha256').update(toolSrc).digest('hex').slice(0, 8)}.js`;
-fs.writeFileSync(path.join(OUT, TOOL_ASSET), toolSrc);
+const toolSrc = `window.__GT_KIT__="/${DP.KIT_FILE}";\n` + ['engine.js', 'ui.js'].map((f) => fs.readFileSync(path.join(ROOT, '_template', 'tools', f), 'utf8')).join('\n;\n');
+const TOOL_ASSET = SITE.put('tools.js', toolSrc).slice(1);
 log('assets:', TA_ASSET, TOOL_ASSET);
 
 // ---- 3) อ่านรายงานจาก reports/ → flatten ลง dist/ ----
@@ -908,7 +903,7 @@ const TAGS_HREF = '/all/tags';
 // หน้ารวมทั้งหมด — ที่มาของเมนูท้ายเว็บและ sitemap
 const HUB_LINKS = [
   ...(reports.length ? [DP.TODAY, DIV.PAGE, DP.MY, DP.PORT, ASK.ASK] : []),
-  ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
+  ...LISTS.map((l) => ({ href: l.href, label: l.label })), ...(reports.length ? [SCR.PAGE, VS.PAGE] : []), ...(tagPageSlugs.length ? [{ href: TAGS_HREF, label: 'ธีมหุ้นทั้งหมด' }] : []),
   ...RANK_PAGES, ...FUND_PAGES.hubs, TP.HUB, ...INFO_LINKS,
 ].map(({ href, label }) => ({ href, label }));
 // ท้ายเว็บทุกหน้า: เมนูและข้อความอยู่ใน tools/site-footer.js ที่เดียว
@@ -927,7 +922,17 @@ const FIND_PAGES = [...new Map([
 const FUND_NAME = new Map(readJson('funds.json', []).map((f) => ['/funds/' + f.s, String(f.n || '').replace(/^กองทุนเปิด\s*/, '')]));
 const FIND_MORE = [...FUND_PAGES.funds.map((f) => [f.href, f.label, 'กองทุน', FUND_NAME.get(f.href) || '']), ...KNOW.terms.map((t) => [t.href, t.th, 'คำศัพท์', t.en || ''])];
 const HEAD_ASSETS = SH.assets(reports.map((r) => [r.symbol, shortName(r).replace(r.symbol + ' — ', ''), ...(WORDS.stocks[r.symbol] ? [WORDS.stocks[r.symbol].join('|')] : [])]).sort((a, b) => (a[0] < b[0] ? -1 : 1)), FIND_PAGES, FIND_MORE), HEAD_JS = HEAD_ASSETS.script;
-for (const [f, body] of HEAD_ASSETS.files) fs.writeFileSync(path.join(OUT, f), body);
+for (const [f, body] of HEAD_ASSETS.files) (f.startsWith(SA.DIR) ? SITE.put(f.slice(SA.DIR.length), body) : fs.writeFileSync(path.join(OUT, f), body));
+// สคริปต์ของรายงานที่มีค่าของหุ้นอยู่ข้างใน: ในหน้าเหลือแต่ค่า (#page-data) ตัวโค้ดสร้างครั้งเดียวจากตัวสร้างเดิมโดยแทนค่าด้วย _R.*
+const ENGINE_HEAD = '<script>\n' + readPartial('engine.js').slice(0, 80), DASH = SA.splitTheme(readPartial('dashboard.css'), /__RD_\w+__/);
+const stockJs = (s, info, price) => [injectViewVoteScript('', s), DP.saveScript(s, info), PVOTE.script(s, price)].map((x) => x.trim());
+const innerJs = (x) => x.replace(/^<script>|<\/script>$/g, '').replace(/"@@(\w)@@"/g, '_R.$1');
+function shareAssets(html, r) {
+  const at = html.indexOf(ENGINE_HEAD), info = saveInfo(r), price = priceText(r);
+  if (at < 0) throw new Error(r.file + ': ไม่ใช่รายงานแบบ template');
+  const engine = html.slice(at, html.indexOf('</script>', at) + 9), ta = /<script>window\.__TA_CFG__=(\{.*\})<\/script>/.exec(html), theme = parseJsonScript(html, 'report-data').theme, tokens = themeTokens(theme);
+  return SITE.report(html, { theme: fillTokens(DASH.own, tokens), themed: '\n' + fillTokens(readPartial('dashboard.css'), tokens), rest: DASH.rest, scripts: [engine, ta[0], ...stockJs(r.symbol, info, price).filter((x) => html.includes(x))], data: { s: r.symbol, t: JSON.parse(ta[1]), i: info, p: price } });
+}
 const EARN = require('./tools/update-earnings-dates.js').load();   // วันประกาศงบในกล่องสรุปของรายงาน
 for (const r of reports) {
   const p = path.join(OUT, r.file);
@@ -937,8 +942,8 @@ for (const r of reports) {
   const cat = tagLib.categoryOf(TAG_DATA.tags[r.symbol], TAG_VOCAB);
   // zonesOf อ่านป้ายเดิมของ template ⇒ ใช้ src ก่อน enhance เปลี่ยนป้ายเป็นไทย
   const h = RVW.enhance(h0, { r, zones: zonesOf(src), fin: FINANCIALS[r.symbol], category: cat && cat.slug, money: SP.money, more: { risks: risksOf(src), riskHref: riskHref(src), ranks: ranksOf(r), results: RVW.resultsDate(r.symbol, r.analysisDate, EARN, nowISO.slice(0, 10)) } });
-  const q = r.quote || {}, hv = PVOTE.inject(h, r.symbol, q.price > 0 ? SP.money(q.price, q.currency) : '');
-  fs.writeFileSync(p, SH.inject(SF.swap(injectTrail(hv, r, all), FOOT_LINKS), { href: '', script: HEAD_JS, report: true }));
+  const hv = PVOTE.inject(h, r.symbol, priceText(r));
+  fs.writeFileSync(p, shareAssets(SH.inject(SF.swap(injectTrail(hv, r, all), FOOT_LINKS), { href: '', script: HEAD_JS, report: true }), r));
 }
 
 // ---- 4.5) sitemap.xml + robots.txt (ส่ง Google Search Console — auto จากรายการหุ้น) ----
@@ -955,7 +960,7 @@ const sitemapEntries = [
     `<lastmod>${(r.updated || '').slice(0, 10)}</lastmod>` +
     `<changefreq>weekly</changefreq><priority>0.8</priority></url>`
   ),
-  ...[...HUB_LINKS, ...TP.TOOLS, ...LEARN_PAGES, ...KNOW_PAGES, ...FUND_PAGES.funds].map((l) => mapUrl(l.href, MAP_DATE.get(l.href))),
+  ...[...HUB_LINKS, ...TP.TOOLS, ...LEARN_PAGES, ...KNOW_PAGES, ...FUND_PAGES.funds.filter((p) => !p.noindex)].map((l) => mapUrl(l.href, MAP_DATE.get(l.href))),
   ...GROUP_PAGES.map((g) => mapUrl(g.href, pricedAt(g.syms.map((s) => bySymbol.get(s))))),
   ...tagPageSlugs.filter(tagIndexable).map((s) => mapUrl('/tag/' + s, pricedAt(liveMembersOf(s).map((x) => bySymbol.get(x))))),
 ];
@@ -1000,10 +1005,9 @@ if (reports.length === 0) log('⚠️  ไม่มีรายงานให�
 // ---- 6) สร้างการ์ดรายงาน ----
 const fmtDate = (iso) => (iso || '').slice(0, 10); // YYYY-MM-DD (ชัดเจน ไม่สับสนปี พ.ศ./ค.ศ.)
 
-// metric บนการ์ด — key ใน object (mos/upside/pe/dividendYield/roe) ↔ data-attr/data-m ที่ JS ใช้เรียง (dk)
+// metric บนการ์ด — key ใน object (mos/pe/dividendYield/roe) ↔ data-attr/data-m ที่ JS ใช้เรียง (dk)
 const METRIC_DEFS = [
   { k: 'mos',           dk: 'mos',    lab: 'MOS',    suf: '%' },
-  { k: 'upside',        dk: 'upside', lab: 'Upside', suf: '%' },
   { k: 'pe',            dk: 'pe',     lab: 'P/E',    suf: ''  },
   { k: 'dividendYield', dk: 'yield',  lab: 'Yield',  suf: '%' },
   { k: 'roe',           dk: 'roe',    lab: 'ROE',    suf: '%' },
@@ -1027,12 +1031,13 @@ const cardHtml = cardData.map((o) => '      ' + HC.homeCard(o));
 // การ์ดหน้า 2 เป็นต้นไปเป็นข้อมูลล้วนใน /data/cards.json (c = การ์ด, v = คลังแท็กสำหรับช่องค้นหา, r = ธีมที่เลิกใช้)
 // เบราว์เซอร์สร้างเฉพาะใบที่กำลังแสดง มือถือจึงไม่ต้องถือการ์ดทั้งเว็บไว้ในหน้า · ชื่อไฟล์คงที่ + revalidate เสมอ
 // no-JS หรือโหลดไม่ได้ เห็นเฉพาะหน้าแรก — ลิงก์ <a> ครบทุกตัวอยู่ที่ /all/th และ /all/us (ลิงก์ใต้ pager)
-const CARDS_URL = '/data/cards.json';
+const CARDS_URL = '/data/cards.json', CARD_TEXT_URL = '/data/card-text.json';
 const cards = cardHtml.slice(0, PAGE_SIZE).join('\n');
 fs.writeFileSync(path.join(OUT, CARDS_URL), JSON.stringify({
   v: TAG_VOCAB.list.map((e) => ({ slug: e.slug, label: e.label, aliases: e.aliases || [] })), r: TAG_VOCAB.retired || {},
   c: cardData.slice(PAGE_SIZE).map(HC.packCard),
 }));
+fs.writeFileSync(path.join(OUT, CARD_TEXT_URL), JSON.stringify(Object.fromEntries(cardData.slice(PAGE_SIZE).map((o) => [o.s, o.d]))));
 
 // ช่องค้นหา + ข้อความ "ไม่พบ" + สคริปต์กรอง (เฉพาะเมื่อมีรายงาน)
 // ช่องค้นหาในส่วนหัว ใช้ข้อมูลเดียวกับตัวกรองในส่วนรายงาน
@@ -1050,20 +1055,20 @@ const homeFilters = reports.length ? `<div class="filters" id="hdstats" role="gr
   <button type="button" id="resetHome" hidden>ล้างตัวกรอง</button></div>` : '';
 
 // แถบเรียงลำดับ — ค่าเริ่มต้น "ล่าสุด" (อัปเดตล่าสุดก่อน, เรียงฝั่ง server แล้ว);
-// "ไลก์/วิว" เรียงฝั่ง client หลังโหลดยอดจาก /api/views · metric (MOS/Upside/PE/Yield/ROE) เรียงจาก data-* บนการ์ด (0 request)
-// ★ ปุ่ม metric = multi-select toggle: เลือก ≥1 ตัว → จัดอันดับด้วย "คะแนนรวม (composite)" หุ้นที่เด่นทุกเกณฑ์ที่เลือกขึ้นบน
-//   (มาก=ดี, P/E น้อย=ดี) · กดล่าสุด/ไลก์/วิว = ล้าง metric · deselect หมด = กลับเป็นล่าสุด
+// metric (MOS/PE/Yield/ROE) เรียงจากข้อมูลการ์ด เลือกได้ทีละตัว กดซ้ำ = กลับเป็นล่าสุด
+// สองปุ่มท้ายเรียงจากสองค่ารวมกัน (ลำดับที่ในกลุ่มของแต่ละค่า) · ลิงก์เก่าที่รวมค่าอื่น เช่น ?sort=mos-pe ยังเรียงได้
+// Upside ไม่อยู่บนการ์ดเพราะเป็นข้อมูลเดียวกับ MOS (ยังอยู่ใน stock-meta ให้ตัวตรวจรายงานใช้)
 const sortBar = reports.length > 1 ? `
     <div class="sortbar" id="sortbar" role="group" aria-label="เรียงลำดับหุ้น">
       <button type="button" class="sortbtn on" data-sort="updated">ล่าสุด</button>
-      <button type="button" class="sortbtn" data-sort="likes">ไลก์</button>
-      <button type="button" class="sortbtn" data-sort="views">วิว</button>
       <span class="sortsep" aria-hidden="true"></span>
       <button type="button" class="sortbtn" data-sort="mos">MOS</button>
-      <button type="button" class="sortbtn" data-sort="upside">Upside</button>
       <button type="button" class="sortbtn" data-sort="pe">P/E</button>
       <button type="button" class="sortbtn" data-sort="yield">Yield</button>
       <button type="button" class="sortbtn" data-sort="roe">ROE</button>
+      <span class="sortsep" aria-hidden="true"></span>
+      <button type="button" class="sortbtn" data-sort="mos-roe" title="เรียงจาก MOS และ ROE รวมกัน">ต่ำกว่ามูลค่าและกำไรดี</button>
+      <button type="button" class="sortbtn" data-sort="yield-pe" title="เรียงจากอัตราปันผลและ P/E รวมกัน">ปันผลสูงและ P/E ต่ำ</button>
       <span class="sortsep" aria-hidden="true"></span>
       <span id="viewtoggle" role="group" aria-label="รูปแบบการแสดงผล"><button type="button" class="viewbtn on" data-view="tiles">การ์ด</button><button type="button" class="viewbtn" data-view="table">ตาราง</button></span>
     </div>` : '';
@@ -1089,25 +1094,9 @@ const filterQueryStringSrc = String(tagLib.filterQueryString) + '\n      ' + Str
 // ---- เติมข้อมูลสดลงการ์ด (ES5 ล้วน — ฝังทั้งหน้าแรกและหน้า /tag/<slug>) ----
 // ★ ต้องเป็นก้อนเดียวใช้ร่วมกัน เหตุผลเดียวกับท้ายเว็บ: การ์ดทั้งสองหน้ามาจาก cardHtml ตัวเดียวกัน
 //   ⇒ ถ้าโค้ด hydrate อยู่แค่ในสคริปต์หน้าแรก หน้า tag จะเงียบ ๆ ล้าหลังทุกครั้งที่แก้ (เกิดขึ้นจริง:
-//   หน้า tag ไม่ขึ้นยอด 👁/👍 เลย และโชว์วันที่ดิบ "2026-08-12" แทน "1 วันก่อน" ต่างจากหน้าแรก)
+//   หน้า tag โชว์วันที่ดิบ "2026-08-12" แทน "1 วันก่อน" ต่างจากหน้าแรก)
 // ★ ห้ามมีสตริง class="card" ในก้อนนี้ — checkTagPages นับจำนวนการ์ดจากสตริงนั้นตรง ๆ ในไฟล์ HTML
 const CARD_HYDRATE_JS = `
-      // ยอดวิว + ไลก์ ทั้งชุดครั้งเดียว (read-only ไม่นับเพิ่ม) — done() ให้ผู้เรียกจัดเรียงใหม่เองถ้าจำเป็น
-      // ★ worker คืน error เป็น JSON ที่ parse ผ่าน ({error:"rate_limited"} 429 · {error:"do"} 500) ⇒ ถ้าไม่ตรวจ
-      //   รูปร่าง payload การ์ดทุกใบจะได้ {} แล้วโชว์ "👁 0 · 👍 0" เป็นเลขที่ดูเหมือนยอดจริง · ยอดพังต้อง
-      //   "ไม่ขึ้นเลย" ดีกว่า "ขึ้นเป็นศูนย์" — ปล่อย .cviews ซ่อนไว้ตามเดิม (no-JS ก็เห็นแบบนี้)
-      function fetchViews(cb) {
-        fetch('/api/views').then(function (r) { return r.json(); }).then(function (map) {
-          if (map && typeof map === 'object' && !map.error) cb(map);
-        }).catch(function () {});
-      }
-      function showViews(el, map) {
-        var s = el.querySelector('.cviews'); if (!s) return;
-        var e = map[s.getAttribute('data-sym')] || {};
-        s.querySelector('.v').textContent = (e.c || 0).toLocaleString();
-        s.querySelector('.l').textContent = (e.l || 0).toLocaleString();
-        s.hidden = false;
-      }
       // วันที่บนการ์ด/ตาราง → แบบสัมพัทธ์ "1 วันก่อน" (นับวันปฏิทินฝั่งผู้ชม · no-JS เห็นวันที่จริง · hover ดูวันเต็มจาก title)
       function hydrateDates(root) {
         var n = new Date(), t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
@@ -1122,7 +1111,7 @@ const CARD_HYDRATE_JS = `
         [].slice.call(root.querySelectorAll('.ctitle')).forEach(function (t) { t.title = t.textContent; });
       }`;
 
-// สคริปต์หน้า index: ค้นหา + แบ่งหน้า (PAGE ตัว/หน้า) + เติมยอดวิวต่อการ์ด (batch ครั้งเดียว)
+// สคริปต์หน้า index: ค้นหา + แบ่งหน้า (PAGE ตัว/หน้า)
 const searchScript = reports.length ? `
   <script>
     (function () {
@@ -1158,6 +1147,7 @@ const searchScript = reports.length ? `
       });
       var menu = document.querySelector('.mast details');
       menu.addEventListener('click', function (e) { if (e.target.closest('a')) menu.open = false; });
+      (${SH.KEYS_JS})(menu);
       var form = document.getElementById('findstock');
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -1165,21 +1155,31 @@ const searchScript = reports.length ? `
       });
       // โหมดตารางที่ผู้ชมเคยเลือก ใส่ก่อนโหลดการ์ดที่เหลือ หน้าจะได้ไม่กระโดด
       try { if (localStorage.getItem('idxview') === 'table') grid.classList.add('is-table'); } catch (e) {}
-      function load(n) {
-        return fetch(${JSON.stringify(CARDS_URL)}).then(function (r) { if (!r.ok) throw r.status; return r.json(); })
-          .catch(function (e) { if (n) return load(n - 1); throw e; });
+      function load(n, u) {
+        return fetch(u || ${JSON.stringify(CARDS_URL)}).then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+          .catch(function (e) { if (n) return load(n - 1, u); throw e; });
       }
+      // ระหว่างรอข้อมูล: บอกว่ากำลังโหลด และจำปุ่มล่าสุดที่กดไว้ทำให้เมื่อข้อมูลมาครบ
+      var zone = document.getElementById('reports'), total = document.getElementById('total'), early = null;
+      function keep(e) {
+        early = e.target.closest('#kind, [data-market], .sortbtn, .viewbtn') || early;
+        if (early) total.textContent = 'กำลังโหลดรายชื่อ แล้วจะกรองให้ทันที';
+      }
+      zone.addEventListener('click', keep); zone.addEventListener('change', keep);
+      zone.setAttribute('aria-busy', 'true'); total.textContent = 'กำลังโหลดรายชื่อหุ้น';
       load(1).catch(function () {
         return { v: [], r: {}, c: [], fail: true };            // เหลือแค่ใบที่มากับหน้า: ห้ามบอกว่า "ไม่พบ" (ดู incomplete)
       }).then(start);
       ${String(HC.homeCard)}
       ${String(HC.cardOf)}
       function start(DATA) {
+      var wantKind = document.getElementById('kind').value;   // อ่านก่อน readUrl() ทับ
+      zone.removeEventListener('click', keep); zone.removeEventListener('change', keep); zone.removeAttribute('aria-busy');
       // cards = ข้อมูลของทุกหุ้น · el = การ์ดบนหน้า (สร้างเมื่อถึงคราวแสดง) · 12 ใบแรกอ่านจาก HTML ที่มากับหน้า
       var cards = [].slice.call(document.querySelectorAll('.card')).map(function (el) {
         function tx(k) { return el.querySelector(k).textContent; }
         return { s: tx('.badge'), n: tx('.cname'), d: tx('.ctitle'), mk: el.getAttribute('data-market'), t: el.getAttribute('data-tags'), el: el,
-          m: ['mos', 'upside', 'pe', 'yield', 'roe'].map(function (k) { var v = parseFloat(el.getAttribute('data-' + k)); return isNaN(v) ? null : v; }) };
+          m: ['mos', 'pe', 'yield', 'roe'].map(function (k) { var v = parseFloat(el.getAttribute('data-' + k)); return isNaN(v) ? null : v; }) };
       }).concat(DATA.c.map(cardOf));
       symbols = new Set(cards.map(function (c) { return c.s; }));
       var stockList = document.getElementById('miniStocks');
@@ -1190,12 +1190,13 @@ const searchScript = reports.length ? `
         stockList.appendChild(batch);
       }, { once: true });
       if (!DATA.c.length) symbols = null; // allow the destination to check when cards failed to load
-      var views = null, incomplete = !!DATA.fail;
+      var incomplete = !!DATA.fail;
       function elOf(c) {
         if (!c.el) {
           var b = document.createElement('div'); b.innerHTML = homeCard(c); c.el = b.firstChild;
-          hydrateDates(b); if (views) showViews(c.el, views);
+          hydrateDates(b);
         }
+        if (c.d == null && !grid.classList.contains('is-table')) loadText();   // ตารางไม่แสดงคำโปรย
         return c.el;
       }
       var nr = document.getElementById('noresult'), loadFail = document.getElementById('loadfail');
@@ -1206,7 +1207,7 @@ const searchScript = reports.length ? `
       var thead = document.getElementById('thead');
       var tblhint = document.getElementById('tblhint');
       function pageSize() { return grid.classList.contains('is-table') ? 25 : ${PAGE_SIZE}; } // ตาราง 25 แถว/หน้า · ไทล์ ${PAGE_SIZE}/หน้า
-      // market = 'all'|'TH'|'US' (ตัวกรองตลาด) · orderMode = updated|likes|views|composite · selected = metric ที่เลือก (multi)
+      // market = 'all'|'TH'|'US' (ตัวกรองตลาด) · orderMode = updated|composite · selected = metric ที่ใช้เรียง
       var page = 1, market = 'all', orderMode = 'updated', selected = [], tag = '';
       // ตัวกรองเริ่มต้นจาก URL — ลิงก์ ?tag=/?market= จากหน้ารายงานและหน้า tag ต้องมาถึงพร้อมกรองแล้ว
       // (ประเภท การเรียง เลขหน้า และคำค้น อ่านใน readUrl() ด้านล่าง เมื่อปุ่มต่าง ๆ พร้อมแล้ว)
@@ -1260,29 +1261,41 @@ const searchScript = reports.length ? `
         if (e.target.closest('[data-clear]')) { tag = ''; refreshHome(); }
       });
 
-      // ลำดับเดิมจาก server = อัปเดตล่าสุดก่อน (ดัชนีน้อย = ใหม่กว่า) + ค่ายอดเริ่มต้น 0 จนกว่า /api/views จะตอบ
+      // ลำดับเดิมจาก server = อัปเดตล่าสุดก่อน (ดัชนีน้อย = ใหม่กว่า)
       // _q = ข้อความค้นหา (ชื่อย่อ ชื่อบริษัท คำโปรย)
-      function prepare() { cards.forEach(function (c, i) { c._ord = i; c._views = c._views || 0; c._likes = c._likes || 0; c._q = (c.s + ' ' + c.n + ' ' + c.d).toLowerCase(); }); }
+      function prepare() { cards.forEach(function (c, i) { c._ord = i; c._q = (c.s + ' ' + c.n + ' ' + (c.d || '')).toLowerCase(); }); }
       prepare();
+      // คำโปรยมาทีหลัง: '' ยังไม่ขอ · wait กำลังโหลด · ok · bad ไม่สำเร็จ (again() = ผู้ใช้กดหรือพิมพ์อีกครั้ง จึงลองใหม่ ไม่วนเอง)
+      var text = '', texts = null;
+      function addText() {
+        cards.forEach(function (c) {
+          if (c.d != null || !texts.hasOwnProperty(c.s)) return;
+          c.d = texts[c.s]; c._q += ' ' + c.d.toLowerCase();
+          if (c.el) { var t = c.el.querySelector('.ctitle'); t.textContent = t.title = c.d; }
+        });
+      }
+      function again() { if (text === 'bad') text = ''; }
+      function loadText() {
+        if (text) return;
+        text = 'wait';
+        load(1, ${JSON.stringify(CARD_TEXT_URL)}).then(function (d) { texts = d; text = 'ok'; addText(); }, function () { text = 'bad'; })
+          .then(function () { if (q.value.trim()) { recompute(); render(); } });
+      }
+      q.addEventListener('focus', loadText);                // แตะช่องค้นหา = กำลังจะค้น เตรียมไว้ก่อน
       var filtered = cards.slice();
       loadFail.querySelector('button').addEventListener('click', function (e) {
         var btn = e.target; btn.disabled = true; btn.textContent = 'กำลังโหลด';
         load(1).then(function (d) {
           incomplete = false; TAG_VOCAB = d.v; if (d.r.hasOwnProperty(tag)) tag = d.r[tag];
           cards = cards.concat(d.c.map(cardOf)); symbols = new Set(cards.map(function (c) { return c.s; }));
-          prepare(); if (views) applyViews(views); recompute(); render();
+          prepare(); if (texts) addText(); recompute(); render();
         }).catch(function () {}).then(function () { btn.disabled = false; btn.textContent = 'ลองใหม่'; });
       });
 
-      var METRIC_KEYS = ['mos', 'upside', 'pe', 'yield', 'roe']; // ปุ่ม metric (multi-select) · GOOD_LO = ค่าน้อยยิ่งดี (P/E)
+      var METRIC_KEYS = ['mos', 'pe', 'yield', 'roe']; // GOOD_LO = ค่าน้อยยิ่งดี (P/E)
       var GOOD_LO = { pe: true };
       function isMetric(k) { return METRIC_KEYS.indexOf(k) !== -1; }
       function mnum(c, k) { var v = c.m ? c.m[METRIC_KEYS.indexOf(k)] : null; return v == null ? null : v; }
-      var CMP = {
-        updated: function (a, b) { return a._ord - b._ord; },
-        likes:   function (a, b) { return (b._likes - a._likes) || (b._views - a._views) || (a._ord - b._ord); },
-        views:   function (a, b) { return (b._views - a._views) || (b._likes - a._likes) || (a._ord - b._ord); }
-      };
 
       // คะแนนรวม (composite): ลำดับที่ของหุ้นในแต่ละ metric ที่เลือก (0..1, มาก=ดี) ในชุดที่กรองแล้ว แล้วบวกกัน
       // ไม่มีค่า หรือ P/E ≤ 0 → +0 (ตกท้าย) · P/E ต่ำ=ดี · ค่าสุดโต่งตัวเดียวไม่เปลี่ยนคะแนนของตัวอื่น
@@ -1297,14 +1310,14 @@ const searchScript = reports.length ? `
       var kind = document.getElementById('kind'), resetHome = document.getElementById('resetHome');
       function marketOK(c) {
         if (market !== 'all' && c.mk !== market) return false;
-        var income = c.m[3] > 0, value = c.m[0] > 0;
+        var income = mnum(c, 'yield') > 0, value = mnum(c, 'mos') > 0;
         return kind.value === 'income' ? income : kind.value === 'value' ? value : kind.value === 'both' ? income && value : true;
       }
       function goReports() {
         var section = document.getElementById('reports');
         section.focus({ preventScroll:true }); section.scrollIntoView({block:'start'});
       }
-      function refreshHome() { page = 1; recompute(); render(); saveUrl(); }
+      function refreshHome() { page = 1; again(); recompute(); render(); saveUrl(); }
       kind.addEventListener('change', refreshHome);
       resetHome.addEventListener('click', function () {
         kind.value = q.value = tag = ''; market = 'all'; syncMarketButtons(); refreshHome();
@@ -1342,14 +1355,14 @@ const searchScript = reports.length ? `
       }
       // filterQueryString — ฝังจาก tools/tag-lib.js แบบเดียวกับ matchTagQuery (ES5 ล้วน ไม่มี closure)
       ${filterQueryStringSrc}
-      function recompute() {                                // กรอง (ตลาด+แท็ก+ค้นหา) → จัดอันดับ (composite หรือ CMP)
+      function recompute() {                                // กรอง (ตลาด+แท็ก+ค้นหา) → จัดอันดับ (composite หรือล่าสุดก่อน)
         suggestTags();
         filtered = cards.filter(function (c) { return marketOK(c) && tagOK(c) && searchOK(c); });
         if (orderMode === 'composite' && selected.length) {
           scoreComposite(filtered);
           filtered.sort(function (a, b) { return (b._score - a._score) || (a._ord - b._ord); });
         } else {
-          filtered.sort(CMP[orderMode] || CMP.updated);
+          filtered.sort(function (a, b) { return a._ord - b._ord; });
           // พิมพ์ค้นหาอยู่และยังไม่ได้เลือกการเรียง: ตัวที่ชื่อย่อตรงขึ้นก่อน
           var qt = q.value.trim();
           if (qt && orderMode === 'updated') {
@@ -1364,7 +1377,7 @@ const searchScript = reports.length ? `
       function saveUrl() {
         clearTimeout(urlTimer); urlTimer = 0;
         if (incomplete) return;                             // รายชื่อไม่ครบ เลขหน้าที่เห็นไม่ใช่ของจริง
-        var more = { kind: kind.value, sort: selected.length ? selected.join('-') : orderMode === 'updated' ? '' : orderMode, page: page > 1 ? String(page) : '',
+        var more = { kind: kind.value, sort: selected.join('-'), page: page > 1 ? String(page) : '',
           view: grid.classList.contains('is-table') ? 'table' : page > 1 ? 'tiles' : '' };   // เลขหน้าขึ้นกับจำนวนต่อหน้า จึงต้องบอกแบบการแสดงผลคู่กัน
         var qv = q.value.trim(), newSearch = filterQueryString(location.search, tag, market, more);
         var newHash = qv ? '#q=' + encodeURIComponent(qv) : /^#q=/.test(location.hash) ? '' : location.hash;
@@ -1399,14 +1412,17 @@ const searchScript = reports.length ? `
           el.classList.toggle('alt', i % 2 === 1);
         });
         highlightMetric();
-        // "ไม่พบ" โผล่ได้จากตัวกรอง 2 แบบ: คำค้น (โชว์คำค้น) หรือ tag ที่ไม่มีสมาชิกเหลือ (โชว์ชื่อ tag แทน)
+        // ยังค้นในคำโปรยไม่ครบ = ยังสรุปไม่ได้ว่าไม่พบ
         var qv = q.value.trim();
-        var showNr = filtered.length === 0 && !incomplete;
+        if (qv) loadText();
+        var half = qv && text !== 'ok' ? (text === 'bad' ? 'ค้นได้เฉพาะชื่อและธีม' : 'กำลังค้นในคำอธิบายหุ้น') : '';
+        // "ไม่พบ" โผล่ได้จากตัวกรอง 2 แบบ: คำค้น (โชว์คำค้น) หรือ tag ที่ไม่มีสมาชิกเหลือ (โชว์ชื่อ tag แทน)
+        var showNr = filtered.length === 0 && !incomplete && !(qv && text === 'wait');
         loadFail.hidden = !incomplete;
         resetHome.hidden = !(qv || tag || market !== 'all' || kind.value);
         document.getElementById('reportHeading').textContent = orderMode === 'updated' && !qv ? 'รายงานหุ้นอัปเดตล่าสุด' : 'รายงานวิเคราะห์หุ้น';
-        document.getElementById('total').textContent = (q.value.trim() ? '“' + q.value.trim() + '” ' : '') + filtered.length.toLocaleString('en-US') + ' ตัว' + (incomplete ? ' จากรายชื่อที่โหลดได้' : '') + (tp > 1 ? ' · หน้า ' + page + ' จาก ' + tp : '');
-        document.getElementById('matches').textContent = incomplete ? 'โหลดรายชื่อไม่สำเร็จ' : qv ? 'พบ ' + filtered.length + ' ตัว' : '';
+        total.textContent = (q.value.trim() ? '“' + q.value.trim() + '” ' : '') + filtered.length.toLocaleString('en-US') + ' ตัว' + (incomplete ? ' จากรายชื่อที่โหลดได้' : '') + (tp > 1 ? ' · หน้า ' + page + ' จาก ' + tp : '') + (half ? ' · ' + half : '');
+        document.getElementById('matches').textContent = incomplete ? 'โหลดรายชื่อไม่สำเร็จ' : qv ? half && !filtered.length ? half : 'พบ ' + filtered.length + ' ตัว' : '';
         nr.hidden = !showNr;
         var qask = document.getElementById('qask');
         drawAlso(qv); qask.hidden = !qv || !also.hidden; qask.href = '/all/ask#q=' + encodeURIComponent(tidy(qv).slice(0, 12));
@@ -1433,9 +1449,9 @@ const searchScript = reports.length ? `
         var b = e.target.closest('[data-go]'); if (!b) return;
         var g = b.getAttribute('data-go'), tp = pages();
         page = g === 'prev' ? Math.max(1, page - 1) : g === 'next' ? Math.min(tp, page + 1) : parseInt(g, 10);
-        render(); saveUrl(); goReports();
+        again(); render(); saveUrl(); goReports();
       });
-      q.addEventListener('input', function () { page = 1; recompute(); render(); saveUrlSoon(); });
+      q.addEventListener('input', function () { page = 1; again(); recompute(); render(); saveUrlSoon(); });
       window.addEventListener('popstate', function () { readUrl(); syncHint(); });
 
       function highlightMetric() {                           // ไฮไลต์ค่า metric ทุกตัวที่เลือก (composite) บนการ์ดที่แสดง
@@ -1456,22 +1472,24 @@ const searchScript = reports.length ? `
         multiOption.disabled = true;
         mobileSort.add(multiOption);
         mobileSort.addEventListener('change', function () {
-          var key = mobileSort.value;
-          selected = isMetric(key) ? [key] : [];
-          orderMode = selected.length ? 'composite' : key;
-          syncSortBtns(); syncThead(); refreshHome();
+          setSort(mobileSort.value);
         });
         sortLabel.appendChild(mobileSort);
         sortbar.prepend(sortLabel);
         sortbar.classList.add('has-blue-sort');
       }
-      function syncSortBtns() {                              // metric ใน selected = on · ล่าสุด/ไลก์/วิว = on เฉพาะตอน orderMode ตรง
+      function setSort(k) {                                  // 'updated' หรือค่าชี้วัดคั่นด้วยขีด
+        selected = k.split('-').filter(isMetric);
+        orderMode = selected.length ? 'composite' : 'updated';
+        syncSortBtns(); syncThead(); refreshHome();
+      }
+      function syncSortBtns() {                              // ลิงก์เก่าที่รวมค่าอื่นไม่ตรงปุ่มสำเร็จรูป = แสดงทุกค่าที่ใช้
         if (!sortbar) return;
-        mobileSort.value = selected.length > 1 ? 'multiple' : (selected[0] || orderMode);
+        var now = selected.join('-') || 'updated', preset = !!sortbar.querySelector('.sortbtn[data-sort="' + now + '"]');
+        mobileSort.value = preset ? now : 'multiple';
         [].slice.call(sortbar.querySelectorAll('.sortbtn')).forEach(function (x) {
-          var xk = x.getAttribute('data-sort');
-          var on = isMetric(xk) ? (selected.indexOf(xk) !== -1) : (orderMode === xk);
-          x.className = 'sortbtn' + (on ? ' on' : '');
+          var k = x.getAttribute('data-sort'), on = preset ? k === now : selected.indexOf(k) !== -1;
+          x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on));
         });
       }
       function syncThead() {                                 // ซิงก์หัวตารางให้ตรงกับปุ่มเรียง (คอลัมน์ที่กำลังเรียง = .on)
@@ -1499,40 +1517,16 @@ const searchScript = reports.length ? `
       if (sortbar) sortbar.addEventListener('click', function (e) {
         var b = e.target.closest('[data-sort]'); if (!b) return;
         var k = b.getAttribute('data-sort');
-        if (isMetric(k)) {                                   // metric = toggle เข้า/ออก selected → โหมด composite
-          var i = selected.indexOf(k);
-          if (i === -1) selected.push(k); else selected.splice(i, 1);
-          orderMode = selected.length ? 'composite' : 'updated';
-        } else { orderMode = k; selected = []; }             // ล่าสุด/ไลก์/วิว = single-select + ล้าง metric
-        syncSortBtns(); syncThead(); refreshHome();
+        setSort(k === selected.join('-') ? 'updated' : k);   // กดซ้ำ = กลับเป็นล่าสุด
       });
-      // หัวตาราง (โหมดตาราง) คลิกได้ = เรียงคอลัมน์นั้นแบบเดี่ยว (exclusive) — proxy ไปคลิกชิปเรียงจริง ไม่ fork ลอจิก
+      // หัวตาราง (โหมดตาราง) คลิกได้ = เรียงคอลัมน์นั้น คลิกซ้ำ = กลับเป็นล่าสุด
       if (thead) thead.addEventListener('click', function (e) {
         var s = e.target.closest('span[data-sort]'); if (!s || !sortbar) return;
         var m = s.getAttribute('data-sort');
-        if (m === 'updated') {
-          var ub = sortbar.querySelector('[data-sort="updated"]'); if (ub) ub.click();
-        } else {
-          var cleared = false;
-          [].slice.call(sortbar.querySelectorAll('.sortbtn.on')).forEach(function (b) {
-            var bk = b.getAttribute('data-sort');
-            if (isMetric(bk) && bk !== m) { b.click(); cleared = true; }          // ล้าง composite member อื่นออกก่อน (exclusive)
-          });
-          var mb = sortbar.querySelector('[data-sort="' + m + '"]'), was = [].slice.call(sortbar.querySelectorAll('.sortbtn.on'));
-          if (mb && !(cleared && was.indexOf(mb) >= 0)) mb.click();                                 // toggle m เอง — คลิกซ้ำหัวเดิม = ปิด กลับไป "ล่าสุด"
-        }
-        syncThead();
+        setSort(m === selected.join('-') ? 'updated' : m);
       });
 
 ${CARD_HYDRATE_JS}
-      function applyViews(map) {
-        views = map;
-        cards.forEach(function (c) { var e = map[c.s] || {}; c._views = e.c || 0; c._likes = e.l || 0; if (c.el) showViews(c.el, map); });
-      }
-      fetchViews(function (map) {
-        applyViews(map);
-        if (orderMode === 'likes' || orderMode === 'views') { recompute(); render(); }
-      });
       hydrateDates(document);
 
       // ป้ายบอก "ตารางเลื่อนข้างได้" — โชว์เฉพาะโหมดตารางที่กว้างเกินจอ ซ่อนถาวรทันทีที่ผู้ใช้เลื่อนเอง
@@ -1566,6 +1560,7 @@ ${CARD_HYDRATE_JS}
       // มาจากช่องค้นหาของหน้าอื่น = เลื่อนไปที่ผล · กด Back หรือโหลดซ้ำ = ให้เบราว์เซอร์คืนตำแหน่งเดิม
       if (readUrl() && !typed && !(nav && nav.type !== 'navigate')) document.getElementById('reports').scrollIntoView({ block: 'start' });
       syncHint();
+      if (early && early.id === 'kind') { kind.value = wantKind; refreshHome(); } else if (early) early.click();
       }
     })();
   </script>` : '';
@@ -1588,11 +1583,11 @@ const INDEX_STYLE = `<style>
     --line:#e5e7eb; --line-2:#d4d8de;
     --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.07);
     --shadow-lg:0 3px 8px rgba(16,24,40,.09),0 20px 46px rgba(16,24,40,.16);
-    --display:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T','Noto Sans Thai',system-ui,sans-serif; --monoff:'IBM Plex Mono',ui-monospace,monospace;
+    --display:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T','Noto Sans Thai',system-ui,sans-serif; --monoff:var(--display);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:'Sarabun','Sarabun P','Sarabun R','Sarabun A','Sarabun T',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.68;-webkit-font-smoothing:antialiased}
-  .mono{font-family:var(--monoff)}
+  .mono{font-family:var(--monoff);font-variant-numeric:tabular-nums}
   .wrap{max-width:1264px;margin:0 auto;padding:14px 32px 72px}
   /* header ไล่โทนน้ำเงินเข้ม + glow มุม (feedback 12 ส.ค.: ดำสนิทจืด/อ่านยาก) + สเปกตรัมสีแบรนด์จริง */
   header{background:linear-gradient(120deg,#0c1c39,#153e7e);border-radius:26px;padding:0;color:#fff;position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
@@ -1682,23 +1677,21 @@ const INDEX_STYLE = `<style>
   .cmetrics .cm.on{color:var(--cd)} .cmetrics .cm.on b{color:var(--cd)}
   .cmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);white-space:nowrap}
   .go{font-family:var(--display);font-size:13px;font-weight:600;color:var(--cd);flex:none}
-  .cdate,.cviews{font-family:var(--monoff);font-size:12px;color:var(--muted)}
+  .cdate{font-family:var(--monoff);font-size:12px;color:var(--muted)}
   .cdate{flex:none}
-  .cviews{min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .cviews b{font-weight:600;color:var(--ink-2)}
   /* ── โหมดตาราง (toggle · ทำงานทุกความกว้าง — จอแคบเลื่อนแนวนอน, spec §5.2) ──
-     หัวตารางเข้ม · แถวสลับสี (zebra จาก JS ตามแถวที่มองเห็น) · MOS/Upside เขียว/แดงตามเครื่องหมาย */
-  .grid.is-table{--cols:118px minmax(190px,2.2fr) repeat(5,68px) 78px;display:block;background:var(--card);border:1px solid var(--line-2);border-radius:16px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow)}
+     หัวตารางเข้ม · แถวสลับสี (zebra จาก JS ตามแถวที่มองเห็น) · MOS เขียว/แดงตามเครื่องหมาย */
+  .grid.is-table{--cols:118px minmax(190px,2.2fr) repeat(4,68px) 78px;display:block;background:var(--card);border:1px solid var(--line-2);border-radius:16px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;box-shadow:var(--shadow)}
   .grid.is-table::-webkit-scrollbar{height:9px}
   .grid.is-table::-webkit-scrollbar-track{background:transparent}
   .grid.is-table::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px}
-  .grid.is-table #thead{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;padding:13px 18px;background:linear-gradient(180deg,#153e7e,#0c1c39);min-width:856px;font-family:var(--monoff);font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.68)}
+  .grid.is-table #thead{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;padding:13px 18px;background:linear-gradient(180deg,#153e7e,#0c1c39);min-width:774px;font-family:var(--monoff);font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:rgba(255,255,255,.68)}
   .grid.is-table #thead .num{text-align:right}
   #thead span[data-sort]{cursor:pointer;transition:color .14s}
   #thead span[data-sort]:hover{color:#fff}
   #thead span.on{color:#fff;font-weight:600}
   #thead span.on::after{content:"▾";margin-left:3px}
-  .grid.is-table .card{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;border:0;border-left:3px solid var(--c);border-radius:0;padding:11px 18px 11px 15px;box-shadow:none;overflow:visible;min-width:856px}
+  .grid.is-table .card{display:grid;grid-template-columns:var(--cols);gap:0 14px;align-items:center;border:0;border-left:3px solid var(--c);border-radius:0;padding:11px 18px 11px 15px;box-shadow:none;overflow:visible;min-width:774px}
   .grid.is-table .card.alt{background:#f4f6f9}
   .grid.is-table .card:hover{transform:none;box-shadow:none;background:#e9eef5}
   .grid.is-table .ctop{display:flex;background:none;padding:0;overflow:visible}
@@ -1707,7 +1700,7 @@ const INDEX_STYLE = `<style>
   .grid.is-table .badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
   .grid.is-table .cbody{display:contents}
   .grid.is-table .cname{font-size:13.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .grid.is-table .ctitle,.grid.is-table .hl,.grid.is-table .go,.grid.is-table .cviews{display:none}
+  .grid.is-table .ctitle,.grid.is-table .hl,.grid.is-table .go{display:none}
   .grid.is-table .cmetrics{display:contents}
   .grid.is-table .cmetrics .cm{font-size:0;text-align:right;white-space:nowrap;overflow:hidden}
   .grid.is-table .cmetrics .cm b{font-size:12px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -1746,8 +1739,8 @@ ${SF.CSS}
     .crumb a,.tsum dt a{display:inline-block;padding:7px 0}
     .tsum dt{display:flex;align-items:center;min-height:38px}
     /* ตาราง: ชื่อย่อค้างซ้ายเวลาเลื่อนดูคอลัมน์อื่น */
-    .grid.is-table{--cols:88px minmax(112px,2.2fr) repeat(5,58px) 74px}
-    .grid.is-table #thead,.grid.is-table .card{min-width:680px;gap:0 8px}
+    .grid.is-table{--cols:88px minmax(112px,2.2fr) repeat(4,58px) 74px}
+    .grid.is-table #thead,.grid.is-table .card{min-width:614px;gap:0 8px}
     .grid.is-table .ctop{position:sticky;left:0;z-index:3;align-self:stretch;background:var(--card);margin:-11px 0;padding:11px 0}
     .grid.is-table .card.alt .ctop{background:#f4f6f9}
     .grid.is-table .cflag{display:none}
@@ -1795,18 +1788,19 @@ ${OLD_HOST_JS}
 ${HOME_LD}
 ${FONT_LINKS}
 ${INDEX_STYLE}
-<style>${fs.readFileSync(path.join(ROOT, '_template/home.css'), 'utf8')}</style>
+<style>${SH.SKIP_CSS}${fs.readFileSync(path.join(ROOT, '_template/home.css'), 'utf8')}</style>
 </head>
 <body class="blue-lens">
+  ${SH.SKIP}
   <div class="wrap"><main>
     ${home.hero}
     <noscript><style>#findstock,.filters,.toolbar{display:none}</style><p>เปิด JavaScript เพื่อค้นหาและเปลี่ยนหน้า หรือดูรายชื่อหุ้นทั้งหมดตามตลาดใต้รายงาน</p></noscript>
     <section id="reports" tabindex="-1" aria-labelledby="reportHeading">
-    <div class="section-title"><h2 id="reportHeading">รายงานหุ้นอัปเดตล่าสุด</h2><span id="total" role="status"></span></div>
+    <div class="section-title"><h2 id="reportHeading">รายงานหุ้นอัปเดตล่าสุด</h2><span id="total" role="status">${reports.length.toLocaleString('en-US')} ตัว</span></div>
     ${homeFilters}${sortBar ? `<div class="toolbar">${sortBar}</div>` : ''}${activeTagBar}
     <div class="tblhint" id="tblhint" hidden>← เลื่อนตารางไปด้านข้าง เพื่อดูครบทุกคอลัมน์ →</div>
     <div class="grid">
-      <div id="thead" aria-hidden="true"><span></span><span>บริษัท</span><span class="num" data-sort="mos">MOS</span><span class="num" data-sort="upside">Upside</span><span class="num" data-sort="pe">P/E</span><span class="num" data-sort="yield">Yield</span><span class="num" data-sort="roe">ROE</span><span class="num" data-sort="updated">อัปเดต</span></div>
+      <div id="thead" aria-hidden="true"><span></span><span>บริษัท</span><span class="num" data-sort="mos">MOS</span><span class="num" data-sort="pe">P/E</span><span class="num" data-sort="yield">Yield</span><span class="num" data-sort="roe">ROE</span><span class="num" data-sort="updated">อัปเดต</span></div>
 ${reports.length ? cards : emptyState}
     </div>${noResult}${pagerEl}
     </section>${home.more}
@@ -1818,7 +1812,7 @@ ${reports.length ? cards : emptyState}
 `;
 
 // คอมเมนต์มีไว้ให้คนแก้โค้ด ไม่ต้องส่งให้ผู้อ่าน (ตัดเฉพาะบรรทัดคอมเมนต์ล้วนของ JS และ /* */ ของ CSS)
-fs.writeFileSync(path.join(OUT, 'index.html'), indexHtml.replace(/<script>[\s\S]*?<\/script>/g, (m) => m.replace(/^[ \t]*\/\/.*\n/gm, '')).replace(/<style>[\s\S]*?<\/style>/g, (m) => m.replace(/\/\*[\s\S]*?\*\//g, '')), 'utf8');
+fs.writeFileSync(path.join(OUT, 'index.html'), SITE.page(indexHtml.replace(/<script>[\s\S]*?<\/script>/g, (m) => m.replace(/^[ \t]*\/\/.*\n/gm, '')).replace(/<style>[\s\S]*?<\/style>/g, (m) => m.replace(/\/\*[\s\S]*?\*\//g, '')), 'index.html'), 'utf8');
 
 // ---- 7) หน้า /tag/<slug> — ทางเข้าจาก Google + หน้ารวมหุ้นในธีมเดียวกัน ----
 // ★ ต้องอยู่ dist/tag/ ไม่ใช่รากของ dist — check-site มองไฟล์ .html ในรากว่าเป็น "รายงาน"
@@ -1852,7 +1846,7 @@ if (tagPageSlugs.length) {
     const members = syms.map((x) => bySymbol.get(x)), pageTitle = SP.tagTitle(ent.label, syms.length), metaDesc = SP.tagDesc(desc, members);
     const trail = [{ label: 'หน้าแรก', href: '/' }, { label: 'ธีมหุ้นทั้งหมด', href: TAGS_HREF }, ...(groupOfTag(slug) ? [groupOfTag(slug)].map(({ label, href }) => ({ label, href })) : []), { label: ent.label, href: '/tag/' + slug }];
     const related = relatedOf(slug);
-    fs.writeFileSync(path.join(OUT, 'tag', slug + '.html'), `<!DOCTYPE html>
+    fs.writeFileSync(path.join(OUT, 'tag', slug + '.html'), SITE.page(`<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
@@ -1871,14 +1865,14 @@ ${HEAD_JS}
 </head>
 <body>
   ${SH.bar('/tag/' + slug)}
-  <div class="wrap"><main>
+  <div class="wrap"><main id="main" tabindex="-1">
     <header class="hd${groupOfTag(slug) ? ' hdt' : ''}">
       <nav class="crumb" aria-label="เส้นทาง">${SP.crumbInner(trail)}</nav>${groupOfTag(slug) ? '\n      ' + ART.headIcon('cat', groupOfTag(slug).slug).hd : ''}
       <h1>หุ้นกลุ่ม ${esc(ent.label)}</h1>
       <p class="lead">${esc(desc)} · <b>${syms.length}</b>&nbsp;รายงาน</p>
     </header>
     ${SP.tagSummaryHtml(members)}
-    ${Focus.section(members, ctx.today, esc)}
+    ${Focus.section(members, pricedAt(members), esc)}
     <div class="grid">
 ${cardsHtml}
     </div>
@@ -1889,13 +1883,12 @@ ${cardsHtml}
   <script>
     (function () {${CARD_HYDRATE_JS}
       // หน้า tag ไม่แบ่งหน้า การ์ดอยู่ใน DOM ครบตลอด
-      fetchViews(function (map) { [].forEach.call(document.querySelectorAll('.card'), function (c) { showViews(c, map); }); });
       hydrateDates(document);
     })();
   </script>
 </body>
 </html>
-`);
+`, `tag/${slug}.html`, true));
   }
   log('tag pages:', tagPageSlugs.length + ' หน้า → dist/tag/');
 }
@@ -1903,16 +1896,19 @@ ${cardsHtml}
 // ---- 8) หน้ารวม: /all/<ตลาด> · /all/tags · /rank/* · /info/* — ไม่มีการ์ด อ่านได้ครบโดยไม่ใช้ JS (JS มีไว้ค้นและเรียงเท่านั้น) ----
 // ข้อความและโครงอยู่ใน tools/site-pages.js
 const SHELL = { origin: SITE_ORIGIN, head: [OLD_HOST_JS, FONT_LINKS, INDEX_STYLE, SH.CSS, HEAD_JS].join('\n'), bar: SH.bar, footer: footerOf, ogImage: shareImg };
+const cssOf = (s) => [...s.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]), SHARED_CSS = [...cssOf(SHELL.head), SP.PAGE_CSS];
 const writePage = (p) => {
   const abs = path.join(OUT, ...p.href.slice(1).split('/')) + '.html';
   fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, SP.pageHtml({ ...p, trail: [{ label: 'หน้าแรก', href: '/' }, ...(p.parents || []), { label: p.label, href: p.href }], body: p.body }, SHELL));
+  fs.writeFileSync(abs, SITE.page(SP.pageHtml({ ...p, trail: [{ label: 'หน้าแรก', href: '/' }, ...(p.parents || []), { label: p.label, href: p.href }], body: p.body }, SHELL), p.href.slice(1) + '.html', SHARED_CSS));
 };
+// หมวดใหญ่ก่อน · ในหมวดเรียงตามชื่อย่อ
+const byCategory = (rs) => { const m = new Map(); for (const r of rs) { const c = categoryOfSym(r.symbol), k = c ? c.label : 'ธุรกิจอื่น'; m.set(k, [...(m.get(k) || []), r]); } return [...m].sort((a, b) => b[1].length - a[1].length); };
 for (const l of LISTS) writePage({
   href: l.href, label: l.label, ...ART.headIcon('site', 'list'), title: `รายชื่อ${l.label} ${l.items.length.toLocaleString('en-US')} ตัว พร้อมมูลค่าเหมาะสม`, h1: `รายชื่อ${l.label}`,
-  desc: `รายชื่อ${l.label} ${l.items.length.toLocaleString('en-US')} ตัว เทียบราคา มูลค่าเหมาะสม (Fair Value) ส่วนเผื่อ (MOS) P/E และปันผลในตารางเดียว เรียงตามชื่อย่อ`,
-  lead: `เรียงตามชื่อย่อ · <b>${l.items.length.toLocaleString('en-US')}</b>&nbsp;รายงาน`,
-  body: SP.findBox('ค้นหาในตาราง', 'ชื่อย่อหรือชื่อบริษัท') + '    <p class="rnote">กดชื่อค่าที่หัวตารางเพื่อเรียงลำดับ อ่านความหมายได้ที่ <a href="/info/mos">MOS</a> <a href="/info/pe">P/E</a> และ<a href="/info/dividend-yield">อัตราปันผล</a></p>\n    ' + SP.listTable(l.items) + SP.LIST_JS,
+  desc: `รายชื่อ${l.label} ${l.items.length.toLocaleString('en-US')} ตัว เทียบราคา มูลค่าเหมาะสม (Fair Value) ส่วนเผื่อ (MOS) P/E และปันผลแยกตามธุรกิจ`,
+  lead: `แยกตามธุรกิจ เรียงตามชื่อย่อ · <b>${l.items.length.toLocaleString('en-US')}</b>&nbsp;รายงาน`,
+  body: SP.findBox('ค้นหาหุ้น', 'ชื่อย่อหรือชื่อบริษัท') + `    <p class="rnote">กดชื่อธุรกิจเพื่อเปิดรายชื่อ อยากเรียงลำดับทั้งตลาด ใช้<a href="${SCR.PAGE.href}?market=${l.href.slice(5).toUpperCase()}">หน้าคัดกรองหุ้น</a> อ่านความหมายได้ที่ <a href="/info/mos">MOS</a> <a href="/info/pe">P/E</a> และ<a href="/info/dividend-yield">อัตราปันผล</a></p>\n    ` + SP.listGroups(byCategory(l.items)) + SP.LIST_JS,
 });
 for (const p of [...FUND_PAGES.hubs, ...FUND_PAGES.funds]) writePage(p);
 for (const [name, rows] of FUND_PAGES.data) fs.writeFileSync(path.join(OUT, 'data', name + '.json'), JSON.stringify(rows)); // รายชื่อเต็มของหน้าหมวด โหลดเมื่อค้นหา กรอง หรือกดดูเพิ่ม
@@ -1922,7 +1918,16 @@ if (reports.length) {
   writePage(p); writePage(DP.myPage({ lessons: KNOW.guides.length })); writePage(PORT.page()); writePage(ASK.page());
   const dh = require('./tools/update-dividends.js').load(), dr = DIV.rows(reports, dh, { name: SP.plainName, noPayout: (r) => (r.tags || []).some((t) => /^reit-/.test(t)) });
   writePage(DIV.page(dr, dh, dh.checked && DP.thDate ? DP.thDate(dh.checked) : '')); fs.writeFileSync(path.join(OUT, 'data', 'dividend.json'), JSON.stringify(dr));
-  fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last, (s) => (categoryOfSym(s) || {}).label, DP.flags())));
+  fs.writeFileSync(path.join(OUT, 'data', 'my.json'), JSON.stringify(DP.myData(DP.rows(reports, ctx), p.digest.last, (s) => (categoryOfSym(s) || {}).label, DP.flags(), ctx.today)));
+}
+// คัดกรองหุ้นและเทียบหุ้น: ตัวเลือกอยู่ใน HTML ตัวเลขทุกหุ้นอยู่ใน /data/screen.json และ /data/compare.json
+if (reports.length) {
+  const themes = tagPageSlugs.map((s) => ({ slug: s, label: TAG_VOCAB.bySlug.get(s).label, category: TAG_VOCAB.bySlug.get(s).category, n: liveMembersOf(s).length })).sort((a, b) => b.n - a.n || (a.slug < b.slug ? -1 : 1));
+  const cats = GROUP_PAGES.map((g) => ({ slug: g.slug, label: g.label, n: g.syms.length }));
+  writePage(SCR.page({ total: reports.length, cats, themes }));
+  fs.writeFileSync(path.join(OUT, 'data', 'screen.json'), JSON.stringify(SD.screenData(reports, { cats, themes, retired: TAG_VOCAB.retired, catOf: (s) => (categoryOfSym(s) || {}).slug })));
+  writePage(VS.page({ has: (s) => bySymbol.has(s), cats: Object.fromEntries(cats.map((c) => [c.slug, c.label])), list: HEAD_ASSETS.list }));
+  fs.writeFileSync(path.join(OUT, 'data', 'compare.json'), JSON.stringify(SD.compareData(reports, FINANCIALS)));
 }
 // รายการธีม — ในหน้าหมวดและหน้าธีมทั้งหมด · เรียงจากกลุ่มใหญ่ไปเล็ก
 const themeList = (slugs) => `    <ul class="tlist">\n${slugs.slice().sort((a, b) => (liveMembersOf(b).length - liveMembersOf(a).length) || (a < b ? -1 : 1))
@@ -1970,9 +1975,19 @@ fs.writeFileSync(path.join(OUT, 'data', 'tools.json'), JSON.stringify(TP.stockDa
 fs.writeFileSync(path.join(OUT, 'data', 'funds.json'), JSON.stringify(FP.toolData(readJson('funds.json', []), readJson('funds-nav.json', {})))); // ช่องค้นหากองทุนของ /tools/stockfund และ /tools/fundcompare
 fs.writeFileSync(path.join(OUT, 'data', 'loan-rates.json'), JSON.stringify(TP.RATES)); // หน้าเงินกู้โหลดไฟล์นี้ทุกครั้งที่เปิด
 fs.writeFileSync(path.join(OUT, 'data', 'status.json'), JSON.stringify(require('./tools/data-status.js').status()) + '\n'); // วันที่ล่าสุดของข้อมูลแต่ละชุด ให้ tools/check-live.js ตรวจหลัง push
-for (const p of [TP.hubPage(), ...TP.TOOLS.map((t) => TP.toolPage(t, TOOL_ASSET, HIST_ASSETS, DP.KIT_FILE))]) writePage(p);
+for (const p of [TP.hubPage(), ...TP.TOOLS.map((t) => TP.toolPage(t, TOOL_ASSET, HIST_ASSETS))]) writePage(p);
 log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${GROUP_PAGES.length} หน้า`);
 
+{
+  const [views, save, pv] = stockJs('@@s@@', '@@i@@', '@@p@@').map(innerJs);
+  const files = SITE.finish([SA.sharedEngine(readPartial('engine.js'), THEME_DEFAULTS), 'window.__TA_CFG__=_R.t;', views, save, `if(document.getElementById("pv"))${pv}`]);
+  for (const d of [SA.DIR, SA.CSS_DIR]) fs.mkdirSync(path.join(OUT, d), { recursive: true });
+  for (const [f, body] of files) fs.writeFileSync(path.join(OUT, f), body);
+  const hf = path.join(OUT, '_headers'), ht = fs.readFileSync(hf, 'utf8');
+  if (!ht.includes('{{inline-script-hashes}}')) throw new Error('_headers: ไม่มีที่ใส่ sha256 ของสคริปต์ในหน้า');
+  fs.writeFileSync(hf, ht.replace('{{inline-script-hashes}}', () => SITE.hashes().join(' ')));
+  log('CSS/JS ร่วม:', files.length + ' ไฟล์');
+}
 if (process.env.SHARE_SPECS) fs.writeFileSync(process.env.SHARE_SPECS, JSON.stringify(SHARE.used));
 if (SHARE.missing.length) log(`⚠ ${SHARE.missing.length} หน้ายังไม่มีรูปแชร์ของตัวเอง (${SHARE.missing.slice(0, 5).join(' ')}) — รัน npm run share-cards แล้ว commit static/share/`);
 log(`✅ สร้าง dist/ เสร็จ — ${reports.length} รายงาน + index.html + reports.json`);

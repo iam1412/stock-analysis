@@ -23,6 +23,10 @@ async function routes({ ok, eq }) {
     eq([(await call('GET', '/api/push', { 'x-gh': '1' })).st, (await call('GET', '/api/push')).st], [503, 403], 'แจ้งเตือนใช้ header ของหน้าเว็บ'); const x = { Origin: 'https://evil.com', 'Sec-Fetch-Site': 'cross-site' };
     eq([(await call('POST', '/api/list', x, '{"s":[]}')).st, (await call('PUT', '/api/push', x, '{}')).st, (await call('OPTIONS', '/api/list', x)).st], [403, 403, 405], 'เว็บอื่นส่งแบบไม่มี header พิเศษไม่ได้ และไม่ตอบ preflight');
     ok(/'x-gh': '1'/.test(require('../tools/daily-pages.js').PLUS), 'หน้าเว็บส่ง header นี้');
+    // เครื่องคำนวณที่รวมแล้ว: 301 ไปที่ใหม่พร้อมชื่อเดิมและค่าเดิม
+    { const go = async (u) => { const r = await W.default.fetch(new Request('https://gaohoon.com' + u), env, { waitUntil: () => {} }); return [r.status, r.headers.get('location')]; };
+      eq(await go('/tools/fee'), [301, 'https://gaohoon.com/tools/fundcompare?from=fee'], 'ค่าธรรมเนียม → เทียบกองทุน'); eq(await go('/tools/trade?q=100&mn=50'), [301, 'https://gaohoon.com/tools/position?from=trade&q=100&mn=50'], 'ค่าในลิงก์เก่าต้องไปด้วย'); eq(await go('/tools/inflation/'), [301, 'https://gaohoon.com/tools/goal?from=inflation'], 'เงินเฟ้อ → เป้าหมาย');
+      eq([(await go('/tools/nope'))[0], (await go('/tools/constructor'))[0]], [404, 404], 'ชื่ออื่นยังไม่พบ'); }
     // ที่อยู่เดิมไม่มี API (ที่นั่นแคชไม่ทำงาน) · พรีวิวและเครื่องพัฒนายังใช้ได้
     eq([(await call('GET', 'https://stock-ai.dotent.workers.dev/api/views')).st, (await call('GET', 'https://abc123-stock-ai.dotent.workers.dev/api/views')).st, (await call('GET', 'http://127.0.0.1:8787/api/views')).st], [404, 200, 200], 'API บนที่อยู่เดิมปิด');
     ok(/s-maxage=600/.test((await call('GET', '/api/views')).cc), 'ยอดรวมทุกหุ้นแคชที่ edge 10 นาที');

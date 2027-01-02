@@ -53,13 +53,23 @@ const ICON = { return: ['fund', 'returns'], risk: ['fund', 'risk'], fee: ['tools
 const card = (id, h, body, sub, ic = ICON[id]) => `<section class="fcard" id="${id}"><h2>${ic ? ART.icon(...ic, 34) : ''}${h}</h2>${sub ? `<p class="fsub">${sub}</p>` : ''}${body}</section>`;
 const table = (heads, rows, cls = '') => `<table class="ftab${cls ? ' ' + cls : ''}"><thead><tr>${heads.map((h, i) => `<th scope="col"${i ? ' class="num"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((v, i) => (i ? `<td class="num">${v}</td>` : `<th scope="row">${v}</th>`)).join('')}</tr>`).join('')}</tbody></table>`;
 
+// แถวที่ไม่มีค่าเลยตั้งแต่ 2 แถวขึ้นไปยุบเป็นบรรทัดเดียว · แถวที่มีค่าบางช่องยังอยู่ในตาราง
+const gapLine = (names) => `<p class="fsub fgap">ไม่มีข้อมูล: ${names.join(', ')}</p>`;
+function gapTable(heads, rows) {
+  const gone = rows.filter((r) => r.slice(1).every((v) => v === NONE)), rest = rows.filter((r) => !gone.includes(r));
+  return gone.length < 2 ? table(heads, rows) : (rest.length ? table(heads, rest) : '') + gapLine(gone.map((r) => r[0]));
+}
+/** กองที่ไม่มีผลตอบแทนของกองเองเลยสักช่วงในทุกหน่วย = หน้าบาง ⇒ noindex + ไม่เข้า sitemap (กลับมาเองเมื่อมีข้อมูล) */
+const noReturn = (f) => f.cls.every((c) => !Object.values(c.perf.f).some(has));
+
 const SPAN = [['3m', '3 เดือน'], ['6m', '6 เดือน'], ['1y', '1 ปี'], ['3y', '3 ปี ต่อปี'], ['5y', '5 ปี ต่อปี'], ['10y', '10 ปี ต่อปี'], ['inc', 'ตั้งแต่ตั้งกอง']];
-function returns(c) {
-  const p = c.perf, row = (k, l) => [l, ret(p.f[k]), ret(p.b[k]), ret(p.g[k])], any = (k) => has(p.f[k]) || has(p.b[k]) || has(p.g[k]);
+function returns(c, f) {
+  const p = c.perf, cols = [['f', 'กองนี้'], ['b', 'ตัวชี้วัด'], ['g', 'กลุ่มเดียวกัน']].filter(([x]) => x === 'f' || Object.values(p[x]).some(has)), row = (k, l) => [l, ...cols.map(([x]) => ret(p[x][k]))], any = (k) => has(p.f[k]) || has(p.b[k]) || has(p.g[k]);
   const a = SPAN.filter(([k]) => any(k)), ys = [...new Set([p.f, p.b, p.g].flatMap(Object.keys))].filter((k) => /^20/.test(k) && any(k)).sort().reverse();
-  if (!a.length && !ys.length) return `<p>${NONE} กองที่เพิ่งตั้งอาจยังไม่ครบช่วงเวลาที่ต้องรายงาน</p>`;
-  const heads = (h) => [h, 'กองนี้', 'ตัวชี้วัด', 'กลุ่มเดียวกัน'];
-  return (a.length ? table(heads('ช่วงเวลา'), a.map(([k, l]) => row(k, l)), 'f4') : '') + (ys.length ? `<details class="fdet"><summary>ดูรายปี</summary>${table(heads('ปี'), ys.map((y) => row(y, String(+y + 543))), 'f4')}</details>` : '');
+  const other = f.cls.find((x) => x !== c && Object.values(x.perf.f).some(has));
+  if (!a.length && !ys.length) return other ? `<p>${NONE} ของหน่วย ${esc(clsName(c))} แต่หน่วย ${esc(clsName(other))} มีแล้ว <a href="#class">ดูทุกหน่วย</a></p>` : `<p>${NONE} กองที่เพิ่งตั้งอาจยังไม่ครบช่วงเวลาที่ต้องรายงาน</p>`;
+  const heads = (h) => [h, ...cols.map(([, t]) => t)], no = [['b', 'ตัวชี้วัด'], ['g', 'กองกลุ่มเดียวกัน']].filter(([x]) => !cols.some((c) => c[0] === x)).map(([, t]) => t);   // ช่องที่ว่างทั้งคอลัมน์บอกครั้งเดียวใต้ตาราง
+  return (a.length ? table(heads('ช่วงเวลา'), a.map(([k, l]) => row(k, l)), 'f4') : '') + (ys.length ? `<details class="fdet"><summary>ดูรายปี</summary>${table(heads('ปี'), ys.map((y) => row(y, String(+y + 543))), 'f4')}</details>` : '') + (no.length ? gapLine(no) : '');
 }
 function risk(c) {
   const sd = ['1y', '3y', 'inc'].map((k) => [k, c.perf.sf[k]]).find(([, v]) => has(v));
@@ -68,7 +78,7 @@ function risk(c) {
   if (has(c.fx)) rows.push(['ป้องกันค่าเงิน', pct(c.fx)]);
   if (has(c.ytm) && c.ytm > 0) rows.push(['ผลตอบแทนตราสารในพอร์ต (YTM)', pct(c.ytm)]);
   if (c.dur) rows.push(['อายุเฉลี่ยของตราสาร', esc(c.dur)]);
-  return table(['ค่า', 'กองนี้'], rows);
+  return gapTable(['ค่า', 'กองนี้'], rows);
 }
 const FEE = [['mgmt', 'ค่าจัดการ ต่อปี'], ['total', 'รวมทุกอย่าง ต่อปี'], ['front', 'ตอนซื้อ'], ['back', 'ตอนขาย'], ['swin', 'สับเปลี่ยนเข้า'], ['swout', 'สับเปลี่ยนออก']];
 // ★ ต้นทางส่งค่าธรรมเนียมรายครั้งแบบ "200 บาทต่อรายการ" มาเป็นเลข 200 เฉย ๆ ไม่มีหน่วย (ตรวจกับหมายเหตุในหนังสือชี้ชวน 1 ม.ค. 70)
@@ -77,7 +87,7 @@ const feeVal = (k, v) => (has(v) && v >= 20 && !/^(mgmt|total)$/.test(k) ? v.toL
 function fees(c) {
   const rows = FEE.filter(([k]) => c.fee[k] || !/^sw/.test(k)).map(([k, l]) => [l, feeVal(k, k === 'total' ? total(c) : (c.fee[k] || [])[0]), feeVal(k, (c.fee[k] || [])[1])]);
   const baht = rows.some((x) => /บาท/.test(x[1] + x[2])), over = Object.values(c.fee).some(([a, b]) => has(a) && has(b) && a > b);
-  return table(['รายการ', 'เก็บจริง', 'เพดาน'], rows) + (baht ? '<p class="fsub">ช่องที่เป็นบาทคิดต่อหนึ่งรายการ บางกองเก็บเฉพาะเมื่อย้ายไปบริษัทจัดการอื่น อ่านเงื่อนไขในหนังสือชี้ชวน</p>' : '') + (over ? '<p class="fsub">มีช่องที่เก็บจริงสูงกว่าเพดานตามข้อมูลที่บริษัทจัดการยื่นไว้ ตรวจกับหนังสือชี้ชวนอีกครั้ง</p>' : '');
+  return gapTable(['รายการ', 'เก็บจริง', 'เพดาน'], rows) + (baht ? '<p class="fsub">ช่องที่เป็นบาทคิดต่อหนึ่งรายการ บางกองเก็บเฉพาะเมื่อย้ายไปบริษัทจัดการอื่น อ่านเงื่อนไขในหนังสือชี้ชวน</p>' : '') + (over ? '<p class="fsub">มีช่องที่เก็บจริงสูงกว่าเพดานตามข้อมูลที่บริษัทจัดการยื่นไว้ ตรวจกับหนังสือชี้ชวนอีกครั้ง</p>' : '');
 }
 function holds(f, live) {
   const up = f.alloc.filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]), sum = up.reduce((a, [, v]) => a + v, 0);
@@ -119,15 +129,16 @@ function fundPage(f, ctx) {
     ['ระดับความเสี่ยง', f.risk ? `${f.risk} <small>จาก 8</small>` : NONE, f.risk ? `<span class="frisk" aria-hidden="true">${[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<i${i === f.risk ? ' class="on"' : ''}>${i}</i>`).join('')}</span>` : ''],
     ['ผลตอบแทน 1 ปี', ret(one), has(c.perf.b['1y']) ? `ตัวชี้วัด ${pct(c.perf.b['1y'], true)}` : fact ? `ณ ${thDate(fact)}` : ''],
   ];
+  const gone = boxes.filter(([, v]) => v === NONE), key = gone.length > 1 ? boxes.filter((b) => !gone.includes(b)) : boxes;
   const near = ctx.near(f);
   const info = [['บริษัทจัดการ', f.amc && 'บลจ. ' + esc(f.amc)], ['ขนาดกองทุน', has(f.size) && big(f.size)], ['ตั้งกองเมื่อ', f.since && thDate(f.since)], ['กองทุนหลัก', f.master && esc(f.master) + (f.mc ? ` (${esc(f.mc)})` : '')], ['ซื้อขั้นต่ำ', c.min && has(c.min[0]) && `${c.min[0].toLocaleString('en-US')} ${c.min[1] === 'THB' || !c.min[1] ? 'บาท' : esc(c.min[1])}`], ['จ่ายปันผล', c.div == null ? null : c.div ? 'จ่าย' : 'ไม่จ่าย']].filter(([, v]) => v);
   return {
-    href: f.href, date: dataDate([f]), label: f.a, h1: f.a, title: `${f.a} ผลตอบแทน ค่าธรรมเนียม ความเสี่ยง`, type: 'WebPage', style: CSS, share: shareOf(f), ...(taxed(f) || abroad(f) ? ART.headIcon('fund', KIND[f.t[0]]) : iconOf(listOf(f))), parents: listOf(f).slug ? [HUB, { href: listOf(f).href, label: listOf(f).label }] : [HUB],
+    href: f.href, ...(noReturn(f) ? { noindex: true, head: '\n<meta name="robots" content="noindex,follow">' } : {}), date: dataDate([f]), label: f.a, h1: f.a, title: `${f.a} ผลตอบแทน ค่าธรรมเนียม ความเสี่ยง`, type: 'WebPage', style: CSS, share: shareOf(f), ...(taxed(f) || abroad(f) ? ART.headIcon('fund', KIND[f.t[0]]) : iconOf(listOf(f))), parents: listOf(f).slug ? [HUB, { href: listOf(f).href, label: listOf(f).label }] : [HUB],
     desc: clip(`${f.a} กองทุน ${kind}${f.amc ? ' ของ บลจ. ' + f.amc : ''} ${said.join(' ').replace(/<[^>]+>/g, '') || 'ดูนโยบาย ค่าธรรมเนียม และสิ่งที่กองทุนถือ'}`),
     lead: `${esc(f.n || f.e || '')}<span class="ftags">${tag(f).map((x) => `<span>${esc(x)}</span>`).join('')}</span>`,
-    body: `    <div class="fkey">${boxes.map(([l, v, s]) => `<div><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`).join('')}</div>
+    body: `    ${key.length ? `<div class="fkey"${key === boxes ? '' : ` style="grid-template-columns:repeat(${key.length},1fr)"`}>${key.map(([l, v, s]) => `<div><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`).join('')}</div>` : ''}${key === boxes ? '' : gapLine(gone.map(([l]) => l))}
     ${many ? `<p class="fnote">ตัวเลขด้านบนและผลตอบแทนเป็นของหน่วย <b>${esc(clsName(c))}</b> ซึ่งมีเงินมากที่สุด <a href="#class">ดูทุกหน่วย</a></p>` : ''}
-    ${card('return', 'ผลตอบแทน', returns(c), `${fact ? `ณ ${thDate(fact)} ` : ''}หักค่าใช้จ่ายรายปีของกองทุนแล้ว${c.perf.g && Object.keys(c.perf.g).length ? ` กลุ่มเดียวกันคือค่าเฉลี่ยของกองที่ลงทุนคล้ายกัน` : ''}`)}
+    ${card('return', 'ผลตอบแทน', returns(c, f), `${fact ? `ณ ${thDate(fact)} ` : ''}หักค่าใช้จ่ายรายปีของกองทุนแล้ว${c.perf.g && Object.keys(c.perf.g).length ? ` กลุ่มเดียวกันคือค่าเฉลี่ยของกองที่ลงทุนคล้ายกัน` : ''}`)}
     <div class="ftwo">${card('risk', 'ความเสี่ยงที่ผ่านมา', risk(c))}${card('fee', 'ค่าธรรมเนียม', fees(c))}</div>
     ${card('hold', 'ลงทุนในอะไร', holds(f, ctx.live), f.fact ? `ณ ${thDate(f.fact)}` : '')}
     ${paidCard(f)}
@@ -256,6 +267,7 @@ const CSS = ART.FIG_CSS + `
   .fmix{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;padding:0;font-size:14.5px}.fmix i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}.fmix b{color:var(--ink)}
   .fchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fchips a,.fbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1px solid #c3d4ee;border-radius:12px;background:#eef4fd;color:#1557b0;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer}.fchips span{font-weight:400;color:var(--ink-2)}
   .fchips a:hover,.fbtn:hover{background:#dce8fb}.fbtn.main{background:#1557b0;border-color:#1557b0;color:#fff}.fbtn.main:hover{background:#0f4691}.fbtn[hidden]{display:none}.fcard p:has(>.fbtn){margin:14px 0 0}
+  .fkey+.fgap,.hdt+.fgap{margin:10px 4px 0}
   .fli{margin:8px 0 0;padding-left:20px}.fnote{margin:12px 4px 0;font-size:14px;line-height:1.7;color:var(--ink-2)}.fnote a{color:#1557b0}
   .fdl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 20px;margin:12px 0 0}.fdl dt{font-size:13.5px}.fdl dd{margin:0;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
   .fin{width:100%;box-sizing:border-box;min-height:46px;margin-top:6px;padding:9px 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #8496b3;border-radius:12px}

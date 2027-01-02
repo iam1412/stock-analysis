@@ -125,12 +125,14 @@ eq(JSON.parse(F.dump(many)), JSON.parse(JSON.stringify(many)), 'dump อ่า�
     ok(out.hubs[0].body.includes('href="/funds/rmf"') && ['/tools/taxfund', '/tools/fundcompare', '/tools/stockfund', '/tools/jepq', '/knowledge/funds'].every((h) => out.hubs.every((p) => p.body.includes(`href="${h}"`))), 'เมนูหน้ารวมครบทุกเครื่องมือ'); }
   ok(/200 บาท/.test(html) && !/200\.00%/.test(html), 'ค่าสับเปลี่ยน 200 = บาทต่อรายการ ไม่ใช่ 200%');
   ok(/−1\.25%/.test(html) && /href="\/PTT"/.test(html) && /10\.3333/.test(html), 'ผลตอบแทน ลิงก์หุ้น และราคา');
-  ok((none.match(/ไม่มีข้อมูล/g) || []).length >= 6 && !/ZERO <x>/.test(none + out.hubs[0].body), 'ช่องว่างแสดง "ไม่มีข้อมูล" และหนีอักขระ');
+  { const no = { f: {}, b: {}, g: {}, sf: {}, sb: {} }, z = P.pages([{ ...f, cls: [{ ...c, c: 'Q-SW', perf: no }, { ...c, c: 'Q-N' }] }], { [f.id]: { 'Q-SW': ['2026-12-29', 10, 9e9], 'Q-N': ['2026-12-29', 10, 1e6] } }, new Set()).funds[0]; ok(!z.noindex && /แต่หน่วย [^<]*N มีแล้ว/.test(z.body), 'หน่วยใหญ่ไม่มีผลตอบแทนแต่หน่วยอื่นมี = บอกหน่วยนั้น ไม่ซ่อนหน้า'); }
+  ok(out.funds[10].noindex && /content="noindex,follow"/.test(out.funds[10].head) && !out.funds[0].noindex && !out.funds[0].head, 'กองที่ไม่มีผลตอบแทนเลยไม่ให้ Google เก็บ กองอื่นไม่เปลี่ยน');
+  ok(/fgap">ไม่มีข้อมูล: [^<]*ค่าใช้จ่ายรวมที่เก็บจริง[^<]*ผลตอบแทน 1 ปี</.test(none) && /fgap">ไม่มีข้อมูล: เคยลดลงลึกสุด, เวลาที่ใช้ฟื้นกลับ/.test(none) && !/<th scope="row">[^<]*<\/th>(<td class="num"><span class="fno">ไม่มีข้อมูล<\/span><\/td>)+<\/tr><tr><th scope="row">[^<]*<\/th>(<td class="num"><span class="fno">ไม่มีข้อมูล<\/span><\/td>)+<\/tr>/.test(none) && !/ZERO <x>/.test(none + out.hubs[0].body), 'ช่องว่างแสดง "ไม่มีข้อมูล" และหนีอักขระ');
 
   { const z = P.pages([{ ...f, cls: [{ ...c, fee: { total: [0, 2], mgmt: [1.6, 1.6] } }] }], {}, new Set()); ok(!/รวมทุกอย่าง ต่อปี<\/th><td class="num">0\.00%/.test(z.funds[0].body) && z.hubs[0].data[1][0][5][1] === null, 'ค่าใช้จ่ายรวม 0 = ยังไม่สรุป ไม่ใช่ถูกที่สุด'); }
 
   // ── หน้าเว็บจากข้อมูลจริงในคลัง ──
-  const TP_TRY = ['SCBRMS50', 'SCBRMS-P500', 'K-GDRMF', 'KFS100RMF'], CMP = require('../tools/tool-pages.js').TOOLS.find((t) => t.slug === 'fundcompare'), CMP_IDS = [...CMP.try.flatMap(([, q]) => q.replace('f=', '').split(',')), ...CMP.form.match(/data-k="f" value="([^"]+)"/)[1].split(',')].filter(Boolean);
+  const TP_TRY = ['SCBRMS50', 'SCBRMS-P500', 'K-GDRMF', 'KFS100RMF'], CMP = require('../tools/tool-pages.js').TOOLS.find((t) => t.slug === 'fundcompare'), CMP_IDS = [...CMP.try.flatMap(([, q]) => (new URLSearchParams(q).get('f') || '').split(',')), ...CMP.form.match(/data-k="f" value="([^"]+)"/)[1].split(',')].filter(Boolean);
   const real = require('../funds.json'), rn = require('../funds-nav.json'), R = P.pages(real, rn, new Set(['PTT'])), all = [...R.hubs, ...R.funds];
   eq(F.guard(real, null, rn), [], 'funds.json ผ่านเกณฑ์เดียวกับตอนดึง');
   for (const p of all) {

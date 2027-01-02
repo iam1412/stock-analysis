@@ -9,6 +9,8 @@
  * build.js แทรกตอนสร้าง dist เท่านั้น ⇒ แก้ไฟล์นี้แล้ววันที่อัปเดตของรายงานไม่ขยับ
  */
 const EMAIL = 'talk@gaohoon.com';
+/** mailto แจ้งตัวเลขผิด · about = ชื่อย่อหุ้นหรือชื่อหน้า ใส่ไว้ในหัวเรื่องให้แล้ว */
+const errorMail = (about) => `mailto:${EMAIL}?subject=${encodeURIComponent('แจ้งข้อผิดพลาด ' + about)}`;
 const COPYRIGHT = 'Copyright © กาวหุ้น (gaohoon.com)';
 const GROUPS = [
   { title: 'รายชื่อหุ้น', at: '/all/' },
@@ -53,4 +55,4 @@ function swap(page, links) {
   const foot = m && d && !/id="(?:viewCount|voteBar)"/.test(old) ? lines({ model: m[1], maker: m[2].trim(), date: d[1] }) : old;
   return page.slice(0, hi) + `<style>${CSS}</style>\n` + page.slice(hi, a) + menu(links) + foot + page.slice(z + 9);
 }
-module.exports = { EMAIL, COPYRIGHT, GROUPS, CSS, menu, lines, html, swap };
+module.exports = { EMAIL, errorMail, COPYRIGHT, GROUPS, CSS, menu, lines, html, swap };

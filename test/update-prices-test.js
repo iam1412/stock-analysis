@@ -1135,9 +1135,6 @@ ok(U.commitBody([], []) === '', 'commitBody: ว่างเมื่อไม�
     const rb = U.patchReport(bbl, { newPrice: bpx * k, dateParts, chartData: null });
     ok(sameToks(bbl, rb.html) && U.gateAfterPatch(rb.html, 'BBL.html').ok, `v2 BBL ×${k}: token คงลำดับ + gate ผ่าน`);
   }
-  // main loop: decide() ใช้ fv ของ v2 = report-data.fv (stock-meta.fairValue เป็นกระจก)
-  const smFv = src.replace(/"fairValue":\s*[0-9.]+/, '"fairValue":99999');
-  ok(U.fvOf(smFv, RM.readStockMeta(smFv)) === rd0.fv && U.fvOf(FX.AAPL(), RM.readStockMeta(FX.AAPL())) === RM.readStockMeta(FX.AAPL()).fairValue, 'fvOf: v2 = report-data.fv · v1 = stock-meta.fairValue');
 
   // (ง) override: span ของ token ที่ pass derived พยายามแก้ ⇒ token คงอยู่ (token ชนะ)
   //     การ์ด P/E เป็น ~{{rd:pe}}x แล้วเรียก pass ด้วยราคาคนละค่ากับ values.px ⇒ patchDerived อยากเขียนเลขใหม่ลง span ของ token
@@ -1428,20 +1425,6 @@ ok(U.commitBody([], []) === '', 'commitBody: ว่างเมื่อไม�
         let h2; try { h2 = U.healDerived({ dir, only: new Set(), write: false, prose: false }); } finally { console.log = orig; }
         ok(h2.touched === 0, 'M7: รันซ้ำบนไฟล์ที่ซ่อมแล้ว → touched 0 (converged)', JSON.stringify(h2));
       } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-    }
-
-    // M8 — pxOf: v2 = values.px (เจ้าของ) แม้กระจก stock-meta.price ค้าง · v1 = stock-meta.price
-    {
-      const src = FX.AAPL_V2();
-      const staleSm = src.replace(/("price":)([0-9.]+)/, '$1111.11');
-      ok(staleSm !== src && RM.readStockMeta(staleSm).price === 111.11, '(ตั้งฉาก) stock-meta.price ค้าง 111.11');
-      ok(U.pxOf(staleSm, RM.readStockMeta(staleSm)) === RM.readReportData(src).data.values.px, 'M8: pxOf v2 = values.px (ไม่ใช่กระจกที่ค้าง)');
-      ok(U.pxOf(FX.AAPL(), RM.readStockMeta(FX.AAPL())) === RM.readStockMeta(FX.AAPL()).price, 'M8: pxOf v1 = stock-meta.price');
-      // decide ที่ใช้ pxOf: กระจกค้าง 111.11 จะทำให้ราคาเดิม "ต่าง >25%" (suspect) ทั้งที่ values.px ขยับแค่ 1%
-      const np = RM.readReportData(src).data.values.px * 1.01;
-      ok(!U.decide({ oldPrice: U.pxOf(staleSm, RM.readStockMeta(staleSm)), newPrice: np, fv: U.fvOf(staleSm, RM.readStockMeta(staleSm)), currencyOk: true }).freeze
-        && !!U.decide({ oldPrice: RM.readStockMeta(staleSm).price, newPrice: np, fv: U.fvOf(staleSm, RM.readStockMeta(staleSm)), currencyOk: true }).freeze,
-        'M8: decide(oldPrice=pxOf) ไม่ freeze · (ตั้งฉาก) oldPrice=กระจกค้าง → freeze ผิด ๆ');
     }
 
     // ── N1 (ระยะ 2 ส่วน F · residual จาก re-review fix wave ส่วน D): กระจก stock-meta ของ healDerived

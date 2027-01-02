@@ -40,6 +40,8 @@ h1{font-size:28px}p{color:#cfd6e2;margin:6px 0 20px}nav{display:flex;flex-wrap:w
 a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:99px;background:#1557b0}a:first-child{background:#fff;color:#102545;font-weight:600}</style>
 <main><img src="/static/img/site/notfound-v1.webp" alt="" width="900" height="600"><h1>ไม่พบหน้านี้</h1><p>ลิงก์อาจพิมพ์ผิด หรือหน้านี้ถูกย้ายไปแล้ว</p>
 <nav><a href="/">ค้นหาหุ้น</a><a href="/all/tags">หุ้นตามธีม</a><a href="/tools">เครื่องมือการเงิน</a><a href="/info/knowledge">คลังความรู้</a></nav></main></html>`;
+// Merged calculators: same map as MOVED in tools/tool-pages.js. The page needs the old name to read the old values; the browser keeps the part after #.
+const MOVED_TOOLS = { fee: 'fundcompare', trade: 'position', inflation: 'goal' };
 const OLD_HOST = 'stock-ai.dotent.workers.dev'; // ตรงกับ OLD_HOST ใน build.js
 const VOTES = new Set(['none', 'like', 'dislike']);
 let KNOWN = null, KNOWN_AT = 0; // cache รายชื่อ symbol (ต่อ isolate) + เวลาโหลด — refresh ตาม TTL กัน symbol ใหม่ 404 จน isolate รีไซเคิล
@@ -265,12 +267,12 @@ export class Lists extends DurableObject {
   getPass() { return this.list.getPass(); }
   endPass() { return this.list.endPass(); }
   // object ชื่อ 'push' = ที่เก็บของแจ้งเตือนราคาปิด (src/push.js)
-  pushPut(d, w) { return this.push.put(d, w); }
+  async rows() { const r = await this.env.ASSETS.fetch('https://gaohoon.com/data/my.json'); if (!r.ok) throw new Error('my.json ' + r.status); return r.json(); }
+  pushPut(d, w, n) { return this.push.put(d, w, n, () => this.rows()); }
   pushDrop(e) { return this.push.drop(e); }
   pushTest(e) { return this.push.test(e, pushKey(this.env)); }
   async alarm() {
-    const rows = async () => { const r = await this.env.ASSETS.fetch('https://gaohoon.com/data/my.json'); if (!r.ok) throw new Error('my.json ' + r.status); return r.json(); };
-    if (await this.push.alarm(rows, pushKey(this.env))) return;
+    if (await this.push.alarm(() => this.rows(), pushKey(this.env))) return;
     return this.list.alarm((l) => this.env.LISTS.get(this.env.LISTS.idFromName(l)).alive());
   }
 }
@@ -303,6 +305,8 @@ export default {
     if (!p.startsWith('/api/')) {
       const res = await env.ASSETS.fetch(request);
       if (res.status !== 404 || !['GET', 'HEAD'].includes(request.method)) return res;
+      const old = /^\/tools\/([a-z]+)\/?$/.exec(p), now = old && Object.hasOwn(MOVED_TOOLS, old[1]) && MOVED_TOOLS[old[1]];
+      if (now) { const to = new URL('/tools/' + now, url); to.search = '?from=' + old[1] + (url.search ? '&' + url.search.slice(1) : ''); return Response.redirect(to.toString(), 301); }
       // พิมพ์ชื่อหุ้นตัวเล็ก (/bbl) → หน้าจริง · ไม่พบ = หน้าบอกทางกลับ แทนหน้าว่าง
       const up = p.slice(1).toUpperCase();
       if (up !== p.slice(1) && SYM_RE.test(up) && (await knownSymbols(env, url)).has(up)) return Response.redirect(new URL('/' + up, url).toString(), 301);
@@ -410,7 +414,7 @@ export default {
       const key = ip, st = env.LISTS.get(env.LISTS.idFromName('push'));
       try {
         return await handlePush(request, {
-          json, jwk: pushKey(env), trusted: ours(request, url), takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, 'push'), store: { put: (d, w) => st.pushPut(d, w), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
+          json, jwk: pushKey(env), trusted: ours(request, url), takeNew: () => env.LISTS.get(env.LISTS.idFromName('quota')).take(key, 'push'), store: { put: (d, w, n) => st.pushPut(d, w, n), drop: (e) => st.pushDrop(e), test: (e) => st.pushTest(e) },
           limit: async () => (await env.LIST_LIMITER.limit({ key })).success, limitNew: async () => (await env.LIST_NEW_LIMITER.limit({ key })).success,
         });
       } catch {

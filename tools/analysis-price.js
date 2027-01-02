@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * analysis-price.js — ราคาหุ้น ณ วันวิเคราะห์ของทุกใบ (tools/analysis-prices.json = { SYM: ["YYYY-MM-DD", ราคา] })
+ * analysis-price.js — ราคาหุ้น ณ วันวิเคราะห์ของทุกใบ (tools/analysis-prices.json = { SYM: ["YYYY-MM-DD", ราคา, 1?] } · 1 = บันทึกด้วย --light มูลค่าไม่ได้คิดใหม่ จึงไม่ใช่บทวิเคราะห์ใหม่ใน tools/daily-pages.js)
  *   ใช้บอกผู้อ่านว่าราคาเปลี่ยนไปมากหลังวันวิเคราะห์ (report-view.js) — ตัดสินจากราคาจริง ไม่ใช่จากถ้อยคำในรายงาน
  *   เขียนโดย tools/report.js save ทุกครั้ง · ไม่อยู่ในใบ เพราะ _sig/hash ของใบต้องไม่ขยับ
  *   node tools/analysis-price.js backfill   → เติมเฉพาะใบที่ไม่มีราคาของวันวิเคราะห์ปัจจุบัน จากประวัติ git ในเครื่อง
@@ -20,12 +20,13 @@ const load = (file) => { try { return JSON.parse(fs.readFileSync(file || FILE, '
 const text = (o) => '{\n' + Object.keys(o).sort().map((s) => `${JSON.stringify(s)}:${JSON.stringify(o[s])}`).join(',\n') + '\n}\n';   // หุ้นละบรรทัด — หลายสาขารวมกันได้
 
 /** จำราคาของวันวิเคราะห์ · วันเดิม = คงราคาแรก (บันทึกซ้ำหลายวันต่อมาโดยไม่วิเคราะห์ใหม่ ต้องไม่เลื่อนจุดเทียบ) */
-function record(sym, date, px, file) {
+function record(sym, date, px, file, light) {
   const f = file || FILE;
   return LK.withLock(f, () => {
     const all = load(f);
-    if (all[sym] && all[sym][0] === date) return false;
-    all[sym] = [date, px];
+    const old = all[sym], same = old && old[0] === date;
+    if (same && (light || !old[2])) return false;
+    all[sym] = [date, same ? old[1] : px, ...(light ? [1] : [])];
     LK.writeJsonAtomic(f, text(all));
     return true;
   });

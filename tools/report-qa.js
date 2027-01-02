@@ -38,7 +38,7 @@ function value(r, zones, more) {
     `<div class="qbar"><span class="qnow" style="left:${s.at}%;transform:translateX(-${s.at}%)">ราคาตอนนี้ <b>${M(p)}</b></span><i class="qpin" style="left:${s.at}%"></i>` +
     `<div class="qz" aria-hidden="true">${ZONE.map((_, i) => `<i class="z${i}${i === s.zone ? ' on' : ''}"></i>`).join('')}</div>` +
     `<ul><li>เผื่อ 30%<b>${z.m30}</b></li><li>เผื่อ 20%<b>${z.m20}</b></li><li>มูลค่า<b>${M(fv)}</b></li></ul></div>` +
-    (more.open ? '' : `<p class="qz-t">${ZONE[s.zone]}</p>`); // รายงานบอกเองว่ามูลค่ายังสรุปไม่ได้ ⇒ ไม่ตัดสินเรื่องส่วนเผื่อ
+    (more.open ? '' : `<p class="qz-t">${ZONE[s.zone]}</p>`) + (more.lines || ''); // รายงานบอกเองว่ามูลค่ายังสรุปไม่ได้ ⇒ ไม่ตัดสินเรื่องส่วนเผื่อ
 }
 /** f = finFacts ของ report-view.js */
 function fin(f) {

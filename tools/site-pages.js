@@ -317,7 +317,10 @@ function listTable(rs) {
     }).join('\n') + '\n</tbody></table></div>';
 }
 
-// ช่องค้นและปุ่มเรียงของหน้ารายชื่อ — ไม่มี JS ก็ยังเห็นตารางครบตามชื่อย่อ
+// หน้า /all/<ตลาด>: พับตามหมวดธุรกิจ (หุ้นเป็นร้อยตัวเรียงยาวบนมือถือต้องเลื่อนหลายสิบจอ) · ลิงก์ทุกหุ้นยังอยู่ใน HTML · groups = [[ชื่อหมวด, หุ้น]] กลุ่มเดียว = ไม่พับ
+const listGroups = (groups) => (groups.length < 2 ? groups.map(([, rs]) => listTable(rs)).join('') : groups.map(([label, rs]) => `<details class="gsec gfold"><summary><h2>${esc(label)} <small>${rs.length.toLocaleString('en-US')} ตัว</small></h2></summary>${listTable(rs)}</details>`).join('\n'));
+
+// ช่องค้นและปุ่มเรียงของหน้ารายชื่อ — ไม่มี JS ก็ยังกดเปิดหมวดและเห็นหุ้นครบตามชื่อย่อ
 const findBox = (label, ph) => `    <div class="lfind"><label for="lq">${label}</label><input id="lq" type="search" autocomplete="off" placeholder="${ph}"><p id="ln" role="status"></p></div>\n`;
 const NORM_JS = `function norm(s){return s.toLowerCase().replace(/[\\s\\/.,()&'+–-]/g,'')}`;
 const SORT_JS = `<script>(function(){
@@ -328,8 +331,8 @@ hs.forEach(function(o){o.removeAttribute('aria-sort')});h.setAttribute('aria-sor
 [].slice.call(b.rows).map(function(r){return[v(r),r]}).sort(function(p,q){var a=p[0],c=q[0];if(a===c)return 0;if(a===null)return 1;if(c===null)return -1;return(a<c?-1:1)*(up?1:-1)}).forEach(function(p){b.appendChild(p[1])})})})})
 })();</script>`;
 const LIST_JS = `<script>(function(){${NORM_JS}
-var q=document.getElementById('lq'),n=document.getElementById('ln'),rs=[].slice.call(document.querySelectorAll('.slist tbody tr')).map(function(r){return[r,norm(r.cells[0].textContent)]});
-function find(){var w=norm(q.value),c=0;rs.forEach(function(r){var ok=r[1].indexOf(w)>=0;r[0].hidden=!ok;if(ok)c++});n.textContent=!w?'':c?'พบ '+c+' ตัว':'ไม่พบหุ้นนี้ในตาราง ลองพิมพ์ชื่อย่อ'}
+var q=document.getElementById('lq'),n=document.getElementById('ln'),rs=[].slice.call(document.querySelectorAll('.slist tbody tr')).map(function(r){return[r,norm(r.cells[0].textContent)]}),gs=[].slice.call(document.querySelectorAll('.gfold')),was=null;
+function find(){var w=norm(q.value),c=0;rs.forEach(function(r){var ok=r[1].indexOf(w)>=0;r[0].hidden=!ok;if(ok)c++});if(w&&!was)was=gs.map(function(g){return g.open});gs.forEach(function(g,i){var k=g.querySelector('tbody tr:not([hidden])');g.hidden=!k;if(w)g.open=!!k;else if(was)g.open=was[i]});if(!w)was=null;n.textContent=!w?'':c?'พบ '+c+' ตัว':'ไม่พบหุ้นนี้ในตาราง ลองพิมพ์ชื่อย่อ'}
 q.addEventListener('input',find);function back(e){if(q.value&&!(e&&e.persisted))find()}back();window.addEventListener('pageshow',back)
 })();</script>${SORT_JS}`;
 const THEME_JS = `<script>(function(){${NORM_JS}
@@ -695,7 +698,7 @@ ${sh.head}
 </head>
 <body>
   ${sh.bar ? sh.bar(p.href) : ''}
-  <div class="wrap"><main>
+  <div class="wrap"><main id="main" tabindex="-1">
     <header class="hd${p.hdClass ? ' ' + p.hdClass : ''}">
       <nav class="crumb" aria-label="เส้นทาง">${crumbInner(p.trail)}</nav>${p.hd ? '\n      ' + p.hd : ''}
       <h1>${esc(p.h1)}</h1>
@@ -748,10 +751,6 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   .lfind input:focus-visible,.rtab button:focus-visible{outline:2px solid #1557b0;outline-offset:1px}
   .lfind p{margin:6px 0 0;font-size:14px;color:var(--ink-2)}
   .lfind p:empty{display:none}
-  .jump{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:12px;font-size:14px;line-height:1.5}
-  .jump img{vertical-align:-6px;margin-right:5px;mix-blend-mode:multiply}
-  .jump a{color:#1557b0;text-decoration:none;padding:4px 0}
-  .jump a:hover{text-decoration:underline}
   .gsec{scroll-margin-top:14px}
   .gsec[hidden],.tlist li[hidden],.rtab tr[hidden]{display:none}
   .rtab button{all:unset;cursor:pointer;color:inherit;white-space:nowrap}
@@ -759,7 +758,6 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   .rtab th[aria-sort] button{color:var(--ink)}
   .rtab th[aria-sort=descending] button::after{content:" ▼";font-size:10px}
   .rtab th[aria-sort=ascending] button::after{content:" ▲";font-size:10px}
-  .jump[hidden]{display:none}
   .rwrap{margin-top:14px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow-x:auto}
   .odd{display:block;width:max-content;margin-top:3px;padding:1px 8px;border-radius:99px;background:#fff1d6;color:#8a3d05;font-style:normal;font-size:12.5px;font-weight:600;line-height:1.5}.oddn{margin:10px 6px 0;font-size:14px;line-height:1.7;color:var(--muted)}
   .rtab{width:100%;border-collapse:collapse;font-size:14px}
@@ -789,7 +787,7 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
     .rk th{background:none}.rk th button{background:#fff}.rk tbody tr{grid-template-columns:repeat(3,minmax(0,1fr)) repeat(2,minmax(0,1.2fr));gap:6px;padding:12px 16px}.rk td:first-child{grid-column:1/5}.rk td.key{grid-column:5;grid-row:1;text-align:right;width:auto}.rk td.key b{font-size:20px}.rk td.num:not(.key)::before{content:attr(data-l)}.rk td.num:not(.key){font-size:13.5px;white-space:nowrap}.rtop{display:none}.rkgo{padding:12px 14px}.rkmk{width:100%}.rkmk a{flex:1;justify-content:center}.rknav a{font-size:14.5px;padding:6px 12px}
   }
   @media(max-width:360px){.rtab tr{padding:11px 12px}.rtab .num{font-size:13px}}
-  @media(max-width:760px){.jump{gap:0 18px}.jump a{padding:10px 0}.gsec h2 a{display:inline-block;padding:6px 0}:where(.doc li)>a:only-child{display:inline-block;padding:6px 0}}
+  @media(max-width:760px){.gsec h2 a{display:inline-block;padding:6px 0}:where(.doc li)>a:only-child{display:inline-block;padding:6px 0}}
   .rtab a{color:var(--ink-2);text-decoration:none}
   .rtab a b{color:var(--ink)}
   .doc{margin-top:22px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:10px max(30px,calc(50% - 350px)) 26px;font-size:16px;line-height:1.8;color:var(--ink-2)}
@@ -800,4 +798,4 @@ const PAGE_CSS = `${ART.HEAD_CSS}${ART.BODY_CSS}  .tlist a:hover,.rtab a:hover{c
   @media(max-width:480px){.doc{padding:6px 20px 20px}}
 `;
 
-module.exports = { ranksOf, peerVal, finMarks, THIN, rankNav, plainName, pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, rankPages, rankTable, rankTop, themeCards, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };
+module.exports = { PAGE_CSS, listGroups, ranksOf, peerVal, finMarks, THIN, rankNav, plainName, pageHtml, money, BRAND, TAG_INDEX_MIN, RANK_SIZE, shortName, stockLabel, reportTitle, reportDesc, clip, ldScript, orgLd, crumbLd, reportLd, crumbInner, tagSummary, tagSummaryHtml, tagTitle, tagDesc, width, TITLE_MAX, DESC_MAX, shareTags, listLd, peerTable, peerLine, rankPages, rankTable, rankTop, themeCards, growthOf, infoPages, ABOUT_CSS, listTable, learnPages, findBox, LIST_JS, SORT_JS, THEME_JS };

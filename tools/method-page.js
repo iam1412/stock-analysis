@@ -9,6 +9,7 @@
  */
 const { BRAND, ABOUT_CSS, money, shortName } = require('./site-pages.js');
 const ART = require('./art.js');
+const SF = require('./site-footer.js');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const r2 = (v) => String(Math.round(v * 100) / 100).replace('-', '−');
@@ -41,7 +42,7 @@ function valuationOf(view) {
   return {
     legs: view.legs.map((l) => ({ method: l.method, label: l.label, value: l.value, role: l.role, weight: l.weight, inputs: l.inputs, override: l.override })),
     fv: view.sm.fairValue, px: view.sm.price, mos: view.sm.mos, upside: view.sm.upside, currency: doc.currency,
-    priceDate: doc.market.priceDate, eps: f.eps, dps: f.dps, bvps: f.bvps, beta: f.beta, fx: f.fx, shares: f.shares, ni: f.netIncome, epsBasis: f.epsBasis, reportCurrency: f.reportCurrency, authored: !!doc.v2Display,
+    priceDate: doc.market.priceDate, eps: f.eps, dps: f.dps, bvps: f.bvps, beta: f.beta, fx: f.fx, shares: f.shares, ni: f.netIncome, epsBasis: f.epsBasis, reportCurrency: f.reportCurrency, de: f.debtToEquity, netDebt: f.netDebt, authored: !!doc.v2Display,
     scn: { driver: s.driver, exit: s.exitMetric, years: s.years, div: s.divIncluded, cases: view.scn.map((c, i) => ({ growth: c.growth, multiple: c.exitMultiple, start: c.driverStart, tgt: view.d.scenarios[i].tgt, total: view.d.scenarios[i].total })) },
   };
 }
@@ -143,6 +144,7 @@ function methodPage(items) {
   const [ex, scn] = x ? sampleHtml(x).split('@@SCN@@') : ['', ''];
   const body = `<ol class="msteps">${STEPS.map(([id, t, d], i) => `<li><a href="#${id}">${ART.icon('site', 'method-' + id, 48)}<i>${i + 1}</i><b>${t}</b><span>${d}</span></a></li>`).join('')}</ol>
 <p>คำถามที่รายงานทุกหน้าพยายามตอบคือ ถ้าซื้อธุรกิจนี้ทั้งบริษัท ราคาเท่าไรจึงสมเหตุผล ตัวเลขที่ได้เรียกว่ามูลค่าเหมาะสม (Fair Value) เป็นการประมาณจากสมมติฐาน ไม่ใช่ราคาที่ตลาดต้องไปถึง</p>
+<p>พบตัวเลขหรือวิธีคิดที่ผิด <a href="${SF.errorMail('วิธีประเมินมูลค่า')}">รายงานข้อผิดพลาด</a></p>
 <h2 id="data">1. ตรวจตัวเลขตั้งต้น</h2>
 <p>มูลค่าจะดีได้ไม่เกินตัวเลขที่ใส่เข้าไป ราคาและกำไรต่อหุ้นจึงต้องเทียบอย่างน้อย 2 แหล่ง ถ้าราคาต่างกันเกิน 5% ต้องหาแหล่งที่สามก่อนทำต่อ แหล่งที่ใช้จริงเขียนไว้ท้ายรายงานแต่ละหน้า</p>
 <p>จากนั้นแยก<b>กำไรปกติ</b>ออกจากกำไรที่เกิดครั้งเดียว เช่น ขายที่ดินหรือค่าเงินช่วย ธุรกิจที่ขึ้นลงตามรอบ เช่น น้ำมันหรือเดินเรือ จะดูกำไรเฉลี่ยหลายปีแทนปีที่ดีที่สุด ไม่เช่นนั้นหุ้นจะดูถูกเกินจริงตอนที่กำไรกำลังจะลดลง</p>

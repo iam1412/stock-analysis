@@ -4,12 +4,15 @@
  * report-view.js — ชั้น "อ่านง่าย" ของหน้ารายงาน ทำตอน build ใน dist/ เท่านั้น (reports/ ไม่เปลี่ยน วันที่อัปเดตจึงไม่เด้ง)
  *
  *   1) กล่องสรุปบนสุด        2) ตารางงบย้อนหลังจาก financials.json     3) ย่อหน้ายาว → ข้อ ๆ + พับรายละเอียด
+ *      หมวดที่ซ้ำกับสรุปและรายการยาว → report-fold.js · บรรทัดเสริมที่คิดจากตัวเลขในรายงาน → report-lines.js
  *   4) คำไทยนำศัพท์ + แตะดูความหมาย     5) เตือนเมื่อราคาเปลี่ยนไปมากหลังวันวิเคราะห์ (analysis-price.js)
  *
  * pure function ทั้งไฟล์ · ทุกเลขมาจาก metrics/quote/financials — ไม่มีเลขพิมพ์เอง
  */
 const QA = require('./report-qa.js');
 const RC = require('./report-cards.js');
+const RF = require('./report-fold.js');
+const RL = require('./report-lines.js');
 const AP = require('./analysis-price.js');
 const DV = require('./derived-values.js');
 const DN = require('./deal-notice.js');
@@ -118,10 +121,10 @@ function summaryBox(html, { r, zones, fin, more, money }) {
   const q = r.quote || {}, p = num(q.price), fv = num(q.fairValue), mos = (fv - p) / fv * 100; // ค่าไม่ปัด — metrics.mos ปัด 1 ตำแหน่ง ทำให้ 19.987 กลายเป็น 20
   if (r.deal || p == null || !(fv > 0) || num((r.metrics || {}).mos) == null) return '';
   const open = OPEN.test(plain((/<div class="verdict">\s*<h2>([\s\S]*?)<\/h2>/.exec(html) || [])[1] || ''));
-  const [cls, say] = open ? ['ok', 'มูลค่ายังสรุปไม่ได้ อ่านเหตุผลก่อนใช้ตัวเลขนี้'] : verdictOf(mos);
+  const [cls, say] = open ? ['ok', 'มูลค่ายังสรุปไม่ได้ อ่านเหตุผลก่อนใช้ตัวเลขนี้'] : verdictOf(mos), inside = !open && RL.range(r);
   const shown = (/<div class="mos-verdict[^"]*">\s*<div class="big">([^<]+)</.exec(html) || [])[1] || DV.mosText(mos);
   return QA.summary(r, zones, {
-    ...more, cls, say, open, mos: shown.trim(), fin: finFacts(fin), stale: staleTop(r, money),
+    ...more, cls, say: inside ? 'ราคาอยู่ในกรอบมูลค่า' : say, open, lines: open ? '' : RL.rangeLine(r) + RL.implied(r) + RL.history(r, r.analysisBefore || BEFORE[r.symbol], r.analysisPrice || PRICES[r.symbol], thDate), mos: shown.trim(), fin: finFacts(fin), stale: staleTop(r, money),
     good: brief(firstLi(html, 'cat')), risk: brief(firstLi(html, 'risk')), // ข้อความที่ entity ยัง escape อยู่ ห้าม esc ซ้ำ
     dates: ((more || {}).results || '') + (r.published ? `เผยแพร่ครั้งแรก ${thDate(r.published)} · ` : '') + (r.analysisDate ? `วิเคราะห์เมื่อ ${thDate(r.analysisDate)} · ` : ''),
   });
@@ -140,7 +143,7 @@ function contradicts(text, mos) {
   if (mos <= -10 && says(CHEAP, t) && !says(RICH, t)) return 'cheap';
   return null;
 }
-const PRICES = AP.load();
+const PRICES = AP.load(), BEFORE = require('./analysis-history.js').load();   // ราคาวันวิเคราะห์ · มูลค่าของการวิเคราะห์ครั้งก่อน
 const movedOf = (r) => (r.deal || !r.quote ? null : AP.moved(r.analysisPrice || PRICES[r.symbol], { price: r.quote.price, fairValue: r.quote.fairValue, analysisDate: r.analysisDate, chart: r.chart }));
 /** คำเตือนในกล่องบนสุด พร้อมราคาวันนั้นกับวันนี้ */
 function staleTop(r, money) {
@@ -269,8 +272,7 @@ function glossary(html) {
 // แตะ → แถบความหมายล่างจอ (title ใช้ไม่ได้บนมือถือ) · การ์ดหลายใบ overflow:hidden จึงลอยติดคำไม่ได้
 const TIP_JS = `<script>(function(){var b;function hide(){if(b)b.hidden=true}function show(e){if(!b){b=document.createElement('div');b.id='glb';b.setAttribute('role','status');document.body.appendChild(b)}b.textContent='';var s=document.createElement('b');s.textContent=e.textContent;b.appendChild(s);b.appendChild(document.createTextNode(' '+(e.getAttribute('data-t')||e.title)));b.hidden=false}document.addEventListener('click',function(ev){var g=ev.target.closest&&ev.target.closest('.gl');g?show(g):hide()});document.addEventListener('keydown',function(ev){var g=document.activeElement;if(ev.key==='Escape')hide();else if((ev.key==='Enter'||ev.key===' ')&&g&&g.classList.contains('gl')){ev.preventDefault();show(g)}})})();</script>`;
 
-const STYLE = `<style>${QA.CSS}${RC.CSS}
-.note{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.7}.pts{margin:12px 0 0 20px;font-size:14px;color:var(--muted);line-height:1.7}.pts li{margin-bottom:6px}.pts b,.note b{color:var(--ink)}.txt .pts{margin-top:0;color:inherit}.more{margin-top:8px;font-size:14px;color:var(--muted)}.more summary{cursor:pointer;color:var(--blue-d);font-weight:600;padding:8px 0;min-height:40px}.more p{margin-top:4px;line-height:1.7}.zone p{margin-bottom:8px;color:inherit;font-size:inherit}.zone p:last-child{margin-bottom:0}
+const STYLE = `<style>${QA.CSS}${RC.CSS}${RF.CSS}${RL.CSS}.note{font-size:14px;color:var(--muted);margin-top:12px;line-height:1.7}.pts{margin:12px 0 0 20px;font-size:14px;color:var(--muted);line-height:1.7}.pts li{margin-bottom:6px}.pts b,.note b{color:var(--ink)}.txt .pts{margin-top:0;color:inherit}.more{margin-top:8px;font-size:14px;color:var(--muted)}.more summary{cursor:pointer;color:var(--blue-d);font-weight:600;padding:8px 0;min-height:40px}.more p{margin-top:4px;line-height:1.7}.zone p{margin-bottom:8px;color:inherit;font-size:inherit}.zone p:last-child{margin-bottom:0}
 .stale{font-size:14px;line-height:1.65;background:var(--amber-soft);border-radius:12px;padding:11px 15px;margin-bottom:16px;color:var(--ink)}.stale.low{margin:18px 0 0}.metric .k{display:block}
 .fin{margin-top:14px}.fin h3{font-family:var(--display);font-size:16.5px;font-weight:700}.fin .note{margin-top:4px}.fin-w{overflow-x:auto;margin-top:10px}.fin table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}.fin th,.fin td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}.fin th:first-child{text-align:left;font-weight:600}.fin thead th{font-size:13px;color:var(--muted);font-weight:600}.fin td small{display:block;font-size:12px;line-height:1.3}.fin .src{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.6}
 .gl{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}#glb{position:fixed;left:12px;right:12px;bottom:14px;z-index:200;max-width:620px;margin:0 auto;background:#14161c;color:#fff;border-radius:14px;padding:14px 18px;font-size:15px;line-height:1.6;box-shadow:0 10px 34px rgba(0,0,0,.35)}#glb[hidden]{display:none}
@@ -298,9 +300,12 @@ function enhance(html, ctx) {
   if (html.includes('class="sumbox') || html.indexOf('<nav id="secnav"') < 0 || hd < 0 || !html.includes('<section id="sec1">')) return html;
   if (ctx.r.deal) html = dropHidden(html);
   const box = summaryBox(html, ctx), fin = finTable(ctx.fin, { symbol: ctx.r.symbol, category: ctx.category });
-  html = html.slice(0, nav + 6) + (box ? '\n' + box : '') + html.slice(nav + 6);
+  // ใต้สรุป (หุ้นมีดีลไม่มีสรุป = ก่อนส่วนแรก): ตัวเลขคิดอย่างไร และแจ้งที่ผิดที่ไหน
+  const trust = RL.trust(ctx.r.symbol);
+  html = html.slice(0, nav + 6) + (box ? '\n' + box + '\n' + trust : '') + html.slice(nav + 6);
+  if (!box) html = html.replace('<section id="sec1">', (m) => trust + '\n  ' + m);
   if (fin) { const e = html.indexOf('</section>', html.indexOf('<section id="sec1">')); html = html.slice(0, e) + fin + '\n  ' + html.slice(e); }
-  html = RC.cards(glossary(thaiLabels(readable(markStale(html, ctx)))));
+  html = RF.shorten(RC.cards(glossary(thaiLabels(readable(markStale(RL.returns(html, ctx.r), ctx))))));
   html = html.replace('</head>', () => STYLE + '\n</head>');
   const bi = html.lastIndexOf('</body>');
   return bi < 0 ? html : html.slice(0, bi) + TIP_JS + RC.JS + '\n' + html.slice(bi);

@@ -18,8 +18,8 @@ const ART = path.join(__dirname, 'share-art'), WHOLE = { '/tools/jepq': 'tools-j
 const SCENES = {
   home: ['#b2f4e6', '/'],
   'tools-past': ['#ffd0ad', '/tools/dca /tools/compare /tools/portfolio'],
-  'tools-plan': ['#ffe0a2', '/tools /tools/goal /tools/retire /tools/dividend /tools/inflation /tools/fee /tools/pvd'],
-  'tools-stock': ['#bcefff', '/tools/expect /tools/position /tools/trade'],
+  'tools-plan': ['#ffe0a2', '/tools /tools/goal /tools/retire /tools/dividend /tools/pvd'],
+  'tools-stock': ['#bcefff', '/tools/expect /tools/position /tools/foreigntax /tools/dr'],
   'tools-home': ['#ffdab8', '/tools/home /tools/refinance /tools/car /tools/afford /tools/debt /tools/rentbuy /tools/prepay /tools/ev /tools/transfer'],
   'tools-salary': ['#ffdf99', '/tools/budget /tools/emergency /tools/networth /tools/cover /tools/deposit /tools/bond /tools/tax /tools/severance'],
   stockfund: ['#ffe3cb', '/tools/stockfund'],
@@ -44,6 +44,8 @@ const SCENES = {
   knowledge: ['#f7e6b0', '/info/knowledge /info/pe /info/mos /info/roe /info/dividend-yield'],   // และบทความทุกหมวด
   about: ['#ffc9a8', '/info/about /info/method /info/privacy'],
   'all-stocks': ['#cfe3ff', '/rank/th-largest /all/th /all/us /all/my /all/port /all/ask /all/tags'],
+  'all-screen': ['#a7e8ce', '/all/screen'],
+  'all-compare': ['#b9dcff', '/all/compare'],
   today: ['#c4f5c8', '/all/today'],
   // หมวดธุรกิจ: หน้าหมวด และธีมที่ใช้ไอคอนของหมวดนั้น
   'group-aerospace-defense': ['#ffcfa3', '/group/aerospace-defense'],

@@ -21,10 +21,13 @@ const path = require('path');
 const { firstNum } = require('./check-reports');
 const RM = require('../tools/report-meta.js');   // เจ้าของเดียวของ regex stock-meta/report-data/.px
 const HC = require('../tools/home-cards');
+const SA = require('../tools/site-assets.js');
 
 const ROOT = path.join(__dirname, '..');
 const REPORTS_DIR = path.join(ROOT, 'reports');
 const DIST = path.join(ROOT, 'dist');
+const inlineOk = (() => { const memo = new Map(); let head; return (js) => { if (head === undefined) { const f = path.join(DIST, '_headers'); head = (fs.existsSync(f) && (fs.readFileSync(f, 'utf8').match(/Content-Security-Policy-Report-Only: .*script-src ([^;]*)/) || [])[1]) || ''; } if (!memo.has(js)) memo.set(js, head.includes(`'sha256-${require('crypto').createHash('sha256').update(js).digest('base64')}'`)); return memo.get(js); }; })();
+const siteFile = SA.reader(DIST), siteHas = (f) => fs.existsSync(path.join(DIST, f));
 
 const stripTags = (h) => String(h).replace(/<[^>]+>/g, ' ');
 const grab = (re, h) => { const m = String(h).match(re); return m ? m[1] : null; };
@@ -75,17 +78,33 @@ function checkSecurityStructure(html, name, isReport) {
     if (!FONT_ALLOW.test(url) && !SITE_ALLOW.test(url)) errors.push(`external resource ไม่อนุญาต: ${url} (อนุญาตเฉพาะ Google Fonts https และโดเมนตัวเอง)`);
   }
   // <script src=…> อนุญาตเฉพาะ bundle ของเราเอง: กราฟ TA, เครื่องมือ และแถบบน head-* (same-origin, ชื่อไฟล์มี hash) — อย่างอื่นถือเป็นความเสี่ยง supply-chain
-  const TA_SCRIPT_SRC = isReport ? /^\/assets\/(ta|head)-[0-9a-f]{8}\.js$/ : /^\/assets\/(tools|head|my-plus|my-port|my-pass|my-kit)-[0-9a-f]{8}\.js$/;
+  const TA_SCRIPT_SRC = isReport ? /^\/static\/site\/(report|head)\.js$/ : /^\/(static\/site\/[a-z0-9-]+|assets\/(my-plus|my-port|my-pass|my-kit)-[0-9a-f]{8})\.js$/;
+  for (const m of html.matchAll(/(?:href|src)="\/(static\/(?:site|css)\/[^"]+)"/g)) if (!siteHas(m[1])) errors.push(`ไม่มีไฟล์ ${m[1]}`);
+  if (isReport && !['css/report.css', 'site/report.js'].every((f) => html.split(`"/static/${f}"`).length === 2)) errors.push('รายงานต้องเรียก report.css และ report.js อย่างละครั้ง');
   for (const m of html.matchAll(/<script[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
     if (!TA_SCRIPT_SRC.test(m[1])) errors.push(`พบ <script src="${m[1]}"> ที่ไม่อนุญาต (เสี่ยง supply-chain) — ห้าม`);
   }
 
+  // กติกา CSP ใน _headers: สคริปต์ในหน้าต้องมี sha256 ตรงกัน · ห้าม onclick= และ javascript: (S6)
+  for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) if (!inlineOk(m[1])) errors.push(`สคริปต์ในหน้าไม่มีใน CSP: ${m[1].slice(0, 60)}`);
+  if (/<[a-z][^>]*\s(?:on[a-z]+\s*=\s*["']|href="javascript:)/i.test(html.replace(/<script\b[\s\S]*?<\/script>/gi, ''))) errors.push('มี on…= หรือ javascript: ในหน้า (ผิด CSP)');
+
   // แถบบน (โลโก้ ค้นหา เมนู): ทุกหน้ามีหนึ่งชุดพร้อมสคริปต์ ยกเว้นหน้าแรกที่มีแถบของตัวเอง
   const bars = (html.match(/<div class="gh-bar/g) || []).length, wantBar = name === 'index.html' ? 0 : 1;
-  if (bars !== wantBar || (html.match(/src="\/assets\/head-/g) || []).length !== wantBar) errors.push(`แถบบนของหน้าไม่ถูกต้อง: พบ ${bars} ชุด ต้องมี ${wantBar}`);
+  if (bars !== wantBar || (html.match(/src="\/static\/site\/head\.js"/g) || []).length !== wantBar) errors.push(`แถบบนของหน้าไม่ถูกต้อง: พบ ${bars} ชุด ต้องมี ${wantBar}`);
+
+  // ลิงก์ข้ามไปเนื้อหา (U6): จุดแรกของหน้า และปลายทางมีจริงหนึ่งที่ รับโฟกัสได้
+  if (!/<body[^>]*>\s*<a class="gh-skip" href="#main">/.test(html) || (html.match(/\sid="main"/g) || []).length !== 1 || !html.includes(' id="main" tabindex="-1">')) errors.push('ลิงก์ข้ามไปเนื้อหาไม่ครบ (.gh-skip → #main)');
+
+  // รายงานทุกฉบับและหน้าวิธีคิด: ลิงก์แจ้งข้อผิดพลาดหนึ่งที่ มีชื่อหุ้นในหัวเรื่อง · รายงานมีลิงก์วิธีคิดในบรรทัดเดียวกัน (G2)
+  if (isReport || name.endsWith('info/method.html')) {
+    const mail = require('../tools/site-footer.js').errorMail(isReport ? path.basename(name, '.html') : 'วิธีประเมินมูลค่า');
+    if (html.split(`href="${mail}">รายงานข้อผิดพลาด</a>`).length !== 2 || (isReport && !/<p class="trust"><a rel="nofollow" href="\/all\/compare\?s=[^"]+">เทียบกับหุ้นอื่น<\/a> · <a href="\/info\/method">/.test(html))) errors.push('ไม่มีลิงก์รายงานข้อผิดพลาด หรือหัวเรื่องไม่ตรงหน้า');
+  }
 
   // script parse + referenced ids
-  for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+  const full = html.includes('"/static/site/') ? SA.open(html, siteFile) : html, noVote = isReport && !html.includes('id="pv"');   // โค้ดที่ย้ายไปไฟล์ก็ต้องตรวจกับ id ของหน้านี้ · โหวตราคาทำงานเฉพาะหน้าที่มีกล่อง #pv
+  for (const m of full.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     if (/\bsrc\s*=/i.test(m[1])) continue;
     // ตรวจเฉพาะสคริปต์ JS จริง — data block (เช่น type="application/json" id="stock-meta") ไม่ใช่โค้ด จึงไม่ต้อง parse/ตรวจ id
     const tt = (m[1].match(/\btype\s*=\s*["']([^"']+)["']/i) || [])[1];
@@ -95,7 +114,7 @@ function checkSecurityStructure(html, name, isReport) {
     const ids = new Set();
     for (const g of body.matchAll(/getElementById\(["']([^"']+)["']\)/g)) ids.add(g[1]);
     for (const g of body.matchAll(/querySelector\(["']#([\w-]+)/g)) ids.add(g[1]);
-    for (const id of ids) if (!new RegExp(`id\\s*=\\s*["']${id}["']`).test(html)) errors.push(`JS อ้าง #${id} แต่ไม่มี element id นี้ใน DOM`);
+    for (const id of ids) if (!(noVote && /^pvm?$/.test(id)) && !new RegExp(`id\\s*=\\s*["']${id}["']`).test(html)) errors.push(`JS อ้าง #${id} แต่ไม่มี element id นี้ใน DOM`);
   }
 
   // container tag balance + single title/h1
@@ -148,22 +167,17 @@ function checkRender(html, name) {
   const hp = RM.readHeaderPrice(html);
   const px = hp ? hp.price : null;
 
-  const dataM = html.match(/const data=\[([\s\S]*?)\];/);
-  if (dataM) {
-    const vals = [...dataM[1].matchAll(/,\s*([0-9.]+)\s*\]/g)].map((m) => parseFloat(m[1]));
-    if (vals.length) {
-      const last = vals[vals.length - 1];
-      if (px != null && Math.abs(px - last) / px > 0.03) warnings.push(`จุดสุดท้ายของกราฟ ${last} ≠ ราคา header ${px} (>3%)`);
-      const mn = firstNum(grab(/const min=([0-9.]+)/, html)), mx = firstNum(grab(/max=([0-9.]+)/, html));
-      if (mn != null && mn > Math.min(...vals)) warnings.push(`กราฟ min=${mn} สูงกว่าค่าต่ำสุดของข้อมูล ${Math.min(...vals)} (เส้นจะหลุดกรอบ)`);
-      if (mx != null && mx < Math.max(...vals)) warnings.push(`กราฟ max=${mx} ต่ำกว่าค่าสูงสุดของข้อมูล ${Math.max(...vals)} (เส้นจะหลุดกรอบ)`);
-    }
+  // ตัวเลขที่ report.js ใช้วาด = บล็อก report-data ในหน้า (โค้ดวาดอยู่ใน /static/site/report.js ชุดเดียวทุกหุ้น)
+  const dm = html.match(require('../tools/report-meta.js').REPORT_DATA_RE);
+  if (!dm) return { errors: ['ไม่มีบล็อก report-data (กราฟและเครื่องคิดเลขจะไม่ทำงาน)'], warnings };
+  const D = JSON.parse(dm[1]), C = D.chart, vals = C.data.map((d) => d[1]);
+  if (vals.length) {
+    const last = vals[vals.length - 1];
+    if (px != null && Math.abs(px - last) / px > 0.03) warnings.push(`จุดสุดท้ายของกราฟ ${last} ≠ ราคา header ${px} (>3%)`);
+    if (C.min > Math.min(...vals)) warnings.push(`กราฟ min=${C.min} สูงกว่าค่าต่ำสุดของข้อมูล ${Math.min(...vals)} (เส้นจะหลุดกรอบ)`);
+    if (C.max < Math.max(...vals)) warnings.push(`กราฟ max=${C.max} ต่ำกว่าค่าสูงสุดของข้อมูล ${Math.max(...vals)} (เส้นจะหลุดกรอบ)`);
   }
-
-  const gmin = firstNum(grab(/const gmin=([0-9.]+)/, html)), gmax = firstNum(grab(/gmax=([0-9.]+)/, html));
-  const fv = firstNum(grab(/const\s+FV\s*=\s*([0-9.]+)/, html));
-  const cur = firstNum(grab(/getElementById\("mCur"\)\.style\.left=gpos\(([0-9.]+)\)/, html));
-  const fair = firstNum(grab(/getElementById\("mFair"\)\.style\.left=gpos\(([0-9.]+)\)/, html));
+  const gmin = D.gauge.min, gmax = D.gauge.max, fv = D.fv, cur = D.values && D.values.px, fair = fv;
   for (const [lab, v] of [['ราคา', cur != null ? cur : px], ['Fair Value', fair != null ? fair : fv]]) {
     if (v != null && gmin != null && gmax != null && (v <= gmin || v >= gmax)) warnings.push(`marker ${lab} ${v} อยู่นอกช่วง gauge ${gmin}–${gmax} (ถูก clamp ติดขอบ)`);
   }
@@ -171,7 +185,7 @@ function checkRender(html, name) {
 }
 
 // ---- metric บนการ์ดหน้า index = stock-meta ของ report (build ส่งตัวเลขขึ้นการ์ดถูกต้อง, end-to-end) ----
-const SM_CARD_MAP = [['mos', 'mos'], ['upside', 'upside'], ['pe', 'pe'], ['yield', 'dividendYield'], ['roe', 'roe']]; // [data-attr บนการ์ด, key ใน stock-meta]
+const SM_CARD_MAP = [['mos', 'mos'], ['pe', 'pe'], ['yield', 'dividendYield'], ['roe', 'roe']]; // [data-attr บนการ์ด, key ใน stock-meta]
 function checkMetricsCards(indexHtml, distDir, distSyms) {
   const errors = [], warnings = [];
   for (const s of distSyms) {
@@ -229,8 +243,9 @@ function checkTaBundle(distDir, reportsDir, srcSyms) {
       warnings.push('ไม่พบรายงานแบบ template (report-data) ใน dist เพื่อสุ่มตรวจ __TA_CFG__');
     } else {
       const html = fs.readFileSync(path.join(distDir, templateSym + '.html'), 'utf8');
-      if (!/window\.__TA_CFG__\s*=/.test(html)) errors.push(`${templateSym}: dist ไม่มี window.__TA_CFG__ (inject TA พัง)`);
-      const srcM = html.match(/\bs\.src="\/assets\/(ta-[0-9a-f]{8}\.js)"/);
+      const js = siteFile('static/site/report.js'), pd = JSON.parse(grab(/<script type="application\/json" id="page-data">([\s\S]*?)<\/script>/, html) || 'null');
+      if (!/window\.__TA_CFG__\s*=/.test(js) || !pd || !pd.t || pd.t.sym !== templateSym) errors.push(`${templateSym}: ไม่มีค่าตั้งต้นของกราฟ TA (#page-data หรือ report.js พัง)`);
+      const srcM = js.match(/\bs\.src="\/assets\/(ta-[0-9a-f]{8}\.js)"/);
       if (!srcM) errors.push(`${templateSym}: dist ไม่มีตัวโหลด /assets/ta-*.js ที่ถูกรูปแบบ`);
       else if (srcM[1] !== taFile) errors.push(`${templateSym}: script src ชี้ ${srcM[1]} แต่ bundle จริงคือ ${taFile} (hash ไม่ตรง)`);
     }
@@ -470,16 +485,18 @@ function elementSignatures(html) {
 // ไปสร้าง element ด้วย createElement/textContent แทน homeUsed จะกลายเป็น 0 แล้วเช็คจะ `continue` ข้าม
 // `.tchip` เงียบ ๆ ทั้งที่หน้าแรกยังเรนเดอร์มันจริง ⇒ pin ไว้ + ให้คลาสที่ pin ข้ามเงื่อนไข homeUsed
 const SHARED_CLASS_PIN = ['lead', 'tchip'];
-// การ์ดหน้าแรก = 12 ใบใน index.html + ที่เหลือเป็นข้อมูลใน data/cards.json ที่เบราว์เซอร์สร้างด้วย homeCard ตัวเดียวกันนี้
-function moreCardsOf(DIST) { const f = path.join(DIST, 'data', 'cards.json'); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).c.map((a) => HC.homeCard(HC.cardOf(a))).join('') : ''; }
+// การ์ดหน้าแรก = 12 ใบใน index.html + ที่เหลือเป็นข้อมูลใน data/cards.json กับ data/card-text.json ที่เบราว์เซอร์สร้างด้วย homeCard ตัวเดียวกันนี้
+function moreCardsOf(DIST) { const f = path.join(DIST, 'data', 'cards.json'); if (!fs.existsSync(f)) return '';
+  const text = JSON.parse(fs.readFileSync(path.join(DIST, 'data', 'card-text.json'), 'utf8'));
+  return JSON.parse(fs.readFileSync(f, 'utf8')).c.map((a) => { const o = HC.cardOf(a); if (typeof text[o.s] !== 'string') throw new Error('data/card-text.json: ไม่มีคำโปรยของ ' + o.s); o.d = text[o.s]; return HC.homeCard(o); }).join(''); }
 function checkSharedCssScope(DIST) {
   const r = { errors: [], warnings: [] };
   const idx = path.join(DIST, 'index.html');
   if (!fs.existsSync(idx)) return r;
-  const homeHtml = fs.readFileSync(idx, 'utf8') + moreCardsOf(DIST);
+  const homeHtml = SA.open(fs.readFileSync(idx, 'utf8'), siteFile) + moreCardsOf(DIST);
   const tagDir = path.join(DIST, 'tag');
   const tagHtmls = fs.existsSync(tagDir)
-    ? fs.readdirSync(tagDir).filter((f) => /\.html$/i.test(f)).map((f) => fs.readFileSync(path.join(tagDir, f), 'utf8'))
+    ? fs.readdirSync(tagDir).filter((f) => /\.html$/i.test(f)).map((f) => SA.open(fs.readFileSync(path.join(tagDir, f), 'utf8'), siteFile))
     : [];
 
   const homeSig = elementSignatures(homeHtml);

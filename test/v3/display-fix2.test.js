@@ -229,4 +229,57 @@ const gate = (d) => CV.checkDoc(d, { skipSig: true, seeds: SEEDS, today: d.marke
   t.eq(FG.runFixGauge(['ZTS'], { reportsDir: tmp, write: true }, () => {}, { isGuarded: () => true }), 1, 'runFixGauge --write into a guarded reports/ needs MIGRATE_V3_ALLOW_REAL=1');
   fs.rmSync(tmp, { recursive: true, force: true });
 }
+
+// ── (5) the built report page (report-view.js layer, dist only) ─────────────
+const V = require('../../tools/report-view.js'), F = require('../../tools/report-fold.js');
+const text = (h) => h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+{
+  const d = load('ZTS-real'), rec = { symbol: 'ZTS', file: 'ZTS.html', name: 'ZTS', quote: { price: d.market.px, fairValue: 100, currency: 'USD' }, metrics: { mos: 10 } };
+  const html = B.decorateReport(B.expandReport(src(d)), rec), out = V.enhance(html, { r: rec, money: (v) => '$' + v, more: {} });
+  const sec = (id) => out.slice(out.indexOf(`<section id="${id}">`), out.indexOf('</section>', out.indexOf(`<section id="${id}">`)));
+  const s4 = sec('sec4'), open = s4.slice(0, s4.indexOf('<details'));
+  t(!/<section id="sec5">/.test(out) && /id="sec5"/.test(s4) && ['sec6', 'sec7', 'sec8'].every((x) => out.includes(`<section id="${x}">`)), 'page: sections 4 and 5 are one section · every old #anchor still has a target');
+  t((open.match(/จุดซื้อ/g) || []).length >= 2 && !/class="gauge"/.test(open) && ['class="gauge"', 'id="mCur"', 'id="mFair"', 'id="mosOut"'].every((x) => s4.includes(x)), 'page: 20%/30% levels visible · price bar and calculator folded but present');
+  t.eq([...out.matchAll(/<div class="n">(\d+)<\/div>/g)].map((m) => +m[1]).join(), '1,2,3,4,5,6,7', 'page: visible section numbers have no gap');
+  t(!/href="#sec5"/.test(out) && /href="#sec6"><b>5</.test(out), 'page: section menu follows the new numbers');
+  const s1 = sec('sec1'), top = s1.slice(0, s1.indexOf('<details class="more btn"'));
+  t((top.match(/<div class="metric">/g) || []).length === 6 && /<summary>ดูตัวเลขทั้งหมด \(อีก \d+ รายการ\)<\/summary>/.test(s1), 'page: six key figures first, the rest behind a native control');
+  const bare = (x) => x.replace(/หมวด(?:ที่)?\s?\d/g, '').replace(/\s+/g, ' ').trim(), all = bare(text(F.shorten(html)));
+  const lost = html.slice(html.indexOf('<section id="sec1">')).replace(/<(script|style|h2)[\s\S]*?<\/\1>/g, '').split(/<[^>]+>/).map(bare).filter((x) => x && !all.includes(x));
+  t(lost.length === 0, 'page: folded text is still in the HTML', lost.join(' | '));
+  const li = (n) => `<section id="sec7"><div class="box risk fx"><h3>x</h3><ol>${Array.from({ length: n }, (_, i) => `<li>r${i}</li>`).join('')}</ol></div></section>`;
+  t(/r2<\/li><\/ol><details class="more btn"><summary>ดูความเสี่ยงอีก 2 ข้อ<\/summary><ol start="4"/.test(F.foldLists(li(5))) && F.foldLists(li(3)) === li(3), 'page: lists show three items first · short lists untouched');
+  t(F.reasons('ส่วนเผื่อนี้จะหมดไปถ้ากำไรลดลงถาวรในสัดส่วนใกล้เคียงกัน') && !F.reasons('ราคา $10 ต่ำกว่ามูลค่าเหมาะสม $12 (MOS +16%) จุดซื้อ MOS 20% อยู่ที่ $9'), 'page: only reasoning stays visible, repeated figures are folded');
+}
+const L = require('../../tools/report-lines.js');
+{
+  const s6 = (rets, hint) => `<section id="sec6"><div class="hint">${hint}</div>${rets.map((x) => `<div class="ret pos">${x}</div>`).join('')}</section>`;
+  const val = (div, dps, totals = [-16, 45, 127]) => ({ dps, scn: { years: 3, div, cases: totals.map((total) => ({ total })) } });
+  const go = (rets, hint, v, symbol = 'X') => L.returns(s6(rets, hint), { symbol, val: v });
+  const a = go(['−16% (−6%/ปี)', '+45% (+13%/ปี)', '+127% (+31%/ปี)'], 'จากจุดเข้า $10 • EPS ฐาน ~$1 • รวมปันผล', val(true, 1));
+  t(/class="ret neg">−16% ใน 3 ปี<small>เฉลี่ยปีละ −6% · รวมปันผลแล้ว</.test(a) && /class="ret pos">\+45% ใน 3 ปี<small>เฉลี่ยปีละ \+13% · รวมปันผลแล้ว</.test(a) && /EPS ฐาน ~\$1<\/div>/.test(a), 'returns: one format — total, yearly and dividend · hint does not repeat it', a);
+  const b = go(['−16%', '+45% (capital gain)', 'รวม ~ +127%'], 'x', val(false, 0.5)), c = go(['a', 'b', 'c'], 'x', val(false, 0));
+  t((b.match(/เฉลี่ยปีละ .*?ไม่รวมปันผล</g) || []).length === 3 && !/capital gain/.test(b) && (c.match(/บริษัทไม่จ่ายปันผล</g) || []).length === 3, 'returns: authored variants become the same format · dividend left out or not paid is said');
+  t(/รวมปันผลแล้ว/.test(go(['a', 'b', 'c'], 'x • รวมปันผล', val(false, 0.1), 'VGI')) && /ไม่รวมปันผล/.test(go(['a', 'b', 'c'], 'x • รวมปันผล', val(false, 0.1), 'BE8')), 'returns: dividend already inside the target price is not called excluded');
+  const keep = s6(['+1%', '+2%', '+3%'], 'x');
+  t(L.returns(keep, { symbol: 'X', val: null }) === keep && L.returns(keep, { symbol: 'X', val: val(true, 1, [1, NaN, 2]) }) === keep, 'returns: missing figures leave the page as it is');
+}
+{
+  const G = require('../../_template/tools/engine.js');
+  const leg = (o) => ({ role: 'fv', weight: 0.5, method: 'pe', value: 200, inputs: { multiple: 20, multipleSource: 'peer' }, override: null, ...o });
+  const r = (o = {}, legs = [leg(), leg({ method: 'dcf', value: 150, inputs: {} })]) => ({ symbol: 'X', val: { px: 300, eps: 10, currency: 'USD', legs, scn: { driver: 'eps', exit: 'pe', years: 3, cases: [] }, ...o } });
+  const x = L.expects(r());
+  t(x && x.need === 15 && x.base === 10 && Math.abs(x.pct - 50) < 1e-9, 'expects: EPS this price needs at the report\'s own P/E', JSON.stringify(x));
+  t.near(G.impliedGrowth({ px: 300, eps: 10, dps: 0, years: 1 }, 0, 20), x.pct, 0.01, 'expects: same answer as the formula of the expectation tool');
+  const s = L.implied(r());
+  t(/P\/E 20 เท่า/.test(s) && /\$15\.00 สูงกว่าที่รายงานใช้ \(\$10\.00\) อยู่ 50%/.test(s) && /href="\/tools\/expect\?s=X&amp;eps=10&amp;pe=20"/.test(s), 'implied: line and link', s);
+  t(/ต่ำกว่า.* อยู่ 50%/.test(L.implied(r({ px: 100 }))) && /ใกล้เคียงกับ/.test(L.implied(r({ px: 202 }))) && /กำไรคาดการณ์ที่รายงานใช้/.test(L.implied(r({ eps: 4 }, [leg({ inputs: { multiple: 20, base: 'epsForward' } })]))), 'implied: below, close and forecast wording');
+  const none = { loss: r({ eps: -1 }), deal: { ...r(), deal: {} }, sales: r({ scn: { driver: 'revenuePerShare', exit: 'evsales' } }), book: r({}, [leg({ weight: 0.3 }), leg({ method: 'pbv', weight: 0.7, inputs: {} })]), two: r({}, [leg(), leg({ value: 300, inputs: { multiple: 30 } })]), noPe: r({}, [leg({ method: 'ddm', inputs: {} })]), base: r({ eps: 3 }), current: r({}, [leg({ inputs: { multiple: 20, multipleSource: 'current' } })]), huge: r({ px: 9000 }), missing: { symbol: 'X' } };
+  for (const [k, v] of Object.entries(none)) t.eq(L.implied(v), '', `implied: nothing for ${k}`);
+  const g = (px, a = 100, b = 200, o = {}) => ({ symbol: 'X', ...o, quote: { price: px, fairValue: 150, currency: 'USD' }, metrics: { mos: 1 }, ...r({ px }, [leg({ value: a }), leg({ value: b }), leg({ value: 900, weight: 0, role: 'context' })]) });
+  t.eq(L.range(g(180)), { lo: 100, hi: 200, n: 2 }, 'range: lowest and highest method value, context legs left out');
+  t(!L.range(g(90)) && !L.range(g(210)) && !L.range(g(104, 100, 108)) && !L.range({ ...g(180), deal: {} }) && !L.range({ symbol: 'X' }), 'range: outside, methods agree, pending deal or no data = nothing');
+  const box = (px, h = '') => V.summaryBox(`<div class="verdict"><h2>${h}</h2></div>`, { r: g(px), money: (v) => '$' + v, more: {} });
+  t(/ราคาอยู่ในกรอบมูลค่า<\/h3>/.test(box(180)) && /กรอบมูลค่าจาก 2 วิธี <b>\$100\.00 ถึง \$200\.00</.test(box(180)) && !/ราคาอยู่ในกรอบมูลค่า/.test(box(210)) && !/กรอบมูลค่า/.test(box(180, 'มูลค่ายังสรุปไม่ได้')), 'range: title and range in the top box', box(180));
+}
 t.done();

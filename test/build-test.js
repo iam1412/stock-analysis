@@ -84,6 +84,8 @@ const decOpus = b.decorateReport(withOpus, rec(withOpus, 'X'));
 ok(/🤖[^<]*<b>Claude Opus 4\.8<\/b>\s*·\s*Anthropic/.test(decOpus), 'decorateReport: footer โชว์โมเดลของ report (Opus)');
 ok(decOpus.includes(`<footer>${b.COPYRIGHT} • `), 'decorateReport: footer หน้ารายงานขึ้นต้นด้วย copyright');
 ok(!/สร้างด้วย\s*stock-analyzer\s*workflow/.test(decOpus), 'decorateReport: ไม่เหลือ workflow text ใน output');
+{ const h = b.decorateReport('<html><head></head><body><header><h1>X</h1></header><script type="application/json" id="report-data">{}</script></body></html>', { symbol: 'X', name: 'X', updated: '2026-12-01' });
+  ok(/id="updRel"/.test(h) && !/id="(?:viewCount|voteBar|likeBtn|dislikeBtn)"|👁|👍|👎/u.test(h) && /\/api\/views\//.test(h), 'decorateReport: ไม่แสดงยอดดูและ 👍 👎 แต่ยังนับวิว'); }
 ok(/<b>Claude Sonnet 4\.6<\/b>/.test(b.decorateReport(withSonnet, rec(withSonnet, 'Y'))), 'decorateReport: per-report — report tag=Sonnet → footer=Sonnet (ไม่ใช่ค่ากลาง)');
 ok(new RegExp('<b>' + reEsc(b.AI_MODEL) + '</b>').test(b.decorateReport(noTag, rec(noTag, 'Z'))), `decorateReport: ไม่มี tag → ใช้ค่ากลาง AI_MODEL (${b.AI_MODEL})`);
 
@@ -117,7 +119,8 @@ ok(b.pickHighlight(HLM({ roe: 5, pe: 30, dividendYield: 1 })) === null, 'pickHig
 {
   const h = b.pickHighlight(HLM({ pe: 7.5, dividendYield: 6.7, mos: 9, upside: 9.6 }), { pe: 7.5, dividendYield: 7.9 });
   ok(h && h.cls === 'cheap' && /^P\/E 7\.5$/.test(h.value) && h.lead && /ต่ำสุดในกลุ่ม/.test(h.desc),
-    'pickHighlight: P/E ต่ำสุดในกลุ่ม ชนะ Yield ที่ไม่ใช่ผู้นำ (leader bonus ใน tier เดียวกัน) + ข้าม mos/upside tier1');
+    'pickHighlight: P/E ต่ำสุดในกลุ่ม ชนะ Yield ที่ไม่ใช่ผู้นำ (leader bonus ใน tier เดียวกัน) + ข้าม mos tier1');
+  ok(b.pickHighlight(HLM({ upside: 90 })) === null, 'pickHighlight: Upside ไม่เป็นป้าย (ข้อมูลเดียวกับ MOS)');
 }
 {
   const h = b.pickHighlight(HLM({ dividendYield: 7.9, pe: 10.7 }), { dividendYield: 7.9, pe: 7.5 });
@@ -216,6 +219,8 @@ ok(!threw(() => b.expandReport(NEWDOC.replace('"accent":"#0071e3"', '"accent":"r
   const head = b.renderHead(t);
   ok(!head.includes('__RD_TINTBG__') && !head.includes('__RD_SOFT__'), 'renderHead: token ใหม่ถูกเติมหมด ไม่เหลือ __RD_*__ ค้าง');
   ok(head.includes('Sarabun') && !head.includes('Kanit'), 'FONT_LINKS ใช้ font เดิม (Sarabun) ไม่มี Kanit — เจ้าของสั่งกลับ 12 ส.ค. 69');
+  const faces = [...new Set([...head.matchAll(/font-family:'Sarabun';font-style:normal;font-weight:([\d ]+)/g)].map((m) => m[1]))].join();
+  ok(faces === '400,500 700,800' && !/IBM Plex/.test(head + ['engine.js', 'ta-chart.js'].map((f) => require('fs').readFileSync(require('path').join(__dirname, '../_template', f), 'utf8')).join('')), 'ฟอนต์มีสามน้ำหนัก ไม่มีฟอนต์ตัวเลขแยก (P3)', faces);
 }
 
 // ── injectTA: config + <script> ก่อน </body> เฉพาะ dist (rd=null = รายงาน legacy → ข้าม) ──
@@ -228,7 +233,7 @@ const rdBase = { fv: 120, gauge: { cur: 100 }, theme: { accent: '#0071e3', accen
 }
 {
   const m = b.wrapMain('<body><div class="wrap"><header>H</header><p>x</p><footer>F</footer></div></body>');
-  ok(m === '<body><div class="wrap">\n<main><header>H</header><p>x</p></main>\n<footer>F</footer></div></body>', 'wrapMain: ครอบเนื้อหาด้วย <main> ก่อน footer');
+  ok(m === '<body><div class="wrap">\n<main id="main" tabindex="-1"><header>H</header><p>x</p></main>\n<footer>F</footer></div></body>', 'wrapMain: ครอบเนื้อหาด้วย <main> ก่อน footer');
   ok(b.wrapMain(m) === m, 'wrapMain: เรียกซ้ำไม่ซ้อน');
   const old = '<body><div class="wrap"><p>x</p></div><footer>F</footer></body>';
   ok(b.wrapMain(old) === old, 'wrapMain: footer อยู่นอก .wrap → คงเดิม');
@@ -249,7 +254,15 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
   ok(['brk.b', 'BRK-B', 'brk b', 'brkb', ' brk/b '].every((q) => dot(q) === 'BRK-B') && dot('s&p global') === 'SPGI' && dot('.') === '' && SH.tidy('$') === '$' && SH.hit('CPALL', 'CP All', 'เซเวน', 'เซเว่น|7-11') === 0 && SH.hit('CPALL', 'CP All', 'เซเว่น') === -1 && SH.hit('X', 'Asia Impact', 'ai') === -1 && SH.hit('AI', 'x', 'ai') === 0, 'site-header: จุด ขีด และช่องว่างในชื่อย่อไม่มีผลต่อการค้น');
   ok(SH.assets(rows).files[2][1].includes(SH.FIND_JS) && ((b) => b.includes('${SH.FIND_JS}') && b.includes("qt && orderMode === 'updated'"))(require('fs').readFileSync(require('path').join(__dirname, '..', 'build.js'), 'utf8')), 'ค้นหุ้น: หน้าแรกและแถบบนใช้กติกาเดียวกัน ตัวที่ชื่อย่อตรงขึ้นก่อน');
   const A = SH.assets(rows), page = '<html><head><title>$&</title></head><body class="x"><p>1</p></body></html>', out = SH.inject(page, { href: '/tools/home', script: A.script, report: true });
-  ok(/<body class="x">\n<div class="gh-bar gh-rep">/.test(out) && out.includes('<title>$&</title>') && SH.inject(out, { href: '', script: A.script }) === out, 'site-header: แทรกหลัง <body> ครั้งเดียว');
+  ok(/<body class="x">\n<a class="gh-skip" href="#main">ข้ามไปเนื้อหา<\/a>\n<div class="gh-bar gh-rep">/.test(out) && out.includes('<title>$&</title>') && SH.inject(out, { href: '', script: A.script }) === out, 'site-header: แทรกหลัง <body> ครั้งเดียว');
+  ok(SH.assets(rows).files[2][1].includes(SH.KEYS_JS) && ((b) => b.includes('(${SH.KEYS_JS})(menu)') && b.includes('${SH.SKIP}'))(require('fs').readFileSync(require('path').join(__dirname, '..', 'build.js'), 'utf8')), 'ลิงก์ข้ามไปเนื้อหาและปุ่ม Esc ปิดเมนู: หน้าแรกและแถบบนใช้โค้ดเดียวกัน');
+  { // Esc: ปิดเมนูและคืนโฟกัส แต่ไม่ยุ่งเมื่อกล่องอื่นใช้ปุ่มไปแล้ว
+    const on = {}, log = [], menu = { open: true, querySelector: () => ({ focus: () => log.push('focus') }) };
+    new Function('document', 'menu', `(${SH.KEYS_JS})(menu)`)({ querySelector: () => null, getElementById: () => null, addEventListener: (k, f) => { on[k] = f; } }, menu);
+    on.keydown({ key: 'Escape', defaultPrevented: true }); on.keydown({ key: 'a' }); const kept = menu.open && !log.length;
+    on.keydown({ key: 'Escape' }); on.keydown({ key: 'Escape' });
+    ok(kept && !menu.open && log.length === 1, 'Esc ปิดเมนูแล้วโฟกัสกลับไปที่ปุ่มเมนู');
+  }
   ok((SH.bar('/tools/home').match(/href="\/tools" aria-current/g) || []).length === 2 && !SH.bar('/info/about').includes('aria-current') && ['/all/tags', '/tag/reit', '/group/ai-chips'].every((h) => SH.bar(h).includes('href="/all/tags" aria-current') && !SH.bar(h).includes('href="/#reports" aria-current')), 'site-header: เมนูบอกหมวดของหน้าที่เปิด');
   ok(SH.bar('/all/ask').split('href="/all/ask" aria-current="true">ขอหุ้น<').length === 3 && !SH.bar('/all/ask').includes('href="/all/my" aria-current') && SH.bar('/all/port').includes('href="/all/my" aria-current'), 'site-header: เมนูขอหุ้นแยกจากหุ้นของฉัน');
   ok(SH.bar('/all/dividend').split('href="/all/dividend" aria-current="true">หุ้นปันผล<').length === 3, 'site-header: เมนูหุ้นปันผล');
@@ -502,7 +515,7 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
 {
   const fs = require('fs'), path = require('path');
   const idxPath = path.join(__dirname, '..', 'dist', 'index.html');
-  const indexHtml = fs.existsSync(idxPath) ? fs.readFileSync(idxPath, 'utf8') : '';
+  const SA = require('../tools/site-assets.js'), indexHtml = fs.existsSync(idxPath) ? SA.open(fs.readFileSync(idxPath, 'utf8'), SA.reader(path.dirname(idxPath))) : '';
   const html = indexHtml.split(/<body\b[^>]*>/)[1].split('</main>')[0];
   ok(!html.includes('class="snapshot"') && html.includes('href="/all/today"'), 'หน้าแรกย้ายภาพรวมออกและยังมีทางไปหน้าวันนี้');
   ok(['dca','dividend','retire','tax'].every(slug => html.includes('action="/tools/' + slug + '"')) &&
@@ -522,7 +535,11 @@ ok(b.injectTA(taBody, 'AAPL', null, { currency: 'USD' }, 'assets/ta-abc123.js') 
      'dist/index.html: มีฟังก์ชัน filterQueryString ฝังอยู่ในสคริปต์หน้า index (ต้องรัน `node build.js` ก่อน)');
   ok(indexHtml.includes('filterQueryString(location.search, tag, market, more)'),
      'dist/index.html: saveUrl() เรียก filterQueryString ด้วย location.search/tag/market จริง');
-  ok(/id="loadfail"[^>]*hidden>โหลดรายชื่อไม่สำเร็จ/.test(indexHtml) && /showNr = filtered\.length === 0 && !incomplete/.test(indexHtml), 'หน้าแรก: โหลดรายชื่อไม่ได้ต้องบอกตรง ๆ และไม่บอกว่าไม่พบ');
+  ok(/id="loadfail"[^>]*hidden>โหลดรายชื่อไม่สำเร็จ/.test(indexHtml) && /showNr = filtered\.length === 0 && !incomplete && !\(qv && text === 'wait'\)/.test(indexHtml), 'หน้าแรก: โหลดรายชื่อไม่ได้ต้องบอกตรง ๆ และไม่บอกว่าไม่พบ');
+  { const dir = path.join(__dirname, '../dist/data/'), C = JSON.parse(fs.readFileSync(dir + 'cards.json', 'utf8')).c, T = JSON.parse(fs.readFileSync(dir + 'card-text.json', 'utf8'));
+    ok(fs.statSync(dir + 'cards.json').size < 340e3 && C.length === Object.keys(T).length && C.every((a) => a.length === 9 && typeof T[a[0]] === 'string'), 'หน้าแรก: ตัวเลขแยกจากคำโปรย และคำโปรยมีครบทุกใบ (P2)', fs.statSync(dir + 'cards.json').size); }
+  { const sorts = [...html.matchAll(/class="sortbtn[^"]*" data-sort="([^"]+)"/g)].map((m) => m[1]).join(), tg = fs.readFileSync(path.join(__dirname, '../dist/tag/ai-datacenter.html'), 'utf8');
+    ok(sorts === 'updated,mos,pe,yield,roe,mos-roe,yield-pe' && [indexHtml, tg].every((x) => !/api\/views|data-upside|cviews/.test(x)), 'การ์ดหน้าแรกและหน้าธีม: ไม่มี Upside ยอดวิว ไลก์ · มีปุ่มเรียงสองค่ารวมกันสองแบบ', sorts); }
 }
 
 // ── การ embed matchTagQuery ลงสคริปต์หน้า index ──
@@ -924,15 +941,62 @@ console.log('\n' + '─'.repeat(50));
 // การ์ดหน้าแรก: เบราว์เซอร์สร้างจากข้อมูลย่อด้วยแม่แบบเดียวกับตอน build
 {
   const HC = require('../tools/home-cards');
-  const o = { s: 'BF-B', n: 'A & "B" <c>', d: 'คำโปรย', c: '#111', k: '#222', m: [12.345, -3, null, 0, 8], mk: 'US', t: 'x-y z', u: '2026-12-29', h: ['val lead', 'MOS 12%', 'ถูก'] };
+  const o = { s: 'BF-B', n: 'A & "B" <c>', d: 'คำโปรย', c: '#111', k: '#222', m: [12.345, null, 0, 8], mk: 'US', t: 'x-y z', u: '2026-12-29', h: ['val lead', 'MOS 12%', 'ถูก'] };
   // ฝังลงหน้าเว็บด้วย String(fn) → ต้องทำงานได้โดยไม่มีตัวแปรนอกฟังก์ชัน
-  const inPage = new Function('a', `${HC.homeCard}\n${HC.cardOf}\nreturn homeCard(cardOf(a))`);
+  const inPage = new Function('a', `${HC.homeCard}\n${HC.cardOf}\nvar o = cardOf(a[0]); o.d = a[1]; return homeCard(o)`);
   const h = HC.homeCard(o);
-  ok(inPage(JSON.parse(JSON.stringify(HC.packCard(o)))) === h, 'homeCard: ข้อมูลย่อ → การ์ดเหมือนที่ build สร้างทุกตัวอักษร');
+  ok(inPage(JSON.parse(JSON.stringify([HC.packCard(o), o.d]))) === h, 'homeCard: ข้อมูลย่อ → การ์ดเหมือนที่ build สร้างทุกตัวอักษร');
   ok(h.includes('A &amp; &quot;B&quot; &lt;c&gt;') && h.includes('data-mos="12.345"') && h.includes('MOS <b>12.35%</b>') && !h.includes('data-pe=') && h.includes('P/E <b>—</b>'), 'homeCard: escape ครบ ค่าว่างไม่มี data-*');
+  ok((h.match(/class="cm[ "]/g) || []).length === 4 && !/upside|cviews|👁|👍/i.test(h), 'homeCard: สี่ค่า ไม่มี Upside ยอดวิว หรือไลก์');
   const bare = { ...o, m: null, mk: undefined, h: null, t: '' };
-  ok(inPage(JSON.parse(JSON.stringify(HC.packCard(bare)))) === HC.homeCard(bare) && !/cmetrics|cflag|class="hl/.test(HC.homeCard(bare)), 'homeCard: ไม่มีตัวเลข ตลาด หรือป้าย = ไม่แสดงช่องนั้น');
+  ok(inPage(JSON.parse(JSON.stringify([HC.packCard(bare), bare.d]))) === HC.homeCard(bare) && !/cmetrics|cflag|class="hl/.test(HC.homeCard(bare)), 'homeCard: ไม่มีตัวเลข ตลาด หรือป้าย = ไม่แสดงช่องนั้น');
   ok(['TH', 'US'].every((mk) => HC.homeCard({ ...bare, mk }).includes('class="cflag gflag ' + mk.toLowerCase() + '"')) && !/[\u{1F1E6}-\u{1F1FF}]/u.test(HC.homeCard({ ...bare, mk: 'TH' })), 'homeCard: ธงวาดด้วย CSS ตรงกับตลาด ไม่ใช้อีโมจิ');
+}
+
+// คัดกรองหุ้น: ที่อยู่หน้าอ่านกลับได้ค่าเดิม ไม่มีข้อมูลไม่ใช่ศูนย์ หุ้นมีดีลเว้นไว้
+{
+  const SD = require('../tools/screen-data.js'), SCR = require('../tools/screener-page.js');
+  const mk = (symbol, metrics, more = {}) => ({ symbol, name: symbol + ' Co', metrics: { market: 'TH', mos: null, pe: null, dividendYield: null, roe: null, ...metrics }, quote: { price: 10, fairValue: 12 }, val: { px: 10, shares: 5e8, eps: 1 }, tags: ['bank'], priceDate: '2026-12-30', ...more });
+  const rs = [mk('A', { mos: 20, pe: 9.996, dividendYield: 0, roe: 12 }), mk('B', { mos: -5, pe: 30 }), mk('C', { mos: 50, pe: 5 }, { deal: true }), mk('D', { mos: 30 }, { val: { px: 10, shares: 0, eps: -2 } }), mk('E', { mos: 40, pe: 8, dividendYield: 6, market: 'US' }, { tags: ['chip'], priceDate: '2026-12-31', peOff: true, roeFin: 9 }), mk('F', { mos: 19.96, dividendYield: 3 }, { priceDate: '2026-12-29' })];
+  const D = JSON.parse(JSON.stringify(SD.screenData(rs, { cats: [{ slug: 'fin' }, { slug: 'tech' }], themes: [{ slug: 'bank' }, { slug: 'chip' }], retired: { 'old-bank': 'bank' }, catOf: (s) => (s === 'E' ? 'tech' : 'fin') })));
+  const { read, query, run } = new Function(`${SD.readScreen}\n${SD.screenQuery}\n${SD.runScreen}\nreturn { read: readScreen, query: screenQuery, run: runScreen }`)();   // ฝังด้วย String(fn) ต้องทำงานได้เอง
+  const hit = (q) => run(D.rows, read(q, D)), syms = (q) => hit(q).hit.map((r) => r[0]).join();
+  ok(syms('') === 'A,B,D,E,F' && hit('').deals === 1 && syms('?deal=1') === 'A,B,C,D,E,F', 'screen: หุ้นมีดีลเว้นไว้และบอกจำนวน');
+  ok(D.rows[2][5] === null && D.rows[2][4] === null && hit('?deal=1&mos=..100').miss.mos === 1, 'screen: หุ้นมีดีลไม่มี MOS และมูลค่า');
+  ok(syms('?yield=..1') === 'A' && hit('?yield=..1').miss.yield === 2 && syms('?pe=..10') === 'A' && hit('?pe=..10').miss.pe === 3, 'screen: ไม่มีข้อมูลไม่ใช่ศูนย์ · ไม่จ่ายปันผลคือศูนย์ · ขาดทุนและ P/E ที่ใช้ไม่ได้ไม่ผ่าน', syms('?pe=..10'));
+  ok(syms('?mos=20..&sort=-mos') === 'E,D,A,F' && D.rows[3][12] === 'L' && D.rows[4][12] === 'O' && D.rows[4][8] === 9, 'screen: กรองจากเลขที่แสดง (19.96 แสดงเป็น 20.0) เรียงแล้ว และบอกเหตุผลที่ไม่มีค่า');
+  ok(syms('?tag=old-bank&market=TH') === 'A,B,D,F' && syms('?group=tech') === 'E' && syms('?sort=-yield') === 'E,F,A,B,D' && syms('?market=TH&cap=5000..') === 'A,B,F', 'screen: ธีมเก่า หมวด มูลค่าตลาด · ไม่มีค่าไปท้ายเสมอ');
+  const q = '?utm=x&market=TH&tag=bank&mos=-5..&pe=..15.5&cap=1000..90000&deal=1&sort=-cap&n=100', f = read(q, D);
+  ok(!f.bad && JSON.stringify(read(query(q, f, D), D)) === JSON.stringify(f) && query(q, read('', D), D) === '?utm=x', 'screen: ที่อยู่หน้าอ่านกลับได้ค่าเดิม', query(q, f, D));
+  ok(['?pe=abc', '?pe=..', '?mos=1;2', '?cap=5..', '?tag=<x>', '?group=zz', '?market=JP', '?sort=evil', '?tag=constructor'].every((x) => { const o = read(x, D); return o.bad && !Object.keys(o.r).length && run(D.rows, o).hit.length === 5; }), 'screen: ค่าแปลกปลอมถูกข้ามและบอกผู้อ่าน');
+  ok(JSON.stringify(D.d) === '{"TH":"2026-12-30","US":"2026-12-31"}' && D.rows[5][13] === '2026-12-29' && D.rows[0][13] === 0, 'screen: วันที่ราคาต่อตลาด ตัวที่เก่ากว่ามีวันที่ของตัวเอง');
+  const real = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '../dist/data/screen.json'), 'utf8')), pg = SCR.page({ total: 9, cats: [{ slug: 'fin', label: 'เงิน', n: 2 }], themes: [{ slug: 'bank', label: 'ธนาคาร', category: 'fin', n: 2 }, { slug: 'x', label: 'อื่น', category: 'no', n: 1 }] });
+  ok(SCR.PRESETS.every(([, p]) => { const o = read('?' + p, real); return !o.bad && run(real.rows, o).hit.length > 0; }) && !/แนะนำ(?!ให้ซื้อหรือขาย)|น่าซื้อ|คุ้มค่า/.test(pg.body) && /value="t:x"/.test(pg.body), 'screen: ตัวกรองสำเร็จรูปใช้ได้และมีผลจริง ไม่มีคำแนะนำ');
+  ok((new Function(SCR.JS), !/const |let |=>|`/.test(SCR.JS)), 'screen: สคริปต์ไวยากรณ์ถูกและเป็น ES5');
+}
+
+// เทียบหุ้นตัวต่อตัว: อ่านที่อยู่หน้า คิดการเติบโต และไม่เอาค่าที่คำนวณไม่ได้มาแสดงเป็นตัวเลข
+{
+  const SD = require('../tools/screen-data.js'), VS = require('../tools/versus-page.js'), FIN = (ni, rev = [200, 180, 150, 120, 100]) => ({ fy: rev.map((v, i) => ({ end: `${2025 - i}-12-31`, rev: v, ni: ni[i] })) });
+  const read = new Function(`${SD.readCompare}\nreturn readCompare`)(), has = (s) => ['PTT', 'AOT', 'BRK-B', 'KO', 'V'].includes(s);
+  ok(JSON.stringify(read('?s=ptt.bk, brk.b,ZZ,PTT,AOT,KO,V', has)) === '{"ok":["PTT","BRK-B","AOT","KO"],"no":["ZZ"],"more":1}' && !read('?s=', has).ok.length && !read('', has).no.length, 'compare: อ่านชื่อจากที่อยู่หน้า ตัดซ้ำ ไม่เกิน 4 บอกชื่อที่ไม่พบ', JSON.stringify(read('?s=ptt.bk, brk.b,ZZ,PTT,AOT,KO,V', has)));
+  const g = (ni, rev) => SD.growth(FIN(ni, rev));
+  ok(g([20, 1, 1, 1, 10]).rev === 18.9 && g([20, 1, 1, 1, 10]).ni === 18.9 && g([-1, 1, 1, 1, 10]).ni === 'a' && g([5, 1, 1, 1, -10]).ni === 'b' && g([-5, 1, 1, 1, -10]).ni === 'c' && g([null, 1, 1, 1, 10]).ni === null, 'compare: เติบโตเฉลี่ยต่อปี ขาดทุนต้นหรือปลายไม่คิดเป็น %');
+  const gap = FIN([1, 1, 1, 1, 1]); gap.fy.splice(2, 1);
+  ok(SD.growth(gap).rev === null && SD.growth({ fy: FIN([1, 1, 1, 1, 1]).fy.slice(0, 3) }).rev === null && SD.growth(undefined).rev === null, 'compare: งบไม่ติดกันหรือน้อยกว่า 4 ปี = ไม่มีข้อมูล');
+  const row = (val) => SD.compareData([{ symbol: 'A', quote: { price: 10 }, val }], {}).A;
+  ok(row({ bvps: -1, de: -3, eps: 1, epsBasis: 'ifrs' }).slice(0, 2).join() === 'ifrs,neg' && row({ de: -3 })[6] === 'neg' && row({ bvps: 4 })[1] === 2.5 && row({ netDebt: 2e6, reportCurrency: 'EUR', currency: 'USD', fx: 1.5 })[7] === 3 && row({ netDebt: 2e6, reportCurrency: 'EUR', currency: 'USD' })[7] === null && row({}).slice(0, 9).every((x) => x == null || x === ''), 'compare: ทุนติดลบ แปลงสกุลเงินของหนี้ และไม่มีข้อมูล');
+  const pg = VS.page({ has: () => true, cats: { fin: 'เงิน' }, list: '/assets/x.json' }), code = VS.js({ cats: {}, list: '/x' });
+  ok((new Function(code), !/const |let |=>|`/.test(code)) && !/แนะนำ|น่าซื้อ|คะแนน|ผู้ชนะ/.test(pg.body) && VS.SETS.every(([, s]) => s.length > 1 && s.length < 5), 'compare: สคริปต์เป็น ES5 และไม่มีคำตัดสิน');
+  const fs = require('fs'), D = (f) => JSON.parse(fs.readFileSync(require('path').join(__dirname, '../dist/data', f), 'utf8')), C = D('compare.json');
+  ok(D('screen.json').rows.every((r) => (C[r[0]] || []).length === SD.CMP_COL.length), 'compare: ทุกหุ้นในตารางคัดกรองมีแถวเทียบ');
+}
+
+// /all/<ตลาด>: พับตามธุรกิจ แต่ลิงก์หุ้นทุกตัวต้องอยู่ใน HTML ครั้งเดียว
+{
+  const SP = require('../tools/site-pages.js'), fs = require('fs'), path = require('path'), at = (f) => fs.readFileSync(path.join(__dirname, '../dist', f), 'utf8'), rows = JSON.parse(at('data/screen.json')).rows;
+  ok(['th', 'us'].every((m, i) => { const h = at(`all/${m}.html`), got = [...h.matchAll(/<tr><td><a href="\/([^"]+)"/g)].map((x) => decodeURIComponent(x[1])).sort(); return got.join() === rows.filter((r) => r[2] === i).map((r) => r[0]).sort().join() && (h.match(/<details class="gsec gfold">/g) || []).length > 5 && h.includes(`/all/screen?market=${m.toUpperCase()}`); }), 'all: พับตามธุรกิจ ครบทุกหุ้นไม่ซ้ำ');
+  ok(!/<details/.test(SP.listGroups([['ก', [{ symbol: 'A', metrics: {} }]]])), 'all: กลุ่มเดียวไม่พับ');
 }
 
 // รูปแชร์: ชื่อไฟล์ตามเนื้อหา และหน้าใหม่ที่ยังไม่มีรูปไม่ทำให้ build พัง
@@ -966,6 +1030,22 @@ console.log('\n' + '─'.repeat(50));
   ok(run([base,better])[0] === better, 'theme picks: high MOS first');
   const groups = F.collections(new Set(F.groups.flatMap(g=>g.keys)),()=>['T'],()=>base);
   ok(groups.length>=7 && groups.every(g=>g.rows.length===1) && new Set(groups.map(g=>g.id)).size===groups.length,'theme picks: unique anchors and unique members');
+}
+{ // ป้าย "ปัจจุบัน/เหมาะสม" อยู่เหนือแถบราคา: แถบห้ามตัดป้าย และป้ายเลื่อนตามตำแหน่งให้ไม่ล้นการ์ด
+  const fs = require('fs'), path = require('path');
+  const css = fs.readFileSync(path.join(__dirname, '../_template/dashboard.css'), 'utf8'), eng = fs.readFileSync(path.join(__dirname, '../_template/engine.js'), 'utf8');
+  const bar = (css.match(/\n\.gbar\{[^}]*\}/) || [''])[0], pad = +(css.match(/\n\.gauge\{[^}]*padding-top:(\d+)px/) || [])[1];
+  ok(bar && !/overflow/.test(bar) && pad >= 56, 'แถบราคา: ไม่ตัดป้ายและเว้นที่เหนือแถบไว้สองแถว');
+  ok(/\["mCur","mFair"\][^\n]*translateX\(-/.test(eng), 'แถบราคา: ป้ายเลื่อนตามตำแหน่งบนแถบ');
+}
+{ // ป้ายสถานะบนพื้นสีอ่อนต้องอ่านออก: คอนทราสต์ 4.5 ขึ้นไป (U6)
+  const css = require('fs').readFileSync(require('path').join(__dirname, '../_template/dashboard.css'), 'utf8');
+  const hex = (v) => { const m = /var\((--[\w-]+)\)/.exec(v); return m ? new RegExp(m[1] + ':(#[0-9a-f]{6})').exec(css)[1] : v; };
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((t, c, i) => t + c * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const sel of ['.ta-chip.neg', '.ta-chip.pos']) {
+    const rule = css.slice(css.indexOf(sel + '{')).split('}')[0], [x, y] = [/[{;]color:([^;]+)/, /background:([^;]+)/].map((re) => lum(hex(re.exec(rule)[1]))), c = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    ok(c >= 4.5, `คอนทราสต์ ${sel} ${c.toFixed(2)} ≥ 4.5`);
+  }
 }
 // ★ สรุปผลต้องอยู่ท้ายสุดของไฟล์: ข้อทดสอบที่อยู่หลังบรรทัดนี้จะไม่มีผลกับผลรวม
 console.log(`build-test: ${n - fails}/${n} ผ่าน`);
