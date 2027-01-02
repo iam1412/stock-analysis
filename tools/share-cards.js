@@ -44,6 +44,8 @@ const SCENES = {
   knowledge: ['#f7e6b0', '/info/knowledge /info/pe /info/mos /info/roe /info/dividend-yield'],   // และบทความทุกหมวด
   about: ['#ffc9a8', '/info/about /info/method /info/privacy'],
   'all-stocks': ['#cfe3ff', '/rank/th-largest /all/th /all/us /all/my /all/port /all/ask /all/tags'],
+  'all-screen': ['#a7e8ce', '/all/screen'],
+  'all-compare': ['#b9dcff', '/all/compare'],
   today: ['#c4f5c8', '/all/today'],
   // หมวดธุรกิจ: หน้าหมวด และธีมที่ใช้ไอคอนของหมวดนั้น
   'group-aerospace-defense': ['#ffcfa3', '/group/aerospace-defense'],
@@ -79,6 +81,7 @@ const PAGES = {
   '/all/today': [, 'หุ้นวันนี้\nมีอะไรเปลี่ยน'],
   '/all/th': [, 'รายชื่อหุ้นไทย'],
   '/all/us': [, 'รายชื่อหุ้นสหรัฐ'],
+  '/all/compare': [, 'เทียบหุ้น\nตัวต่อตัว'],
   '/all/ask': [, 'ขอหุ้นที่อยาก\nให้วิเคราะห์'],
   '/all/tags': [, 'ธีมหุ้นทั้งหมด'],
   '/tools': ['tools/budget'],
