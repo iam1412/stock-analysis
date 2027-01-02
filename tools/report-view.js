@@ -300,7 +300,10 @@ function enhance(html, ctx) {
   if (html.includes('class="sumbox') || html.indexOf('<nav id="secnav"') < 0 || hd < 0 || !html.includes('<section id="sec1">')) return html;
   if (ctx.r.deal) html = dropHidden(html);
   const box = summaryBox(html, ctx), fin = finTable(ctx.fin, { symbol: ctx.r.symbol, category: ctx.category });
-  html = html.slice(0, nav + 6) + (box ? '\n' + box : '') + html.slice(nav + 6);
+  // ใต้สรุป (หุ้นมีดีลไม่มีสรุป = ก่อนส่วนแรก): ตัวเลขคิดอย่างไร และแจ้งที่ผิดที่ไหน
+  const trust = RL.trust(ctx.r.symbol);
+  html = html.slice(0, nav + 6) + (box ? '\n' + box + '\n' + trust : '') + html.slice(nav + 6);
+  if (!box) html = html.replace('<section id="sec1">', (m) => trust + '\n  ' + m);
   if (fin) { const e = html.indexOf('</section>', html.indexOf('<section id="sec1">')); html = html.slice(0, e) + fin + '\n  ' + html.slice(e); }
   html = RF.shorten(RC.cards(glossary(thaiLabels(readable(markStale(RL.returns(html, ctx.r), ctx))))));
   html = html.replace('</head>', () => STYLE + '\n</head>');

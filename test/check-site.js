@@ -96,6 +96,12 @@ function checkSecurityStructure(html, name, isReport) {
   // ลิงก์ข้ามไปเนื้อหา (U6): จุดแรกของหน้า และปลายทางมีจริงหนึ่งที่ รับโฟกัสได้
   if (!/<body[^>]*>\s*<a class="gh-skip" href="#main">/.test(html) || (html.match(/\sid="main"/g) || []).length !== 1 || !html.includes(' id="main" tabindex="-1">')) errors.push('ลิงก์ข้ามไปเนื้อหาไม่ครบ (.gh-skip → #main)');
 
+  // รายงานทุกฉบับและหน้าวิธีคิด: ลิงก์แจ้งข้อผิดพลาดหนึ่งที่ มีชื่อหุ้นในหัวเรื่อง · รายงานมีลิงก์วิธีคิดในบรรทัดเดียวกัน (G2)
+  if (isReport || name.endsWith('info/method.html')) {
+    const mail = require('../tools/site-footer.js').errorMail(isReport ? path.basename(name, '.html') : 'วิธีประเมินมูลค่า');
+    if (html.split(`href="${mail}">รายงานข้อผิดพลาด</a>`).length !== 2 || (isReport && !html.includes('<p class="trust"><a href="/info/method">'))) errors.push('ไม่มีลิงก์รายงานข้อผิดพลาด หรือหัวเรื่องไม่ตรงหน้า');
+  }
+
   // script parse + referenced ids
   const full = html.includes('"/static/site/') ? SA.open(html, siteFile) : html, noVote = isReport && !html.includes('id="pv"');   // โค้ดที่ย้ายไปไฟล์ก็ต้องตรวจกับ id ของหน้านี้ · โหวตราคาทำงานเฉพาะหน้าที่มีกล่อง #pv
   for (const m of full.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
