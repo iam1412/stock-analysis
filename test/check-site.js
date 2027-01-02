@@ -26,6 +26,7 @@ const SA = require('../tools/site-assets.js');
 const ROOT = path.join(__dirname, '..');
 const REPORTS_DIR = path.join(ROOT, 'reports');
 const DIST = path.join(ROOT, 'dist');
+const inlineOk = (() => { const memo = new Map(); let head; return (js) => { if (head === undefined) { const f = path.join(DIST, '_headers'); head = (fs.existsSync(f) && (fs.readFileSync(f, 'utf8').match(/Content-Security-Policy-Report-Only: .*script-src ([^;]*)/) || [])[1]) || ''; } if (!memo.has(js)) memo.set(js, head.includes(`'sha256-${require('crypto').createHash('sha256').update(js).digest('base64')}'`)); return memo.get(js); }; })();
 const siteFile = SA.reader(DIST), siteHas = (f) => fs.existsSync(path.join(DIST, f));
 
 const stripTags = (h) => String(h).replace(/<[^>]+>/g, ' ');
@@ -83,6 +84,10 @@ function checkSecurityStructure(html, name, isReport) {
   for (const m of html.matchAll(/<script[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)) {
     if (!TA_SCRIPT_SRC.test(m[1])) errors.push(`พบ <script src="${m[1]}"> ที่ไม่อนุญาต (เสี่ยง supply-chain) — ห้าม`);
   }
+
+  // กติกา CSP ใน _headers: สคริปต์ในหน้าต้องมี sha256 ตรงกัน · ห้าม onclick= และ javascript: (S6)
+  for (const m of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) if (!inlineOk(m[1])) errors.push(`สคริปต์ในหน้าไม่มีใน CSP: ${m[1].slice(0, 60)}`);
+  if (/<[a-z][^>]*\s(?:on[a-z]+\s*=\s*["']|href="javascript:)/i.test(html.replace(/<script\b[\s\S]*?<\/script>/gi, ''))) errors.push('มี on…= หรือ javascript: ในหน้า (ผิด CSP)');
 
   // แถบบน (โลโก้ ค้นหา เมนู): ทุกหน้ามีหนึ่งชุดพร้อมสคริปต์ ยกเว้นหน้าแรกที่มีแถบของตัวเอง
   const bars = (html.match(/<div class="gh-bar/g) || []).length, wantBar = name === 'index.html' ? 0 : 1;

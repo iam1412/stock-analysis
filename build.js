@@ -1981,6 +1981,9 @@ log('hub pages:', HUB_LINKS.map((l) => l.href).join(' ') + ` · หมวด ${G
   const files = SITE.finish([SA.sharedEngine(readPartial('engine.js'), THEME_DEFAULTS), 'window.__TA_CFG__=_R.t;', views, save, `if(document.getElementById("pv"))${pv}`]);
   for (const d of [SA.DIR, SA.CSS_DIR]) fs.mkdirSync(path.join(OUT, d), { recursive: true });
   for (const [f, body] of files) fs.writeFileSync(path.join(OUT, f), body);
+  const hf = path.join(OUT, '_headers'), ht = fs.readFileSync(hf, 'utf8');
+  if (!ht.includes('{{inline-script-hashes}}')) throw new Error('_headers: ไม่มีที่ใส่ sha256 ของสคริปต์ในหน้า');
+  fs.writeFileSync(hf, ht.replace('{{inline-script-hashes}}', () => SITE.hashes().join(' ')));
   log('CSS/JS ร่วม:', files.length + ' ไฟล์');
 }
 if (process.env.SHARE_SPECS) fs.writeFileSync(process.env.SHARE_SPECS, JSON.stringify(SHARE.used));
