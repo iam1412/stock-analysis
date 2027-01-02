@@ -59,7 +59,7 @@ function reportTitle(r) {
   for (const [l, i] of [[full, 0], [noParen, 0], [noParen, 1], [core, 1]]) if (fits(make(l, i))) return make(l, i);
   const w = core.split(' ');
   while (w.length > 2 && !fits(make(w.join(' '), 1))) w.pop();
-  return make(w.join(' ').replace(/(?:[\s,&·-]+|\s(?:of|and|the))+$/i, ''), 1);
+  return make(w.join(' ').replace(/(?:[\s,&·-]|\s(?:of|and|the))+$/i, ''), 1);
 }
 
 // ตัดคำโปรยที่ตัวคั่น • หรือช่องว่าง ไม่ตัดกลางคำ
