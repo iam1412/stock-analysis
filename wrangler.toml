@@ -1,4 +1,4 @@
-# Cloudflare Workers — Worker + Static Assets + D1 (ตัวนับยอดวิว)
+# Cloudflare Workers — Worker + Static Assets + Durable Object (ตัวนับยอดวิว)
 # เสิร์ฟไฟล์ใน ./dist เป็นเว็บ static (ไฟล์ .html เสิร์ฟตรงจาก edge ไม่ผ่าน Worker)
 # Worker (src/worker.js) ทำงานเฉพาะเส้นทางที่ไม่มีไฟล์ static ตรงกัน เช่น /api/views/*
 # deploy ด้วย `wrangler deploy`
@@ -53,13 +53,6 @@ class_name = "Lists"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Lists"]
-
-# D1 (ตาราง views เดิม): เหลือเป็นแค่ "mirror สำรอง" — เขียน best-effort, ไม่อ่านบน hot path
-#   เริ่มนับใหม่จาก 0 (ไม่ migrate เลขเก่า) · เก็บ D1 เป็น backup เฉย ๆ แล้วค่อยลบบล็อกนี้ + โค้ด mirror ทีหลังก็ได้ (ดู DEPLOY.md)
-[[d1_databases]]
-binding = "DB"
-database_name = "stockai_d1"
-database_id = "e7cab704-7053-468d-94c9-41ed6b08f843"
 
 # Rate limiting ในตัว Worker — กันสแปม /api/vote และ /api/views
 # ทำงานได้ทั้ง workers.dev และ custom domain (ไม่ต้องพึ่ง WAF) · period ได้แค่ 10 หรือ 60 วิ · ต้องใช้ Wrangler >= 4.36.0

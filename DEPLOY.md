@@ -5,7 +5,7 @@
 
 มี Worker เล็ก ๆ (`src/worker.js`) + **Durable Object** (`Counters`, SQLite-backed) เป็น **source of truth**
 ของยอดวิว/ไลก์ — นับเป๊ะ strongly-consistent ทั่วโลก (instance เดียว) ทำงานเฉพาะเส้นทาง `/api/*`
-(ดูหัวข้อ "ระบบนับยอดวิว" ด้านล่าง) · **D1** ตาราง `views` เดิมเหลือเป็นแค่ *mirror สำรอง* ชั่วคราว
+(ดูหัวข้อ "ระบบนับยอดวิว" ด้านล่าง)
 
 ## โครงสร้างโปรเจกต์
 
@@ -18,9 +18,8 @@ stock-analysis/
 ├─ build.js            ← สคริปต์ build (render รายงาน + สร้าง index + screener + เครดิตโมเดล + inject ตัวนับวิว)
 ├─ reports.json        ← manifest (committed — เก็บ hash/วันที่อัปเดต) ห้ามแก้มือ
 ├─ package.json        ← npm run build / verify
-├─ wrangler.toml       ← Worker + [assets] directory = "./dist" + DO + D1 + rate limit
+├─ wrangler.toml       ← Worker + [assets] directory = "./dist" + DO + rate limit
 ├─ src/worker.js       ← Worker: route /api/* → Durable Object (ตัวนับวิว/ไลก์)
-├─ schema.sql · migrate-votes.sql  ← D1 (mirror สำรอง)
 ├─ _headers            ← HTTP headers
 ├─ static/             ← og.png (รูปแชร์สำรอง) · share/ (รูปแชร์ต่อหน้า — tools/share-cards.js)
 ├─ test/               ← quality gate (check-reports, build-test, engine-exec, skeleton-test, check-site)
@@ -133,8 +132,6 @@ wrangler deploy        # อ่าน [assets] จาก wrangler.toml
 - **กันบอต** (`countable()`): นับ view/vote เฉพาะคำขอที่มาจากหน้าเว็บเราเอง (`Origin`/`Sec-Fetch-Site: same-origin`) + UA ไม่ใช่บอต
   → บอต/การยิง API ตรง (curl, headless, crawler) ได้ค่าปัจจุบันแต่ไม่ถูกนับ · ชั้นแรกคือ JS-required (บอตไม่รัน JS ไม่ยิง POST)
 - **เริ่มนับใหม่จาก 0** — ไม่ migrate เลขเก่า; DO เป็น source of truth ตั้งแต่ deploy แรก
-- **D1 = mirror สำรอง**: ทุก view/vote เขียน D1 แบบ best-effort (`waitUntil`) ไม่อ่านกลับบน hot path —
-  เก็บไว้เป็น backup เฉย ๆ (ไม่ต้อง setup) · จะถอดทิ้งทีหลังก็ได้ (ดู "ถอด D1" ท้ายหัวข้อ)
 
 **Deploy ครั้งเดียว (ต้องใช้บัญชี Cloudflare) — แค่ deploy จบ ไม่ต้องตั้ง secret/seed:**
 
@@ -160,6 +157,4 @@ npx wrangler dev          # workerd จริง + SQLite DO local → เปิ
 อ่าน ~5M แถว/วัน · storage 5GB · compute ~13,000 GB-s/วัน — เงื่อนไขเดียวที่ต้องรักษา = **อย่าถอด edge cache 10 นาที ออกจาก `GET /api/views`** (หนึ่งครั้งที่พลาดแคช = ~1,500 แถว)
 (ไฟล์ static ไม่นับโควต้า) · `npm run verify` ตรวจเฉพาะ static — ตัว Worker/DO ทดสอบผ่าน `wrangler dev`
 
-**ถอด D1 (ออปชัน — ทำเมื่อไม่อยากเก็บ backup แล้ว):** ลบโค้ด `mirrorD1()` + การเรียกใน `src/worker.js`,
-ลบบล็อก `[[d1_databases]]` ใน `wrangler.toml`, ลบ `schema.sql`/`migrate-votes.sql` + สคริปต์ `d1:*` ใน `package.json`
-แล้วค่อยลบ D1 database ใน dashboard — หลังจากนั้น DO เป็นที่เก็บข้อมูลที่เดียวล้วน ๆ
+**ไม่มีสำเนายอดนอก DO** (ถอด D1 แล้ว 2 ม.ค. 2570) — ข้อมูลอยู่ใน class `Counters` ที่เดียว ห้ามลบ class หรือ migration · กู้ย้อนได้ด้วยประวัติ 30 วันของ Durable Objects

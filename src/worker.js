@@ -17,8 +17,6 @@
 //   และหนึ่งเครือข่ายนับวิวต่อหุ้นกับโหวตใบใหม่ได้จำกัดต่อวัน (src/guard.js)
 //   บอตได้รับค่าปัจจุบัน (200) แต่ไม่ถูก +1 → หน้าเว็บไม่พัง แต่ยอดไม่เพี้ยนจากบอต/การยิง API ตรง
 // เริ่มนับใหม่จาก 0 (ไม่ migrate เลขเก่า) — DO เป็น source of truth ตั้งแต่ deploy แรก
-// D1 (ตาราง views เดิม) เหลือเป็นแค่ "mirror สำรอง" — เขียนแบบ best-effort (waitUntil) ไม่อ่านบน hot path
-//   เก็บไว้เป็น backup เฉย ๆ (ไม่ต้อง setup อะไร) — จะถอดทิ้งทีหลังก็ได้ (ดู DEPLOY.md)
 //
 // หมายเหตุ: ไฟล์ static เสิร์ฟจาก edge cache ไม่ผ่าน Worker → ฟรี/ไม่จำกัด; มีเฉพาะ /api/* ที่เรียก Worker + DO
 
@@ -139,21 +137,6 @@ async function validSym(raw, env, url) {
   return { sym };
 }
 
-// เขียน mirror ลง D1 แบบ best-effort (ไม่ await บน response path, ไม่เคยอ่านกลับบน hot path)
-// — ถอด [[d1_databases]] ออกเมื่อไรโค้ดนี้จะข้ามไปเอง(env.DB undefined)
-function mirrorD1(env, ctx, d) {
-  if (!env.DB) return;
-  ctx.waitUntil(
-    env.DB.prepare(
-      `INSERT INTO views (symbol, count, likes, dislikes, updated) VALUES (?1, ?2, ?3, ?4, ?5)
-       ON CONFLICT(symbol) DO UPDATE SET count = ?2, likes = ?3, dislikes = ?4, updated = ?5`
-    )
-      .bind(d.symbol, d.count | 0, d.likes | 0, d.dislikes | 0, new Date().toISOString())
-      .run()
-      .catch(() => {})
-  );
-}
-
 // ───────────────────────── Durable Object: ตัวนับเดียวทั้งระบบ ─────────────────────────
 // instance เดียว (idFromName('global')) → ทุก isolate/colo ชี้มาที่เดียวกัน → single-threaded → นับไม่มีหลุด
 export class Counters extends DurableObject {
@@ -184,7 +167,7 @@ export class Counters extends DurableObject {
   }
 
   // +1 view — single-threaded read-modify-write, ไม่มี lost update
-  // ใช้ placeholder `?` ธรรมดา (ส่งค่าซ้ำตามจำนวนที่อ้าง) — รองรับชัวร์ทั้ง workerd DO / D1 / sqlite
+  // ใช้ placeholder `?` ธรรมดา (ส่งค่าซ้ำตามจำนวนที่อ้าง) — รองรับชัวร์ทั้ง workerd DO / sqlite
   /** นับวิวถ้าเครือข่ายนี้ยังไม่ครบโควตาของวัน · counted บอกว่ายอดเปลี่ยนไหม */
   async view(symbol, ip) { return (await this.guard.view(symbol, ip)) ? { ...this.addView(symbol), counted: true } : this._row(symbol); }
   addView(symbol) {
@@ -485,7 +468,6 @@ export default {
         }
         const d = await stub.cast(sym, to, id, ip);
         if (d.limit) return json({ error: 'rate_limited' }, { status: 429 });
-        if (d.counted) mirrorD1(env, ctx, d); // mirror เฉพาะตอนมีการเปลี่ยนจริง
         return json({ symbol: sym, likes: d.likes, dislikes: d.dislikes });
       } catch {
         return json({ error: 'do' }, { status: 500 });
@@ -510,7 +492,6 @@ export default {
             return json({ symbol: sym, count: cur.count, likes: cur.likes, dislikes: cur.dislikes });
           }
           const d = await stub.view(sym, ip);
-          if (d.counted) mirrorD1(env, ctx, d);
           return json({ symbol: sym, count: d.count, likes: d.likes, dislikes: d.dislikes });
         }
         if (request.method === 'GET') {
