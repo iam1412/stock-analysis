@@ -58,7 +58,7 @@
       return d.toLocaleDateString('th-TH', type === 0 ? { year: 'numeric' } : type === 1 ? { month: 'short' } : { day: 'numeric' });
     }
     var base = {
-      layout: { background: { color: 'transparent' }, textColor: '#6b7383', fontFamily: 'IBM Plex Mono, monospace', attributionLogo: true },
+      layout: { background: { color: 'transparent' }, textColor: '#6b7383', fontFamily: 'Sarabun, sans-serif', attributionLogo: true },
       grid: { vertLines: { color: '#eef1f5' }, horzLines: { color: '#eef1f5' } },
       timeScale: { borderColor: '#eef1f5', tickMarkFormatter: tickLabel }, rightPriceScale: { borderColor: '#eef1f5' },
       localization: { locale: 'th-TH', timeFormatter: function (t) { return thDate(t); } },
@@ -74,9 +74,9 @@
     if (LWC.createTextWatermark && chart.panes) LWC.createTextWatermark(chart.panes()[0], {
       horzAlign: 'center', vertAlign: 'top',
       lines: [
-        { text: CFG.sym, color: 'rgba(107,115,131,.16)', fontSize: 44, fontStyle: 'bold', fontFamily: 'IBM Plex Mono, monospace' },
+        { text: CFG.sym, color: 'rgba(107,115,131,.16)', fontSize: 44, fontStyle: 'bold', fontFamily: 'Sarabun, sans-serif' },
         // โดเมน auto-detect จาก URL ที่เปิดอยู่ — ย้าย/แมพโดเมนใหม่ในอนาคต ลายน้ำเปลี่ยนตามเอง ไม่ต้องแก้โค้ด
-        { text: (location.hostname || 'gaohoon.com'), color: 'rgba(107,115,131,.15)', fontSize: 13, fontFamily: 'IBM Plex Mono, monospace' },
+        { text: (location.hostname || 'gaohoon.com'), color: 'rgba(107,115,131,.15)', fontSize: 13, fontFamily: 'Sarabun, sans-serif' },
       ],
     });
     var candles = chart.addSeries(LWC.CandlestickSeries, {
@@ -170,7 +170,7 @@
               draw: function (target) {
                 target.useMediaCoordinateSpace(function (scope) {
                   var ctx = scope.context;
-                  ctx.font = '9px "IBM Plex Mono", monospace';
+                  ctx.font = '9px Sarabun, sans-serif';
                   ctx.textBaseline = 'bottom'; ctx.textAlign = 'right';
                   refs.forEach(function (rf) {
                     var y = candles.priceToCoordinate(rf.p);
